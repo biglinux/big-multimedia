@@ -96,6 +96,19 @@ pub fn build_adwaita_color_overrides(palette: &ColorPalette) -> String {
     )
 }
 
+/// The color sources a player's `ui-color-source` setting names: follow the
+/// system, force light or dark, dark under the video's gradient, or the
+/// person's own colors.
+pub const COLOR_SOURCE_SYSTEM: &str = "gtk-default";
+/// See [`COLOR_SOURCE_SYSTEM`].
+pub const COLOR_SOURCE_LIGHT: &str = "gtk-light";
+/// See [`COLOR_SOURCE_SYSTEM`].
+pub const COLOR_SOURCE_DARK: &str = "gtk-dark";
+/// See [`COLOR_SOURCE_SYSTEM`].
+pub const COLOR_SOURCE_GRADIENT: &str = "gradient";
+/// See [`COLOR_SOURCE_SYSTEM`].
+pub const COLOR_SOURCE_CUSTOM: &str = "custom";
+
 /// Switch the default [`adw::StyleManager`] color scheme by string key.
 ///
 /// Maps `"gtk-light"` to `ForceLight`, `"gtk-dark"` and `"gradient"` to
@@ -103,10 +116,10 @@ pub fn build_adwaita_color_overrides(palette: &ColorPalette) -> String {
 /// value to `Default` (follow system).
 pub fn apply_color_scheme(color_source: &str, custom_bg: (u8, u8, u8)) {
     let scheme = match color_source {
-        "gtk-light" => adw::ColorScheme::ForceLight,
-        "gtk-dark" | "gradient" => adw::ColorScheme::ForceDark,
-        "custom" if is_dark(custom_bg) => adw::ColorScheme::ForceDark,
-        "custom" => adw::ColorScheme::ForceLight,
+        COLOR_SOURCE_LIGHT => adw::ColorScheme::ForceLight,
+        COLOR_SOURCE_DARK | COLOR_SOURCE_GRADIENT => adw::ColorScheme::ForceDark,
+        COLOR_SOURCE_CUSTOM if is_dark(custom_bg) => adw::ColorScheme::ForceDark,
+        COLOR_SOURCE_CUSTOM => adw::ColorScheme::ForceLight,
         _ => adw::ColorScheme::Default,
     };
     adw::StyleManager::default().set_color_scheme(scheme);

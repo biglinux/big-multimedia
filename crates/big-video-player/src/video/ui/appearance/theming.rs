@@ -200,7 +200,7 @@ button.adjustment-reset {{
     fn css_customizations(&self) -> String {
         let mut css = String::new();
 
-        if self.color_source == "gradient" {
+        if self.color_source == big_relm4_components::theme::COLOR_SOURCE_GRADIENT {
             css += &format!(
                 ".osd-controls {{\n\
                    background: linear-gradient(to top, rgba(0,0,0,{op:.2}), transparent);\n\

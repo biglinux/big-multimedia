@@ -160,7 +160,9 @@ pub(super) fn controls_bar_height(controls_revealer: &gtk::Revealer, settings: &
     let natural = controls_revealer
         .child()
         .map_or(0, |child| child.measure(gtk::Orientation::Vertical, -1).1);
-    let fade = if settings.get_string(keys::UI_COLOR_SOURCE) == "gradient" {
+    let fade = if settings.get_string(keys::UI_COLOR_SOURCE)
+        == big_relm4_components::theme::COLOR_SOURCE_GRADIENT
+    {
         crate::video::ui::appearance::GRADIENT_FADE_PX
     } else {
         0

@@ -5,6 +5,7 @@ use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
+use big_relm4_components::theme;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
@@ -19,7 +20,12 @@ pub fn create_audio_colors_page(
     let page = colors_page();
     let source_group = color_source_group();
 
-    let source_values: [&str; 4] = ["gtk-default", "gtk-light", "gtk-dark", "custom"];
+    let source_values: [&str; 4] = [
+        theme::COLOR_SOURCE_SYSTEM,
+        theme::COLOR_SOURCE_LIGHT,
+        theme::COLOR_SOURCE_DARK,
+        theme::COLOR_SOURCE_CUSTOM,
+    ];
     let current_source = settings.get_string(keys::AUDIO_UI_COLOR_SOURCE);
     let idx = source_values
         .iter()
@@ -91,9 +97,12 @@ pub fn create_audio_colors_page(
         let on_changed = on_changed.clone();
         source_dropdown.connect_selected_notify(move |dropdown| {
             let selected = dropdown.selected() as usize;
-            let value = source_values.get(selected).copied().unwrap_or("custom");
+            let value = source_values
+                .get(selected)
+                .copied()
+                .unwrap_or(theme::COLOR_SOURCE_CUSTOM);
             let _ = settings.put_string(keys::AUDIO_UI_COLOR_SOURCE, value);
-            custom_group.set_visible(value == "custom");
+            custom_group.set_visible(value == theme::COLOR_SOURCE_CUSTOM);
             on_changed();
         });
     }

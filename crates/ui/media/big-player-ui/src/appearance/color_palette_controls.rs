@@ -221,7 +221,7 @@ pub(super) fn add_custom_color_group(
         }
     });
 
-    custom_group.set_visible(current_source == "custom");
+    custom_group.set_visible(current_source == big_relm4_components::theme::COLOR_SOURCE_CUSTOM);
     page.add(&custom_group);
     custom_group
 }
