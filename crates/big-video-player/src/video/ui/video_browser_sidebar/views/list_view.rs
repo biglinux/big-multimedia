@@ -6,8 +6,8 @@ use gtk::{gio, glib};
 use super::super::BrowserState;
 use super::model::{build_filter, build_store, finish_view};
 use super::rows::{
-    UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, folder_row_name, set_accent,
-    show_selected, video_row_name,
+    RowMarks, UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, folder_row_name,
+    set_accent, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 
@@ -111,35 +111,23 @@ pub(crate) fn build_list_view(
                     label.set_label(&entry.display_name);
                     label.remove_css_class("accent");
                     meta.set_visible(false);
-                    row.remove_css_class("playlist-current");
-                    show_selected(&row, false, false);
+                    RowMarks::default().apply_to_row(&row);
                     row.set_widget_name(&folder_row_name(&entry.path));
                     item.set_accessible_label(&entry.display_name);
                 }
                 EntryKind::Video => {
-                    let is_current = entry.index as i64 == state.pos.get();
-                    let selecting = state.select_mode.get();
-                    let selected = selecting && state.is_selected(&entry.path);
+                    let marks = RowMarks::of(&state, &entry);
                     // In select mode the leading icon becomes a checkbox.
-                    icon.set_icon_name(Some(if selecting {
-                        if selected {
-                            "checkbox-checked-symbolic"
-                        } else {
-                            "checkbox-symbolic"
-                        }
-                    } else if is_current {
+                    icon.set_icon_name(Some(if marks.selecting {
+                        marks.checkbox_icon()
+                    } else if marks.current {
                         "media-playback-start-symbolic"
                     } else {
                         "video-x-generic-symbolic"
                     }));
-                    set_accent(&icon, is_current || selected);
-                    set_accent(&label, is_current);
-                    if is_current {
-                        row.add_css_class("playlist-current");
-                    } else {
-                        row.remove_css_class("playlist-current");
-                    }
-                    show_selected(&row, selecting, selected);
+                    set_accent(&icon, marks.current || marks.selected);
+                    set_accent(&label, marks.current);
+                    marks.apply_to_row(&row);
                     label.set_label(&entry.display_name);
                     item.set_accessible_label(&entry.display_name);
                     meta.set_visible(true);

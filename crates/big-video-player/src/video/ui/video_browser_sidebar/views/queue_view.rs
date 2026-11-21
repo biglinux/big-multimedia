@@ -6,8 +6,8 @@ use gtk::{gdk, gio, glib};
 use super::super::{BrowserState, chrome};
 use super::model::{build_filter, build_store, finish_view};
 use super::rows::{
-    UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, queue_row_name, row_index,
-    set_accent,
+    RowMarks, UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, queue_row_name,
+    row_index, set_accent,
 };
 use crate::i18n::i18n;
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
@@ -310,17 +310,16 @@ fn bind_queue_row(state: &Rc<BrowserState>, queue_cell: &gtk::ListItem, generati
         return;
     };
 
-    let is_current = entry.index as i64 == state.pos.get();
-    if is_current {
+    let marks = RowMarks::of_queue(state, &entry);
+    if marks.current {
         pos.set_label("▶");
         pos.update_property(&[gtk::accessible::Property::Label(&i18n("Playing"))]);
-        row.add_css_class("playlist-current");
     } else {
         pos.set_label(&(entry.index + 1).to_string());
         pos.reset_property(gtk::AccessibleProperty::Label);
-        row.remove_css_class("playlist-current");
     }
-    set_accent(&pos, is_current);
+    marks.apply_to_row(&row);
+    set_accent(&pos, marks.current);
     title.set_label(&entry.display_name);
     length.set_visible(false);
     watched.set_visible(false);

@@ -6,8 +6,8 @@ use gtk::{gdk, gio, glib};
 use super::super::BrowserState;
 use super::model::{build_filter, build_store, finish_view};
 use super::rows::{
-    UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
-    set_accent, show_selected, video_row_name,
+    RowMarks, UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, centered_icon,
+    folder_row_name, set_accent, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -254,8 +254,7 @@ fn bind_folder_card(w: &CardWidgets, entry: &PlaylistEntry, icon: &str) {
     w.select_check.set_visible(false);
     w.name.set_label(&entry.display_name);
     w.name.remove_css_class("accent");
-    w.card.remove_css_class("playlist-card-active");
-    show_selected(&w.card, false, false);
+    RowMarks::default().apply_to_card(&w.card);
     w.card.set_widget_name(&folder_row_name(&entry.path));
     w.card
         .update_property(&[gtk::accessible::Property::Label(&entry.display_name)]);
@@ -267,35 +266,23 @@ fn bind_video_card(
     entry: &PlaylistEntry,
     generation: u64,
 ) {
-    let is_current = entry.index as i64 == state.pos.get();
+    let marks = RowMarks::of(state, entry);
     w.picture.set_paintable(gdk::Paintable::NONE);
     w.picture.set_visible(true);
     w.frame.set_visible(true);
     w.placeholder.set_visible(true);
     w.folder_icon.set_visible(false);
-    w.play_icon.set_visible(is_current);
-    set_accent(&w.play_icon, is_current);
-    set_accent(&w.frame, is_current);
-    set_accent(&w.name, is_current);
-    if is_current {
-        w.card.add_css_class("playlist-card-active");
-    } else {
-        w.card.remove_css_class("playlist-card-active");
-    }
+    w.play_icon.set_visible(marks.current);
+    set_accent(&w.play_icon, marks.current);
+    set_accent(&w.frame, marks.current);
+    set_accent(&w.name, marks.current);
     w.badge.set_visible(false);
     w.badge.set_label("");
     w.name.set_label(&entry.display_name);
 
-    // Triage select indicator (Files select mode only).
-    let selecting = state.select_mode.get();
-    let selected = selecting && state.is_selected(&entry.path);
-    w.select_check.set_icon_name(Some(if selected {
-        "checkbox-checked-symbolic"
-    } else {
-        "checkbox-symbolic"
-    }));
-    w.select_check.set_visible(selecting);
-    show_selected(&w.card, selecting, selected);
+    w.select_check.set_icon_name(Some(marks.checkbox_icon()));
+    w.select_check.set_visible(marks.selecting);
+    marks.apply_to_card(&w.card);
 
     let token = video_row_name(entry.index);
     w.card.set_widget_name(&token);
