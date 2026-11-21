@@ -92,4 +92,5 @@ disallowed-types = [
     { path = "libadwaita::InlineViewSwitcher", reason = "leaks a widget tree per page (libadwaita 1.9); use `big_gtk_kit::view_switcher::toggles_for` over a `gtk::Stack`" },
     { path = "libadwaita::ViewStack", reason = "leaks its transition animation (libadwaita 1.9); use `gtk::Stack` with `big_gtk_kit::view_switcher::toggles_for`" },
     { path = "libadwaita::ViewSwitcher", reason = "needs an `AdwViewStack`, which leaks (libadwaita 1.9); use `big_gtk_kit::view_switcher::toggles_for` over a `gtk::Stack`" },
+    { path = "std::hash::DefaultHasher", reason = "its algorithm may change in any Rust release, renaming cache files and recoloring avatars; use `big_os_kit::stable_hash::hash` (crates/foundation/big-os-kit/src/stable_hash.rs)" },
 ]

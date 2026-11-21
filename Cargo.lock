@@ -157,6 +157,7 @@ version = "0.1.0"
 dependencies = [
  "big-gtk-kit",
  "big-media-engines",
+ "big-os-kit",
  "big-relm4-components",
  "gtk4",
  "libadwaita",

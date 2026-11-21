@@ -16,6 +16,7 @@
 //! - [`keyring`]: a typed worker-only boundary to libsecret Secret Service.
 //! - [`poll`]: waiting for file descriptors to turn ready.
 //! - [`random`]: unguessable ids from the kernel's random source.
+//! - [`stable_hash`]: a hash that stays the same across Rust releases.
 //! - [`storage`]: atomic JSON persistence (temp + rename) and a versioned
 //!   forward-migration envelope.
 //! - [`subprocess`]: argv-form subprocess specs with timeout, capture,
@@ -34,6 +35,7 @@ pub mod interface_addresses;
 pub mod keyring;
 pub mod poll;
 pub mod random;
+pub mod stable_hash;
 pub mod storage;
 pub mod subprocess;
 pub mod url;

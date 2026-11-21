@@ -321,12 +321,10 @@ fn bind_queue_row(state: &Rc<BrowserState>, queue_cell: &gtk::ListItem, generati
 
     // The path too: a drag rebinds rows to other files at the same index, and
     // a thumbnail still loading for the old one must not land on the new.
-    let token = {
-        use std::hash::{Hash, Hasher};
-        let mut hasher = std::collections::hash_map::DefaultHasher::new();
-        entry.path.hash(&mut hasher);
-        queue_row_name(entry.index, hasher.finish())
-    };
+    let token = queue_row_name(
+        entry.index,
+        big_os_kit::stable_hash::hash(&[entry.path.as_bytes()]),
+    );
     row.set_widget_name(&token);
     if state.scan_generation.get() != generation {
         return;

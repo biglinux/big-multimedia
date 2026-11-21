@@ -48,13 +48,8 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
     let has_picture_stream = probe["streams"]
         .as_array()
         .is_some_and(|streams| streams.iter().any(|stream| stream["codec_type"] == "video"));
-    let art_hash = album_art(path, cancelled, has_picture_stream).map(|data| {
-        use std::collections::hash_map::DefaultHasher;
-        use std::hash::{Hash, Hasher};
-        let mut hasher = DefaultHasher::new();
-        data.hash(&mut hasher);
-        format!("{:016x}", hasher.finish())
-    });
+    let art_hash = album_art(path, cancelled, has_picture_stream)
+        .map(|data| format!("{:016x}", big_os_kit::stable_hash::hash(&[&data])));
 
     let modified_at = file_meta
         .and_then(|m| m.modified().ok())

@@ -57,10 +57,7 @@ fn favicon_cache_dir() -> Option<std::path::PathBuf> {
 }
 
 fn favicon_cache_key(url: &str) -> String {
-    use std::hash::{Hash, Hasher};
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    url.hash(&mut hasher);
-    format!("{:016x}", hasher.finish())
+    format!("{:016x}", big_os_kit::stable_hash::hash(&[url.as_bytes()]))
 }
 
 /// Disk-cached favicon fetch; silent on bad URLs since many Radio Browser

@@ -8,8 +8,6 @@
 //! thumbnail. All generation runs off the main thread.
 
 use std::cell::RefCell;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -167,12 +165,8 @@ fn cache_root() -> Option<PathBuf> {
 /// Per-clip frame directory key, salted with the file's mtime so edits
 /// invalidate stale frames.
 fn clip_key(path: &str) -> u64 {
-    let mut hasher = DefaultHasher::new();
-    path.hash(&mut hasher);
-    if let Some(modified) = big_os_kit::storage::modified_secs(path) {
-        modified.hash(&mut hasher);
-    }
-    hasher.finish()
+    let modified = big_os_kit::storage::modified_secs(path).unwrap_or(0);
+    big_os_kit::stable_hash::hash(&[path.as_bytes(), &modified.to_le_bytes()])
 }
 
 /// Generate (or reuse cached) scrub frames for `path`, returning the existing

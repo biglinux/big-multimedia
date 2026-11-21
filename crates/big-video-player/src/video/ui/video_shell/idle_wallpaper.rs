@@ -10,7 +10,6 @@
 //! main thread.
 
 use std::ffi::OsStr;
-use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -224,11 +223,12 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
     std::fs::create_dir_all(&cache_dir).ok()?;
 
     let mtime = big_os_kit::storage::modified_secs(source).unwrap_or(0);
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    source.hash(&mut hasher);
-    mtime.hash(&mut hasher);
+    let key = big_os_kit::stable_hash::hash(&[
+        source.as_os_str().as_encoded_bytes(),
+        &mtime.to_le_bytes(),
+    ]);
     // A prefix apart from the `wallpaper-blur-` files, which are swept below.
-    let name = format!("wallpaper-colors-{:016x}.png", hasher.finish());
+    let name = format!("wallpaper-colors-{key:016x}.png");
     if let Ok(entries) = std::fs::read_dir(&cache_dir) {
         for entry in entries.flatten() {
             let old = entry.file_name();
@@ -259,9 +259,8 @@ pub(super) fn tv_backdrop(video: &str, seconds: f64) -> Option<PathBuf> {
     }
     let cache_dir = big_os_kit::xdg_dirs::cache_dir()?.join(crate::config::video::CONFIG_DIR);
     std::fs::create_dir_all(&cache_dir).ok()?;
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    video.hash(&mut hasher);
-    let name = format!("tv-backdrop-{:016x}.jpg", hasher.finish());
+    let key = big_os_kit::stable_hash::hash(&[video.as_bytes()]);
+    let name = format!("tv-backdrop-{key:016x}.jpg");
     if let Ok(entries) = std::fs::read_dir(&cache_dir) {
         for entry in entries.flatten() {
             let old = entry.file_name();

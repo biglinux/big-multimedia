@@ -1,8 +1,6 @@
 //! Thumbnail extraction (ffmpeg) with Freedesktop file-manager cache reuse.
 
-use std::collections::hash_map::DefaultHasher;
 use std::ffi::OsString;
-use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
@@ -28,10 +26,10 @@ fn thumbnail_cache_dir(cache_root: &Path) -> Option<PathBuf> {
 /// `path + mtime` so renames or edits invalidate the cached thumb.
 fn thumb_hash(path: &str) -> String {
     let mtime = big_os_kit::storage::modified_secs(path).unwrap_or(0);
-    let mut hasher = DefaultHasher::new();
-    path.hash(&mut hasher);
-    mtime.hash(&mut hasher);
-    format!("{:016x}", hasher.finish())
+    format!(
+        "{:016x}",
+        big_os_kit::stable_hash::hash(&[path.as_bytes(), &mtime.to_le_bytes()])
+    )
 }
 
 /// Reuses thumbs from Dolphin / Nautilus / Nemo / Thunar.
