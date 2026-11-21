@@ -194,6 +194,22 @@ fn step_target(
     }
 }
 
+/// How many children, in the zone's order, come before a control dropped at
+/// `x`: those whose center lies on the start side of it, which is the right in
+/// a right-to-left locale.
+fn children_before_drop(centers: &[f64], x: f64, right_to_left: bool) -> usize {
+    centers
+        .iter()
+        .rposition(|&center| {
+            if right_to_left {
+                x < center
+            } else {
+                x > center
+            }
+        })
+        .map_or(0, |last| last + 1)
+}
+
 /// The spoken name of a zone: its bar's label and the side it sits on.
 fn zone_label(bar_label: &str, placement: ZonePlacement) -> String {
     let start_is_left = gtk::Widget::default_direction() != gtk::TextDirection::Rtl;
@@ -372,19 +388,20 @@ impl BigZoneLayoutEditor {
                     if let Some(parent) = button.parent().and_downcast::<gtk::Box>() {
                         parent.remove(&button);
                     }
-                    // Insert after the last child whose center is left of the drop x.
-                    let mut after: Option<gtk::Widget> = None;
-                    let mut child = target.first_child();
-                    while let Some(widget) = child {
-                        if let Some(bounds) = widget.compute_bounds(&target) {
-                            let mid = f64::from(bounds.x()) + f64::from(bounds.width()) / 2.0;
-                            if x > mid {
-                                after = Some(widget.clone());
-                            }
-                        }
-                        child = widget.next_sibling();
-                    }
-                    target.insert_child_after(&button, after.as_ref());
+                    let children: Vec<gtk::Widget> =
+                        target.observe_children().iter().flatten().collect();
+                    let centers: Vec<f64> = children
+                        .iter()
+                        .map(|child| {
+                            child.compute_bounds(&target).map_or(f64::NAN, |bounds| {
+                                f64::from(bounds.x()) + f64::from(bounds.width()) / 2.0
+                            })
+                        })
+                        .collect();
+                    let right_to_left = target.direction() == gtk::TextDirection::Rtl;
+                    let before = children_before_drop(&centers, x, right_to_left);
+                    let after = before.checked_sub(1).and_then(|last| children.get(last));
+                    target.insert_child_after(&button, after);
                     target.remove_css_class("zle-zone-active");
                     state.rebuild_and_notify();
                     true
@@ -496,6 +513,21 @@ mod tests {
 
     fn step(id: &str, toward_end: bool) -> Option<(String, usize)> {
         step_target(&keys(), &slots(), id, toward_end)
+    }
+
+    #[test]
+    fn drop_follows_text_direction() {
+        // Children 20 px wide laid out left to right: centers 10, 30, 50.
+        let left_to_right = [10.0, 30.0, 50.0];
+        assert_eq!(children_before_drop(&left_to_right, 5.0, false), 0);
+        assert_eq!(children_before_drop(&left_to_right, 35.0, false), 2);
+        assert_eq!(children_before_drop(&left_to_right, 60.0, false), 3);
+        // Right to left the first child sits rightmost: centers 50, 30, 10.
+        let right_to_left = [50.0, 30.0, 10.0];
+        assert_eq!(children_before_drop(&right_to_left, 60.0, true), 0);
+        assert_eq!(children_before_drop(&right_to_left, 25.0, true), 2);
+        assert_eq!(children_before_drop(&right_to_left, 5.0, true), 3);
+        assert_eq!(children_before_drop(&[], 5.0, true), 0);
     }
 
     #[test]
