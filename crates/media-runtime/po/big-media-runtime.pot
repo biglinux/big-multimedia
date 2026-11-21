@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:15-0300\n"
+"POT-Creation-Date: 2026-11-21 18:48-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4773,7 +4773,8 @@ msgid "Start and end must be at least 0.1 seconds apart"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Edit Cut"
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5161,10 +5162,6 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit cut times"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs

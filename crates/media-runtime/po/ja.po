@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:15-0300\n"
+"POT-Creation-Date: 2026-11-21 18:48-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4950,7 +4950,8 @@ msgid "Start and end must be at least 0.1 seconds apart"
 msgstr "開始と終了は 0.1 秒以上離す必要があります"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Edit Cut"
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut"
 msgstr "カットを編集"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5359,12 +5360,11 @@ msgid "Edit cut times"
 msgstr "カットの時間を編集"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
-msgstr "カットを編集"
-
-#: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "このカットを削除"
+
+#~ msgid "Edit Cut"
+#~ msgstr "カットを編集"
 
 #~ msgid "Clear cuts"
 #~ msgstr "カットをクリア"

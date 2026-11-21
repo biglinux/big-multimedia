@@ -39,7 +39,7 @@ pub fn present_cut_edit_dialog(
         .build();
 
     let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Edit Cut"))
+        .title(i18n("Edit cut"))
         .content_width(440)
         .content_height(360)
         .build();
