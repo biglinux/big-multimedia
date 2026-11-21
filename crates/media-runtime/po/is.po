@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 14:12-0300\n"
+"POT-Creation-Date: 2026-11-21 15:46-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3508,15 +3508,6 @@ msgid "Your folders"
 msgstr "Möppurnar þínar"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
-#, rust-format
-msgid "{} video"
-msgid_plural "{} videos"
-msgstr[0] "{} myndskeið"
-msgstr[1] "{} myndskeið"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 #, rust-format
 msgid "(of {total})"
 msgstr "(af {total})"
@@ -3642,6 +3633,13 @@ msgstr "Nota staðlaðar möppur"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Videos, Downloads and the home folder"
 msgstr "Myndskeið, Niðurhal og heimamappan"
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
+#, rust-format
+msgid "{} video"
+msgid_plural "{} videos"
+msgstr[0] "{} myndskeið"
+msgstr[1] "{} myndskeið"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 #, rust-format
