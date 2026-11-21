@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:48-0300\n"
+"POT-Creation-Date: 2026-11-21 18:53-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1289,6 +1289,7 @@ msgid "Skip trash: cannot be undone"
 msgstr "휴지통을 거치지 않고 삭제합니다. 되돌릴 수 없습니다"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "삭제"
 
@@ -1391,8 +1392,9 @@ msgid "Delete Playlist?"
 msgstr "재생 목록을 삭제하시겠습니까?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "This will permanently delete"
-msgstr "다음 항목을 영구적으로 삭제합니다"
+#, rust-format
+msgid "This will permanently delete “{name}”."
+msgstr "“{name}”을(를) 영구적으로 삭제합니다."
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Loading episodes…"
@@ -4690,6 +4692,16 @@ msgstr "낮음"
 msgid "Studio"
 msgstr "스튜디오"
 
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "모노"
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr "스테레오"
+
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume level"
 msgstr "볼륨 수준"
@@ -4869,14 +4881,6 @@ msgstr "스피커"
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mixes surround sound down for stereo speakers or headphones"
 msgstr "서라운드 사운드를 스테레오 스피커나 헤드폰용으로 다운믹스합니다"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr "스테레오"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "모노"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -5288,6 +5292,9 @@ msgstr "자르기 시간 편집"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "이 구간 제거"
+
+#~ msgid "This will permanently delete"
+#~ msgstr "다음 항목을 영구적으로 삭제합니다"
 
 #~ msgid "Edit Cut"
 #~ msgstr "자르기 편집"

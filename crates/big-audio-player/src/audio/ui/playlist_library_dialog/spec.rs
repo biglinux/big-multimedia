@@ -198,15 +198,12 @@ pub(super) fn delete_playlist_prompt_spec(name: &str) -> DeletePromptSpec {
     DeletePromptSpec {
         heading: gettext_noop("Delete Playlist?"),
         playlist_name: name.to_string(),
-        accept_label: "Delete",
+        accept_label: gettext_noop("Delete"),
         cancel_label: gettext_noop("Cancel"),
         accept_css_class: "destructive-action",
     }
 }
 
 pub(super) fn localized_delete_playlist_description(name: &str) -> String {
-    format!(
-        "{} \u{201C}{name}\u{201D}?",
-        i18n("This will permanently delete")
-    )
+    i18n("This will permanently delete “{name}”.").replace("{name}", name)
 }

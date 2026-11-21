@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:48-0300\n"
+"POT-Creation-Date: 2026-11-21 18:53-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1310,6 +1310,7 @@ msgid "Skip trash: cannot be undone"
 msgstr "ゴミ箱を経由せず削除します。元に戻せません"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "削除"
 
@@ -1414,8 +1415,9 @@ msgid "Delete Playlist?"
 msgstr "プレイリストを削除しますか?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "This will permanently delete"
-msgstr "次の項目を完全に削除します"
+#, rust-format
+msgid "This will permanently delete “{name}”."
+msgstr "「{name}」を完全に削除します。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Loading episodes…"
@@ -4756,6 +4758,16 @@ msgstr "低"
 msgid "Studio"
 msgstr "スタジオ"
 
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "モノラル"
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr "ステレオ"
+
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume level"
 msgstr "音量レベル"
@@ -4936,14 +4948,6 @@ msgstr "スピーカー"
 msgid "Mixes surround sound down for stereo speakers or headphones"
 msgstr ""
 "サラウンド音声をステレオスピーカーまたはヘッドホン向けにダウンミックスします"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr "ステレオ"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "モノラル"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -5362,6 +5366,9 @@ msgstr "カットの時間を編集"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "このカットを削除"
+
+#~ msgid "This will permanently delete"
+#~ msgstr "次の項目を完全に削除します"
 
 #~ msgid "Edit Cut"
 #~ msgstr "カットを編集"

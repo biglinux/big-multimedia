@@ -448,11 +448,11 @@ pub fn format_fps(raw: &str) -> String {
 #[must_use]
 pub fn channel_label(channels: u64) -> String {
     let name = match channels {
-        1 => "Mono",
-        2 => "Stereo",
-        6 => "5.1",
-        8 => "7.1",
-        _ => "",
+        1 => crate::text::text("Mono"),
+        2 => crate::text::text("Stereo"),
+        6 => "5.1".to_owned(),
+        8 => "7.1".to_owned(),
+        _ => String::new(),
     };
     if name.is_empty() {
         channels.to_string()

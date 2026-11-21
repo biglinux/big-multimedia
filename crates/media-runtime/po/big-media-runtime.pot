@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:48-0300\n"
+"POT-Creation-Date: 2026-11-21 18:55-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1261,6 +1261,7 @@ msgid "Skip trash: cannot be undone"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr ""
 
@@ -1363,7 +1364,8 @@ msgid "Delete Playlist?"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "This will permanently delete"
+#, rust-format
+msgid "This will permanently delete “{name}”."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
@@ -4583,6 +4585,16 @@ msgstr ""
 msgid "Studio"
 msgstr ""
 
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr ""
+
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume level"
 msgstr ""
@@ -4758,14 +4770,6 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mixes surround sound down for stereo speakers or headphones"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs

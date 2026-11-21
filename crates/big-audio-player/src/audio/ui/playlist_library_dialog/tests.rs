@@ -154,7 +154,7 @@ fn delete_playlist_prompt_spec_keeps_destructive_copy() {
     assert_eq!(prompt_spec.accept_css_class, "destructive-action");
     assert_eq!(
         localized_delete_playlist_description("Road Mix"),
-        "This will permanently delete “Road Mix”?"
+        "This will permanently delete “Road Mix”."
     );
 }
 

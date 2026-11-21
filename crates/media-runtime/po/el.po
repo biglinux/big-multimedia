@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:48-0300\n"
+"POT-Creation-Date: 2026-11-21 18:53-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1331,6 +1331,7 @@ msgid "Skip trash: cannot be undone"
 msgstr "Παράκαμψη κάδου απορριμμάτων — δεν μπορεί να αναιρεθεί"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -1435,8 +1436,9 @@ msgid "Delete Playlist?"
 msgstr "Διαγραφή λίστας αναπαραγωγής;"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "This will permanently delete"
-msgstr "Αυτό θα διαγράψει οριστικά"
+#, rust-format
+msgid "This will permanently delete “{name}”."
+msgstr "Αυτό θα διαγράψει οριστικά το «{name}»."
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Loading episodes…"
@@ -4843,6 +4845,16 @@ msgstr "Χαμηλή"
 msgid "Studio"
 msgstr "Στούντιο"
 
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Μονοφωνικό"
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr "Στερεοφωνικό"
+
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume level"
 msgstr "Επίπεδο έντασης"
@@ -5025,14 +5037,6 @@ msgstr "Ηχεία"
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mixes surround sound down for stereo speakers or headphones"
 msgstr "Συμπιέζει τον ήχο surround για στερεοφωνικά ηχεία ή ακουστικά"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr "Στερεοφωνικό"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Μονοφωνικό"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -5453,6 +5457,9 @@ msgstr "Επεξεργασία χρόνων αποκοπής"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Αφαίρεση αυτής της αποκοπής"
+
+#~ msgid "This will permanently delete"
+#~ msgstr "Αυτό θα διαγράψει οριστικά"
 
 #~ msgid "Edit Cut"
 #~ msgstr "Επεξεργασία αποκοπής"
