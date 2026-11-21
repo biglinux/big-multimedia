@@ -1,0 +1,12 @@
+id: sidebar-row-name-owner
+language: rust
+severity: error
+message: Name a sidebar row with video_row_name, folder_row_name, queue_row_name or UNBOUND_ROW, and read it with row_index
+note: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs writes and reads the widget names the context menu, the scrub preview and the thumbnail probes find their entry by.
+files:
+  - crates/big-video-player/src/video/ui/video_browser_sidebar/**
+rule:
+  kind: string_literal
+  regex: '^"(video:|folder:|q:|unbound")'
+ignores:
+  - crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs

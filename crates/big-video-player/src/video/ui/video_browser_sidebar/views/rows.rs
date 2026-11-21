@@ -36,9 +36,28 @@ fn open_row_menu(state: &Rc<BrowserState>, row: &gtk::Widget, x: f64, y: f64) ->
     true
 }
 
-/// The list index in a bound row's widget name: `video:{index}` in Files,
-/// `q:{index}:{path hash}` in the playlist.
-pub(super) fn row_index(name: &str) -> Option<usize> {
+/// Widget name of a recycled row or card bound to no entry.
+pub(super) const UNBOUND_ROW: &str = "unbound";
+
+/// Widget name of a video row or card in Files; [`row_index`] reads it back.
+pub(super) fn video_row_name(index: usize) -> String {
+    format!("video:{index}")
+}
+
+/// Widget name of a folder row or card in Files.
+pub(super) fn folder_row_name(path: &str) -> String {
+    format!("folder:{path}")
+}
+
+/// Widget name of a playlist row; the path's hash tells a row rebound to
+/// another file at the same index from the one it was.
+pub(super) fn queue_row_name(index: usize, path_hash: u64) -> String {
+    format!("q:{index}:{path_hash:x}")
+}
+
+/// The list index in a bound row's widget name: [`video_row_name`] in Files,
+/// [`queue_row_name`] in the playlist.
+pub(in super::super) fn row_index(name: &str) -> Option<usize> {
     let rest = name
         .strip_prefix("video:")
         .or_else(|| name.strip_prefix("q:"))?;
@@ -78,13 +97,16 @@ pub(super) fn show_selected(widget: &gtk::Box, selecting: bool, selected: bool) 
 
 #[cfg(test)]
 mod tests {
-    use super::row_index;
+    use super::{UNBOUND_ROW, folder_row_name, queue_row_name, row_index, video_row_name};
 
     #[test]
     fn row_index_reads_both_row_names() {
-        assert_eq!(row_index("video:4"), Some(4));
-        assert_eq!(row_index("q:2:9f3a0c"), Some(2));
-        assert_eq!(row_index("folder:/home/videos"), None);
-        assert_eq!(row_index("unbound"), None);
+        assert_eq!(row_index(&video_row_name(4)), Some(4));
+        assert_eq!(row_index(&queue_row_name(2, 0x009f_3a0c)), Some(2));
+        assert_eq!(row_index(&folder_row_name("/home/videos")), None);
+        assert_eq!(row_index(UNBOUND_ROW), None);
+        for name in ["video:", "video:-1", "video:1.5", "audio:3", "3"] {
+            assert_eq!(row_index(name), None, "{name}");
+        }
     }
 }

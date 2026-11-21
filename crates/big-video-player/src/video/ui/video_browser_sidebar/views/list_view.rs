@@ -5,7 +5,10 @@ use gtk::{gio, glib};
 
 use super::super::BrowserState;
 use super::model::{build_filter, build_store, finish_view};
-use super::rows::{attach_context_menu, attach_context_menu_keys, set_accent, show_selected};
+use super::rows::{
+    UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, folder_row_name, set_accent,
+    show_selected, video_row_name,
+};
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 
 /// ListView factory: icon + name + a metadata caption line per row.
@@ -110,7 +113,7 @@ pub(crate) fn build_list_view(
                     meta.set_visible(false);
                     row.remove_css_class("playlist-current");
                     show_selected(&row, false, false);
-                    row.set_widget_name(&format!("folder:{}", entry.path));
+                    row.set_widget_name(&folder_row_name(&entry.path));
                     item.set_accessible_label(&entry.display_name);
                 }
                 EntryKind::Video => {
@@ -142,7 +145,7 @@ pub(crate) fn build_list_view(
                     meta.set_visible(true);
                     meta.set_label("");
 
-                    let token = format!("video:{}", entry.index);
+                    let token = video_row_name(entry.index);
                     row.set_widget_name(&token);
                     if state.scan_generation.get() != generation {
                         return;
@@ -158,7 +161,7 @@ pub(crate) fn build_list_view(
             return;
         };
         if let Some(row) = item.child().and_downcast::<gtk::Box>() {
-            row.set_widget_name("unbound");
+            row.set_widget_name(UNBOUND_ROW);
         }
     });
 

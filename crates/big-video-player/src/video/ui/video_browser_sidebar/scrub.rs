@@ -75,13 +75,8 @@ pub(super) fn wire_card_hover(state: &Rc<BrowserState>, card: &gtk::Box, picture
 
 /// The bound video path for a card, via its `video:{index}` widget name.
 fn video_path_of(state: &Rc<BrowserState>, card: &gtk::Box) -> Option<String> {
-    let card_index = parse_card_index(&card.widget_name())?;
+    let card_index = super::views::rows::row_index(&card.widget_name())?;
     state.item_at(card_index)
-}
-
-/// Card index encoded in a grid card's `video:{index}` widget name.
-fn parse_card_index(name: &str) -> Option<usize> {
-    name.strip_prefix("video:")?.parse::<usize>().ok()
 }
 
 /// On first hover for a path, snapshot the original thumbnail and kick off the
@@ -221,17 +216,6 @@ fn sample_time_secs(frame_index: usize, duration: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn parse_card_index_accepts_prefixed_number_only() {
-        assert_eq!(parse_card_index("video:0"), Some(0));
-        assert_eq!(parse_card_index("video:42"), Some(42));
-        assert_eq!(parse_card_index("video:"), None);
-        assert_eq!(parse_card_index("video:-1"), None);
-        assert_eq!(parse_card_index("video:1.5"), None);
-        assert_eq!(parse_card_index("audio:3"), None);
-        assert_eq!(parse_card_index("3"), None);
-    }
 
     #[test]
     fn frame_index_none_without_width_or_frames() {

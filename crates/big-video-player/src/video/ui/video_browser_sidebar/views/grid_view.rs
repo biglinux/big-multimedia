@@ -6,7 +6,8 @@ use gtk::{gdk, gio, glib};
 use super::super::BrowserState;
 use super::model::{build_filter, build_store, finish_view};
 use super::rows::{
-    attach_context_menu, attach_context_menu_keys, centered_icon, set_accent, show_selected,
+    UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
+    set_accent, show_selected, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -55,7 +56,7 @@ pub(crate) fn build_grid_view(
             return;
         };
         if let Some(card) = item.child().and_downcast::<gtk::Box>() {
-            card.set_widget_name("unbound");
+            card.set_widget_name(UNBOUND_ROW);
         }
     });
 
@@ -255,7 +256,7 @@ fn bind_folder_card(w: &CardWidgets, entry: &PlaylistEntry, icon: &str) {
     w.name.remove_css_class("accent");
     w.card.remove_css_class("playlist-card-active");
     show_selected(&w.card, false, false);
-    w.card.set_widget_name(&format!("folder:{}", entry.path));
+    w.card.set_widget_name(&folder_row_name(&entry.path));
     w.card
         .update_property(&[gtk::accessible::Property::Label(&entry.display_name)]);
 }
@@ -296,7 +297,7 @@ fn bind_video_card(
     w.select_check.set_visible(selecting);
     show_selected(&w.card, selecting, selected);
 
-    let token = format!("video:{}", entry.index);
+    let token = video_row_name(entry.index);
     w.card.set_widget_name(&token);
     w.card
         .update_property(&[gtk::accessible::Property::Label(&entry.display_name)]);

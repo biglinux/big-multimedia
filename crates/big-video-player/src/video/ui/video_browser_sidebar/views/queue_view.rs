@@ -5,7 +5,10 @@ use gtk::{gdk, gio, glib};
 
 use super::super::{BrowserState, chrome};
 use super::model::{build_filter, build_store, finish_view};
-use super::rows::{attach_context_menu, attach_context_menu_keys, row_index, set_accent};
+use super::rows::{
+    UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, queue_row_name, row_index,
+    set_accent,
+};
 use crate::i18n::i18n;
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -51,7 +54,7 @@ pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gt
             return;
         };
         if let Some(row) = item.child().and_downcast::<gtk::Box>() {
-            row.set_widget_name("unbound");
+            row.set_widget_name(UNBOUND_ROW);
         }
     });
 
@@ -330,7 +333,7 @@ fn bind_queue_row(state: &Rc<BrowserState>, queue_cell: &gtk::ListItem, generati
         use std::hash::{Hash, Hasher};
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         entry.path.hash(&mut hasher);
-        format!("q:{}:{:x}", entry.index, hasher.finish())
+        queue_row_name(entry.index, hasher.finish())
     };
     row.set_widget_name(&token);
     if state.scan_generation.get() != generation {
