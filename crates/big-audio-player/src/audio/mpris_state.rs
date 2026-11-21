@@ -69,7 +69,7 @@ impl SharedMprisState {
 /// `AudioShell::apply_resolved_art`, which offloads it via `spawn_blocking_result`).
 pub(crate) fn save_mpris_art(data: &[u8]) -> Option<String> {
     let cache_dir = big_os_kit::xdg_dirs::cache_dir()?
-        .join("big-audio-player")
+        .join(crate::config::audio::CONFIG_DIR)
         .join("mpris-art-cache");
     write_cached_art(&cache_dir, data)
 }

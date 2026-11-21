@@ -222,7 +222,7 @@ fn is_image_path(path: &Path) -> bool {
 /// cache miss. The cache key folds in the source path and mtime so a changed
 /// wallpaper (re)blurs. `None` if ffmpeg is unavailable or fails.
 fn ensure_blurred(source: &Path) -> Option<PathBuf> {
-    let cache_dir = big_os_kit::xdg_dirs::cache_dir()?.join("big-video-player");
+    let cache_dir = big_os_kit::xdg_dirs::cache_dir()?.join(crate::config::video::CONFIG_DIR);
     std::fs::create_dir_all(&cache_dir).ok()?;
 
     let mtime = big_os_kit::storage::modified_secs(source).unwrap_or(0);
@@ -259,7 +259,7 @@ pub(super) fn tv_backdrop(video: &str, seconds: f64) -> Option<PathBuf> {
     if !Path::new(video).is_absolute() {
         return None;
     }
-    let cache_dir = big_os_kit::xdg_dirs::cache_dir()?.join("big-video-player");
+    let cache_dir = big_os_kit::xdg_dirs::cache_dir()?.join(crate::config::video::CONFIG_DIR);
     std::fs::create_dir_all(&cache_dir).ok()?;
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     video.hash(&mut hasher);
