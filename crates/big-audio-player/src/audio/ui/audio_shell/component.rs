@@ -369,19 +369,9 @@ impl Component for AudioShell {
                 }
             });
         }
-        let manage_folders_sender = sender.input_sender().clone();
-        big_app_kit::desktop::install_action(&win_actions, "add-folder", move || {
-            let _ = manage_folders_sender.send(AudioShellInput::ShowManageFolders);
-        });
 
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
         super::keyboard::wire_keyboard_shortcuts(&root, &settings, &sender);
-
-        // Main-menu window actions (the hamburger menu's GMenu references these).
-        let eq_sender = sender.input_sender().clone();
-        big_app_kit::desktop::install_action(&win_actions, "show-equalizer", move || {
-            let _ = eq_sender.send(AudioShellInput::ShowEqualizer);
-        });
 
         // Appearance: apply the saved palette + high-contrast now, and let the dialog re-apply live through the
         // same two slots, which leave the display with this content.
@@ -418,13 +408,6 @@ impl Component for AudioShell {
         }
 
         {
-            let input = sender.input_sender().clone();
-            big_app_kit::desktop::install_action(&win_actions, "show-preferences", move || {
-                let _ = input.send(AudioShellInput::ShowPreferences);
-            });
-        }
-
-        {
             let root_weak = root.downgrade();
             let s = settings.clone();
             big_app_kit::desktop::install_action(&win_actions, "show-shortcuts", move || {
@@ -445,41 +428,36 @@ impl Component for AudioShell {
             });
         }
 
-        // Cast / Sleep Timer / Smartphone: actions send shell inputs (the shell
-        // owns feature-gated cast state, timer state, and the current file path).
-        let cast_sender = sender.input_sender().clone();
-        big_app_kit::desktop::install_action(&win_actions, "show-cast", move || {
-            let _ = cast_sender.send(AudioShellInput::ShowCast);
-        });
-
-        let smartphone_sender = sender.input_sender().clone();
-        big_app_kit::desktop::install_action(&win_actions, "show-smartphone", move || {
-            let _ = smartphone_sender.send(AudioShellInput::ShowSmartphone);
-        });
-
-        let sleep_sender = sender.input_sender().clone();
-        big_app_kit::desktop::install_action(&win_actions, "sleep-timer", move || {
-            let _ = sleep_sender.send(AudioShellInput::ShowSleepTimer);
-        });
-
-        let playlists_sender = sender.input_sender().clone();
-        big_app_kit::desktop::install_action(&win_actions, "show-manage-playlists", move || {
-            let _ = playlists_sender.send(AudioShellInput::ShowManagePlaylists);
-        });
-
-        // Cutting and converting happen in the audio converter GUI; grey both
-        // out when it is not installed.
+        // Main-menu window actions that only ask the shell (the hamburger menu's
+        // GMenu references these). Cutting and converting happen in the audio
+        // converter GUI: both are greyed out when it is not installed.
         let converter = converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER);
-        let trim_sender = sender.input_sender().clone();
-        big_app_kit::desktop::install_action(&win_actions, "trim-export", move || {
-            let _ = trim_sender.send(AudioShellInput::ShowTrimExport);
-        })
-        .set_enabled(converter);
-        let convert_sender = sender.input_sender().clone();
-        big_app_kit::desktop::install_action(&win_actions, "convert", move || {
-            let _ = convert_sender.send(AudioShellInput::ConvertTrack);
-        })
-        .set_enabled(converter);
+        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 9] = [
+            ("add-folder", || AudioShellInput::ShowManageFolders, true),
+            ("show-equalizer", || AudioShellInput::ShowEqualizer, true),
+            (
+                "show-preferences",
+                || AudioShellInput::ShowPreferences,
+                true,
+            ),
+            ("show-cast", || AudioShellInput::ShowCast, true),
+            ("show-smartphone", || AudioShellInput::ShowSmartphone, true),
+            ("sleep-timer", || AudioShellInput::ShowSleepTimer, true),
+            (
+                "show-manage-playlists",
+                || AudioShellInput::ShowManagePlaylists,
+                true,
+            ),
+            ("trim-export", || AudioShellInput::ShowTrimExport, converter),
+            ("convert", || AudioShellInput::ConvertTrack, converter),
+        ];
+        for (name, message, enabled) in shell_actions {
+            let input = sender.input_sender().clone();
+            big_app_kit::desktop::install_action(&win_actions, name, move || {
+                let _ = input.send(message());
+            })
+            .set_enabled(enabled);
+        }
 
         // The database opens off the GTK thread with the queue restore; mpv is
         // built once here and its event loop forwards PlayerEvents.
