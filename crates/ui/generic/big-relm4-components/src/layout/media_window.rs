@@ -259,10 +259,9 @@ impl MediaNotice {
     #[must_use]
     pub fn new() -> Self {
         let notice = Self {
-            banner: adw::Banner::builder().revealed(false).build(),
+            banner: plain_banner(),
             action: Rc::default(),
         };
-        make_banner_title_selectable(&notice.banner);
         let action = notice.action.clone();
         notice.banner.connect_button_clicked(move |banner| {
             banner.set_revealed(false);
@@ -299,13 +298,21 @@ impl MediaNotice {
     }
 }
 
-/// Let the person select and copy `banner`'s title, which may carry an error
-/// to report. `AdwBanner` has no property for it; its title is the one label
-/// outside its button.
-pub fn make_banner_title_selectable(banner: &adw::Banner) {
+/// A hidden banner whose title is plain text the person can select and copy.
+/// `AdwBanner` reads its title as Pango markup, so an error or a file name
+/// with `&` or `<` in it would show nothing; it has no property for a
+/// selectable title, which is the one label outside its button.
+#[must_use]
+pub fn plain_banner() -> adw::Banner {
+    #[expect(clippy::disallowed_methods, reason = "the owner of plain-text banners")]
+    let banner = adw::Banner::builder()
+        .use_markup(false)
+        .revealed(false)
+        .build();
     if let Some(title) = label_outside_buttons(banner.upcast_ref()) {
         title.set_selectable(true);
     }
+    banner
 }
 
 fn label_outside_buttons(widget: &gtk::Widget) -> Option<gtk::Label> {
@@ -762,19 +769,20 @@ fn bounded_immersion_idle_timeout_ms(idle_timeout: std::time::Duration) -> u64 {
 mod tests {
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn notice_title_is_selectable() {
+    fn notice_title_is_selectable_plain_text() {
         use adw::prelude::*;
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");
         let notice = super::MediaNotice::new();
-        notice.show("The music library could not be opened: disk I/O error");
+        let message = "The music library could not be opened: Tom & Jerry <live>.db";
+        notice.show(message);
         let mut selectable = Vec::new();
         let mut pending = vec![notice.widget().clone().upcast::<gtk::Widget>()];
         while let Some(widget) = pending.pop() {
             if let Some(label) = widget.downcast_ref::<gtk::Label>()
                 && label.is_selectable()
             {
-                selectable.push(label.label().to_string());
+                selectable.push(label.text().to_string());
             }
             let mut child = widget.first_child();
             while let Some(current) = child {
@@ -782,10 +790,7 @@ mod tests {
                 pending.push(current);
             }
         }
-        assert_eq!(
-            selectable,
-            ["The music library could not be opened: disk I/O error"]
-        );
+        assert_eq!(selectable, [message]);
     }
 
     use super::BigMediaImmersionGuardSnapshot;

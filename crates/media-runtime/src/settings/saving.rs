@@ -10,10 +10,8 @@ use std::rc::Rc;
 /// appears with a retry action only when the store reports a failed or
 /// unconfirmed write.
 pub fn attach_save_status_banner(page: &adw::PreferencesPage, settings: &Settings) {
-    let banner = adw::Banner::builder()
-        .button_label(i18n("Retry Saving"))
-        .revealed(false)
-        .build();
+    let banner = big_relm4_components::layout::media_window::plain_banner();
+    banner.set_button_label(Some(&i18n("Retry Saving")));
     page.set_banner(Some(&banner));
     let store = settings.clone();
     banner.connect_button_clicked(move |_| {
