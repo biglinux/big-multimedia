@@ -27,7 +27,10 @@ pub struct SecretService<'a> {
 }
 /// Item scopes this program owns, with the label the keyring shows for their
 /// items; any other scope is refused.
-const SCOPES: &[(&str, &str)] = &[("iptv", "Big Multimedia IPTV provider")];
+const SCOPES: &[(&str, &str)] = &[(IPTV_SCOPE, "Big Multimedia IPTV provider")];
+
+/// Scope of the IPTV providers' passwords.
+pub const IPTV_SCOPE: &str = "iptv";
 /// The keyring label of an item, or an error for a scope or id not ours. Ids
 /// come from [`crate::random::random_hex_id`].
 fn item_label(scope: &str, id: &str) -> io::Result<&'static str> {

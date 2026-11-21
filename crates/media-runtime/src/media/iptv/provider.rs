@@ -18,7 +18,7 @@ use big_os_kit::keyring::Vault;
 use serde::{Deserialize, Serialize};
 
 /// Keyring scope of the provider secrets.
-pub const SECRET_SCOPE: &str = "iptv";
+pub const SECRET_SCOPE: &str = big_os_kit::keyring::IPTV_SCOPE;
 
 /// Source kinds understood by the IPTV subsystem.
 ///
