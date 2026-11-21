@@ -300,12 +300,23 @@ impl Settings {
         self.boolean(key.0)
     }
 
+    /// The noise reduction strength; a hand-edited negative value reads as off.
+    #[must_use]
+    pub fn noise_strength(&self) -> f64 {
+        self.get_double(keys::NOISE_STRENGTH).max(0.0)
+    }
+
+    /// The voice detector's sensitivity, 1 (sensitive) to 5 (strict).
+    #[must_use]
+    pub fn noise_voice_sensitivity(&self) -> u8 {
+        u8::try_from(self.get_int(keys::NOISE_VOICE_SENSITIVITY).clamp(1, 5)).unwrap_or(3)
+    }
+
     /// The voice sensitivity when the noise reduction keeps only speech.
     #[must_use]
     pub fn noise_voice_only(&self) -> Option<u8> {
-        self.get_bool(keys::NOISE_VOICE_ONLY).then(|| {
-            u8::try_from(self.get_int(keys::NOISE_VOICE_SENSITIVITY).clamp(1, 5)).unwrap_or(3)
-        })
+        self.get_bool(keys::NOISE_VOICE_ONLY)
+            .then(|| self.noise_voice_sensitivity())
     }
 
     /// Range of the Maximum Volume preference, in percent.

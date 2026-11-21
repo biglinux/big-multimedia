@@ -407,6 +407,16 @@ fn noise_voice_only_follows_switch() {
     assert_eq!(settings.noise_voice_only(), Some(2));
 }
 
+#[test]
+fn negative_noise_strength_reads_off() {
+    let settings = Settings::memory_only();
+    assert_eq!(settings.noise_strength(), 0.0);
+    settings.put_double(keys::NOISE_STRENGTH, 0.6);
+    assert_eq!(settings.noise_strength(), 0.6);
+    settings.put_double(keys::NOISE_STRENGTH, -0.4);
+    assert_eq!(settings.noise_strength(), 0.0);
+}
+
 /// The file cap is 1 MiB; one text value is at most 64 KiB.
 #[test]
 fn serialize_refuses_oversized_file() {

@@ -40,7 +40,7 @@ pub fn rebuild_filters(
     eq_gains: &[f64; 10],
     mpv: &MpvBackend,
 ) {
-    let nr_strength = settings.get_double(keys::NOISE_STRENGTH).max(0.0);
+    let nr_strength = settings.noise_strength();
     let nr_model = settings.get_int(keys::NOISE_MODEL);
 
     let eq: Vec<(f64, f64)> = EQ_BAND_FREQUENCIES_F64
@@ -236,7 +236,7 @@ fn append_voice_only(
         i18n("Strict"),
         i18n("Very strict"),
     ];
-    let level = settings.get_int(keys::NOISE_VOICE_SENSITIVITY).clamp(1, 5);
+    let level = i32::from(settings.noise_voice_sensitivity());
     let (heading, level_name, scale) = detection_controls(level, &names);
     let detection = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -263,7 +263,7 @@ fn append_voice_only(
         let level_name = level_name.downgrade();
         scale.connect_value_changed(move |scale| {
             let level = scale.value().round().clamp(1.0, 5.0) as i32;
-            if s.get_int(keys::NOISE_VOICE_SENSITIVITY) == level {
+            if i32::from(s.noise_voice_sensitivity()) == level {
                 return;
             }
             let _ = s.put_int(keys::NOISE_VOICE_SENSITIVITY, level);

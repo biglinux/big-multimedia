@@ -60,7 +60,7 @@ impl Component for AudioShell {
                 LibraryGrouping::deserialize(&saved)
             }
         };
-        let initial_noise = settings.get_double(keys::NOISE_STRENGTH).max(0.0);
+        let initial_noise = settings.noise_strength();
         let initial_voice_active = initial_noise > 0.0;
         let initial_volume = settings.audio_volume_percent();
 

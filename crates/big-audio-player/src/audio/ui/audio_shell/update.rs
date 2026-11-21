@@ -66,7 +66,7 @@ impl AudioShell {
             AudioShellInput::Playback(out) => self.handle_playback(out, &sender),
             AudioShellInput::NoiseSettingsChanged => {
                 if let Some(mpv) = &self.mpv
-                    && self.settings.get_double(keys::NOISE_STRENGTH) > 0.0
+                    && self.settings.noise_strength() > 0.0
                 {
                     big_media_runtime::audio_effects::apply_voice_change(&self.settings, mpv);
                 }

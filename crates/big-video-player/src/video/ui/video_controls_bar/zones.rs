@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 
 use super::*;
-use crate::settings::keys;
 use crate::video::ui::appearance::layout::{CONTROLS, OsdControl, ZONE_KEYS};
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover,
@@ -305,7 +304,7 @@ pub(super) fn build_start_box(
         }
     });
 
-    let stored_noise_reduction_strength = settings.get_double(keys::NOISE_STRENGTH).max(0.0);
+    let stored_noise_reduction_strength = settings.noise_strength();
     let initial_noise_reduction_percent =
         (stored_noise_reduction_strength * 100.0).clamp(0.0, 100.0);
     let voice_strength = Rc::new(big_media_runtime::audio_effects::VoiceStrength::new(
@@ -333,7 +332,7 @@ pub(super) fn build_start_box(
             let mpv = mpv.clone();
             move || {
                 if let Some(mpv) = mpv.borrow().as_ref()
-                    && settings.get_double(keys::NOISE_STRENGTH) > 0.0
+                    && settings.noise_strength() > 0.0
                 {
                     big_media_runtime::audio_effects::apply_voice_change(&settings, mpv);
                 }
@@ -686,6 +685,7 @@ const UNMUTE_MINIMUM_VOLUME: f64 = 20.0;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings::keys;
 
     #[test]
     fn edit_export_items_are_window_actions() {
