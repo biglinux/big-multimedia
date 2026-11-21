@@ -133,7 +133,7 @@ fn name_prompts_keep_their_copy() {
     assert_eq!(
         rename_playlist_prompt_spec("Road Mix"),
         BigNamePromptSpec {
-            title: "Rename Playlist".into(),
+            title: "Rename playlist".into(),
             description: Some("New name".into()),
             entry_title: "Playlist name".into(),
             prefill: "Road Mix".to_string(),

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -68,6 +68,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "Відтворення / пауза"
@@ -151,7 +152,8 @@ msgid "Equalizer"
 msgstr "Еквалайзер"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "Перемкнути перемішування"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -516,6 +518,7 @@ msgstr ""
 "виконувався."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "Позиція перемотування"
 
@@ -590,7 +593,8 @@ msgstr "Швидкість"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "Покращення голосу"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -640,7 +644,8 @@ msgstr ""
 "порожню теку призначення та повторіть спробу."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr "Експортувати список відтворення"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -782,8 +787,9 @@ msgid "Close"
 msgstr "Закрити"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
+msgid "Open file"
 msgstr "Відкрити файл"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -858,7 +864,10 @@ msgstr ""
 "імпорт збережено."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "Додати до списку відтворення"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -868,13 +877,6 @@ msgstr "Списків відтворення ще немає"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "Новий список відтворення"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "Додати до списку відтворення"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -899,10 +901,6 @@ msgid "Add music folder"
 msgstr "Додати музичну теку"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "Додати музичну теку"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "Фільтр…"
@@ -913,7 +911,7 @@ msgstr "Пошук у бібліотеці"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "Музичні теки"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -934,10 +932,6 @@ msgstr ""
 "Ці теки скануються на наявність аудіофайлів. Вилучення теки припиняє її "
 "відстеження. Доріжки та оцінки зберігаються, доки ви явно не перевірите "
 "недоступні файли."
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "Музичні теки"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1263,10 +1257,6 @@ msgstr ""
 "Підтримувані формати: MP3, FLAC, OGG, M4A, OPUS, WAV та інші."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Відкрити файли"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "Відкрити файли"
 
@@ -1399,20 +1389,12 @@ msgid "Rename playlist"
 msgstr "Перейменувати список відтворення"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "Експортувати список відтворення"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "Видалити список відтворення"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "Назва нового списку відтворення"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "Перейменування списку відтворення"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1747,16 +1729,8 @@ msgid "Screenshots"
 msgstr "Знімки екрана"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "Перемкнути перемішування"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "Перемкнути режим повтору"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "Відкрити файл"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1774,6 +1748,7 @@ msgid "Paste and play"
 msgstr "Вставити та відтворити"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "Перейти до часу"
@@ -1791,6 +1766,7 @@ msgid "Toggle playlist sidebar"
 msgstr "Перемкнути бічну панель списку відтворення"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "Відомості про медіа"
 
@@ -1839,10 +1815,6 @@ msgstr "Файли і список відтворення"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "Налаштування"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "Відтворити/Пауза"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2192,6 +2164,7 @@ msgid "Predefined color grading looks"
 msgstr "Готові варіанти колірної корекції"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Пресет"
 
@@ -2679,10 +2652,6 @@ msgid "Copy"
 msgstr "Копіювати"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "Відомості про медіа"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "Копіювати все"
@@ -2771,10 +2740,6 @@ msgstr "Субтитри"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "Знімок екрана не збережено: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "Перейти до часу"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3205,7 +3170,7 @@ msgid "Thicker letters are easier to read"
 msgstr "Товщі літери легше читати"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "Контур і тінь"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3215,10 +3180,6 @@ msgstr "Контур робить текст читабельним на яск�
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "Стиль"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Контур і тінь"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3701,10 +3662,6 @@ msgstr "Попередня тека"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "Зупинено на {}"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "Позиція перемотування"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4249,10 +4206,6 @@ msgstr "Голоси"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
 msgstr "Електронна"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "Пресет:"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4802,10 +4755,6 @@ msgid "Voice"
 msgstr "Голос"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Покращення голосу"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Без звуку"
 
@@ -5135,10 +5084,6 @@ msgid "episodes"
 msgstr "випусків"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "Додавання RSS-стрічки"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "Вставте нижче URL RSS-стрічки подкаста."
 
@@ -5388,6 +5333,54 @@ msgstr "Змінити час фрагментів"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Вилучити цей фрагмент"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "Перемкнути перемішування"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "Покращення голосу"
+
+#~ msgid "Export Playlist"
+#~ msgstr "Експортувати список відтворення"
+
+#~ msgid "Open File"
+#~ msgstr "Відкрити файл"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "Додати до списку відтворення"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "Додати музичну теку"
+
+#~ msgid "Music Folders"
+#~ msgstr "Музичні теки"
+
+#~ msgid "Open Files"
+#~ msgstr "Відкрити файли"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "Перейменування списку відтворення"
+
+#~ msgid "Play/Pause"
+#~ msgstr "Відтворити/Пауза"
+
+#~ msgid "Media Information"
+#~ msgstr "Відомості про медіа"
+
+#~ msgid "Go to Time"
+#~ msgstr "Перейти до часу"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "Контур і тінь"
+
+#~ msgid "Seek Position"
+#~ msgstr "Позиція перемотування"
+
+#~ msgid "Preset:"
+#~ msgstr "Пресет:"
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "Додавання RSS-стрічки"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "Це назавжди видалить"

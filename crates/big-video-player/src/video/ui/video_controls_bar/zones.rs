@@ -283,7 +283,7 @@ pub(super) fn build_start_box(
     let voice_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     let voice_button = osd_button(
         "audio-input-microphone-symbolic",
-        &i18n("Voice Enhancement"),
+        &i18n("Voice enhancement"),
     );
     let voice_label = gtk::Label::builder()
         .label("0")

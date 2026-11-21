@@ -486,7 +486,7 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
         .build();
     page.content().append(&open_folder_button);
 
-    let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Close"), i18n("Open File")));
+    let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Close"), i18n("Open file")));
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
 

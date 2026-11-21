@@ -184,7 +184,7 @@ pub(in crate::audio::ui) fn save_queue_prompt_spec() -> BigNamePromptSpec {
 
 pub(super) fn rename_playlist_prompt_spec(current_name: &str) -> BigNamePromptSpec {
     BigNamePromptSpec {
-        title: i18n("Rename Playlist"),
+        title: i18n("Rename playlist"),
         description: Some(i18n("New name")),
         entry_title: i18n("Playlist name"),
         prefill: current_name.to_string(),

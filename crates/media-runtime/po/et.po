@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -66,6 +66,7 @@ msgstr "Kuvab praegust kaanepilti hägustatud taustana helijuhtelementide taga"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "Esita / peata"
@@ -149,7 +150,8 @@ msgid "Equalizer"
 msgstr "Ekvalaiser"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "Lülita juhuesitus sisse/välja"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -510,6 +512,7 @@ msgid "The library could not be read, so lyrics were not searched online."
 msgstr "Kogu ei saanud lugeda, seega laulusõnu võrgust ei otsitud."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "Kerimiskoht"
 
@@ -584,7 +587,8 @@ msgstr "Kiirus"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "Kõne parandus"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -634,7 +638,8 @@ msgstr ""
 "sihtkoht ja proovige uuesti."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr "Ekspordi esitusloend"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -770,8 +775,9 @@ msgid "Close"
 msgstr "Sulge"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
+msgid "Open file"
 msgstr "Ava fail"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -845,7 +851,10 @@ msgstr ""
 "säilitati."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "Lisa esitusloendisse"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -855,13 +864,6 @@ msgstr "Esitusloendeid pole veel"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "Uus esitusloend"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "Lisa esitusloendisse"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -886,10 +888,6 @@ msgid "Add music folder"
 msgstr "Lisa muusikakaust"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "Lisa muusikakaust"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "Filtreeri…"
@@ -900,7 +898,7 @@ msgstr "Otsi kogust"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "Muusikakaustad"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -921,10 +919,6 @@ msgstr ""
 "Neid kaustu skannitakse helifailide leidmiseks. Kausta eemaldamine lõpetab "
 "selle jälgimise. Lood ja hinnangud säilivad, kuni vaatate kättesaamatud "
 "failid selgesõnaliselt üle."
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "Muusikakaustad"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1246,10 +1240,6 @@ msgstr ""
 "Toetatud vormingud: MP3, FLAC, OGG, M4A, OPUS, WAV ja veel."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Ava failid"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "Ava failid"
 
@@ -1382,20 +1372,12 @@ msgid "Rename playlist"
 msgstr "Nimeta esitusloend ümber"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "Ekspordi esitusloend"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "Kustuta esitusloend"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "Uue esitusloendi nimi"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "Nimeta esitusloend ümber"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1730,16 +1712,8 @@ msgid "Screenshots"
 msgstr "Ekraanipildid"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "Lülita juhuesitus sisse/välja"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "Vaheta kordusrežiimi"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "Ava fail"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1757,6 +1731,7 @@ msgid "Paste and play"
 msgstr "Kleebi ja esita"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "Mine ajahetkele"
@@ -1774,6 +1749,7 @@ msgid "Toggle playlist sidebar"
 msgstr "Lülita esitusloendi külgriba sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "Meedia teave"
 
@@ -1822,10 +1798,6 @@ msgstr "Failid ja esitusloend"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "Seaded"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "Esita/Paus"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2175,6 +2147,7 @@ msgid "Predefined color grading looks"
 msgstr "Eelmääratletud värvitöötluse ilmed"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Eelseadistus"
 
@@ -2663,10 +2636,6 @@ msgid "Copy"
 msgstr "Kopeeri"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "Meedia teave"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "Kopeeri kõik"
@@ -2755,10 +2724,6 @@ msgstr "Subtiitrid"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "Ekraanipilti ei salvestatud: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "Mine ajahetkele"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3188,7 +3153,7 @@ msgid "Thicker letters are easier to read"
 msgstr "Paksemaid tähti on lihtsam lugeda"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "Kontuur ja vari"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3198,10 +3163,6 @@ msgstr "Kontuur hoiab teksti heledatel stseenidel loetavana"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "Stiil"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Kontuur ja vari"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3680,10 +3641,6 @@ msgstr "Eelmine kaust"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "Peatus kohal {}"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "Kerimiskoht"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4221,10 +4178,6 @@ msgstr "Hääled"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
 msgstr "Elektrooniline"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "Eelseadistus:"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4765,10 +4718,6 @@ msgid "Voice"
 msgstr "Hääl"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Kõne parandus"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Heli puudub"
 
@@ -5091,10 +5040,6 @@ msgid "episodes"
 msgstr "episoodi"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "Lisa RSS-voog"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "Kleepige podcasti RSS-voo URL allpool."
 
@@ -5340,6 +5285,54 @@ msgstr "Muuda lõikeaegu"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Eemalda see lõige"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "Lülita juhuesitus sisse/välja"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "Kõne parandus"
+
+#~ msgid "Export Playlist"
+#~ msgstr "Ekspordi esitusloend"
+
+#~ msgid "Open File"
+#~ msgstr "Ava fail"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "Lisa esitusloendisse"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "Lisa muusikakaust"
+
+#~ msgid "Music Folders"
+#~ msgstr "Muusikakaustad"
+
+#~ msgid "Open Files"
+#~ msgstr "Ava failid"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "Nimeta esitusloend ümber"
+
+#~ msgid "Play/Pause"
+#~ msgstr "Esita/Paus"
+
+#~ msgid "Media Information"
+#~ msgstr "Meedia teave"
+
+#~ msgid "Go to Time"
+#~ msgstr "Mine ajahetkele"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "Kontuur ja vari"
+
+#~ msgid "Seek Position"
+#~ msgstr "Kerimiskoht"
+
+#~ msgid "Preset:"
+#~ msgstr "Eelseadistus:"
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "Lisa RSS-voog"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "See kustutab jäädavalt"

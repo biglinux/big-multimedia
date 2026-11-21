@@ -128,7 +128,7 @@ fn main_menu() -> gio::Menu {
             "audio-menu-library",
             vec![
                 (i18n("Manage Playlists"), "win.show-manage-playlists"),
-                (i18n("Music Folders"), "win.add-folder"),
+                (i18n("Music folders"), "win.add-folder"),
             ],
         ),
         (
@@ -369,7 +369,7 @@ fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
     container.append(&subtitle);
 
     let open_files_button = build_button(
-        &BigButtonContentSpec::new("document-open-symbolic", i18n("Open Files"))
+        &BigButtonContentSpec::new("document-open-symbolic", i18n("Open files"))
             .accessible_label(i18n("Open files"))
             .css_classes(["suggested-action", "pill"]),
     );

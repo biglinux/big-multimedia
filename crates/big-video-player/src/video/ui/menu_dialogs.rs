@@ -49,7 +49,7 @@ impl VideoShell {
     /// there, on the TV when one plays.
     pub(super) fn show_goto_time_dialog(&self, root: &adw::ApplicationWindow) {
         let spec = BigNamePromptSpec {
-            title: i18n("Go to Time"),
+            title: i18n("Go to time"),
             description: Some(i18n("Use H:MM:SS, M:SS, or seconds.")),
             entry_title: i18n("Playback time"),
             prefill: playback_time(self.playback_position()),

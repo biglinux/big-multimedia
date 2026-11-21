@@ -231,7 +231,7 @@ impl AudioShell {
         };
         let parent = self.playlist_library_parent();
         let weak_parent = parent.as_ref().map(glib::object::ObjectExt::downgrade);
-        playlist_save_picker(i18n("Export Playlist")).save_optional(parent.as_ref(), move |path| {
+        playlist_save_picker(i18n("Export playlist")).save_optional(parent.as_ref(), move |path| {
             crate::settings::acknowledged_task(
                 false,
                 move || {

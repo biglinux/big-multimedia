@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -67,6 +67,7 @@ msgstr "הצגת העטיפה הנוכחית כרקע מטושטש מאחורי 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "ניגון / השהיה"
@@ -150,7 +151,8 @@ msgid "Equalizer"
 msgstr "אקולייזר"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "החלפת מצב ערבוב"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -504,6 +506,7 @@ msgid "The library could not be read, so lyrics were not searched online."
 msgstr "לא ניתן היה לקרוא את הספרייה, ולכן לא בוצע חיפוש מילים ברשת."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "מיקום חיפוש"
 
@@ -578,7 +581,8 @@ msgstr "מהירות"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "שיפור קול"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -626,7 +630,8 @@ msgid ""
 msgstr "הייצוא לא הושלם במלואו. הקבצים שפורסמו נשמרו; בחרו יעד ריק ונסו שוב."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr "ייצוא רשימת השמעה"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -759,8 +764,9 @@ msgid "Close"
 msgstr "סגירה"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
+msgid "Open file"
 msgstr "פתיחת קובץ"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -829,7 +835,10 @@ msgid ""
 msgstr "ייבוא רשימת ההשמעה לא הושלם במלואו. ייבואים שאומתו קודם לכן נשמרו."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "הוספה לרשימת השמעה"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -839,13 +848,6 @@ msgstr "אין עדיין רשימות השמעה"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "רשימת השמעה חדשה"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "הוספה לרשימת השמעה"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -870,10 +872,6 @@ msgid "Add music folder"
 msgstr "הוספת תיקיית מוזיקה"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "הוספת תיקיית מוזיקה"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "סינון…"
@@ -884,7 +882,7 @@ msgstr "חיפוש בספרייה"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "תיקיות מוזיקה"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -904,10 +902,6 @@ msgid ""
 msgstr ""
 "תיקיות אלה נסרקות לאיתור קובצי שמע. הסרת תיקייה מפסיקה את המעקב אחריה. "
 "רצועות ודירוגים נשמרים עד שתסקרו במפורש את הקבצים הלא זמינים."
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "תיקיות מוזיקה"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1230,10 +1224,6 @@ msgstr ""
 "פורמטים נתמכים: MP3, FLAC, OGG, M4A, OPUS, WAV ועוד."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "פתיחת קבצים"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "פתיחת קבצים"
 
@@ -1364,20 +1354,12 @@ msgid "Rename playlist"
 msgstr "שינוי שם רשימת השמעה"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "ייצוא רשימת השמעה"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "מחיקת רשימת השמעה"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "שם רשימת ההשמעה החדשה"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "שינוי שם רשימת השמעה"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1708,16 +1690,8 @@ msgid "Screenshots"
 msgstr "צילומי מסך"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "החלפת מצב ערבוב"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "מעבר בין מצבי חזרה"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "פתיחת קובץ"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1735,6 +1709,7 @@ msgid "Paste and play"
 msgstr "הדבקה וניגון"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "מעבר לזמן"
@@ -1752,6 +1727,7 @@ msgid "Toggle playlist sidebar"
 msgstr "הצגה/הסתרה של סרגל הצד של רשימת ההשמעה"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "מידע על המדיה"
 
@@ -1800,10 +1776,6 @@ msgstr "קבצים ורשימת השמעה"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "הגדרות"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "ניגון/השהיה"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2147,6 +2119,7 @@ msgid "Predefined color grading looks"
 msgstr "מראות מוגדרים מראש של תיקון צבע"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "הגדרה מוכנה"
 
@@ -2631,10 +2604,6 @@ msgid "Copy"
 msgstr "העתקה"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "מידע על המדיה"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "העתקת הכול"
@@ -2723,10 +2692,6 @@ msgstr "כתובית"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "צילום המסך לא נשמר: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "מעבר לזמן"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3146,7 +3111,7 @@ msgid "Thicker letters are easier to read"
 msgstr "אותיות עבות קלות יותר לקריאה"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "קו מתאר וצל"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3156,10 +3121,6 @@ msgstr "קו מתאר שומר על קריאות הטקסט בסצנות בהי�
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "סגנון"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "קו מתאר וצל"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3640,10 +3601,6 @@ msgstr "התיקייה הקודמת"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "נעצר ב-{}"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "מיקום חיפוש"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4187,10 +4144,6 @@ msgid "Electronic"
 msgstr "אלקטרוני"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "הגדרה מוכנה:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
 msgstr "פס אקולייזר"
 
@@ -4730,10 +4683,6 @@ msgid "Voice"
 msgstr "קול"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "שיפור קול"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "ללא קול"
 
@@ -5055,10 +5004,6 @@ msgid "episodes"
 msgstr "פרקים"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "הוספת הזנת RSS"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "הדביקו למטה את כתובת הזנת ה-RSS של הפודקאסט."
 
@@ -5302,6 +5247,54 @@ msgstr "עריכת זמני החיתוך"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "הסרת חיתוך זה"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "החלפת מצב ערבוב"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "שיפור קול"
+
+#~ msgid "Export Playlist"
+#~ msgstr "ייצוא רשימת השמעה"
+
+#~ msgid "Open File"
+#~ msgstr "פתיחת קובץ"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "הוספה לרשימת השמעה"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "הוספת תיקיית מוזיקה"
+
+#~ msgid "Music Folders"
+#~ msgstr "תיקיות מוזיקה"
+
+#~ msgid "Open Files"
+#~ msgstr "פתיחת קבצים"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "שינוי שם רשימת השמעה"
+
+#~ msgid "Play/Pause"
+#~ msgstr "ניגון/השהיה"
+
+#~ msgid "Media Information"
+#~ msgstr "מידע על המדיה"
+
+#~ msgid "Go to Time"
+#~ msgstr "מעבר לזמן"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "קו מתאר וצל"
+
+#~ msgid "Seek Position"
+#~ msgstr "מיקום חיפוש"
+
+#~ msgid "Preset:"
+#~ msgstr "הגדרה מוכנה:"
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "הוספת הזנת RSS"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "פעולה זו תמחק לצמיתות את"

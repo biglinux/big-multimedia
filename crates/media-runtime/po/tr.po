@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -68,6 +68,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "Oynat / Duraklat"
@@ -151,7 +152,8 @@ msgid "Equalizer"
 msgstr "Ekolayzır"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "Karıştırmayı aç/kapat"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -511,6 +513,7 @@ msgid "The library could not be read, so lyrics were not searched online."
 msgstr "Kütüphane okunamadığı için şarkı sözleri çevrim içi aranmadı."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "Arama konumu"
 
@@ -585,7 +588,8 @@ msgstr "Hız"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "Ses iyileştirme"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -635,7 +639,8 @@ msgstr ""
 "hedef seçip yeniden deneyin."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr "Çalma listesini dışa aktar"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -773,9 +778,10 @@ msgid "Close"
 msgstr "Kapat"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
-msgstr "Dosyayı aç"
+msgid "Open file"
+msgstr "Dosya aç"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Saved radio stations could not be read."
@@ -844,7 +850,10 @@ msgstr ""
 "aktarmalar korundu."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "Çalma listesine ekle"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -854,13 +863,6 @@ msgstr "Henüz çalma listesi yok"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "Yeni çalma listesi"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "Çalma listesine ekle"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -885,10 +887,6 @@ msgid "Add music folder"
 msgstr "Müzik klasörü ekle"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "Müzik klasörü ekle"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "Süz…"
@@ -899,7 +897,7 @@ msgstr "Kütüphanede ara"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "Müzik klasörleri"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -920,10 +918,6 @@ msgstr ""
 "Bu klasörler ses dosyaları için taranır. Bir klasörü kaldırmak, onu izlemeyi "
 "durdurur. Kullanılamayan dosyaları açıkça gözden geçirene kadar parçalar ve "
 "derecelendirmeler korunur."
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "Müzik klasörleri"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1247,10 +1241,6 @@ msgstr ""
 "Desteklenen biçimler: MP3, FLAC, OGG, M4A, OPUS, WAV ve daha fazlası."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Dosyaları aç"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "Dosyaları aç"
 
@@ -1383,20 +1373,12 @@ msgid "Rename playlist"
 msgstr "Çalma listesini yeniden adlandır"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "Çalma listesini dışa aktar"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "Çalma listesini sil"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "Yeni çalma listesinin adı"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "Çalma listesini yeniden adlandır"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1731,16 +1713,8 @@ msgid "Screenshots"
 msgstr "Ekran görüntüleri"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "Karıştırmayı aç/kapat"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "Tekrar kipleri arasında geçiş yap"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "Dosya aç"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1758,6 +1732,7 @@ msgid "Paste and play"
 msgstr "Yapıştır ve oynat"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "Zamana git"
@@ -1775,6 +1750,7 @@ msgid "Toggle playlist sidebar"
 msgstr "Çalma listesi kenar çubuğunu aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "Ortam bilgileri"
 
@@ -1823,10 +1799,6 @@ msgstr "Dosyalar ve çalma listesi"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "Ayarlar"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "Oynat/Duraklat"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2179,6 +2151,7 @@ msgid "Predefined color grading looks"
 msgstr "Önceden tanımlı renk derecelendirme görünümleri"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Ön ayar"
 
@@ -2665,10 +2638,6 @@ msgid "Copy"
 msgstr "Kopyala"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "Ortam bilgileri"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "Tümünü kopyala"
@@ -2757,10 +2726,6 @@ msgstr "Altyazı"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "Ekran görüntüsü kaydedilmedi: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "Zamana git"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3191,7 +3156,7 @@ msgid "Thicker letters are easier to read"
 msgstr "Kalın harfler daha kolay okunur"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "Dış çizgi ve gölge"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3201,10 +3166,6 @@ msgstr "Dış çizgi, metnin parlak sahnelerde okunabilir kalmasını sağlar"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "Stil"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Dış çizgi ve gölge"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3678,10 +3639,6 @@ msgstr "Önceki klasör"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "{} konumunda durdu"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "Arama konumu"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4219,10 +4176,6 @@ msgid "Electronic"
 msgstr "Elektronik"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "Ön ayar:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
 msgstr "Ekolayzır bandı"
 
@@ -4757,10 +4710,6 @@ msgid "Voice"
 msgstr "Ses"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Ses iyileştirme"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Ses yok"
 
@@ -5085,10 +5034,6 @@ msgid "episodes"
 msgstr "bölüm"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "RSS akışı ekle"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "Podcast RSS akışı URL'sini aşağıya yapıştırın."
 
@@ -5338,6 +5283,54 @@ msgstr "Kesim zamanlarını düzenle"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Bu kesimi kaldır"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "Karıştırmayı aç/kapat"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "Ses iyileştirme"
+
+#~ msgid "Export Playlist"
+#~ msgstr "Çalma listesini dışa aktar"
+
+#~ msgid "Open File"
+#~ msgstr "Dosyayı aç"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "Çalma listesine ekle"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "Müzik klasörü ekle"
+
+#~ msgid "Music Folders"
+#~ msgstr "Müzik klasörleri"
+
+#~ msgid "Open Files"
+#~ msgstr "Dosyaları aç"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "Çalma listesini yeniden adlandır"
+
+#~ msgid "Play/Pause"
+#~ msgstr "Oynat/Duraklat"
+
+#~ msgid "Media Information"
+#~ msgstr "Ortam bilgileri"
+
+#~ msgid "Go to Time"
+#~ msgstr "Zamana git"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "Dış çizgi ve gölge"
+
+#~ msgid "Seek Position"
+#~ msgstr "Arama konumu"
+
+#~ msgid "Preset:"
+#~ msgstr "Ön ayar:"
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "RSS akışı ekle"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "Bu işlem kalıcı olarak silecek:"

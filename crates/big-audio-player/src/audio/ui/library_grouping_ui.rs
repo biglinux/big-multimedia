@@ -210,7 +210,7 @@ fn build_add_folder_button(sender: &ComponentSender<LibraryPanel>) -> gtk::Butto
     add_folder_button.connect_clicked(move |button| {
         let parent = button.root().and_downcast::<gtk::Window>();
         let out = out.clone();
-        big_app_kit::file_dialogs::FilePicker::open_folder(i18n("Add Music Folder"))
+        big_app_kit::file_dialogs::FilePicker::open_folder(i18n("Add music folder"))
             .select_folder_optional(parent.as_ref(), move |path| {
                 let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
             });

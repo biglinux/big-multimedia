@@ -149,7 +149,7 @@ pub fn create_equalizer_content(
         .margin_bottom(4)
         .build();
 
-    let preset_label = gtk::Label::new(Some(&i18n("Preset:")));
+    let preset_label = gtk::Label::new(Some(&i18n("Preset")));
 
     let preset_names: Vec<String> = presets().iter().map(|p| i18n(p.name)).collect();
     let preset_refs: Vec<&str> = preset_names.iter().map(String::as_str).collect();

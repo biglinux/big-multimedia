@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -66,6 +66,7 @@ msgstr "Показване на текущата обложка като зам�
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "Изпълнение / Пауза"
@@ -149,7 +150,8 @@ msgid "Equalizer"
 msgstr "Еквалайзер"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "Превключване на разбъркването"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -513,6 +515,7 @@ msgstr ""
 "търсени онлайн."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "Позиция на превъртане"
 
@@ -587,7 +590,8 @@ msgstr "Скорост"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "Подобряване на гласа"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -637,7 +641,8 @@ msgstr ""
 "изберете празно местоназначение и опитайте отново."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr "Експорт на списъка за изпълнение"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -781,8 +786,9 @@ msgid "Close"
 msgstr "Затваряне"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
+msgid "Open file"
 msgstr "Отваряне на файл"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -857,7 +863,10 @@ msgstr ""
 "потвърдените внасяния са запазени."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "Добавяне към списък за изпълнение"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -867,13 +876,6 @@ msgstr "Още няма списъци за изпълнение"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "Нов списък за изпълнение"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "Добавяне към списък за изпълнение"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -898,10 +900,6 @@ msgid "Add music folder"
 msgstr "Добавяне на музикална папка"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "Добавяне на музикална папка"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "Филтриране…"
@@ -912,7 +910,7 @@ msgstr "Търсене във фонотеката"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "Музикални папки"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -933,10 +931,6 @@ msgstr ""
 "Тези папки се сканират за аудио файлове. Премахването на папка спира "
 "наблюдението ѝ. Песните и оценките се запазват, докато изрично не прегледате "
 "недостъпните файлове."
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "Музикални папки"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1262,10 +1256,6 @@ msgstr ""
 "Поддържани формати: MP3, FLAC, OGG, M4A, OPUS, WAV и други."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Отваряне на файлове"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "Отваряне на файлове"
 
@@ -1398,20 +1388,12 @@ msgid "Rename playlist"
 msgstr "Преименуване на списъка за изпълнение"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "Експорт на списъка за изпълнение"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "Изтриване на списъка за изпълнение"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "Име на новия списък за изпълнение"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "Преименуване на списъка за изпълнение"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1747,16 +1729,8 @@ msgid "Screenshots"
 msgstr "Снимки на екрана"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "Превключване на разбъркването"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "Смяна на режима на повторение"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "Отваряне на файл"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1774,6 +1748,7 @@ msgid "Paste and play"
 msgstr "Поставяне и изпълнение"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "Отиване на момент"
@@ -1791,6 +1766,7 @@ msgid "Toggle playlist sidebar"
 msgstr "Превключване на страничната лента със списъка за изпълнение"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "Информация за медията"
 
@@ -1839,10 +1815,6 @@ msgstr "Файлове и списък за изпълнение"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "Настройки"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "Изпълнение/Пауза"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2198,6 +2170,7 @@ msgid "Predefined color grading looks"
 msgstr "Предварително зададени цветови обработки"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Предварителна настройка"
 
@@ -2686,10 +2659,6 @@ msgid "Copy"
 msgstr "Копиране"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "Информация за медията"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "Копиране на всичко"
@@ -2778,10 +2747,6 @@ msgstr "Субтитри"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "Снимката на екрана не беше запазена: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "Отиване на момент"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3219,7 +3184,7 @@ msgid "Thicker letters are easier to read"
 msgstr "По-дебелите букви се четат по-лесно"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "Контур и сянка"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3229,10 +3194,6 @@ msgstr "Контурът запазва текста четлив върху с�
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "Стил"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Контур и сянка"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3713,10 +3674,6 @@ msgstr "Предишна папка"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "Спряно на {}"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "Позиция на превъртане"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4262,10 +4219,6 @@ msgid "Electronic"
 msgstr "Електронна"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "Предварителна настройка:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
 msgstr "Лента на еквалайзера"
 
@@ -4809,10 +4762,6 @@ msgid "Voice"
 msgstr "Глас"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Подобряване на гласа"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Без звук"
 
@@ -5141,10 +5090,6 @@ msgid "episodes"
 msgstr "епизода"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "Добавяне на RSS поток"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "Поставете по-долу URL адреса на RSS потока на подкаста."
 
@@ -5392,6 +5337,54 @@ msgstr "Редактиране на времената на изрязванет
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Премахване на това изрязване"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "Превключване на разбъркването"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "Подобряване на гласа"
+
+#~ msgid "Export Playlist"
+#~ msgstr "Експорт на списъка за изпълнение"
+
+#~ msgid "Open File"
+#~ msgstr "Отваряне на файл"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "Добавяне към списък за изпълнение"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "Добавяне на музикална папка"
+
+#~ msgid "Music Folders"
+#~ msgstr "Музикални папки"
+
+#~ msgid "Open Files"
+#~ msgstr "Отваряне на файлове"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "Преименуване на списъка за изпълнение"
+
+#~ msgid "Play/Pause"
+#~ msgstr "Изпълнение/Пауза"
+
+#~ msgid "Media Information"
+#~ msgstr "Информация за медията"
+
+#~ msgid "Go to Time"
+#~ msgstr "Отиване на момент"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "Контур и сянка"
+
+#~ msgid "Seek Position"
+#~ msgstr "Позиция на превъртане"
+
+#~ msgid "Preset:"
+#~ msgstr "Предварителна настройка:"
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "Добавяне на RSS поток"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "Това ще изтрие завинаги"

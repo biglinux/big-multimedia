@@ -595,7 +595,7 @@ fn present_add_feed_dialog(root: &gtk::Box, sender: &ComponentSender<PodcastPane
     };
 
     let spec = BigNamePromptSpec {
-        title: i18n("Add RSS Feed"),
+        title: i18n("Add RSS feed"),
         description: Some(i18n("Paste the podcast RSS feed URL below.")),
         entry_title: i18n("RSS feed URL"),
         prefill: String::new(),

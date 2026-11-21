@@ -83,7 +83,7 @@ pub(super) fn page(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::P
     page.add(&text);
 
     let outline = adw::PreferencesGroup::builder()
-        .title(i18n("Outline and Shadow"))
+        .title(i18n("Outline and shadow"))
         .description(i18n("An outline keeps text readable over bright scenes"))
         .build();
     add_combo_row(

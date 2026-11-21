@@ -45,7 +45,7 @@ pub fn show_video_media_details_dialog(
     file_path: &str,
 ) {
     let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Media Information"))
+        .title(i18n("Media information"))
         .content_width(500)
         .content_height(500)
         .build();

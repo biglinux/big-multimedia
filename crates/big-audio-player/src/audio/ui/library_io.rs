@@ -54,7 +54,7 @@ pub(super) fn show_manage_folders(
         MUSIC_FOLDERS_TIGHTENING_WIDTH,
     );
     page.root()
-        .update_property(&[gtk::accessible::Property::Label(&i18n("Music Folders"))]);
+        .update_property(&[gtk::accessible::Property::Label(&i18n("Music folders"))]);
 
     let content = page.content();
     content.set_spacing(14);
@@ -69,7 +69,7 @@ pub(super) fn show_manage_folders(
     content.append(&review);
 
     let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Music Folders"))
+        .title(i18n("Music folders"))
         .content_width(MUSIC_FOLDERS_DIALOG_WIDTH)
         .content_height(MUSIC_FOLDERS_DIALOG_HEIGHT)
         .build();

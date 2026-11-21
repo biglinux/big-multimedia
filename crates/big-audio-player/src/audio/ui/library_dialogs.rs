@@ -1,4 +1,4 @@
-//! Shared "Add to Playlist" picker for the library panel (push-model).
+//! Shared "Add to playlist" picker for the library panel (push-model).
 //!
 //! One dialog, reused by both the detail add-button column and the right-click
 //! context menu. The shell resolves the
@@ -39,7 +39,7 @@ struct AddToPlaylistDialogSpec {
 
 fn add_to_playlist_dialog_spec() -> AddToPlaylistDialogSpec {
     AddToPlaylistDialogSpec {
-        title: gettext_noop("Add to Playlist"),
+        title: gettext_noop("Add to playlist"),
         content_width: 420,
         content_height: 360,
         page_width: 420,
@@ -180,7 +180,7 @@ mod tests {
         assert_eq!(
             add_to_playlist_dialog_spec(),
             AddToPlaylistDialogSpec {
-                title: "Add to Playlist",
+                title: "Add to playlist",
                 content_width: 420,
                 content_height: 360,
                 page_width: 420,

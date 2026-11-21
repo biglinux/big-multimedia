@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -68,6 +68,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "再生 / 一時停止"
@@ -151,7 +152,8 @@ msgid "Equalizer"
 msgstr "イコライザー"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "シャッフルを切り替え"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -513,6 +515,7 @@ msgstr ""
 "ライブラリを読み込めなかったため、歌詞をオンラインで検索しませんでした。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "シーク位置"
 
@@ -587,7 +590,8 @@ msgstr "速度"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "音声強調"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -637,8 +641,9 @@ msgstr ""
 "空のフォルダーを選んで再試行してください。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
-msgstr "プレイリストを書き出し"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
+msgstr "プレイリストをエクスポート"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlist"
@@ -778,8 +783,9 @@ msgid "Close"
 msgstr "閉じる"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
+msgid "Open file"
 msgstr "ファイルを開く"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -852,7 +858,10 @@ msgstr ""
 "ポートは保持されています。"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "プレイリストに追加"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -862,13 +871,6 @@ msgstr "プレイリストはまだありません"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "新しいプレイリスト"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "プレイリストに追加"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -893,10 +895,6 @@ msgid "Add music folder"
 msgstr "ミュージックフォルダーを追加"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "ミュージックフォルダーを追加"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "絞り込み…"
@@ -907,7 +905,7 @@ msgstr "ライブラリを検索"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "ミュージックフォルダー"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -928,10 +926,6 @@ msgstr ""
 "これらのフォルダーでオーディオファイルをスキャンします。フォルダーを削除する"
 "と監視が停止します。トラックと評価は、利用できないファイルを明示的に確認する"
 "まで保持されます。"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "ミュージックフォルダー"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1254,10 +1248,6 @@ msgstr ""
 "対応フォーマット: MP3、FLAC、OGG、M4A、OPUS、WAV など。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "ファイルを開く"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "ファイルを開く"
 
@@ -1390,20 +1380,12 @@ msgid "Rename playlist"
 msgstr "プレイリスト名を変更"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "プレイリストをエクスポート"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "プレイリストを削除"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "新しいプレイリストの名前"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "プレイリスト名を変更"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1739,16 +1721,8 @@ msgid "Screenshots"
 msgstr "スクリーンショット"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "シャッフルを切り替え"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "リピートモードを切り替え"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "ファイルを開く"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1766,6 +1740,7 @@ msgid "Paste and play"
 msgstr "貼り付けて再生"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "時間を指定して移動"
@@ -1783,6 +1758,7 @@ msgid "Toggle playlist sidebar"
 msgstr "プレイリストサイドバーを切り替え"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "メディア情報"
 
@@ -1831,10 +1807,6 @@ msgstr "ファイルとプレイリスト"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "設定"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "再生/一時停止"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2185,6 +2157,7 @@ msgid "Predefined color grading looks"
 msgstr "あらかじめ用意されたカラーグレーディングの雰囲気"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "プリセット"
 
@@ -2676,10 +2649,6 @@ msgid "Copy"
 msgstr "コピー"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "メディア情報"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "すべてコピー"
@@ -2768,10 +2737,6 @@ msgstr "字幕"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "スクリーンショットは保存されませんでした: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "時間を指定して移動"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3204,7 +3169,7 @@ msgid "Thicker letters are easier to read"
 msgstr "太い文字のほうが読みやすくなります"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "縁取りと影"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3214,10 +3179,6 @@ msgstr "縁取りがあると、明るいシーンでも文字が読みやすく
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "スタイル"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "縁取りと影"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3692,10 +3653,6 @@ msgstr "前のフォルダー"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "{} で停止"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "シーク位置"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4238,10 +4195,6 @@ msgid "Electronic"
 msgstr "エレクトロニック"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "プリセット:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
 msgstr "イコライザーのバンド"
 
@@ -4781,10 +4734,6 @@ msgid "Voice"
 msgstr "音声"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "音声強調"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "音なし"
 
@@ -5108,10 +5057,6 @@ msgid "episodes"
 msgstr "エピソード"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "RSS フィードを追加"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "下にポッドキャストの RSS フィード URL を貼り付けてください。"
 
@@ -5366,6 +5311,54 @@ msgstr "カットの時間を編集"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "このカットを削除"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "シャッフルを切り替え"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "音声強調"
+
+#~ msgid "Export Playlist"
+#~ msgstr "プレイリストを書き出し"
+
+#~ msgid "Open File"
+#~ msgstr "ファイルを開く"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "プレイリストに追加"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "ミュージックフォルダーを追加"
+
+#~ msgid "Music Folders"
+#~ msgstr "ミュージックフォルダー"
+
+#~ msgid "Open Files"
+#~ msgstr "ファイルを開く"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "プレイリスト名を変更"
+
+#~ msgid "Play/Pause"
+#~ msgstr "再生/一時停止"
+
+#~ msgid "Media Information"
+#~ msgstr "メディア情報"
+
+#~ msgid "Go to Time"
+#~ msgstr "時間を指定して移動"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "縁取りと影"
+
+#~ msgid "Seek Position"
+#~ msgstr "シーク位置"
+
+#~ msgid "Preset:"
+#~ msgstr "プリセット:"
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "RSS フィードを追加"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "次の項目を完全に削除します"

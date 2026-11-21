@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -67,6 +67,7 @@ msgstr "將目前的封面顯示為音訊控制項後方的模糊背景"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "播放 / 暫停"
@@ -150,7 +151,8 @@ msgid "Equalizer"
 msgstr "等化器"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "切換隨機播放"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -501,6 +503,7 @@ msgid "The library could not be read, so lyrics were not searched online."
 msgstr "無法讀取資料庫，因此未在線上搜尋歌詞。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "定位位置"
 
@@ -575,7 +578,8 @@ msgstr "速度"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "人聲增強"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -623,7 +627,8 @@ msgid ""
 msgstr "匯出未完全完成。已發佈的檔案已保留；請選擇一個空的目的位置後重試。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr "匯出播放清單"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -755,8 +760,9 @@ msgid "Close"
 msgstr "關閉"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
+msgid "Open file"
 msgstr "開啟檔案"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -821,7 +827,10 @@ msgid ""
 msgstr "播放清單匯入未完全完成。先前已確認的匯入已保留。"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "加入播放清單"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -831,13 +840,6 @@ msgstr "尚無播放清單"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "新增播放清單"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "加入播放清單"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -862,10 +864,6 @@ msgid "Add music folder"
 msgstr "加入音樂資料夾"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "加入音樂資料夾"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "篩選…"
@@ -876,7 +874,7 @@ msgstr "搜尋資料庫"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "音樂資料夾"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -896,10 +894,6 @@ msgid ""
 msgstr ""
 "將掃描這些資料夾中的音訊檔案。移除資料夾只會停止監看它。在您明確檢查無法使用"
 "的檔案之前，曲目和評分都會保留。"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "音樂資料夾"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1213,10 +1207,6 @@ msgstr ""
 "支援的格式：MP3、FLAC、OGG、M4A、OPUS、WAV 等。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "開啟檔案"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "開啟檔案"
 
@@ -1347,20 +1337,12 @@ msgid "Rename playlist"
 msgstr "重新命名播放清單"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "匯出播放清單"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "刪除播放清單"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "新播放清單的名稱"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "重新命名播放清單"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1686,16 +1668,8 @@ msgid "Screenshots"
 msgstr "螢幕截圖"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "切換隨機播放"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "循環切換重複模式"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "開啟檔案"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1713,6 +1687,7 @@ msgid "Paste and play"
 msgstr "貼上並播放"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "跳至時間"
@@ -1730,6 +1705,7 @@ msgid "Toggle playlist sidebar"
 msgstr "切換播放清單側邊欄"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "媒體資訊"
 
@@ -1778,10 +1754,6 @@ msgstr "檔案與播放清單"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "設定"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "播放/暫停"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2125,6 +2097,7 @@ msgid "Predefined color grading looks"
 msgstr "預先定義的調色風格"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "預設"
 
@@ -2594,10 +2567,6 @@ msgid "Copy"
 msgstr "複製"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "媒體資訊"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "全部複製"
@@ -2686,10 +2655,6 @@ msgstr "字幕"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "螢幕截圖未儲存：{error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "跳至時間"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3104,7 +3069,7 @@ msgid "Thicker letters are easier to read"
 msgstr "較粗的字體更易閱讀"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "外框和陰影"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3114,10 +3079,6 @@ msgstr "外框可讓文字在明亮場景中保持清晰"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "樣式"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "外框和陰影"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3580,10 +3541,6 @@ msgstr "上一個資料夾"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "停在 {}"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "定位位置"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4116,10 +4073,6 @@ msgid "Electronic"
 msgstr "電子"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "預設："
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
 msgstr "等化器頻段"
 
@@ -4642,10 +4595,6 @@ msgid "Voice"
 msgstr "人聲"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "人聲增強"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "無聲音"
 
@@ -4967,10 +4916,6 @@ msgid "episodes"
 msgstr "集"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "加入 RSS 訂閱源"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "請在下方貼上 Podcast 的 RSS 訂閱源 URL。"
 
@@ -5213,6 +5158,54 @@ msgstr "編輯剪輯時間"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "移除此剪輯"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "切換隨機播放"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "人聲增強"
+
+#~ msgid "Export Playlist"
+#~ msgstr "匯出播放清單"
+
+#~ msgid "Open File"
+#~ msgstr "開啟檔案"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "加入播放清單"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "加入音樂資料夾"
+
+#~ msgid "Music Folders"
+#~ msgstr "音樂資料夾"
+
+#~ msgid "Open Files"
+#~ msgstr "開啟檔案"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "重新命名播放清單"
+
+#~ msgid "Play/Pause"
+#~ msgstr "播放/暫停"
+
+#~ msgid "Media Information"
+#~ msgstr "媒體資訊"
+
+#~ msgid "Go to Time"
+#~ msgstr "跳至時間"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "外框和陰影"
+
+#~ msgid "Seek Position"
+#~ msgstr "定位位置"
+
+#~ msgid "Preset:"
+#~ msgstr "預設："
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "加入 RSS 訂閱源"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "這將永久刪除"

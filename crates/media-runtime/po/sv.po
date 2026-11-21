@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -66,6 +66,7 @@ msgstr "Visar det aktuella omslaget som suddig bakgrund bakom ljudreglagen"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "Spela upp / Pausa"
@@ -149,7 +150,8 @@ msgid "Equalizer"
 msgstr "Equalizer"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "Växla blandning"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -512,6 +514,7 @@ msgstr ""
 "Biblioteket kunde inte läsas, så det söktes inte efter sångtexter på nätet."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "Sökposition"
 
@@ -586,7 +589,8 @@ msgstr "Hastighet"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "Röstförbättring"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -636,7 +640,8 @@ msgstr ""
 "målmapp och försök igen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr "Exportera spellista"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -773,8 +778,9 @@ msgid "Close"
 msgstr "Stäng"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
+msgid "Open file"
 msgstr "Öppna fil"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -846,7 +852,10 @@ msgstr ""
 "Spellisteimporten slutfördes inte helt. Tidigare bekräftade importer behölls."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "Lägg till i spellista"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -856,13 +865,6 @@ msgstr "Inga spellistor ännu"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "Ny spellista"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "Lägg till i spellista"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -887,10 +889,6 @@ msgid "Add music folder"
 msgstr "Lägg till musikmapp"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "Lägg till musikmapp"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "Filtrera…"
@@ -901,7 +899,7 @@ msgstr "Sök i biblioteket"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "Musikmappar"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -922,10 +920,6 @@ msgstr ""
 "De här mapparna skannas efter ljudfiler. Om du tar bort en mapp slutar den "
 "att övervakas. Spår och betyg behålls tills du uttryckligen granskar "
 "otillgängliga filer."
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "Musikmappar"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1249,10 +1243,6 @@ msgstr ""
 "Format som stöds: MP3, FLAC, OGG, M4A, OPUS, WAV med flera."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Öppna filer"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "Öppna filer"
 
@@ -1385,20 +1375,12 @@ msgid "Rename playlist"
 msgstr "Byt namn på spellista"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "Exportera spellista"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "Ta bort spellista"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "Namn på den nya spellistan"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "Byt namn på spellista"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1734,16 +1716,8 @@ msgid "Screenshots"
 msgstr "Skärmbilder"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "Växla blandning"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "Växla upprepningsläge"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "Öppna fil"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1761,6 +1735,7 @@ msgid "Paste and play"
 msgstr "Klistra in och spela upp"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "Gå till tid"
@@ -1778,6 +1753,7 @@ msgid "Toggle playlist sidebar"
 msgstr "Växla spellistans sidopanel"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "Mediainformation"
 
@@ -1826,10 +1802,6 @@ msgstr "Filer och spellista"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "Inställningar"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "Spela upp/Pausa"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2177,6 +2149,7 @@ msgid "Predefined color grading looks"
 msgstr "Fördefinierade färgkorrigeringslooks"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Förinställning"
 
@@ -2667,10 +2640,6 @@ msgid "Copy"
 msgstr "Kopiera"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "Mediainformation"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "Kopiera allt"
@@ -2759,10 +2728,6 @@ msgstr "Undertext"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "Skärmbilden sparades inte: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "Gå till tid"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3195,7 +3160,7 @@ msgid "Thicker letters are easier to read"
 msgstr "Tjockare bokstäver är lättare att läsa"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "Kontur och skugga"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3205,10 +3170,6 @@ msgstr "En kontur gör texten läsbar över ljusa scener"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "Stil"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Kontur och skugga"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3682,10 +3643,6 @@ msgstr "Föregående mapp"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "Stoppade vid {}"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "Sökposition"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4224,10 +4181,6 @@ msgstr "Röster"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
 msgstr "Elektronisk"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "Förinställning:"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4772,10 +4725,6 @@ msgid "Voice"
 msgstr "Röst"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Röstförbättring"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Inget ljud"
 
@@ -5097,10 +5046,6 @@ msgid "episodes"
 msgstr "avsnitt"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "Lägg till RSS-flöde"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "Klistra in podcastens RSS-flödes-URL nedan."
 
@@ -5349,6 +5294,54 @@ msgstr "Redigera klipptider"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Ta bort det här klippet"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "Växla blandning"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "Röstförbättring"
+
+#~ msgid "Export Playlist"
+#~ msgstr "Exportera spellista"
+
+#~ msgid "Open File"
+#~ msgstr "Öppna fil"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "Lägg till i spellista"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "Lägg till musikmapp"
+
+#~ msgid "Music Folders"
+#~ msgstr "Musikmappar"
+
+#~ msgid "Open Files"
+#~ msgstr "Öppna filer"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "Byt namn på spellista"
+
+#~ msgid "Play/Pause"
+#~ msgstr "Spela upp/Pausa"
+
+#~ msgid "Media Information"
+#~ msgstr "Mediainformation"
+
+#~ msgid "Go to Time"
+#~ msgstr "Gå till tid"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "Kontur och skugga"
+
+#~ msgid "Seek Position"
+#~ msgstr "Sökposition"
+
+#~ msgid "Preset:"
+#~ msgstr "Förinställning:"
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "Lägg till RSS-flöde"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "Detta tar permanent bort"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:55-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -63,6 +63,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr ""
@@ -146,7 +147,8 @@ msgid "Equalizer"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -496,6 +498,7 @@ msgid "The library could not be read, so lyrics were not searched online."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr ""
 
@@ -570,7 +573,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -618,7 +622,8 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -750,8 +755,9 @@ msgid "Close"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
+msgid "Open file"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -817,7 +823,10 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -826,13 +835,6 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -858,10 +860,6 @@ msgid "Add music folder"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr ""
@@ -872,7 +870,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -889,10 +887,6 @@ msgid ""
 "These folders are scanned for audio files. Removing a folder stops "
 "monitoring it. Tracks and ratings are kept until you explicitly review "
 "unavailable files."
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1205,10 +1199,6 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr ""
 
@@ -1339,19 +1329,11 @@ msgid "Rename playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1671,15 +1653,7 @@ msgid "Screenshots"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr ""
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
-msgstr ""
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1698,6 +1672,7 @@ msgid "Paste and play"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr ""
@@ -1715,6 +1690,7 @@ msgid "Toggle playlist sidebar"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr ""
 
@@ -1762,10 +1738,6 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -2106,6 +2078,7 @@ msgid "Predefined color grading looks"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr ""
 
@@ -2569,10 +2542,6 @@ msgid "Copy"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr ""
@@ -2660,10 +2629,6 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
 msgid "The screenshot was not saved: {error}"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
@@ -3076,7 +3041,7 @@ msgid "Thicker letters are easier to read"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3085,10 +3050,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3553,10 +3514,6 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
 msgid "Stopped at {}"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -4085,10 +4042,6 @@ msgid "Electronic"
 msgstr ""
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr ""
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
 msgstr ""
 
@@ -4608,10 +4561,6 @@ msgid "Voice"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr ""
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr ""
 
@@ -4928,10 +4877,6 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "episodes"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs

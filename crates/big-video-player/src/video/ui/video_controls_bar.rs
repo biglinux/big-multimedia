@@ -282,7 +282,7 @@ impl Component for VideoControlsBar {
             .draw_value(false)
             .css_classes(["seek-scale"])
             .build();
-        seek_bar.update_property(&[gtk::accessible::Property::Label(&i18n("Seek Position"))]);
+        seek_bar.update_property(&[gtk::accessible::Property::Label(&i18n("Seek position"))]);
 
         // Trim mode swaps the GtkScale for a dedicated cut timeline (a fully-owned
         // DrawingArea) in the same seek row, so the cut ranges + playhead align

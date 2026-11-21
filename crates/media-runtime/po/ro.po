@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 18:53-0300\n"
+"POT-Creation-Date: 2026-11-21 19:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -68,6 +68,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Play / Pause"
 msgstr "Redare / Pauză"
@@ -151,7 +152,8 @@ msgid "Equalizer"
 msgstr "Egalizator"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Toggle Shuffle"
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Toggle shuffle"
 msgstr "Comută amestecarea"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -514,6 +516,7 @@ msgstr ""
 "Biblioteca nu a putut fi citită, așa că versurile nu au fost căutate online."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "Poziție de derulare"
 
@@ -588,7 +591,8 @@ msgstr "Viteză"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Voice enhancement"
 msgstr "Îmbunătățirea vocii"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -638,7 +642,8 @@ msgstr ""
 "alegeți o destinație goală și încercați din nou."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "Export Playlist"
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Export playlist"
 msgstr "Exportă lista de redare"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -782,9 +787,10 @@ msgid "Close"
 msgstr "Închide"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open File"
-msgstr "Deschide fișierul"
+msgid "Open file"
+msgstr "Deschide fișier"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Saved radio stations could not be read."
@@ -859,7 +865,10 @@ msgstr ""
 "confirmate anterior au fost păstrate."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-msgid "Add to Playlist"
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+msgid "Add to playlist"
 msgstr "Adaugă la lista de redare"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -869,13 +878,6 @@ msgstr "Încă nu există liste de redare"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "Listă de redare nouă"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "Adaugă la lista de redare"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -900,10 +902,6 @@ msgid "Add music folder"
 msgstr "Adaugă un dosar de muzică"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "Adaugă un dosar de muzică"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "Filtrează…"
@@ -914,7 +912,7 @@ msgstr "Caută în bibliotecă"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music Folders"
+msgid "Music folders"
 msgstr "Dosare de muzică"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -935,10 +933,6 @@ msgstr ""
 "Aceste dosare sunt scanate pentru fișiere audio. Eliminarea unui dosar "
 "oprește monitorizarea lui. Piesele și evaluările sunt păstrate până când "
 "examinați explicit fișierele indisponibile."
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "Dosare de muzică"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -1266,10 +1260,6 @@ msgstr ""
 "Formate acceptate: MP3, FLAC, OGG, M4A, OPUS, WAV și altele."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Deschide fișiere"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open files"
 msgstr "Deschide fișiere"
 
@@ -1401,20 +1391,12 @@ msgid "Rename playlist"
 msgstr "Redenumește lista de redare"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "Exportă lista de redare"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
 msgstr "Șterge lista de redare"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "Numele noii liste de redare"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "Redenumește lista de redare"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1752,16 +1734,8 @@ msgid "Screenshots"
 msgstr "Capturi de ecran"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "Comută amestecarea"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle repeat mode"
 msgstr "Parcurge modurile de repetare"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "Deschide fișier"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1779,6 +1753,7 @@ msgid "Paste and play"
 msgstr "Lipește și redă"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Go to time"
 msgstr "Salt la moment"
@@ -1796,6 +1771,7 @@ msgid "Toggle playlist sidebar"
 msgstr "Comută bara laterală cu lista de redare"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
 msgstr "Informații media"
 
@@ -1844,10 +1820,6 @@ msgstr "Fișiere și listă de redare"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Settings"
 msgstr "Setări"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "Redare/Pauză"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2202,6 +2174,7 @@ msgid "Predefined color grading looks"
 msgstr "Aspecte predefinite de etalonare a culorilor"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Presetare"
 
@@ -2693,10 +2666,6 @@ msgid "Copy"
 msgstr "Copiază"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "Informații media"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "Copiază tot"
@@ -2785,10 +2754,6 @@ msgstr "Subtitrare"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "Captura de ecran nu a fost salvată: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "Salt la moment"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3225,7 +3190,7 @@ msgid "Thicker letters are easier to read"
 msgstr "Literele mai groase se citesc mai ușor"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
+msgid "Outline and shadow"
 msgstr "Contur și umbră"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
@@ -3235,10 +3200,6 @@ msgstr "Un contur menține textul lizibil peste scenele luminoase"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Style"
 msgstr "Stil"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Contur și umbră"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Solid box"
@@ -3725,10 +3686,6 @@ msgstr "Dosarul anterior"
 #, rust-format
 msgid "Stopped at {}"
 msgstr "Oprit la {}"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "Poziție de derulare"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
@@ -4274,10 +4231,6 @@ msgstr "Voci"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
 msgstr "Electronic"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "Presetare:"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4829,10 +4782,6 @@ msgid "Voice"
 msgstr "Voce"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Îmbunătățirea vocii"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Fără sunet"
 
@@ -5158,10 +5107,6 @@ msgid "episodes"
 msgstr "episoade"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "Adaugă flux RSS"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "Lipiți mai jos URL-ul fluxului RSS al podcastului."
 
@@ -5413,6 +5358,54 @@ msgstr "Editează timpii tăierii"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Elimină această tăiere"
+
+#~ msgid "Toggle Shuffle"
+#~ msgstr "Comută amestecarea"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "Îmbunătățirea vocii"
+
+#~ msgid "Export Playlist"
+#~ msgstr "Exportă lista de redare"
+
+#~ msgid "Open File"
+#~ msgstr "Deschide fișierul"
+
+#~ msgid "Add to Playlist"
+#~ msgstr "Adaugă la lista de redare"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "Adaugă un dosar de muzică"
+
+#~ msgid "Music Folders"
+#~ msgstr "Dosare de muzică"
+
+#~ msgid "Open Files"
+#~ msgstr "Deschide fișiere"
+
+#~ msgid "Rename Playlist"
+#~ msgstr "Redenumește lista de redare"
+
+#~ msgid "Play/Pause"
+#~ msgstr "Redare/Pauză"
+
+#~ msgid "Media Information"
+#~ msgstr "Informații media"
+
+#~ msgid "Go to Time"
+#~ msgstr "Salt la moment"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "Contur și umbră"
+
+#~ msgid "Seek Position"
+#~ msgstr "Poziție de derulare"
+
+#~ msgid "Preset:"
+#~ msgstr "Presetare:"
+
+#~ msgid "Add RSS Feed"
+#~ msgstr "Adaugă flux RSS"
 
 #~ msgid "This will permanently delete"
 #~ msgstr "Aceasta va șterge definitiv"

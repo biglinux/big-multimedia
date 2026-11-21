@@ -112,7 +112,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     // Queue
     ShortcutDef {
         action: "toggle-shuffle",
-        display_name: gettext_noop("Toggle Shuffle"),
+        display_name: gettext_noop("Toggle shuffle"),
         category: gettext_noop("Queue"),
         default_accel: "<Ctrl>s",
         single_key: false,
