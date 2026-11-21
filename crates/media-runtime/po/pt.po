@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:13-0300\n"
+"POT-Creation-Date: 2026-11-21 20:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -312,8 +312,8 @@ msgid "Music"
 msgstr "Música"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Volume Leveling"
-msgstr "Nivelamento de volume"
+msgid "Same volume across songs"
+msgstr "Mesmo volume entre músicas"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
@@ -597,8 +597,8 @@ msgstr "Velocidade"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Melhoria de voz"
+msgid "Clearer voice"
+msgstr "Voz mais clara"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -2127,6 +2127,7 @@ msgid "Boost color saturation intelligently"
 msgstr "Aumenta a saturação da cor de forma inteligente"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Intensidade"
 
@@ -4225,8 +4226,9 @@ msgid "Electronic"
 msgstr "Eletrónica"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Equalizer band"
-msgstr "Banda do equalizador"
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Equalizador, {band}"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Bass"
@@ -4241,12 +4243,12 @@ msgid "Highs"
 msgstr "Agudos"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Convert to mono before filtering"
-msgstr "Converter para mono antes de filtrar"
+msgid "Join both sides in the filter"
+msgstr "Juntar os dois canais no filtro"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Cleaning quality"
-msgstr "Qualidade da limpeza"
+msgid "Quality"
+msgstr "Qualidade"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -4254,16 +4256,29 @@ msgid "Unavailable: install {package}"
 msgstr "Indisponível: instale {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Faster"
-msgstr "Mais rápida"
+msgctxt "noise filter quality"
+msgid "Light"
+msgstr "Leve"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Better, slower"
-msgstr "Melhor, mais lenta"
+msgid "Uses less processing"
+msgstr "Exige menos do processador"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Audio only when a voice is detected"
-msgstr "Áudio apenas quando é detetada uma voz"
+msgid "High quality"
+msgstr "Alta qualidade"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Cleans the voice better"
+msgstr "Limpa melhor a voz"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Only voices"
+msgstr "Só vozes"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mutes music and noise when nobody is speaking"
+msgstr "Silencia a música e o ruído quando ninguém está a falar"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4766,10 +4781,6 @@ msgid "Playback speed"
 msgstr "Velocidade de reprodução"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice"
-msgstr "Voz"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Sem som"
 
@@ -4879,12 +4890,12 @@ msgid "Sound"
 msgstr "Som"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Out Loudness"
-msgstr "Equilibrar o volume"
+msgid "Even volume"
+msgstr "Volume uniforme"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Quiet and loud media play at a similar volume"
-msgstr "Conteúdos baixos e altos são reproduzidos com um volume semelhante"
+msgid "Brings quiet speech and loud scenes to a similar volume"
+msgstr "Deixa falas baixas e cenas barulhentas com um volume parecido"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"
@@ -5344,6 +5355,39 @@ msgstr "Editar tempos do corte"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Remover este corte"
+
+#~ msgid "Volume Leveling"
+#~ msgstr "Nivelamento de volume"
+
+#~ msgid "Voice enhancement"
+#~ msgstr "Melhoria de voz"
+
+#~ msgid "Equalizer band"
+#~ msgstr "Banda do equalizador"
+
+#~ msgid "Convert to mono before filtering"
+#~ msgstr "Converter para mono antes de filtrar"
+
+#~ msgid "Cleaning quality"
+#~ msgstr "Qualidade da limpeza"
+
+#~ msgid "Faster"
+#~ msgstr "Mais rápida"
+
+#~ msgid "Better, slower"
+#~ msgstr "Melhor, mais lenta"
+
+#~ msgid "Audio only when a voice is detected"
+#~ msgstr "Áudio apenas quando é detetada uma voz"
+
+#~ msgid "Voice"
+#~ msgstr "Voz"
+
+#~ msgid "Even Out Loudness"
+#~ msgstr "Equilibrar o volume"
+
+#~ msgid "Quiet and loud media play at a similar volume"
+#~ msgstr "Conteúdos baixos e altos são reproduzidos com um volume semelhante"
 
 #~ msgid "Toggle Shuffle"
 #~ msgstr "Alternar reprodução aleatória"

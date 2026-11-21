@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:13-0300\n"
+"POT-Creation-Date: 2026-11-21 20:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -312,8 +312,8 @@ msgid "Music"
 msgstr "음악"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Volume Leveling"
-msgstr "음량 평준화"
+msgid "Same volume across songs"
+msgstr "곡 간 음량 맞추기"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
@@ -588,8 +588,8 @@ msgstr "속도"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "음성 향상"
+msgid "Clearer voice"
+msgstr "더 또렷한 목소리"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -2081,6 +2081,7 @@ msgid "Boost color saturation intelligently"
 msgstr "색 채도를 자연스럽게 높입니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "세기"
 
@@ -4141,8 +4142,9 @@ msgid "Electronic"
 msgstr "일렉트로닉"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Equalizer band"
-msgstr "이퀄라이저 밴드"
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "이퀄라이저, {band}"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Bass"
@@ -4157,12 +4159,12 @@ msgid "Highs"
 msgstr "고음"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Convert to mono before filtering"
-msgstr "필터링하기 전에 모노로 변환"
+msgid "Join both sides in the filter"
+msgstr "필터에서 양쪽 채널 합치기"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Cleaning quality"
-msgstr "정리 품질"
+msgid "Quality"
+msgstr "품질"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -4170,16 +4172,29 @@ msgid "Unavailable: install {package}"
 msgstr "사용할 수 없음: {package}을(를) 설치하세요"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Faster"
-msgstr "더 빠르게"
+msgctxt "noise filter quality"
+msgid "Light"
+msgstr "가벼움"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Better, slower"
-msgstr "더 좋게, 느리게"
+msgid "Uses less processing"
+msgstr "프로세서를 덜 사용함"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Audio only when a voice is detected"
-msgstr "목소리가 감지될 때만 오디오 재생"
+msgid "High quality"
+msgstr "고품질"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Cleans the voice better"
+msgstr "목소리를 더 깨끗하게 정리함"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Only voices"
+msgstr "목소리만"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mutes music and noise when nobody is speaking"
+msgstr "아무도 말하지 않을 때 음악과 소음을 끔"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4669,10 +4684,6 @@ msgid "Playback speed"
 msgstr "재생 속도"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice"
-msgstr "음성"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "소리 없음"
 
@@ -4780,12 +4791,12 @@ msgid "Sound"
 msgstr "소리"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Out Loudness"
-msgstr "음량 평준화"
+msgid "Even volume"
+msgstr "균일한 음량"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Quiet and loud media play at a similar volume"
-msgstr "소리가 작거나 큰 미디어를 비슷한 볼륨으로 재생합니다"
+msgid "Brings quiet speech and loud scenes to a similar volume"
+msgstr "작은 말소리와 시끄러운 장면을 비슷한 음량으로 맞춤"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"
@@ -5242,6 +5253,39 @@ msgstr "자르기 시간 편집"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "이 구간 제거"
+
+#~ msgid "Volume Leveling"
+#~ msgstr "음량 평준화"
+
+#~ msgid "Voice enhancement"
+#~ msgstr "음성 향상"
+
+#~ msgid "Equalizer band"
+#~ msgstr "이퀄라이저 밴드"
+
+#~ msgid "Convert to mono before filtering"
+#~ msgstr "필터링하기 전에 모노로 변환"
+
+#~ msgid "Cleaning quality"
+#~ msgstr "정리 품질"
+
+#~ msgid "Faster"
+#~ msgstr "더 빠르게"
+
+#~ msgid "Better, slower"
+#~ msgstr "더 좋게, 느리게"
+
+#~ msgid "Audio only when a voice is detected"
+#~ msgstr "목소리가 감지될 때만 오디오 재생"
+
+#~ msgid "Voice"
+#~ msgstr "음성"
+
+#~ msgid "Even Out Loudness"
+#~ msgstr "음량 평준화"
+
+#~ msgid "Quiet and loud media play at a similar volume"
+#~ msgstr "소리가 작거나 큰 미디어를 비슷한 볼륨으로 재생합니다"
 
 #~ msgid "Toggle Shuffle"
 #~ msgstr "셔플 전환"

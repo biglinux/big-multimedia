@@ -279,12 +279,9 @@ pub(super) fn build_start_box(
     speed_box.append(&speed_label);
     start_box.append(&speed_box);
 
-    // Voice enhancement.
+    // Clearer voice.
     let voice_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let voice_button = osd_button(
-        "audio-input-microphone-symbolic",
-        &i18n("Voice enhancement"),
-    );
+    let voice_button = osd_button("audio-input-microphone-symbolic", &i18n("Clearer voice"));
     let voice_label = gtk::Label::builder()
         .label("0")
         .width_chars(6)

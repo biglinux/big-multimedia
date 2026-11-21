@@ -85,7 +85,7 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
     },
     OsdControl {
         id: "voice",
-        label: gettext_noop("Voice enhancement"),
+        label: gettext_noop("Clearer voice"),
         icon: "audio-input-microphone-symbolic",
         bar: "bottom",
         placement: ZonePlacement::Start,

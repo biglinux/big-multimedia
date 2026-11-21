@@ -332,9 +332,9 @@ fn speed_scale_popover_spec() -> BigVerticalScalePopoverSpec {
 
 fn voice_popover_spec(initial_strength_percent: f64) -> VoicePopoverSpec {
     VoicePopoverSpec {
-        title: i18n("Voice"),
+        title: i18n("Clearer voice"),
         shell_spacing: VOICE_SHELL_SPACING,
-        scale_accessible_label: i18n("Voice enhancement"),
+        scale_accessible_label: i18n("Intensity"),
         scale_minimum_percent: VOICE_MINIMUM_PERCENT,
         scale_maximum_percent: VOICE_MAXIMUM_PERCENT,
         scale_step_percent: VOICE_STEP_PERCENT,
@@ -508,9 +508,9 @@ mod tests {
     fn voice_popover_matches_noise_controls() {
         let spec = voice_popover_spec(70.0);
 
-        assert_eq!(spec.title, "Voice");
+        assert_eq!(spec.title, "Clearer voice");
         assert_eq!(spec.shell_spacing, 2);
-        assert_eq!(spec.scale_accessible_label, "Voice enhancement");
+        assert_eq!(spec.scale_accessible_label, "Intensity");
         assert_eq!(spec.scale_minimum_percent, 0.0);
         assert_eq!(spec.scale_maximum_percent, 100.0);
         assert_eq!(spec.scale_step_percent, 1.0);

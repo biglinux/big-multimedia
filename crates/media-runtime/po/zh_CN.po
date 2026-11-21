@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:13-0300\n"
+"POT-Creation-Date: 2026-11-21 20:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -313,8 +313,8 @@ msgid "Music"
 msgstr "音乐"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Volume Leveling"
-msgstr "音量均衡"
+msgid "Same volume across songs"
+msgstr "歌曲间音量一致"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
@@ -582,8 +582,8 @@ msgstr "速度"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "人声增强"
+msgid "Clearer voice"
+msgstr "更清晰的人声"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -2053,6 +2053,7 @@ msgid "Boost color saturation intelligently"
 msgstr "智能提升色彩饱和度"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "强度"
 
@@ -4075,8 +4076,9 @@ msgid "Electronic"
 msgstr "电子"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Equalizer band"
-msgstr "均衡器频段"
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "均衡器，{band}"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Bass"
@@ -4091,12 +4093,12 @@ msgid "Highs"
 msgstr "高音"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Convert to mono before filtering"
-msgstr "过滤前转换为单声道"
+msgid "Join both sides in the filter"
+msgstr "在过滤器中合并左右声道"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Cleaning quality"
-msgstr "清理质量"
+msgid "Quality"
+msgstr "质量"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -4104,16 +4106,29 @@ msgid "Unavailable: install {package}"
 msgstr "不可用：请安装 {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Faster"
-msgstr "更快"
+msgctxt "noise filter quality"
+msgid "Light"
+msgstr "轻量"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Better, slower"
-msgstr "更好，更慢"
+msgid "Uses less processing"
+msgstr "处理器占用更低"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Audio only when a voice is detected"
-msgstr "仅在检测到人声时有声音"
+msgid "High quality"
+msgstr "高质量"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Cleans the voice better"
+msgstr "人声清理得更好"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Only voices"
+msgstr "仅人声"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mutes music and noise when nobody is speaking"
+msgstr "无人说话时静音音乐和噪声"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4593,10 +4608,6 @@ msgid "Playback speed"
 msgstr "播放速度"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice"
-msgstr "人声"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "无声音"
 
@@ -4704,12 +4715,12 @@ msgid "Sound"
 msgstr "声音"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Out Loudness"
-msgstr "均衡响度"
+msgid "Even volume"
+msgstr "音量均匀"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Quiet and loud media play at a similar volume"
-msgstr "安静和响亮的媒体以相近的音量播放"
+msgid "Brings quiet speech and loud scenes to a similar volume"
+msgstr "让小声对白和响亮场景的音量相近"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"
@@ -5160,6 +5171,39 @@ msgstr "编辑剪切时间"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "移除此剪切"
+
+#~ msgid "Volume Leveling"
+#~ msgstr "音量均衡"
+
+#~ msgid "Voice enhancement"
+#~ msgstr "人声增强"
+
+#~ msgid "Equalizer band"
+#~ msgstr "均衡器频段"
+
+#~ msgid "Convert to mono before filtering"
+#~ msgstr "过滤前转换为单声道"
+
+#~ msgid "Cleaning quality"
+#~ msgstr "清理质量"
+
+#~ msgid "Faster"
+#~ msgstr "更快"
+
+#~ msgid "Better, slower"
+#~ msgstr "更好，更慢"
+
+#~ msgid "Audio only when a voice is detected"
+#~ msgstr "仅在检测到人声时有声音"
+
+#~ msgid "Voice"
+#~ msgstr "人声"
+
+#~ msgid "Even Out Loudness"
+#~ msgstr "均衡响度"
+
+#~ msgid "Quiet and loud media play at a similar volume"
+#~ msgstr "安静和响亮的媒体以相近的音量播放"
 
 #~ msgid "Toggle Shuffle"
 #~ msgstr "切换随机播放"

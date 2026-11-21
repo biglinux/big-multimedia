@@ -76,8 +76,8 @@ pub fn create_player_audio_page(
         let actions = actions.clone();
         add_switch_row(
             &sound_group,
-            &i18n("Even Out Loudness"),
-            &i18n("Quiet and loud media play at a similar volume"),
+            &i18n("Even volume"),
+            &i18n("Brings quiet speech and loud scenes to a similar volume"),
             keys::AUDIO_NORMALIZE,
             settings,
             move |_| {

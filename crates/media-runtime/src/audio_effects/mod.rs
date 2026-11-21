@@ -7,7 +7,7 @@ use adw::prelude::*;
 use big_audio_effects::noise_reduction::{MODELS, NoiseModel, any_model_available};
 use big_player_ui::audio_preferences::PlayerAudioPreferenceActions;
 
-use crate::i18n::i18n;
+use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::keys;
 use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
@@ -125,7 +125,7 @@ pub fn nr_settings_panel(
     panel.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
     let mono = switch_line(
-        &i18n("Convert to mono before filtering"),
+        &i18n("Join both sides in the filter"),
         settings.get_bool(keys::NOISE_MONO),
     );
     {
@@ -149,7 +149,7 @@ fn append_model_choice(
     on_change: &Rc<dyn Fn()>,
 ) {
     let quality = gtk::Label::builder()
-        .label(i18n("Cleaning quality"))
+        .label(i18n("Quality"))
         .xalign(0.0)
         .css_classes(["heading"])
         .build();
@@ -192,13 +192,16 @@ fn model_toggles() -> (adw::ToggleGroup, Vec<&'static str>) {
         .homogeneous(true)
         .hexpand(true)
         .build();
-    models.update_property(&[gtk::accessible::Property::Label(&i18n("Cleaning quality"))]);
+    models.update_property(&[gtk::accessible::Property::Label(&i18n("Quality"))]);
     let mut missing = Vec::new();
     for model in MODELS {
         // Named by what the choice changes.
-        let label = match model {
-            NoiseModel::DeepFilterNet3 => i18n("Faster"),
-            NoiseModel::DpdfNet2 => i18n("Better, slower"),
+        let (label, tooltip) = match model {
+            NoiseModel::DeepFilterNet3 => (
+                pi18n("noise filter quality", "Light"),
+                i18n("Uses less processing"),
+            ),
+            NoiseModel::DpdfNet2 => (i18n("High quality"), i18n("Cleans the voice better")),
         };
         if !model.plugin_available() {
             missing.push(model.package());
@@ -206,6 +209,7 @@ fn model_toggles() -> (adw::ToggleGroup, Vec<&'static str>) {
         models.add(
             adw::Toggle::builder()
                 .label(label)
+                .tooltip(tooltip)
                 .name(model.index().to_string())
                 .enabled(model.plugin_available())
                 .build(),
@@ -224,10 +228,18 @@ fn append_voice_only(
     // The denoiser mutes what its voice detector does not take for a voice:
     // music, noise and the silence between words.
     let voice_only = switch_line(
-        &i18n("Audio only when a voice is detected"),
+        &i18n("Only voices"),
         settings.get_bool(keys::NOISE_VOICE_ONLY),
     );
     panel.append(&voice_only.0);
+    panel.append(
+        &gtk::Label::builder()
+            .label(i18n("Mutes music and noise when nobody is speaking"))
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["caption", "dim-label"])
+            .build(),
+    );
 
     let names = [
         i18n("Very sensitive"),

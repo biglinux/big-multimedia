@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:13-0300\n"
+"POT-Creation-Date: 2026-11-21 20:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -312,8 +312,8 @@ msgid "Music"
 msgstr "Hudba"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Volume Leveling"
-msgstr "Vyrovnávání hlasitosti"
+msgid "Same volume across songs"
+msgstr "Stejná hlasitost mezi skladbami"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
@@ -589,8 +589,8 @@ msgstr "Rychlost"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Vylepšení hlasu"
+msgid "Clearer voice"
+msgstr "Zřetelnější hlas"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -2111,6 +2111,7 @@ msgid "Boost color saturation intelligently"
 msgstr "Inteligentně zvýší sytost barev"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Intenzita"
 
@@ -4197,8 +4198,9 @@ msgid "Electronic"
 msgstr "Elektronika"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Equalizer band"
-msgstr "Pásmo ekvalizéru"
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Ekvalizér, {band}"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Bass"
@@ -4213,12 +4215,12 @@ msgid "Highs"
 msgstr "Výšky"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Convert to mono before filtering"
-msgstr "Před filtrováním převést na mono"
+msgid "Join both sides in the filter"
+msgstr "Spojit oba kanály ve filtru"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Cleaning quality"
-msgstr "Kvalita čištění"
+msgid "Quality"
+msgstr "Kvalita"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -4226,16 +4228,29 @@ msgid "Unavailable: install {package}"
 msgstr "Nedostupné: nainstalujte {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Faster"
-msgstr "Rychlejší"
+msgctxt "noise filter quality"
+msgid "Light"
+msgstr "Lehká"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Better, slower"
-msgstr "Lepší, pomalejší"
+msgid "Uses less processing"
+msgstr "Méně zatěžuje procesor"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Audio only when a voice is detected"
-msgstr "Zvuk pouze při zjištění hlasu"
+msgid "High quality"
+msgstr "Vysoká kvalita"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Cleans the voice better"
+msgstr "Lépe vyčistí hlas"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Only voices"
+msgstr "Jen hlasy"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mutes music and noise when nobody is speaking"
+msgstr "Ztlumí hudbu a šum, když nikdo nemluví"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4736,10 +4751,6 @@ msgid "Playback speed"
 msgstr "Rychlost přehrávání"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice"
-msgstr "Hlas"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Bez zvuku"
 
@@ -4848,12 +4859,12 @@ msgid "Sound"
 msgstr "Zvuk"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Out Loudness"
-msgstr "Vyrovnat hlasitost"
+msgid "Even volume"
+msgstr "Vyrovnaná hlasitost"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Quiet and loud media play at a similar volume"
-msgstr "Tichá i hlasitá média se přehrávají s podobnou hlasitostí"
+msgid "Brings quiet speech and loud scenes to a similar volume"
+msgstr "Srovná tichou řeč a hlasité scény na podobnou hlasitost"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"
@@ -5309,6 +5320,39 @@ msgstr "Upravit časy výstřihu"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Odebrat tento výstřih"
+
+#~ msgid "Volume Leveling"
+#~ msgstr "Vyrovnávání hlasitosti"
+
+#~ msgid "Voice enhancement"
+#~ msgstr "Vylepšení hlasu"
+
+#~ msgid "Equalizer band"
+#~ msgstr "Pásmo ekvalizéru"
+
+#~ msgid "Convert to mono before filtering"
+#~ msgstr "Před filtrováním převést na mono"
+
+#~ msgid "Cleaning quality"
+#~ msgstr "Kvalita čištění"
+
+#~ msgid "Faster"
+#~ msgstr "Rychlejší"
+
+#~ msgid "Better, slower"
+#~ msgstr "Lepší, pomalejší"
+
+#~ msgid "Audio only when a voice is detected"
+#~ msgstr "Zvuk pouze při zjištění hlasu"
+
+#~ msgid "Voice"
+#~ msgstr "Hlas"
+
+#~ msgid "Even Out Loudness"
+#~ msgstr "Vyrovnat hlasitost"
+
+#~ msgid "Quiet and loud media play at a similar volume"
+#~ msgstr "Tichá i hlasitá média se přehrávají s podobnou hlasitostí"
 
 #~ msgid "Toggle Shuffle"
 #~ msgstr "Přepnout náhodné pořadí"

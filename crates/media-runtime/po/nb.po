@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:13-0300\n"
+"POT-Creation-Date: 2026-11-21 20:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -312,8 +312,8 @@ msgid "Music"
 msgstr "Musikk"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Volume Leveling"
-msgstr "Volumutjevning"
+msgid "Same volume across songs"
+msgstr "Samme lydstyrke mellom sanger"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
@@ -590,8 +590,8 @@ msgstr "Hastighet"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Stemmeforbedring"
+msgid "Clearer voice"
+msgstr "Tydeligere stemme"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -2106,6 +2106,7 @@ msgid "Boost color saturation intelligently"
 msgstr "Øk fargemetningen på en smart måte"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Intensitet"
 
@@ -4184,8 +4185,9 @@ msgid "Electronic"
 msgstr "Elektronisk"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Equalizer band"
-msgstr "Equalizer-bånd"
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Equalizer, {band}"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Bass"
@@ -4200,12 +4202,12 @@ msgid "Highs"
 msgstr "Diskant"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Convert to mono before filtering"
-msgstr "Konverter til mono før filtrering"
+msgid "Join both sides in the filter"
+msgstr "Slå sammen begge kanalene i filteret"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Cleaning quality"
-msgstr "Rensekvalitet"
+msgid "Quality"
+msgstr "Kvalitet"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -4213,16 +4215,29 @@ msgid "Unavailable: install {package}"
 msgstr "Utilgjengelig: installer {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Faster"
-msgstr "Raskere"
+msgctxt "noise filter quality"
+msgid "Light"
+msgstr "Lett"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Better, slower"
-msgstr "Bedre, tregere"
+msgid "Uses less processing"
+msgstr "Bruker mindre prosessorkraft"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Audio only when a voice is detected"
-msgstr "Lyd bare når en stemme registreres"
+msgid "High quality"
+msgstr "Høy kvalitet"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Cleans the voice better"
+msgstr "Renser stemmen bedre"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Only voices"
+msgstr "Bare stemmer"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mutes music and noise when nobody is speaking"
+msgstr "Demper musikk og støy når ingen snakker"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4719,10 +4734,6 @@ msgid "Playback speed"
 msgstr "Avspillingshastighet"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice"
-msgstr "Stemme"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Ingen lyd"
 
@@ -4830,12 +4841,12 @@ msgid "Sound"
 msgstr "Lyd"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Out Loudness"
-msgstr "Jevn ut lydstyrken"
+msgid "Even volume"
+msgstr "Jevn lydstyrke"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Quiet and loud media play at a similar volume"
-msgstr "Stille og høye medier spilles av med lignende volum"
+msgid "Brings quiet speech and loud scenes to a similar volume"
+msgstr "Gir stille tale og høylytte scener omtrent samme lydstyrke"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"
@@ -5292,6 +5303,39 @@ msgstr "Rediger klipptider"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Fjern dette klippet"
+
+#~ msgid "Volume Leveling"
+#~ msgstr "Volumutjevning"
+
+#~ msgid "Voice enhancement"
+#~ msgstr "Stemmeforbedring"
+
+#~ msgid "Equalizer band"
+#~ msgstr "Equalizer-bånd"
+
+#~ msgid "Convert to mono before filtering"
+#~ msgstr "Konverter til mono før filtrering"
+
+#~ msgid "Cleaning quality"
+#~ msgstr "Rensekvalitet"
+
+#~ msgid "Faster"
+#~ msgstr "Raskere"
+
+#~ msgid "Better, slower"
+#~ msgstr "Bedre, tregere"
+
+#~ msgid "Audio only when a voice is detected"
+#~ msgstr "Lyd bare når en stemme registreres"
+
+#~ msgid "Voice"
+#~ msgstr "Stemme"
+
+#~ msgid "Even Out Loudness"
+#~ msgstr "Jevn ut lydstyrken"
+
+#~ msgid "Quiet and loud media play at a similar volume"
+#~ msgstr "Stille og høye medier spilles av med lignende volum"
 
 #~ msgid "Toggle Shuffle"
 #~ msgstr "Slå tilfeldig rekkefølge av/på"

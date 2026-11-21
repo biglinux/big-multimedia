@@ -238,10 +238,11 @@ pub fn create_equalizer_content(
                 .height_request(160)
                 .build();
             scale.add_mark(0.0, gtk::PositionType::Right, None);
-            let band_name = match EQ_LABELS[i].strip_suffix('k') {
-                Some(khz) => format!("{} {khz} kHz", i18n("Equalizer band")),
-                None => format!("{} {} Hz", i18n("Equalizer band"), EQ_LABELS[i]),
+            let frequency = match EQ_LABELS[i].strip_suffix('k') {
+                Some(khz) => format!("{khz} kHz"),
+                None => format!("{} Hz", EQ_LABELS[i]),
             };
+            let band_name = i18n("Equalizer, {band}").replace("{band}", &frequency);
             scale.update_property(&[gtk::accessible::Property::Label(&band_name)]);
             band_box.append(&scale);
 

@@ -367,3 +367,25 @@ jemalloc, which bypasses heaptrack's preload: a capture with zero allocation
 calls is invalid. Attribute allocations with a separate build that drops
 big-os-kit's `jemalloc` feature, and measure real memory and CPU with the
 production allocator.
+
+## Words on screen
+
+The players name an audio feature the way BigSound, BigLinux's system sound
+app, names it, so a person meets one word for one thing across the desktop.
+pt_BR is the reference language; the other catalogs follow its sense.
+
+| Feature | English | pt_BR |
+|---|---|---|
+| AI voice cleaning | Clearer voice | Voz mais clara |
+| Its model choice | Quality: Light / High quality | Qualidade: Leve / Alta qualidade |
+| Its strength | Intensity | Intensidade |
+| Mono before the filter | Join both sides in the filter | Juntar os dois lados no filtro |
+| Mute what is not speech | Only voices | Só as vozes |
+| Speech detector setting | Voice detection: Very sensitive … Very strict | Detecção de voz: Muito sensível … Muito rigorosa |
+| Dynamic compressor | Even volume | Volume uniforme |
+| ReplayGain by track or album | Same volume across songs | Mesmo volume entre músicas |
+| Equalizer and one of its sliders | Equalizer; Equalizer, {band} | Equalizador; Equalizador, {band} |
+
+Bass, mids and treble are singular in pt_BR (grave, médio, agudo). The
+equalizer's sliders have no name of their own, neither band nor track: "track"
+already means a song and an audio stream here.

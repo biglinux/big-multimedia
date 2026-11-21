@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:13-0300\n"
+"POT-Creation-Date: 2026-11-21 20:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -313,8 +313,8 @@ msgid "Music"
 msgstr "Μουσική"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Volume Leveling"
-msgstr "Εξισορρόπηση έντασης"
+msgid "Same volume across songs"
+msgstr "Ίδια ένταση μεταξύ τραγουδιών"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
@@ -597,8 +597,8 @@ msgstr "Ταχύτητα"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Βελτίωση φωνής"
+msgid "Clearer voice"
+msgstr "Πιο καθαρή φωνή"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -2151,6 +2151,7 @@ msgid "Boost color saturation intelligently"
 msgstr "Έξυπνη ενίσχυση του κορεσμού χρωμάτων"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Ένταση"
 
@@ -4274,8 +4275,9 @@ msgid "Electronic"
 msgstr "Ηλεκτρονική"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Equalizer band"
-msgstr "Ζώνη ισοσταθμιστή"
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Ισοσταθμιστής, {band}"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Bass"
@@ -4290,12 +4292,12 @@ msgid "Highs"
 msgstr "Πρίμα"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Convert to mono before filtering"
-msgstr "Μετατροπή σε μονοφωνικό πριν από το φιλτράρισμα"
+msgid "Join both sides in the filter"
+msgstr "Ένωση των δύο καναλιών στο φίλτρο"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Cleaning quality"
-msgstr "Ποιότητα καθαρισμού"
+msgid "Quality"
+msgstr "Ποιότητα"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -4303,16 +4305,29 @@ msgid "Unavailable: install {package}"
 msgstr "Μη διαθέσιμο: εγκαταστήστε το {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Faster"
-msgstr "Ταχύτερα"
+msgctxt "noise filter quality"
+msgid "Light"
+msgstr "Ελαφρύ"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Better, slower"
-msgstr "Καλύτερα, πιο αργά"
+msgid "Uses less processing"
+msgstr "Επιβαρύνει λιγότερο τον επεξεργαστή"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Audio only when a voice is detected"
-msgstr "Ήχος μόνο όταν ανιχνεύεται φωνή"
+msgid "High quality"
+msgstr "Υψηλή ποιότητα"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Cleans the voice better"
+msgstr "Καθαρίζει καλύτερα τη φωνή"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Only voices"
+msgstr "Μόνο φωνές"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mutes music and noise when nobody is speaking"
+msgstr "Βάζει σε σίγαση τη μουσική και τον θόρυβο όταν δεν μιλάει κανείς"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4822,10 +4837,6 @@ msgid "Playback speed"
 msgstr "Ταχύτητα αναπαραγωγής"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice"
-msgstr "Φωνή"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Χωρίς ήχο"
 
@@ -4935,12 +4946,12 @@ msgid "Sound"
 msgstr "Ήχος"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Out Loudness"
-msgstr "Εξίσωση έντασης"
+msgid "Even volume"
+msgstr "Ομοιόμορφη ένταση"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Quiet and loud media play at a similar volume"
-msgstr "Τα πολυμέσα με χαμηλή και υψηλή ένταση παίζουν με παρόμοια ένταση"
+msgid "Brings quiet speech and loud scenes to a similar volume"
+msgstr "Φέρνει τους χαμηλούς διαλόγους και τις δυνατές σκηνές σε παρόμοια ένταση"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"
@@ -5407,6 +5418,39 @@ msgstr "Επεξεργασία χρόνων αποκοπής"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Αφαίρεση αυτής της αποκοπής"
+
+#~ msgid "Volume Leveling"
+#~ msgstr "Εξισορρόπηση έντασης"
+
+#~ msgid "Voice enhancement"
+#~ msgstr "Βελτίωση φωνής"
+
+#~ msgid "Equalizer band"
+#~ msgstr "Ζώνη ισοσταθμιστή"
+
+#~ msgid "Convert to mono before filtering"
+#~ msgstr "Μετατροπή σε μονοφωνικό πριν από το φιλτράρισμα"
+
+#~ msgid "Cleaning quality"
+#~ msgstr "Ποιότητα καθαρισμού"
+
+#~ msgid "Faster"
+#~ msgstr "Ταχύτερα"
+
+#~ msgid "Better, slower"
+#~ msgstr "Καλύτερα, πιο αργά"
+
+#~ msgid "Audio only when a voice is detected"
+#~ msgstr "Ήχος μόνο όταν ανιχνεύεται φωνή"
+
+#~ msgid "Voice"
+#~ msgstr "Φωνή"
+
+#~ msgid "Even Out Loudness"
+#~ msgstr "Εξίσωση έντασης"
+
+#~ msgid "Quiet and loud media play at a similar volume"
+#~ msgstr "Τα πολυμέσα με χαμηλή και υψηλή ένταση παίζουν με παρόμοια ένταση"
 
 #~ msgid "Toggle Shuffle"
 #~ msgstr "Εναλλαγή τυχαίας σειράς"

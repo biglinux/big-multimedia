@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:13-0300\n"
+"POT-Creation-Date: 2026-11-21 20:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -314,8 +314,8 @@ msgid "Music"
 msgstr "Музика"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Volume Leveling"
-msgstr "Вирівнювання гучності"
+msgid "Same volume across songs"
+msgstr "Однакова гучність пісень"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
@@ -597,8 +597,8 @@ msgstr "Швидкість"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Покращення голосу"
+msgid "Clearer voice"
+msgstr "Чіткіший голос"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -2120,6 +2120,7 @@ msgid "Boost color saturation intelligently"
 msgstr "Розумно підсилює насиченість кольору"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Інтенсивність"
 
@@ -4213,8 +4214,9 @@ msgid "Electronic"
 msgstr "Електронна"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Equalizer band"
-msgstr "Смуга еквалайзера"
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Еквалайзер, {band}"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Bass"
@@ -4229,12 +4231,12 @@ msgid "Highs"
 msgstr "Високі"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Convert to mono before filtering"
-msgstr "Перетворити на моно перед фільтруванням"
+msgid "Join both sides in the filter"
+msgstr "Об’єднати обидва канали у фільтрі"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Cleaning quality"
-msgstr "Якість очищення"
+msgid "Quality"
+msgstr "Якість"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -4242,16 +4244,29 @@ msgid "Unavailable: install {package}"
 msgstr "Недоступно: встановіть {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Faster"
-msgstr "Швидше"
+msgctxt "noise filter quality"
+msgid "Light"
+msgstr "Легка"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Better, slower"
-msgstr "Краще, але повільніше"
+msgid "Uses less processing"
+msgstr "Менше навантажує процесор"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Audio only when a voice is detected"
-msgstr "Звук лише за виявлення голосу"
+msgid "High quality"
+msgstr "Висока якість"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Cleans the voice better"
+msgstr "Краще очищує голос"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Only voices"
+msgstr "Лише голоси"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mutes music and noise when nobody is speaking"
+msgstr "Вимикає звук музики й шуму, коли ніхто не говорить"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4756,10 +4771,6 @@ msgid "Playback speed"
 msgstr "Швидкість відтворення"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice"
-msgstr "Голос"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Без звуку"
 
@@ -4868,12 +4879,12 @@ msgid "Sound"
 msgstr "Звук"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Out Loudness"
-msgstr "Вирівнювати гучність"
+msgid "Even volume"
+msgstr "Рівна гучність"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Quiet and loud media play at a similar volume"
-msgstr "Тихі та гучні медіа відтворюються з приблизно однаковою гучністю"
+msgid "Brings quiet speech and loud scenes to a similar volume"
+msgstr "Вирівнює тихе мовлення й гучні сцени до схожої гучності"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"
@@ -5338,6 +5349,39 @@ msgstr "Змінити час фрагментів"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Вилучити цей фрагмент"
+
+#~ msgid "Volume Leveling"
+#~ msgstr "Вирівнювання гучності"
+
+#~ msgid "Voice enhancement"
+#~ msgstr "Покращення голосу"
+
+#~ msgid "Equalizer band"
+#~ msgstr "Смуга еквалайзера"
+
+#~ msgid "Convert to mono before filtering"
+#~ msgstr "Перетворити на моно перед фільтруванням"
+
+#~ msgid "Cleaning quality"
+#~ msgstr "Якість очищення"
+
+#~ msgid "Faster"
+#~ msgstr "Швидше"
+
+#~ msgid "Better, slower"
+#~ msgstr "Краще, але повільніше"
+
+#~ msgid "Audio only when a voice is detected"
+#~ msgstr "Звук лише за виявлення голосу"
+
+#~ msgid "Voice"
+#~ msgstr "Голос"
+
+#~ msgid "Even Out Loudness"
+#~ msgstr "Вирівнювати гучність"
+
+#~ msgid "Quiet and loud media play at a similar volume"
+#~ msgstr "Тихі та гучні медіа відтворюються з приблизно однаковою гучністю"
 
 #~ msgid "Toggle Shuffle"
 #~ msgstr "Перемкнути перемішування"
