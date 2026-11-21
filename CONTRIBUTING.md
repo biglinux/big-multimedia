@@ -133,7 +133,7 @@ env "${isolated_home[@]}" BIG_MEDIA_TEST_BNS_DAEMON="$daemon" \
 	cargo test --locked -p big-media-runtime --features ui-core --lib daemon_exposes_player_contract -- --ignored
 ```
 
-The tray icon, MPRIS instance-name and portal tests play the other side of the
+The tray icon and MPRIS instance-name tests play the other side of the
 bus on a session bus of their own, one at a time because each drives the default
 main context:
 
