@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_runtime::app::ShellInputSlot;
 
-use super::trim::VideoTrimBarOutput;
+use big_player_ui::trim_bar::TrimBarOutput;
 
 #[derive(Debug)]
 pub enum VideoShellInput {
@@ -143,7 +143,7 @@ pub enum VideoShellInput {
     /// Leave the interactive trim mode.
     ExitTrimMode,
     /// A typed effect emitted by the trim bar (seek preview / export / exit).
-    TrimBar(VideoTrimBarOutput),
+    TrimBar(TrimBarOutput),
     /// Mark a cut point at the live playback position (keyboard `M`). Two marks
     /// (in any order) make a cut.
     TrimMark,

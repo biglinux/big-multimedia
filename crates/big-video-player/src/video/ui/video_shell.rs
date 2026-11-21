@@ -186,7 +186,7 @@ pub struct VideoShell {
     /// keep the Relm4 component alive.
     _shell_input: big_media_runtime::app::ShellInputRegistration<relm4::Sender<VideoShellInput>>,
     /// Interactive trim bar (bottom overlay), shown only in trim mode.
-    trim: Controller<trim::VideoTrimBar>,
+    trim: Controller<big_player_ui::trim_bar::TrimBar>,
     /// "Play only the marked cuts" toggle state.
     trim_play_selection: Rc<Cell<bool>>,
     /// Sorted `(start, end)` cut ranges; drives play-selection looping.

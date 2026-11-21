@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:14-0300\n"
+"POT-Creation-Date: 2026-11-21 16:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -403,16 +403,6 @@ msgstr "Radio"
 msgid "Sleep Timer"
 msgstr "Minuterie de veille"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Timer Active"
-msgstr "Minuterie active"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Cancel Timer"
-msgstr "Annuler la minuterie"
-
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add current folder to Music Library"
 msgstr "Ajouter le dossier actuel à la bibliothèque musicale"
@@ -469,6 +459,67 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "Aucune piste locale n’est en cours de lecture"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark"
+msgstr "Marquer"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Mark cut point"
+msgstr "Marquer un point de coupe"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Clear cuts"
+msgstr "Effacer les coupes"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Play only marked cuts"
+msgstr "Lire uniquement les coupes marquées"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#, rust-format
+msgid "Cut start: {t} - mark the other end"
+msgstr "Début de coupe : {t} - marquez l’autre extrémité"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark more cuts or export"
+msgstr "Marquez d’autres coupes ou exportez"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "Appuyez sur Marquer au début et à la fin de chaque coupe"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export"
+msgstr "Exporter"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export the marked cuts"
+msgstr "Exporter les coupes marquées"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Exit trim mode"
+msgstr "Quitter le mode découpe"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut times"
+msgstr "Modifier les temps de coupe"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut"
+msgstr "Modifier la coupe"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Remove this cut"
+msgstr "Supprimer cette coupe"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -4258,59 +4309,26 @@ msgstr ""
 "L’image de la vidéo n’a pas pu être affichée. Essayez la sortie vidéo "
 "Automatique dans les Préférences."
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark a cut point at the current position (M)"
+msgstr "Marquer un point de coupe à la position actuelle (M)"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Clear all cuts"
+msgstr "Effacer toutes les coupes"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Play only the marked cuts"
+msgstr "Lire uniquement les coupes marquées"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 #, rust-format
 msgid "Cut start: {t}. Mark the other end"
 msgstr "Début de coupe : {t} — marquez l’autre extrémité"
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark more cuts or export"
-msgstr "Marquez d’autres coupes ou exportez"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Press M (or Mark) at the start and end of a cut"
 msgstr "Appuyez sur M (ou Marquer) au début et à la fin d’une coupe"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark"
-msgstr "Marquer"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "Marquer un point de coupe à la position actuelle (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Clear all cuts"
-msgstr "Effacer toutes les coupes"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Play only the marked cuts"
-msgstr "Lire uniquement les coupes marquées"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Exit trim mode"
-msgstr "Quitter le mode découpe"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Export"
-msgstr "Exporter"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export the marked cuts"
-msgstr "Exporter les coupes marquées"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut times"
-msgstr "Modifier les temps de coupe"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Remove this cut"
-msgstr "Supprimer cette coupe"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
 msgid "Open a local video to cut it"
@@ -4810,6 +4828,14 @@ msgstr "Minuterie de veille : extinction"
 msgid "Sleep timer: playback paused"
 msgstr "Minuterie de veille : lecture en pause"
 
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Timer Active"
+msgstr "Minuterie active"
+
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Cancel Timer"
+msgstr "Annuler la minuterie"
+
 #: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
 msgstr "Appuyez sur Alt+Bas pour ajuster. Appuyez sur Échap pour fermer."
@@ -5068,39 +5094,6 @@ msgstr "Stéréo"
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mono"
 msgstr "Mono"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark cut point"
-msgstr "Marquer un point de coupe"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Clear cuts"
-msgstr "Effacer les coupes"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Play only marked cuts"
-msgstr "Lire uniquement les coupes marquées"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "cuts"
-msgstr "coupes"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "Début de coupe : {t} - marquez l’autre extrémité"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "Appuyez sur Marquer au début et à la fin de chaque coupe"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export cuts"
-msgstr "Exporter les coupes"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut"
-msgstr "Modifier la coupe"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -5475,6 +5468,12 @@ msgid ""
 msgstr ""
 "À utiliser uniquement sur un réseau local de confiance. Cette connexion HTTP "
 "n’est pas chiffrée."
+
+#~ msgid "cuts"
+#~ msgstr "coupes"
+
+#~ msgid "Export cuts"
+#~ msgstr "Exporter les coupes"
 
 #~ msgid "Flat"
 #~ msgstr "Neutre"

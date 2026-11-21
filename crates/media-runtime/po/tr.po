@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:14-0300\n"
+"POT-Creation-Date: 2026-11-21 16:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -398,16 +398,6 @@ msgstr "Radyo"
 msgid "Sleep Timer"
 msgstr "Uyku zamanlayıcısı"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Timer Active"
-msgstr "Zamanlayıcı etkin"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Cancel Timer"
-msgstr "Zamanlayıcıyı iptal et"
-
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add current folder to Music Library"
 msgstr "Geçerli klasörü Müzik Kütüphanesi'ne ekle"
@@ -462,6 +452,67 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "Çalan yerel parça yok"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark"
+msgstr "İşaretle"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Mark cut point"
+msgstr "Kesim noktasını işaretle"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Clear cuts"
+msgstr "Kesimleri temizle"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Play only marked cuts"
+msgstr "Yalnızca işaretli kesimleri oynat"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#, rust-format
+msgid "Cut start: {t} - mark the other end"
+msgstr "Kesim başlangıcı: {t} - diğer ucu işaretleyin"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark more cuts or export"
+msgstr "Daha fazla kesim işaretleyin veya dışa aktarın"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "Her kesimin başında ve sonunda İşaretle'ye basın"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export"
+msgstr "Dışa aktar"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export the marked cuts"
+msgstr "İşaretli kesimleri dışa aktarır"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Exit trim mode"
+msgstr "Kesme kipinden çık"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut times"
+msgstr "Kesim zamanlarını düzenle"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut"
+msgstr "Kesimi düzenle"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Remove this cut"
+msgstr "Bu kesimi kaldır"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -4166,59 +4217,26 @@ msgid ""
 msgstr ""
 "Video karesi görüntülenemedi. Tercihler'de Otomatik video çıkışını deneyin."
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark a cut point at the current position (M)"
+msgstr "Geçerli konumda bir kesim noktası işaretle (M)"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Clear all cuts"
+msgstr "Tüm kesimleri temizle"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Play only the marked cuts"
+msgstr "Yalnızca işaretli kesimleri oynat"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 #, rust-format
 msgid "Cut start: {t}. Mark the other end"
 msgstr "Kesim başlangıcı: {t} — diğer ucu işaretleyin"
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark more cuts or export"
-msgstr "Daha fazla kesim işaretleyin veya dışa aktarın"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Press M (or Mark) at the start and end of a cut"
 msgstr "Bir kesimin başında ve sonunda M'ye (veya İşaretle'ye) basın"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark"
-msgstr "İşaretle"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "Geçerli konumda bir kesim noktası işaretle (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Clear all cuts"
-msgstr "Tüm kesimleri temizle"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Play only the marked cuts"
-msgstr "Yalnızca işaretli kesimleri oynat"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Exit trim mode"
-msgstr "Kesme kipinden çık"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Export"
-msgstr "Dışa aktar"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export the marked cuts"
-msgstr "İşaretli kesimleri dışa aktarır"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut times"
-msgstr "Kesim zamanlarını düzenle"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Remove this cut"
-msgstr "Bu kesimi kaldır"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
 msgid "Open a local video to cut it"
@@ -4700,6 +4718,14 @@ msgstr "Uyku zamanlayıcısı: kapatılıyor"
 msgid "Sleep timer: playback paused"
 msgstr "Uyku zamanlayıcısı: oynatma duraklatıldı"
 
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Timer Active"
+msgstr "Zamanlayıcı etkin"
+
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Cancel Timer"
+msgstr "Zamanlayıcıyı iptal et"
+
 #: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
 msgstr "Ayarlamak için Alt+Aşağı'ya basın. Kapatmak için Escape'e basın."
@@ -4958,39 +4984,6 @@ msgstr "Stereo"
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mono"
 msgstr "Mono"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark cut point"
-msgstr "Kesim noktasını işaretle"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Clear cuts"
-msgstr "Kesimleri temizle"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Play only marked cuts"
-msgstr "Yalnızca işaretli kesimleri oynat"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "cuts"
-msgstr "kesim"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "Kesim başlangıcı: {t} - diğer ucu işaretleyin"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "Her kesimin başında ve sonunda İşaretle'ye basın"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export cuts"
-msgstr "Kesimleri dışa aktar"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut"
-msgstr "Kesimi düzenle"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -5362,6 +5355,12 @@ msgid ""
 msgstr ""
 "Yalnızca güvenilir bir yerel ağda kullanın. Bu HTTP bağlantısı "
 "şifrelenmemiştir."
+
+#~ msgid "cuts"
+#~ msgstr "kesim"
+
+#~ msgid "Export cuts"
+#~ msgstr "Kesimleri dışa aktar"
 
 #~ msgid "Flat"
 #~ msgstr "Düz"

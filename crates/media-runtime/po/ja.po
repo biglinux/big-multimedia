@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:14-0300\n"
+"POT-Creation-Date: 2026-11-21 16:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -396,16 +396,6 @@ msgstr "ラジオ"
 msgid "Sleep Timer"
 msgstr "スリープタイマー"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Timer Active"
-msgstr "タイマー作動中"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Cancel Timer"
-msgstr "タイマーをキャンセル"
-
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add current folder to Music Library"
 msgstr "現在のフォルダーをミュージックライブラリに追加"
@@ -461,6 +451,67 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "ローカルのトラックは再生されていません"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark"
+msgstr "マーク"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Mark cut point"
+msgstr "カットポイントをマーク"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Clear cuts"
+msgstr "カットをクリア"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Play only marked cuts"
+msgstr "マークしたカットのみ再生"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#, rust-format
+msgid "Cut start: {t} - mark the other end"
+msgstr "カット開始: {t} - もう一方の端をマークしてください"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark more cuts or export"
+msgstr "さらにカットをマークするか、書き出してください"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "各カットの開始位置と終了位置で「マーク」を押してください"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export"
+msgstr "書き出し"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export the marked cuts"
+msgstr "マークしたカットを書き出します"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Exit trim mode"
+msgstr "トリムモードを終了"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut times"
+msgstr "カットの時間を編集"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut"
+msgstr "カットを編集"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Remove this cut"
+msgstr "このカットを削除"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -4185,59 +4236,26 @@ msgstr ""
 "ビデオフレームを表示できませんでした。設定でビデオ出力を「自動」にしてみてく"
 "ださい。"
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark a cut point at the current position (M)"
+msgstr "現在位置にカットポイントをマーク (M)"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Clear all cuts"
+msgstr "すべてのカットをクリア"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Play only the marked cuts"
+msgstr "マークしたカットのみを再生"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 #, rust-format
 msgid "Cut start: {t}. Mark the other end"
 msgstr "カット開始: {t} — もう一方の端をマークしてください"
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark more cuts or export"
-msgstr "さらにカットをマークするか、書き出してください"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Press M (or Mark) at the start and end of a cut"
 msgstr "カットの開始位置と終了位置で M (またはマーク) を押してください"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark"
-msgstr "マーク"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "現在位置にカットポイントをマーク (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Clear all cuts"
-msgstr "すべてのカットをクリア"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Play only the marked cuts"
-msgstr "マークしたカットのみを再生"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Exit trim mode"
-msgstr "トリムモードを終了"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Export"
-msgstr "書き出し"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export the marked cuts"
-msgstr "マークしたカットを書き出します"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut times"
-msgstr "カットの時間を編集"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Remove this cut"
-msgstr "このカットを削除"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
 msgid "Open a local video to cut it"
@@ -4724,6 +4742,14 @@ msgstr "スリープタイマー: シャットダウンしています"
 msgid "Sleep timer: playback paused"
 msgstr "スリープタイマー: 再生を一時停止しました"
 
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Timer Active"
+msgstr "タイマー作動中"
+
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Cancel Timer"
+msgstr "タイマーをキャンセル"
+
 #: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
 msgstr "Alt+下で調整、Escape で閉じます。"
@@ -4981,39 +5007,6 @@ msgstr "ステレオ"
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mono"
 msgstr "モノラル"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark cut point"
-msgstr "カットポイントをマーク"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Clear cuts"
-msgstr "カットをクリア"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Play only marked cuts"
-msgstr "マークしたカットのみ再生"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "cuts"
-msgstr "カット"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "カット開始: {t} - もう一方の端をマークしてください"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "各カットの開始位置と終了位置で「マーク」を押してください"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export cuts"
-msgstr "カットを書き出し"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut"
-msgstr "カットを編集"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -5390,6 +5383,12 @@ msgid ""
 msgstr ""
 "信頼できるローカルネットワークでのみ使用してください。この HTTP 接続は暗号化"
 "されていません。"
+
+#~ msgid "cuts"
+#~ msgstr "カット"
+
+#~ msgid "Export cuts"
+#~ msgstr "カットを書き出し"
 
 #~ msgid "Flat"
 #~ msgstr "フラット"

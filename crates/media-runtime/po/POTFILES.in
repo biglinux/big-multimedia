@@ -83,7 +83,7 @@ crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 crates/big-video-player/src/video/ui/video_shell/playback.rs
 crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 crates/big-video-player/src/video/ui/video_shell/render.rs
-crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 crates/big-video-player/src/video/ui/video_shell/trim/run.rs
 crates/big-video-player/src/video/ui/video_shell/tv.rs
 crates/media-runtime/src/audio_effects/equalizer.rs
@@ -115,7 +115,6 @@ crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 crates/ui/media/big-player-ui/src/appearance/window.rs
 crates/ui/media/big-player-ui/src/audio_preferences.rs
-crates/ui/media/big-player-ui/src/audio_trim_bar.rs
 crates/ui/media/big-player-ui/src/browser_node.rs
 crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 crates/ui/media/big-player-ui/src/download_panel.rs

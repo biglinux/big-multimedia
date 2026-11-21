@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:14-0300\n"
+"POT-Creation-Date: 2026-11-21 16:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -397,16 +397,6 @@ msgstr "Radio"
 msgid "Sleep Timer"
 msgstr "Odbrojavanje do isključivanja"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Timer Active"
-msgstr "Odbrojavanje je aktivno"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Cancel Timer"
-msgstr "Otkaži odbrojavanje"
-
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add current folder to Music Library"
 msgstr "Dodaj trenutačnu mapu u biblioteku glazbe"
@@ -463,6 +453,67 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "Nijedna lokalna pjesma se ne reproducira"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark"
+msgstr "Označi"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Mark cut point"
+msgstr "Označi točku reza"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Clear cuts"
+msgstr "Očisti rezove"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Play only marked cuts"
+msgstr "Reproduciraj samo označene rezove"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#, rust-format
+msgid "Cut start: {t} - mark the other end"
+msgstr "Početak reza: {t} - označite drugi kraj"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark more cuts or export"
+msgstr "Označite još rezova ili izvezite"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "Pritisnite Označi na početku i kraju svakog reza"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export"
+msgstr "Izvezi"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export the marked cuts"
+msgstr "Izvezi označene rezove"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Exit trim mode"
+msgstr "Izađi iz načina rezanja"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut times"
+msgstr "Uredi vremena rezova"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut"
+msgstr "Uredi rez"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Remove this cut"
+msgstr "Ukloni ovaj rez"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -4195,59 +4246,26 @@ msgstr ""
 "Video kadar nije bilo moguće prikazati. Isprobajte automatski video izlaz u "
 "Postavkama."
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark a cut point at the current position (M)"
+msgstr "Označi točku reza na trenutačnom položaju (M)"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Clear all cuts"
+msgstr "Očisti sve rezove"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Play only the marked cuts"
+msgstr "Reproduciraj samo označene rezove"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 #, rust-format
 msgid "Cut start: {t}. Mark the other end"
 msgstr "Početak reza: {t} — označite drugi kraj"
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark more cuts or export"
-msgstr "Označite još rezova ili izvezite"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Press M (or Mark) at the start and end of a cut"
 msgstr "Pritisnite M (ili Označi) na početku i kraju reza"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark"
-msgstr "Označi"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "Označi točku reza na trenutačnom položaju (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Clear all cuts"
-msgstr "Očisti sve rezove"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Play only the marked cuts"
-msgstr "Reproduciraj samo označene rezove"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Exit trim mode"
-msgstr "Izađi iz načina rezanja"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Export"
-msgstr "Izvezi"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export the marked cuts"
-msgstr "Izvezi označene rezove"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut times"
-msgstr "Uredi vremena rezova"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Remove this cut"
-msgstr "Ukloni ovaj rez"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
 msgid "Open a local video to cut it"
@@ -4737,6 +4755,14 @@ msgstr "Odbrojavanje do isključivanja: isključivanje"
 msgid "Sleep timer: playback paused"
 msgstr "Odbrojavanje do isključivanja: reprodukcija je pauzirana"
 
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Timer Active"
+msgstr "Odbrojavanje je aktivno"
+
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Cancel Timer"
+msgstr "Otkaži odbrojavanje"
+
 #: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
 msgstr "Pritisnite Alt+Dolje za podešavanje. Pritisnite Escape za zatvaranje."
@@ -4994,39 +5020,6 @@ msgstr "Stereo"
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mono"
 msgstr "Mono"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark cut point"
-msgstr "Označi točku reza"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Clear cuts"
-msgstr "Očisti rezove"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Play only marked cuts"
-msgstr "Reproduciraj samo označene rezove"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "cuts"
-msgstr "rezovi"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "Početak reza: {t} - označite drugi kraj"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "Pritisnite Označi na početku i kraju svakog reza"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export cuts"
-msgstr "Izvezi rezove"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut"
-msgstr "Uredi rez"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -5399,6 +5392,12 @@ msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr ""
 "Koristite samo na pouzdanoj lokalnoj mreži. Ova HTTP veza nije šifrirana."
+
+#~ msgid "cuts"
+#~ msgstr "rezovi"
+
+#~ msgid "Export cuts"
+#~ msgstr "Izvezi rezove"
 
 #~ msgid "Flat"
 #~ msgstr "Ravno"

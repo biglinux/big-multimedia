@@ -81,8 +81,11 @@ impl Component for AudioShell {
         let playlist = PlaylistPanel::builder()
             .launch(split_view.clone())
             .forward(sender.input_sender(), AudioShellInput::Playlist);
-        let trim = AudioTrimBar::builder()
-            .launch(BigAudioTrimBarLabels::translated(i18n))
+        let trim = TrimBar::builder()
+            .launch(TrimBarInit {
+                labels: super::export::trim_labels(),
+                css_class: "audio-trim-bar",
+            })
             .forward(sender.input_sender(), AudioShellInput::Trim);
         let playback_bar = AudioPlaybackBar::builder()
             .launch(AudioPlaybackBarInit {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:14-0300\n"
+"POT-Creation-Date: 2026-11-21 16:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -396,16 +396,6 @@ msgstr "Rádió"
 msgid "Sleep Timer"
 msgstr "Elalváskapcsoló"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Timer Active"
-msgstr "Időzítő aktív"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Cancel Timer"
-msgstr "Időzítő megszakítása"
-
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add current folder to Music Library"
 msgstr "Jelenlegi mappa hozzáadása a zenekönyvtárhoz"
@@ -462,6 +452,67 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "Nem játszik helyi szám"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark"
+msgstr "Jelölés"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Mark cut point"
+msgstr "Vágási pont megjelölése"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Clear cuts"
+msgstr "Vágások törlése"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Play only marked cuts"
+msgstr "Csak a megjelölt vágások lejátszása"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#, rust-format
+msgid "Cut start: {t} - mark the other end"
+msgstr "Vágás kezdete: {t} - jelölje meg a másik végét"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark more cuts or export"
+msgstr "Jelöljön meg további vágásokat, vagy exportáljon"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "Nyomja meg a Jelölés gombot minden vágás elején és végén"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export"
+msgstr "Exportálás"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Export the marked cuts"
+msgstr "A megjelölt vágások exportálása"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Exit trim mode"
+msgstr "Kilépés a vágási módból"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut times"
+msgstr "Vágási idők szerkesztése"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Edit cut"
+msgstr "Vágás szerkesztése"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Remove this cut"
+msgstr "Vágás eltávolítása"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -4209,60 +4260,27 @@ msgstr ""
 "A videókockát nem sikerült megjeleníteni. Próbálja ki az Automatikus "
 "videókimenetet a Beállításokban."
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Mark a cut point at the current position (M)"
+msgstr "Vágási pont megjelölése a jelenlegi pozíciónál (M)"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Clear all cuts"
+msgstr "Minden vágás törlése"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
+msgid "Play only the marked cuts"
+msgstr "Csak a megjelölt vágások lejátszása"
+
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 #, rust-format
 msgid "Cut start: {t}. Mark the other end"
 msgstr "Vágás kezdete: {t} — jelölje meg a másik végét"
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark more cuts or export"
-msgstr "Jelöljön meg további vágásokat, vagy exportáljon"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Press M (or Mark) at the start and end of a cut"
 msgstr ""
 "Nyomja meg az M billentyűt (vagy a Jelölés gombot) a vágás elején és végén"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark"
-msgstr "Jelölés"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "Vágási pont megjelölése a jelenlegi pozíciónál (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Clear all cuts"
-msgstr "Minden vágás törlése"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Play only the marked cuts"
-msgstr "Csak a megjelölt vágások lejátszása"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Exit trim mode"
-msgstr "Kilépés a vágási módból"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-msgid "Export"
-msgstr "Exportálás"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export the marked cuts"
-msgstr "A megjelölt vágások exportálása"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut times"
-msgstr "Vágási idők szerkesztése"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/bar.rs
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Remove this cut"
-msgstr "Vágás eltávolítása"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
 msgid "Open a local video to cut it"
@@ -4752,6 +4770,14 @@ msgstr "Elalváskapcsoló: leállítás"
 msgid "Sleep timer: playback paused"
 msgstr "Elalváskapcsoló: a lejátszás szüneteltetve"
 
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Timer Active"
+msgstr "Időzítő aktív"
+
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Cancel Timer"
+msgstr "Időzítő megszakítása"
+
 #: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
 msgstr ""
@@ -5011,39 +5037,6 @@ msgstr "Sztereó"
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mono"
 msgstr "Mono"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Mark cut point"
-msgstr "Vágási pont megjelölése"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Clear cuts"
-msgstr "Vágások törlése"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Play only marked cuts"
-msgstr "Csak a megjelölt vágások lejátszása"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "cuts"
-msgstr "vágás"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "Vágás kezdete: {t} - jelölje meg a másik végét"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "Nyomja meg a Jelölés gombot minden vágás elején és végén"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Export cuts"
-msgstr "Vágások exportálása"
-
-#: crates/ui/media/big-player-ui/src/audio_trim_bar.rs
-msgid "Edit cut"
-msgstr "Vágás szerkesztése"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -5421,6 +5414,12 @@ msgid ""
 msgstr ""
 "Csak megbízható helyi hálózaton használja. Ez a HTTP-kapcsolat nincs "
 "titkosítva."
+
+#~ msgid "cuts"
+#~ msgstr "vágás"
+
+#~ msgid "Export cuts"
+#~ msgstr "Vágások exportálása"
 
 #~ msgid "Flat"
 #~ msgstr "Lapos"

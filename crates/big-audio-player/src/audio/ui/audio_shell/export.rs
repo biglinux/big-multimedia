@@ -43,22 +43,23 @@ impl AudioShell {
             .emit(AudioPlaybackBarInput::SetDurationSecs(duration));
         self.playback_bar
             .emit(AudioPlaybackBarInput::SetEditMode(true));
-        self.trim.emit(AudioTrimBarInput::SetDuration(duration));
-        self.trim.emit(AudioTrimBarInput::SetPlayhead(playhead));
+        self.trim.emit(TrimBarInput::SetDuration(duration));
+        self.trim.emit(TrimBarInput::SetPlayhead(playhead));
     }
 
     /// Leave visual trim mode and restore the normal seek bar.
     pub(super) fn exit_trim_mode(&mut self) {
         self.trim_active = false;
         self.trim_play_selection = false;
+        self.trim.emit(TrimBarInput::StopPlaySelection);
         self.playback_bar
             .emit(AudioPlaybackBarInput::SetEditMode(false));
     }
 
     /// Handle a typed output from the visual trim bar.
-    pub(super) fn handle_trim(&mut self, output: AudioTrimBarOutput) {
+    pub(super) fn handle_trim(&mut self, output: TrimBarOutput) {
         match output {
-            AudioTrimBarOutput::SegmentsChanged { segments, pending } => {
+            TrimBarOutput::SegmentsChanged { segments, pending } => {
                 self.trim_ranges = segments
                     .iter()
                     .map(|(_, start, end)| (*start, *end))
@@ -68,10 +69,10 @@ impl AudioShell {
                 self.playback_bar
                     .emit(AudioPlaybackBarInput::SetPendingMark(pending));
             }
-            AudioTrimBarOutput::EditSegment { id, start, end } => {
+            TrimBarOutput::EditSegment { id, start, end } => {
                 self.show_segment_edit_dialog(id, start, end);
             }
-            AudioTrimBarOutput::PlaySelection(active) => {
+            TrimBarOutput::PlaySelection(active) => {
                 self.trim_play_selection = active;
                 if active
                     && let (Some((start, _)), Some(mpv)) =
@@ -80,15 +81,15 @@ impl AudioShell {
                     mpv.seek_absolute(start);
                 }
             }
-            AudioTrimBarOutput::ExportRequested { ranges } => self.open_in_converter(&ranges),
-            AudioTrimBarOutput::Exit => self.exit_trim_mode(),
+            TrimBarOutput::ExportRequested { ranges } => self.open_in_converter(&ranges),
+            TrimBarOutput::Exit => self.exit_trim_mode(),
         }
     }
 
     /// Apply a segment drag emitted by the shared playback timeline.
     pub(super) fn adjust_trim_segment(&self, id: u64, start: f64, end: f64) {
         self.trim
-            .emit(AudioTrimBarInput::SetSegmentTimes(id, start, end));
+            .emit(TrimBarInput::SetSegmentTimes(id, start, end));
     }
 
     /// Feed live playhead updates to the trim bar and apply play-selection mode.
@@ -96,7 +97,7 @@ impl AudioShell {
         if !self.trim_active {
             return;
         }
-        self.trim.emit(AudioTrimBarInput::SetPlayhead(position));
+        self.trim.emit(TrimBarInput::SetPlayhead(position));
         if self.trim_play_selection {
             self.apply_trim_play_selection(position);
         }
@@ -107,7 +108,7 @@ impl AudioShell {
         self.playback_bar
             .emit(AudioPlaybackBarInput::SetDurationSecs(duration));
         if self.trim_active {
-            self.trim.emit(AudioTrimBarInput::SetDuration(duration));
+            self.trim.emit(TrimBarInput::SetDuration(duration));
         }
     }
 
@@ -120,7 +121,7 @@ impl AudioShell {
             self.duration_secs.max(1.0),
             move || mpv.as_ref().map_or(0.0, |mpv| mpv.get_position()),
             move |id, start, end| {
-                let _ = trim.send(AudioTrimBarInput::SetSegmentTimes(id, start, end));
+                let _ = trim.send(TrimBarInput::SetSegmentTimes(id, start, end));
             },
         );
     }
@@ -141,5 +142,24 @@ impl AudioShell {
             .and_then(|mpv| mpv.get_current_file())
             .unwrap_or_else(|| self.current_file.clone());
         big_os_kit::url::local_path(&input)
+    }
+}
+
+/// The trim bar's words in the audio player, which has no Mark key.
+pub(super) fn trim_labels() -> TrimBarLabels {
+    TrimBarLabels {
+        mark: i18n("Mark"),
+        mark_tooltip: i18n("Mark cut point"),
+        clear_cuts: i18n("Clear cuts"),
+        play_only_marked_cuts: i18n("Play only marked cuts"),
+        cut_start_template: i18n("Cut start: {t} - mark the other end"),
+        mark_more_cuts_or_export: i18n("Mark more cuts or export"),
+        mark_hint: i18n("Press Mark at the start and end of each cut"),
+        export: i18n("Export"),
+        export_tooltip: i18n("Export the marked cuts"),
+        exit_trim_mode: i18n("Exit trim mode"),
+        edit_cut_times: i18n("Edit cut times"),
+        edit_cut: i18n("Edit cut"),
+        remove_this_cut: i18n("Remove this cut"),
     }
 }

@@ -1,4 +1,5 @@
-//! Shared Relm4 audio trim controls for the player transport.
+//! The trim controls both players show in trim mode: Mark, Clear, Play only
+//! the cuts, the cut chips (or the hint), Export and Exit.
 //!
 //! The component owns only trim UI state: mark pairs, selected cut ranges,
 //! and small edit/delete chips. Playback, seeking, mpv, and export stay in the
@@ -9,57 +10,48 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use big_media_components::time;
 use big_relm4_components::feedback::tooltip;
+use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
 
 use crate::cut_list::{Cut, CutList};
 
-/// Localized labels consumed by [`AudioTrimBar`].
+/// The words of a [`TrimBar`], in the player's language.
 #[allow(missing_docs)]
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct BigAudioTrimBarLabels {
-    pub mark_cut_point: String,
+pub struct TrimBarLabels {
+    pub mark: String,
+    pub mark_tooltip: String,
     pub clear_cuts: String,
     pub play_only_marked_cuts: String,
-    pub cuts: String,
+    /// With `{t}` for the first mark's time.
     pub cut_start_template: String,
     pub mark_more_cuts_or_export: String,
     pub mark_hint: String,
-    pub export_cuts: String,
-    pub export_cuts_tooltip: String,
+    pub export: String,
+    pub export_tooltip: String,
     pub exit_trim_mode: String,
     pub edit_cut_times: String,
     pub edit_cut: String,
     pub remove_this_cut: String,
 }
 
-impl BigAudioTrimBarLabels {
-    /// Translate every label through `text`.
-    #[must_use]
-    pub fn translated(mut text: impl FnMut(&str) -> String) -> Self {
-        Self {
-            mark_cut_point: text("Mark cut point"),
-            clear_cuts: text("Clear cuts"),
-            play_only_marked_cuts: text("Play only marked cuts"),
-            cuts: text("cuts"),
-            cut_start_template: text("Cut start: {t} - mark the other end"),
-            mark_more_cuts_or_export: text("Mark more cuts or export"),
-            mark_hint: text("Press Mark at the start and end of each cut"),
-            export_cuts: text("Export cuts"),
-            export_cuts_tooltip: text("Export the marked cuts"),
-            exit_trim_mode: text("Exit trim mode"),
-            edit_cut_times: text("Edit cut times"),
-            edit_cut: text("Edit cut"),
-            remove_this_cut: text("Remove this cut"),
-        }
-    }
+/// What a [`TrimBar`] starts with: its words and the style class the host's
+/// CSS places it by.
+pub struct TrimBarInit {
+    /// The bar's words.
+    pub labels: TrimBarLabels,
+    /// CSS class of the bar's row.
+    pub css_class: &'static str,
 }
 
-/// Messages into [`AudioTrimBar`].
+/// Messages into [`TrimBar`].
 #[derive(Debug)]
-pub enum AudioTrimBarInput {
+pub enum TrimBarInput {
     /// Set current media duration.
     SetDuration(f64),
     /// Set live playhead time.
     SetPlayhead(f64),
+    /// Mark at this exact time (a key that reads the position from the player).
+    Mark(f64),
     /// Mark the current playhead.
     MarkHere,
     /// Delete one segment.
@@ -70,11 +62,13 @@ pub enum AudioTrimBarInput {
     SetSegmentTimes(u64, f64, f64),
     /// Export current ranges.
     RequestExport,
+    /// Release "Play only the marked cuts" (trim mode left).
+    StopPlaySelection,
 }
 
-/// User actions emitted by [`AudioTrimBar`].
+/// User actions emitted by [`TrimBar`].
 #[derive(Debug)]
-pub enum AudioTrimBarOutput {
+pub enum TrimBarOutput {
     /// Cut state changed; repaint the shared timeline.
     SegmentsChanged {
         /// `(id, start, end)` per cut, sorted and disjoint.
@@ -91,7 +85,7 @@ pub enum AudioTrimBarOutput {
         /// Segment end.
         end: f64,
     },
-    /// Toggle play-only-cuts preview.
+    /// Play only marked cuts toggled.
     PlaySelection(bool),
     /// Export clicked.
     ExportRequested {
@@ -102,9 +96,9 @@ pub enum AudioTrimBarOutput {
     Exit,
 }
 
-/// Relm4 trim controls row for audio playback.
-pub struct AudioTrimBar {
-    labels: BigAudioTrimBarLabels,
+/// Relm4 trim controls row.
+pub struct TrimBar {
+    labels: TrimBarLabels,
     cuts: CutList,
     playhead: f64,
     segments_strip: gtk::Box,
@@ -112,9 +106,10 @@ pub struct AudioTrimBar {
     hint_label: gtk::Label,
     count_label: gtk::Label,
     export_button: gtk::Button,
+    play_selection_button: gtk::ToggleButton,
 }
 
-impl AudioTrimBar {
+impl TrimBar {
     fn refresh(&self, sender: &ComponentSender<Self>) {
         while let Some(child) = self.segments_strip.first_child() {
             self.segments_strip.remove(&child);
@@ -122,7 +117,6 @@ impl AudioTrimBar {
 
         let cuts = self.cuts.cuts();
         let has_segments = !cuts.is_empty();
-        let count = cuts.len();
         let pending = self.cuts.pending();
 
         for cut in cuts {
@@ -130,13 +124,13 @@ impl AudioTrimBar {
                 .append(&build_segment_chip(cut, sender, &self.labels));
         }
 
-        self.segments_scroll
-            .set_visible(has_segments && pending.is_none());
+        // Chips and the hint share the middle slot: chips once cuts exist, the
+        // hint (with the pending mark) otherwise.
+        let show_chips = has_segments && pending.is_none();
+        self.segments_scroll.set_visible(show_chips);
+        self.hint_label.set_visible(!show_chips);
         self.count_label.set_visible(has_segments);
-        self.count_label
-            .set_label(&format!("{count} {}", self.labels.cuts));
-        self.hint_label
-            .set_visible(!has_segments || pending.is_some());
+        self.count_label.set_label(&format!("{} ✂", cuts.len()));
         self.hint_label.set_label(&match pending {
             Some(mark) => self
                 .labels
@@ -147,7 +141,7 @@ impl AudioTrimBar {
         });
         self.export_button.set_sensitive(has_segments);
 
-        let _ = sender.output(AudioTrimBarOutput::SegmentsChanged {
+        let _ = sender.output(TrimBarOutput::SegmentsChanged {
             segments: cuts
                 .iter()
                 .map(|cut| (cut.id, cut.start, cut.end))
@@ -157,116 +151,114 @@ impl AudioTrimBar {
     }
 }
 
-impl Component for AudioTrimBar {
-    type Init = BigAudioTrimBarLabels;
-    type Input = AudioTrimBarInput;
-    type Output = AudioTrimBarOutput;
+impl Component for TrimBar {
+    type Init = TrimBarInit;
+    type Input = TrimBarInput;
+    type Output = TrimBarOutput;
     type CommandOutput = ();
     type Root = gtk::Box;
     type Widgets = ();
 
     fn init_root() -> Self::Root {
         let root = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        root.add_css_class("audio-trim-bar");
-        root.set_margin_start(12);
-        root.set_margin_end(12);
-        root.set_margin_top(6);
-        root.set_margin_bottom(4);
+        root.set_valign(gtk::Align::Center);
         root
     }
 
+    // shape: declares a view
     fn init(
-        labels: Self::Init,
+        TrimBarInit { labels, css_class }: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let mark_button = gtk::Button::builder()
-            .label(&labels.mark_cut_point)
-            .css_classes(["suggested-action"])
-            .valign(gtk::Align::Center)
-            .build();
-        mark_button.set_tooltip_text(Some(&labels.mark_cut_point));
-        mark_button.update_property(&[gtk::accessible::Property::Label(&labels.mark_cut_point)]);
+        root.add_css_class(css_class);
+
+        let mark_button = tooltip::labeled_icon_button(
+            "bookmark-new-symbolic",
+            &labels.mark,
+            &labels.mark_tooltip,
+            &["flat"],
+        );
         mark_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(AudioTrimBarInput::MarkHere)
+            move |_| sender.input(TrimBarInput::MarkHere)
         ));
 
-        let clear_button = tooltip::icon_button("edit-clear-all-symbolic", &labels.clear_cuts, &[]);
+        let clear_button = tooltip::icon_button(
+            "user-trash-symbolic",
+            &labels.clear_cuts,
+            &["flat", "circular"],
+        );
         clear_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(AudioTrimBarInput::ClearSegments)
+            move |_| sender.input(TrimBarInput::ClearSegments)
         ));
 
         let play_selection_button = tooltip::icon_toggle_button(
-            "media-playlist-consecutive-symbolic",
+            "media-playlist-repeat-symbolic",
             &labels.play_only_marked_cuts,
             false,
-            &[],
+            &["flat", "circular"],
         );
         play_selection_button.connect_toggled(gtk::glib::clone!(
             #[strong]
             sender,
             move |button| {
-                let _ = sender.output(AudioTrimBarOutput::PlaySelection(button.is_active()));
+                let _ = sender.output(TrimBarOutput::PlaySelection(button.is_active()));
             }
         ));
 
         let count_label = gtk::Label::builder()
-            .css_classes(["caption"])
-            .valign(gtk::Align::Center)
+            .css_classes(["dim-label", "caption"])
             .visible(false)
             .build();
-
         let hint_label = gtk::Label::builder()
             .label(&labels.mark_hint)
+            .css_classes(["dim-label", "caption"])
             .ellipsize(gtk::pango::EllipsizeMode::End)
-            .hexpand(true)
             .xalign(0.0)
-            .valign(gtk::Align::Center)
-            .css_classes(["caption"])
+            .hexpand(true)
             .build();
 
         let segments_strip = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         let segments_scroll = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Automatic)
             .vscrollbar_policy(gtk::PolicyType::Never)
-            .min_content_width(220)
-            .max_content_height(36)
+            .propagate_natural_height(true)
             .hexpand(true)
             .visible(false)
             .child(&segments_strip)
             .build();
 
-        let middle = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let middle = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         middle.set_hexpand(true);
-        middle.append(&count_label);
         middle.append(&hint_label);
         middle.append(&segments_scroll);
 
-        let export_button = gtk::Button::builder()
-            .label(&labels.export_cuts)
-            .css_classes(["suggested-action"])
-            .valign(gtk::Align::Center)
-            .sensitive(false)
-            .build();
-        export_button.update_property(&[gtk::accessible::Property::Label(&labels.export_cuts)]);
-        export_button.set_tooltip_text(Some(&labels.export_cuts_tooltip));
+        let export_button = build_button(
+            &BigButtonContentSpec::new("document-save-symbolic", labels.export.clone())
+                .tooltip(labels.export_tooltip.clone())
+                .css_classes(["suggested-action", "pill"]),
+        );
+        export_button.set_sensitive(false);
         export_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(AudioTrimBarInput::RequestExport)
+            move |_| sender.input(TrimBarInput::RequestExport)
         ));
 
-        let exit_button =
-            tooltip::icon_button("window-close-symbolic", &labels.exit_trim_mode, &[]);
+        let exit_button = tooltip::icon_button(
+            "window-close-symbolic",
+            &labels.exit_trim_mode,
+            &["flat", "circular"],
+        );
         exit_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
             move |_| {
-                let _ = sender.output(AudioTrimBarOutput::Exit);
+                let _ = sender.output(TrimBarOutput::Exit);
             }
         ));
 
@@ -274,6 +266,7 @@ impl Component for AudioTrimBar {
         root.append(&clear_button);
         root.append(&play_selection_button);
         root.append(&middle);
+        root.append(&count_label);
         root.append(&export_button);
         root.append(&exit_button);
 
@@ -286,6 +279,7 @@ impl Component for AudioTrimBar {
             hint_label,
             count_label,
             export_button,
+            play_selection_button,
         };
         model.refresh(&sender);
 
@@ -294,49 +288,64 @@ impl Component for AudioTrimBar {
 
     fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
-            AudioTrimBarInput::SetDuration(duration) => {
+            TrimBarInput::SetDuration(duration) => {
                 self.cuts.set_duration(duration);
-                return;
             }
-            AudioTrimBarInput::SetPlayhead(playhead) => {
+            TrimBarInput::SetPlayhead(playhead) => {
                 self.playhead = playhead;
                 return;
             }
-            AudioTrimBarInput::MarkHere => {
+            TrimBarInput::Mark(time) => {
+                self.cuts.mark(time);
+            }
+            TrimBarInput::MarkHere => {
                 self.cuts.mark(self.playhead);
             }
-            AudioTrimBarInput::DeleteSegment(id) => {
+            TrimBarInput::DeleteSegment(id) => {
                 self.cuts.delete(id);
             }
-            AudioTrimBarInput::ClearSegments => self.cuts.clear(),
-            AudioTrimBarInput::SetSegmentTimes(id, start, end) => {
+            TrimBarInput::ClearSegments => {
+                self.cuts.clear();
+            }
+            TrimBarInput::SetSegmentTimes(id, start, end) => {
                 self.cuts.set_cut_times(id, start, end);
             }
-            AudioTrimBarInput::RequestExport => {
+            TrimBarInput::RequestExport => {
                 let ranges = self.cuts.ranges();
                 if !ranges.is_empty() {
-                    let _ = sender.output(AudioTrimBarOutput::ExportRequested { ranges });
+                    let _ = sender.output(TrimBarOutput::ExportRequested { ranges });
                 }
+                return;
+            }
+            TrimBarInput::StopPlaySelection => {
+                self.play_selection_button.set_active(false);
+                return;
             }
         }
         self.refresh(&sender);
     }
 }
 
+/// One cut's chip: its times (opens the time editor) and a remove button.
 fn build_segment_chip(
     segment: &Cut,
-    sender: &ComponentSender<AudioTrimBar>,
-    labels: &BigAudioTrimBarLabels,
+    sender: &ComponentSender<TrimBar>,
+    labels: &TrimBarLabels,
 ) -> gtk::Box {
-    let chip = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    chip.add_css_class("linked");
+    let chip = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+    chip.add_css_class("card");
+    chip.set_margin_top(2);
+    chip.set_margin_bottom(2);
 
     let label = format!(
-        "{} - {}",
+        "{} – {}",
         time::playback_time(segment.start),
         time::playback_time(segment.end)
     );
-    let edit_button = gtk::Button::builder().label(&label).build();
+    let edit_button = gtk::Button::builder()
+        .label(&label)
+        .css_classes(["flat", "caption"])
+        .build();
     edit_button.set_tooltip_text(Some(&labels.edit_cut_times));
     // GTK labels the button by its label child, which outranks the name below.
     edit_button.reset_relation(gtk::AccessibleRelation::LabelledBy);
@@ -348,7 +357,7 @@ fn build_segment_chip(
         let sender = sender.clone();
         let segment = *segment;
         edit_button.connect_clicked(move |_| {
-            let _ = sender.output(AudioTrimBarOutput::EditSegment {
+            let _ = sender.output(TrimBarOutput::EditSegment {
                 id: segment.id,
                 start: segment.start,
                 end: segment.end,
@@ -361,7 +370,7 @@ fn build_segment_chip(
     {
         let sender = sender.clone();
         let id = segment.id;
-        delete_button.connect_clicked(move |_| sender.input(AudioTrimBarInput::DeleteSegment(id)));
+        delete_button.connect_clicked(move |_| sender.input(TrimBarInput::DeleteSegment(id)));
     }
 
     chip.append(&edit_button);

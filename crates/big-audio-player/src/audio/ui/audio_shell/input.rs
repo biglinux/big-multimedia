@@ -23,7 +23,7 @@ pub enum AudioShellInput {
     /// The noise reduction's model, mono or voice-only setting changed.
     NoiseSettingsChanged,
     /// An intent emitted by the visual trim bar.
-    Trim(AudioTrimBarOutput),
+    Trim(TrimBarOutput),
     /// An intent emitted by the files browser.
     Files(FileBrowserOutput),
     /// An intent emitted by the radio panel.

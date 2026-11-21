@@ -153,7 +153,7 @@ impl AudioShell {
                 if self.trim_active {
                     self.exit_trim_mode();
                 }
-                self.trim.emit(AudioTrimBarInput::ClearSegments);
+                self.trim.emit(TrimBarInput::ClearSegments);
                 self.trim_ranges.clear();
                 self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
                 self.sync_now_playing();

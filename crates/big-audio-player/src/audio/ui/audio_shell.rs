@@ -78,9 +78,6 @@ use big_media_components::time;
 use big_media_runtime::converter_handoff;
 use big_media_runtime::db_query::spawn_db_query;
 use big_os_kit::url::ListOrigin;
-use big_player_ui::audio_trim_bar::{
-    AudioTrimBar, AudioTrimBarInput, AudioTrimBarOutput, BigAudioTrimBarLabels,
-};
 use big_player_ui::download::filename_from_url;
 use big_player_ui::download_panel::{DownloadQueueInput, DownloadQueuePanel};
 use big_player_ui::file_browser::{FileBrowser, FileBrowserConfig, FileBrowserOutput};
@@ -90,6 +87,7 @@ use big_player_ui::playback_bar::{
 };
 use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
+use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarLabels, TrimBarOutput};
 
 /// Relm4 root component: the audio window + its child component tree + the
 /// shell-owned play queue.
@@ -113,7 +111,7 @@ pub struct AudioShell {
     /// "Play the TV's here": seek to the TV's point once its track loads.
     tv_catch_up: bool,
     /// Visual trim controls shown above the bottom transport in trim mode.
-    trim: Controller<AudioTrimBar>,
+    trim: Controller<TrimBar>,
     /// Files browser tab, held for its lifetime (Output forwarding); the shell
     /// sends it no inputs, so it is never read after construction.
     _files: Controller<FileBrowser>,

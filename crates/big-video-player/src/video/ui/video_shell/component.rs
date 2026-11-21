@@ -65,8 +65,11 @@ impl Component for VideoShell {
         // Interactive trim bar, built first so its widget can be mounted inside
         // the controls bar (shown in place of the transport row in trim mode, not
         // a separate bar). Its typed outputs route back into the shell.
-        let trim = trim::VideoTrimBar::builder()
-            .launch(())
+        let trim = big_player_ui::trim_bar::TrimBar::builder()
+            .launch(big_player_ui::trim_bar::TrimBarInit {
+                labels: trim::trim_labels(),
+                css_class: "video-trim-bar",
+            })
             .forward(sender.input_sender(), VideoShellInput::TrimBar);
 
         // OSD controls bar (app-local). The trim

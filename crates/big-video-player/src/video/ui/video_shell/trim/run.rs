@@ -17,7 +17,7 @@ use crate::video::ui::video_controls_bar::VideoControlsBarInput;
 use big_media_runtime::converter_handoff;
 
 use super::super::VideoShell;
-use super::bar::{VideoTrimBarInput, VideoTrimBarOutput};
+use big_player_ui::trim_bar::{TrimBarInput, TrimBarOutput};
 
 impl VideoShell {
     /// Enter the interactive trim mode (no-op without a local file playing).
@@ -35,7 +35,7 @@ impl VideoShell {
         // turns the seek bar into the dedicated cut timeline.
         self.controls.emit(VideoControlsBarInput::SetEditMode(true));
         self.trim
-            .emit(VideoTrimBarInput::SetDuration(self.trim_duration()));
+            .emit(TrimBarInput::SetDuration(self.trim_duration()));
         // Inset the video so the full frame shows above/below the pinned bars
         // (deferred so the trim row's reveal animation has settled → real heights).
         // Weak, and only while still cutting: leaving trim mode within the
@@ -62,7 +62,7 @@ impl VideoShell {
         }
         if let Some(mpv) = self.mpv.borrow().as_ref() {
             self.trim
-                .emit(VideoTrimBarInput::SetPlayhead(mpv.get_position()));
+                .emit(TrimBarInput::SetPlayhead(mpv.get_position()));
         }
     }
 
@@ -70,7 +70,7 @@ impl VideoShell {
     pub(in crate::video::ui::video_shell) fn exit_trim_mode(&mut self) {
         self.trim_active.set(false);
         self.trim_play_selection.set(false);
-        self.trim.emit(VideoTrimBarInput::StopPlaySelection);
+        self.trim.emit(TrimBarInput::StopPlaySelection);
         self.controls
             .emit(VideoControlsBarInput::SetEditMode(false));
         // Restore edge-to-edge video.
@@ -87,14 +87,14 @@ impl VideoShell {
         end: f64,
     ) {
         self.trim
-            .emit(VideoTrimBarInput::SetSegmentTimes(id, start, end));
+            .emit(TrimBarInput::SetSegmentTimes(id, start, end));
     }
 
     /// Push the live playhead to the trim bar (called from the position tick
     /// while trim mode is active).
     pub(in crate::video::ui::video_shell) fn feed_trim_playhead(&self, pos: f64) {
         if self.trim_active.get() {
-            self.trim.emit(VideoTrimBarInput::SetPlayhead(pos));
+            self.trim.emit(TrimBarInput::SetPlayhead(pos));
         }
     }
 
@@ -116,7 +116,7 @@ impl VideoShell {
     /// them and leave trim mode rather than export them against this file.
     /// Leaving trim mode keeps the cuts, so they go even when it is off.
     pub(in crate::video::ui::video_shell) fn drop_trim_for_new_file(&mut self) {
-        self.trim.emit(VideoTrimBarInput::ClearSegments);
+        self.trim.emit(TrimBarInput::ClearSegments);
         if self.trim_active.get() {
             self.exit_trim_mode();
         }
@@ -125,7 +125,7 @@ impl VideoShell {
     /// Push a new duration to the trim bar (called on `DurationChanged`).
     pub(in crate::video::ui::video_shell) fn feed_trim_duration(&self, dur: f64) {
         if self.trim_active.get() {
-            self.trim.emit(VideoTrimBarInput::SetDuration(dur));
+            self.trim.emit(TrimBarInput::SetDuration(dur));
         }
     }
 
@@ -140,17 +140,17 @@ impl VideoShell {
             .borrow()
             .as_ref()
             .map_or(0.0, |mpv| mpv.get_position());
-        self.trim.emit(VideoTrimBarInput::Mark(t));
+        self.trim.emit(TrimBarInput::Mark(t));
     }
 
     /// Act on a typed effect from the trim bar.
     pub(in crate::video::ui::video_shell) fn on_trim_bar(
         &mut self,
-        out: VideoTrimBarOutput,
+        out: TrimBarOutput,
         root: Option<&adw::ApplicationWindow>,
     ) {
         match out {
-            VideoTrimBarOutput::SegmentsChanged { segments, pending } => {
+            TrimBarOutput::SegmentsChanged { segments, pending } => {
                 *self.trim_ranges.borrow_mut() =
                     segments.iter().map(|(_, s, e)| (*s, *e)).collect();
                 self.controls
@@ -158,7 +158,7 @@ impl VideoShell {
                 self.controls
                     .emit(VideoControlsBarInput::SetPendingMark(pending));
             }
-            VideoTrimBarOutput::PlaySelection(on) => {
+            TrimBarOutput::PlaySelection(on) => {
                 self.trim_play_selection.set(on);
                 if on && let Some(mpv) = self.mpv.borrow().as_ref() {
                     if let Some((start, _)) = self.trim_ranges.borrow().first().copied() {
@@ -167,7 +167,7 @@ impl VideoShell {
                     mpv.play();
                 }
             }
-            VideoTrimBarOutput::EditSegment { id, start, end } => {
+            TrimBarOutput::EditSegment { id, start, end } => {
                 if let Some(root) = root {
                     let mpv = Rc::clone(&self.mpv);
                     let trim = self.trim.sender().clone();
@@ -177,13 +177,13 @@ impl VideoShell {
                         self.trim_duration(),
                         move || mpv.borrow().as_ref().map_or(0.0, |mpv| mpv.get_position()),
                         move |id, start, end| {
-                            let _ = trim.send(VideoTrimBarInput::SetSegmentTimes(id, start, end));
+                            let _ = trim.send(TrimBarInput::SetSegmentTimes(id, start, end));
                         },
                     );
                 }
             }
-            VideoTrimBarOutput::Exit => self.exit_trim_mode(),
-            VideoTrimBarOutput::ExportRequested { ranges } => {
+            TrimBarOutput::Exit => self.exit_trim_mode(),
+            TrimBarOutput::ExportRequested { ranges } => {
                 self.open_in_converter(converter_handoff::VIDEO_CONVERTER, &ranges);
             }
         }
