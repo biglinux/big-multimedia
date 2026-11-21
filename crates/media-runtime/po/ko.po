@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:12-0300\n"
+"POT-Creation-Date: 2026-11-21 19:13-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -231,6 +231,7 @@ msgstr "없음"
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Artist"
 msgstr "아티스트"
 
@@ -243,6 +244,7 @@ msgstr "앨범 아티스트"
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Album"
 msgstr "앨범"
 
@@ -251,6 +253,7 @@ msgstr "앨범"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Genre"
 msgstr "장르"
 
@@ -2624,6 +2627,16 @@ msgid "Chapters"
 msgstr "챕터"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Date"
+msgstr "날짜"
+
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Track"
+msgstr "트랙"
+
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Codec"
 msgstr "코덱"
@@ -3398,10 +3411,6 @@ msgid "Video files"
 msgstr "비디오 파일"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Date"
-msgstr "날짜"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Reverse order"
 msgstr "역순"
 
@@ -3645,10 +3654,6 @@ msgstr "빠르게"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Later"
 msgstr "늦게"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Track"
-msgstr "트랙"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"

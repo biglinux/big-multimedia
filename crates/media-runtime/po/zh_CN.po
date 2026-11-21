@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 19:12-0300\n"
+"POT-Creation-Date: 2026-11-21 19:13-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -232,6 +232,7 @@ msgstr "无"
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Artist"
 msgstr "艺术家"
 
@@ -244,6 +245,7 @@ msgstr "专辑艺术家"
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Album"
 msgstr "专辑"
 
@@ -252,6 +254,7 @@ msgstr "专辑"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Genre"
 msgstr "流派"
 
@@ -2582,6 +2585,16 @@ msgid "Chapters"
 msgstr "章节"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Date"
+msgstr "日期"
+
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Track"
+msgstr "轨道"
+
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Codec"
 msgstr "编解码器"
@@ -3340,10 +3353,6 @@ msgid "Video files"
 msgstr "视频文件"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Date"
-msgstr "日期"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Reverse order"
 msgstr "倒序"
 
@@ -3585,10 +3594,6 @@ msgstr "提前"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Later"
 msgstr "延后"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Track"
-msgstr "轨道"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"

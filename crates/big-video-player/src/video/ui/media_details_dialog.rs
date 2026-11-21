@@ -25,7 +25,7 @@ use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
 
-use crate::i18n::i18n;
+use crate::i18n::{gettext_noop, i18n};
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata, VideoParams};
 
 /// Build one copyable detail row and register it for "Copy All".
@@ -146,11 +146,11 @@ fn build_metadata_group(
     }
     let group = BigPreferencesGroupSpec::new(i18n("Metadata")).build();
     for (key, label) in [
-        ("artist", "Artist"),
-        ("album", "Album"),
-        ("genre", "Genre"),
-        ("date", "Date"),
-        ("track", "Track"),
+        ("artist", gettext_noop("Artist")),
+        ("album", gettext_noop("Album")),
+        ("genre", gettext_noop("Genre")),
+        ("date", gettext_noop("Date")),
+        ("track", gettext_noop("Track")),
     ] {
         if let Some(value) = metadata.get(key).filter(|v| !v.is_empty()) {
             group.add(&media_detail_row(&i18n(label), value, lines));
