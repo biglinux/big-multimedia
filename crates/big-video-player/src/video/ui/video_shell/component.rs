@@ -760,7 +760,7 @@ impl Component for VideoShell {
                 }
                 VideoShellInput::ShowKeyboardShortcuts => {
                     if let Some(root) = window_ref {
-                        show_video_keyboard_shortcuts_dialog(root, &self.settings);
+                        crate::video::keybindings::present_shortcuts(root, &self.settings);
                     }
                 }
                 VideoShellInput::ShowOpenFile => {

@@ -432,7 +432,13 @@ impl Component for AudioShell {
                 else {
                     return;
                 };
-                crate::audio::ui::shortcuts_dialog::present_shortcuts(&win, &s);
+                big_media_runtime::shortcut_capture::present_shortcuts_dialog(
+                    &win,
+                    &s,
+                    crate::audio::keybindings::SHORTCUTS,
+                    crate::audio::keybindings::CATEGORIES,
+                    crate::audio::keybindings::category_description,
+                );
             });
         }
 

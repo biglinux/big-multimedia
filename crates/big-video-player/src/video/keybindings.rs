@@ -330,6 +330,34 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
 ];
 
 /// Display order. Categories absent from this list silently drop their shortcuts from the dialog.
+/// The Keyboard Shortcuts dialog over `parent`.
+pub fn present_shortcuts(
+    parent: &impl gtk::prelude::IsA<gtk::Window>,
+    settings: &crate::settings::Settings,
+) {
+    big_media_runtime::shortcut_capture::present_shortcuts_dialog(
+        parent,
+        settings,
+        SHORTCUTS,
+        CATEGORIES,
+        category_description,
+    );
+}
+
+/// The line under a category of the Keyboard Shortcuts dialog.
+fn category_description(category: &str) -> String {
+    match category {
+        "Playback" => crate::i18n::i18n("Play, pause, seek and navigate"),
+        "Navigation" => crate::i18n::i18n("Chapter, edition and recent files"),
+        "Video" => crate::i18n::i18n("Fullscreen, crop, aspect ratio"),
+        "Audio" => crate::i18n::i18n("Volume and audio track switching"),
+        "Subtitles" => crate::i18n::i18n("Subtitle track selection and timing"),
+        "Screenshots" => crate::i18n::i18n("Capture still frames"),
+        "Music" => crate::i18n::i18n("Music-mode specific controls"),
+        _ => crate::i18n::i18n("Miscellaneous shortcuts"),
+    }
+}
+
 pub const CATEGORIES: &[&str] = &[
     "Playback",
     "Video",

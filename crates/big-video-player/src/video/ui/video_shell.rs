@@ -27,7 +27,6 @@ use crate::settings::{Settings, keys};
 use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::gl_framebuffer::{GL_FRAMEBUFFER_BINDING, get_gl_get_integerv};
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserOutput};
-use crate::video::ui::keyboard_shortcuts_dialog::show_video_keyboard_shortcuts_dialog;
 use crate::video::ui::media_adjust;
 use crate::video::ui::media_details_dialog::show_video_media_details_dialog;
 use crate::video::ui::video_browser_sidebar::{

@@ -26,9 +26,6 @@ pub mod filters;
 /// Live media-information dialog (mpv-driven copyable rows).
 pub mod media_details_dialog;
 
-/// Keyboard-shortcuts dialog launcher (reuses the shared shortcut dialog).
-pub mod keyboard_shortcuts_dialog;
-
 /// Small hamburger-menu dialogs/actions: go-to-time, screenshot, chapters,
 /// sleep timer.
 pub mod menu_dialogs;

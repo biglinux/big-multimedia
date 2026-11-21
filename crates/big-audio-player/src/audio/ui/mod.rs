@@ -31,7 +31,6 @@ pub mod playlist_library_dialog;
 /// App-local playlist/queue panel (push-model; queue is shell-owned).
 pub mod playlist_panel;
 /// Keyboard-shortcuts viewer/rebind dialog.
-pub(crate) mod shortcuts_dialog;
 /// Smartphone web-remote dialog wiring.
 pub(crate) mod smartphone_dialog;
 /// Audio appearance application (palette + high-contrast CSS providers).

@@ -406,6 +406,10 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "tests the dialog the owner builds"
+    )]
     fn capture_prompt_modal_over_shortcuts() {
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");
