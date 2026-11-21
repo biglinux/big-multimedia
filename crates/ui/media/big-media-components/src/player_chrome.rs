@@ -392,9 +392,27 @@ pub fn volume_icon_name(volume: f64, muted: bool) -> &'static str {
     }
 }
 
+/// Text beside a volume control at `volume` percent: the level, or "No sound"
+/// while muted or at 0, so silence is said in words and not by the icon alone.
+#[must_use]
+pub fn volume_readout(volume: f64, muted: bool) -> String {
+    if muted || volume <= 0.0 {
+        i18n("No sound")
+    } else {
+        format!("{volume:.0}")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn volume_readout_says_silence() {
+        assert_eq!(volume_readout(80.4, false), "80");
+        assert_eq!(volume_readout(80.0, true), "No sound");
+        assert_eq!(volume_readout(0.0, false), "No sound");
+    }
 
     #[test]
     fn volume_icon_follows_level_and_mute() {

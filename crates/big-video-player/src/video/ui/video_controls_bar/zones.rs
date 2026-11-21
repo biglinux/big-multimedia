@@ -181,11 +181,10 @@ impl SoundIndicator {
         self.muted.set(muted);
         self.button.set_icon_name(volume_icon_name(volume, muted));
         let silent = muted || volume <= 0.0;
-        self.label.set_label(&if silent {
-            i18n("No sound")
-        } else {
-            format!("{volume:.0}")
-        });
+        self.label
+            .set_label(&big_media_components::player_chrome::volume_readout(
+                volume, muted,
+            ));
         let action = if muted { i18n("Unmute") } else { i18n("Mute") };
         self.button.set_tooltip_text(Some(&action));
         self.button

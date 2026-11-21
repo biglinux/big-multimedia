@@ -183,7 +183,7 @@ fn set_volume_unmuted(mpv: &MpvBackend, volume: f64) -> AudioPlaybackBarInput {
 /// The transport's volume readout and icon for `volume` percent.
 pub(super) fn volume_indicator(volume: f64, muted: bool) -> AudioPlaybackBarInput {
     AudioPlaybackBarInput::SetVolumeIndicator {
-        label: format!("{volume:.0}"),
+        label: big_media_components::player_chrome::volume_readout(volume, muted),
         icon: volume_icon_name(volume, muted).to_string(),
     }
 }
