@@ -1,4 +1,6 @@
-use super::actions::{build_welcome_screen, install_window_actions, toggle_keep_above};
+use super::actions::{
+    build_welcome_screen, install_window_actions, keep_above_support, toggle_keep_above,
+};
 use super::input::SHELL_INPUT;
 use super::input_gestures::{
     wire_osd_autohide, wire_osd_focus_out, wire_osd_in_use, wire_video_input,
@@ -120,16 +122,24 @@ impl Component for VideoShell {
             .build();
         media_stack.add_fallback_media_surface(&sw_picture);
 
-        // Keep-Above toggle. No portable Wayland keep-above exists, so toggle it
-        // via the compositor (KWin global shortcut, falling back to wmctrl). Both
-        // run as argv arrays with no shell and no untrusted input.
+        // Keep-Above toggle. Wayland has no keep-above request, so it goes
+        // through the compositor's shortcut or wmctrl, and stays hidden where
+        // the session offers neither.
         let keep_above_toggle_button = tooltip::icon_toggle_button(
             "view-pin-symbolic",
             &i18n("Keep Above"),
             false,
             &["osd-btn"],
         );
-        keep_above_toggle_button.connect_toggled(|_button| toggle_keep_above());
+        let keep_above = Rc::new(Cell::new(None));
+        keep_above_toggle_button.connect_toggled({
+            let keep_above = keep_above.clone();
+            move |_| {
+                if let Some(support) = keep_above.get() {
+                    toggle_keep_above(support);
+                }
+            }
+        });
 
         // Open popover button: a real GtkButton exposes AT-SPI DoAction while
         // the popover rows keep named, activatable file-opening actions.
@@ -189,6 +199,16 @@ impl Component for VideoShell {
             &settings_button,
         );
         header_buttons.apply_settings(&settings);
+        glib::spawn_future_local({
+            let header_buttons = header_buttons.clone();
+            let settings = settings.clone();
+            let display = root.display();
+            async move {
+                let support = keep_above_support(&display).await;
+                keep_above.set(support);
+                header_buttons.set_pin_available(support.is_some(), &settings);
+            }
+        });
         // The end zone takes the primary button's place, beside the window
         // controls; the status pills pack on its left.
         let chrome = BigMediaChrome::new(&header_buttons.end_zone, true);
