@@ -12,6 +12,7 @@ use std::rc::Rc;
 
 use super::color_palette_controls::{
     CustomColorKeys, add_custom_color_group, color_source_group, colors_page, opacity_row,
+    save_color_source,
 };
 
 /// Build the audio-player Appearance → Colors page.
@@ -87,20 +88,14 @@ pub fn create_audio_colors_page(
         &current_source,
     );
 
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        source_dropdown.connect_selected_notify(move |dropdown| {
-            let selected = dropdown.selected() as usize;
-            let value = source_values
-                .get(selected)
-                .copied()
-                .unwrap_or(theme::COLOR_SOURCE_CUSTOM);
-            let _ = settings.put_string(keys::AUDIO_UI_COLOR_SOURCE, value);
-            custom_group.set_visible(value == theme::COLOR_SOURCE_CUSTOM);
-            on_changed();
-        });
-    }
+    save_color_source(
+        &source_dropdown,
+        &source_values,
+        keys::AUDIO_UI_COLOR_SOURCE,
+        settings,
+        custom_group,
+        on_changed,
+    );
 
     let a11y_group = BigPreferencesGroupSpec::new(i18n("Accessibility")).build();
 

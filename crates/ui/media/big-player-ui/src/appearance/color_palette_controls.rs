@@ -6,7 +6,7 @@ use big_media_data::settings::Settings;
 use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
-use big_relm4_components::theme::parse_hex_to_rgba;
+use big_relm4_components::theme::{self, parse_hex_to_rgba};
 use gtk::gdk;
 use std::rc::Rc;
 
@@ -111,6 +111,30 @@ pub(super) fn colors_page() -> adw::PreferencesPage {
 /// Untitled: its first row is named "Color Source" already.
 pub(super) fn color_source_group() -> adw::PreferencesGroup {
     adw::PreferencesGroup::new()
+}
+
+/// Saves under `key` the source `dropdown` picks from `values`, and shows
+/// `custom_group` only while that source is the custom one.
+pub(super) fn save_color_source(
+    dropdown: &gtk::DropDown,
+    values: &[&'static str],
+    key: big_media_data::settings::keys::StringKey,
+    settings: &Settings,
+    custom_group: adw::PreferencesGroup,
+    on_changed: &Rc<dyn Fn()>,
+) {
+    let values: Box<[&'static str]> = values.into();
+    let settings = settings.clone();
+    let on_changed = on_changed.clone();
+    dropdown.connect_selected_notify(move |dropdown| {
+        let value = values
+            .get(dropdown.selected() as usize)
+            .copied()
+            .unwrap_or(theme::COLOR_SOURCE_CUSTOM);
+        let _ = settings.put_string(key, value);
+        custom_group.set_visible(value == theme::COLOR_SOURCE_CUSTOM);
+        on_changed();
+    });
 }
 
 /// A row that edits the fraction `key` holds in percent, from `min` to 100.
