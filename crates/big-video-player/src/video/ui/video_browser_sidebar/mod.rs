@@ -44,6 +44,11 @@ use relm4::{Component, ComponentParts, ComponentSender};
 use crate::i18n::{i18n, ni18n};
 use crate::settings::{Settings, keys};
 
+/// "N video" or "N videos", in the person's language.
+fn video_count_text(count: usize) -> String {
+    ni18n("{} video", "{} videos", count as u64).replace("{}", &count.to_string())
+}
+
 /// Search-filter debounce.
 const SEARCH_DEBOUNCE: Duration = Duration::from_millis(150);
 
@@ -309,8 +314,7 @@ impl BrowserState {
             return;
         };
         let queue = self.queue.borrow();
-        let count = ni18n("{} video", "{} videos", queue.len() as u64)
-            .replace("{}", &queue.len().to_string());
+        let count = video_count_text(queue.len());
         let lengths = self.lengths.borrow();
         let known: Option<Vec<f64>> = queue
             .iter()

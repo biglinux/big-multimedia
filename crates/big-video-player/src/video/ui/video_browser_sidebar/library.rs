@@ -428,7 +428,7 @@ pub(super) fn build_places(state: &Rc<BrowserState>) {
 fn fill_counts(state: &Rc<BrowserState>, rows: Vec<(String, adw::ActionRow)>) {
     let known = state.counts.borrow().clone();
     let show = |row: &adw::ActionRow, dir: &str, count: usize| {
-        let text = ni18n("{} video", "{} videos", count as u64).replace("{}", &count.to_string());
+        let text = super::video_count_text(count);
         row.set_subtitle(&glib::markup_escape_text(&format!("{text} · {dir}")));
     };
     let mut wanted = Vec::new();
