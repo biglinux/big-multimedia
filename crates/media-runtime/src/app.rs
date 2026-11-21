@@ -216,11 +216,16 @@ pub fn register_resource_bytes(resource_bytes: &'static [u8]) {
     gio::resources_register(&resource);
 }
 
-pub fn apply_startup_color_scheme(
+/// What a player's `GApplication::startup` does after the parent's: GTK
+/// workarounds, the window controls without the app icon, and the color
+/// scheme its `color_source_key` and `bg_key` settings ask for.
+pub fn player_startup(
     settings: &settings::Settings,
     color_source_key: keys::StringKey,
     bg_key: keys::StringKey,
 ) {
+    big_gtk_kit::install();
+    strip_decoration_icon();
     theming::apply_color_scheme(settings, &settings.get_string(color_source_key), bg_key);
 }
 
@@ -357,7 +362,7 @@ impl<S: 'static> Drop for ShellInputRegistration<S> {
 
 /// KDE Plasma's `icon:minimize,maximize,close` makes AdwHeaderBar render
 /// the app icon, which libadwaita apps never show. Strip the token.
-pub fn strip_decoration_icon() {
+fn strip_decoration_icon() {
     let Some(settings) = gtk::Settings::default() else {
         return;
     };

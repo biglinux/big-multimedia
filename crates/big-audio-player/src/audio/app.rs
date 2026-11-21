@@ -159,10 +159,8 @@ mod imp {
 
         fn startup(&self) {
             self.parent_startup();
-            big_gtk_kit::install();
-            big_media_runtime::app::strip_decoration_icon();
             let settings = crate::settings::Settings::for_audio();
-            big_media_runtime::app::apply_startup_color_scheme(
+            big_media_runtime::app::player_startup(
                 &settings,
                 keys::AUDIO_UI_COLOR_SOURCE,
                 keys::AUDIO_UI_BG_COLOR,
