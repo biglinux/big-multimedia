@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:07-0300\n"
+"POT-Creation-Date: 2026-11-21 16:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -175,6 +175,28 @@ msgstr "Endurgera"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 msgid "Quit"
 msgstr "Hætta"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Play, pause, seek and navigate"
+msgstr "Spila, setja í bið, spóla og fletta"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+msgid "Search, select and find the playing track"
+msgstr "Leita, velja og finna lagið sem er í spilun"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+msgid "Music folders and the equalizer"
+msgstr "Tónlistarmöppur og tónjafnari"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+msgid "Shuffle, repeat and undo queue changes"
+msgstr "Stokka, endurtaka og afturkalla breytingar á biðröðinni"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Miscellaneous shortcuts"
+msgstr "Ýmsir flýtilyklar"
 
 #: crates/big-audio-player/src/audio/library_grouping/age_filter.rs
 msgid "All Time"
@@ -1178,8 +1200,7 @@ msgid "Appearance"
 msgstr "Útlit"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/shortcuts_dialog.rs
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
+#: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "Flýtilyklar"
 
@@ -1760,6 +1781,30 @@ msgstr "Víxla spilunarlistahliðarstiku af/á"
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Media information"
 msgstr "Miðlaupplýsingar"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Chapter, edition and recent files"
+msgstr "Kafli, útgáfa og nýlegar skrár"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Fullscreen, crop, aspect ratio"
+msgstr "Heilskjár, skurður, myndhlutfall"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Volume and audio track switching"
+msgstr "Hljóðstyrkur og skipti á hljóðrás"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Subtitle track selection and timing"
+msgstr "Val á skjátextarás og tímasetning"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Capture still frames"
+msgstr "Taka kyrrmyndir"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Music-mode specific controls"
+msgstr "Stýringar sértækar fyrir tónlistarham"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -2471,38 +2516,6 @@ msgstr "User-Agent"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Referer"
 msgstr "Referer"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Play, pause, seek and navigate"
-msgstr "Spila, setja í bið, spóla og fletta"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Chapter, edition and recent files"
-msgstr "Kafli, útgáfa og nýlegar skrár"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Fullscreen, crop, aspect ratio"
-msgstr "Heilskjár, skurður, myndhlutfall"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Volume and audio track switching"
-msgstr "Hljóðstyrkur og skipti á hljóðrás"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Subtitle track selection and timing"
-msgstr "Val á skjátextarás og tímasetning"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Capture still frames"
-msgstr "Taka kyrrmyndir"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Music-mode specific controls"
-msgstr "Stýringar sértækar fyrir tónlistarham"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Miscellaneous shortcuts"
-msgstr "Ýmsir flýtilyklar"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:07-0300\n"
+"POT-Creation-Date: 2026-11-21 16:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -176,6 +176,30 @@ msgstr "Rétablir"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 msgid "Quit"
 msgstr "Quitter"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Play, pause, seek and navigate"
+msgstr "Lire, mettre en pause, se déplacer et naviguer"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+msgid "Search, select and find the playing track"
+msgstr "Rechercher, sélectionner et retrouver le morceau en cours"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+msgid "Music folders and the equalizer"
+msgstr "Dossiers de musique et égaliseur"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+msgid "Shuffle, repeat and undo queue changes"
+msgstr ""
+"Lire en mode aléatoire, répéter et annuler les modifications de la file "
+"d’attente"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Miscellaneous shortcuts"
+msgstr "Raccourcis divers"
 
 #: crates/big-audio-player/src/audio/library_grouping/age_filter.rs
 msgid "All Time"
@@ -1198,8 +1222,7 @@ msgid "Appearance"
 msgstr "Apparence"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/shortcuts_dialog.rs
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
+#: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
@@ -1791,6 +1814,30 @@ msgstr "Afficher/masquer la barre latérale de la liste de lecture"
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Media information"
 msgstr "Informations sur le média"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Chapter, edition and recent files"
+msgstr "Chapitres, éditions et fichiers récents"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Fullscreen, crop, aspect ratio"
+msgstr "Plein écran, recadrage, format d’image"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Volume and audio track switching"
+msgstr "Volume et changement de piste audio"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Subtitle track selection and timing"
+msgstr "Sélection et synchronisation des sous-titres"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Capture still frames"
+msgstr "Capturer des images fixes"
+
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Music-mode specific controls"
+msgstr "Commandes propres au mode musique"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -2515,38 +2562,6 @@ msgstr "User-Agent"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Referer"
 msgstr "Referer"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Play, pause, seek and navigate"
-msgstr "Lire, mettre en pause, se déplacer et naviguer"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Chapter, edition and recent files"
-msgstr "Chapitres, éditions et fichiers récents"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Fullscreen, crop, aspect ratio"
-msgstr "Plein écran, recadrage, format d’image"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Volume and audio track switching"
-msgstr "Volume et changement de piste audio"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Subtitle track selection and timing"
-msgstr "Sélection et synchronisation des sous-titres"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Capture still frames"
-msgstr "Capturer des images fixes"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Music-mode specific controls"
-msgstr "Commandes propres au mode musique"
-
-#: crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
-msgid "Miscellaneous shortcuts"
-msgstr "Raccourcis divers"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs

@@ -36,7 +36,6 @@ crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 crates/big-audio-player/src/audio/ui/playlist_panel.rs
 crates/big-audio-player/src/audio/ui/scan_progress.rs
-crates/big-audio-player/src/audio/ui/shortcuts_dialog.rs
 crates/big-audio-player/src/audio/ui/track_list.rs
 crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 crates/big-audio-player/src/lib.rs
@@ -50,7 +49,6 @@ crates/big-video-player/src/video/ui/filters/groups_vf.rs
 crates/big-video-player/src/video/ui/iptv/channel_list.rs
 crates/big-video-player/src/video/ui/iptv/mod.rs
 crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-crates/big-video-player/src/video/ui/keyboard_shortcuts_dialog.rs
 crates/big-video-player/src/video/ui/media_adjust.rs
 crates/big-video-player/src/video/ui/media_details_dialog.rs
 crates/big-video-player/src/video/ui/menu_dialogs.rs
