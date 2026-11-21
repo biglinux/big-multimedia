@@ -319,7 +319,7 @@ impl Component for VideoShell {
             big_app_kit::widgets::add_file_drop_target(&main_overlay, move |paths| {
                 let paths: Vec<String> = paths
                     .iter()
-                    .filter_map(|path| path.to_str().map(str::to_owned))
+                    .map(|path| path.to_string_lossy().into_owned())
                     .collect();
                 if paths.is_empty() {
                     return false;
@@ -339,7 +339,7 @@ impl Component for VideoShell {
             big_app_kit::widgets::add_file_drop_target(&playlist_panel.revealer, move |paths| {
                 let paths: Vec<String> = paths
                     .iter()
-                    .filter_map(|path| path.to_str().map(str::to_string))
+                    .map(|path| path.to_string_lossy().into_owned())
                     .collect();
                 if paths.is_empty() {
                     return false;
