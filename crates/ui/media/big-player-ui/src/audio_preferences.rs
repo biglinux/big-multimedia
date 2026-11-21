@@ -72,22 +72,21 @@ pub fn create_player_audio_page(
         .title(i18n("Sound"))
         .build();
 
-    let normalize_row = adw::SwitchRow::builder()
-        .title(i18n("Even Out Loudness"))
-        .subtitle(i18n("Quiet and loud media play at a similar volume"))
-        .active(settings.get_bool(keys::AUDIO_NORMALIZE))
-        .build();
     {
-        let settings = settings.clone();
         let actions = actions.clone();
-        normalize_row.connect_active_notify(move |row| {
-            let _ = settings.put_bool(keys::AUDIO_NORMALIZE, row.is_active());
-            if let Some(actions) = &actions {
-                actions.apply_audio_effects();
-            }
-        });
+        add_switch_row(
+            &sound_group,
+            &i18n("Even Out Loudness"),
+            &i18n("Quiet and loud media play at a similar volume"),
+            keys::AUDIO_NORMALIZE,
+            settings,
+            move |_| {
+                if let Some(actions) = &actions {
+                    actions.apply_audio_effects();
+                }
+            },
+        );
     }
-    sound_group.add(&normalize_row);
 
     let pitch_actions = actions.clone();
     add_switch_row(

@@ -6,6 +6,8 @@ use big_media_data::settings::{Settings, keys};
 use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::theme;
+
+use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
@@ -46,14 +48,17 @@ pub fn create_audio_colors_page(
     let (source_row, source_dropdown) = source_dropdown_row.into_parts();
     source_group.add(&source_row);
 
-    let translucent = settings.get_bool(keys::AUDIO_UI_TRANSLUCENT);
-    let translucent_row = adw::SwitchRow::builder()
-        .title(i18n("Transparent Background with Blur"))
-        .subtitle(i18n(
-            "Shows what is behind the window, blurred where the desktop supports it",
-        ))
-        .active(translucent)
-        .build();
+    let translucent = {
+        let on_changed = on_changed.clone();
+        add_switch_row(
+            &source_group,
+            &i18n("Transparent Background with Blur"),
+            &i18n("Shows what is behind the window, blurred where the desktop supports it"),
+            keys::AUDIO_UI_TRANSLUCENT,
+            settings,
+            move |_| on_changed(),
+        )
+    };
     // Below 30% text loses its ground.
     let opacity = opacity_row(
         &i18n("Background Opacity"),
@@ -62,20 +67,10 @@ pub fn create_audio_colors_page(
         settings,
         on_changed,
     );
-    opacity.set_visible(translucent);
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        let opacity = opacity.downgrade();
-        translucent_row.connect_active_notify(move |row| {
-            let _ = settings.put_bool(keys::AUDIO_UI_TRANSLUCENT, row.is_active());
-            if let Some(opacity) = opacity.upgrade() {
-                opacity.set_visible(row.is_active());
-            }
-            on_changed();
-        });
-    }
-    source_group.add(&translucent_row);
+    translucent
+        .bind_property("active", &opacity, "visible")
+        .sync_create()
+        .build();
     source_group.add(&opacity);
     page.add(&source_group);
 
@@ -109,19 +104,17 @@ pub fn create_audio_colors_page(
 
     let a11y_group = BigPreferencesGroupSpec::new(i18n("Accessibility")).build();
 
-    let high_contrast_row = adw::SwitchRow::builder()
-        .title(i18n("High Contrast Text"))
-        .active(settings.get_bool(keys::AUDIO_HIGH_CONTRAST))
-        .build();
     {
-        let settings = settings.clone();
         let on_changed = on_changed.clone();
-        high_contrast_row.connect_active_notify(move |row| {
-            let _ = settings.put_bool(keys::AUDIO_HIGH_CONTRAST, row.is_active());
-            on_changed();
-        });
+        add_switch_row(
+            &a11y_group,
+            &i18n("High Contrast Text"),
+            "",
+            keys::AUDIO_HIGH_CONTRAST,
+            settings,
+            move |_| on_changed(),
+        );
     }
-    a11y_group.add(&high_contrast_row);
     page.add(&a11y_group);
 
     page

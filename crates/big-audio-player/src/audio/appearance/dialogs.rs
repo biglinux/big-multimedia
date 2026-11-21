@@ -8,6 +8,7 @@ use crate::settings::{Settings, keys};
 
 use big_media_runtime::i18n::gettext_noop;
 use big_player_ui::appearance::{create_audio_colors_page, show_appearance_window};
+use big_player_ui::preference_rows::add_switch_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 #[derive(Clone, Copy)]
@@ -94,20 +95,17 @@ fn create_effects_page(settings: &Settings, on_changed: &Rc<dyn Fn()>) -> adw::P
 
     let group = BigPreferencesGroupSpec::new(i18n(page_spec.group_title)).build();
 
-    let art_bg_row = adw::SwitchRow::builder()
-        .title(i18n(page_spec.album_art_background_title))
-        .subtitle(i18n(page_spec.album_art_background_subtitle))
-        .active(settings.get_bool(page_spec.album_art_background_key))
-        .build();
     {
-        let s = settings.clone();
         let on_changed = on_changed.clone();
-        art_bg_row.connect_active_notify(move |row| {
-            let _ = s.put_bool(page_spec.album_art_background_key, row.is_active());
-            on_changed();
-        });
+        add_switch_row(
+            &group,
+            &i18n(page_spec.album_art_background_title),
+            &i18n(page_spec.album_art_background_subtitle),
+            page_spec.album_art_background_key,
+            settings,
+            move |_| on_changed(),
+        );
     }
-    group.add(&art_bg_row);
     page.add(&group);
 
     page

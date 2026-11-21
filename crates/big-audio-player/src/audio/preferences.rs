@@ -10,8 +10,7 @@ use big_player_ui::audio_preferences::create_player_audio_page as create_audio_p
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
-use big_player_ui::preference_rows::add_combo_row;
-use big_relm4_components::input::spin_row::accessible_spin_row;
+use big_player_ui::preference_rows::{add_combo_row, add_spin_double_row, add_switch_row};
 
 /// What the shell does when a desktop-integration switch changes, so the
 /// choice applies without a restart.
@@ -55,33 +54,25 @@ pub(super) fn create_music_page(
         },
     );
 
-    let rg_preamp_row = accessible_spin_row()
-        .title(i18n("Leveling Boost"))
-        .subtitle(i18n(
-            "In decibels; positive values play louder, negative softer",
-        ))
-        .digits(1)
-        .adjustment(&gtk::Adjustment::new(
-            settings.get_double(keys::REPLAYGAIN_PREAMP),
+    let rg_preamp_row = {
+        let mpv = mpv.cloned();
+        add_spin_double_row(
+            &leveling_group,
+            &i18n("Leveling Boost"),
+            &i18n("In decibels; positive values play louder, negative softer"),
+            keys::REPLAYGAIN_PREAMP,
             -15.0,
             15.0,
             0.5,
-            1.0,
-            0.0,
-        ))
-        .build();
-    {
-        let s = settings.clone();
-        let m = mpv.cloned();
-        rg_preamp_row.connect_value_notify(move |row| {
-            let val = row.value();
-            let _ = s.put_double(keys::REPLAYGAIN_PREAMP, val);
-            if let Some(ref mpv) = m {
-                mpv.set_replaygain_preamp(val);
-            }
-        });
-    }
-    leveling_group.add(&rg_preamp_row);
+            1,
+            settings,
+            move |value| {
+                if let Some(mpv) = &mpv {
+                    mpv.set_replaygain_preamp(value);
+                }
+            },
+        )
+    };
     // "Off" (index 0) ignores the stored loudness, so the boost has no effect.
     leveling_row
         .bind_property("selected", &rg_preamp_row, "sensitive")
@@ -94,76 +85,53 @@ pub(super) fn create_music_page(
         .title(i18n("Playback"))
         .build();
 
-    let gapless_row = adw::SwitchRow::builder()
-        .title(i18n("No Gaps Between Songs"))
-        .subtitle(i18n(
-            "Albums recorded as one continuous piece play without pauses",
-        ))
-        .active(settings.get_bool(keys::GAPLESS_AUDIO))
-        .build();
     {
-        let s = settings.clone();
-        let m = mpv.cloned();
-        gapless_row.connect_active_notify(move |row| {
-            let _ = s.put_bool(keys::GAPLESS_AUDIO, row.is_active());
-            if let Some(ref mpv) = m {
-                mpv.set_gapless(row.is_active());
-            }
-        });
+        let mpv = mpv.cloned();
+        add_switch_row(
+            &playback_group,
+            &i18n("No Gaps Between Songs"),
+            &i18n("Albums recorded as one continuous piece play without pauses"),
+            keys::GAPLESS_AUDIO,
+            settings,
+            move |active| {
+                if let Some(mpv) = &mpv {
+                    mpv.set_gapless(active);
+                }
+            },
+        );
     }
-    playback_group.add(&gapless_row);
-
-    let resume_row = adw::SwitchRow::builder()
-        .title(i18n("Resume Where You Left Off"))
-        .subtitle(i18n("Playing a song again continues from where it stopped"))
-        .active(settings.get_bool(keys::RESUME_PLAYBACK))
-        .build();
     {
-        let s = settings.clone();
-        let m = mpv.cloned();
-        resume_row.connect_active_notify(move |row| {
-            let _ = s.put_bool(keys::RESUME_PLAYBACK, row.is_active());
-            if let Some(ref mpv) = m {
-                mpv.set_save_position(row.is_active());
-            }
-        });
+        let mpv = mpv.cloned();
+        add_switch_row(
+            &playback_group,
+            &i18n("Resume Where You Left Off"),
+            &i18n("Playing a song again continues from where it stopped"),
+            keys::RESUME_PLAYBACK,
+            settings,
+            move |active| {
+                if let Some(mpv) = &mpv {
+                    mpv.set_save_position(active);
+                }
+            },
+        );
     }
-    playback_group.add(&resume_row);
-
     // Taskbar progress (KDE Plasma / Unity → Unity launcher protocol).
-    let taskbar_row = adw::SwitchRow::builder()
-        .title(i18n("Progress on the Taskbar"))
-        .subtitle(i18n("Shows how far the song has played on the player icon"))
-        .active(settings.get_bool(keys::TASKBAR_PROGRESS))
-        .build();
-    {
-        let s = settings.clone();
-        let on_toggle = toggles.taskbar_progress;
-        taskbar_row.connect_active_notify(move |row| {
-            let enabled = row.is_active();
-            let _ = s.put_bool(keys::TASKBAR_PROGRESS, enabled);
-            on_toggle(enabled);
-        });
-    }
-    playback_group.add(&taskbar_row);
-
-    let tray_row = adw::SwitchRow::builder()
-        .title(i18n("Icon in the System Tray"))
-        .subtitle(i18n(
-            "A one-color icon that follows the panel theme, with playback controls",
-        ))
-        .active(settings.get_bool(keys::TRAY_ICON))
-        .build();
-    {
-        let s = settings.clone();
-        let on_toggle = toggles.tray_icon;
-        tray_row.connect_active_notify(move |row| {
-            let enabled = row.is_active();
-            let _ = s.put_bool(keys::TRAY_ICON, enabled);
-            on_toggle(enabled);
-        });
-    }
-    playback_group.add(&tray_row);
+    add_switch_row(
+        &playback_group,
+        &i18n("Progress on the Taskbar"),
+        &i18n("Shows how far the song has played on the player icon"),
+        keys::TASKBAR_PROGRESS,
+        settings,
+        toggles.taskbar_progress,
+    );
+    add_switch_row(
+        &playback_group,
+        &i18n("Icon in the System Tray"),
+        &i18n("A one-color icon that follows the panel theme, with playback controls"),
+        keys::TRAY_ICON,
+        settings,
+        toggles.tray_icon,
+    );
 
     page.add(&playback_group);
 

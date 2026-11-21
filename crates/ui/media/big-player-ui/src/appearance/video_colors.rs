@@ -5,6 +5,8 @@ use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_relm4_components::theme;
+
+use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
@@ -54,19 +56,17 @@ pub fn create_video_colors_page(
         source_group.add(&opacity_row(&title, 0.0, key, settings, on_changed));
     }
 
-    let shadow_row = adw::SwitchRow::builder()
-        .title(i18n("Icon and Text Shadow"))
-        .active(settings.get_bool(keys::UI_OSD_SHADOW))
-        .build();
     {
-        let settings = settings.clone();
         let on_changed = on_changed.clone();
-        shadow_row.connect_active_notify(move |row| {
-            let _ = settings.put_bool(keys::UI_OSD_SHADOW, row.is_active());
-            on_changed();
-        });
+        add_switch_row(
+            &source_group,
+            &i18n("Icon and Text Shadow"),
+            "",
+            keys::UI_OSD_SHADOW,
+            settings,
+            move |_| on_changed(),
+        );
     }
-    source_group.add(&shadow_row);
     page.add(&source_group);
 
     let custom_group = add_custom_color_group(
