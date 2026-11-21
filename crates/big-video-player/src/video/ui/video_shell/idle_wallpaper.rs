@@ -212,9 +212,7 @@ fn largest_image_in(dir: &Path) -> Option<PathBuf> {
 
 /// True when `path`'s extension is a known image type (case-insensitive).
 fn is_image_path(path: &Path) -> bool {
-    path.extension()
-        .and_then(OsStr::to_str)
-        .map(str::to_ascii_lowercase)
+    big_media_components::media::files::extension(path)
         .is_some_and(|ext| IMAGE_EXTS.contains(&ext.as_str()))
 }
 
@@ -389,9 +387,7 @@ fn produced(converter: BigSubprocessSpec, dest: &Path) -> bool {
 
 /// True when `path` has an `.svg` extension (case-insensitive).
 fn is_svg(path: &Path) -> bool {
-    path.extension()
-        .and_then(OsStr::to_str)
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("svg"))
+    big_media_components::media::files::extension(path).is_some_and(|ext| ext == "svg")
 }
 
 #[cfg(test)]

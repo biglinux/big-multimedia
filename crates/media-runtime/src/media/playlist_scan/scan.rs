@@ -165,9 +165,8 @@ fn walk_dir(dir: &Path, result: &mut Vec<String>, visited: &mut HashSet<(u64, u6
                     walk_dir(&path, result, visited, depth + 1);
                 }
             } else if path.is_file()
-                && let Some(ext) = path.extension().and_then(|e| e.to_str())
+                && let Some(ext_lower) = big_media_components::media::files::extension(&path)
             {
-                let ext_lower = ext.to_ascii_lowercase();
                 if !VIDEO_EXTENSIONS.contains(&ext_lower.as_str())
                     && !AUDIO_EXTENSIONS.contains(&ext_lower.as_str())
                 {

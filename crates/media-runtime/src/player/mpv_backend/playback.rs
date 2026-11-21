@@ -14,19 +14,12 @@ pub(super) fn profile_for_uri(target: &str) -> Option<AudioCacheProfile> {
     if !big_os_kit::url::is_stream_uri(target) {
         return None;
     }
-    let path = big_os_kit::url::uri_path(target);
-    let extension = path
-        .rsplit('/')
-        .next()
-        .unwrap_or("")
-        .rsplit_once('.')
-        .map(|(_, e)| e);
+    let extension =
+        big_media_components::media::files::extension(big_os_kit::url::uri_path(target));
     Some(
-        if extension.is_some_and(|e| {
-            ["mp3", "m4a", "ogg", "opus", "flac"]
-                .iter()
-                .any(|v| e.eq_ignore_ascii_case(v))
-        }) {
+        if extension
+            .is_some_and(|ext| ["mp3", "m4a", "ogg", "opus", "flac"].contains(&ext.as_str()))
+        {
             AudioCacheProfile::Podcast
         } else {
             AudioCacheProfile::Radio

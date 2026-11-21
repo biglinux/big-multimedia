@@ -22,10 +22,8 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
     let file_meta = fs::metadata(file_path).ok();
     let file_size = file_meta.as_ref().map(|m| m.len() as i64);
 
-    let format_str = file_path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_uppercase);
+    let format_str =
+        big_media_engines::media_files::extension(file_path).map(|ext| ext.to_uppercase());
 
     let audio = first_audio_stream(&probe);
     let duration_secs = probe_number(&probe["format"]["duration"])

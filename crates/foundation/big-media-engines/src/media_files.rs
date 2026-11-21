@@ -97,8 +97,10 @@ pub fn is_mpeg_ts(path: &str) -> bool {
         .any(|start| start + 188 < read && buf[start] == 0x47 && buf[start + 188] == 0x47)
 }
 
-fn extension(path: &str) -> Option<String> {
-    Path::new(path)
+/// The extension of `path` as lowercase text, the form every list here holds.
+#[must_use]
+pub fn extension(path: impl AsRef<Path>) -> Option<String> {
+    path.as_ref()
         .extension()
         .and_then(|ext| ext.to_str())
         .map(str::to_ascii_lowercase)
@@ -139,5 +141,17 @@ mod tests {
         assert!(is_playlist_file("list.M3U8"));
         assert!(is_playlist_file("radio.pls"));
         assert!(!is_playlist_file("song.mp3"));
+    }
+
+    #[test]
+    fn extension_is_lowercase_text() {
+        use std::os::unix::ffi::OsStrExt;
+        assert_eq!(extension("/Music/Song.FLAC").as_deref(), Some("flac"));
+        assert_eq!(extension(Path::new("cover.Jpg")).as_deref(), Some("jpg"));
+        assert_eq!(extension("/music/no-extension"), None);
+        assert_eq!(extension(".hidden"), None);
+        assert_eq!(extension(""), None);
+        let not_utf8 = Path::new(std::ffi::OsStr::from_bytes(b"song.\xff"));
+        assert_eq!(extension(not_utf8), None);
     }
 }

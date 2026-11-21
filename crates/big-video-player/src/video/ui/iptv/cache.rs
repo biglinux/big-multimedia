@@ -51,8 +51,7 @@ fn remove_legacy_files(dir: &Path) {
     };
     for entry in entries.flatten() {
         let name = entry.file_name();
-        let legacy = Path::new(&name)
-            .extension()
+        let legacy = big_media_components::media::files::extension(&name)
             .is_some_and(|extension| extension == "m3u")
             && !is_cache_file_name(&name);
         // The legacy name can hold the credentials: it stays out of the log.

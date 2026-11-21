@@ -3,14 +3,10 @@
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
-use std::path::Path;
 
 /// `None` for unsupported formats or parse failures; the caller falls back to ffprobe.
 pub(crate) fn fast_read_duration(path: &str) -> Option<f64> {
-    let ext = Path::new(path)
-        .extension()
-        .and_then(|e| e.to_str())?
-        .to_ascii_lowercase();
+    let ext = big_media_components::media::files::extension(path)?;
     let read_duration: fn(&mut File, u64) -> Option<f64> = match ext.as_str() {
         "mp4" | "m4v" | "mov" | "3gp" => mp4_duration,
         "mkv" | "webm" => mkv_duration,

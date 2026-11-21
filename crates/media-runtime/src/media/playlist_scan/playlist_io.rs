@@ -32,10 +32,8 @@ pub fn parse_playlist_file(path: &Path) -> io::Result<PlaylistEntries<String>> {
         ));
     }
     let content = decode_playlist(bytes);
-    let is_pls = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| e.eq_ignore_ascii_case("pls"));
+    let is_pls =
+        big_media_components::media::files::extension(path).is_some_and(|ext| ext == "pls");
     let (lines, truncated) = if is_pls {
         pls_lines(&content)?
     } else {

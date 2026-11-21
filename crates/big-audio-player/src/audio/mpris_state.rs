@@ -99,9 +99,7 @@ fn write_cached_art(cache_dir: &std::path::Path, data: &[u8]) -> Option<String> 
             continue;
         };
         if name.starts_with("mpris-art-")
-            && std::path::Path::new(name)
-                .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("jpg"))
+            && big_media_components::media::files::extension(name).is_some_and(|ext| ext == "jpg")
             && entry.file_type().ok()?.is_file()
         {
             let metadata = entry.metadata().ok()?;

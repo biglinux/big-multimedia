@@ -47,10 +47,7 @@ fn cache_file_for_url_in_dir(cache_dir: PathBuf, url: &str) -> PathBuf {
 /// Pick a known image extension from the URL path, ignoring the query string.
 fn extension_from_url(url: &str) -> Option<&'static str> {
     let clean = url.split('?').next().unwrap_or(url);
-    let ext = std::path::Path::new(clean)
-        .extension()
-        .and_then(|e| e.to_str())?
-        .to_ascii_lowercase();
+    let ext = big_media_components::media::files::extension(clean)?;
     match ext.as_str() {
         "png" => Some("png"),
         "jpg" | "jpeg" => Some("jpg"),
