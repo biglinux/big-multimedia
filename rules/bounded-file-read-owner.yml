@@ -1,0 +1,9 @@
+id: bounded-file-read-owner
+language: rust
+severity: error
+message: Read a whole file under a size cap with big_os_kit::storage::read_regular_limited
+note: crates/foundation/big-os-kit/src/storage/transaction.rs opens it without following links or blocking on a pipe, refuses anything but a regular file, and reports a file over the cap.
+rule:
+  pattern: $FILE.take($LIMIT).read_to_end($BYTES)
+ignores:
+  - crates/foundation/big-os-kit/src/storage/transaction.rs

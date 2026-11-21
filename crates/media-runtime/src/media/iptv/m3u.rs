@@ -138,21 +138,20 @@ pub fn decode_playlist(bytes: Vec<u8>) -> String {
         .unwrap_or_else(|error| error.into_bytes().into_iter().map(char::from).collect())
 }
 
-/// Read a playlist file, refusing files over [`MAX_PLAYLIST_BYTES`].
+/// Read a playlist file, refusing files over [`MAX_PLAYLIST_BYTES`] and
+/// anything that is not a regular file once links are resolved.
 #[must_use]
 pub fn read_playlist_text(path: &Path) -> Option<String> {
-    use std::io::Read;
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)
-        .ok()?
-        .take(MAX_PLAYLIST_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .ok()?;
-    if bytes.len() as u64 > MAX_PLAYLIST_BYTES {
-        log::warn!("playlist over {MAX_PLAYLIST_BYTES} bytes ignored");
-        return None;
+    let limit = usize::try_from(MAX_PLAYLIST_BYTES).ok()?;
+    match std::fs::canonicalize(path)
+        .and_then(|real| big_os_kit::storage::read_regular_limited(&real, limit))
+    {
+        Ok(bytes) => bytes.map(decode_playlist),
+        Err(error) => {
+            log::warn!("playlist not read: {error}");
+            None
+        }
     }
-    Some(decode_playlist(bytes))
 }
 
 /// The quoted value of `attr`, matched by its whole name among the attributes
@@ -283,6 +282,37 @@ mod tests {
         assert_eq!(channels.len(), 1);
         assert_eq!(channels[0].name, "Canal Notícias");
         assert_eq!(channels[0].url, "http://a/1");
+    }
+
+    #[test]
+    fn playlist_reader_refuses_pipes_and_oversize() {
+        let dir = tempfile::tempdir().unwrap();
+        let list = dir.path().join("list.m3u");
+        std::fs::write(&list, "#EXTINF:-1,One\nhttp://a/1\n").unwrap();
+        let link = dir.path().join("link.m3u");
+        std::os::unix::fs::symlink(&list, &link).unwrap();
+        assert!(read_playlist_text(&link).is_some_and(|text| text.contains("One")));
+
+        let oversize = dir.path().join("big.m3u");
+        std::fs::File::create(&oversize)
+            .unwrap()
+            .set_len(MAX_PLAYLIST_BYTES + 1)
+            .unwrap();
+        assert_eq!(read_playlist_text(&oversize), None);
+
+        let pipe = dir.path().join("pipe.m3u");
+        assert!(
+            std::process::Command::new("mkfifo")
+                .arg(&pipe)
+                .status()
+                .unwrap()
+                .success()
+        );
+        let (done, finished) = std::sync::mpsc::channel();
+        std::thread::spawn(move || done.send(read_playlist_text(&pipe)).unwrap());
+        // A plain open waits for a writer that never comes.
+        let read = finished.recv_timeout(std::time::Duration::from_secs(5));
+        assert_eq!(read, Ok(None));
     }
 
     #[test]
