@@ -28,8 +28,7 @@ enum PortalTarget {
 }
 
 /// Opens `target` through the desktop portal, so its program starts outside
-/// this process and its AppArmor profile; without a working portal, `fallback`
-/// launches it directly.
+/// this process; without a working portal, `fallback` launches it directly.
 fn open_through_portal(target: PortalTarget, fallback: impl FnOnce() + 'static) {
     glib::spawn_future_local(async move {
         if let Err(error) = portal_call(target).await {

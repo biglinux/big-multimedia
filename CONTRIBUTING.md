@@ -22,6 +22,15 @@ against unsafe playlist entries does not cover loads through its client API.
 ffmpeg and ffprobe open a local input with `LOCAL_INPUT_PROTOCOLS` from
 `big_media_data::media_probe`.
 
+Translations are one catalog for the whole suite in `crates/media-runtime/po`;
+regenerate the template with `crates/media-runtime/po/regen-pot.sh` and merge
+each catalog with `msgmerge --add-location=file`, so no line number moves the
+catalogs on an unrelated edit.
+
+`clippy.toml` bans GTK, libadwaita and gtk-rs calls that leak or misbehave in
+the pinned versions, each with its replacement. `docs/native-library-limits.md`
+lists the native defects behind those bans and what the project still inherits.
+
 Tests that create widgets need a Wayland display. Run them in an isolated
 session, a headless compositor such as `kwin_wayland --virtual` with its own
 D-Bus session bus, so no window reaches your desktop. Lifetime regressions are
@@ -178,41 +187,6 @@ BIG_OS_KIT_FAT_DIR="$dir" cargo test --locked -p big-os-kit --lib fat_publish_wi
 TMPDIR="$dir" cargo test --locked -p big-video-player --lib fileops -- --skip cross_device_move_hides_partial_copies
 TMPDIR="$dir" cargo test --locked -p big-player-ui --features audio-panels --lib downloads_publish_only_complete_files
 ```
-
-### AppArmor profiles
-
-Each player ships `/etc/apparmor.d/big-<player>`, rendered from
-`crates/media-runtime/data/apparmor/player.apparmor.in` with the media types of
-`big_media_engines::media_files`. Edit the template, then regenerate both
-profiles; the same test fails while a shipped profile is out of date:
-
-```sh
-BLESS_APPARMOR=1 cargo test --locked -p big-media-engines --test apparmor_profiles
-apparmor_parser -Q -K crates/big-video-player/resources/apparmor/big-video-player
-```
-
-The profiles run in complain mode, which logs what they would refuse without
-refusing it. To see what a change misses, load a copy attached to your build and
-read the kernel log while you use the player. The copy keeps the profile's
-name, so it stands in for the installed profile until the last line loads that
-one again:
-
-```sh
-sed "s|^@{exec_path} = .*|@{exec_path} = $PWD/target/debug/big-video-player|" \
-	crates/big-video-player/resources/apparmor/big-video-player >"$TMPDIR/profile"
-sudo apparmor_parser -r -K "$TMPDIR/profile"
-journalctl -k -f | grep 'profile="big-video-player'
-sudo apparmor_parser -r /etc/apparmor.d/big-video-player
-```
-
-Translations are one catalog for the whole suite in `crates/media-runtime/po`;
-regenerate the template with `crates/media-runtime/po/regen-pot.sh` and merge
-each catalog with `msgmerge --add-location=file`, so no line number moves the
-catalogs on an unrelated edit.
-
-`clippy.toml` bans GTK, libadwaita and gtk-rs calls that leak or misbehave in
-the pinned versions, each with its replacement. `docs/native-library-limits.md`
-lists the native defects behind those bans and what the project still inherits.
 
 ### Fuzzing
 
