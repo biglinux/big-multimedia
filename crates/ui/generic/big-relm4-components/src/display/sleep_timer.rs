@@ -442,6 +442,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
+    #[expect(clippy::disallowed_methods, reason = "tests the page the owner builds")]
     fn wired_sleep_timer_pages_finalize() {
         gtk::init().unwrap();
         adw::init().unwrap();

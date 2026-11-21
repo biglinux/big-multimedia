@@ -679,65 +679,29 @@ impl VideoShell {
     }
 
     fn sleep_timer_page(&self, sender: &ComponentSender<Self>) -> gtk::Widget {
-        use big_relm4_components::display::sleep_timer::{
-            BigSleepTimerActiveLabels, BigSleepTimerActivePage, BigSleepTimerActiveSpec,
-            BigSleepTimerSetupPage, BigSleepTimerSetupSpec, connect_sleep_timer_start_with_close,
-        };
-        let icon = || gtk::Image::from_icon_name("alarm-symbolic");
-        if self.sleep_timer.is_armed() {
-            let remaining = self.sleep_timer.remaining_secs();
-            let active = BigSleepTimerActivePage::new(
-                BigSleepTimerActiveSpec {
-                    labels: BigSleepTimerActiveLabels {
-                        title: i18n("Timer Active"),
-                        cancel_button: i18n("Cancel Timer"),
-                    },
-                    remaining_seconds: remaining,
-                    icon_size: 64,
-                },
-                Some(icon().upcast()),
-            );
-            active.start_preview_countdown(remaining);
-            let sender = sender.clone();
-            active.cancel_button().connect_clicked(move |_| {
-                sender.input(VideoShellInput::SleepTimerCancel);
-                sender.input(VideoShellInput::ClosePanel);
-            });
-            return active.into_page().upcast();
-        }
-        let (minutes, action) =
-            big_media_runtime::sleep_timer::load_sleep_timer_preferences(Some(&self.settings));
-        let setup = BigSleepTimerSetupPage::new(
-            BigSleepTimerSetupSpec {
-                labels: big_media_runtime::sleep_timer::sleep_timer_setup_labels(),
-                actions: big_media_runtime::sleep_timer::sleep_timer_actions(),
-                saved_minutes: minutes,
-                saved_action_id: action,
-                icon_size: 64,
+        let cancel = sender.clone();
+        let start = sender.clone();
+        let close = sender.clone();
+        big_media_runtime::sleep_timer::sleep_timer_page(
+            &self.sleep_timer,
+            &self.settings,
+            big_media_runtime::sleep_timer::SleepTimerArt {
+                active: Some(gtk::Image::from_icon_name("alarm-symbolic").upcast()),
+                setup: [None, None, None],
+                icon_sizes: (64, 64),
             },
-            None,
-            None,
-            None,
-        );
-        let settings = self.settings.clone();
-        let input = sender.input_sender().clone();
-        let close = sender.input_sender().clone();
-        connect_sleep_timer_start_with_close(
-            &setup,
             &self.panel.card,
-            move |_, minutes, action| {
-                big_media_runtime::sleep_timer::save_sleep_timer_preferences(
-                    Some(&settings),
-                    minutes,
-                    &action,
-                );
-                let _ = input.send(VideoShellInput::SleepTimerStart { minutes, action });
+            move || {
+                cancel.input(VideoShellInput::SleepTimerCancel);
+            },
+            move |minutes, action| {
+                start.input(VideoShellInput::SleepTimerStart { minutes, action });
             },
             move || {
-                let _ = close.send(VideoShellInput::ClosePanel);
+                close.input(VideoShellInput::ClosePanel);
             },
-        );
-        setup.into_page().upcast()
+        )
+        .upcast()
     }
 }
 

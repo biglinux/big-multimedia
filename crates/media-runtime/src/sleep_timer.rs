@@ -4,6 +4,7 @@ use big_relm4_components::display::sleep_timer::{
     BIG_SLEEP_ACTION_POWEROFF, BIG_SLEEP_ACTION_QUIT, BIG_SLEEP_ACTION_SUSPEND,
     BigSleepTimerAction, BigSleepTimerSetupLabels, standard_sleep_timer_actions,
 };
+use gtk::prelude::*;
 use std::time::Duration;
 
 use crate::i18n::i18n;
@@ -237,6 +238,121 @@ fn run_expiry_action(action: &str) -> String {
         }
         _ => i18n("Sleep timer: playback paused"),
     }
+}
+
+/// Pictures of the sleep timer pages, and the size of their header picture
+/// on each page.
+pub struct SleepTimerArt {
+    /// Header of the page shown while the timer runs.
+    pub active: Option<gtk::Widget>,
+    /// Header, minutes row and action row of the page that starts a timer.
+    pub setup: [Option<gtk::Widget>; 3],
+    /// Header size while the timer runs, then on the setup page.
+    pub icon_sizes: (i32, i32),
+}
+
+/// The page a player shows for its sleep timer: the countdown with Cancel
+/// while `timer` runs, else the minutes and action to start one, read from
+/// and saved to `settings`. `close` runs after Cancel or Start; `on_start`
+/// gets the minutes and the action id.
+pub fn sleep_timer_page(
+    timer: &SleepTimer,
+    settings: &Settings,
+    art: SleepTimerArt,
+    anchor: &impl IsA<gtk::Widget>,
+    on_cancel: impl Fn() + 'static,
+    on_start: impl Fn(u32, String) + 'static,
+    close: impl Fn() + 'static,
+) -> adw::PreferencesPage {
+    let SleepTimerArt {
+        active,
+        setup,
+        icon_sizes: (active_size, setup_size),
+    } = art;
+    if timer.is_armed() {
+        return countdown_page(timer.remaining_secs(), active, active_size, move || {
+            on_cancel();
+            close();
+        });
+    }
+    let saved_to = settings.clone();
+    start_page(
+        settings,
+        setup,
+        setup_size,
+        anchor,
+        move |minutes, action| {
+            save_sleep_timer_preferences(Some(&saved_to), minutes, &action);
+            on_start(minutes, action);
+        },
+        close,
+    )
+}
+
+fn countdown_page(
+    remaining: u32,
+    header: Option<gtk::Widget>,
+    icon_size: i32,
+    cancel: impl Fn() + 'static,
+) -> adw::PreferencesPage {
+    use big_relm4_components::display::sleep_timer::{
+        BigSleepTimerActiveLabels, BigSleepTimerActivePage, BigSleepTimerActiveSpec,
+    };
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the owner of the sleep timer pages"
+    )]
+    let page = BigSleepTimerActivePage::new(
+        BigSleepTimerActiveSpec {
+            labels: BigSleepTimerActiveLabels {
+                title: i18n("Timer Active"),
+                cancel_button: i18n("Cancel Timer"),
+            },
+            remaining_seconds: remaining,
+            icon_size,
+        },
+        header,
+    );
+    page.start_preview_countdown(remaining);
+    page.cancel_button().connect_clicked(move |_| cancel());
+    page.into_page()
+}
+
+fn start_page(
+    settings: &Settings,
+    [header, minutes_art, action_art]: [Option<gtk::Widget>; 3],
+    icon_size: i32,
+    anchor: &impl IsA<gtk::Widget>,
+    start: impl Fn(u32, String) + 'static,
+    close: impl Fn() + 'static,
+) -> adw::PreferencesPage {
+    use big_relm4_components::display::sleep_timer::{
+        BigSleepTimerSetupPage, BigSleepTimerSetupSpec, connect_sleep_timer_start_with_close,
+    };
+    let (saved_minutes, saved_action) = load_sleep_timer_preferences(Some(settings));
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the owner of the sleep timer pages"
+    )]
+    let page = BigSleepTimerSetupPage::new(
+        BigSleepTimerSetupSpec {
+            labels: sleep_timer_setup_labels(),
+            actions: sleep_timer_actions(),
+            saved_minutes,
+            saved_action_id: saved_action,
+            icon_size,
+        },
+        header,
+        minutes_art,
+        action_art,
+    );
+    connect_sleep_timer_start_with_close(
+        &page,
+        anchor.upcast_ref(),
+        move |_, minutes, action| start(minutes, action),
+        close,
+    );
+    page.into_page()
 }
 
 #[cfg(test)]
