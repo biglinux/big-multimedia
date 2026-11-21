@@ -322,6 +322,24 @@ impl<S: Clone + 'static> ShellInputSlot<S> {
     }
 }
 
+/// Run `hook` once, on the first realize of `root` that finds it inside a
+/// window. A realize outside a window leaves the hook for the next one.
+pub fn on_first_window(
+    root: &impl glib::object::IsA<gtk::Widget>,
+    hook: impl FnOnce(&gtk::Window) + 'static,
+) {
+    use gtk::prelude::*;
+    let hook = RefCell::new(Some(hook));
+    root.connect_realize(move |root| {
+        let Some(window) = root.root().and_downcast::<gtk::Window>() else {
+            return;
+        };
+        if let Some(hook) = hook.borrow_mut().take() {
+            hook(&window);
+        }
+    });
+}
+
 /// Removes its shell from a [`ShellInputSlot`] when dropped.
 pub struct ShellInputRegistration<S: 'static> {
     slot: &'static LocalKey<ShellInputSlot<S>>,
@@ -441,5 +459,36 @@ mod tests {
             strip_icon_from_layout("icon,minimize,close"),
             "minimize,close"
         );
+    }
+
+    /// The hook runs in a plain window, not only an application window, and
+    /// once: moving the content to a second window does not run it again.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn window_hook_runs_once() {
+        use gtk::prelude::*;
+        gtk::init().expect("isolated GTK session");
+        let settle = || {
+            let context = glib::MainContext::default();
+            while context.iteration(false) {}
+        };
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let hooked = Rc::new(RefCell::new(Vec::new()));
+        on_first_window(&content, {
+            let hooked = hooked.clone();
+            move |window| hooked.borrow_mut().push(window.clone())
+        });
+        let first = gtk::Window::builder().child(&content).build();
+        first.present();
+        settle();
+        assert_eq!(*hooked.borrow(), std::slice::from_ref(&first));
+
+        first.set_child(gtk::Widget::NONE);
+        let second = gtk::Window::builder().child(&content).build();
+        second.present();
+        settle();
+        assert_eq!(*hooked.borrow(), std::slice::from_ref(&first));
+        first.destroy();
+        second.destroy();
     }
 }

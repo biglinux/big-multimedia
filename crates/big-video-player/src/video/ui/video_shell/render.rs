@@ -477,7 +477,7 @@ pub(super) const VOLUME_SAVE_DELAY: std::time::Duration = std::time::Duration::f
 /// cleanly. Connected on first realize, before the map that binds the close
 /// check for unsaved settings.
 pub(super) fn wire_close(
-    window: &adw::ApplicationWindow,
+    window: &gtk::Window,
     mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
     settings: &Settings,
 ) {

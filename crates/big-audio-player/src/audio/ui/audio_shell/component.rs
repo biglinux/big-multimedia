@@ -625,16 +625,7 @@ fn save_volume_on_close(root: &gtk::Box, mpv: Option<&Arc<MpvBackend>>, settings
         return;
     };
     let settings = settings.clone();
-    let done = std::cell::Cell::new(false);
-    root.connect_realize(move |root| {
-        if done.replace(true) {
-            return;
-        }
-        let Some(window) = root.root().and_downcast::<gtk::Window>() else {
-            return;
-        };
-        let mpv = mpv.clone();
-        let settings = settings.clone();
+    big_media_runtime::app::on_first_window(root, move |window| {
         window.connect_close_request(move |_| {
             if let Some(mpv) = mpv.upgrade() {
                 settings.put_audio_volume_percent(mpv.get_volume());

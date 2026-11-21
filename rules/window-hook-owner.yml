@@ -1,0 +1,12 @@
+id: window-hook-owner
+language: rust
+severity: error
+message: Hook the content's window with big_media_runtime::app::on_first_window
+note: crates/media-runtime/src/app.rs runs the hook once, on the first realize that finds a window of any kind, and keeps it for a later realize until then.
+rule:
+  pattern: $ROOT.connect_realize($$$)
+  has:
+    stopBy: end
+    pattern: $WINDOW.connect_close_request($$$)
+ignores:
+  - crates/media-runtime/src/app.rs

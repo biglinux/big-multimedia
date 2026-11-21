@@ -578,23 +578,13 @@ impl Component for VideoShell {
             let mpv = mpv.clone();
             let settings = settings.clone();
             let snap = aspect_snap.clone();
-            let done = Cell::new(false);
-            root.connect_realize(move |root| {
-                if done.replace(true) {
-                    return;
-                }
-                let Some(window) = root.root().and_downcast::<adw::ApplicationWindow>() else {
-                    return;
-                };
-                wire_close(&window, &mpv, &settings);
+            big_media_runtime::app::on_first_window(&root, move |window| {
+                wire_close(window, &mpv, &settings);
                 {
                     let snap = snap.clone();
                     window.connect_default_width_notify(move |_| snap.schedule());
                 }
-                {
-                    let snap = snap.clone();
-                    window.connect_default_height_notify(move |_| snap.schedule());
-                }
+                window.connect_default_height_notify(move |_| snap.schedule());
             });
         }
 
