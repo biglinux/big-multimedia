@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2522,8 +2522,8 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normaali"
@@ -2551,6 +2551,7 @@ msgid "Reset to zero"
 msgstr "Nollaa"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Palauta"
 
@@ -3731,10 +3732,6 @@ msgid "Track"
 msgstr "Raita"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Ei ääntä"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Poista mykistys"
 
@@ -3774,18 +3771,6 @@ msgstr "Pudota tiedosto tai avaa tiedosto aloittaaksesi"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Avaa viimeisin"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Enemmän bassoa"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Enemmän diskanttia"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Äänet"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4252,16 +4237,12 @@ msgid "On the TV and here"
 msgstr "Televisiossa ja täällä"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Tasainen"
+msgid "More bass"
+msgstr "Enemmän bassoa"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Bassonkorostus"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Diskantin korostus"
+msgid "More treble"
+msgstr "Enemmän diskanttia"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4280,8 +4261,8 @@ msgid "Classical"
 msgstr "Klassinen"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Laulu"
+msgid "Voices"
+msgstr "Äänet"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4290,10 +4271,6 @@ msgstr "Elektroninen"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Esiasetus:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Palauta tasaiseksi"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4819,6 +4796,10 @@ msgstr "Ääni"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Puheen parannus"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Ei ääntä"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5390,6 +5371,21 @@ msgstr "Yhteys katkesi. Tarkista verkko ja pidä soitin auki."
 msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr "Käytä vain luotetussa lähiverkossa. Tämä HTTP-yhteys ei ole salattu."
+
+#~ msgid "Flat"
+#~ msgstr "Tasainen"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Bassonkorostus"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Diskantin korostus"
+
+#~ msgid "Vocal"
+#~ msgstr "Laulu"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Palauta tasaiseksi"
 
 #~ msgid "tracks imported"
 #~ msgstr "kappaletta tuotu"

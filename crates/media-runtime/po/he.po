@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2485,8 +2485,8 @@ msgid "HDR (TV)"
 msgstr "HDR (טלוויזיה)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "רגיל"
@@ -2513,6 +2513,7 @@ msgid "Reset to zero"
 msgstr "איפוס לאפס"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "איפוס"
 
@@ -3678,10 +3679,6 @@ msgid "Track"
 msgstr "רצועה"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "ללא קול"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "ביטול השתקה"
 
@@ -3721,18 +3718,6 @@ msgstr "שחררו קובץ או פתחו אחד כדי להתחיל"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "פתיחת אחרונים"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "יותר בס"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "יותר גבהים"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "קולות"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4200,16 +4185,12 @@ msgid "On the TV and here"
 msgstr "בטלוויזיה וכאן"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "שטוח"
+msgid "More bass"
+msgstr "יותר בס"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "הגברת בס"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "הגברת גבהים"
+msgid "More treble"
+msgstr "יותר גבהים"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4228,8 +4209,8 @@ msgid "Classical"
 msgstr "קלאסי"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "ווקאלי"
+msgid "Voices"
+msgstr "קולות"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4238,10 +4219,6 @@ msgstr "אלקטרוני"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "הגדרה מוכנה:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "איפוס לשטוח"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4767,6 +4744,10 @@ msgstr "קול"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "שיפור קול"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "ללא קול"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5332,6 +5313,21 @@ msgstr "החיבור נותק. בדקו את הרשת והשאירו את הנג
 msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr "השתמשו רק ברשת מקומית מהימנה. חיבור HTTP זה אינו מוצפן."
+
+#~ msgid "Flat"
+#~ msgstr "שטוח"
+
+#~ msgid "Bass Boost"
+#~ msgstr "הגברת בס"
+
+#~ msgid "Treble Boost"
+#~ msgstr "הגברת גבהים"
+
+#~ msgid "Vocal"
+#~ msgstr "ווקאלי"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "איפוס לשטוח"
 
 #~ msgid "tracks imported"
 #~ msgstr "רצועות יובאו"

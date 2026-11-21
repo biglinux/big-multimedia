@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2448,8 +2448,8 @@ msgid "HDR (TV)"
 msgstr "HDR（電視）"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "正常"
@@ -2476,6 +2476,7 @@ msgid "Reset to zero"
 msgstr "重設為零"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "重設"
 
@@ -3618,10 +3619,6 @@ msgid "Track"
 msgstr "軌道"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "無聲音"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "取消靜音"
 
@@ -3661,18 +3658,6 @@ msgstr "拖入檔案或開啟一個檔案以開始"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "開啟最近使用的檔案"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "更多低音"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "更多高音"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "人聲"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4129,16 +4114,12 @@ msgid "On the TV and here"
 msgstr "在電視和此處"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "平坦"
+msgid "More bass"
+msgstr "更多低音"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "低音增強"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "高音增強"
+msgid "More treble"
+msgstr "更多高音"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4157,7 +4138,7 @@ msgid "Classical"
 msgstr "古典"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
+msgid "Voices"
 msgstr "人聲"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -4167,10 +4148,6 @@ msgstr "電子"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "預設："
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "重設為平坦"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4679,6 +4656,10 @@ msgstr "人聲"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "人聲增強"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "無聲音"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5243,6 +5224,21 @@ msgstr "連線已中斷。請檢查網路並保持播放器開啟。"
 msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr "僅在可信任的區域網路中使用。此 HTTP 連線未加密。"
+
+#~ msgid "Flat"
+#~ msgstr "平坦"
+
+#~ msgid "Bass Boost"
+#~ msgstr "低音增強"
+
+#~ msgid "Treble Boost"
+#~ msgstr "高音增強"
+
+#~ msgid "Vocal"
+#~ msgstr "人聲"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "重設為平坦"
 
 #~ msgid "tracks imported"
 #~ msgstr "首曲目已匯入"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2526,8 +2526,8 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normální"
@@ -2554,6 +2554,7 @@ msgid "Reset to zero"
 msgstr "Obnovit na nulu"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Obnovit"
 
@@ -3727,10 +3728,6 @@ msgid "Track"
 msgstr "Stopa"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Bez zvuku"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Zrušit ztlumení"
 
@@ -3770,18 +3767,6 @@ msgstr "Začněte přetažením souboru nebo otevřením některého"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Otevřít nedávné"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Více basů"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Více výšek"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Hlasy"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4248,16 +4233,12 @@ msgid "On the TV and here"
 msgstr "Na televizi a zde"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Plochý"
+msgid "More bass"
+msgstr "Více basů"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Zdůraznění basů"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Zdůraznění výšek"
+msgid "More treble"
+msgstr "Více výšek"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4276,8 +4257,8 @@ msgid "Classical"
 msgstr "Klasika"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Vokály"
+msgid "Voices"
+msgstr "Hlasy"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4286,10 +4267,6 @@ msgstr "Elektronika"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Předvolba:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Obnovit plochý"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4819,6 +4796,10 @@ msgstr "Hlas"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Vylepšení hlasu"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Bez zvuku"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5389,6 +5370,21 @@ msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr ""
 "Používejte jen v důvěryhodné místní síti. Toto připojení HTTP není šifrované."
+
+#~ msgid "Flat"
+#~ msgstr "Plochý"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Zdůraznění basů"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Zdůraznění výšek"
+
+#~ msgid "Vocal"
+#~ msgstr "Vokály"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Obnovit plochý"
 
 #~ msgid "tracks imported"
 #~ msgstr "importovaných skladeb"

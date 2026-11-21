@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2521,8 +2521,8 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normal"
@@ -2549,6 +2549,7 @@ msgid "Reset to zero"
 msgstr "Återställ till noll"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Återställ"
 
@@ -3720,10 +3721,6 @@ msgid "Track"
 msgstr "Spår"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Inget ljud"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Slå på ljudet"
 
@@ -3763,18 +3760,6 @@ msgstr "Släpp en fil eller öppna en för att börja"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Öppna senaste"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Mer bas"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Mer diskant"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Röster"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4239,16 +4224,12 @@ msgid "On the TV and here"
 msgstr "På TV:n och här"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Platt"
+msgid "More bass"
+msgstr "Mer bas"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Basförstärkning"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Diskantförstärkning"
+msgid "More treble"
+msgstr "Mer diskant"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4267,8 +4248,8 @@ msgid "Classical"
 msgstr "Klassisk"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Sång"
+msgid "Voices"
+msgstr "Röster"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4277,10 +4258,6 @@ msgstr "Elektronisk"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Förinställning:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Återställ till platt"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4809,6 +4786,10 @@ msgstr "Röst"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Röstförbättring"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Inget ljud"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5379,6 +5360,21 @@ msgid ""
 msgstr ""
 "Använd bara på ett betrott lokalt nätverk. Den här HTTP-anslutningen är inte "
 "krypterad."
+
+#~ msgid "Flat"
+#~ msgstr "Platt"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Basförstärkning"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Diskantförstärkning"
+
+#~ msgid "Vocal"
+#~ msgstr "Sång"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Återställ till platt"
 
 #~ msgid "tracks imported"
 #~ msgstr "spår importerade"

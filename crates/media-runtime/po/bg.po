@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2540,8 +2540,8 @@ msgid "HDR (TV)"
 msgstr "HDR (ТВ)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Нормално"
@@ -2568,6 +2568,7 @@ msgid "Reset to zero"
 msgstr "Нулиране на нула"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Нулиране"
 
@@ -3751,10 +3752,6 @@ msgid "Track"
 msgstr "Пътека"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Без звук"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Включване на звука"
 
@@ -3794,18 +3791,6 @@ msgstr "Пуснете файл или отворете такъв, за да з
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Отваряне на скорошен"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Повече баси"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Повече високи"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Гласове"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4275,16 +4260,12 @@ msgid "On the TV and here"
 msgstr "На телевизора и тук"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Плоска"
+msgid "More bass"
+msgstr "Повече баси"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Усилване на басите"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Усилване на високите"
+msgid "More treble"
+msgstr "Повече високи"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4303,8 +4284,8 @@ msgid "Classical"
 msgstr "Класическа"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Вокална"
+msgid "Voices"
+msgstr "Гласове"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4313,10 +4294,6 @@ msgstr "Електронна"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Предварителна настройка:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Нулиране до плоска"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4846,6 +4823,10 @@ msgstr "Глас"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Подобряване на гласа"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Без звук"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5422,6 +5403,21 @@ msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr ""
 "Използвайте само в доверена локална мрежа. Тази HTTP връзка не е шифрована."
+
+#~ msgid "Flat"
+#~ msgstr "Плоска"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Усилване на басите"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Усилване на високите"
+
+#~ msgid "Vocal"
+#~ msgstr "Вокална"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Нулиране до плоска"
 
 #~ msgid "tracks imported"
 #~ msgstr "внесени песни"

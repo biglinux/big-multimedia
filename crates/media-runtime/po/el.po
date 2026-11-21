@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2571,8 +2571,8 @@ msgid "HDR (TV)"
 msgstr "HDR (τηλεόραση)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Κανονικό"
@@ -2600,6 +2600,7 @@ msgid "Reset to zero"
 msgstr "Επαναφορά στο μηδέν"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Επαναφορά"
 
@@ -3796,10 +3797,6 @@ msgid "Track"
 msgstr "Κομμάτι"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Χωρίς ήχο"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Κατάργηση σίγασης"
 
@@ -3839,18 +3836,6 @@ msgstr "Αποθέστε ένα αρχείο ή ανοίξτε ένα για ν�
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Άνοιγμα πρόσφατου"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Περισσότερα μπάσα"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Περισσότερα πρίμα"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Φωνές"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4325,16 +4310,12 @@ msgid "On the TV and here"
 msgstr "Στην τηλεόραση και εδώ"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Επίπεδο"
+msgid "More bass"
+msgstr "Περισσότερα μπάσα"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Ενίσχυση μπάσων"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Ενίσχυση πρίμων"
+msgid "More treble"
+msgstr "Περισσότερα πρίμα"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4353,8 +4334,8 @@ msgid "Classical"
 msgstr "Κλασική"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Φωνητικά"
+msgid "Voices"
+msgstr "Φωνές"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4363,10 +4344,6 @@ msgstr "Ηλεκτρονική"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Προεπιλογή:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Επαναφορά σε επίπεδο"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4905,6 +4882,10 @@ msgstr "Φωνή"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Βελτίωση φωνής"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Χωρίς ήχο"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5487,6 +5468,21 @@ msgid ""
 msgstr ""
 "Χρησιμοποιήστε μόνο σε αξιόπιστο τοπικό δίκτυο. Αυτή η σύνδεση HTTP δεν "
 "είναι κρυπτογραφημένη."
+
+#~ msgid "Flat"
+#~ msgstr "Επίπεδο"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Ενίσχυση μπάσων"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Ενίσχυση πρίμων"
+
+#~ msgid "Vocal"
+#~ msgstr "Φωνητικά"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Επαναφορά σε επίπεδο"
 
 #~ msgid "tracks imported"
 #~ msgstr "κομμάτια εισήχθησαν"

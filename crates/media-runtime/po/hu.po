@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2542,8 +2542,8 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normál"
@@ -2570,6 +2570,7 @@ msgid "Reset to zero"
 msgstr "Nullázás"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Visszaállítás"
 
@@ -3749,10 +3750,6 @@ msgid "Track"
 msgstr "Sáv"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Nincs hang"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Némítás feloldása"
 
@@ -3792,18 +3789,6 @@ msgstr "A kezdéshez húzzon ide egy fájlt, vagy nyisson meg egyet"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Legutóbbi megnyitása"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Több mély"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Több magas"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Hangok"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4276,16 +4261,12 @@ msgid "On the TV and here"
 msgstr "A TV-n és itt"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Lapos"
+msgid "More bass"
+msgstr "Több mély"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Mélyemelés"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Magasemelés"
+msgid "More treble"
+msgstr "Több magas"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4304,8 +4285,8 @@ msgid "Classical"
 msgstr "Klasszikus"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Ének"
+msgid "Voices"
+msgstr "Hangok"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4314,10 +4295,6 @@ msgstr "Elektronikus"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Előbeállítás:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Visszaállítás laposra"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4848,6 +4825,10 @@ msgstr "Hang"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Hangjavítás"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Nincs hang"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5427,6 +5408,21 @@ msgid ""
 msgstr ""
 "Csak megbízható helyi hálózaton használja. Ez a HTTP-kapcsolat nincs "
 "titkosítva."
+
+#~ msgid "Flat"
+#~ msgstr "Lapos"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Mélyemelés"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Magasemelés"
+
+#~ msgid "Vocal"
+#~ msgstr "Ének"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Visszaállítás laposra"
 
 #~ msgid "tracks imported"
 #~ msgstr "szám importálva"

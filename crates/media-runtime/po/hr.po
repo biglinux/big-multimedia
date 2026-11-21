@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2533,8 +2533,8 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normalno"
@@ -2561,6 +2561,7 @@ msgid "Reset to zero"
 msgstr "Vrati na nulu"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Vrati"
 
@@ -3738,10 +3739,6 @@ msgid "Track"
 msgstr "Zapis"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Bez zvuka"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Uključi zvuk"
 
@@ -3781,18 +3778,6 @@ msgstr "Ispustite datoteku ili je otvorite za početak"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Otvori nedavne"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Više basa"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Više visokih tonova"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Glasovi"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4260,16 +4245,12 @@ msgid "On the TV and here"
 msgstr "Na televizoru i ovdje"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Ravno"
+msgid "More bass"
+msgstr "Više basa"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Pojačanje basa"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Pojačanje visokih tonova"
+msgid "More treble"
+msgstr "Više visokih tonova"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4288,8 +4269,8 @@ msgid "Classical"
 msgstr "Klasična"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Vokal"
+msgid "Voices"
+msgstr "Glasovi"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4298,10 +4279,6 @@ msgstr "Elektronička"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Predložak:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Vrati na ravno"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4830,6 +4807,10 @@ msgstr "Glas"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Poboljšanje glasa"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Bez zvuka"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5404,6 +5385,21 @@ msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr ""
 "Koristite samo na pouzdanoj lokalnoj mreži. Ova HTTP veza nije šifrirana."
+
+#~ msgid "Flat"
+#~ msgstr "Ravno"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Pojačanje basa"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Pojačanje visokih tonova"
+
+#~ msgid "Vocal"
+#~ msgstr "Vokal"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Vrati na ravno"
 
 #~ msgid "tracks imported"
 #~ msgstr "pjesama uvezeno"

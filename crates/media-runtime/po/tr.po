@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2519,8 +2519,8 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normal"
@@ -2547,6 +2547,7 @@ msgid "Reset to zero"
 msgstr "Sıfıra sıfırla"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Sıfırla"
 
@@ -3716,10 +3717,6 @@ msgid "Track"
 msgstr "İz"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Ses yok"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Sesi aç"
 
@@ -3759,18 +3756,6 @@ msgstr "Başlamak için bir dosya bırakın veya açın"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Son kullanılanları aç"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Daha fazla bas"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Daha fazla tiz"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Sesler"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4232,16 +4217,12 @@ msgid "On the TV and here"
 msgstr "TV'de ve burada"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Düz"
+msgid "More bass"
+msgstr "Daha fazla bas"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Bas artırma"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Tiz artırma"
+msgid "More treble"
+msgstr "Daha fazla tiz"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4260,8 +4241,8 @@ msgid "Classical"
 msgstr "Klasik"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Vokal"
+msgid "Voices"
+msgstr "Sesler"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4270,10 +4251,6 @@ msgstr "Elektronik"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Ön ayar:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Düze sıfırla"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4794,6 +4771,10 @@ msgstr "Ses"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Ses iyileştirme"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Ses yok"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5368,6 +5349,21 @@ msgid ""
 msgstr ""
 "Yalnızca güvenilir bir yerel ağda kullanın. Bu HTTP bağlantısı "
 "şifrelenmemiştir."
+
+#~ msgid "Flat"
+#~ msgstr "Düz"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Bas artırma"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Tiz artırma"
+
+#~ msgid "Vocal"
+#~ msgstr "Vokal"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Düze sıfırla"
 
 #~ msgid "tracks imported"
 #~ msgstr "parça içe aktarıldı"

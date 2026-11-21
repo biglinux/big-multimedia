@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2523,8 +2523,8 @@ msgid "HDR (TV)"
 msgstr "HDR (sjónvarp)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Venjulegt"
@@ -2551,6 +2551,7 @@ msgid "Reset to zero"
 msgstr "Núllstilla"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Endurstilla"
 
@@ -3717,10 +3718,6 @@ msgid "Track"
 msgstr "Rás"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Ekkert hljóð"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Hætta að þagga"
 
@@ -3760,18 +3757,6 @@ msgstr "Slepptu skrá eða opnaðu eina til að byrja"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Opna nýlegt"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Meiri bassi"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Meiri diskant"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Raddir"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4236,16 +4221,12 @@ msgid "On the TV and here"
 msgstr "Í sjónvarpinu og hér"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Flatt"
+msgid "More bass"
+msgstr "Meiri bassi"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
-msgstr "Bassaaukning"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
-msgstr "Diskantaukning"
+msgid "More treble"
+msgstr "Meiri diskant"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Pop"
@@ -4264,8 +4245,8 @@ msgid "Classical"
 msgstr "Klassík"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Söngur"
+msgid "Voices"
+msgstr "Raddir"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4274,10 +4255,6 @@ msgstr "Rafræn"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Forstilling:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Endurstilla á flatt"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4806,6 +4783,10 @@ msgstr "Rödd"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Röddunarbætur"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Ekkert hljóð"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5377,6 +5358,21 @@ msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr ""
 "Notaðu aðeins á traustu staðarneti. Þessi HTTP-tenging er ekki dulkóðuð."
+
+#~ msgid "Flat"
+#~ msgstr "Flatt"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Bassaaukning"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Diskantaukning"
+
+#~ msgid "Vocal"
+#~ msgstr "Söngur"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Endurstilla á flatt"
 
 #~ msgid "tracks imported"
 #~ msgstr "lög flutt inn"

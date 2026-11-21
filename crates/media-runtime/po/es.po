@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 15:46-0300\n"
+"POT-Creation-Date: 2026-11-21 16:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2551,8 +2551,8 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normal"
@@ -2579,6 +2579,7 @@ msgid "Reset to zero"
 msgstr "Restablecer a cero"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Restablecer"
 
@@ -3763,10 +3764,6 @@ msgid "Track"
 msgstr "Pista"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "No sound"
-msgstr "Sin sonido"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Activar sonido"
 
@@ -3806,18 +3803,6 @@ msgstr "Suelta un archivo o abre uno para empezar"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Recent"
 msgstr "Abrir reciente"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More bass"
-msgstr "Más graves"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "More treble"
-msgstr "Más agudos"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-msgid "Voices"
-msgstr "Voces"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4288,15 +4273,11 @@ msgid "On the TV and here"
 msgstr "En la TV y aquí"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Flat"
-msgstr "Plano"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass Boost"
+msgid "More bass"
 msgstr "Más graves"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Treble Boost"
+msgid "More treble"
 msgstr "Más agudos"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -4316,8 +4297,8 @@ msgid "Classical"
 msgstr "Clásica"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Vocal"
-msgstr "Voz"
+msgid "Voices"
+msgstr "Voces"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
@@ -4326,10 +4307,6 @@ msgstr "Electrónica"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset:"
 msgstr "Preajuste:"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset to Flat"
-msgstr "Restablecer a plano"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer band"
@@ -4858,6 +4835,10 @@ msgstr "Voz"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Voice enhancement"
 msgstr "Mejora de voz"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "No sound"
+msgstr "Sin sonido"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -5434,6 +5415,21 @@ msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr ""
 "Úsalo solo en una red local de confianza. Esta conexión HTTP no está cifrada."
+
+#~ msgid "Flat"
+#~ msgstr "Plano"
+
+#~ msgid "Bass Boost"
+#~ msgstr "Más graves"
+
+#~ msgid "Treble Boost"
+#~ msgstr "Más agudos"
+
+#~ msgid "Vocal"
+#~ msgstr "Voz"
+
+#~ msgid "Reset to Flat"
+#~ msgstr "Restablecer a plano"
 
 #~ msgid "tracks imported"
 #~ msgstr "pistas importadas"
