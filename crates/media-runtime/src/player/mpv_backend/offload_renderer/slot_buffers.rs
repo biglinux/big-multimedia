@@ -6,6 +6,7 @@
 use super::super::dmabuf_feedback::{self, FeedbackSession, Layout};
 use super::super::egl_dmabuf::{self, DmaBufExport, EglDmaBufFns};
 use super::super::gl_proc_address::{SystemLibrary, library_function};
+use super::DRM_FORMAT_XBGR8888;
 use super::gl_fns::GlFns;
 use super::texture_pool::SLOT_COUNT;
 use gtk::{gdk, glib, prelude::*};
@@ -17,7 +18,6 @@ use std::os::unix::ffi::OsStrExt;
 use std::ptr::NonNull;
 use std::rc::Rc;
 
-const DRM_FORMAT_XBGR8888: u32 = u32::from_le_bytes(*b"XB24");
 const GBM_BO_USE_SCANOUT: u32 = 1 << 0;
 const GBM_BO_USE_RENDERING: u32 = 1 << 2;
 
