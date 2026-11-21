@@ -195,10 +195,19 @@ const MAX_TEXTURE_CACHE: usize = 96;
 /// file-manager `xx-large` thumbnail decoded whole is 1024 px, ~2.4 MiB a card.
 const THUMB_DECODE_EDGE: i32 = 256;
 
+/// The thumbnail of `video_path` as a texture, made and decoded off the main
+/// loop; `None` when the video has none and ffmpeg cannot make one.
+pub async fn load_texture(video_path: String) -> Option<gtk::gdk::Texture> {
+    let (thumb, image) = gtk::gio::spawn_blocking(move || load_thumbnail(&video_path))
+        .await
+        .ok()
+        .flatten()?;
+    Some(thumbnail_texture(thumb, image))
+}
+
 /// Worker side: the thumbnail file for `video_path`, decoded no larger than the
-/// cards show it. Build the texture on the main loop with [`thumbnail_texture`].
-#[must_use]
-pub fn load_thumbnail(video_path: &str) -> Option<(PathBuf, RgbaImage)> {
+/// cards show it.
+fn load_thumbnail(video_path: &str) -> Option<(PathBuf, RgbaImage)> {
     let thumb = get_or_generate_thumbnail(video_path)?;
     let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(
         &thumb,
@@ -233,8 +242,7 @@ thread_local! {
 /// thumb then feeds the renderer one identical `GdkTexture` (one GL upload, not
 /// one per bind). Bounded LRU so a long browse session cannot grow it without
 /// limit.
-#[must_use]
-pub fn thumbnail_texture(thumb_path: PathBuf, image: RgbaImage) -> gtk::gdk::Texture {
+fn thumbnail_texture(thumb_path: PathBuf, image: RgbaImage) -> gtk::gdk::Texture {
     TEXTURE_CACHE.with(|cell| {
         let (map, order) = &mut *cell.borrow_mut();
         if let Some(existing) = map.get(&thumb_path) {

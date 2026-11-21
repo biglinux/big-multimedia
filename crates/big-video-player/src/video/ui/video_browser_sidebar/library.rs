@@ -668,12 +668,9 @@ fn result_row(state: &Rc<BrowserState>, path: &str) -> adw::ActionRow {
     let picture = picture.downgrade();
     let path = path.to_string();
     glib::spawn_future_local(async move {
-        let decoded = gio::spawn_blocking(move || thumbnail::load_thumbnail(&path))
-            .await
-            .ok()
-            .flatten();
-        if let (Some((thumb, image)), Some(picture)) = (decoded, picture.upgrade()) {
-            picture.set_paintable(Some(&thumbnail::thumbnail_texture(thumb, image)));
+        let texture = thumbnail::load_texture(path).await;
+        if let (Some(texture), Some(picture)) = (texture, picture.upgrade()) {
+            picture.set_paintable(Some(&texture));
         }
     });
     row

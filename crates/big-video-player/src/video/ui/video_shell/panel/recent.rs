@@ -167,14 +167,8 @@ fn load_card_media(
     let placeholder = placeholder.downgrade();
     let length = length.downgrade();
     glib::spawn_future_local(async move {
-        let wanted = path.clone();
-        let decoded =
-            gtk::gio::spawn_blocking(move || crate::media::thumbnail::load_thumbnail(&wanted))
-                .await
-                .ok()
-                .flatten();
-        if let (Some((thumb, image)), Some(picture)) = (decoded, picture.upgrade()) {
-            let texture = crate::media::thumbnail::thumbnail_texture(thumb, image);
+        let texture = crate::media::thumbnail::load_texture(path.clone()).await;
+        if let (Some(texture), Some(picture)) = (texture, picture.upgrade()) {
             picture.set_paintable(Some(&texture));
             if let Some(placeholder) = placeholder.upgrade() {
                 placeholder.set_visible(false);

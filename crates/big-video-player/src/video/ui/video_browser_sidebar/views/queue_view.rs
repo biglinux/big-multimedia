@@ -413,15 +413,11 @@ fn spawn_queue_media(
     let path_meta = path.clone();
     let parts = Rc::new(parts);
     glib::spawn_future_local(async move {
-        let decoded = gio::spawn_blocking(move || thumbnail::load_thumbnail(&path))
-            .await
-            .ok()
-            .flatten();
+        let texture = thumbnail::load_texture(path).await;
         if row_weak.upgrade().map(|r| r.widget_name()) != Some(token.clone()) {
             return;
         }
-        if let Some((thumb, image)) = decoded {
-            let texture = thumbnail::thumbnail_texture(thumb, image);
+        if let Some(texture) = texture {
             parts.picture.set_paintable(Some(&texture));
         }
         let (meta, resume) = gio::spawn_blocking(move || {
