@@ -17,7 +17,10 @@ use big_relm4_components::input::debounce::BigDebouncedAction as DebouncedAction
 
 use super::{EQ_LABELS, parse_eq_bands, rebuild_filters};
 
+/// `id` is what `EQ_PRESET` stores; `name` is the label (a msgid) every
+/// surface shows.
 struct EqPreset {
+    id: &'static str,
     name: &'static str,
     gains: [f64; 10],
 }
@@ -25,45 +28,54 @@ struct EqPreset {
 fn presets() -> Vec<EqPreset> {
     vec![
         EqPreset {
-            name: gettext_noop("Flat"),
+            id: "flat",
+            name: gettext_noop("Normal"),
             gains: [0.0; 10],
         },
         EqPreset {
-            name: gettext_noop("Bass Boost"),
+            id: "bass boost",
+            name: gettext_noop("More bass"),
             gains: [6.0, 5.0, 4.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
         },
         EqPreset {
-            name: gettext_noop("Treble Boost"),
+            id: "treble boost",
+            name: gettext_noop("More treble"),
             gains: [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 5.0, 6.0, 6.0],
         },
         EqPreset {
+            id: "pop",
             name: gettext_noop("Pop"),
             gains: [1.0, 3.0, 5.0, 4.0, 2.0, -1.0, -2.0, -1.0, 2.0, 4.0],
         },
         EqPreset {
+            id: "rock",
             name: gettext_noop("Rock"),
             gains: [5.0, 4.0, 2.0, 0.0, -2.0, -1.0, 0.0, 3.0, 4.0, 5.0],
         },
         EqPreset {
+            id: "jazz",
             name: gettext_noop("Jazz"),
             gains: [3.0, 2.0, 1.0, 2.0, -2.0, -2.0, 0.0, 2.0, 3.0, 4.0],
         },
         EqPreset {
+            id: "classical",
             name: gettext_noop("Classical"),
             gains: [5.0, 4.0, 3.0, 2.0, -1.0, -1.0, 0.0, 3.0, 4.0, 5.0],
         },
         EqPreset {
-            name: gettext_noop("Vocal"),
+            id: "vocal",
+            name: gettext_noop("Voices"),
             gains: [-2.0, -1.0, 0.0, 3.0, 5.0, 5.0, 3.0, 1.0, 0.0, -1.0],
         },
         EqPreset {
+            id: "electronic",
             name: gettext_noop("Electronic"),
             gains: [5.0, 4.0, 2.0, 0.0, -2.0, 0.0, 2.0, 4.0, 5.0, 5.0],
         },
     ]
 }
 
-/// The preset names (translation msgids, "Flat" first), in dialog order.
+/// The preset labels (translation msgids, "Normal" first), in dialog order.
 pub fn equalizer_preset_names() -> Vec<&'static str> {
     presets().iter().map(|preset| preset.name).collect()
 }
@@ -145,7 +157,7 @@ pub fn create_equalizer_content(
     let current_preset = settings.get_string(keys::EQ_PRESET);
     let preset_idx = presets()
         .iter()
-        .position(|p| p.name.to_lowercase() == current_preset.as_str().to_lowercase())
+        .position(|p| p.id.eq_ignore_ascii_case(&current_preset))
         .unwrap_or(0);
     preset_combo.set_selected(preset_idx as u32);
 
@@ -155,7 +167,7 @@ pub fn create_equalizer_content(
     // Reset button
     let reset_button = tooltip::icon_button(
         "edit-clear-symbolic",
-        &i18n("Reset to Flat"),
+        &i18n("Reset"),
         &["image-button", "flat"],
     );
     preset_box.append(&reset_button);
@@ -309,7 +321,7 @@ pub fn create_equalizer_content(
             let idx = combo.selected() as usize;
             let all_presets = presets();
             if let Some(preset) = all_presets.get(idx) {
-                let _ = s.put_string(keys::EQ_PRESET, &preset.name.to_lowercase());
+                let _ = s.put_string(keys::EQ_PRESET, preset.id);
                 show_gains(&adjs, &gains, &updating, preset.gains);
                 commit_gains(&s, &preset.gains, m.as_deref(), on_chg.as_ref());
             }
@@ -326,8 +338,8 @@ pub fn create_equalizer_content(
         let on_chg = on_change;
         let pc = preset_combo;
         reset_button.connect_clicked(move |_| {
-            pc.set_selected(0); // "Flat"
-            let _ = s.put_string(keys::EQ_PRESET, "flat");
+            pc.set_selected(0);
+            let _ = s.put_string(keys::EQ_PRESET, presets()[0].id);
             show_gains(&adjs, &gains, &updating, [0.0; 10]);
             commit_gains(&s, &[0.0; 10], m.as_deref(), on_chg.as_ref());
         });

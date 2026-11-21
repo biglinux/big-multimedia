@@ -139,17 +139,6 @@ fn vf_label(entry: &str) -> Option<&str> {
     entry.strip_prefix('@')?.split(':').next()
 }
 
-/// An equalizer preset in words that say what it does to the sound.
-pub(super) fn sound_type_name(preset: &str) -> String {
-    match preset {
-        "Flat" => i18n("Normal"),
-        "Bass Boost" => i18n("More bass"),
-        "Treble Boost" => i18n("More treble"),
-        "Vocal" => i18n("Voices"),
-        other => i18n(other),
-    }
-}
-
 fn seconds(value: f64) -> String {
     format!("{:.1}", value.abs())
 }
@@ -204,7 +193,7 @@ impl Adjustment {
                             .get(index)
                             .copied()
                     })
-                    .map_or_else(|| i18n("by hand"), sound_type_name),
+                    .map_or_else(|| i18n("by hand"), i18n),
             ),
             Self::VideoEffects(_) => i18n("Video effects on"),
             Self::ImageEnhancement(_) => i18n("Picture enhanced"),
