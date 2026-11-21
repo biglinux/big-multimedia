@@ -14,7 +14,6 @@ const OWNED_VF_LABELS: [&str; 2] = [
     MpvBackend::FLIP_VF_LABEL,
     MpvBackend::SOURCE_COLORS_VF_LABEL,
 ];
-const FLAT_EQ: &str = "0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0";
 
 /// One change from normal, holding the value it replaced so undoing the
 /// reset can put it back.
@@ -267,8 +266,12 @@ impl Adjustment {
             Self::AudioDelay(delay) => mpv.set_audio_delay(if normal { 0.0 } else { *delay }),
             Self::SubtitleDelay(delay) => mpv.set_sub_delay(if normal { 0.0 } else { *delay }),
             Self::Equalizer { bands, preset } => {
-                let _ = settings.put_string(keys::EQ_BANDS, if normal { FLAT_EQ } else { bands });
-                let _ = settings.put_string(keys::EQ_PRESET, if normal { "flat" } else { preset });
+                if normal {
+                    big_media_runtime::audio_effects::store_normal_equalizer(settings);
+                } else {
+                    let _ = settings.put_string(keys::EQ_BANDS, bands);
+                    let _ = settings.put_string(keys::EQ_PRESET, preset);
+                }
                 big_media_runtime::audio_effects::apply_voice_change(settings, mpv);
             }
             Self::VideoEffects(entries) => {

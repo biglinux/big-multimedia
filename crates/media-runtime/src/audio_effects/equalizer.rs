@@ -341,9 +341,10 @@ pub fn create_equalizer_content(
         let pc = preset_combo;
         reset_button.connect_clicked(move |_| {
             pc.set_selected(0);
-            let _ = s.put_string(keys::EQ_PRESET, presets()[0].id);
-            show_gains(&adjs, &gains, &updating, [0.0; 10]);
-            commit_gains(&s, &[0.0; 10], m.as_deref(), on_chg.as_ref());
+            store_normal_equalizer(&s);
+            let normal = presets()[0].gains;
+            show_gains(&adjs, &gains, &updating, normal);
+            commit_gains(&s, &normal, m.as_deref(), on_chg.as_ref());
         });
     }
 
@@ -365,6 +366,23 @@ fn show_gains(
     updating.set(false);
 }
 
+/// Store the "Normal" preset, the equalizer's Reset and the video player's
+/// "Back to normal" alike. Applying it to the player is the caller's.
+pub fn store_normal_equalizer(settings: &crate::settings::Settings) {
+    let normal = &presets()[0];
+    let _ = settings.put_string(keys::EQ_PRESET, normal.id);
+    let _ = settings.put_string(keys::EQ_BANDS, &bands_text(&normal.gains));
+}
+
+/// `EQ_BANDS` text: one gain a band, one decimal, `;` between them.
+fn bands_text(gains: &[f64; 10]) -> String {
+    gains
+        .iter()
+        .map(|gain| format!("{gain:.1}"))
+        .collect::<Vec<_>>()
+        .join(";")
+}
+
 /// Save `gains`, play them, and tell the owner.
 fn commit_gains(
     settings: &crate::settings::Settings,
@@ -372,12 +390,7 @@ fn commit_gains(
     mpv: Option<&MpvBackend>,
     on_change: Option<&Rc<dyn Fn()>>,
 ) {
-    let text = gains
-        .iter()
-        .map(|gain| format!("{gain:.1}"))
-        .collect::<Vec<_>>()
-        .join(";");
-    let _ = settings.put_string(keys::EQ_BANDS, &text);
+    let _ = settings.put_string(keys::EQ_BANDS, &bands_text(gains));
     if let Some(mpv) = mpv {
         rebuild_filters(settings, gains, mpv);
     }
@@ -388,6 +401,19 @@ fn commit_gains(
 
 #[cfg(test)]
 mod tests {
+    /// The text every saved `EQ_BANDS` has, which `parse_eq_bands` reads.
+    #[test]
+    fn normal_bands_keep_their_text() {
+        assert_eq!(
+            super::bands_text(&super::presets()[0].gains),
+            "0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0"
+        );
+        assert_eq!(
+            super::bands_text(&[-1.25, 0.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0]),
+            "-1.2;0.0;6.0;0.0;0.0;0.0;0.0;0.0;0.0;12.0"
+        );
+    }
+
     /// Settings saved before the labels changed name their preset by these
     /// ids; a renamed id would drop every saved choice back to the first.
     #[test]

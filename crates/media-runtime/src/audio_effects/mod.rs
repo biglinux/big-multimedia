@@ -17,7 +17,7 @@ mod voice_strength;
 
 pub use equalizer::{
     create_equalizer_content, create_equalizer_dialog, equalizer_preset_matching,
-    equalizer_preset_names,
+    equalizer_preset_names, store_normal_equalizer,
 };
 pub use voice_strength::{VoiceStrength, handle_voice_strength_changed};
 
