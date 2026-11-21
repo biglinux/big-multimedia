@@ -4,37 +4,18 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::feedback::context_popover::open_context_menu_on_keys;
+use big_relm4_components::feedback::context_popover::{
+    open_context_menu_on_keys, open_context_menu_on_pointer,
+};
 
 use super::super::{BrowserState, chrome};
 
 /// Open the per-row context menu on a right-click or a touch long-press.
 pub(super) fn attach_context_menu(state: &Rc<BrowserState>, row: &gtk::Box) {
-    let click = gtk::GestureClick::new();
-    click.set_button(gtk::gdk::BUTTON_SECONDARY);
-    click.connect_released({
-        let state = state.clone();
-        move |gesture, _, x, y| {
-            gesture.set_state(gtk::EventSequenceState::Claimed);
-            if let Some(row) = gesture.widget() {
-                open_row_menu(&state, &row, x, y);
-            }
-        }
+    let state = state.clone();
+    open_context_menu_on_pointer(row, move |row, x, y| {
+        open_row_menu(&state, row, x, y);
     });
-    row.add_controller(click);
-
-    let long_press = gtk::GestureLongPress::new();
-    long_press.set_touch_only(true);
-    long_press.connect_pressed({
-        let state = state.clone();
-        move |gesture, x, y| {
-            gesture.set_state(gtk::EventSequenceState::Claimed);
-            if let Some(row) = gesture.widget() {
-                open_row_menu(&state, &row, x, y);
-            }
-        }
-    });
-    row.add_controller(long_press);
 }
 
 /// Open the focused row's context menu on Menu or Shift+F10.

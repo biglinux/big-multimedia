@@ -16,7 +16,9 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_app_kit::actions::install_action;
-use big_relm4_components::feedback::context_popover::open_context_menu_on_keys;
+use big_relm4_components::feedback::context_popover::{
+    open_context_menu_on_keys, open_context_menu_on_pointer,
+};
 use big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown;
 use big_relm4_components::feedback::popover_menu;
 use gtk::{gio, glib};
@@ -410,24 +412,10 @@ fn install_library_menu(
         popover.popup();
     });
 
-    let click = gtk::GestureClick::new();
-    click.set_button(gtk::gdk::BUTTON_SECONDARY);
-    click.connect_pressed({
+    open_context_menu_on_pointer(list_view, {
         let open_menu = open_menu.clone();
-        move |_, _, x, y| open_menu(x, y)
+        move |_, x, y| open_menu(x, y)
     });
-    list_view.add_controller(click);
-
-    let long_press = gtk::GestureLongPress::new();
-    long_press.set_touch_only(true);
-    long_press.connect_pressed({
-        let open_menu = open_menu.clone();
-        move |gesture, x, y| {
-            gesture.set_state(gtk::EventSequenceState::Claimed);
-            open_menu(x, y);
-        }
-    });
-    list_view.add_controller(long_press);
 
     let list = list_view.downgrade();
     open_context_menu_on_keys(list_view, move |row| {

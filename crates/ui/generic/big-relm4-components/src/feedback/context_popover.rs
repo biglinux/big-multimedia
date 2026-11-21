@@ -138,6 +138,38 @@ impl BigContextPopover {
     }
 }
 
+/// Open `widget`'s context menu on a right-click or a touch long-press:
+/// `open` gets the widget and the point inside it. Both gestures claim their
+/// sequence, so the press does not also select, activate or drag.
+pub fn open_context_menu_on_pointer(
+    widget: &impl IsA<gtk::Widget>,
+    open: impl Fn(&gtk::Widget, f64, f64) + 'static,
+) {
+    let open = std::rc::Rc::new(open);
+    let click = gtk::GestureClick::new();
+    click.set_button(gdk::BUTTON_SECONDARY);
+    click.connect_pressed({
+        let open = open.clone();
+        move |gesture, _, x, y| {
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+            if let Some(widget) = gesture.widget() {
+                open(&widget, x, y);
+            }
+        }
+    });
+    widget.add_controller(click);
+
+    let long_press = gtk::GestureLongPress::new();
+    long_press.set_touch_only(true);
+    long_press.connect_pressed(move |gesture, x, y| {
+        gesture.set_state(gtk::EventSequenceState::Claimed);
+        if let Some(widget) = gesture.widget() {
+            open(&widget, x, y);
+        }
+    });
+    widget.add_controller(long_press);
+}
+
 /// Open a row's context menu from the keyboard: on Menu or Shift+F10 inside
 /// `list` (a `GtkListView` or `GtkGridView`), `open` gets the focused row's
 /// child and returns whether it opened a menu for it.

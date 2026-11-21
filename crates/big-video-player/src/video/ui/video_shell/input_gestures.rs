@@ -211,17 +211,13 @@ pub(super) fn wire_video_input(
         main_overlay.upcast_ref(),
         &popover,
     );
-    let right_click = gtk::GestureClick::new();
-    right_click.set_button(gtk::gdk::BUTTON_SECONDARY);
-    {
-        let popover = popover.clone();
-        right_click.connect_released(move |gesture, _n_press, x, y| {
-            gesture.set_state(gtk::EventSequenceState::Claimed);
+    big_relm4_components::feedback::context_popover::open_context_menu_on_pointer(
+        main_overlay,
+        move |_, x, y| {
             popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
             popover.popup();
-        });
-    }
-    main_overlay.add_controller(right_click);
+        },
+    );
 
     // Drag → move the window (the header is not the only draggable zone).
     // Claims only past the threshold and never while fullscreen.
