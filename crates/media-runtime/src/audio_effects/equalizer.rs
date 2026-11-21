@@ -383,3 +383,27 @@ fn commit_gains(
         on_change();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// Settings saved before the labels changed name their preset by these
+    /// ids; a renamed id would drop every saved choice back to the first.
+    #[test]
+    fn preset_ids_keep_saved_choices() {
+        let ids: Vec<&str> = super::presets().iter().map(|preset| preset.id).collect();
+        assert_eq!(
+            ids,
+            [
+                "flat",
+                "bass boost",
+                "treble boost",
+                "pop",
+                "rock",
+                "jazz",
+                "classical",
+                "vocal",
+                "electronic"
+            ]
+        );
+    }
+}
