@@ -271,22 +271,36 @@ impl Component for VideoShell {
             }
         });
         // Dialogs change these settings; closing one brings the chips up to date.
-        // Once per window: a remount realizes the content again.
-        let dialog_window = RefCell::new(glib::WeakRef::<adw::ApplicationWindow>::new());
+        // Once per window: a remount realizes the content again, and leaves the
+        // window it came from.
+        let dialog_window: RefCell<
+            Option<(glib::WeakRef<adw::ApplicationWindow>, glib::SignalHandlerId)>,
+        > = RefCell::new(None);
         root.connect_realize({
             let sender = sender.clone();
             move |root| {
-                if let Some(window) = root.root().and_downcast::<adw::ApplicationWindow>()
-                    && dialog_window.borrow().upgrade().as_ref() != Some(&window)
+                let Some(window) = root.root().and_downcast::<adw::ApplicationWindow>() else {
+                    return;
+                };
+                let mut watched = dialog_window.borrow_mut();
+                if watched
+                    .as_ref()
+                    .is_some_and(|(previous, _)| previous.upgrade().as_ref() == Some(&window))
                 {
-                    dialog_window.borrow().set(Some(&window));
-                    let sender = sender.clone();
-                    window.connect_visible_dialog_notify(move |window| {
-                        if window.visible_dialog().is_none() {
-                            sender.input(VideoShellInput::RefreshAdjustments);
-                        }
-                    });
+                    return;
                 }
+                if let Some((previous, handler)) = watched.take()
+                    && let Some(previous) = previous.upgrade()
+                {
+                    previous.disconnect(handler);
+                }
+                let sender = sender.clone();
+                let handler = window.connect_visible_dialog_notify(move |window| {
+                    if window.visible_dialog().is_none() {
+                        sender.input(VideoShellInput::RefreshAdjustments);
+                    }
+                });
+                *watched = Some((window.downgrade(), handler));
             }
         });
         media_stack.install_chrome(&chrome, BigMediaChromePlacement::Bottom);
