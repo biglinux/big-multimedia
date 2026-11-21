@@ -160,7 +160,7 @@ pub(crate) fn try_build_library_tree_snapshot(
                 label: album.clone(),
                 key: album.clone(),
                 count: *count as i32,
-                secondary: "Various Artists".to_string(),
+                secondary: i18n("Various Artists"),
                 children: by_album
                     .get(album.as_str())
                     .map(|tracks| tracks.iter().copied().map(file_node).collect())
