@@ -9,6 +9,7 @@ mod stats;
 mod texture_pool;
 
 use super::egl_dmabuf::{self, DmaBufExport, EglDmaBufFns, FenceError};
+use super::fast_render::is_proprietary_nvidia;
 use crate::player::mpv_backend::fast_render::{FastRenderContext, GlDriver, current_gl_driver};
 use gtk::glib::translate::{ToGlibPtr, from_glib_full};
 use gtk::{gdk, prelude::*};
@@ -501,12 +502,6 @@ fn opaque_fourcc(fourcc: u32) -> u32 {
         DRM_FORMAT_ARGB8888 => DRM_FORMAT_XRGB8888,
         other => other,
     }
-}
-
-/// Whether GL runs on NVIDIA's proprietary driver, directly or under zink, from
-/// the context's `GL_VENDOR` and `GL_RENDERER`. An NVIDIA GPU on Mesa (NVK) is not.
-fn is_proprietary_nvidia(vendor: &str, renderer: &str) -> bool {
-    vendor.starts_with("NVIDIA") || renderer.contains("(NVIDIA_PROPRIETARY)")
 }
 
 /// Whether offload may go on `driver`, logging a refusal or its override.

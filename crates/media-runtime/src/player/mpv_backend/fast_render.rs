@@ -384,6 +384,12 @@ unsafe extern "C" fn update_wrapper(userdata: *mut c_void) {
     (callback.0)();
 }
 
+/// Whether GL runs on NVIDIA's proprietary driver, directly or under zink, from
+/// the context's `GL_VENDOR` and `GL_RENDERER`. An NVIDIA GPU on Mesa (NVK) is not.
+pub(super) fn is_proprietary_nvidia(vendor: &str, renderer: &str) -> bool {
+    vendor.starts_with("NVIDIA") || renderer.contains("(NVIDIA_PROPRIETARY)")
+}
+
 /// The current GL context's driver strings, each empty where the driver
 /// gives none.
 pub(super) struct GlDriver {

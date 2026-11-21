@@ -180,13 +180,13 @@ impl MpvBackend {
 /// keeps a hybrid laptop's NVIDIA GPU awake while another GPU draws. A
 /// software GL loads none.
 fn hwdec_interop_for(vendor: &str, renderer: &str) -> &'static str {
-    let renderer = renderer.to_ascii_lowercase();
+    let lowercase = renderer.to_ascii_lowercase();
     if ["llvmpipe", "softpipe", "software"]
         .iter()
-        .any(|name| renderer.contains(name))
+        .any(|name| lowercase.contains(name))
     {
         "no"
-    } else if vendor.is_empty() || vendor.contains("NVIDIA") {
+    } else if vendor.is_empty() || super::fast_render::is_proprietary_nvidia(vendor, renderer) {
         "auto"
     } else {
         "vaapi"
@@ -214,6 +214,13 @@ mod interop_tests {
         assert_eq!(
             hwdec_interop_for("Mesa", "llvmpipe (LLVM 23.1.4, 256 bits)"),
             "no"
+        );
+        assert_eq!(
+            hwdec_interop_for(
+                "Mesa",
+                "zink Vulkan 1.4(NVIDIA GeForce GTX 1660 Ti (NVIDIA_PROPRIETARY))"
+            ),
+            "auto"
         );
         assert_eq!(hwdec_interop_for("", ""), "auto");
     }
