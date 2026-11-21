@@ -8,6 +8,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
+use big_relm4_components::layout::secondary_window::secondary_window;
 use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
@@ -112,13 +113,14 @@ pub fn show_media_file_metadata_dialog(
     parent: &impl IsA<gtk::Window>,
     spec: BigMediaFileMetadataDialogSpec,
 ) {
-    let dialog = adw::Window::builder()
-        .title(&spec.labels.title)
-        .modal(true)
-        .transient_for(parent)
-        .default_width(500)
-        .default_height(600)
-        .build();
+    let dialog = secondary_window(|builder| {
+        builder
+            .title(&spec.labels.title)
+            .modal(true)
+            .transient_for(parent)
+            .default_width(500)
+            .default_height(600)
+    });
 
     let page = BigDialogPage::scrolled();
     let copyable_metadata_lines = CopyableMetadataLines::new();

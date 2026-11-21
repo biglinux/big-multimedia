@@ -7,6 +7,7 @@ pub mod hamburger_menu;
 pub mod media_window;
 pub mod name_prompt;
 pub mod preferences;
+pub mod secondary_window;
 pub mod sidebar_dialog;
 pub mod sidebar_header;
 pub mod toolbar_pane;

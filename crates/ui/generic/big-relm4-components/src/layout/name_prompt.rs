@@ -282,6 +282,10 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a bare host window for the prompt"
+    )]
     fn closed_prompts_finalize_their_entry_and_buttons() {
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");

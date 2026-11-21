@@ -21,6 +21,7 @@ use big_relm4_components::layout::{
     dialog_page::BigDialogPage,
     name_prompt::{prompt_name, trimmed_name},
     preferences::BigPreferencesGroupSpec,
+    secondary_window::secondary_window,
     sidebar_dialog::{BigSidebarDialog, BigSidebarDialogSpec},
     widget_container::clear_box_children,
 };
@@ -96,13 +97,14 @@ impl Component for PlaylistLibraryDialog {
         // A resizable `adw::Window` (like the Preferences window), not the fixed
         // `adw::Dialog`, so users can size the playlist list to taste.
         let window_spec = playlist_library_window_spec();
-        adw::Window::builder()
-            .title(i18n(window_spec.title))
-            .default_width(window_spec.default_width)
-            .default_height(window_spec.default_height)
-            .modal(true)
-            .destroy_with_parent(true)
-            .build()
+        secondary_window(|builder| {
+            builder
+                .title(i18n(window_spec.title))
+                .default_width(window_spec.default_width)
+                .default_height(window_spec.default_height)
+                .modal(true)
+                .destroy_with_parent(true)
+        })
     }
 
     fn init(

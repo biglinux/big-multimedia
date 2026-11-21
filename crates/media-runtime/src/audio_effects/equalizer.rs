@@ -2,6 +2,7 @@
 
 use adw::prelude::*;
 use big_relm4_components::feedback::tooltip;
+use big_relm4_components::layout::secondary_window::secondary_window;
 use big_relm4_components::layout::toolbar_pane::{
     BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
 };
@@ -99,11 +100,12 @@ pub fn create_equalizer_dialog(
     on_change: Option<Rc<dyn Fn()>>,
 ) -> adw::Window {
     let main_box = create_equalizer_content(settings, mpv, on_change);
-    let dialog = adw::Window::builder()
-        .title(i18n("Equalizer"))
-        .default_width(520)
-        .modal(false)
-        .build();
+    let dialog = secondary_window(|builder| {
+        builder
+            .title(i18n("Equalizer"))
+            .default_width(520)
+            .modal(false)
+    });
 
     let toolbar_pane = BigToolbarPane::new(BigToolbarPaneSpec::new());
     let header = BigToolbarHeader::new(BigToolbarHeaderSpec::new());

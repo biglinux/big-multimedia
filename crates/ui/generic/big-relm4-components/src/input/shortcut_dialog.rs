@@ -11,6 +11,8 @@ use relm4::gtk;
 use relm4::gtk::gdk;
 use std::{cell::RefCell, rc::Rc};
 
+use crate::layout::secondary_window::secondary_window;
+
 use super::shortcut_capture::{BigShortcutCaptureLabels, show_shortcut_capture_dialog};
 
 const DEFAULT_WIDTH: i32 = 520;
@@ -181,12 +183,13 @@ impl BigShortcutDialog {
         categories: &[BigShortcutCategory],
         entries: &[BigShortcutEntry],
     ) -> Self {
-        let window = adw::Window::builder()
-            .title(&spec.title)
-            .modal(false)
-            .default_width(spec.default_width)
-            .default_height(spec.default_height)
-            .build();
+        let window = secondary_window(|builder| {
+            builder
+                .title(&spec.title)
+                .modal(false)
+                .default_width(spec.default_width)
+                .default_height(spec.default_height)
+        });
 
         let toolbar_view = adw::ToolbarView::new();
         toolbar_view.add_top_bar(&adw::HeaderBar::new());

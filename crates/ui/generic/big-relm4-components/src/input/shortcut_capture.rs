@@ -9,6 +9,8 @@ use relm4::gtk::{gdk, glib};
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use crate::layout::secondary_window::secondary_window;
+
 /// Big Shortcut Validator alias.
 pub type BigShortcutValidator = dyn Fn(&str) -> Option<String>;
 
@@ -104,13 +106,14 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
     FR: Fn() + 'static,
     FA: Fn(String) + 'static,
 {
-    let capture_dialog = adw::Window::builder()
-        .title(&labels.title)
-        .default_width(360)
-        .default_height(200)
-        .transient_for(transient_for)
-        .modal(true)
-        .build();
+    let capture_dialog = secondary_window(|builder| {
+        builder
+            .title(&labels.title)
+            .default_width(360)
+            .default_height(200)
+            .transient_for(transient_for)
+            .modal(true)
+    });
 
     let toolbar_view = adw::ToolbarView::new();
     toolbar_view.add_top_bar(&adw::HeaderBar::new());
@@ -169,6 +172,21 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
     let key_to_binding: Rc<dyn Fn(gdk::Key, gdk::ModifierType) -> String> = Rc::new(key_to_binding);
     let format_binding: Rc<dyn Fn(&str) -> String> = Rc::new(format_binding);
 
+    // Escape cancels, keeping the shortcut as it was: the captured key goes
+    // before the window's own Escape closes it, which would apply the key.
+    let cancel = gtk::EventControllerKey::new();
+    cancel.set_propagation_phase(gtk::PropagationPhase::Capture);
+    {
+        let captured_binding = captured_binding.clone();
+        cancel.connect_key_pressed(move |_, keyval, _keycode, state| {
+            if is_bare_escape(keyval, state) {
+                captured_binding.borrow_mut().take();
+            }
+            glib::Propagation::Proceed
+        });
+    }
+    capture_dialog.add_controller(cancel);
+
     let key_ctrl = gtk::EventControllerKey::new();
     {
         let captured_binding = captured_binding.clone();
@@ -177,24 +195,9 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
         let key_to_binding = key_to_binding.clone();
         let format_binding = format_binding.clone();
         let validate_binding = validate_binding.clone();
-        let dialog_weak = capture_dialog.downgrade();
         key_ctrl.connect_key_pressed(move |_, keyval, _keycode, state| {
-            if is_modifier_key(keyval) {
+            if is_modifier_key(keyval) || is_bare_escape(keyval, state) {
                 return glib::Propagation::Proceed;
-            }
-            // Bare Escape cancels, keeping the shortcut as it was.
-            if keyval == gdk::Key::Escape
-                && !state.intersects(
-                    gdk::ModifierType::CONTROL_MASK
-                        | gdk::ModifierType::SHIFT_MASK
-                        | gdk::ModifierType::ALT_MASK,
-                )
-            {
-                captured_binding.borrow_mut().take();
-                if let Some(dialog) = dialog_weak.upgrade() {
-                    dialog.close();
-                }
-                return glib::Propagation::Stop;
             }
             let binding = key_to_binding(keyval, state);
             current_display.set_label(&(format_binding)(&binding));
@@ -233,6 +236,15 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
     });
 
     capture_dialog.present();
+}
+
+fn is_bare_escape(keyval: gdk::Key, state: gdk::ModifierType) -> bool {
+    keyval == gdk::Key::Escape
+        && !state.intersects(
+            gdk::ModifierType::CONTROL_MASK
+                | gdk::ModifierType::SHIFT_MASK
+                | gdk::ModifierType::ALT_MASK,
+        )
 }
 
 /// Returns `true` if modifier key.

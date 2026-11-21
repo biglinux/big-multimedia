@@ -24,6 +24,8 @@ disallowed-methods = [
     { path = "libadwaita::AlertDialog::builder", reason = "every dialog leaves three breakpoints behind when it goes (libadwaita 1.9, about 1.8 KB an opening); use `big_gtk_kit::alert::Alert::builder`" },
     { path = "libadwaita::Dialog::new", reason = "every dialog leaves three breakpoints behind when it goes (libadwaita 1.9, about 1.8 KB an opening); use `big_gtk_kit::dialog::Dialog::new`, which shows one already made" },
     { path = "libadwaita::Dialog::builder", reason = "every dialog leaves three breakpoints behind when it goes (libadwaita 1.9, about 1.8 KB an opening); use `big_gtk_kit::dialog::Dialog::builder`" },
+    { path = "libadwaita::Window::builder", reason = "a secondary window closes on Escape like a dialog; build it with `big_relm4_components::layout::secondary_window::secondary_window` (crates/ui/generic/big-relm4-components/src/layout/secondary_window.rs)" },
+    { path = "libadwaita::Window::new", reason = "a secondary window closes on Escape like a dialog; build it with `big_relm4_components::layout::secondary_window::secondary_window` (crates/ui/generic/big-relm4-components/src/layout/secondary_window.rs)" },
     # <<< big-gtk-kit bans
     { path = "glib::SourceId::remove", reason = "panics when the source already ran, which aborts inside a GLib callback; use `big_gtk_kit::source::remove`" },
     # From big-gtk-kit/clippy.toml.
