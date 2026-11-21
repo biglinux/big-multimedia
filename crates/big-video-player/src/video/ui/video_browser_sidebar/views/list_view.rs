@@ -6,7 +6,7 @@ use gtk::{gio, glib};
 use super::super::BrowserState;
 use super::model::{build_filter, build_store, finish_view};
 use super::rows::{
-    RowMarks, UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, folder_row_name,
+    RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, mark_unbound_rows,
     set_accent, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
@@ -144,14 +144,7 @@ pub(crate) fn build_list_view(
         }
     });
 
-    factory.connect_unbind(|_, item| {
-        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-            return;
-        };
-        if let Some(row) = item.child().and_downcast::<gtk::Box>() {
-            row.set_widget_name(UNBOUND_ROW);
-        }
-    });
+    mark_unbound_rows(&factory);
 
     let list = gtk::ListView::new(Some(selection.clone()), Some(factory));
     attach_context_menu_keys(state, &list);

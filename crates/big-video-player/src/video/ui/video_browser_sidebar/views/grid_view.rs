@@ -6,8 +6,8 @@ use gtk::{gdk, gio, glib};
 use super::super::BrowserState;
 use super::model::{build_filter, build_store, finish_view};
 use super::rows::{
-    RowMarks, UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, centered_icon,
-    folder_row_name, set_accent, video_row_name,
+    RowMarks, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
+    mark_unbound_rows, set_accent, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -51,14 +51,7 @@ pub(crate) fn build_grid_view(
             bind_card(&state, item, generation);
         }
     });
-    factory.connect_unbind(|_, item| {
-        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-            return;
-        };
-        if let Some(card) = item.child().and_downcast::<gtk::Box>() {
-            card.set_widget_name(UNBOUND_ROW);
-        }
-    });
+    mark_unbound_rows(&factory);
 
     let grid = gtk::GridView::new(Some(selection.clone()), Some(factory));
     grid.set_min_columns(2);

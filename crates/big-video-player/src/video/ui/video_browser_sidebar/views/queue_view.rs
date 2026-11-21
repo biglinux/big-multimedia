@@ -6,7 +6,7 @@ use gtk::{gdk, gio, glib};
 use super::super::{BrowserState, chrome};
 use super::model::{build_filter, build_store, finish_view};
 use super::rows::{
-    RowMarks, UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, queue_row_name,
+    RowMarks, attach_context_menu, attach_context_menu_keys, mark_unbound_rows, queue_row_name,
     row_index, set_accent,
 };
 use crate::i18n::i18n;
@@ -49,14 +49,7 @@ pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gt
             bind_queue_row(&state, item, generation);
         }
     });
-    factory.connect_unbind(|_, item| {
-        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-            return;
-        };
-        if let Some(row) = item.child().and_downcast::<gtk::Box>() {
-            row.set_widget_name(UNBOUND_ROW);
-        }
-    });
+    mark_unbound_rows(&factory);
 
     let list = gtk::ListView::new(Some(selection.clone()), Some(factory));
     attach_context_menu_keys(state, &list);
