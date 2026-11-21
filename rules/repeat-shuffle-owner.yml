@@ -1,0 +1,11 @@
+id: repeat-shuffle-owner
+language: rust
+severity: error
+message: Change repeat or shuffle with VideoShell::set_loop_mode or VideoShell::set_shuffle
+note: crates/big-video-player/src/video/ui/video_shell/playback.rs stores the setting and hands it to mpv in one step, so the keyboard, the playlist menu and MPRIS cannot store one value and play another.
+rule:
+  any:
+    - pattern: $SETTINGS.put_string(keys::LOOP_MODE, $$$)
+    - pattern: $SETTINGS.put_bool(keys::PLAYLIST_SHUFFLE, $$$)
+ignores:
+  - crates/big-video-player/src/video/ui/video_shell/playback.rs

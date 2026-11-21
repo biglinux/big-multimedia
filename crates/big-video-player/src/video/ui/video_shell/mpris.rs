@@ -204,19 +204,12 @@ impl VideoShell {
                         mpv.set_volume((volume * 100.0).clamp(0.0, volume_max));
                     }
                     MprisCommand::SetRate(rate) => mpv.set_speed(rate),
-                    MprisCommand::SetLoopStatus(status) => {
-                        let mode = match status {
-                            LoopStatus::Track => "file",
-                            LoopStatus::Playlist => "playlist",
-                            LoopStatus::None => "no",
-                        };
-                        let _ = self.settings.put_string(keys::LOOP_MODE, mode);
-                        mpv.set_loop_mode(mode);
-                    }
-                    MprisCommand::SetShuffle(shuffle) => {
-                        let _ = self.settings.put_bool(keys::PLAYLIST_SHUFFLE, shuffle);
-                        mpv.playlist_shuffle(shuffle);
-                    }
+                    MprisCommand::SetLoopStatus(status) => self.set_loop_mode(match status {
+                        LoopStatus::Track => "file",
+                        LoopStatus::Playlist => "playlist",
+                        LoopStatus::None => "no",
+                    }),
+                    MprisCommand::SetShuffle(shuffle) => self.set_shuffle(shuffle),
                     // The rest failed validation.
                     _ => {}
                 }

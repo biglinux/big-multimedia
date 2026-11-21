@@ -403,6 +403,22 @@ impl VideoShell {
         ));
     }
 
+    /// Store the repeat mode (`no`, `file` or `playlist`) and hand it to mpv.
+    pub(super) fn set_loop_mode(&self, mode: &str) {
+        let _ = self.settings.put_string(keys::LOOP_MODE, mode);
+        if let Some(mpv) = self.mpv.borrow().as_ref() {
+            mpv.set_loop_mode(mode);
+        }
+    }
+
+    /// Store shuffle and hand it to mpv.
+    pub(super) fn set_shuffle(&self, shuffle: bool) {
+        let _ = self.settings.put_bool(keys::PLAYLIST_SHUFFLE, shuffle);
+        if let Some(mpv) = self.mpv.borrow().as_ref() {
+            mpv.playlist_shuffle(shuffle);
+        }
+    }
+
     /// Seek to `secs`: on the TV while it has the controls, else locally.
     pub(super) fn seek_to(&self, secs: f64) {
         if self.tv.attached().is_some() {
@@ -497,16 +513,8 @@ impl VideoShell {
             VideoBrowserSidebarOutput::TrashFiles(paths) => self.trash_files(paths, sender),
             VideoBrowserSidebarOutput::Renamed(renames) => self.rename_entries(&renames),
             VideoBrowserSidebarOutput::Notify(msg) => self.notify(&msg),
-            VideoBrowserSidebarOutput::SetLoopMode(mode) => {
-                if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    mpv.set_loop_mode(&mode);
-                }
-            }
-            VideoBrowserSidebarOutput::SetShuffle(shuffle) => {
-                if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    mpv.playlist_shuffle(shuffle);
-                }
-            }
+            VideoBrowserSidebarOutput::SetLoopMode(mode) => self.set_loop_mode(&mode),
+            VideoBrowserSidebarOutput::SetShuffle(shuffle) => self.set_shuffle(shuffle),
         }
     }
 

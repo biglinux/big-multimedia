@@ -33,7 +33,6 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
                 .and_then(|s| s.get::<bool>())
                 .unwrap_or(false);
             action.set_state(&on.to_variant());
-            state.settings.put_bool(keys::PLAYLIST_SHUFFLE, on);
             state
                 .sender
                 .output(VideoBrowserSidebarOutput::SetShuffle(on))
@@ -53,7 +52,6 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
         move |action, target| {
             if let Some(mode) = target.and_then(glib::Variant::get::<String>) {
                 action.set_state(&mode.to_variant());
-                state.settings.put_string(keys::LOOP_MODE, &mode);
                 state
                     .sender
                     .output(VideoBrowserSidebarOutput::SetLoopMode(mode))

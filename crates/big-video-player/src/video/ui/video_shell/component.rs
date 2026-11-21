@@ -868,11 +868,7 @@ impl Component for VideoShell {
                     }
                 }
                 VideoShellInput::ToggleShuffle => {
-                    let shuffle = !self.settings.get_bool(keys::PLAYLIST_SHUFFLE);
-                    let _ = self.settings.put_bool(keys::PLAYLIST_SHUFFLE, shuffle);
-                    if let Some(mpv) = self.mpv.borrow().as_ref() {
-                        mpv.playlist_shuffle(shuffle);
-                    }
+                    self.set_shuffle(!self.settings.get_bool(keys::PLAYLIST_SHUFFLE));
                 }
                 VideoShellInput::CycleRepeat => {
                     let mode = match self.settings.get_string(keys::LOOP_MODE).as_str() {
@@ -880,10 +876,7 @@ impl Component for VideoShell {
                         "playlist" => "file",
                         _ => "no",
                     };
-                    let _ = self.settings.put_string(keys::LOOP_MODE, mode);
-                    if let Some(mpv) = self.mpv.borrow().as_ref() {
-                        mpv.set_loop_mode(mode);
-                    }
+                    self.set_loop_mode(mode);
                 }
                 VideoShellInput::OpenDisc { bluray, device } => {
                     if let Some(mpv) = self.mpv.borrow().as_ref() {
