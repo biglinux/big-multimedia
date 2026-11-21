@@ -125,3 +125,4 @@ crates/ui/media/big-player-ui/src/podcast_panel.rs
 crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 crates/ui/media/big-player-ui/src/smartphone/dialog.rs
+crates/ui/media/big-player-ui/src/trim_bar.rs

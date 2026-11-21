@@ -144,22 +144,3 @@ impl AudioShell {
         big_os_kit::url::local_path(&input)
     }
 }
-
-/// The trim bar's words in the audio player, which has no Mark key.
-pub(super) fn trim_labels() -> TrimBarLabels {
-    TrimBarLabels {
-        mark: i18n("Mark"),
-        mark_tooltip: i18n("Mark cut point"),
-        clear_cuts: i18n("Clear cuts"),
-        play_only_marked_cuts: i18n("Play only marked cuts"),
-        cut_start_template: i18n("Cut start: {t} - mark the other end"),
-        mark_more_cuts_or_export: i18n("Mark more cuts or export"),
-        mark_hint: i18n("Press Mark at the start and end of each cut"),
-        export: i18n("Export"),
-        export_tooltip: i18n("Export the marked cuts"),
-        exit_trim_mode: i18n("Exit trim mode"),
-        edit_cut_times: i18n("Edit cut times"),
-        edit_cut: i18n("Edit cut"),
-        remove_this_cut: i18n("Remove this cut"),
-    }
-}

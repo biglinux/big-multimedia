@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:32-0300\n"
+"POT-Creation-Date: 2026-11-21 18:15-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -247,6 +247,7 @@ msgstr "Album"
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 msgid "Genre"
 msgstr "Žánr"
@@ -254,6 +255,7 @@ msgstr "Žánr"
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 msgid "Year"
 msgstr "Rok"
@@ -395,6 +397,14 @@ msgid "Sleep Timer"
 msgstr "Časovač vypnutí"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid "Mark cut point"
+msgstr "Označit bod výstřihu"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "Stiskněte Označit na začátku a na konci každého výstřihu"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add current folder to Music Library"
 msgstr "Přidat aktuální složku do hudební knihovny"
 
@@ -448,67 +458,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "Nepřehrává se žádná místní skladba"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark"
-msgstr "Označit"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Mark cut point"
-msgstr "Označit bod výstřihu"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Clear cuts"
-msgstr "Vymazat výstřihy"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Play only marked cuts"
-msgstr "Přehrát pouze označené výstřihy"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "Začátek výstřihu: {t} - označte druhý konec"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark more cuts or export"
-msgstr "Označte další výstřihy nebo exportujte"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "Stiskněte Označit na začátku a na konci každého výstřihu"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Export"
-msgstr "Exportovat"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Export the marked cuts"
-msgstr "Exportovat označené výstřihy"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Exit trim mode"
-msgstr "Ukončit režim ořezu"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Edit cut times"
-msgstr "Upravit časy výstřihu"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Edit cut"
-msgstr "Upravit výstřih"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Remove this cut"
-msgstr "Odebrat tento výstřih"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1077,6 +1026,7 @@ msgid "Title"
 msgstr "Název"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 msgid "Track #"
 msgstr "Číslo skladby"
 
@@ -4238,19 +4188,6 @@ msgid "Mark a cut point at the current position (M)"
 msgstr "Označit bod výstřihu na aktuální pozici (M)"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Clear all cuts"
-msgstr "Vymazat všechny výstřihy"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Play only the marked cuts"
-msgstr "Přehrát pouze označené výstřihy"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-#, rust-format
-msgid "Cut start: {t}. Mark the other end"
-msgstr "Začátek výstřihu: {t} — označte druhý konec"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Press M (or Mark) at the start and end of a cut"
 msgstr "Stiskněte M (nebo Označit) na začátku a na konci výstřihu"
 
@@ -5376,6 +5313,61 @@ msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr ""
 "Používejte jen v důvěryhodné místní síti. Toto připojení HTTP není šifrované."
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Mark"
+msgstr "Označit"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Clear all cuts"
+msgstr "Vymazat všechny výstřihy"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Play only the marked cuts"
+msgstr "Přehrát pouze označené výstřihy"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+#, rust-format
+msgid "Cut start: {t}. Mark the other end"
+msgstr "Začátek výstřihu: {t} — označte druhý konec"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Mark more cuts or export"
+msgstr "Označte další výstřihy nebo exportujte"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Export"
+msgstr "Exportovat"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Export the marked cuts"
+msgstr "Exportovat označené výstřihy"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Exit trim mode"
+msgstr "Ukončit režim ořezu"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut times"
+msgstr "Upravit časy výstřihu"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut"
+msgstr "Upravit výstřih"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Remove this cut"
+msgstr "Odebrat tento výstřih"
+
+#~ msgid "Clear cuts"
+#~ msgstr "Vymazat výstřihy"
+
+#~ msgid "Play only marked cuts"
+#~ msgstr "Přehrát pouze označené výstřihy"
+
+#, rust-format
+#~ msgid "Cut start: {t} - mark the other end"
+#~ msgstr "Začátek výstřihu: {t} - označte druhý konec"
 
 #~ msgid "cuts"
 #~ msgstr "výstřihy"

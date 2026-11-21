@@ -9,6 +9,7 @@ use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use big_media_components::time;
+use big_media_data::i18n::i18n;
 use big_relm4_components::feedback::tooltip;
 use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
 
@@ -32,6 +33,28 @@ pub struct TrimBarLabels {
     pub edit_cut_times: String,
     pub edit_cut: String,
     pub remove_this_cut: String,
+}
+
+impl TrimBarLabels {
+    /// The shared words, with the player's own way to mark.
+    #[must_use]
+    pub fn new(mark_tooltip: String, mark_hint: String) -> Self {
+        Self {
+            mark: i18n("Mark"),
+            mark_tooltip,
+            clear_cuts: i18n("Clear all cuts"),
+            play_only_marked_cuts: i18n("Play only the marked cuts"),
+            cut_start_template: i18n("Cut start: {t}. Mark the other end"),
+            mark_more_cuts_or_export: i18n("Mark more cuts or export"),
+            mark_hint,
+            export: i18n("Export"),
+            export_tooltip: i18n("Export the marked cuts"),
+            exit_trim_mode: i18n("Exit trim mode"),
+            edit_cut_times: i18n("Edit cut times"),
+            edit_cut: i18n("Edit cut"),
+            remove_this_cut: i18n("Remove this cut"),
+        }
+    }
 }
 
 /// What a [`TrimBar`] starts with: its words and the style class the host's

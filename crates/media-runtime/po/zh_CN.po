@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:32-0300\n"
+"POT-Creation-Date: 2026-11-21 18:15-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -248,6 +248,7 @@ msgstr "专辑"
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 msgid "Genre"
 msgstr "流派"
@@ -255,6 +256,7 @@ msgstr "流派"
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 msgid "Year"
 msgstr "年份"
@@ -394,6 +396,14 @@ msgid "Sleep Timer"
 msgstr "睡眠定时器"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid "Mark cut point"
+msgstr "标记剪切点"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "在每个剪切的起点和终点按“标记”"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add current folder to Music Library"
 msgstr "将当前文件夹添加到音乐库"
 
@@ -446,67 +456,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "没有正在播放的本地曲目"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark"
-msgstr "标记"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Mark cut point"
-msgstr "标记剪切点"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Clear cuts"
-msgstr "清除剪切"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Play only marked cuts"
-msgstr "仅播放已标记的剪切片段"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "剪切起点：{t} - 请标记另一端"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark more cuts or export"
-msgstr "标记更多剪切点，或导出"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "在每个剪切的起点和终点按“标记”"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Export"
-msgstr "导出"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Export the marked cuts"
-msgstr "导出已标记的剪切片段"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Exit trim mode"
-msgstr "退出裁剪模式"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Edit cut times"
-msgstr "编辑剪切时间"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Edit cut"
-msgstr "编辑剪切"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Remove this cut"
-msgstr "移除此剪切"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1041,6 +990,7 @@ msgid "Title"
 msgstr "标题"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 msgid "Track #"
 msgstr "曲目号"
 
@@ -4116,19 +4066,6 @@ msgid "Mark a cut point at the current position (M)"
 msgstr "在当前位置标记剪切点 (M)"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Clear all cuts"
-msgstr "清除所有剪切"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Play only the marked cuts"
-msgstr "仅播放已标记的剪切片段"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-#, rust-format
-msgid "Cut start: {t}. Mark the other end"
-msgstr "剪切起点：{t}——请标记另一端"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Press M (or Mark) at the start and end of a cut"
 msgstr "在剪切的起点和终点按 M（或“标记”）"
 
@@ -5227,6 +5164,61 @@ msgstr "连接已断开。请检查网络并保持播放器打开。"
 msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr "仅在可信的本地网络中使用。此 HTTP 连接未加密。"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Mark"
+msgstr "标记"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Clear all cuts"
+msgstr "清除所有剪切"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Play only the marked cuts"
+msgstr "仅播放已标记的剪切片段"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+#, rust-format
+msgid "Cut start: {t}. Mark the other end"
+msgstr "剪切起点：{t}——请标记另一端"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Mark more cuts or export"
+msgstr "标记更多剪切点，或导出"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Export"
+msgstr "导出"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Export the marked cuts"
+msgstr "导出已标记的剪切片段"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Exit trim mode"
+msgstr "退出裁剪模式"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut times"
+msgstr "编辑剪切时间"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut"
+msgstr "编辑剪切"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Remove this cut"
+msgstr "移除此剪切"
+
+#~ msgid "Clear cuts"
+#~ msgstr "清除剪切"
+
+#~ msgid "Play only marked cuts"
+#~ msgstr "仅播放已标记的剪切片段"
+
+#, rust-format
+#~ msgid "Cut start: {t} - mark the other end"
+#~ msgstr "剪切起点：{t} - 请标记另一端"
 
 #~ msgid "cuts"
 #~ msgstr "个剪切"

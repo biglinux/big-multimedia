@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:32-0300\n"
+"POT-Creation-Date: 2026-11-21 18:15-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -247,6 +247,7 @@ msgstr "Album"
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 msgid "Genre"
 msgstr "Genre"
@@ -254,6 +255,7 @@ msgstr "Genre"
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 msgid "Year"
 msgstr "År"
@@ -396,6 +398,14 @@ msgid "Sleep Timer"
 msgstr "Insomningstimer"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid "Mark cut point"
+msgstr "Markera klippunkt"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "Tryck på Markera vid början och slutet av varje klipp"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Add current folder to Music Library"
 msgstr "Lägg till aktuell mapp i musikbiblioteket"
 
@@ -451,67 +461,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "Inget lokalt spår spelas"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark"
-msgstr "Markera"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Mark cut point"
-msgstr "Markera klippunkt"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Clear cuts"
-msgstr "Rensa klipp"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Play only marked cuts"
-msgstr "Spela bara markerade klipp"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "Klippstart: {t} - markera den andra änden"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark more cuts or export"
-msgstr "Markera fler klipp eller exportera"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "Tryck på Markera vid början och slutet av varje klipp"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Export"
-msgstr "Exportera"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Export the marked cuts"
-msgstr "Exportera de markerade klippen"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Exit trim mode"
-msgstr "Avsluta klippläget"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Edit cut times"
-msgstr "Redigera klipptider"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Edit cut"
-msgstr "Redigera klipp"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Remove this cut"
-msgstr "Ta bort det här klippet"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1072,6 +1021,7 @@ msgid "Title"
 msgstr "Titel"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 msgid "Track #"
 msgstr "Spår nr"
 
@@ -4229,19 +4179,6 @@ msgid "Mark a cut point at the current position (M)"
 msgstr "Markera en klippunkt vid aktuell position (M)"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Clear all cuts"
-msgstr "Rensa alla klipp"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Play only the marked cuts"
-msgstr "Spela bara de markerade klippen"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-#, rust-format
-msgid "Cut start: {t}. Mark the other end"
-msgstr "Klippstart: {t} – markera den andra änden"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Press M (or Mark) at the start and end of a cut"
 msgstr "Tryck på M (eller Markera) vid början och slutet av ett klipp"
 
@@ -5366,6 +5303,61 @@ msgid ""
 msgstr ""
 "Använd bara på ett betrott lokalt nätverk. Den här HTTP-anslutningen är inte "
 "krypterad."
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Mark"
+msgstr "Markera"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Clear all cuts"
+msgstr "Rensa alla klipp"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Play only the marked cuts"
+msgstr "Spela bara de markerade klippen"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+#, rust-format
+msgid "Cut start: {t}. Mark the other end"
+msgstr "Klippstart: {t} – markera den andra änden"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Mark more cuts or export"
+msgstr "Markera fler klipp eller exportera"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Export"
+msgstr "Exportera"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Export the marked cuts"
+msgstr "Exportera de markerade klippen"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Exit trim mode"
+msgstr "Avsluta klippläget"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut times"
+msgstr "Redigera klipptider"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut"
+msgstr "Redigera klipp"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Remove this cut"
+msgstr "Ta bort det här klippet"
+
+#~ msgid "Clear cuts"
+#~ msgstr "Rensa klipp"
+
+#~ msgid "Play only marked cuts"
+#~ msgstr "Spela bara markerade klipp"
+
+#, rust-format
+#~ msgid "Cut start: {t} - mark the other end"
+#~ msgstr "Klippstart: {t} - markera den andra änden"
 
 #~ msgid "cuts"
 #~ msgstr "klipp"

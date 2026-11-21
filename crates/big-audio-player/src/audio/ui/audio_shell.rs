@@ -87,7 +87,7 @@ use big_player_ui::playback_bar::{
 };
 use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
-use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarLabels, TrimBarOutput};
+use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
 
 /// Relm4 root component: the audio window + its child component tree + the
 /// shell-owned play queue.

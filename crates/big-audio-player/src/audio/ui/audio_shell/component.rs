@@ -83,7 +83,11 @@ impl Component for AudioShell {
             .forward(sender.input_sender(), AudioShellInput::Playlist);
         let trim = TrimBar::builder()
             .launch(TrimBarInit {
-                labels: super::export::trim_labels(),
+                // The audio player has no Mark key.
+                labels: big_player_ui::trim_bar::TrimBarLabels::new(
+                    i18n("Mark cut point"),
+                    i18n("Press Mark at the start and end of each cut"),
+                ),
                 css_class: "audio-trim-bar",
             })
             .forward(sender.input_sender(), AudioShellInput::Trim);
