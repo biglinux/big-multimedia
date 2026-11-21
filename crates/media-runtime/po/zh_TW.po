@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-20 19:40-0300\n"
+"POT-Creation-Date: 2026-11-21 14:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -791,10 +791,6 @@ msgstr "無法開啟播放清單。請重試。"
 msgid ""
 "The playlist could not be read safely. Check its format and permissions."
 msgstr "無法安全讀取該播放清單。請檢查其格式和權限。"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "tracks imported"
-msgstr "首曲目已匯入"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -5249,6 +5245,9 @@ msgstr "連線已中斷。請檢查網路並保持播放器開啟。"
 msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr "僅在可信任的區域網路中使用。此 HTTP 連線未加密。"
+
+#~ msgid "tracks imported"
+#~ msgstr "首曲目已匯入"
 
 #~ msgid "All preferences are saved."
 #~ msgstr "所有偏好設定均已儲存。"

@@ -300,13 +300,19 @@ impl AudioShell {
                 self.import_playlist_folder_db(folder, &sender);
             }
             AudioShellInput::PlaylistImported(result) => {
+                let imported = |added: usize| {
+                    ni18n(
+                        "{count} track imported",
+                        "{count} tracks imported",
+                        added as u64,
+                    )
+                    .replace("{count}", &added.to_string())
+                };
                 match result {
-                    Ok((added, false)) => {
-                        self.notify(&format!("{added} {}", i18n("tracks imported")));
-                    }
+                    Ok((added, false)) => self.notify(&imported(added)),
                     Ok((added, true)) => self.notify(&format!(
-                        "{added} {} {}",
-                        i18n("tracks imported"),
+                        "{} {}",
+                        imported(added),
                         left_out_notice(true, 0).unwrap_or_default()
                     )),
                     Err(error) => self.notify(&format!(

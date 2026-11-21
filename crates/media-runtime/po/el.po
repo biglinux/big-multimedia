@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-20 19:40-0300\n"
+"POT-Creation-Date: 2026-11-21 14:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -831,10 +831,6 @@ msgid ""
 msgstr ""
 "Η λίστα αναπαραγωγής δεν ήταν δυνατό να διαβαστεί με ασφάλεια. Ελέγξτε τη "
 "μορφή και τα δικαιώματά της."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "tracks imported"
-msgstr "κομμάτια εισήχθησαν"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -5493,6 +5489,9 @@ msgid ""
 msgstr ""
 "Χρησιμοποιήστε μόνο σε αξιόπιστο τοπικό δίκτυο. Αυτή η σύνδεση HTTP δεν "
 "είναι κρυπτογραφημένη."
+
+#~ msgid "tracks imported"
+#~ msgstr "κομμάτια εισήχθησαν"
 
 #~ msgid "All preferences are saved."
 #~ msgstr "Όλες οι προτιμήσεις αποθηκεύτηκαν."

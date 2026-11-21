@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-20 19:40-0300\n"
+"POT-Creation-Date: 2026-11-21 14:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -827,10 +827,6 @@ msgid ""
 msgstr ""
 "Lista de redare nu a putut fi citită în siguranță. Verificați formatul și "
 "permisiunile."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "tracks imported"
-msgstr "piese importate"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -5449,6 +5445,9 @@ msgid ""
 msgstr ""
 "Folosiți numai într-o rețea locală de încredere. Această conexiune HTTP nu "
 "este criptată."
+
+#~ msgid "tracks imported"
+#~ msgstr "piese importate"
 
 #~ msgid "All preferences are saved."
 #~ msgstr "Toate preferințele sunt salvate."

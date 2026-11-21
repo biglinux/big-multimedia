@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-20 19:40-0300\n"
+"POT-Creation-Date: 2026-11-21 14:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -818,10 +818,6 @@ msgid ""
 "The playlist could not be read safely. Check its format and permissions."
 msgstr ""
 "Seznam skladeb nelze bezpečně přečíst. Zkontrolujte jeho formát a oprávnění."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "tracks imported"
-msgstr "importovaných skladeb"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -5395,6 +5391,9 @@ msgid ""
 "Use only on a trusted local network. This HTTP connection is not encrypted."
 msgstr ""
 "Používejte jen v důvěryhodné místní síti. Toto připojení HTTP není šifrované."
+
+#~ msgid "tracks imported"
+#~ msgstr "importovaných skladeb"
 
 #~ msgid "All preferences are saved."
 #~ msgstr "Všechny předvolby jsou uloženy."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-20 19:40-0300\n"
+"POT-Creation-Date: 2026-11-21 14:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -821,10 +821,6 @@ msgid ""
 msgstr ""
 "Afspilningslisten kunne ikke læses sikkert. Kontrollér dens format og "
 "rettigheder."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "tracks imported"
-msgstr "numre importeret"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -5395,6 +5391,9 @@ msgid ""
 msgstr ""
 "Brug kun på et lokalt netværk, du stoler på. Denne HTTP-forbindelse er ikke "
 "krypteret."
+
+#~ msgid "tracks imported"
+#~ msgstr "numre importeret"
 
 #~ msgid "All preferences are saved."
 #~ msgstr "Alle indstillinger er gemt."

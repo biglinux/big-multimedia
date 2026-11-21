@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-20 19:40-0300\n"
+"POT-Creation-Date: 2026-11-21 14:12-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -835,10 +835,6 @@ msgid ""
 msgstr ""
 "La liste de lecture n’a pas pu être lue en toute sécurité. Vérifiez son "
 "format et ses permissions."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "tracks imported"
-msgstr "pistes importées"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -5485,6 +5481,9 @@ msgid ""
 msgstr ""
 "À utiliser uniquement sur un réseau local de confiance. Cette connexion HTTP "
 "n’est pas chiffrée."
+
+#~ msgid "tracks imported"
+#~ msgstr "pistes importées"
 
 #~ msgid "All preferences are saved."
 #~ msgstr "Toutes les préférences sont enregistrées."
