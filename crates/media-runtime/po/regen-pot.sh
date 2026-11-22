@@ -49,6 +49,7 @@ xgettext \
   --keyword=ni18n:1,2 \
   --keyword=pi18n:1c,2 \
   --keyword=text \
+  --keyword=ptext:1c,2 \
   --keyword=t \
   --keyword=gettext_noop \
   --from-code=UTF-8 \

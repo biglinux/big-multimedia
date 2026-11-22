@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 20:17-0300\n"
+"POT-Creation-Date: 2026-11-21 22:52-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4840,6 +4840,11 @@ msgstr "Ταχύτητα αναπαραγωγής"
 msgid "No sound"
 msgstr "Χωρίς ήχο"
 
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
+
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Color Source"
@@ -4951,7 +4956,8 @@ msgstr "Ομοιόμορφη ένταση"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Φέρνει τους χαμηλούς διαλόγους και τις δυνατές σκηνές σε παρόμοια ένταση"
+msgstr ""
+"Φέρνει τους χαμηλούς διαλόγους και τις δυνατές σκηνές σε παρόμοια ένταση"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"

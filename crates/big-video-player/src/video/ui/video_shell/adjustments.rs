@@ -139,7 +139,7 @@ fn vf_label(entry: &str) -> Option<&str> {
 }
 
 fn seconds(value: f64) -> String {
-    format!("{:.1}", value.abs())
+    big_media_components::text::decimal_text(value.abs(), 1)
 }
 
 /// The one change by name, or how many there are; `None` when nothing changed.
@@ -171,7 +171,10 @@ impl Adjustment {
             }
             Self::Flip { .. } => i18n("Mirrored"),
             Self::Crop { .. } => i18n("Edges cut off"),
-            Self::Speed(speed) => i18n("Speed {speed}×").replace("{speed}", &format!("{speed:.2}")),
+            Self::Speed(speed) => i18n("Speed {speed}×").replace(
+                "{speed}",
+                &big_media_components::player_chrome::speed_multiplier_text(*speed),
+            ),
             Self::AudioDelay(delay) if *delay > 0.0 => {
                 i18n("Sound {seconds} s late").replace("{seconds}", &seconds(*delay))
             }

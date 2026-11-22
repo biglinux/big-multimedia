@@ -10,7 +10,7 @@ use std::time::Duration;
 use gtk::glib;
 use gtk::prelude::*;
 
-use crate::text::text as i18n;
+use crate::text::{decimal_text, text as i18n};
 use big_relm4_components::feedback::hover_popover::{
     build_vertical_popover_shell, next_cyclic_preset,
 };
@@ -165,7 +165,7 @@ fn scroll_moves(parent: &gtk::Box, scale: &gtk::Scale, step: f64) {
 }
 
 /// `speed_button` toggles the popover or cycles [`SPEED_PRESETS`] when visible.
-/// Updates `speed_label` (`"{:.2}x"`) and invokes `on_speed_changed`.
+/// Updates `speed_label` ("1,5×") and invokes `on_speed_changed`.
 pub fn build_speed_popover(
     parent: &gtk::Box,
     speed_button: &gtk::Button,
@@ -357,8 +357,21 @@ fn trough_style_provider_priority() -> u32 {
     gtk::STYLE_PROVIDER_PRIORITY_USER + TROUGH_STYLE_PROVIDER_PRIORITY_OFFSET
 }
 
+/// A playback speed without trailing zeros, in the interface language's
+/// decimal notation: "1", "1,5", "1,25".
+#[must_use]
+pub fn speed_multiplier_text(speed: f64) -> String {
+    let digits = format!("{speed:.2}");
+    let places = digits
+        .trim_end_matches('0')
+        .split_once('.')
+        .map_or(0, |(_, fraction)| fraction.len());
+    decimal_text(speed, places)
+}
+
+/// The speed button's text: "1×", "1,5×".
 fn speed_label_text(speed: f64) -> String {
-    format!("{speed:.2}x")
+    format!("{}×", speed_multiplier_text(speed))
 }
 
 fn voice_strength_label_text(strength_percent: f64) -> String {
@@ -497,11 +510,26 @@ mod tests {
         assert_eq!(spec.initial, 1.0);
         assert_eq!(spec.height_request, 200);
         assert_eq!(SPEED_REFERENCE_MARK_MULTIPLIER, 1.0);
-        assert_eq!(speed_label_text(1.25), "1.25x");
-        assert_eq!(speed_label_text(1.0), "1.00x");
+        assert_eq!(speed_label_text(1.25), "1.25×");
+        assert_eq!(speed_label_text(1.5), "1.5×");
+        assert_eq!(speed_label_text(1.0), "1×");
+        assert_eq!(speed_label_text(0.25), "0.25×");
         assert_eq!(next_speed_preset(1.0), Some(1.25));
         assert_eq!(next_speed_preset(1.249), Some(1.5));
         assert_eq!(next_speed_preset(2.0), Some(1.0));
+    }
+
+    #[test]
+    fn speed_label_uses_language_separator() {
+        crate::install_media_components_translator(|message| match message {
+            "decimal separator\u{4}." => ",".to_string(),
+            other => other.to_string(),
+        });
+
+        assert_eq!(speed_label_text(1.25), "1,25×");
+        assert_eq!(speed_label_text(1.5), "1,5×");
+        assert_eq!(speed_label_text(2.0), "2×");
+        crate::install_media_components_translator(str::to_string);
     }
 
     #[test]

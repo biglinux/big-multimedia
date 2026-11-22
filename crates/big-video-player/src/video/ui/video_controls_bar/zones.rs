@@ -270,7 +270,7 @@ pub(super) fn build_start_box(
     let speed_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     let speed_button = osd_button("power-profile-performance-symbolic", &i18n("Speed"));
     let speed_label = gtk::Label::builder()
-        .label("1.00x")
+        .label("1×")
         .width_chars(5)
         .xalign(0.0)
         .css_classes(["osd-value-label"])

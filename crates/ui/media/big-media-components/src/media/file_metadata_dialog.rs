@@ -435,7 +435,7 @@ pub fn format_fps(raw: &str) -> String {
         return format!("{raw} fps");
     };
     if d > 0.0 {
-        format!("{:.2} fps", n / d)
+        format!("{} fps", crate::text::decimal_text(n / d, 2))
     } else {
         format!("{raw} fps")
     }

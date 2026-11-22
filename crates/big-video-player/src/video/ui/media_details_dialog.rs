@@ -180,7 +180,7 @@ fn build_video_group(
     if fps > 0.0 {
         group.add(&media_detail_row(
             &i18n("Frame Rate"),
-            &format!("{fps:.2} fps"),
+            &format!("{} fps", big_media_components::text::decimal_text(fps, 2)),
             lines,
         ));
     }
