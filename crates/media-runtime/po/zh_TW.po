@@ -1961,7 +1961,7 @@ msgstr "Anime4K 預設"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "已停用"
+msgstr "關閉"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"

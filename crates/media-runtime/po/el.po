@@ -692,7 +692,7 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα της βιβλιοθή
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 msgid "Retry"
-msgstr "Επανάληψη"
+msgstr "Δοκιμή ξανά"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 msgid ""

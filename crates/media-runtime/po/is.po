@@ -2013,7 +2013,7 @@ msgstr "Anime4K forstilling"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "Óvirkt"
+msgstr "Slökkt"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"

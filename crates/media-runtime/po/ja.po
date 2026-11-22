@@ -2014,7 +2014,7 @@ msgstr "Anime4K プリセット"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "無効"
+msgstr "オフ"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"

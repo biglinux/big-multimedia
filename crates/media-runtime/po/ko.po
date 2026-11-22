@@ -1988,7 +1988,7 @@ msgstr "Anime4K 프리셋"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "사용 안 함"
+msgstr "끔"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"

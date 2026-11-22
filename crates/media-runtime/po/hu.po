@@ -2029,7 +2029,7 @@ msgstr "Anime4K előbeállítás"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "Letiltva"
+msgstr "Ki"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"

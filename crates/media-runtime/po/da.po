@@ -2019,7 +2019,7 @@ msgstr "Forudindstilling til Anime4K"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "Deaktiveret"
+msgstr "Fra"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"

@@ -2006,7 +2006,7 @@ msgstr "Anime4K eelseadistus"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "Keelatud"
+msgstr "Väljas"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"

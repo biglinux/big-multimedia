@@ -2009,7 +2009,7 @@ msgstr "Anime4K-esiasetus"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "Ei käytössä"
+msgstr "Pois"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"

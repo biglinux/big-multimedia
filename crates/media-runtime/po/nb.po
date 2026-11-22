@@ -2010,7 +2010,7 @@ msgstr "Anime4K-forhåndsinnstilling"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "Deaktivert"
+msgstr "Av"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"
