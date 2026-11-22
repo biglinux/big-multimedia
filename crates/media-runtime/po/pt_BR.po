@@ -3535,7 +3535,7 @@ msgstr "Mover para pasta…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Done"
-msgstr "Concluído"
+msgstr "Pronto"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Move to Folder"
