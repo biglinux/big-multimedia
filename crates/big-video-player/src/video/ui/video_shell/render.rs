@@ -78,7 +78,7 @@ pub(super) fn wire_realize(
             Err(e) => {
                 error!("video: failed to init mpv: {e}");
                 let message = i18n(
-                    "The playback engine could not start: {error}. Check Preferences → Advanced → mpv Options, then reopen the player.",
+                    "The playback engine could not start: {error}. Check Settings → Advanced → mpv Options, then reopen the player.",
                 )
                 .replace("{error}", &e.to_string());
                 sender.input(VideoShellInput::EngineFailed(message));
@@ -337,7 +337,7 @@ fn wire_software_fallback(
         Err(error) => {
             error!("video: software render context failed: {error}");
             notice.show(&i18n(
-                "Video could not start. Try Automatic video output in Preferences, or check that mpv is installed.",
+                "Video could not start. Try Automatic video output in Settings, or check that mpv is installed.",
             ));
             return;
         }
@@ -424,7 +424,7 @@ fn render_software_frame(
     }
     let message = || {
         i18n(
-            "The video area is too large for compatibility mode. Reduce the window size or select Automatic video output in Preferences.",
+            "The video area is too large for compatibility mode. Reduce the window size or select Automatic video output in Settings.",
         )
     };
     let (stride, length) = aligned_layout(width, height).ok_or_else(message)?;
@@ -433,7 +433,7 @@ fn render_software_frame(
     };
     if context.render_into(frame.pixels_mut(), width, height, stride) < 0 {
         return Err(i18n(
-            "The video frame could not be displayed. Try Automatic video output in Preferences.",
+            "The video frame could not be displayed. Try Automatic video output in Settings.",
         ));
     }
     let bytes = glib::Bytes::from_owned(frame);

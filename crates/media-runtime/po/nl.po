@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -393,8 +393,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "Voorkeuren"
+msgid "Settings"
+msgstr "Instellingen"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -2789,16 +2789,17 @@ msgstr "Open een video om een schermafbeelding te maken"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "Er is geen map Afbeeldingen of persoonlijke map om schermafbeeldingen in op "
-"te slaan. Kies een map in de voorkeuren."
+"te slaan. Kies een map in de instellingen."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
-"Kan niet opslaan in {folder}: {error}. Kies een andere map in de voorkeuren."
+"Kan niet opslaan in {folder}: {error}. Kies een andere map in de "
+"instellingen."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -4010,12 +4011,12 @@ msgstr "Standaardinstellingen herstellen?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"Voorkeuren en uiterlijk worden teruggezet naar hun standaardwaarden. Je "
+"Instellingen en uiterlijk worden teruggezet naar hun standaardwaarden. Je "
 "bibliotheekmappen, sneltoetsen, volume, willekeurige volgorde en stem- en "
 "equalizerniveaus blijven behouden. Video-uitvoer, Audio-uitvoer en de eigen "
 "mpv-opties worden van kracht nadat de speler opnieuw is geopend."
@@ -4143,34 +4144,34 @@ msgstr[1] ""
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"De afspeelengine kon niet starten: {error}. Controleer Voorkeuren → "
+"De afspeelengine kon niet starten: {error}. Controleer Instellingen → "
 "Geavanceerd → mpv-opties en open de speler daarna opnieuw."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
-"De video kon niet worden gestart. Probeer in de voorkeuren de automatische "
+"De video kon niet worden gestart. Probeer in de instellingen de automatische "
 "video-uitvoer, of controleer of mpv is geïnstalleerd."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "Het videogebied is te groot voor de compatibiliteitsmodus. Verklein het "
-"venster of kies in de voorkeuren de automatische video-uitvoer."
+"venster of kies in de instellingen de automatische video-uitvoer."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
-"Het videobeeld kon niet worden getoond. Probeer in de voorkeuren de "
+"Het videobeeld kon niet worden getoond. Probeer in de instellingen de "
 "automatische video-uitvoer."
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
@@ -4546,12 +4547,12 @@ msgstr "Hoofdstuk"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "Het geluid kon niet starten op de audio-uitvoer. Controleer of je "
 "luidsprekers of koptelefoon zijn aangesloten, of kies een andere Audio-"
-"uitvoer in de voorkeuren en open de speler opnieuw."
+"uitvoer in de instellingen en open de speler opnieuw."
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5361,6 +5362,72 @@ msgstr "Knipsetijden bewerken"
 msgid "Remove this cut"
 msgstr "Dit knipsel verwijderen"
 
+#~ msgid "Preferences"
+#~ msgstr "Voorkeuren"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "Er is geen map Afbeeldingen of persoonlijke map om schermafbeeldingen in "
+#~ "op te slaan. Kies een map in de voorkeuren."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "Kan niet opslaan in {folder}: {error}. Kies een andere map in de "
+#~ "voorkeuren."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Voorkeuren en uiterlijk worden teruggezet naar hun standaardwaarden. Je "
+#~ "bibliotheekmappen, sneltoetsen, volume, willekeurige volgorde en stem- en "
+#~ "equalizerniveaus blijven behouden. Video-uitvoer, Audio-uitvoer en de "
+#~ "eigen mpv-opties worden van kracht nadat de speler opnieuw is geopend."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "De afspeelengine kon niet starten: {error}. Controleer Voorkeuren → "
+#~ "Geavanceerd → mpv-opties en open de speler daarna opnieuw."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "De video kon niet worden gestart. Probeer in de voorkeuren de "
+#~ "automatische video-uitvoer, of controleer of mpv is geïnstalleerd."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "Het videogebied is te groot voor de compatibiliteitsmodus. Verklein het "
+#~ "venster of kies in de voorkeuren de automatische video-uitvoer."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Het videobeeld kon niet worden getoond. Probeer in de voorkeuren de "
+#~ "automatische video-uitvoer."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "Het geluid kon niet starten op de audio-uitvoer. Controleer of je "
+#~ "luidsprekers of koptelefoon zijn aangesloten, of kies een andere Audio-"
+#~ "uitvoer in de voorkeuren en open de speler opnieuw."
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Verlaag de dekking voor een zachtere schaduw"
 
@@ -5369,9 +5436,6 @@ msgstr "Dit knipsel verwijderen"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "Dekking van menu"
-
-#~ msgid "Settings"
-#~ msgstr "Instellingen"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Volumeaanpassing"

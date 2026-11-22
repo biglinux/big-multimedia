@@ -350,7 +350,7 @@ impl VideoShell {
         let dialog = big_gtk_kit::alert::Alert::builder()
             .heading(i18n("Restore Default Settings?"))
             .body(i18n(
-                "Preferences and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Video Output, Audio Output and the custom mpv options take effect after reopening the player.",
+                "Settings and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Video Output, Audio Output and the custom mpv options take effect after reopening the player.",
             ))
             .default_response("cancel")
             .close_response("cancel")

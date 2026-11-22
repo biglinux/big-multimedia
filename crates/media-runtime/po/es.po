@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -394,8 +394,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "Preferencias"
+msgid "Settings"
+msgstr "Configuración"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -2797,16 +2797,17 @@ msgstr "Abre un vídeo para hacer una captura de pantalla"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "No hay una carpeta Imágenes ni una carpeta personal donde guardar las "
-"capturas de pantalla. Elige una carpeta en Preferencias."
+"capturas de pantalla. Elige una carpeta en Configuración."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
-"No se puede guardar en {folder}: {error}. Elige otra carpeta en Preferencias."
+"No se puede guardar en {folder}: {error}. Elige otra carpeta en "
+"Configuración."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -4024,12 +4025,12 @@ msgstr "¿Restaurar la configuración predeterminada?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"Las preferencias y la apariencia vuelven a sus valores predeterminados. Se "
+"Las configuración y la apariencia vuelven a sus valores predeterminados. Se "
 "conservan las carpetas de la biblioteca, los atajos de teclado, el volumen, "
 "el modo aleatorio y los niveles de voz y del ecualizador. Salida de vídeo, "
 "Salida de audio y las opciones personalizadas de mpv se aplican al volver a "
@@ -4156,36 +4157,36 @@ msgstr[1] ""
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"No se pudo iniciar el motor de reproducción: {error}. Revisa Preferencias → "
+"No se pudo iniciar el motor de reproducción: {error}. Revisa Configuración → "
 "Avanzado → Opciones de mpv y vuelve a abrir el reproductor."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
 "No se pudo iniciar el vídeo. Prueba la salida de vídeo Automática en "
-"Preferencias o comprueba que mpv esté instalado."
+"Configuración o comprueba que mpv esté instalado."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "El área de vídeo es demasiado grande para el modo de compatibilidad. Reduce "
 "el tamaño de la ventana o selecciona la salida de vídeo Automática en "
-"Preferencias."
+"Configuración."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
 "No se pudo mostrar el fotograma de vídeo. Prueba la salida de vídeo "
-"Automática en Preferencias."
+"Automática en Configuración."
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Mark a cut point at the current position (M)"
@@ -4558,12 +4559,12 @@ msgstr "Capítulo"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "No se pudo iniciar el sonido en la salida de audio. Comprueba que los "
 "altavoces o auriculares estén conectados, o elige otra Salida de audio en "
-"Preferencias y vuelve a abrir el reproductor."
+"Configuración y vuelve a abrir el reproductor."
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5374,6 +5375,74 @@ msgstr "Editar tiempos del corte"
 msgid "Remove this cut"
 msgstr "Quitar este corte"
 
+#~ msgid "Preferences"
+#~ msgstr "Preferencias"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "No hay una carpeta Imágenes ni una carpeta personal donde guardar las "
+#~ "capturas de pantalla. Elige una carpeta en Preferencias."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "No se puede guardar en {folder}: {error}. Elige otra carpeta en "
+#~ "Preferencias."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Las preferencias y la apariencia vuelven a sus valores predeterminados. "
+#~ "Se conservan las carpetas de la biblioteca, los atajos de teclado, el "
+#~ "volumen, el modo aleatorio y los niveles de voz y del ecualizador. Salida "
+#~ "de vídeo, Salida de audio y las opciones personalizadas de mpv se aplican "
+#~ "al volver a abrir el reproductor."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "No se pudo iniciar el motor de reproducción: {error}. Revisa Preferencias "
+#~ "→ Avanzado → Opciones de mpv y vuelve a abrir el reproductor."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "No se pudo iniciar el vídeo. Prueba la salida de vídeo Automática en "
+#~ "Preferencias o comprueba que mpv esté instalado."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "El área de vídeo es demasiado grande para el modo de compatibilidad. "
+#~ "Reduce el tamaño de la ventana o selecciona la salida de vídeo Automática "
+#~ "en Preferencias."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "No se pudo mostrar el fotograma de vídeo. Prueba la salida de vídeo "
+#~ "Automática en Preferencias."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "No se pudo iniciar el sonido en la salida de audio. Comprueba que los "
+#~ "altavoces o auriculares estén conectados, o elige otra Salida de audio en "
+#~ "Preferencias y vuelve a abrir el reproductor."
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Reduce la opacidad para una sombra más suave"
 
@@ -5382,9 +5451,6 @@ msgstr "Quitar este corte"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "Opacidad del menú"
-
-#~ msgid "Settings"
-#~ msgstr "Configuración"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Nivelación de volumen"

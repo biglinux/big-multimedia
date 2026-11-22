@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -389,7 +389,7 @@ msgstr "パネルのテーマに合わせた単色アイコンで、再生コン
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
+msgid "Settings"
 msgstr "設定"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
@@ -2776,14 +2776,14 @@ msgstr "スクリーンショットを撮るにはビデオを開いてくださ
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "スクリーンショットを保存するピクチャフォルダーもホームフォルダーもありませ"
 "ん。設定でフォルダーを選択してください。"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
 "{folder} に保存できません: {error}。設定で別のフォルダーを選択してください。"
 
@@ -3992,7 +3992,7 @@ msgstr "既定の設定に戻しますか?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
@@ -4120,7 +4120,7 @@ msgstr[0] "{} 個のファイルを復元できませんでした。ゴミ箱か
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
 "再生エンジンを起動できませんでした: {error}。設定 → 詳細設定 → mpv オプション"
@@ -4128,8 +4128,8 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
 "ビデオを開始できませんでした。設定でビデオ出力を「自動」にするか、mpv がイン"
 "ストールされているか確認してください。"
@@ -4137,7 +4137,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "ビデオ領域が互換モードには大きすぎます。ウィンドウサイズを小さくするか、設定"
 "でビデオ出力を「自動」にしてください。"
@@ -4145,7 +4145,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
 "ビデオフレームを表示できませんでした。設定でビデオ出力を「自動」にしてみてく"
 "ださい。"
@@ -4520,7 +4520,7 @@ msgstr "チャプター"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "オーディオ出力で音声を開始できませんでした。スピーカーまたはヘッドホンが接続"
@@ -5336,6 +5336,72 @@ msgstr "カットの時間を編集"
 msgid "Remove this cut"
 msgstr "このカットを削除"
 
+#~ msgid "Preferences"
+#~ msgstr "設定"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "スクリーンショットを保存するピクチャフォルダーもホームフォルダーもありませ"
+#~ "ん。設定でフォルダーを選択してください。"
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "{folder} に保存できません: {error}。設定で別のフォルダーを選択してくださ"
+#~ "い。"
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "設定と外観が既定値に戻ります。ライブラリフォルダー、キーボードショートカッ"
+#~ "ト、音量、シャッフル、音声とイコライザーのレベルは保持されます。ビデオ出"
+#~ "力、オーディオ出力、カスタム mpv オプションは、プレーヤーを開き直した後に"
+#~ "反映されます。"
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "再生エンジンを起動できませんでした: {error}。設定 → 詳細設定 → mpv オプ"
+#~ "ションを確認してから、プレーヤーを開き直してください。"
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "ビデオを開始できませんでした。設定でビデオ出力を「自動」にするか、mpv がイ"
+#~ "ンストールされているか確認してください。"
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "ビデオ領域が互換モードには大きすぎます。ウィンドウサイズを小さくするか、設"
+#~ "定でビデオ出力を「自動」にしてください。"
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "ビデオフレームを表示できませんでした。設定でビデオ出力を「自動」にしてみて"
+#~ "ください。"
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "オーディオ出力で音声を開始できませんでした。スピーカーまたはヘッドホンが接"
+#~ "続されていることを確認するか、設定で別のオーディオ出力を選択してプレーヤー"
+#~ "を開き直してください。"
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "不透明度を下げると、影がやわらかくなります"
 
@@ -5344,9 +5410,6 @@ msgstr "このカットを削除"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "メニューの不透明度"
-
-#~ msgid "Settings"
-#~ msgstr "設定"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "音量の均一化"

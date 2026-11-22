@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -387,8 +387,8 @@ msgstr "Jednobarevná ikona, která sleduje motiv panelu, s ovládáním přehr�
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "Předvolby"
+msgid "Settings"
+msgstr "Nastavení"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -2771,16 +2771,15 @@ msgstr "Pro pořízení snímku obrazovky otevřete video"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "Neexistuje složka Obrázky ani domovská složka, kam by se daly ukládat snímky "
-"obrazovky. Vyberte složku v Předvolbách."
+"obrazovky. Vyberte složku v Nastavení."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
-msgstr ""
-"Do {folder} nelze ukládat: {error}. Vyberte jinou složku v Předvolbách."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
+msgstr "Do {folder} nelze ukládat: {error}. Vyberte jinou složku v Nastavení."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -3987,12 +3986,12 @@ msgstr "Obnovit výchozí nastavení?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"Předvolby a vzhled se vrátí na výchozí hodnoty. Složky knihovny, klávesové "
+"Nastavení a vzhled se vrátí na výchozí hodnoty. Složky knihovny, klávesové "
 "zkratky, hlasitost, náhodné přehrávání a úrovně hlasu a ekvalizéru zůstanou "
 "zachovány. Výstup videa, Zvukový výstup a vlastní volby mpv se projeví po "
 "opětovném otevření přehrávače."
@@ -4117,34 +4116,34 @@ msgstr[2] "{} souborů nelze obnovit. Obnovte je z koše."
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"Modul přehrávání se nepodařilo spustit: {error}. Zkontrolujte Předvolby → "
+"Modul přehrávání se nepodařilo spustit: {error}. Zkontrolujte Nastavení → "
 "Pokročilé → Volby mpv a poté přehrávač znovu otevřete."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
-"Video se nepodařilo spustit. Zkuste v Předvolbách automatický výstup videa "
+"Video se nepodařilo spustit. Zkuste v Nastavení automatický výstup videa "
 "nebo zkontrolujte, zda je nainstalován mpv."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "Oblast videa je pro režim kompatibility příliš velká. Zmenšete okno nebo v "
-"Předvolbách vyberte automatický výstup videa."
+"Nastavení vyberte automatický výstup videa."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
-"Snímek videa se nepodařilo zobrazit. Zkuste v Předvolbách automatický výstup "
+"Snímek videa se nepodařilo zobrazit. Zkuste v Nastavení automatický výstup "
 "videa."
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
@@ -4521,12 +4520,12 @@ msgstr "Kapitola"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "Zvuk se na zvukovém výstupu nepodařilo spustit. Zkontrolujte, zda jsou "
 "připojeny reproduktory nebo sluchátka, případně vyberte jiný Zvukový výstup "
-"v Předvolbách a přehrávač znovu otevřete."
+"v Nastavení a přehrávač znovu otevřete."
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5329,6 +5328,71 @@ msgstr "Upravit časy výstřihu"
 msgid "Remove this cut"
 msgstr "Odebrat tento výstřih"
 
+#~ msgid "Preferences"
+#~ msgstr "Předvolby"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "Neexistuje složka Obrázky ani domovská složka, kam by se daly ukládat "
+#~ "snímky obrazovky. Vyberte složku v Předvolbách."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "Do {folder} nelze ukládat: {error}. Vyberte jinou složku v Předvolbách."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Předvolby a vzhled se vrátí na výchozí hodnoty. Složky knihovny, "
+#~ "klávesové zkratky, hlasitost, náhodné přehrávání a úrovně hlasu a "
+#~ "ekvalizéru zůstanou zachovány. Výstup videa, Zvukový výstup a vlastní "
+#~ "volby mpv se projeví po opětovném otevření přehrávače."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Modul přehrávání se nepodařilo spustit: {error}. Zkontrolujte Předvolby → "
+#~ "Pokročilé → Volby mpv a poté přehrávač znovu otevřete."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "Video se nepodařilo spustit. Zkuste v Předvolbách automatický výstup "
+#~ "videa nebo zkontrolujte, zda je nainstalován mpv."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "Oblast videa je pro režim kompatibility příliš velká. Zmenšete okno nebo "
+#~ "v Předvolbách vyberte automatický výstup videa."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Snímek videa se nepodařilo zobrazit. Zkuste v Předvolbách automatický "
+#~ "výstup videa."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "Zvuk se na zvukovém výstupu nepodařilo spustit. Zkontrolujte, zda jsou "
+#~ "připojeny reproduktory nebo sluchátka, případně vyberte jiný Zvukový "
+#~ "výstup v Předvolbách a přehrávač znovu otevřete."
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Snižte krytí pro jemnější stín"
 
@@ -5337,9 +5401,6 @@ msgstr "Odebrat tento výstřih"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "Průhlednost nabídky"
-
-#~ msgid "Settings"
-#~ msgstr "Nastavení"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Vyrovnávání hlasitosti"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -386,8 +386,8 @@ msgstr "单色图标，跟随面板主题，并带有播放控制"
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "首选项"
+msgid "Settings"
+msgstr "设置"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -2692,14 +2692,13 @@ msgstr "打开视频以截图"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
-msgstr ""
-"没有可用于保存截图的“图片”文件夹或主文件夹。请在首选项中选择一个文件夹。"
+"in Settings."
+msgstr "没有可用于保存截图的“图片”文件夹或主文件夹。请在设置中选择一个文件夹。"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
-msgstr "无法保存到 {folder}：{error}。请在首选项中选择其他文件夹。"
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
+msgstr "无法保存到 {folder}：{error}。请在设置中选择其他文件夹。"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -3875,14 +3874,14 @@ msgstr "恢复默认设置？"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"首选项和外观将恢复为默认值。您的资料库文件夹、键盘快捷键、音量、随机播放以及"
-"人声和均衡器级别将被保留。视频输出、音频输出和自定义 mpv 选项将在重新打开播放"
-"器后生效。"
+"设置和外观将恢复为默认值。您的资料库文件夹、键盘快捷键、音量、随机播放以及人"
+"声和均衡器级别将被保留。视频输出、音频输出和自定义 mpv 选项将在重新打开播放器"
+"后生效。"
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
@@ -4000,30 +3999,30 @@ msgstr[0] "有 {} 个文件无法恢复。请从回收站中恢复。"
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"播放引擎无法启动：{error}。请检查“首选项 → 高级 → mpv 选项”，然后重新打开播放"
+"播放引擎无法启动：{error}。请检查“设置 → 高级 → mpv 选项”，然后重新打开播放"
 "器。"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
-msgstr "视频无法启动。请在“首选项”中尝试“自动”视频输出，或检查是否已安装 mpv。"
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
+msgstr "视频无法启动。请在“设置”中尝试“自动”视频输出，或检查是否已安装 mpv。"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
-"视频区域对兼容模式来说过大。请缩小窗口，或在“首选项”中选择“自动”视频输出。"
+"视频区域对兼容模式来说过大。请缩小窗口，或在“设置”中选择“自动”视频输出。"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
-msgstr "无法显示视频画面。请在“首选项”中尝试“自动”视频输出。"
+"Settings."
+msgstr "无法显示视频画面。请在“设置”中尝试“自动”视频输出。"
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Mark a cut point at the current position (M)"
@@ -4385,11 +4384,11 @@ msgstr "章节"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
-"无法在音频输出上启动声音。请检查扬声器或耳机是否已连接，或在首选项中选择其他"
-"音频输出并重新打开播放器。"
+"无法在音频输出上启动声音。请检查扬声器或耳机是否已连接，或在设置中选择其他音"
+"频输出并重新打开播放器。"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5180,6 +5179,63 @@ msgstr "编辑剪切时间"
 msgid "Remove this cut"
 msgstr "移除此剪切"
 
+#~ msgid "Preferences"
+#~ msgstr "首选项"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "没有可用于保存截图的“图片”文件夹或主文件夹。请在首选项中选择一个文件夹。"
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr "无法保存到 {folder}：{error}。请在首选项中选择其他文件夹。"
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "首选项和外观将恢复为默认值。您的资料库文件夹、键盘快捷键、音量、随机播放以"
+#~ "及人声和均衡器级别将被保留。视频输出、音频输出和自定义 mpv 选项将在重新打"
+#~ "开播放器后生效。"
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "播放引擎无法启动：{error}。请检查“首选项 → 高级 → mpv 选项”，然后重新打开"
+#~ "播放器。"
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "视频无法启动。请在“首选项”中尝试“自动”视频输出，或检查是否已安装 mpv。"
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "视频区域对兼容模式来说过大。请缩小窗口，或在“首选项”中选择“自动”视频输出。"
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr "无法显示视频画面。请在“首选项”中尝试“自动”视频输出。"
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "无法在音频输出上启动声音。请检查扬声器或耳机是否已连接，或在首选项中选择其"
+#~ "他音频输出并重新打开播放器。"
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "降低不透明度可使阴影更柔和"
 
@@ -5188,9 +5244,6 @@ msgstr "移除此剪切"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "菜单不透明度"
-
-#~ msgid "Settings"
-#~ msgstr "设置"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "音量均衡"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -392,8 +392,8 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "Προτιμήσεις"
+msgid "Settings"
+msgstr "Ρυθμίσεις"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -2818,17 +2818,17 @@ msgstr "Ανοίξτε ένα βίντεο για να τραβήξετε στι
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "Δεν υπάρχει ούτε φάκελος Εικόνες ούτε προσωπικός φάκελος για την αποθήκευση "
-"των στιγμιότυπων οθόνης. Επιλέξτε φάκελο στις Προτιμήσεις."
+"των στιγμιότυπων οθόνης. Επιλέξτε φάκελο στις Ρυθμίσεις."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
 "Δεν είναι δυνατή η αποθήκευση στο {folder}: {error}. Επιλέξτε άλλον φάκελο "
-"στις Προτιμήσεις."
+"στις Ρυθμίσεις."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -4057,12 +4057,12 @@ msgstr "Επαναφορά προεπιλεγμένων ρυθμίσεων;"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"Οι προτιμήσεις και η εμφάνιση επανέρχονται στις προεπιλογές. Οι φάκελοι της "
+"Οι ρυθμίσεις και η εμφάνιση επανέρχονται στις προεπιλογές. Οι φάκελοι της "
 "βιβλιοθήκης, οι συντομεύσεις πληκτρολογίου, η ένταση, η τυχαία σειρά και τα "
 "επίπεδα φωνής και ισοσταθμιστή διατηρούνται. Η Έξοδος βίντεο, η Έξοδος ήχου "
 "και οι προσαρμοσμένες επιλογές mpv τίθενται σε ισχύ μετά το επανάνοιγμα της "
@@ -4193,36 +4193,36 @@ msgstr[1] ""
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
 "Δεν ήταν δυνατή η εκκίνηση της μηχανής αναπαραγωγής: {error}. Ελέγξτε "
-"Προτιμήσεις → Για προχωρημένους → Επιλογές mpv και, στη συνέχεια, ανοίξτε "
-"ξανά την εφαρμογή."
+"Ρυθμίσεις → Για προχωρημένους → Επιλογές mpv και, στη συνέχεια, ανοίξτε ξανά "
+"την εφαρμογή."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
 "Δεν ήταν δυνατή η έναρξη του βίντεο. Δοκιμάστε την Αυτόματη έξοδο βίντεο "
-"στις Προτιμήσεις ή ελέγξτε ότι το mpv είναι εγκατεστημένο."
+"στις Ρυθμίσεις ή ελέγξτε ότι το mpv είναι εγκατεστημένο."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "Η περιοχή βίντεο είναι πολύ μεγάλη για τη λειτουργία συμβατότητας. Μειώστε "
-"το μέγεθος του παραθύρου ή επιλέξτε Αυτόματη έξοδο βίντεο στις Προτιμήσεις."
+"το μέγεθος του παραθύρου ή επιλέξτε Αυτόματη έξοδο βίντεο στις Ρυθμίσεις."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
 "Δεν ήταν δυνατή η εμφάνιση του καρέ βίντεο. Δοκιμάστε την Αυτόματη έξοδο "
-"βίντεο στις Προτιμήσεις."
+"βίντεο στις Ρυθμίσεις."
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Mark a cut point at the current position (M)"
@@ -4603,12 +4603,12 @@ msgstr "Κεφάλαιο"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "Δεν ήταν δυνατή η εκκίνηση του ήχου στην έξοδο ήχου. Ελέγξτε ότι τα ηχεία ή "
-"τα ακουστικά είναι συνδεδεμένα ή επιλέξτε άλλη Έξοδο ήχου στις Προτιμήσεις "
-"και ανοίξτε ξανά την εφαρμογή."
+"τα ακουστικά είναι συνδεδεμένα ή επιλέξτε άλλη Έξοδο ήχου στις Ρυθμίσεις και "
+"ανοίξτε ξανά την εφαρμογή."
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5428,6 +5428,75 @@ msgstr "Επεξεργασία χρόνων αποκοπής"
 msgid "Remove this cut"
 msgstr "Αφαίρεση αυτής της αποκοπής"
 
+#~ msgid "Preferences"
+#~ msgstr "Προτιμήσεις"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "Δεν υπάρχει ούτε φάκελος Εικόνες ούτε προσωπικός φάκελος για την "
+#~ "αποθήκευση των στιγμιότυπων οθόνης. Επιλέξτε φάκελο στις Προτιμήσεις."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "Δεν είναι δυνατή η αποθήκευση στο {folder}: {error}. Επιλέξτε άλλον "
+#~ "φάκελο στις Προτιμήσεις."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Οι προτιμήσεις και η εμφάνιση επανέρχονται στις προεπιλογές. Οι φάκελοι "
+#~ "της βιβλιοθήκης, οι συντομεύσεις πληκτρολογίου, η ένταση, η τυχαία σειρά "
+#~ "και τα επίπεδα φωνής και ισοσταθμιστή διατηρούνται. Η Έξοδος βίντεο, η "
+#~ "Έξοδος ήχου και οι προσαρμοσμένες επιλογές mpv τίθενται σε ισχύ μετά το "
+#~ "επανάνοιγμα της εφαρμογής."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Δεν ήταν δυνατή η εκκίνηση της μηχανής αναπαραγωγής: {error}. Ελέγξτε "
+#~ "Προτιμήσεις → Για προχωρημένους → Επιλογές mpv και, στη συνέχεια, ανοίξτε "
+#~ "ξανά την εφαρμογή."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "Δεν ήταν δυνατή η έναρξη του βίντεο. Δοκιμάστε την Αυτόματη έξοδο βίντεο "
+#~ "στις Προτιμήσεις ή ελέγξτε ότι το mpv είναι εγκατεστημένο."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "Η περιοχή βίντεο είναι πολύ μεγάλη για τη λειτουργία συμβατότητας. "
+#~ "Μειώστε το μέγεθος του παραθύρου ή επιλέξτε Αυτόματη έξοδο βίντεο στις "
+#~ "Προτιμήσεις."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Δεν ήταν δυνατή η εμφάνιση του καρέ βίντεο. Δοκιμάστε την Αυτόματη έξοδο "
+#~ "βίντεο στις Προτιμήσεις."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "Δεν ήταν δυνατή η εκκίνηση του ήχου στην έξοδο ήχου. Ελέγξτε ότι τα ηχεία "
+#~ "ή τα ακουστικά είναι συνδεδεμένα ή επιλέξτε άλλη Έξοδο ήχου στις "
+#~ "Προτιμήσεις και ανοίξτε ξανά την εφαρμογή."
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Μειώστε την αδιαφάνεια για πιο απαλή σκιά"
 
@@ -5436,9 +5505,6 @@ msgstr "Αφαίρεση αυτής της αποκοπής"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "Αδιαφάνεια μενού"
-
-#~ msgid "Settings"
-#~ msgstr "Ρυθμίσεις"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Εξισορρόπηση έντασης"

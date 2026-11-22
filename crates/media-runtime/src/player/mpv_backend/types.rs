@@ -91,7 +91,7 @@ impl EndReason {
     /// What to tell the person when the audio output, not the file, failed.
     pub fn audio_output_failed_notice() -> String {
         crate::i18n::i18n(
-            "Sound could not start on the audio output. Check that your speakers or headphones are connected, or choose another Audio Output in Preferences and reopen the player.",
+            "Sound could not start on the audio output. Check that your speakers or headphones are connected, or choose another Audio Output in Settings and reopen the player.",
         )
     }
 

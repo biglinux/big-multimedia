@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -386,8 +386,8 @@ msgstr "패널 테마에 맞춰지는 단색 아이콘이며 재생 컨트롤이
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "환경 설정"
+msgid "Settings"
+msgstr "설정"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -2734,16 +2734,15 @@ msgstr "스크린샷을 찍으려면 비디오를 여세요"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
-"스크린샷을 저장할 사진 폴더나 홈 폴더가 없습니다. 환경 설정에서 폴더를 선택하"
-"세요."
+"스크린샷을 저장할 사진 폴더나 홈 폴더가 없습니다. 설정에서 폴더를 선택하세요."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
-"{folder}에 저장할 수 없습니다: {error}. 환경 설정에서 다른 폴더를 선택하세요."
+"{folder}에 저장할 수 없습니다: {error}. 설정에서 다른 폴더를 선택하세요."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -3935,14 +3934,14 @@ msgstr "기본 설정으로 복원하시겠습니까?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"환경 설정과 모양이 기본값으로 돌아갑니다. 라이브러리 폴더, 키보드 단축키, 볼"
-"륨, 셔플, 음성 및 이퀄라이저 레벨은 유지됩니다. 비디오 출력, 오디오 출력 및 "
-"사용자 지정 mpv 옵션은 플레이어를 다시 연 후에 적용됩니다."
+"설정과 모양이 기본값으로 돌아갑니다. 라이브러리 폴더, 키보드 단축키, 볼륨, 셔"
+"플, 음성 및 이퀄라이저 레벨은 유지됩니다. 비디오 출력, 오디오 출력 및 사용자 "
+"지정 mpv 옵션은 플레이어를 다시 연 후에 적용됩니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
@@ -4061,35 +4060,35 @@ msgstr[0] "파일 {}개를 복원하지 못했습니다. 휴지통에서 복원�
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"재생 엔진을 시작할 수 없습니다: {error}. 환경 설정 → 고급 → mpv 옵션을 확인"
-"한 다음 플레이어를 다시 여세요."
+"재생 엔진을 시작할 수 없습니다: {error}. 설정 → 고급 → mpv 옵션을 확인한 다"
+"음 플레이어를 다시 여세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
-"비디오를 시작할 수 없습니다. 환경 설정에서 비디오 출력을 자동으로 바꿔 보거"
-"나 mpv가 설치되어 있는지 확인하세요."
+"비디오를 시작할 수 없습니다. 설정에서 비디오 출력을 자동으로 바꿔 보거나 mpv"
+"가 설치되어 있는지 확인하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
-"비디오 영역이 호환 모드에 비해 너무 큽니다. 창 크기를 줄이거나 환경 설정에서 "
-"비디오 출력을 자동으로 선택하세요."
+"비디오 영역이 호환 모드에 비해 너무 큽니다. 창 크기를 줄이거나 설정에서 비디"
+"오 출력을 자동으로 선택하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
-"비디오 프레임을 표시할 수 없습니다. 환경 설정에서 비디오 출력을 자동으로 바"
-"꿔 보세요."
+"비디오 프레임을 표시할 수 없습니다. 설정에서 비디오 출력을 자동으로 바꿔 보세"
+"요."
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Mark a cut point at the current position (M)"
@@ -4456,11 +4455,11 @@ msgstr "챕터"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "오디오 출력에서 소리를 시작할 수 없습니다. 스피커나 헤드폰이 연결되어 있는지 "
-"확인하거나, 환경 설정에서 다른 오디오 출력을 선택하고 플레이어를 다시 여세요."
+"확인하거나, 설정에서 다른 오디오 출력을 선택하고 플레이어를 다시 여세요."
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5262,6 +5261,71 @@ msgstr "자르기 시간 편집"
 msgid "Remove this cut"
 msgstr "이 구간 제거"
 
+#~ msgid "Preferences"
+#~ msgstr "환경 설정"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "스크린샷을 저장할 사진 폴더나 홈 폴더가 없습니다. 환경 설정에서 폴더를 선"
+#~ "택하세요."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "{folder}에 저장할 수 없습니다: {error}. 환경 설정에서 다른 폴더를 선택하세"
+#~ "요."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "환경 설정과 모양이 기본값으로 돌아갑니다. 라이브러리 폴더, 키보드 단축키, "
+#~ "볼륨, 셔플, 음성 및 이퀄라이저 레벨은 유지됩니다. 비디오 출력, 오디오 출"
+#~ "력 및 사용자 지정 mpv 옵션은 플레이어를 다시 연 후에 적용됩니다."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "재생 엔진을 시작할 수 없습니다: {error}. 환경 설정 → 고급 → mpv 옵션을 확"
+#~ "인한 다음 플레이어를 다시 여세요."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "비디오를 시작할 수 없습니다. 환경 설정에서 비디오 출력을 자동으로 바꿔 보"
+#~ "거나 mpv가 설치되어 있는지 확인하세요."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "비디오 영역이 호환 모드에 비해 너무 큽니다. 창 크기를 줄이거나 환경 설정에"
+#~ "서 비디오 출력을 자동으로 선택하세요."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "비디오 프레임을 표시할 수 없습니다. 환경 설정에서 비디오 출력을 자동으로 "
+#~ "바꿔 보세요."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "오디오 출력에서 소리를 시작할 수 없습니다. 스피커나 헤드폰이 연결되어 있는"
+#~ "지 확인하거나, 환경 설정에서 다른 오디오 출력을 선택하고 플레이어를 다시 "
+#~ "여세요."
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "불투명도를 낮추면 그림자가 더 부드러워집니다"
 
@@ -5270,9 +5334,6 @@ msgstr "이 구간 제거"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "메뉴 불투명도"
-
-#~ msgid "Settings"
-#~ msgstr "설정"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "음량 평준화"

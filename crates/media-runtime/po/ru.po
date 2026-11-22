@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -394,7 +394,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
+msgid "Settings"
 msgstr "Настройки"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
@@ -2786,14 +2786,14 @@ msgstr "Откройте видео, чтобы сделать снимок эк
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "Нет ни папки «Изображения», ни домашней папки для сохранения снимков экрана. "
 "Выберите папку в настройках."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
 "Не удалось сохранить в {folder}: {error}. Выберите другую папку в настройках."
 
@@ -4012,7 +4012,7 @@ msgstr "Восстановить параметры по умолчанию?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
@@ -4144,7 +4144,7 @@ msgstr[2] "Не удалось восстановить {} файлов. Вос�
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
 "Не удалось запустить механизм воспроизведения: {error}. Проверьте «Настройки "
@@ -4152,8 +4152,8 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
 "Не удалось запустить видео. Попробуйте автоматический вывод видео в "
 "настройках или проверьте, что mpv установлен."
@@ -4161,7 +4161,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "Область видео слишком велика для режима совместимости. Уменьшите размер окна "
 "или выберите автоматический вывод видео в настройках."
@@ -4169,7 +4169,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
 "Не удалось отобразить кадр видео. Попробуйте автоматический вывод видео в "
 "настройках."
@@ -4554,7 +4554,7 @@ msgstr "Глава"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "Не удалось запустить звук на устройстве вывода. Проверьте, подключены ли "
@@ -5370,6 +5370,73 @@ msgstr "Изменить время фрагментов"
 msgid "Remove this cut"
 msgstr "Удалить этот фрагмент"
 
+#~ msgid "Preferences"
+#~ msgstr "Настройки"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "Нет ни папки «Изображения», ни домашней папки для сохранения снимков "
+#~ "экрана. Выберите папку в настройках."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "Не удалось сохранить в {folder}: {error}. Выберите другую папку в "
+#~ "настройках."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Настройки и внешний вид вернутся к значениям по умолчанию. Папки "
+#~ "библиотеки, комбинации клавиш, громкость, перемешивание, а также уровни "
+#~ "голоса и эквалайзера сохранятся. «Вывод видео», «Вывод звука» и "
+#~ "пользовательские параметры mpv вступят в силу после повторного открытия "
+#~ "плеера."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Не удалось запустить механизм воспроизведения: {error}. Проверьте "
+#~ "«Настройки → Дополнительно → Параметры mpv», затем снова откройте плеер."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "Не удалось запустить видео. Попробуйте автоматический вывод видео в "
+#~ "настройках или проверьте, что mpv установлен."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "Область видео слишком велика для режима совместимости. Уменьшите размер "
+#~ "окна или выберите автоматический вывод видео в настройках."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Не удалось отобразить кадр видео. Попробуйте автоматический вывод видео в "
+#~ "настройках."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "Не удалось запустить звук на устройстве вывода. Проверьте, подключены ли "
+#~ "динамики или наушники, либо выберите другой «Вывод звука» в настройках и "
+#~ "снова откройте плеер."
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Уменьшите непрозрачность для более мягкой тени"
 
@@ -5378,9 +5445,6 @@ msgstr "Удалить этот фрагмент"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "Непрозрачность меню"
-
-#~ msgid "Settings"
-#~ msgstr "Настройки"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Выравнивание громкости"

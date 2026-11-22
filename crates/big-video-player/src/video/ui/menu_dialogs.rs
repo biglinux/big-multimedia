@@ -99,7 +99,7 @@ impl VideoShell {
             .or_else(big_os_kit::xdg_dirs::home_dir)
         else {
             self.notify(&i18n(
-                "There is no Pictures or home folder to save screenshots in. Choose a folder in Preferences.",
+                "There is no Pictures or home folder to save screenshots in. Choose a folder in Settings.",
             ));
             return;
         };
@@ -124,7 +124,7 @@ impl VideoShell {
             let message = match result {
                 Ok(Ok(_) | Err(ScreenshotRequestError::Closed)) => return,
                 Ok(Err(ScreenshotRequestError::Folder(error))) => {
-                    i18n("Cannot save to {folder}: {error}. Choose another folder in Preferences.")
+                    i18n("Cannot save to {folder}: {error}. Choose another folder in Settings.")
                         .replace("{folder}", &folder.display().to_string())
                         .replace("{error}", &error.to_string())
                 }

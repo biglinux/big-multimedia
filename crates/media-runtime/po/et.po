@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -389,8 +389,8 @@ msgstr "Ühevärviline ikoon, mis järgib paneeli teemat ja sisaldab esitusnuppe
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "Eelistused"
+msgid "Settings"
+msgstr "Seaded"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -2763,17 +2763,17 @@ msgstr "Ekraanipildi tegemiseks avage video"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "Ekraanipiltide salvestamiseks pole kausta Pildid ega kodukausta. Valige "
-"kaust jaotises Eelistused."
+"kaust jaotises Seaded."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
-"Asukohta {folder} ei saa salvestada: {error}. Valige jaotises Eelistused "
-"mõni muu kaust."
+"Asukohta {folder} ei saa salvestada: {error}. Valige jaotises Seaded mõni "
+"muu kaust."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -3977,12 +3977,12 @@ msgstr "Kas taastada vaikeseaded?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"Eelistused ja välimus taastatakse vaikeväärtustele. Teie kogu kaustad, "
+"Seaded ja välimus taastatakse vaikeväärtustele. Teie kogu kaustad, "
 "kiirklahvid, helitugevus, juhuesitus ning hääle ja ekvalaiseri tasemed "
 "jäävad alles. Videoväljund, Heliväljund ja kohandatud mpv valikud jõustuvad "
 "pärast esitaja uuesti avamist."
@@ -4105,35 +4105,34 @@ msgstr[1] "{} faili ei õnnestunud taastada. Taastage need prügikastist."
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"Taasesitusmootor ei käivitunud: {error}. Kontrollige jaotist Eelistused → "
+"Taasesitusmootor ei käivitunud: {error}. Kontrollige jaotist Seaded → "
 "Täpsemad → mpv valikud ja avage seejärel esitaja uuesti."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
-"Videot ei saanud käivitada. Proovige Eelistustes automaatset videoväljundit "
-"või kontrollige, et mpv on paigaldatud."
+"Videot ei saanud käivitada. Proovige Seadetes automaatset videoväljundit või "
+"kontrollige, et mpv on paigaldatud."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "Videoala on ühilduvusrežiimi jaoks liiga suur. Vähendage akna suurust või "
-"valige Eelistustes automaatne videoväljund."
+"valige Seadetes automaatne videoväljund."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
-"Videokaadrit ei saanud kuvada. Proovige Eelistustes automaatset "
-"videoväljundit."
+"Videokaadrit ei saanud kuvada. Proovige Seadetes automaatset videoväljundit."
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Mark a cut point at the current position (M)"
@@ -4504,11 +4503,11 @@ msgstr "Peatükk"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "Heli ei saanud heliväljundis käivitada. Kontrollige, kas kõlarid või "
-"kõrvaklapid on ühendatud, või valige jaotises Eelistused muu Heliväljund ja "
+"kõrvaklapid on ühendatud, või valige jaotises Seaded muu Heliväljund ja "
 "avage esitaja uuesti."
 
 #: crates/media-runtime/src/settings/messages.rs
@@ -5310,6 +5309,72 @@ msgstr "Muuda lõikeaegu"
 msgid "Remove this cut"
 msgstr "Eemalda see lõige"
 
+#~ msgid "Preferences"
+#~ msgstr "Eelistused"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "Ekraanipiltide salvestamiseks pole kausta Pildid ega kodukausta. Valige "
+#~ "kaust jaotises Eelistused."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "Asukohta {folder} ei saa salvestada: {error}. Valige jaotises Eelistused "
+#~ "mõni muu kaust."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Eelistused ja välimus taastatakse vaikeväärtustele. Teie kogu kaustad, "
+#~ "kiirklahvid, helitugevus, juhuesitus ning hääle ja ekvalaiseri tasemed "
+#~ "jäävad alles. Videoväljund, Heliväljund ja kohandatud mpv valikud "
+#~ "jõustuvad pärast esitaja uuesti avamist."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Taasesitusmootor ei käivitunud: {error}. Kontrollige jaotist Eelistused → "
+#~ "Täpsemad → mpv valikud ja avage seejärel esitaja uuesti."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "Videot ei saanud käivitada. Proovige Eelistustes automaatset "
+#~ "videoväljundit või kontrollige, et mpv on paigaldatud."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "Videoala on ühilduvusrežiimi jaoks liiga suur. Vähendage akna suurust või "
+#~ "valige Eelistustes automaatne videoväljund."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Videokaadrit ei saanud kuvada. Proovige Eelistustes automaatset "
+#~ "videoväljundit."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "Heli ei saanud heliväljundis käivitada. Kontrollige, kas kõlarid või "
+#~ "kõrvaklapid on ühendatud, või valige jaotises Eelistused muu Heliväljund "
+#~ "ja avage esitaja uuesti."
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Pehmema varju jaoks vähendage läbipaistmatust"
 
@@ -5318,9 +5383,6 @@ msgstr "Eemalda see lõige"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "Menüü läbipaistmatus"
-
-#~ msgid "Settings"
-#~ msgstr "Seaded"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Helitugevuse tasandamine"

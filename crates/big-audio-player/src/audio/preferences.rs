@@ -148,7 +148,7 @@ pub fn show_audio_preferences(
     volume_max_changed: impl Fn() + 'static,
 ) {
     let dialog = adw::PreferencesDialog::builder()
-        .title(i18n("Preferences"))
+        .title(i18n("Settings"))
         .search_enabled(true)
         .content_width(640)
         .content_height(720)

@@ -34,7 +34,7 @@ pub fn show_preferences(
 ) -> adw::PreferencesDialog {
     let mpv = mpv.as_ref();
     let dialog = adw::PreferencesDialog::builder()
-        .title(i18n("Preferences"))
+        .title(i18n("Settings"))
         .search_enabled(true)
         .content_width(720)
         .content_height(760)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:11-0300\n"
+"POT-Creation-Date: 2026-11-21 23:20-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -388,8 +388,8 @@ msgstr "Einlit táknmynd sem fylgir þema spjaldsins, með spilunarstýringum"
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "Kjörstillingar"
+msgid "Settings"
+msgstr "Stillingar"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -2767,16 +2767,16 @@ msgstr "Opnaðu myndskeið til að taka skjámynd"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "Engin myndamappa eða heimamappa er til að vista skjámyndir í. Veldu möppu í "
-"Kjörstillingum."
+"Stillingum."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
-"Ekki er hægt að vista í {folder}: {error}. Veldu aðra möppu í Kjörstillingum."
+"Ekki er hægt að vista í {folder}: {error}. Veldu aðra möppu í Stillingum."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -3977,12 +3977,12 @@ msgstr "Endurheimta sjálfgefnar stillingar?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"Kjörstillingar og útlit fara aftur í sjálfgefin gildi. Safnmöppum þínum, "
+"Stillingar og útlit fara aftur í sjálfgefin gildi. Safnmöppum þínum, "
 "flýtilyklum, hljóðstyrk, stokkun og stigum raddar og tónjafnara er haldið. "
 "Myndúttak, Hljóðúttak og sérsniðnir mpv-valkostir taka gildi eftir að "
 "spilarinn er opnaður aftur."
@@ -4105,35 +4105,35 @@ msgstr[1] "Ekki tókst að endurheimta {} skrár. Endurheimtu þær úr ruslinu.
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"Ekki tókst að ræsa spilunarvélina: {error}. Athugaðu Kjörstillingar → "
-"Ítarlegt → mpv-valkostir og opnaðu síðan spilarann aftur."
+"Ekki tókst að ræsa spilunarvélina: {error}. Athugaðu Stillingar → Ítarlegt → "
+"mpv-valkostir og opnaðu síðan spilarann aftur."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
-"Ekki var hægt að ræsa myndskeiðið. Prófaðu Sjálfvirkt myndúttak í "
-"kjörstillingum eða athugaðu hvort mpv sé uppsett."
+"Ekki var hægt að ræsa myndskeiðið. Prófaðu Sjálfvirkt myndúttak í stillingum "
+"eða athugaðu hvort mpv sé uppsett."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "Myndsvæðið er of stórt fyrir samhæfniham. Minnkaðu gluggann eða veldu "
-"Sjálfvirkt myndúttak í kjörstillingum."
+"Sjálfvirkt myndúttak í stillingum."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
 "Ekki var hægt að birta myndskeiðsrammann. Prófaðu Sjálfvirkt myndúttak í "
-"kjörstillingum."
+"stillingum."
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Mark a cut point at the current position (M)"
@@ -4508,11 +4508,11 @@ msgstr "Kafli"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "Ekki tókst að ræsa hljóð á hljóðúttakinu. Athugaðu hvort hátalarar eða "
-"heyrnartól séu tengd, eða veldu annað Hljóðúttak í Kjörstillingum og opnaðu "
+"heyrnartól séu tengd, eða veldu annað Hljóðúttak í Stillingum og opnaðu "
 "spilarann aftur."
 
 #: crates/media-runtime/src/settings/messages.rs
@@ -5317,6 +5317,72 @@ msgstr "Breyta klippitímum"
 msgid "Remove this cut"
 msgstr "Fjarlægja þessa klippingu"
 
+#~ msgid "Preferences"
+#~ msgstr "Kjörstillingar"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "Engin myndamappa eða heimamappa er til að vista skjámyndir í. Veldu möppu "
+#~ "í Kjörstillingum."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "Ekki er hægt að vista í {folder}: {error}. Veldu aðra möppu í "
+#~ "Kjörstillingum."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Kjörstillingar og útlit fara aftur í sjálfgefin gildi. Safnmöppum þínum, "
+#~ "flýtilyklum, hljóðstyrk, stokkun og stigum raddar og tónjafnara er "
+#~ "haldið. Myndúttak, Hljóðúttak og sérsniðnir mpv-valkostir taka gildi "
+#~ "eftir að spilarinn er opnaður aftur."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Ekki tókst að ræsa spilunarvélina: {error}. Athugaðu Kjörstillingar → "
+#~ "Ítarlegt → mpv-valkostir og opnaðu síðan spilarann aftur."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "Ekki var hægt að ræsa myndskeiðið. Prófaðu Sjálfvirkt myndúttak í "
+#~ "kjörstillingum eða athugaðu hvort mpv sé uppsett."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "Myndsvæðið er of stórt fyrir samhæfniham. Minnkaðu gluggann eða veldu "
+#~ "Sjálfvirkt myndúttak í kjörstillingum."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Ekki var hægt að birta myndskeiðsrammann. Prófaðu Sjálfvirkt myndúttak í "
+#~ "kjörstillingum."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "Ekki tókst að ræsa hljóð á hljóðúttakinu. Athugaðu hvort hátalarar eða "
+#~ "heyrnartól séu tengd, eða veldu annað Hljóðúttak í Kjörstillingum og "
+#~ "opnaðu spilarann aftur."
+
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Lækkaðu ógegnsæið fyrir mýkri skugga"
 
@@ -5325,9 +5391,6 @@ msgstr "Fjarlægja þessa klippingu"
 
 #~ msgid "Menu Opacity"
 #~ msgstr "Ógegnsæi valmyndar"
-
-#~ msgid "Settings"
-#~ msgstr "Stillingar"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Jöfnun hljóðstyrks"
