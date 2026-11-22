@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use super::super::BrowserState;
-use super::model::{build_filter, build_selection, build_store, child_factory, finish_view};
+use super::model::{build_filter, build_selection, build_store, child_factory, finish_list_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, mark_unbound_rows,
     set_accent, video_row_name,
@@ -103,29 +103,7 @@ pub(crate) fn build_list_view(
     attach_context_menu_keys(state, &list);
     list.set_single_click_activate(true);
     list.add_css_class("navigation-sidebar");
-    list.connect_activate({
-        let state = state.clone();
-        move |lv, pos| {
-            if let Some(model) = lv.model() {
-                state.activate(&model, pos);
-            }
-        }
-    });
-
-    let list_weak = list.downgrade();
-    finish_view(
-        state,
-        &list,
-        &selection,
-        store,
-        filter,
-        folder_count,
-        move |target| {
-            if let Some(lv) = list_weak.upgrade() {
-                lv.scroll_to(target, gtk::ListScrollFlags::FOCUS, None);
-            }
-        },
-    )
+    finish_list_view(state, &list, &selection, store, filter, folder_count)
 }
 
 /// Probe a video's metadata off-thread; paint the caption only if the row still

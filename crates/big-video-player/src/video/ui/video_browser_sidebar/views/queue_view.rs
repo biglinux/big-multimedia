@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::{BrowserState, chrome};
-use super::model::{build_filter, build_selection, build_store, child_factory, finish_view};
+use super::model::{build_filter, build_selection, build_store, child_factory, finish_list_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, mark_unbound_rows, queue_row_name,
     row_index, set_accent,
@@ -79,29 +79,7 @@ pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gt
     list.add_controller(keys);
     list.add_css_class("navigation-sidebar");
     list.add_css_class("queue-list");
-    list.connect_activate({
-        let state = state.clone();
-        move |lv, pos| {
-            if let Some(model) = lv.model() {
-                state.activate(&model, pos);
-            }
-        }
-    });
-
-    let list_weak = list.downgrade();
-    finish_view(
-        state,
-        &list,
-        &selection,
-        store,
-        filter,
-        folder_count,
-        move |target| {
-            if let Some(lv) = list_weak.upgrade() {
-                lv.scroll_to(target, gtk::ListScrollFlags::FOCUS, None);
-            }
-        },
-    )
+    finish_list_view(state, &list, &selection, store, filter, folder_count)
 }
 
 /// Build an empty queue row: position, thumbnail, title+duration, remove button.

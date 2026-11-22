@@ -119,6 +119,40 @@ pub(super) fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
     })
 }
 
+/// [`finish_view`] for a list: a click plays the row, and the current entry
+/// is scrolled into view.
+pub(super) fn finish_list_view(
+    state: &Rc<BrowserState>,
+    list: &gtk::ListView,
+    selection: &gtk::SingleSelection,
+    store: gio::ListStore,
+    filter: gtk::CustomFilter,
+    folder_count: u32,
+) -> gtk::ScrolledWindow {
+    list.connect_activate({
+        let state = state.clone();
+        move |list, pos| {
+            if let Some(model) = list.model() {
+                state.activate(&model, pos);
+            }
+        }
+    });
+    let list_weak = list.downgrade();
+    finish_view(
+        state,
+        list,
+        selection,
+        store,
+        filter,
+        folder_count,
+        move |target| {
+            if let Some(list) = list_weak.upgrade() {
+                list.scroll_to(target, gtk::ListScrollFlags::FOCUS, None);
+            }
+        },
+    )
+}
+
 /// Wire a selection model + scroll-to-current onto a freshly built view, and
 /// record the store + folder offset on the shared state.
 pub(super) fn finish_view<V: IsA<gtk::Widget>>(
