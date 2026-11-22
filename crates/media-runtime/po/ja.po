@@ -2033,7 +2033,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "品質プリセットを選択します。品質が高いほど GPU の負荷が大きくなります"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "シェーダーがインストールされていません"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2043,7 +2043,7 @@ msgstr ""
 "い"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "ニューラルアップスケーラーのシェーダーがインストールされていません"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2053,7 +2053,7 @@ msgstr ""
 "ケージをインストールしてください"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Anime4K シェーダーがインストールされていません"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4590,7 +4590,7 @@ msgstr ""
 "てマークされることはありません。"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "保存を確認できていない変更があります"
 
 #: crates/media-runtime/src/settings/saving.rs

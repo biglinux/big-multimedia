@@ -2007,7 +2007,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "품질 프리셋을 선택하세요. 품질이 높을수록 GPU를 더 많이 사용합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "셰이더가 설치되지 않음"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2015,7 +2015,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "내장 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "신경망 업스케일러 셰이더가 설치되지 않음"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2024,7 +2024,7 @@ msgstr ""
 "신경망 업스케일링 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Anime4K 셰이더가 설치되지 않음"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4523,7 +4523,7 @@ msgstr ""
 "습니다."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "저장이 확인되지 않은 변경 사항이 있습니다"
 
 #: crates/media-runtime/src/settings/saving.rs

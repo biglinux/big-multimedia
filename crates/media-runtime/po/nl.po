@@ -2051,7 +2051,7 @@ msgstr ""
 "Kies een kwaliteitsvoorinstelling – hogere kwaliteit vergt meer GPU-kracht"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Shaders niet geïnstalleerd"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2059,7 +2059,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "Installeer het pakket big-media-runtime voor de ingebouwde shaders"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Neurale opschalingsshaders niet geïnstalleerd"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2068,7 +2068,7 @@ msgstr ""
 "Installeer het pakket big-media-runtime voor de neurale opschalingsshaders"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Anime4K-shaders niet geïnstalleerd"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4619,7 +4619,7 @@ msgstr ""
 "opgeslagen gemarkeerd."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Sommige wijzigingen zijn niet als opgeslagen bevestigd"
 
 #: crates/media-runtime/src/settings/saving.rs

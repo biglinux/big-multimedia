@@ -2028,7 +2028,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "Valitse laatuesiasetus – parempi laatu käyttää enemmän GPU:n tehoa"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Varjostimia ei ole asennettu"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2037,7 +2037,7 @@ msgstr ""
 "Asenna big-media-runtime-paketti saadaksesi sisäänrakennetut varjostimet"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Neuroskaalausvarjostimia ei ole asennettu"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2045,7 +2045,7 @@ msgid "Install the big-media-runtime package to get neural upscaling shaders"
 msgstr "Asenna big-media-runtime-paketti saadaksesi neuroskaalausvarjostimet"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Anime4K-varjostimia ei ole asennettu"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4591,7 +4591,7 @@ msgstr ""
 "tallennetuiksi."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Joitakin muutoksia ei ole vahvistettu tallennetuiksi"
 
 #: crates/media-runtime/src/settings/saving.rs

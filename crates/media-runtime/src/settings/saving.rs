@@ -175,7 +175,7 @@ fn unsaved_dialog() -> big_gtk_kit::alert::Alert {
         "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
     );
     let dialog = big_gtk_kit::alert::Alert::builder()
-        .heading(i18n("Some Changes Are not Confirmed as Saved"))
+        .heading(i18n("Some Changes Are Not Confirmed as Saved"))
         .body(body)
         .build();
     dialog.add_responses(&[

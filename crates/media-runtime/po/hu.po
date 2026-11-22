@@ -2050,7 +2050,7 @@ msgstr ""
 "használ"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "A shaderek nincsenek telepítve"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2058,7 +2058,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "Telepítse a big-media-runtime csomagot a beépített shaderek eléréséhez"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "A neurális felskálázó shaderek nincsenek telepítve"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2068,7 +2068,7 @@ msgstr ""
 "eléréséhez"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Az Anime4K shaderek nincsenek telepítve"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4618,7 +4618,7 @@ msgstr ""
 "módosításokat; nem jelöli őket mentettnek."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Egyes módosítások mentése nincs megerősítve"
 
 #: crates/media-runtime/src/settings/saving.rs

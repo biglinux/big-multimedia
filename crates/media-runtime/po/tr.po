@@ -2028,7 +2028,7 @@ msgstr ""
 "Bir kalite ön ayarı seçin — daha yüksek kalite daha fazla GPU gücü kullanır"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Gölgelendiriciler kurulu değil"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2037,7 +2037,7 @@ msgstr ""
 "Yerleşik gölgelendiricileri almak için big-media-runtime paketini kurun"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Sinirsel büyütücü gölgelendiricileri kurulu değil"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2047,7 +2047,7 @@ msgstr ""
 "kurun"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Anime4K gölgelendiricileri kurulu değil"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4565,7 +4565,7 @@ msgstr ""
 "kaydedilmiş olarak işaretlemez."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Bazı değişikliklerin kaydedildiği doğrulanmadı"
 
 #: crates/media-runtime/src/settings/saving.rs

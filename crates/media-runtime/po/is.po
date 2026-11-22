@@ -2032,7 +2032,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "Veldu gæðaforstillingu — meiri gæði nota meira af afli skjákortsins"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Skyggingar ekki uppsettar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2040,7 +2040,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "Settu upp pakkann big-media-runtime til að fá innbyggðar skyggingar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Tauganeta-stækkunarskyggingar ekki uppsettar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2049,7 +2049,7 @@ msgstr ""
 "Settu upp pakkann big-media-runtime til að fá tauganeta-stækkunarskyggingar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Anime4K-skyggingar ekki uppsettar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4578,7 +4578,7 @@ msgstr ""
 "vistaðar."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Sumar breytingar eru ekki staðfestar sem vistaðar"
 
 #: crates/media-runtime/src/settings/saving.rs

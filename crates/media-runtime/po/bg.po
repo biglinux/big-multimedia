@@ -2046,7 +2046,7 @@ msgstr ""
 "повече мощ на графичния процесор"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Шейдърите не са инсталирани"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2055,7 +2055,7 @@ msgstr ""
 "Инсталирайте пакета big-media-runtime, за да получите вградените шейдъри"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Невронните шейдъри за уголемяване не са инсталирани"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2065,7 +2065,7 @@ msgstr ""
 "уголемяване"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Шейдърите на Anime4K не са инсталирани"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4618,7 +4618,7 @@ msgstr ""
 "сесията; то не ги отбелязва като запазени."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Някои промени не са потвърдени като запазени"
 
 #: crates/media-runtime/src/settings/saving.rs

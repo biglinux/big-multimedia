@@ -2069,7 +2069,7 @@ msgstr ""
 "περισσότερη ισχύ GPU"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Τα shaders δεν είναι εγκατεστημένα"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2079,7 +2079,7 @@ msgstr ""
 "shaders"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Τα shaders νευρωνικής μεγέθυνσης δεν είναι εγκατεστημένα"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2089,7 +2089,7 @@ msgstr ""
 "νευρωνικής μεγέθυνσης"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Τα shaders Anime4K δεν είναι εγκατεστημένα"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4676,7 +4676,7 @@ msgstr ""
 "συνεδρίας· δεν τις σημειώνει ως αποθηκευμένες."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Ορισμένες αλλαγές δεν έχουν επιβεβαιωθεί ως αποθηκευμένες"
 
 #: crates/media-runtime/src/settings/saving.rs

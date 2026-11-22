@@ -2002,7 +2002,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "בחרו הגדרת איכות מוכנה — איכות גבוהה יותר משתמשת ביותר כוח GPU"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "השיידרים אינם מותקנים"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2010,7 +2010,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "התקינו את החבילה big-media-runtime כדי לקבל שיידרים מובנים"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "שיידרי המגדיל העצבי אינם מותקנים"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2018,7 +2018,7 @@ msgid "Install the big-media-runtime package to get neural upscaling shaders"
 msgstr "התקינו את החבילה big-media-runtime כדי לקבל שיידרים להגדלה עצבית"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "שיידרי Anime4K אינם מותקנים"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4539,7 +4539,7 @@ msgstr ""
 "שינויי הפעלה שלא נשמרו; הוא אינו מסמן אותם כשמורים."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "לא אומת ששמירת חלק מהשינויים הצליחה"
 
 #: crates/media-runtime/src/settings/saving.rs

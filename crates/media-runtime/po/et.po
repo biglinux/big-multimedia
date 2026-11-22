@@ -2026,7 +2026,7 @@ msgstr ""
 "Valige kvaliteedi eelseadistus – kõrgem kvaliteet kasutab rohkem GPU võimsust"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Varjutajaid pole paigaldatud"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2035,7 +2035,7 @@ msgstr ""
 "Sisseehitatud varjutajate saamiseks paigaldage pakett big-media-runtime"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Närvisuurendaja varjutajaid pole paigaldatud"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2044,7 +2044,7 @@ msgstr ""
 "Närvisuurendamise varjutajate saamiseks paigaldage pakett big-media-runtime"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Anime4K varjutajaid pole paigaldatud"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4573,7 +4573,7 @@ msgstr ""
 "salvestatuks."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Mõne muudatuse salvestamist ei ole kinnitatud"
 
 #: crates/media-runtime/src/settings/saving.rs

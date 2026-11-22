@@ -2029,7 +2029,7 @@ msgstr ""
 "Välj en kvalitetsförinställning – högre kvalitet använder mer GPU-kraft"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Shaders är inte installerade"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2037,7 +2037,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "Installera paketet big-media-runtime för att få inbyggda shaders"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Shaders för neural uppskalning är inte installerade"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2047,7 +2047,7 @@ msgstr ""
 "uppskalning"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Anime4K-shaders är inte installerade"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4581,7 +4581,7 @@ msgstr ""
 "sparade."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Vissa ändringar är inte bekräftade som sparade"
 
 #: crates/media-runtime/src/settings/saving.rs

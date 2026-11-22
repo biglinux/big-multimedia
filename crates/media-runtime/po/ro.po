@@ -2051,7 +2051,7 @@ msgstr ""
 "putere a GPU"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Shadere neinstalate"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2060,7 +2060,7 @@ msgstr ""
 "Instalați pachetul big-media-runtime pentru a obține shaderele încorporate"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Shaderele amplificatorului neuronal nu sunt instalate"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2070,7 +2070,7 @@ msgstr ""
 "neuronală"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Shaderele Anime4K nu sunt instalate"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4636,7 +4636,7 @@ msgstr ""
 "nu le marchează ca salvate."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Unele modificări nu sunt confirmate ca salvate"
 
 #: crates/media-runtime/src/settings/saving.rs

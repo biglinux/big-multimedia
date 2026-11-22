@@ -1980,7 +1980,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "選擇品質預設——品質越高，佔用的 GPU 效能越多"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "未安裝著色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -1988,7 +1988,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "安裝 big-media-runtime 套件以取得內建著色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "未安裝類神經網路放大著色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -1996,7 +1996,7 @@ msgid "Install the big-media-runtime package to get neural upscaling shaders"
 msgstr "安裝 big-media-runtime 套件以取得類神經網路放大著色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "未安裝 Anime4K 著色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4449,7 +4449,7 @@ msgstr ""
 "變更不會被標記為已儲存。"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "部分變更未確認已儲存"
 
 #: crates/media-runtime/src/settings/saving.rs

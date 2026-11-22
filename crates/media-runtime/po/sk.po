@@ -2044,7 +2044,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "Vyberte predvoľbu kvality — vyššia kvalita využíva viac výkonu GPU"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Shadery nie sú nainštalované"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2053,7 +2053,7 @@ msgstr ""
 "Ak chcete získať vstavané shadery, nainštalujte balík big-media-runtime"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Shadery neurónového zväčšovača nie sú nainštalované"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2063,7 +2063,7 @@ msgstr ""
 "media-runtime"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Shadery Anime4K nie sú nainštalované"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4613,7 +4613,7 @@ msgstr ""
 "neoznačia sa ako uložené."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Niektoré zmeny nie sú potvrdené ako uložené"
 
 #: crates/media-runtime/src/settings/saving.rs

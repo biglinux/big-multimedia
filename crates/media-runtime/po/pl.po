@@ -2046,7 +2046,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "Wybierz ustawienie jakości — wyższa jakość zużywa więcej mocy GPU"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not Installed"
+msgid "Shaders Not Installed"
 msgstr "Shadery nie są zainstalowane"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2054,7 +2054,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "Zainstaluj pakiet big-media-runtime, aby uzyskać wbudowane shadery"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders not Installed"
+msgid "Neural Upscaler Shaders Not Installed"
 msgstr "Shadery powiększacza neuronowego nie są zainstalowane"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2064,7 +2064,7 @@ msgstr ""
 "neuronowego"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders not Installed"
+msgid "Anime4K Shaders Not Installed"
 msgstr "Shadery Anime4K nie są zainstalowane"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -4628,7 +4628,7 @@ msgstr ""
 "ich jako zapisanych."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are not Confirmed as Saved"
+msgid "Some Changes Are Not Confirmed as Saved"
 msgstr "Niektóre zmiany nie są potwierdzone jako zapisane"
 
 #: crates/media-runtime/src/settings/saving.rs
