@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 23:20-0300\n"
+"POT-Creation-Date: 2026-11-22 08:18-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -67,43 +67,16 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-msgid "Play / Pause"
-msgstr "Reproducir / Pausar"
+msgid "Next Track"
+msgstr "Pista siguiente"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "Reproducción"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek Forward 5 s"
-msgstr "Avanzar 5 s"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek Backward 5 s"
-msgstr "Retroceder 5 s"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek Forward 30 s"
-msgstr "Avanzar 30 s"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek Backward 30 s"
-msgstr "Retroceder 30 s"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-msgid "Next Track"
-msgstr "Pista siguiente"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
@@ -807,6 +780,13 @@ msgstr "No se pudieron leer las emisoras de radio guardadas."
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 msgid "Show Big Audio Player"
 msgstr "Mostrar Big Audio Player"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Play / Pause"
+msgstr "Reproducir / Pausar"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/tv.rs
 msgid "The TV's track is no longer in the queue."
@@ -2571,6 +2551,7 @@ msgid "Reset to zero"
 msgstr "Restablecer a cero"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Restablecer"
@@ -3881,7 +3862,6 @@ msgid "Maximize"
 msgstr "Maximizar"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Restore"
 msgstr "Restaurar"
 
@@ -4551,6 +4531,22 @@ msgstr "Exportación de lista de reproducción"
 #: crates/media-runtime/src/media/playlist_scan/display.rs
 msgid "Home"
 msgstr "Inicio"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Forward 5 s"
+msgstr "Avanzar 5 s"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Backward 5 s"
+msgstr "Retroceder 5 s"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Forward 30 s"
+msgstr "Avanzar 30 s"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Backward 30 s"
+msgstr "Retroceder 30 s"
 
 #: crates/media-runtime/src/player/mpv_backend/backend/mod.rs
 msgid "Chapter"

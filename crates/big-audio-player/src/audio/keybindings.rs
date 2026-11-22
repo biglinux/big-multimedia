@@ -6,44 +6,15 @@ pub use big_app_kit::keybindings::{
 };
 
 use big_media_runtime::i18n::gettext_noop;
+use big_media_runtime::playback_shortcuts;
 
 pub const SHORTCUTS: &[ShortcutDef] = &[
     // Playback
-    ShortcutDef {
-        action: "play-pause",
-        display_name: gettext_noop("Play / Pause"),
-        category: gettext_noop("Playback"),
-        default_accel: "space",
-        single_key: true,
-    },
-    ShortcutDef {
-        action: "seek-forward",
-        display_name: gettext_noop("Seek Forward 5 s"),
-        category: gettext_noop("Playback"),
-        default_accel: "Right",
-        single_key: true,
-    },
-    ShortcutDef {
-        action: "seek-backward",
-        display_name: gettext_noop("Seek Backward 5 s"),
-        category: gettext_noop("Playback"),
-        default_accel: "Left",
-        single_key: true,
-    },
-    ShortcutDef {
-        action: "seek-forward-long",
-        display_name: gettext_noop("Seek Forward 30 s"),
-        category: gettext_noop("Playback"),
-        default_accel: "<Shift>Right",
-        single_key: true,
-    },
-    ShortcutDef {
-        action: "seek-backward-long",
-        display_name: gettext_noop("Seek Backward 30 s"),
-        category: gettext_noop("Playback"),
-        default_accel: "<Shift>Left",
-        single_key: true,
-    },
+    playback_shortcuts::PLAY_PAUSE,
+    playback_shortcuts::SEEK_FORWARD,
+    playback_shortcuts::SEEK_BACKWARD,
+    playback_shortcuts::SEEK_FORWARD_LONG,
+    playback_shortcuts::SEEK_BACKWARD_LONG,
     ShortcutDef {
         action: "next-track",
         display_name: gettext_noop("Next Track"),

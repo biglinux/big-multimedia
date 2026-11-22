@@ -46,6 +46,8 @@ pub mod db_query;
 #[cfg(feature = "ui-core")]
 pub mod media;
 #[cfg(feature = "ui-core")]
+pub mod playback_shortcuts;
+#[cfg(feature = "ui-core")]
 pub mod player;
 #[cfg(feature = "ui-core")]
 pub mod recent;
