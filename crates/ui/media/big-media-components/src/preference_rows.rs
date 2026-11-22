@@ -25,7 +25,7 @@ struct PreferenceSpinRowSpec {
     maximum: f64,
     step: f64,
     page_increment: f64,
-    digits: Option<u32>,
+    digits: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,25 +120,8 @@ pub fn spin_int_row(
     step: f64,
     on_change: impl Fn(i32) + 'static,
 ) -> adw::SpinRow {
-    let spec = spin_int_row_spec(title, subtitle, value, min, max, step);
-    let adj = gtk::Adjustment::new(
-        spec.value,
-        spec.minimum,
-        spec.maximum,
-        spec.step,
-        spec.page_increment,
-        0.0,
-    );
-    let row = accessible_spin_row()
-        .title(&spec.title)
-        .adjustment(&adj)
-        .build();
-    if let Some(subtitle) = spec.subtitle.as_deref() {
-        row.set_subtitle(subtitle);
-    }
-    adj.connect_value_changed(move |a| on_change(a.value() as i32));
-    group.add(&row);
-    row
+    let spec = spin_row_spec(title, subtitle, f64::from(value), min, max, step, 0);
+    add_spin_row(group, &spec, move |value| on_change(value as i32))
 }
 
 /// Append a floating-point [`adw::SpinRow`] showing `digits` decimal places.
@@ -154,7 +137,15 @@ pub fn spin_double_row(
     digits: u32,
     on_change: impl Fn(f64) + 'static,
 ) -> adw::SpinRow {
-    let spec = spin_double_row_spec(title, subtitle, value, min, max, step, digits);
+    let spec = spin_row_spec(title, subtitle, value, min, max, step, digits);
+    add_spin_row(group, &spec, on_change)
+}
+
+fn add_spin_row(
+    group: &adw::PreferencesGroup,
+    spec: &PreferenceSpinRowSpec,
+    on_change: impl Fn(f64) + 'static,
+) -> adw::SpinRow {
     let adj = gtk::Adjustment::new(
         spec.value,
         spec.minimum,
@@ -166,7 +157,7 @@ pub fn spin_double_row(
     let row = accessible_spin_row()
         .title(&spec.title)
         .adjustment(&adj)
-        .digits(spec.digits.unwrap_or_default())
+        .digits(spec.digits)
         .build();
     if let Some(subtitle) = spec.subtitle.as_deref() {
         row.set_subtitle(subtitle);
@@ -232,37 +223,6 @@ fn switch_row_spec(title: &str, subtitle: &str, active: bool) -> PreferenceSwitc
     }
 }
 
-fn spin_int_row_spec(
-    title: &str,
-    subtitle: &str,
-    value: i32,
-    minimum: f64,
-    maximum: f64,
-    step: f64,
-) -> PreferenceSpinRowSpec {
-    spin_row_spec(
-        title,
-        subtitle,
-        f64::from(value),
-        minimum,
-        maximum,
-        step,
-        None,
-    )
-}
-
-fn spin_double_row_spec(
-    title: &str,
-    subtitle: &str,
-    value: f64,
-    minimum: f64,
-    maximum: f64,
-    step: f64,
-    digits: u32,
-) -> PreferenceSpinRowSpec {
-    spin_row_spec(title, subtitle, value, minimum, maximum, step, Some(digits))
-}
-
 fn spin_row_spec(
     title: &str,
     subtitle: &str,
@@ -270,7 +230,7 @@ fn spin_row_spec(
     minimum: f64,
     maximum: f64,
     step: f64,
-    digits: Option<u32>,
+    digits: u32,
 ) -> PreferenceSpinRowSpec {
     PreferenceSpinRowSpec {
         title: title.to_string(),
@@ -316,7 +276,7 @@ fn spin_page_increment(step: f64) -> f64 {
 mod tests {
     use super::{
         entry_row_spec, mpv_color_row_spec, mpv_to_rgba, optional_non_empty_text, rgba_to_mpv,
-        spin_double_row_spec, spin_int_row_spec, spin_page_increment, switch_row_spec,
+        spin_page_increment, spin_row_spec, switch_row_spec,
     };
 
     #[test]
@@ -350,22 +310,13 @@ mod tests {
 
     #[test]
     fn spin_specs_keep_increment_and_digits() {
-        let integer_spec = spin_int_row_spec("Volume", "Percent", 50, 0.0, 150.0, 5.0);
-        assert_eq!(integer_spec.title, "Volume");
-        assert_eq!(integer_spec.subtitle, Some("Percent".to_string()));
-        assert_eq!(integer_spec.value, 50.0);
-        assert_eq!(integer_spec.minimum, 0.0);
-        assert_eq!(integer_spec.maximum, 150.0);
-        assert_eq!(integer_spec.step, 5.0);
-        assert_eq!(integer_spec.page_increment, 50.0);
-        assert_eq!(integer_spec.digits, None);
         assert_eq!(spin_page_increment(0.25), 2.5);
 
-        let double_spec = spin_double_row_spec("Speed", "", 1.25, 0.25, 4.0, 0.25, 2);
+        let double_spec = spin_row_spec("Speed", "", 1.25, 0.25, 4.0, 0.25, 2);
         assert_eq!(double_spec.subtitle, None);
         assert_eq!(double_spec.value, 1.25);
         assert_eq!(double_spec.page_increment, 2.5);
-        assert_eq!(double_spec.digits, Some(2));
+        assert_eq!(double_spec.digits, 2);
     }
 
     #[test]
