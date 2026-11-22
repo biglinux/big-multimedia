@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:52-0300\n"
+"POT-Creation-Date: 2026-11-21 22:56-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1165,6 +1165,9 @@ msgid "Playlist"
 msgstr "Λίστα αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
 msgstr "Κύριο μενού"
 
@@ -1197,12 +1200,9 @@ msgid "Convert…"
 msgstr "Μετατροπή…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Play on a TV"
-msgstr "Αναπαραγωγή σε τηλεόραση"
+msgid "Listen on a TV"
+msgstr "Ακρόαση σε τηλεόραση"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -1834,15 +1834,15 @@ msgid "Files and Playlist"
 msgstr "Αρχεία και λίστα αναπαραγωγής"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "Ρυθμίσεις"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Κομμάτι ήχου"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
+msgstr "Αναπαραγωγή σε τηλεόραση"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2199,7 +2199,6 @@ msgid "Predefined color grading looks"
 msgstr "Προκαθορισμένες εμφανίσεις χρωματικής διαβάθμισης"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Προεπιλογή"
 
@@ -4275,6 +4274,10 @@ msgid "Electronic"
 msgstr "Ηλεκτρονική"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+msgid "Profile"
+msgstr "Προφίλ"
+
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #, rust-format
 msgid "Equalizer, {band}"
 msgstr "Ισοσταθμιστής, {band}"
@@ -5424,6 +5427,9 @@ msgstr "Επεξεργασία χρόνων αποκοπής"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Αφαίρεση αυτής της αποκοπής"
+
+#~ msgid "Settings"
+#~ msgstr "Ρυθμίσεις"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Εξισορρόπηση έντασης"

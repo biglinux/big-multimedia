@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:52-0300\n"
+"POT-Creation-Date: 2026-11-21 22:56-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1102,6 +1102,9 @@ msgid "Playlist"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
 msgstr ""
 
@@ -1134,11 +1137,8 @@ msgid "Convert…"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Play on a TV"
+msgid "Listen on a TV"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1738,14 +1738,14 @@ msgid "Files and Playlist"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Audio Track"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Audio Track"
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -2082,7 +2082,6 @@ msgid "Predefined color grading looks"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr ""
 
@@ -4045,6 +4044,10 @@ msgstr ""
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Electronic"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+msgid "Profile"
 msgstr ""
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs

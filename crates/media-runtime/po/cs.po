@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:52-0300\n"
+"POT-Creation-Date: 2026-11-21 22:56-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1148,6 +1148,9 @@ msgid "Playlist"
 msgstr "Seznam skladeb"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
 msgstr "Hlavní nabídka"
 
@@ -1180,12 +1183,9 @@ msgid "Convert…"
 msgstr "Převést…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Play on a TV"
-msgstr "Přehrát na televizi"
+msgid "Listen on a TV"
+msgstr "Poslouchat na televizi"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -1806,15 +1806,15 @@ msgid "Files and Playlist"
 msgstr "Soubory a seznam skladeb"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "Nastavení"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Zvuková stopa"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
+msgstr "Přehrát na televizi"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2159,7 +2159,6 @@ msgid "Predefined color grading looks"
 msgstr "Předdefinované vzhledy barevných korekcí"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Předvolba"
 
@@ -4198,6 +4197,10 @@ msgid "Electronic"
 msgstr "Elektronika"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+msgid "Profile"
+msgstr "Profil"
+
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #, rust-format
 msgid "Equalizer, {band}"
 msgstr "Ekvalizér, {band}"
@@ -5325,6 +5328,9 @@ msgstr "Upravit časy výstřihu"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Odebrat tento výstřih"
+
+#~ msgid "Settings"
+#~ msgstr "Nastavení"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Vyrovnávání hlasitosti"

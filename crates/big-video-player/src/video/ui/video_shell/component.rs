@@ -193,7 +193,7 @@ impl Component for VideoShell {
 
         // The header's main button opens the settings panel, not a menu.
         let settings_button =
-            tooltip::icon_button("open-menu-symbolic", &i18n("Settings"), &["osd-btn"]);
+            tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), &["osd-btn"]);
         settings_button.set_action_name(Some("win.settings"));
         let header_buttons = HeaderButtons::new(
             &keep_above_toggle_button,

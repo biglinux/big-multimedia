@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:52-0300\n"
+"POT-Creation-Date: 2026-11-21 22:56-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1147,6 +1147,9 @@ msgid "Playlist"
 msgstr "Spilunarlisti"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
 msgstr "Aðalvalmynd"
 
@@ -1179,12 +1182,9 @@ msgid "Convert…"
 msgstr "Umbreyta…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Play on a TV"
-msgstr "Spila í sjónvarpi"
+msgid "Listen on a TV"
+msgstr "Hlusta í sjónvarpi"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -1805,15 +1805,15 @@ msgid "Files and Playlist"
 msgstr "Skrár og spilunarlisti"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "Stillingar"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Hljóðrás"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
+msgstr "Spila í sjónvarpi"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2157,7 +2157,6 @@ msgid "Predefined color grading looks"
 msgstr "Fyrirfram skilgreindir litaleiðréttingarstílar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "Forstilling"
 
@@ -4186,6 +4185,10 @@ msgid "Electronic"
 msgstr "Rafræn"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+msgid "Profile"
+msgstr "Snið"
+
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #, rust-format
 msgid "Equalizer, {band}"
 msgstr "Tónjafnari, {band}"
@@ -5313,6 +5316,9 @@ msgstr "Breyta klippitímum"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Fjarlægja þessa klippingu"
+
+#~ msgid "Settings"
+#~ msgstr "Stillingar"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Jöfnun hljóðstyrks"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:52-0300\n"
+"POT-Creation-Date: 2026-11-21 22:56-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1108,6 +1108,9 @@ msgid "Playlist"
 msgstr "播放列表"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
 msgstr "主菜单"
 
@@ -1140,12 +1143,9 @@ msgid "Convert…"
 msgstr "转换…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Play on a TV"
-msgstr "在电视上播放"
+msgid "Listen on a TV"
+msgstr "在电视上收听"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -1753,15 +1753,15 @@ msgid "Files and Playlist"
 msgstr "文件和播放列表"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "设置"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "音轨"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
+msgstr "在电视上播放"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2101,7 +2101,6 @@ msgid "Predefined color grading looks"
 msgstr "预定义的调色风格"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
 msgstr "预设"
 
@@ -4076,6 +4075,10 @@ msgid "Electronic"
 msgstr "电子"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+msgid "Profile"
+msgstr "方案"
+
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #, rust-format
 msgid "Equalizer, {band}"
 msgstr "均衡器，{band}"
@@ -5176,6 +5179,9 @@ msgstr "编辑剪切时间"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "移除此剪切"
+
+#~ msgid "Settings"
+#~ msgstr "设置"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "音量均衡"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:52-0300\n"
+"POT-Creation-Date: 2026-11-21 22:56-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -36,7 +36,7 @@ msgstr "Fontes de dados"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid "Play or pause the running player"
-msgstr "Tocar ou pausar o reprodutor em execução"
+msgstr "Reproduzir ou pausar o reprodutor aberto"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid "Skip to the next track in the running player"
@@ -136,7 +136,7 @@ msgstr "Selecionar tudo"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Manage Music Folders"
-msgstr "Gerenciar pastas de músicas"
+msgstr "Organizar pastas de músicas"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Library"
@@ -153,7 +153,7 @@ msgstr "Equalizador"
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Toggle shuffle"
-msgstr "Ativar/desativar aleatório"
+msgstr "Ligar ou desligar o aleatório"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Queue"
@@ -185,7 +185,7 @@ msgstr "Reproduzir, pausar, avançar e navegar"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Search, select and find the playing track"
-msgstr "Pesquisar, selecionar e encontrar a faixa em reprodução"
+msgstr "Pesquisar, escolher e encontrar a faixa em reprodução"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Music folders and the equalizer"
@@ -333,7 +333,7 @@ msgstr "Nivelar por"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
-msgstr "Desativado"
+msgstr "Desligado"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Per Song"
@@ -378,7 +378,7 @@ msgstr "Mostra no ícone do reprodutor quanto da música já tocou"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Icon in the System Tray"
-msgstr "Ícone na bandeja do sistema"
+msgstr "Ícone perto do relógio"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A one-color icon that follows the panel theme, with playback controls"
@@ -391,7 +391,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Preferences"
-msgstr "Preferências"
+msgstr "Configurações"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -402,7 +402,7 @@ msgstr "Rádio"
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Sleep Timer"
-msgstr "Temporizador de sono"
+msgstr "Parar depois de…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Mark cut point"
@@ -447,14 +447,14 @@ msgstr "Big Audio Player"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Select a song to start"
-msgstr "Selecione uma música para começar"
+msgstr "Escolha uma música para começar"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
 msgstr ""
-"Não foi possível tocar “{file}”: o arquivo pode não ser compatível ou estar "
-"corrompido."
+"Não foi possível reproduzir “{file}”: o arquivo pode não ser compatível ou "
+"estar corrompido."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -472,8 +472,7 @@ msgstr "Nenhuma faixa local em reprodução"
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
 msgstr ""
-"A biblioteca de músicas ainda está sendo aberta. Tente novamente em "
-"instantes."
+"A biblioteca de músicas ainda está sendo aberta. Tente de novo em instantes."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The library could not be read. The queue was not changed."
@@ -484,12 +483,12 @@ msgid ""
 "This folder name cannot yet be stored in the library. No path was changed or "
 "imported."
 msgstr ""
-"O nome desta pasta ainda não pode ser armazenado na biblioteca. Nenhum "
-"caminho foi alterado ou importado."
+"O nome desta pasta ainda não pode ser guardado na biblioteca. Nada foi "
+"alterado nem adicionado."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The playlist could not be saved."
-msgstr "Não foi possível salvar a lista de reprodução."
+msgstr "Não foi possível salvar a playlist."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "Save Episode"
@@ -512,7 +511,7 @@ msgid ""
 "try again."
 msgstr ""
 "Não foi possível salvar os episódios nesta pasta. Verifique as permissões da "
-"pasta e tente novamente."
+"pasta e tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 msgid "The library could not be read, so lyrics were not searched online."
@@ -523,7 +522,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
-msgstr "Posição de busca"
+msgstr "Posição na reprodução"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -616,7 +615,7 @@ msgstr "Status"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlists Folder"
-msgstr "Importar pasta de listas de reprodução"
+msgstr "Importar pasta de playlists"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -624,7 +623,7 @@ msgstr "Há muitas entradas na pasta escolhida."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Choose at most 100 playlist files per import"
-msgstr "Escolha no máximo 100 arquivos de listas de reprodução por importação."
+msgstr "Escolha no máximo 100 arquivos de playlists por importação."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import stopped. Confirmed tracks were kept"
@@ -632,11 +631,11 @@ msgstr "A importação foi interrompida. As faixas já confirmadas foram mantida
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Export All Playlists"
-msgstr "Exportar todas as listas de reprodução"
+msgstr "Exportar todas as playlists"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Playlists exported"
-msgstr "Listas de reprodução exportadas"
+msgstr "Playlists exportadas"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
@@ -644,22 +643,22 @@ msgid ""
 "destination and try again."
 msgstr ""
 "A exportação não foi concluída por completo. Os arquivos já exportados foram "
-"preservados; escolha um destino vazio e tente novamente."
+"preservados; escolha um destino vazio e tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Export playlist"
-msgstr "Exportar lista de reprodução"
+msgstr "Exportar playlist"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlist"
-msgstr "Importar lista de reprodução"
+msgstr "Importar playlist"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
 msgid "Playlists"
-msgstr "Listas de reprodução"
+msgstr "Playlists"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -670,16 +669,16 @@ msgstr "Importados"
 msgid ""
 "The batch import limit was reached. Split the playlists into smaller imports."
 msgstr ""
-"O limite de importação do lote foi atingido. Divida as listas em importações "
+"O limite de importação foi atingido. Divida as playlists em importações "
 "menores."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
-msgstr "Biblioteca indisponível"
+msgstr "Não foi possível abrir a biblioteca"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many playlists for one export"
-msgstr "Há muitas listas de reprodução para uma única exportação."
+msgstr "Há muitas playlists para uma única exportação."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Export stopped. Confirmed outputs were kept"
@@ -693,7 +692,7 @@ msgstr "Não foi possível abrir a biblioteca de músicas: {}"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 msgid "Retry"
-msgstr "Tentar novamente"
+msgstr "Tentar de novo"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 msgid ""
@@ -706,18 +705,16 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Retry Saving"
-msgstr "Tentar salvar novamente"
+msgstr "Tentar salvar de novo"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "A library scan is already running. Cancel it or wait for its result."
-msgstr ""
-"Já há uma verificação da biblioteca em andamento. Cancele-a ou aguarde o "
-"resultado."
+msgstr "A biblioteca já está sendo atualizada. Cancele ou espere o resultado."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
 msgstr ""
-"A verificação da biblioteca está ocupada. Tente novamente quando outra "
+"A verificação da biblioteca está ocupada. Tente de novo quando outra "
 "verificação terminar."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -727,7 +724,7 @@ msgstr "Verificando biblioteca…"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Watch folders could not be read. Previous settings were kept."
 msgstr ""
-"Não foi possível ler a lista de pastas monitoradas. As configurações "
+"Não foi possível ler a lista de pastas da biblioteca. As configurações "
 "anteriores foram mantidas."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -740,7 +737,8 @@ msgstr "Não foi possível remover a estação."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "There is no Music or home folder to save recordings in."
-msgstr "Não há pasta Músicas nem pasta pessoal para salvar as gravações."
+msgstr ""
+"Não há pasta Músicas nem a pasta Meus arquivos para salvar as gravações."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording was not saved"
@@ -753,7 +751,7 @@ msgstr "Gravando em"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
 msgstr ""
-"Não foi possível carregar o podcast. Verifique sua conexão e tente novamente."
+"Não foi possível carregar o podcast. Verifique sua conexão e tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -821,8 +819,8 @@ msgstr "Verificação incompleta"
 #, rust-format
 msgid "{count} track imported"
 msgid_plural "{count} tracks imported"
-msgstr[0] "{count} faixa importada"
-msgstr[1] "{count} faixas importadas"
+msgstr[0] "{count} faixa adicionada"
+msgstr[1] "{count} faixas adicionadas"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Library updated"
@@ -833,8 +831,8 @@ msgid ""
 "The operation was incomplete. Imported tracks were kept; check the folder "
 "and try again."
 msgstr ""
-"A operação ficou incompleta. As faixas importadas foram mantidas; verifique "
-"a pasta e tente novamente."
+"A operação ficou incompleta. As faixas adicionadas foram mantidas; verifique "
+"a pasta e tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -842,52 +840,50 @@ msgid ""
 "again."
 msgstr ""
 "Não foi possível ler a biblioteca. Os resultados anteriores foram mantidos; "
-"tente pesquisar novamente."
+"tente pesquisar de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
-msgstr ""
-"Não foi possível alterar a lista de reprodução. A versão anterior foi "
-"preservada."
+msgstr "Não foi possível alterar a playlist. A versão anterior foi preservada."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
-msgstr "Não foi possível abrir as listas de reprodução. Tente novamente."
+msgstr "Não foi possível abrir as playlists. Tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The playlist could not be read safely. Check its format and permissions."
 msgstr ""
-"Não foi possível ler a lista de reprodução com segurança. Verifique o "
-"formato e as permissões."
+"Não foi possível ler a playlist com segurança. Verifique o formato e as "
+"permissões."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "Playlist import was not fully completed. Previously confirmed imports were "
 "kept."
 msgstr ""
-"A importação das listas de reprodução não foi concluída por completo. As "
-"importações já confirmadas foram mantidas."
+"A importação das playlists não foi concluída por completo. As importações já "
+"confirmadas foram mantidas."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Add to playlist"
-msgstr "Adicionar à lista de reprodução"
+msgstr "Adicionar à playlist"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "No playlists yet"
-msgstr "Nenhuma lista de reprodução ainda"
+msgstr "Nenhuma playlist ainda"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
-msgstr "Nova lista de reprodução"
+msgstr "Nova playlist"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Playlist name"
-msgstr "Nome da lista de reprodução"
+msgstr "Nome da playlist"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "Create"
@@ -895,7 +891,7 @@ msgstr "Criar"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 msgid "Library view mode"
-msgstr "Modo de exibição da biblioteca"
+msgstr "Como mostrar a biblioteca"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 msgid "Filter by date added"
@@ -927,7 +923,7 @@ msgstr "Revisar arquivos indisponíveis"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Monitored Folders"
-msgstr "Pastas monitoradas"
+msgstr "Pastas da biblioteca"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid ""
@@ -935,9 +931,9 @@ msgid ""
 "monitoring it. Tracks and ratings are kept until you explicitly review "
 "unavailable files."
 msgstr ""
-"Estas pastas são examinadas em busca de arquivos de áudio. Remover uma pasta "
-"interrompe seu monitoramento. As faixas e avaliações são mantidas até que "
-"você revise os arquivos indisponíveis."
+"As músicas destas pastas entram na biblioteca. Ao remover uma pasta, ela sai "
+"da biblioteca. As faixas e avaliações ficam até você revisar os arquivos que "
+"não foram encontrados."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No folders added yet"
@@ -949,7 +945,7 @@ msgstr "Clique no botão abaixo para adicionar sua primeira pasta de música"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Removal requested. Reopen this list after the operation finishes."
-msgstr "Remoção solicitada. Reabra esta lista após o término da operação."
+msgstr "Remoção pedida. Abra esta lista de novo quando terminar."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Add Folder"
@@ -957,7 +953,7 @@ msgstr "Adicionar pasta"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Select Music Folder"
-msgstr "Selecionar pasta de música"
+msgstr "Escolher pasta de músicas"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Scan Now"
@@ -965,11 +961,11 @@ msgstr "Verificar agora"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Scan all monitored folders now"
-msgstr "Verificar todas as pastas monitoradas agora"
+msgstr "Procurar músicas novas em todas as pastas agora"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Stop monitoring this folder; keep its tracks"
-msgstr "Parar de monitorar esta pasta e manter suas faixas"
+msgstr "Remover esta pasta da biblioteca e manter as faixas"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Remove folder"
@@ -998,9 +994,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "• Subfolders are included automatically; no need to add each one"
-msgstr ""
-"• Subpastas são incluídas automaticamente — não é necessário adicioná-las "
-"uma por uma"
+msgstr "• As subpastas entram sozinhas; não precisa adicionar uma por uma"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid ""
@@ -1058,7 +1052,7 @@ msgstr "Metadados"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
-msgstr "Buscar no MusicBrainz"
+msgstr "Pesquisar no MusicBrainz"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Searching…"
@@ -1116,12 +1110,12 @@ msgstr "Adicionar à fila"
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Add to Playlist…"
-msgstr "Adicionar à lista de reprodução…"
+msgstr "Adicionar à playlist…"
 
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Show in File Manager"
-msgstr "Mostrar no gerenciador de arquivos"
+msgstr "Mostrar na pasta"
 
 #: crates/big-audio-player/src/audio/ui/mod.rs
 #, rust-format
@@ -1139,7 +1133,7 @@ msgstr[1] "{count} faixas · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Drag and drop files to create a playlist"
-msgstr "Arraste e solte arquivos para criar uma lista de reprodução"
+msgstr "Arraste e solte arquivos para criar uma playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Use the Music tab on the left to browse your library"
@@ -1155,9 +1149,12 @@ msgstr "Explore Rádio e Podcasts nas abas da barra lateral"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 msgid "Playlist"
-msgstr "Lista de reprodução"
+msgstr "Playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
 msgstr "Menu principal"
 
@@ -1169,7 +1166,7 @@ msgstr "Mostrar barra lateral"
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Save Queue as Playlist"
-msgstr "Salvar fila como lista de reprodução"
+msgstr "Salvar fila como playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Remove Duplicates"
@@ -1182,7 +1179,7 @@ msgstr "Limpar fila"
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Manage Playlists"
-msgstr "Gerenciar listas de reprodução"
+msgstr "Organizar playlists"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1190,17 +1187,14 @@ msgid "Convert…"
 msgstr "Converter…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Play on a TV"
-msgstr "Mostrar na TV"
+msgid "Listen on a TV"
+msgstr "Ouvir na TV"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Smartphone"
-msgstr "Smartphone"
+msgstr "Controlar pelo celular"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -1246,7 +1240,7 @@ msgstr "A lista não está tocando."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play the list"
-msgstr "Tocar a lista"
+msgstr "Reproduzir a playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Welcome to Big Audio Player"
@@ -1334,7 +1328,7 @@ msgstr "Mover estes arquivos para a lixeira?"
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Saved playlists"
-msgstr "Listas de reprodução salvas"
+msgstr "Playlists salvas"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Import / Export"
@@ -1346,8 +1340,7 @@ msgstr "Gerar"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 msgid "Build a playlist from your listening stats"
-msgstr ""
-"Monte uma lista de reprodução a partir das suas estatísticas de audição"
+msgstr "Monte uma playlist a partir das suas estatísticas de audição"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Most Played"
@@ -1363,11 +1356,11 @@ msgstr "Nunca reproduzidas"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Your Playlists"
-msgstr "Suas listas de reprodução"
+msgstr "Suas playlists"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "No Saved Playlists"
-msgstr "Nenhuma lista de reprodução salva"
+msgstr "Nenhuma playlist salva"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Save the current queue, generate one from your stats, or import a file"
@@ -1393,15 +1386,15 @@ msgstr "Carregar"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Rename playlist"
-msgstr "Renomear lista de reprodução"
+msgstr "Renomear playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete playlist"
-msgstr "Excluir lista de reprodução"
+msgstr "Excluir playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
-msgstr "Nome da nova lista de reprodução"
+msgstr "Nome da nova playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1410,7 +1403,7 @@ msgstr "Novo nome"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete Playlist?"
-msgstr "Excluir lista de reprodução?"
+msgstr "Excluir playlist?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #, rust-format
@@ -1432,7 +1425,7 @@ msgstr "Verificando a biblioteca"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Reading media information…"
-msgstr "Lendo informações da mídia…"
+msgstr "Lendo as informações do arquivo…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Examined"
@@ -1447,8 +1440,8 @@ msgid ""
 "You can keep using the player. Cancelling keeps earlier confirmed imports "
 "and never deletes media files."
 msgstr ""
-"Você pode continuar usando o reprodutor. Ao cancelar, as importações já "
-"confirmadas serão mantidas e nenhum arquivo de mídia será apagado."
+"Você pode continuar usando o reprodutor. Ao cancelar, as músicas já "
+"adicionadas ficam e nenhum arquivo é excluído."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel scan"
@@ -1456,15 +1449,15 @@ msgstr "Cancelar verificação"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
-msgstr "Verificação cancelada. As importações já confirmadas foram mantidas."
+msgstr "Procura cancelada. As músicas já adicionadas foram mantidas."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid ""
 "Scan incomplete. Earlier confirmed imports were kept; check storage and "
 "retry."
 msgstr ""
-"Verificação incompleta. As importações já confirmadas foram mantidas; "
-"verifique o armazenamento e tente novamente."
+"A procura não terminou. As músicas já adicionadas foram mantidas; verifique "
+"o disco e tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Library scan finished."
@@ -1473,7 +1466,7 @@ msgstr "Verificação da biblioteca concluída."
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Cancellation requested. Finishing the current safe step…"
-msgstr "Cancelamento solicitado. Concluindo a etapa atual com segurança…"
+msgstr "Cancelando. Terminando a etapa atual com segurança…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Library Scan"
@@ -1494,9 +1487,9 @@ msgid ""
 "ratings and saved playlist links, but never deletes media files or "
 "interrupts current playback."
 msgstr ""
-"Reconecte as unidades externas antes de revisar. Remover registros apaga "
-"suas avaliações e os vínculos com listas salvas, mas não apaga arquivos de "
-"mídia nem interrompe a reprodução atual."
+"Conecte de novo os HDs externos e pen drives antes de revisar. Remover "
+"registros esquece as avaliações e os vínculos com playlists salvas, mas "
+"nunca exclui arquivos nem interrompe o que está sendo reproduzido."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Checking the library…"
@@ -1508,7 +1501,7 @@ msgstr "Reiniciar revisão"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Check again"
-msgstr "Verificar novamente"
+msgstr "Verificar de novo"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Continue checking"
@@ -1524,11 +1517,12 @@ msgid ""
 "Check the drive or database and retry."
 msgstr ""
 "Não foi possível verificar toda a biblioteca. Os resultados anteriores foram "
-"mantidos. Verifique a unidade ou o banco de dados e tente novamente."
+"mantidos. Verifique o disco e tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "End of this review snapshot. Restart to include new imports."
-msgstr "Fim desta revisão. Reinicie para incluir novas importações."
+msgstr ""
+"Fim desta revisão. Abra de novo para incluir as músicas adicionadas depois."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Continue to check the next part of your library."
@@ -1555,9 +1549,9 @@ msgid ""
 "Their ratings and saved playlist links will be removed. Media files will not "
 "be deleted. A restored file or changed record cancels the whole selection."
 msgstr ""
-"As avaliações e os vínculos com listas salvas serão removidos. Os arquivos "
-"de mídia não serão apagados. Se um arquivo voltar a estar disponível ou um "
-"registro mudar, toda a remoção será cancelada."
+"As avaliações e os vínculos com playlists salvas serão removidos. Os "
+"arquivos não serão excluídos. Se um arquivo voltar a ser encontrado ou um "
+"registro mudar, toda a remoção é cancelada."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Remove selected library records?"
@@ -1569,7 +1563,7 @@ msgstr "Remover registros"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
-msgstr "Verificando novamente a seleção e atualizando a biblioteca…"
+msgstr "Verificando de novo a seleção e atualizando a biblioteca…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
@@ -1577,7 +1571,7 @@ msgid ""
 "changed. Check again before selecting records."
 msgstr ""
 "A remoção não foi confirmada. Um arquivo pode ter voltado a estar disponível "
-"ou um registro pode ter mudado. Verifique novamente antes de selecionar "
+"ou um registro pode ter mudado. Verifique de novo antes de selecionar "
 "registros."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1613,7 +1607,7 @@ msgstr "Diminuir velocidade"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Reset speed to 1×"
-msgstr "Redefinir velocidade para 1×"
+msgstr "Voltar à velocidade normal"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Next chapter"
@@ -1641,7 +1635,7 @@ msgstr "Quadro anterior"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Undo last seek"
-msgstr "Desfazer última busca"
+msgstr "Desfazer o último salto"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Toggle fullscreen"
@@ -1697,7 +1691,7 @@ msgstr "Diminuir volume"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Toggle mute"
-msgstr "Alternar mudo"
+msgstr "Mudo"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Toggle audio passthrough"
@@ -1724,7 +1718,7 @@ msgstr "Legenda anterior"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Cycle Closed Captions"
-msgstr "Alternar legendas ocultas"
+msgstr "Trocar legenda oculta"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
@@ -1749,7 +1743,7 @@ msgstr "Outros"
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open URL"
-msgstr "Abrir URL"
+msgstr "Abrir link"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Paste and play"
@@ -1771,12 +1765,12 @@ msgstr "Alternar barra de arquivos"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Toggle playlist sidebar"
-msgstr "Alternar barra lateral da lista de reprodução"
+msgstr "Mostrar ou ocultar a playlist"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Media information"
-msgstr "Informações de mídia"
+msgstr "Informações do vídeo"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Chapter, edition and recent files"
@@ -1788,7 +1782,7 @@ msgstr "Tela cheia, corte e proporção"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Volume and audio track switching"
-msgstr "Volume e alternância de faixas de áudio"
+msgstr "Volume e troca de áudio"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Subtitle track selection and timing"
@@ -1816,18 +1810,18 @@ msgstr "Abrir"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Files and Playlist"
-msgstr "Arquivos e lista de reprodução"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "Ajustes"
+msgstr "Arquivos e playlist"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
-msgstr "Faixa de áudio"
+msgstr "Áudio"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
+msgstr "Assistir na TV"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -2025,11 +2019,11 @@ msgstr "Aprimoramento de anime / desenho"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Anime4K Preset"
-msgstr "Predefinição Anime4K"
+msgstr "Modo Anime4K"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Disabled"
-msgstr "Desativado"
+msgstr "Desligado"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Quality A: Best (1080p sources)"
@@ -2045,7 +2039,7 @@ msgstr "Qualidade C — Rápido (GPU de entrada)"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Select a quality preset; higher quality uses more GPU power"
-msgstr "Selecione uma predefinição de qualidade — qualidade maior usa mais GPU"
+msgstr "Escolha a qualidade; quanto maior, mais a placa de vídeo trabalha"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Shaders not installed"
@@ -2161,7 +2155,7 @@ msgstr "Preto e branco cinematográfico"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Style Presets"
-msgstr "Predefinições de estilo"
+msgstr "Estilos prontos"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Color Curves"
@@ -2172,9 +2166,8 @@ msgid "Predefined color grading looks"
 msgstr "Aparências de gradação de cor predefinidas"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Preset"
-msgstr "Predefinição"
+msgstr "Estilo"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -2282,7 +2275,7 @@ msgstr "Provedor"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Manage…"
-msgstr "Gerenciar…"
+msgstr "Organizar…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Reload from provider"
@@ -2297,17 +2290,17 @@ msgid ""
 "Some provider passwords are kept only until the player closes because your "
 "keyring could not be reached. Unlock your keyring, then reload the channels."
 msgstr ""
-"Algumas senhas de provedores só ficam guardadas até o reprodutor ser fechado "
-"porque não foi possível acessar o seu chaveiro. Desbloqueie o chaveiro e "
-"recarregue os canais."
+"Algumas senhas de provedores só ficam guardadas até o reprodutor fechar, "
+"porque não foi possível abrir seu chaveiro. Desbloqueie o chaveiro e "
+"atualize os canais."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
-msgstr "Nenhum provedor configurado. Clique em “Gerenciar…” para adicionar um."
+msgstr "Nenhum provedor configurado. Clique em “Organizar…” para adicionar um."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
-msgstr "Exibindo canais em cache — atualizando…"
+msgstr "Mostrando os canais salvos; atualizando…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Reloading channels…"
@@ -2341,7 +2334,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 #, rust-format
 msgid "The provider's server failed (error {}). Try again later."
-msgstr "O servidor do provedor falhou (erro {}). Tente novamente mais tarde."
+msgstr "O servidor do provedor falhou (erro {}). Tente de novo mais tarde."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 #, rust-format
@@ -2368,7 +2361,7 @@ msgstr "Esta conta não está ativa (o provedor diz: {})."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Could not read the playlist file."
-msgstr "Não foi possível ler o arquivo da lista de reprodução."
+msgstr "Não foi possível ler o arquivo da playlist."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -2383,9 +2376,8 @@ msgid ""
 "This playlist has IPTV channels from a provider that is not set up. Add the "
 "provider under IPTV, then open the playlist again."
 msgstr ""
-"Esta lista de reprodução tem canais IPTV de um provedor que não está "
-"configurado. Adicione o provedor em IPTV e abra a lista de reprodução "
-"novamente."
+"Esta playlist tem canais de TV de um provedor que não está configurado. "
+"Adicione o provedor em Canais de TV e abra a playlist de novo."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Add provider"
@@ -2403,7 +2395,7 @@ msgid ""
 msgstr ""
 "Não foi possível excluir do seu chaveiro uma senha substituída ou removida. "
 "Você pode excluir o item “Big Multimedia IPTV provider” que ficou para trás "
-"usando o seu gerenciador de chaveiros."
+"usando seu gerenciador de chaveiros."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "No providers yet"
@@ -2419,7 +2411,7 @@ msgid ""
 "window to try again."
 msgstr ""
 "A senha ainda não está no seu chaveiro. Desbloqueie o chaveiro e feche esta "
-"janela para tentar novamente."
+"janela para tentar de novo."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -2444,7 +2436,7 @@ msgid ""
 "your keyring, then save again."
 msgstr ""
 "Não foi possível salvar a senha no seu chaveiro, então nada foi salvo. "
-"Desbloqueie o chaveiro e salve novamente."
+"Desbloqueie o chaveiro e salve de novo."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -2457,7 +2449,7 @@ msgstr "Tipo"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "M3U URL"
-msgstr "URL M3U"
+msgstr "Link M3U"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Local M3U file"
@@ -2469,7 +2461,7 @@ msgstr "Xtream Codes"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "URL"
-msgstr "URL"
+msgstr "Link"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "File path"
@@ -2477,7 +2469,7 @@ msgstr "Caminho do arquivo"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Server URL"
-msgstr "URL do servidor"
+msgstr "Endereço do servidor"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Username"
@@ -2555,12 +2547,12 @@ msgstr "Quando a voz não acompanha os lábios. Mais = depois"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Reset to zero"
-msgstr "Redefinir para zero"
+msgstr "Zerar"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
-msgstr "Redefinir"
+msgstr "Voltar ao padrão"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Uses what the file says"
@@ -2592,7 +2584,7 @@ msgstr "Girar à esquerda"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Reset Rotation"
-msgstr "Redefinir rotação"
+msgstr "Desfazer rotação"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate Right"
@@ -2632,7 +2624,7 @@ msgstr "Inferior"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Reset crop"
-msgstr "Redefinir recorte"
+msgstr "Desfazer recorte"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Contrast"
@@ -2739,7 +2731,7 @@ msgstr "Faixas de vídeo"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Audio Tracks"
-msgstr "Faixas de áudio"
+msgstr "Áudio"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Subtitle Tracks"
@@ -2774,7 +2766,7 @@ msgstr "Ir"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Still saving the previous screenshots. Try again in a moment."
 msgstr ""
-"As capturas de tela anteriores ainda estão sendo salvas. Tente novamente em "
+"As capturas de tela anteriores ainda estão sendo salvas. Tente de novo em "
 "instantes."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
@@ -2786,15 +2778,15 @@ msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
 "in Preferences."
 msgstr ""
-"Não há pasta Imagens nem pasta pessoal para salvar as capturas de tela. "
-"Escolha uma pasta nas Preferências."
+"Não há pasta Imagens nem a pasta Meus arquivos para salvar as capturas de "
+"tela. Escolha uma pasta nas Configurações."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
 msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
 msgstr ""
 "Não é possível salvar em {folder}: {error}. Escolha outra pasta nas "
-"Preferências."
+"Configurações."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -2806,7 +2798,7 @@ msgstr "Captura de tela salva"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Screenshot saved; disk synchronization could not be confirmed"
-msgstr "Captura salva; não foi possível confirmar a sincronização com o disco"
+msgstr "Captura de tela salva; não foi possível confirmar a gravação no disco"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Advanced"
@@ -2878,7 +2870,7 @@ msgid ""
 "an .icc or .icm file and press Enter; leave it empty to turn this off."
 msgstr ""
 "Usa um perfil de cores do monitor (ICC) para cores fiéis. Digite o caminho "
-"de um arquivo .icc ou .icm e pressione Enter; deixe vazio para desativar."
+"de um arquivo .icc ou .icm e pressione Enter; deixe vazio para desligar."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Profile File"
@@ -3019,7 +3011,7 @@ msgstr "Vídeo atual"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Whole playlist"
-msgstr "Lista de reprodução inteira"
+msgstr "Playlist inteira"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Reopen files at the point where you stopped watching"
@@ -3032,8 +3024,7 @@ msgstr "Quando a reprodução termina"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Playlist videos play one after another unless they stop after each"
 msgstr ""
-"Os vídeos da lista de reprodução tocam em sequência, a menos que parem após "
-"cada um"
+"Os vídeos da playlist tocam em sequência, a menos que parem após cada um"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "When a Video Ends"
@@ -3053,7 +3044,7 @@ msgstr "Fechar o vídeo"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "When the Playlist Finishes"
-msgstr "Quando a lista de reprodução termina"
+msgstr "Quando a playlist termina"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Used only when the video closes"
@@ -3070,7 +3061,7 @@ msgstr "Fechar o reprodutor"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Close after one playlist"
-msgstr "Fechar após uma lista de reprodução"
+msgstr "Fechar após uma playlist"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Window and Screen"
@@ -3294,7 +3285,7 @@ msgstr "Suavizar bordas"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Blurs pixelated letters slightly; 0 turns it off"
-msgstr "Desfoca levemente letras pixeladas; 0 desativa"
+msgstr "Desfoca um pouco as letras pixeladas; 0 desliga"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Show in Gray"
@@ -3388,11 +3379,11 @@ msgstr "Renderização simples"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Turns off effects and shaders for very old graphics cards"
-msgstr "Desativa efeitos e shaders para placas de vídeo muito antigas"
+msgstr "Desliga efeitos e shaders para placas de vídeo muito antigas"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play next"
-msgstr "Tocar a seguir"
+msgstr "Reproduzir a seguir"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Rename…"
@@ -3406,7 +3397,7 @@ msgstr "Mover para a lixeira"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove from playlist"
-msgstr "Remover da lista de reprodução"
+msgstr "Remover da playlist"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Open containing folder"
@@ -3422,7 +3413,7 @@ msgstr "Escolher numa pasta"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Your playlist is empty"
-msgstr "Sua lista de reprodução está vazia"
+msgstr "Sua playlist está vazia"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Drop videos here, or pick them in a folder"
@@ -3480,23 +3471,23 @@ msgstr "Ordenar por"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Save playlist…"
-msgstr "Salvar lista de reprodução…"
+msgstr "Salvar playlist…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Load playlist…"
-msgstr "Carregar lista de reprodução…"
+msgstr "Carregar playlist…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Clear playlist"
-msgstr "Limpar lista de reprodução"
+msgstr "Limpar playlist"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
 msgid "Save Playlist"
-msgstr "Salvar lista de reprodução"
+msgstr "Salvar playlist"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
 msgid "Load Playlist"
-msgstr "Carregar lista de reprodução"
+msgstr "Carregar playlist"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "All"
@@ -3524,7 +3515,7 @@ msgstr "(de {total})"
 msgid ""
 "Showing {shown} of {total} files found. Consider filtering by subfolder."
 msgstr ""
-"Exibindo {shown} de {total} arquivos encontrados. Considere filtrar por "
+"Mostrando {shown} de {total} arquivos encontrados. Tente filtrar por "
 "subpasta."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -3564,7 +3555,7 @@ msgstr "Já existe um arquivo com esse nome"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 msgid "Rename failed"
-msgstr "Falha ao renomear"
+msgstr "Não foi possível renomear"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -3575,7 +3566,7 @@ msgstr[1] "Não foi possível mover {failed} de {total} arquivos"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Home folder"
-msgstr "Pasta pessoal"
+msgstr "Meus arquivos"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Choose folders…"
@@ -3602,7 +3593,7 @@ msgstr[1] "{} vídeos encontrados"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 #, rust-format
 msgid "Showing the first {}. Type more to narrow the search."
-msgstr "Mostrando os primeiros {}. Digite mais para refinar a busca."
+msgstr "Mostrando os primeiros {}. Digite mais para refinar a pesquisa."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -3640,7 +3631,7 @@ msgstr "Usar as pastas padrão"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Videos, Downloads and the home folder"
-msgstr "Vídeos, Downloads e a pasta pessoal"
+msgstr "Vídeos, Downloads e Meus arquivos"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 #, rust-format
@@ -3656,7 +3647,7 @@ msgstr "termina às {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
-msgstr "Buscar nos seus vídeos…"
+msgstr "Pesquisar nos seus vídeos…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/navigation.rs
 msgid "Scanning…"
@@ -3678,7 +3669,7 @@ msgstr "Volume da TV"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 msgid "Seek preview"
-msgstr "Prévia da busca"
+msgstr "Prévia na barra de tempo"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Load Subtitle File…"
@@ -3690,7 +3681,7 @@ msgstr "Legendas primárias"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Disable Subtitles"
-msgstr "Desativar legendas"
+msgstr "Desligar legendas"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Secondary Subtitles"
@@ -3698,7 +3689,7 @@ msgstr "Legendas secundárias"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Disable Secondary Subtitles"
-msgstr "Desativar legendas secundárias"
+msgstr "Desligar legendas secundárias"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Load Subtitle File"
@@ -3718,11 +3709,11 @@ msgstr "Depois"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
-msgstr "Ativar som"
+msgstr "Ativar o som"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Mute"
-msgstr "Silenciar"
+msgstr "Mudo"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "TV"
@@ -3885,7 +3876,7 @@ msgstr "Abrir arquivo…"
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Open URL…"
-msgstr "Abrir URL…"
+msgstr "Abrir link…"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 msgid "Open Disc…"
@@ -3953,7 +3944,7 @@ msgstr "Abrir vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Playlist files"
-msgstr "Arquivos de lista de reprodução"
+msgstr "Arquivos de playlist"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "All files"
@@ -3965,7 +3956,7 @@ msgstr "Suporta URLs do YouTube, streams HTTP, RTSP, RTMP, DVD e Blu-ray."
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Media URL"
-msgstr "URL de mídia"
+msgstr "Link"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Open Disc"
@@ -3974,8 +3965,7 @@ msgstr "Abrir disco"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Choose a disc type and enter the device, ISO, or folder path."
 msgstr ""
-"Escolha um tipo de disco e informe o dispositivo, a ISO ou o caminho da "
-"pasta."
+"Escolha um tipo de disco e digite o dispositivo, a ISO ou o caminho da pasta."
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Disc type"
@@ -4004,7 +3994,7 @@ msgid ""
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"As preferências e a aparência voltam ao padrão. Suas pastas da biblioteca, "
+"As configurações e a aparência voltam ao padrão. Suas pastas da biblioteca, "
 "atalhos de teclado, volume, modo aleatório e os níveis de voz e do "
 "equalizador são mantidos. Saída de vídeo, Saída de áudio e as opções "
 "personalizadas do mpv passam a valer depois de reabrir o reprodutor."
@@ -4088,7 +4078,7 @@ msgstr "Nenhum arquivo recente"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
-msgstr "Buscar nos arquivos recentes"
+msgstr "Filtrar os arquivos recentes"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "No recent file matches"
@@ -4133,14 +4123,14 @@ msgid ""
 "mpv Options, then reopen the player."
 msgstr ""
 "Não foi possível iniciar o mecanismo de reprodução: {error}. Verifique "
-"Preferências → Avançado → Opções do mpv e reabra o reprodutor."
+"Configurações → Avançado → Opções do mpv e reabra o reprodutor."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Try Automatic video output in Preferences, or check "
 "that mpv is installed."
 msgstr ""
-"Não foi possível iniciar o vídeo. Nas Preferências, tente a saída de vídeo "
+"Não foi possível iniciar o vídeo. Nas Configurações, tente a saída de vídeo "
 "Automático ou verifique se o mpv está instalado."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
@@ -4149,7 +4139,7 @@ msgid ""
 "or select Automatic video output in Preferences."
 msgstr ""
 "A área do vídeo é grande demais para o modo de compatibilidade. Reduza a "
-"janela ou selecione a saída de vídeo Automático nas Preferências."
+"janela ou escolha a saída de vídeo Automático nas Configurações."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
@@ -4157,7 +4147,7 @@ msgid ""
 "Preferences."
 msgstr ""
 "Não foi possível exibir a imagem do vídeo. Tente a saída de vídeo Automático "
-"nas Preferências."
+"nas Configurações."
 
 #: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
 msgid "Mark a cut point at the current position (M)"
@@ -4209,6 +4199,10 @@ msgid "Electronic"
 msgstr "Eletrônica"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+msgid "Profile"
+msgstr "Perfil"
+
+#: crates/media-runtime/src/audio_effects/equalizer.rs
 #, rust-format
 msgid "Equalizer, {band}"
 msgstr "Equalizador, {band}"
@@ -4236,7 +4230,7 @@ msgstr "Qualidade"
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
 msgid "Unavailable: install {package}"
-msgstr "Indisponível: instale {package}"
+msgstr "Falta instalar: {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgctxt "noise filter quality"
@@ -4261,7 +4255,7 @@ msgstr "Só as vozes"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mutes music and noise when nobody is speaking"
-msgstr "Silencia música e ruído quando ninguém está falando"
+msgstr "Corta a música e o ruído quando ninguém está falando"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4301,7 +4295,7 @@ msgstr "O BigNetScreen foi desconectado"
 
 #: crates/media-runtime/src/cast/daemon.rs
 msgid "Select between 1 and 1000 files"
-msgstr "Selecione entre 1 e 1000 arquivos"
+msgstr "Escolha entre 1 e 1000 arquivos"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen is not installed"
@@ -4424,7 +4418,7 @@ msgstr ""
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Play the TV's here"
-msgstr "Tocar aqui o da TV"
+msgstr "Reproduzir aqui o que está na TV"
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The player opens what the TV plays, at the same point."
@@ -4469,7 +4463,7 @@ msgstr "Não foi possível abrir o conversor"
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
 msgid "Only the first {} entries of the playlist were loaded."
-msgstr "Só as primeiras {} entradas da lista de reprodução foram carregadas."
+msgstr "Só as primeiras {} entradas da playlist foram carregadas."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -4485,8 +4479,8 @@ msgstr[1] ""
 #, rust-format
 msgid "{} audio track"
 msgid_plural "{} audio tracks"
-msgstr[0] "{} faixa de áudio"
-msgstr[1] "{} faixas de áudio"
+msgstr[0] "{} áudio"
+msgstr[1] "{} áudios"
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -4497,23 +4491,23 @@ msgstr[1] "{} legendas"
 
 #: crates/media-runtime/src/media/playlist_export.rs
 msgid "M3U8 Playlist"
-msgstr "Lista de reprodução M3U8"
+msgstr "Playlist M3U8"
 
 #: crates/media-runtime/src/media/playlist_export.rs
 msgid "Playlist exported."
-msgstr "Lista de reprodução exportada."
+msgstr "Playlist exportada."
 
 #: crates/media-runtime/src/media/playlist_export.rs
 msgid ""
 "The playlist was not exported. Check storage or choose a new filename; "
 "existing files were not replaced."
 msgstr ""
-"A lista de reprodução não foi exportada. Verifique o armazenamento ou "
-"escolha outro nome; os arquivos existentes não foram substituídos."
+"A playlist não foi exportada. Verifique o armazenamento ou escolha outro "
+"nome; os arquivos existentes não foram substituídos."
 
 #: crates/media-runtime/src/media/playlist_export.rs
 msgid "Playlist export"
-msgstr "Exportação de lista de reprodução"
+msgstr "Exportação de playlist"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
 msgid "Home"
@@ -4529,9 +4523,9 @@ msgid ""
 "headphones are connected, or choose another Audio Output in Preferences and "
 "reopen the player."
 msgstr ""
-"Não foi possível iniciar o som na saída de áudio. Verifique se os alto-"
-"falantes ou fones de ouvido estão conectados, ou escolha outra Saída de "
-"áudio nas Preferências e reabra o reprodutor."
+"Não foi possível iniciar o som na saída de áudio. Verifique se as caixas de "
+"som ou os fones de ouvido estão conectados, ou escolha outra Saída de áudio "
+"nas Configurações e abra o reprodutor de novo."
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -4540,7 +4534,7 @@ msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Available again"
-msgstr "Disponível novamente"
+msgstr "Disponível de novo"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Changes are saved."
@@ -4549,7 +4543,7 @@ msgstr "As alterações estão salvas."
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Not found; select only if you want to forget this library record"
 msgstr ""
-"Não encontrado — selecione somente para remover este registro da biblioteca"
+"Não encontrado; selecione só se quiser remover este registro da biblioteca"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Remote items are not checked as local files"
@@ -4561,7 +4555,7 @@ msgstr "Salvando suas alterações…"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "This location is not a regular media file"
-msgstr "Este local não é um arquivo de mídia comum"
+msgstr "Este local não é um arquivo de música ou vídeo"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -4569,7 +4563,7 @@ msgid ""
 "then retry."
 msgstr ""
 "Suas alterações estão valendo por enquanto, mas não puderam ser salvas. "
-"Verifique o espaço livre em disco e tente novamente."
+"Verifique o espaço livre em disco e tente de novo."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -4592,9 +4586,9 @@ msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
 msgstr ""
-"Mantenha o reprodutor aberto para verificar os erros e tentar salvar "
-"novamente. Continuar pode descartar alterações não salvas desta sessão; isso "
-"não as marca como salvas."
+"Mantenha o reprodutor aberto para ver os erros e tentar salvar de novo. "
+"Continuar pode descartar as alterações não salvas desta sessão; elas não são "
+"marcadas como salvas."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Some changes are not confirmed as saved"
@@ -4642,35 +4636,35 @@ msgstr "Ação"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "When timer ends"
-msgstr "Quando o temporizador terminar"
+msgstr "Quando o tempo acabar"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Start Timer"
-msgstr "Iniciar temporizador"
+msgstr "Iniciar contagem"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
-msgstr "Temporizador de sono: fechando o reprodutor"
+msgstr "Tempo esgotado: fechando o reprodutor"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
-msgstr "Temporizador de sono: suspendendo o computador"
+msgstr "Tempo esgotado: suspendendo o computador"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
-msgstr "Temporizador de sono: desligando"
+msgstr "Tempo esgotado: desligando"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: playback paused"
-msgstr "Temporizador de sono: reprodução pausada"
+msgstr "Tempo esgotado: reprodução pausada"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Timer Active"
-msgstr "Temporizador ativo"
+msgstr "Contagem em andamento"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Cancel Timer"
-msgstr "Cancelar temporizador"
+msgstr "Cancelar contagem"
 
 #: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
@@ -4705,8 +4699,8 @@ msgid ""
 "Use Left and Right arrow keys to resize the media sidebar. Use Home and End "
 "for minimum and maximum width."
 msgstr ""
-"Use as teclas de seta para a esquerda e para a direita para redimensionar a "
-"barra lateral de mídia. Use Home e End para a largura mínima e máxima."
+"Use as setas para a esquerda e para a direita para mudar a largura da barra "
+"lateral. Use Home e End para a largura mínima e a máxima."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Information"
@@ -4786,7 +4780,7 @@ msgstr "Tema claro"
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Dark Theme"
-msgstr "Tema escuro"
+msgstr "Modo escuro"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
@@ -4838,7 +4832,7 @@ msgstr "Cores"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
-msgstr "Predefinição de cores"
+msgstr "Esquema de cores"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Background Color"
@@ -4901,8 +4895,8 @@ msgid ""
 "For media with several audio tracks. Use language codes separated by commas, "
 "in order of preference, such as pt,en"
 msgstr ""
-"Para mídias com várias faixas de áudio. Use códigos de idioma separados por "
-"vírgulas, em ordem de preferência, como pt,en"
+"Para vídeos com vários áudios (dublagens). Use códigos de idioma separados "
+"por vírgulas, em ordem de preferência, como pt,en"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Sound System"
@@ -4922,11 +4916,11 @@ msgstr "Passa a valer depois de reabrir o reprodutor"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Speakers"
-msgstr "Alto-falantes"
+msgstr "Canais de som"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Mixes surround sound down for stereo speakers or headphones"
-msgstr "Converte som surround para alto-falantes estéreo ou fones"
+msgstr "Converte o som surround para caixas de som estéreo ou fone de ouvido"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
@@ -4991,7 +4985,7 @@ msgstr "Filtrar arquivos"
 
 #: crates/ui/media/big-player-ui/src/file_browser.rs
 msgid "File browser"
-msgstr "Gerenciador de arquivos"
+msgstr "Arquivos"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
 msgid "Show only lyrics"
@@ -4999,7 +4993,7 @@ msgstr "Mostrar somente a letra"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
 msgid "Show playlist"
-msgstr "Mostrar lista de reprodução"
+msgstr "Mostrar playlist"
 
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
 msgid "Searching for lyrics…"
@@ -5011,11 +5005,11 @@ msgstr "Nenhuma letra encontrada"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
-msgstr "Buscar podcasts…"
+msgstr "Pesquisar podcasts…"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts"
-msgstr "Buscar podcasts"
+msgstr "Pesquisar podcasts"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Add RSS feed"
@@ -5035,7 +5029,7 @@ msgstr "Assinaturas de podcasts indisponíveis"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Connection error; try again"
-msgstr "Erro de conexão — tente novamente"
+msgstr "Não foi possível conectar. Tente de novo."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -5051,7 +5045,7 @@ msgstr "Assinaturas"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search Results"
-msgstr "Resultados da busca"
+msgstr "Resultados da pesquisa"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Podcast subscriptions could not be saved"
@@ -5066,7 +5060,7 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Title unavailable"
-msgstr "Título indisponível"
+msgstr "Sem título"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Unsubscribe"
@@ -5090,11 +5084,11 @@ msgstr "episódios"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
-msgstr "Cole a URL do feed RSS do podcast abaixo."
+msgstr "Cole abaixo o link do feed RSS do podcast."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "RSS feed URL"
-msgstr "URL do feed RSS"
+msgstr "Link do feed RSS"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -5168,7 +5162,7 @@ msgstr "Adicionar estação de rádio"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Enter a station name and an http:// or https:// stream URL."
-msgstr "Digite o nome da estação e uma URL de stream http:// ou https://."
+msgstr "Digite o nome da rádio e o link da transmissão (http:// ou https://)."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Station"
@@ -5180,7 +5174,7 @@ msgstr "Nome da estação"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Station stream URL"
-msgstr "URL do stream da estação"
+msgstr "Link da transmissão da rádio"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Add"
@@ -5202,7 +5196,7 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Enable web remote"
-msgstr "Ativar controle remoto web"
+msgstr "Ligar o controle pelo celular"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "QR code"
@@ -5210,7 +5204,7 @@ msgstr "Código QR"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Web remote is off."
-msgstr "Controle remoto web está desativado."
+msgstr "O controle pelo celular está desligado."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "KDE Connect / GSConnect"
@@ -5222,10 +5216,9 @@ msgid ""
 "your paired phone already shows media controls, track information and volume "
 "for this player - no extra setup is required on our side."
 msgstr ""
-"Se você tem o KDE Connect (Plasma, Android) ou GSConnect (GNOME) instalado, "
-"seu celular pareado já exibe controles de mídia, informações da faixa e "
-"volume deste reprodutor — nenhuma configuração adicional é necessária da "
-"nossa parte."
+"Se você tem o KDE Connect (Plasma, Android) ou o GSConnect (GNOME) "
+"instalado, seu celular pareado já mostra os controles, as informações da "
+"faixa e o volume deste reprodutor; não precisa configurar mais nada."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Install KDE Connect on your phone"
@@ -5242,12 +5235,11 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Open KDE Connect download page"
-msgstr "Abrir página de download do KDE Connect"
+msgstr "Abrir a página para baixar o KDE Connect"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"Nenhuma rede local encontrada. Conecte-se a uma rede e tente novamente."
+msgstr "Nenhuma rede local encontrada. Conecte-se a uma rede e tente de novo."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Scan the code with the phone's camera."
@@ -5338,6 +5330,9 @@ msgstr "Editar tempos do corte"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Remover este corte"
+
+#~ msgid "Settings"
+#~ msgstr "Ajustes"
 
 #~ msgid "Volume Leveling"
 #~ msgstr "Nivelamento de volume"

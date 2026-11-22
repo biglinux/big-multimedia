@@ -35,7 +35,7 @@ pub enum PanelPage {
 impl PanelPage {
     fn title(self) -> String {
         match self {
-            Self::Home => i18n("Settings"),
+            Self::Home => i18n("Main Menu"),
             Self::Hdr => i18n("HDR"),
             Self::Picture => i18n("Picture"),
             Self::Framing => i18n("Zoom and position"),
@@ -157,7 +157,7 @@ impl SettingsPanel {
             .build();
         card.append(&top);
         card.append(&scroller);
-        card.update_property(&[gtk::accessible::Property::Label(&i18n("Settings"))]);
+        card.update_property(&[gtk::accessible::Property::Label(&i18n("Main Menu"))]);
 
         let revealer = gtk::Revealer::builder()
             .halign(gtk::Align::End)

@@ -61,7 +61,7 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
     },
     OsdControl {
         id: "menu",
-        label: gettext_noop("Settings"),
+        label: gettext_noop("Main Menu"),
         icon: "open-menu-symbolic",
         bar: "top",
         placement: ZonePlacement::End,

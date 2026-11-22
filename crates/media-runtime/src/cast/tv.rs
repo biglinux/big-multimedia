@@ -871,7 +871,7 @@ pub fn present_tv_dialog(
     on_started: impl Fn() + 'static,
 ) {
     let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Play on a TV"))
+        .title(i18n("Listen on a TV"))
         .content_width(480)
         // Fixed: the page grows as TVs are found, and a dialog sized to its
         // first "Looking for TVs…" would scroll its own heading away.

@@ -143,7 +143,7 @@ fn main_menu() -> gio::Menu {
         (
             "audio-menu-devices",
             vec![
-                (i18n("Play on a TV"), "win.show-cast"),
+                (i18n("Listen on a TV"), "win.show-cast"),
                 (i18n("Smartphone"), "win.show-smartphone"),
             ],
         ),
