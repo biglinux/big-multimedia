@@ -668,7 +668,7 @@ impl Component for VideoShell {
                 duration_secs: 0.0,
                 settings,
                 volume_save: big_relm4_components::input::debounce::BigDebouncedAction::new(
-                    render::VOLUME_SAVE_DELAY,
+                    big_media_runtime::settings::VOLUME_SAVE_DELAY,
                 ),
                 theme,
                 video_transform,

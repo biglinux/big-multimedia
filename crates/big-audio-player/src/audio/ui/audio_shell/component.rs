@@ -111,9 +111,7 @@ impl Component for AudioShell {
                 is_media_file: big_media_components::media::files::is_audio_file,
                 settings: crate::settings::Settings::for_audio(),
                 // With no home folder at all the browser starts at the root.
-                fallback_dir: big_os_kit::xdg_dirs::user_dir(big_os_kit::xdg_dirs::UserDir::Music)
-                    .or_else(|| big_os_kit::xdg_dirs::home_dir().map(|home| home.join("Music")))
-                    .unwrap_or_else(|| PathBuf::from("/")),
+                fallback_dir: super::sources::music_dir().unwrap_or_else(|| PathBuf::from("/")),
                 add_current_label: i18n("Add Current Folder to Music Library"),
                 add_selected_label: i18n("Add This Folder to Music Library"),
                 filter_placeholder: i18n("Filter files…"),
@@ -572,7 +570,7 @@ impl Component for AudioShell {
                 db_read: None,
                 settings,
                 volume_save: big_relm4_components::input::debounce::BigDebouncedAction::new(
-                    VOLUME_SAVE_DELAY,
+                    big_media_runtime::settings::VOLUME_SAVE_DELAY,
                 ),
                 sleep_timer: big_media_runtime::sleep_timer::SleepTimer::default(),
                 library_grouping: initial_grouping,
@@ -604,11 +602,9 @@ impl Component for AudioShell {
     }
 }
 
-/// How long the volume stays put before it is saved.
-const VOLUME_SAVE_DELAY: std::time::Duration = std::time::Duration::from_millis(500);
-
 /// Save the volume when the window closes, before the close checks for unsaved
-/// settings, so a change still inside [`VOLUME_SAVE_DELAY`] is kept. Connected
+/// settings, so a change still inside
+/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] is kept. Connected
 /// on the content's first realize, which precedes the map that binds that check.
 fn save_volume_on_close(root: &gtk::Box, mpv: Option<&Arc<MpvBackend>>, settings: &Settings) {
     let Some(mpv) = mpv.map(Arc::downgrade) else {

@@ -225,9 +225,7 @@ impl AudioShell {
         if self.report_missing_engine() {
             return;
         }
-        let Some(music_dir) = big_os_kit::xdg_dirs::user_dir(big_os_kit::xdg_dirs::UserDir::Music)
-            .or_else(|| big_os_kit::xdg_dirs::home_dir().map(|home| home.join("Music")))
-        else {
+        let Some(music_dir) = music_dir() else {
             self.notify(&i18n(
                 "There is no Music or home folder to save recordings in.",
             ));
@@ -434,6 +432,12 @@ impl AudioShell {
 struct RecordingSavedPaths {
     file_name: String,
     folder_name: String,
+}
+
+/// The person's Music folder, or `Music` in their home when XDG names none.
+pub(super) fn music_dir() -> Option<PathBuf> {
+    big_os_kit::xdg_dirs::user_dir(big_os_kit::xdg_dirs::UserDir::Music)
+        .or_else(|| big_os_kit::xdg_dirs::home_dir().map(|home| home.join("Music")))
 }
 
 fn recording_saved_paths(path: &Path) -> RecordingSavedPaths {
