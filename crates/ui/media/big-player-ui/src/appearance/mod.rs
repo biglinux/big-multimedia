@@ -7,4 +7,4 @@ mod window;
 
 pub use audio_colors::create_audio_colors_page;
 pub use video_colors::create_video_colors_page;
-pub use window::{build_preferences_window, show_appearance_window};
+pub use window::show_appearance_window;
