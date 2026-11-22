@@ -9,6 +9,7 @@
 //! - `converter_handoff`: hands files (and marked cuts) to the converter GUIs.
 //! - `db_query`: off-thread library database queries.
 //! - `media`: playlists, metadata probing, IPTV lists and thumbnails.
+//! - `playback_shortcuts`: play/pause and seek shortcuts both players share.
 //! - `player`: mpv backend, playback queue and seek-bar preview frames.
 //! - `recent`: recently played files.
 //! - `resources`: compiled GTK resources and the illustrations built from them.
