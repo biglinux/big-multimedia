@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::BrowserState;
-use super::model::{build_filter, build_selection, build_store, child_factory, finish_view};
+use super::model::{build_selection, child_factory, finish_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
     mark_unbound_rows, set_accent, video_row_name,
@@ -16,14 +16,10 @@ use big_media_components::time::duration_hms as format_duration_hms;
 /// GridView factory: thumbnail cards with duration badge + play overlay.
 pub(crate) fn build_grid_view(
     state: &Rc<BrowserState>,
-    items: &[String],
-    recursive_on: bool,
-    folder: Option<&String>,
+    store: gio::ListStore,
+    folder_count: u32,
 ) -> gtk::ScrolledWindow {
-    let (store, folder_count) =
-        build_store(items, recursive_on, folder, &state.subfolders.borrow());
-    let filter = build_filter(state);
-    let selection = build_selection(&store, &filter);
+    let (selection, filter) = build_selection(state, &store);
 
     let factory = child_factory(state, build_card);
     let generation = state.scan_generation.get();

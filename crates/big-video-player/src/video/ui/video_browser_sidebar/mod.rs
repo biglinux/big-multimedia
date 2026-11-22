@@ -449,10 +449,16 @@ impl BrowserState {
 
         chrome::build_count_summary(self, items.len());
 
+        let (store, folder_count) = views::build_store(
+            &items,
+            recursive_on,
+            folder_opt.as_ref(),
+            &self.subfolders.borrow(),
+        );
         let scroll = if is_grid {
-            views::build_grid_view(self, &items, recursive_on, folder_opt.as_ref())
+            views::build_grid_view(self, store, folder_count)
         } else {
-            views::build_list_view(self, &items, recursive_on, folder_opt.as_ref())
+            views::build_list_view(self, store, folder_count)
         };
         self.prev_pos.set(self.pos.get());
         if let Some(container) = self.container() {
@@ -486,7 +492,8 @@ impl BrowserState {
             chrome::build_reorder_hint(self);
         }
 
-        let scroll = views::build_queue_view(self, &items);
+        let (store, _) = views::build_store(&items, false, None, &[]);
+        let scroll = views::build_queue_view(self, store);
         self.prev_pos.set(self.pos.get());
         if let Some(container) = self.container() {
             container.append(&scroll);

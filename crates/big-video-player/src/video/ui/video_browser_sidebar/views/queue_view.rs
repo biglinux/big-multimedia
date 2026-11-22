@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::{BrowserState, chrome};
-use super::model::{build_filter, build_selection, build_store, child_factory, finish_list_view};
+use super::model::{build_selection, child_factory, finish_list_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, mark_unbound_rows, queue_row_name,
     row_index, set_accent,
@@ -18,10 +18,11 @@ use big_media_components::time::duration_hms as format_duration_hms;
 /// browser: position number, small thumbnail, title + duration, and an
 /// always-visible remove button; the playing entry is marked with a ▶ and an
 /// accent. No folders, chips, or select mode.
-pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gtk::ScrolledWindow {
-    let (store, folder_count) = build_store(items, false, None, &[]);
-    let filter = build_filter(state);
-    let selection = build_selection(&store, &filter);
+pub(crate) fn build_queue_view(
+    state: &Rc<BrowserState>,
+    store: gio::ListStore,
+) -> gtk::ScrolledWindow {
+    let (selection, filter) = build_selection(state, &store);
 
     let factory = child_factory(state, build_queue_row);
     let generation = state.scan_generation.get();
@@ -39,8 +40,16 @@ pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gt
     let list = gtk::ListView::new(Some(selection.clone()), Some(factory));
     attach_context_menu_keys(state, &list);
     list.set_single_click_activate(true);
-    // Alt+Up / Alt+Down move the focused row one place. Capture phase: the
-    // list's own row keeps plain arrow keys, and took these too.
+    attach_reorder_keys(state, &list);
+    list.add_css_class("navigation-sidebar");
+    list.add_css_class("queue-list");
+    // The queue lists videos only, no folder rows ahead of them.
+    finish_list_view(state, &list, &selection, store, filter, 0)
+}
+
+/// Alt+Up and Alt+Down move the focused row one place. Capture phase: the
+/// list's own row keeps plain arrow keys, and took these too.
+fn attach_reorder_keys(state: &Rc<BrowserState>, list: &gtk::ListView) {
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     {
@@ -77,9 +86,6 @@ pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gt
         });
     }
     list.add_controller(keys);
-    list.add_css_class("navigation-sidebar");
-    list.add_css_class("queue-list");
-    finish_list_view(state, &list, &selection, store, filter, folder_count)
 }
 
 /// Build an empty queue row: position, thumbnail, title+duration, remove button.

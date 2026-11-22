@@ -14,7 +14,7 @@ use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 /// by the video rows. Returns the store and the leading folder-row count. The
 /// `subfolders` come from `BrowserState` (enumerated off the main thread by the
 /// folder scan) so this never does a blocking `read_dir` on the GTK loop.
-pub(super) fn build_store(
+pub(crate) fn build_store(
     items: &[String],
     recursive_on: bool,
     folder: Option<&String>,
@@ -61,18 +61,21 @@ pub(super) fn build_store(
     (store, folder_count)
 }
 
-/// The views' selection over `store` through `filter`: nothing is chosen until
-/// the person chooses, and a chosen row can be let go.
+/// The views' selection over `store` through the browser's filter, returned
+/// with it: nothing is chosen until the person chooses, and a chosen row can
+/// be let go.
 pub(super) fn build_selection(
+    state: &Rc<BrowserState>,
     store: &gio::ListStore,
-    filter: &gtk::CustomFilter,
-) -> gtk::SingleSelection {
+) -> (gtk::SingleSelection, gtk::CustomFilter) {
+    let filter = build_filter(state);
     let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-    gtk::SingleSelection::builder()
+    let selection = gtk::SingleSelection::builder()
         .model(&model)
         .autoselect(false)
         .can_unselect(true)
-        .build()
+        .build();
+    (selection, filter)
 }
 
 /// A factory that gives each list item the child `build_child` makes.
@@ -92,7 +95,7 @@ pub(super) fn child_factory<W: IsA<gtk::Widget>>(
 
 /// Custom filter combining the kind chip and the fuzzy search query. The
 /// state keeps this filter, so the filter holds the state weakly.
-pub(super) fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
+fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
     let state = Rc::downgrade(state);
     gtk::CustomFilter::new(move |obj| {
         let (Some(state), Some(entry_object)) =
