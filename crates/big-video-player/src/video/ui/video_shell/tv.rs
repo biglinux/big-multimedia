@@ -81,8 +81,7 @@ impl VideoShell {
                     return;
                 }
                 // The file ended on the TV: the next one goes there too.
-                let ended = last.duration > 0.0 && last.position >= last.duration - 3.0;
-                if ended && self.tv_skip(true, last.receiver_id.clone()) {
+                if last.reached_end() && self.tv_skip(true, last.receiver_id.clone()) {
                     self.tv_card.show(None);
                     return;
                 }
@@ -211,13 +210,11 @@ impl VideoShell {
                 source,
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: false,
-                start: PlaybackStart {
-                    seconds: mpv.get_position(),
-                    paused: false,
-                    volume: state.volume.unwrap_or(1.0),
-                    muted: state.muted.unwrap_or(false),
-                    height: saved_height(&self.settings),
-                },
+                start: PlaybackStart::with_tv_sound(
+                    mpv.get_position(),
+                    Some(&state),
+                    saved_height(&self.settings),
+                ),
             },
         );
     }
@@ -305,20 +302,17 @@ impl VideoShell {
         let Some(source) = mpv.get_current_file() else {
             return;
         };
-        let last = self.tv_last.as_ref();
         self.tv.switch_to(
             receiver,
             TvMedia {
                 source,
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: false,
-                start: PlaybackStart {
-                    seconds: 0.0,
-                    paused: false,
-                    volume: last.and_then(|s| s.volume).unwrap_or(1.0),
-                    muted: last.and_then(|s| s.muted).unwrap_or(false),
-                    height: saved_height(&self.settings),
-                },
+                start: PlaybackStart::with_tv_sound(
+                    0.0,
+                    self.tv_last.as_ref(),
+                    saved_height(&self.settings),
+                ),
             },
         );
     }

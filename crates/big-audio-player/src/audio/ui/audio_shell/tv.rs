@@ -46,8 +46,7 @@ impl AudioShell {
                 match last {
                     Some(last) if !released => {
                         // The track ended on the TV: the next one goes there.
-                        let ended = last.duration > 0.0 && last.position >= last.duration - 3.0;
-                        if ended && self.tv_skip(true, last.receiver_id.clone()) {
+                        if last.reached_end() && self.tv_skip(true, last.receiver_id.clone()) {
                             self.tv_card.show(None);
                             return;
                         }
@@ -102,13 +101,7 @@ impl AudioShell {
                 source: self.current_file.clone(),
                 title,
                 audio: true,
-                start: PlaybackStart {
-                    seconds,
-                    paused: false,
-                    volume: state.volume.unwrap_or(1.0),
-                    muted: state.muted.unwrap_or(false),
-                    height: 0,
-                },
+                start: PlaybackStart::with_tv_sound(seconds, Some(&state), 0),
             },
         );
     }
@@ -205,7 +198,6 @@ impl AudioShell {
         if let Some(mpv) = &self.mpv {
             mpv.pause();
         }
-        let last = self.tv_last.as_ref();
         let title = self
             .mpv
             .as_ref()
@@ -217,13 +209,7 @@ impl AudioShell {
                 source: self.current_file.clone(),
                 title,
                 audio: true,
-                start: PlaybackStart {
-                    seconds: 0.0,
-                    paused: false,
-                    volume: last.and_then(|s| s.volume).unwrap_or(1.0),
-                    muted: last.and_then(|s| s.muted).unwrap_or(false),
-                    height: 0,
-                },
+                start: PlaybackStart::with_tv_sound(0.0, self.tv_last.as_ref(), 0),
             },
         );
     }

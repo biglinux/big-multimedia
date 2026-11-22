@@ -24,13 +24,7 @@ impl VideoShell {
                 source: mpv.get_current_file()?,
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: false,
-                start: PlaybackStart {
-                    seconds: mpv.get_position(),
-                    paused: false,
-                    volume: (mpv.get_volume() / 100.0).clamp(0.0, 1.0),
-                    muted: mpv.get_mute(),
-                    height: 0,
-                },
+                start: PlaybackStart::from_player(mpv),
             })
         };
         tv_page(&self.tv, &self.settings, true, media, move || {

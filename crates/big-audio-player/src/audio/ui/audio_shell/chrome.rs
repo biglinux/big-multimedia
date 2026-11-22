@@ -128,14 +128,8 @@ impl AudioShell {
                     .unwrap_or_default(),
                 audio: true,
                 start: current
-                    .as_ref()
-                    .map_or_else(PlaybackStart::default, |mpv| PlaybackStart {
-                        seconds: mpv.get_position(),
-                        paused: false,
-                        volume: (mpv.get_volume() / 100.0).clamp(0.0, 1.0),
-                        muted: mpv.get_mute(),
-                        height: 0,
-                    }),
+                    .as_deref()
+                    .map_or_else(PlaybackStart::default, PlaybackStart::from_player),
             })
         };
         present_tv_dialog(&win, &self.tv, &self.settings, media, move || {
