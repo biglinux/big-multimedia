@@ -80,22 +80,22 @@ msgstr "Esitus"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 5 s"
+msgid "Seek Forward 5 s"
 msgstr "Keri edasi 5 s"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 5 s"
+msgid "Seek Backward 5 s"
 msgstr "Keri tagasi 5 s"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 30 s"
+msgid "Seek Forward 30 s"
 msgstr "Keri edasi 30 s"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 30 s"
+msgid "Seek Backward 30 s"
 msgstr "Keri tagasi 30 s"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -109,11 +109,11 @@ msgid "Previous Track"
 msgstr "Eelmine lugu"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Next Track (single key)"
+msgid "Next Track (Single Key)"
 msgstr "Järgmine lugu (üks klahv)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Previous Track (single key)"
+msgid "Previous Track (Single Key)"
 msgstr "Eelmine lugu (üks klahv)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -151,7 +151,7 @@ msgstr "Ekvalaiser"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
+msgid "Toggle Shuffle"
 msgstr "Lülita juhuesitus sisse/välja"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -1582,47 +1582,47 @@ msgid "Open the player window maximized"
 msgstr "Ava esitaja aken maksimeerituna"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase speed"
+msgid "Increase Speed"
 msgstr "Suurenda kiirust"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease speed"
+msgid "Decrease Speed"
 msgstr "Vähenda kiirust"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Reset speed to 1×"
+msgid "Reset Speed to 1×"
 msgstr "Lähtesta kiirus 1×-le"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next chapter"
+msgid "Next Chapter"
 msgstr "Järgmine peatükk"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous chapter"
+msgid "Previous Chapter"
 msgstr "Eelmine peatükk"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next in playlist"
+msgid "Next in Playlist"
 msgstr "Järgmine esitusloendis"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous in playlist"
+msgid "Previous in Playlist"
 msgstr "Eelmine esitusloendis"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next frame"
+msgid "Next Frame"
 msgstr "Järgmine kaader"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous frame"
+msgid "Previous Frame"
 msgstr "Eelmine kaader"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Undo last seek"
+msgid "Undo Last Seek"
 msgstr "Võta viimane keri tagasi"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen"
+msgid "Toggle Fullscreen"
 msgstr "Lülita täisekraan sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1632,35 +1632,35 @@ msgid "Video"
 msgstr "Video"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen (F11)"
+msgid "Toggle Fullscreen (F11)"
 msgstr "Lülita täisekraan sisse/välja (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Exit fullscreen"
+msgid "Exit Fullscreen"
 msgstr "Välju täisekraanist"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle deinterlace"
+msgid "Toggle Deinterlace"
 msgstr "Lülita põimimise eemaldus sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle hardware decoding"
+msgid "Toggle Hardware Decoding"
 msgstr "Lülita riistvaraline dekodeerimine sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase panscan"
+msgid "Increase Panscan"
 msgstr "Suurenda panscani"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease panscan"
+msgid "Decrease Panscan"
 msgstr "Vähenda panscani"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Crop video"
+msgid "Crop Video"
 msgstr "Kärbi videot"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume up"
+msgid "Volume Up"
 msgstr "Helitugevus üles"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1670,19 +1670,19 @@ msgid "Audio"
 msgstr "Heli"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume down"
+msgid "Volume Down"
 msgstr "Helitugevus alla"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle mute"
+msgid "Toggle Mute"
 msgstr "Lülita vaigistus sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle audio passthrough"
+msgid "Toggle Audio Passthrough"
 msgstr "Lülita heli läbivõimendus sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle secondary subtitles"
+msgid "Toggle Secondary Subtitles"
 msgstr "Lülita teisesed subtiitrid sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1693,11 +1693,11 @@ msgid "Subtitles"
 msgstr "Subtiitrid"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next subtitle"
+msgid "Next Subtitle"
 msgstr "Järgmine subtiiter"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous subtitle"
+msgid "Previous Subtitle"
 msgstr "Eelmine subtiiter"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1715,7 +1715,7 @@ msgid "Screenshots"
 msgstr "Ekraanipildid"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle repeat mode"
+msgid "Cycle Repeat Mode"
 msgstr "Vaheta kordusrežiimi"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1730,7 +1730,7 @@ msgid "Open URL"
 msgstr "Ava URL"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Paste and play"
+msgid "Paste and Play"
 msgstr "Kleebi ja esita"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1740,15 +1740,15 @@ msgid "Go to Time"
 msgstr "Mine ajahetkele"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle edition"
+msgid "Cycle Edition"
 msgstr "Vaheta väljaannet"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle files sidebar"
+msgid "Toggle Files Sidebar"
 msgstr "Lülita failide külgriba sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle playlist sidebar"
+msgid "Toggle Playlist Sidebar"
 msgstr "Lülita esitusloendi külgriba sisse/välja"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -5416,9 +5416,6 @@ msgstr "Eemalda see lõige"
 
 #~ msgid "Quiet and loud media play at a similar volume"
 #~ msgstr "Vaikne ja vali meedia esitatakse sarnasel helitugevusel"
-
-#~ msgid "Toggle Shuffle"
-#~ msgstr "Lülita juhuesitus sisse/välja"
 
 #~ msgid "Voice Enhancement"
 #~ msgstr "Kõne parandus"

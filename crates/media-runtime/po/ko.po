@@ -80,22 +80,22 @@ msgstr "재생"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 5 s"
+msgid "Seek Forward 5 s"
 msgstr "5초 앞으로 이동"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 5 s"
+msgid "Seek Backward 5 s"
 msgstr "5초 뒤로 이동"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 30 s"
+msgid "Seek Forward 30 s"
 msgstr "30초 앞으로 이동"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 30 s"
+msgid "Seek Backward 30 s"
 msgstr "30초 뒤로 이동"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -109,11 +109,11 @@ msgid "Previous Track"
 msgstr "이전 트랙"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Next Track (single key)"
+msgid "Next Track (Single Key)"
 msgstr "다음 트랙 (단일 키)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Previous Track (single key)"
+msgid "Previous Track (Single Key)"
 msgstr "이전 트랙 (단일 키)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -151,7 +151,7 @@ msgstr "이퀄라이저"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
+msgid "Toggle Shuffle"
 msgstr "셔플 전환"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -1565,47 +1565,47 @@ msgid "Open the player window maximized"
 msgstr "플레이어 창을 최대화하여 열기"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase speed"
+msgid "Increase Speed"
 msgstr "속도 올리기"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease speed"
+msgid "Decrease Speed"
 msgstr "속도 낮추기"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Reset speed to 1×"
+msgid "Reset Speed to 1×"
 msgstr "속도를 1×로 초기화"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next chapter"
+msgid "Next Chapter"
 msgstr "다음 챕터"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous chapter"
+msgid "Previous Chapter"
 msgstr "이전 챕터"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next in playlist"
+msgid "Next in Playlist"
 msgstr "재생 목록의 다음 항목"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous in playlist"
+msgid "Previous in Playlist"
 msgstr "재생 목록의 이전 항목"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next frame"
+msgid "Next Frame"
 msgstr "다음 프레임"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous frame"
+msgid "Previous Frame"
 msgstr "이전 프레임"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Undo last seek"
+msgid "Undo Last Seek"
 msgstr "마지막 탐색 취소"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen"
+msgid "Toggle Fullscreen"
 msgstr "전체 화면 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1615,35 +1615,35 @@ msgid "Video"
 msgstr "비디오"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen (F11)"
+msgid "Toggle Fullscreen (F11)"
 msgstr "전체 화면 전환 (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Exit fullscreen"
+msgid "Exit Fullscreen"
 msgstr "전체 화면 종료"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle deinterlace"
+msgid "Toggle Deinterlace"
 msgstr "디인터레이스 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle hardware decoding"
+msgid "Toggle Hardware Decoding"
 msgstr "하드웨어 디코딩 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase panscan"
+msgid "Increase Panscan"
 msgstr "panscan 늘리기"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease panscan"
+msgid "Decrease Panscan"
 msgstr "panscan 줄이기"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Crop video"
+msgid "Crop Video"
 msgstr "비디오 자르기"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume up"
+msgid "Volume Up"
 msgstr "볼륨 높이기"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1653,19 +1653,19 @@ msgid "Audio"
 msgstr "오디오"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume down"
+msgid "Volume Down"
 msgstr "볼륨 낮추기"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle mute"
+msgid "Toggle Mute"
 msgstr "음소거 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle audio passthrough"
+msgid "Toggle Audio Passthrough"
 msgstr "오디오 패스스루 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle secondary subtitles"
+msgid "Toggle Secondary Subtitles"
 msgstr "보조 자막 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1676,11 +1676,11 @@ msgid "Subtitles"
 msgstr "자막"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next subtitle"
+msgid "Next Subtitle"
 msgstr "다음 자막"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous subtitle"
+msgid "Previous Subtitle"
 msgstr "이전 자막"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1698,7 +1698,7 @@ msgid "Screenshots"
 msgstr "스크린샷"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle repeat mode"
+msgid "Cycle Repeat Mode"
 msgstr "반복 모드 순환"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1713,7 +1713,7 @@ msgid "Open URL"
 msgstr "URL 열기"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Paste and play"
+msgid "Paste and Play"
 msgstr "붙여넣고 재생"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1723,15 +1723,15 @@ msgid "Go to Time"
 msgstr "시간으로 이동"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle edition"
+msgid "Cycle Edition"
 msgstr "에디션 순환"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle files sidebar"
+msgid "Toggle Files Sidebar"
 msgstr "파일 사이드바 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle playlist sidebar"
+msgid "Toggle Playlist Sidebar"
 msgstr "재생 목록 사이드바 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -5367,9 +5367,6 @@ msgstr "이 구간 제거"
 
 #~ msgid "Quiet and loud media play at a similar volume"
 #~ msgstr "소리가 작거나 큰 미디어를 비슷한 볼륨으로 재생합니다"
-
-#~ msgid "Toggle Shuffle"
-#~ msgstr "셔플 전환"
 
 #~ msgid "Voice Enhancement"
 #~ msgstr "음성 향상"

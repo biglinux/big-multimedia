@@ -80,22 +80,22 @@ msgstr "Uppspelning"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 5 s"
+msgid "Seek Forward 5 s"
 msgstr "Spola framåt 5 s"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 5 s"
+msgid "Seek Backward 5 s"
 msgstr "Spola bakåt 5 s"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 30 s"
+msgid "Seek Forward 30 s"
 msgstr "Spola framåt 30 s"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 30 s"
+msgid "Seek Backward 30 s"
 msgstr "Spola bakåt 30 s"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -109,11 +109,11 @@ msgid "Previous Track"
 msgstr "Föregående spår"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Next Track (single key)"
+msgid "Next Track (Single Key)"
 msgstr "Nästa spår (enkel tangent)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Previous Track (single key)"
+msgid "Previous Track (Single Key)"
 msgstr "Föregående spår (enkel tangent)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -151,7 +151,7 @@ msgstr "Equalizer"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
+msgid "Toggle Shuffle"
 msgstr "Växla blandning"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -1586,47 +1586,47 @@ msgid "Open the player window maximized"
 msgstr "Öppna spelarfönstret maximerat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase speed"
+msgid "Increase Speed"
 msgstr "Öka hastigheten"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease speed"
+msgid "Decrease Speed"
 msgstr "Minska hastigheten"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Reset speed to 1×"
+msgid "Reset Speed to 1×"
 msgstr "Återställ hastigheten till 1×"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next chapter"
+msgid "Next Chapter"
 msgstr "Nästa kapitel"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous chapter"
+msgid "Previous Chapter"
 msgstr "Föregående kapitel"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next in playlist"
+msgid "Next in Playlist"
 msgstr "Nästa i spellistan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous in playlist"
+msgid "Previous in Playlist"
 msgstr "Föregående i spellistan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next frame"
+msgid "Next Frame"
 msgstr "Nästa bildruta"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous frame"
+msgid "Previous Frame"
 msgstr "Föregående bildruta"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Undo last seek"
+msgid "Undo Last Seek"
 msgstr "Ångra senaste spolning"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen"
+msgid "Toggle Fullscreen"
 msgstr "Växla helskärm"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1636,35 +1636,35 @@ msgid "Video"
 msgstr "Video"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen (F11)"
+msgid "Toggle Fullscreen (F11)"
 msgstr "Växla helskärm (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Exit fullscreen"
+msgid "Exit Fullscreen"
 msgstr "Avsluta helskärm"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle deinterlace"
+msgid "Toggle Deinterlace"
 msgstr "Växla avflätning"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle hardware decoding"
+msgid "Toggle Hardware Decoding"
 msgstr "Växla maskinvaruavkodning"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase panscan"
+msgid "Increase Panscan"
 msgstr "Öka panscan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease panscan"
+msgid "Decrease Panscan"
 msgstr "Minska panscan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Crop video"
+msgid "Crop Video"
 msgstr "Beskär video"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume up"
+msgid "Volume Up"
 msgstr "Höj volymen"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1674,19 +1674,19 @@ msgid "Audio"
 msgstr "Ljud"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume down"
+msgid "Volume Down"
 msgstr "Sänk volymen"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle mute"
+msgid "Toggle Mute"
 msgstr "Växla ljud av"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle audio passthrough"
+msgid "Toggle Audio Passthrough"
 msgstr "Växla ljudgenomströmning"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle secondary subtitles"
+msgid "Toggle Secondary Subtitles"
 msgstr "Växla sekundära undertexter"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1697,11 +1697,11 @@ msgid "Subtitles"
 msgstr "Undertexter"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next subtitle"
+msgid "Next Subtitle"
 msgstr "Nästa undertext"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous subtitle"
+msgid "Previous Subtitle"
 msgstr "Föregående undertext"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1719,7 +1719,7 @@ msgid "Screenshots"
 msgstr "Skärmbilder"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle repeat mode"
+msgid "Cycle Repeat Mode"
 msgstr "Växla upprepningsläge"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1734,7 +1734,7 @@ msgid "Open URL"
 msgstr "Öppna URL"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Paste and play"
+msgid "Paste and Play"
 msgstr "Klistra in och spela upp"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1744,15 +1744,15 @@ msgid "Go to Time"
 msgstr "Gå till tid"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle edition"
+msgid "Cycle Edition"
 msgstr "Växla utgåva"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle files sidebar"
+msgid "Toggle Files Sidebar"
 msgstr "Växla filsidopanel"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle playlist sidebar"
+msgid "Toggle Playlist Sidebar"
 msgstr "Växla spellistans sidopanel"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -5426,9 +5426,6 @@ msgstr "Ta bort det här klippet"
 
 #~ msgid "Quiet and loud media play at a similar volume"
 #~ msgstr "Tyst och högt media spelas med liknande volym"
-
-#~ msgid "Toggle Shuffle"
-#~ msgstr "Växla blandning"
 
 #~ msgid "Voice Enhancement"
 #~ msgstr "Röstförbättring"

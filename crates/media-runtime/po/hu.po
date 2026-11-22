@@ -81,22 +81,22 @@ msgstr "Lejátszás"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 5 s"
+msgid "Seek Forward 5 s"
 msgstr "Ugrás előre 5 mp-et"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 5 s"
+msgid "Seek Backward 5 s"
 msgstr "Ugrás vissza 5 mp-et"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 30 s"
+msgid "Seek Forward 30 s"
 msgstr "Ugrás előre 30 mp-et"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 30 s"
+msgid "Seek Backward 30 s"
 msgstr "Ugrás vissza 30 mp-et"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -110,11 +110,11 @@ msgid "Previous Track"
 msgstr "Előző szám"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Next Track (single key)"
+msgid "Next Track (Single Key)"
 msgstr "Következő szám (egyetlen billentyű)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Previous Track (single key)"
+msgid "Previous Track (Single Key)"
 msgstr "Előző szám (egyetlen billentyű)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -152,7 +152,7 @@ msgstr "Hangszínszabályzó"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
+msgid "Toggle Shuffle"
 msgstr "Keverés be/ki"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -1604,47 +1604,47 @@ msgid "Open the player window maximized"
 msgstr "A lejátszóablak megnyitása maximalizálva"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase speed"
+msgid "Increase Speed"
 msgstr "Sebesség növelése"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease speed"
+msgid "Decrease Speed"
 msgstr "Sebesség csökkentése"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Reset speed to 1×"
+msgid "Reset Speed to 1×"
 msgstr "Sebesség visszaállítása 1×-re"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next chapter"
+msgid "Next Chapter"
 msgstr "Következő fejezet"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous chapter"
+msgid "Previous Chapter"
 msgstr "Előző fejezet"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next in playlist"
+msgid "Next in Playlist"
 msgstr "Következő a lejátszólistán"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous in playlist"
+msgid "Previous in Playlist"
 msgstr "Előző a lejátszólistán"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next frame"
+msgid "Next Frame"
 msgstr "Következő képkocka"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous frame"
+msgid "Previous Frame"
 msgstr "Előző képkocka"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Undo last seek"
+msgid "Undo Last Seek"
 msgstr "Utolsó ugrás visszavonása"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen"
+msgid "Toggle Fullscreen"
 msgstr "Teljes képernyő be/ki"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1654,35 +1654,35 @@ msgid "Video"
 msgstr "Videó"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen (F11)"
+msgid "Toggle Fullscreen (F11)"
 msgstr "Teljes képernyő be/ki (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Exit fullscreen"
+msgid "Exit Fullscreen"
 msgstr "Kilépés a teljes képernyőből"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle deinterlace"
+msgid "Toggle Deinterlace"
 msgstr "Sorkihagyás-mentesítés be/ki"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle hardware decoding"
+msgid "Toggle Hardware Decoding"
 msgstr "Hardveres dekódolás be/ki"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase panscan"
+msgid "Increase Panscan"
 msgstr "Panscan növelése"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease panscan"
+msgid "Decrease Panscan"
 msgstr "Panscan csökkentése"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Crop video"
+msgid "Crop Video"
 msgstr "Videó vágása"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume up"
+msgid "Volume Up"
 msgstr "Hangerő növelése"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1692,19 +1692,19 @@ msgid "Audio"
 msgstr "Hang"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume down"
+msgid "Volume Down"
 msgstr "Hangerő csökkentése"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle mute"
+msgid "Toggle Mute"
 msgstr "Némítás be/ki"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle audio passthrough"
+msgid "Toggle Audio Passthrough"
 msgstr "Hang áteresztése be/ki"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle secondary subtitles"
+msgid "Toggle Secondary Subtitles"
 msgstr "Másodlagos feliratok be/ki"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1715,11 +1715,11 @@ msgid "Subtitles"
 msgstr "Feliratok"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next subtitle"
+msgid "Next Subtitle"
 msgstr "Következő felirat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous subtitle"
+msgid "Previous Subtitle"
 msgstr "Előző felirat"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1737,7 +1737,7 @@ msgid "Screenshots"
 msgstr "Képernyőképek"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle repeat mode"
+msgid "Cycle Repeat Mode"
 msgstr "Ismétlési mód váltása"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1752,7 +1752,7 @@ msgid "Open URL"
 msgstr "URL megnyitása"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Paste and play"
+msgid "Paste and Play"
 msgstr "Beillesztés és lejátszás"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1762,15 +1762,15 @@ msgid "Go to Time"
 msgstr "Ugrás időponthoz"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle edition"
+msgid "Cycle Edition"
 msgstr "Kiadás váltása"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle files sidebar"
+msgid "Toggle Files Sidebar"
 msgstr "Fájlok oldalsávjának be/ki"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle playlist sidebar"
+msgid "Toggle Playlist Sidebar"
 msgstr "Lejátszólista oldalsávjának be/ki"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -5475,9 +5475,6 @@ msgstr "Vágás eltávolítása"
 
 #~ msgid "Quiet and loud media play at a similar volume"
 #~ msgstr "A halk és hangos média hasonló hangerőn szól"
-
-#~ msgid "Toggle Shuffle"
-#~ msgstr "Keverés be/ki"
 
 #~ msgid "Voice Enhancement"
 #~ msgstr "Hangjavítás"

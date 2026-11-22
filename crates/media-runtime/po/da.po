@@ -80,22 +80,22 @@ msgstr "Afspilning"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 5 s"
+msgid "Seek Forward 5 s"
 msgstr "Spol 5 s frem"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 5 s"
+msgid "Seek Backward 5 s"
 msgstr "Spol 5 s tilbage"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 30 s"
+msgid "Seek Forward 30 s"
 msgstr "Spol 30 s frem"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 30 s"
+msgid "Seek Backward 30 s"
 msgstr "Spol 30 s tilbage"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -109,11 +109,11 @@ msgid "Previous Track"
 msgstr "Forrige nummer"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Next Track (single key)"
+msgid "Next Track (Single Key)"
 msgstr "Næste nummer (enkelt tast)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Previous Track (single key)"
+msgid "Previous Track (Single Key)"
 msgstr "Forrige nummer (enkelt tast)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -151,7 +151,7 @@ msgstr "Equalizer"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
+msgid "Toggle Shuffle"
 msgstr "Slå tilfældig rækkefølge til/fra"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -1595,47 +1595,47 @@ msgid "Open the player window maximized"
 msgstr "Åbn afspillervinduet maksimeret"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase speed"
+msgid "Increase Speed"
 msgstr "Øg hastighed"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease speed"
+msgid "Decrease Speed"
 msgstr "Sænk hastighed"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Reset speed to 1×"
+msgid "Reset Speed to 1×"
 msgstr "Nulstil hastighed til 1×"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next chapter"
+msgid "Next Chapter"
 msgstr "Næste kapitel"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous chapter"
+msgid "Previous Chapter"
 msgstr "Forrige kapitel"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next in playlist"
+msgid "Next in Playlist"
 msgstr "Næste på afspilningslisten"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous in playlist"
+msgid "Previous in Playlist"
 msgstr "Forrige på afspilningslisten"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next frame"
+msgid "Next Frame"
 msgstr "Næste billede"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous frame"
+msgid "Previous Frame"
 msgstr "Forrige billede"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Undo last seek"
+msgid "Undo Last Seek"
 msgstr "Fortryd seneste spoling"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen"
+msgid "Toggle Fullscreen"
 msgstr "Slå fuldskærm til/fra"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1645,35 +1645,35 @@ msgid "Video"
 msgstr "Video"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen (F11)"
+msgid "Toggle Fullscreen (F11)"
 msgstr "Slå fuldskærm til/fra (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Exit fullscreen"
+msgid "Exit Fullscreen"
 msgstr "Afslut fuldskærm"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle deinterlace"
+msgid "Toggle Deinterlace"
 msgstr "Slå deinterlacing til/fra"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle hardware decoding"
+msgid "Toggle Hardware Decoding"
 msgstr "Slå hardwaredekodning til/fra"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase panscan"
+msgid "Increase Panscan"
 msgstr "Øg panscan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease panscan"
+msgid "Decrease Panscan"
 msgstr "Sænk panscan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Crop video"
+msgid "Crop Video"
 msgstr "Beskær video"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume up"
+msgid "Volume Up"
 msgstr "Skru op for lyden"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1683,19 +1683,19 @@ msgid "Audio"
 msgstr "Lyd"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume down"
+msgid "Volume Down"
 msgstr "Skru ned for lyden"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle mute"
+msgid "Toggle Mute"
 msgstr "Slå lyd fra/til"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle audio passthrough"
+msgid "Toggle Audio Passthrough"
 msgstr "Slå lyd-passthrough til/fra"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle secondary subtitles"
+msgid "Toggle Secondary Subtitles"
 msgstr "Slå sekundære undertekster til/fra"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1706,11 +1706,11 @@ msgid "Subtitles"
 msgstr "Undertekster"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next subtitle"
+msgid "Next Subtitle"
 msgstr "Næste undertekst"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous subtitle"
+msgid "Previous Subtitle"
 msgstr "Forrige undertekst"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1728,7 +1728,7 @@ msgid "Screenshots"
 msgstr "Skærmbilleder"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle repeat mode"
+msgid "Cycle Repeat Mode"
 msgstr "Skift gentagelsestilstand"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1743,7 +1743,7 @@ msgid "Open URL"
 msgstr "Åbn URL"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Paste and play"
+msgid "Paste and Play"
 msgstr "Indsæt og afspil"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1753,15 +1753,15 @@ msgid "Go to Time"
 msgstr "Gå til tidspunkt"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle edition"
+msgid "Cycle Edition"
 msgstr "Skift udgave"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle files sidebar"
+msgid "Toggle Files Sidebar"
 msgstr "Slå filsidepanel til/fra"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle playlist sidebar"
+msgid "Toggle Playlist Sidebar"
 msgstr "Slå afspilningslistens sidepanel til/fra"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -5435,9 +5435,6 @@ msgstr "Fjern dette klip"
 
 #~ msgid "Quiet and loud media play at a similar volume"
 #~ msgstr "Stille og høje medier afspilles med samme lydstyrke"
-
-#~ msgid "Toggle Shuffle"
-#~ msgstr "Slå tilfældig rækkefølge til/fra"
 
 #~ msgid "Voice Enhancement"
 #~ msgstr "Stemmeforbedring"

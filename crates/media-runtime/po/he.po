@@ -81,22 +81,22 @@ msgstr "ניגון"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 5 s"
+msgid "Seek Forward 5 s"
 msgstr "דילוג קדימה 5 שניות"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 5 s"
+msgid "Seek Backward 5 s"
 msgstr "דילוג אחורה 5 שניות"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 30 s"
+msgid "Seek Forward 30 s"
 msgstr "דילוג קדימה 30 שניות"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 30 s"
+msgid "Seek Backward 30 s"
 msgstr "דילוג אחורה 30 שניות"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -110,11 +110,11 @@ msgid "Previous Track"
 msgstr "הרצועה הקודמת"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Next Track (single key)"
+msgid "Next Track (Single Key)"
 msgstr "הרצועה הבאה (מקש יחיד)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Previous Track (single key)"
+msgid "Previous Track (Single Key)"
 msgstr "הרצועה הקודמת (מקש יחיד)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -152,7 +152,7 @@ msgstr "אקולייזר"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
+msgid "Toggle Shuffle"
 msgstr "החלפת מצב ערבוב"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -1560,47 +1560,47 @@ msgid "Open the player window maximized"
 msgstr "לפתוח את חלון הנגן במצב מוגדל"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase speed"
+msgid "Increase Speed"
 msgstr "הגברת מהירות"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease speed"
+msgid "Decrease Speed"
 msgstr "הפחתת מהירות"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Reset speed to 1×"
+msgid "Reset Speed to 1×"
 msgstr "איפוס המהירות ל-1×"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next chapter"
+msgid "Next Chapter"
 msgstr "הפרק הבא"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous chapter"
+msgid "Previous Chapter"
 msgstr "הפרק הקודם"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next in playlist"
+msgid "Next in Playlist"
 msgstr "הבא ברשימה"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous in playlist"
+msgid "Previous in Playlist"
 msgstr "הקודם ברשימה"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next frame"
+msgid "Next Frame"
 msgstr "הפריים הבא"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous frame"
+msgid "Previous Frame"
 msgstr "הפריים הקודם"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Undo last seek"
+msgid "Undo Last Seek"
 msgstr "ביטול הדילוג האחרון"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen"
+msgid "Toggle Fullscreen"
 msgstr "החלפת מצב מסך מלא"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1610,35 +1610,35 @@ msgid "Video"
 msgstr "וידאו"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen (F11)"
+msgid "Toggle Fullscreen (F11)"
 msgstr "החלפת מצב מסך מלא (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Exit fullscreen"
+msgid "Exit Fullscreen"
 msgstr "יציאה ממסך מלא"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle deinterlace"
+msgid "Toggle Deinterlace"
 msgstr "החלפת מצב הסרת שזירה"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle hardware decoding"
+msgid "Toggle Hardware Decoding"
 msgstr "החלפת מצב פענוח חומרתי"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase panscan"
+msgid "Increase Panscan"
 msgstr "הגדלת panscan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease panscan"
+msgid "Decrease Panscan"
 msgstr "הקטנת panscan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Crop video"
+msgid "Crop Video"
 msgstr "חיתוך הווידאו"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume up"
+msgid "Volume Up"
 msgstr "הגברת עוצמת הקול"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1648,19 +1648,19 @@ msgid "Audio"
 msgstr "שמע"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume down"
+msgid "Volume Down"
 msgstr "הנמכת עוצמת הקול"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle mute"
+msgid "Toggle Mute"
 msgstr "החלפת מצב השתקה"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle audio passthrough"
+msgid "Toggle Audio Passthrough"
 msgstr "החלפת מצב העברת שמע ישירה"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle secondary subtitles"
+msgid "Toggle Secondary Subtitles"
 msgstr "החלפת מצב כתוביות משניות"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1671,11 +1671,11 @@ msgid "Subtitles"
 msgstr "כתוביות"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next subtitle"
+msgid "Next Subtitle"
 msgstr "הכתובית הבאה"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous subtitle"
+msgid "Previous Subtitle"
 msgstr "הכתובית הקודמת"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1693,7 +1693,7 @@ msgid "Screenshots"
 msgstr "צילומי מסך"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle repeat mode"
+msgid "Cycle Repeat Mode"
 msgstr "מעבר בין מצבי חזרה"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1708,7 +1708,7 @@ msgid "Open URL"
 msgstr "פתיחת כתובת URL"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Paste and play"
+msgid "Paste and Play"
 msgstr "הדבקה וניגון"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1718,15 +1718,15 @@ msgid "Go to Time"
 msgstr "מעבר לזמן"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle edition"
+msgid "Cycle Edition"
 msgstr "מעבר בין מהדורות"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle files sidebar"
+msgid "Toggle Files Sidebar"
 msgstr "הצגה/הסתרה של סרגל הצד של הקבצים"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle playlist sidebar"
+msgid "Toggle Playlist Sidebar"
 msgstr "הצגה/הסתרה של סרגל הצד של רשימת ההשמעה"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -5373,9 +5373,6 @@ msgstr "הסרת חיתוך זה"
 
 #~ msgid "Quiet and loud media play at a similar volume"
 #~ msgstr "מדיה שקטה וחזקה מתנגנת בעוצמה דומה"
-
-#~ msgid "Toggle Shuffle"
-#~ msgstr "החלפת מצב ערבוב"
 
 #~ msgid "Voice Enhancement"
 #~ msgstr "שיפור קול"

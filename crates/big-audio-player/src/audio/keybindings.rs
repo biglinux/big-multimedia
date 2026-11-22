@@ -18,28 +18,28 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     },
     ShortcutDef {
         action: "seek-forward",
-        display_name: gettext_noop("Seek forward 5 s"),
+        display_name: gettext_noop("Seek Forward 5 s"),
         category: gettext_noop("Playback"),
         default_accel: "Right",
         single_key: true,
     },
     ShortcutDef {
         action: "seek-backward",
-        display_name: gettext_noop("Seek backward 5 s"),
+        display_name: gettext_noop("Seek Backward 5 s"),
         category: gettext_noop("Playback"),
         default_accel: "Left",
         single_key: true,
     },
     ShortcutDef {
         action: "seek-forward-long",
-        display_name: gettext_noop("Seek forward 30 s"),
+        display_name: gettext_noop("Seek Forward 30 s"),
         category: gettext_noop("Playback"),
         default_accel: "<Shift>Right",
         single_key: true,
     },
     ShortcutDef {
         action: "seek-backward-long",
-        display_name: gettext_noop("Seek backward 30 s"),
+        display_name: gettext_noop("Seek Backward 30 s"),
         category: gettext_noop("Playback"),
         default_accel: "<Shift>Left",
         single_key: true,
@@ -60,14 +60,14 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     },
     ShortcutDef {
         action: "next-track-key",
-        display_name: gettext_noop("Next Track (single key)"),
+        display_name: gettext_noop("Next Track (Single Key)"),
         category: gettext_noop("Playback"),
         default_accel: "n",
         single_key: true,
     },
     ShortcutDef {
         action: "prev-track-key",
-        display_name: gettext_noop("Previous Track (single key)"),
+        display_name: gettext_noop("Previous Track (Single Key)"),
         category: gettext_noop("Playback"),
         default_accel: "p",
         single_key: true,
@@ -112,7 +112,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     // Queue
     ShortcutDef {
         action: "toggle-shuffle",
-        display_name: gettext_noop("Toggle shuffle"),
+        display_name: gettext_noop("Toggle Shuffle"),
         category: gettext_noop("Queue"),
         default_accel: "<Ctrl>s",
         single_key: false,
