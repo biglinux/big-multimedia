@@ -148,7 +148,7 @@ msgstr "Biblioteka"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Equalizer"
-msgstr "Equalizer"
+msgstr "Ekvilizator"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -189,7 +189,7 @@ msgstr "Traženje, odabir i pronalazak pjesme koja se reproducira"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Music folders and the equalizer"
-msgstr "Mape glazbe i equalizer"
+msgstr "Mape glazbe i ekvilizator"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Shuffle, repeat and undo queue changes"
@@ -4006,8 +4006,8 @@ msgid ""
 msgstr ""
 "Postavke i izgled vraćaju se na zadane vrijednosti. Mape biblioteke, "
 "tipkovnički prečaci, glasnoća, nasumična reprodukcija te razine glasa i "
-"equalizera zadržavaju se. Video izlaz, Izlaz zvuka i prilagođene mpv opcije "
-"primjenjuju se nakon ponovnog otvaranja playera."
+"ekvilizatora zadržavaju se. Video izlaz, Izlaz zvuka i prilagođene mpv "
+"opcije primjenjuju se nakon ponovnog otvaranja playera."
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
@@ -4216,7 +4216,7 @@ msgstr "Profil"
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #, rust-format
 msgid "Equalizer, {band}"
-msgstr "Equalizer, {band}"
+msgstr "Ekvilizator, {band}"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Bass"

@@ -569,7 +569,7 @@ msgstr "Sekoitus"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Repeat"
-msgstr "Toisto uudelleen"
+msgstr "Toista uudelleen"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs

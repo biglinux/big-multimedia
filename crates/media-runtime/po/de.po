@@ -563,7 +563,7 @@ msgstr "Pause"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
-msgstr "Zurück"
+msgstr "Vorheriger"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -571,7 +571,7 @@ msgstr "Zurück"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
-msgstr "Weiter"
+msgstr "Nächster"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
