@@ -1,5 +1,5 @@
 //! The player while a TV plays what it sent: the card over the video, the
-//! controls bar showing and driving the TV, and "Use the player", which leaves
+//! controls bar showing and driving the TV, and "Use the Player", which leaves
 //! the TV playing and gives the controls back to mpv.
 
 use super::playback::seek_fraction;
@@ -96,7 +96,7 @@ impl VideoShell {
         self.tv_was_released = self.tv.released();
     }
 
-    /// "Use the player": the TV plays on; the player picks up where it is.
+    /// "Use the Player": the TV plays on; the player picks up where it is.
     fn release_tv(&mut self) {
         self.tv_pill.popdown();
         let Some(state) = self.tv.attached() else {
@@ -121,7 +121,7 @@ impl VideoShell {
         self.tv.attach();
     }
 
-    /// "Watch here too" and back: the player plays the TV's file in step
+    /// "Watch Here Too" and back: the player plays the TV's file in step
     /// with it, muted (both at once would echo, a TV being a second or more
     /// behind), or waits paused for the TV again.
     fn toggle_tv_here(&mut self) {
@@ -149,7 +149,7 @@ impl VideoShell {
         self.on_tv_changed();
     }
 
-    /// Leave "Watch here too", giving the player its sound back.
+    /// Leave "Watch Here Too", giving the player its sound back.
     fn stop_here(&mut self) {
         if let (Some(muted), Some(mpv)) = (self.tv_here.take(), self.mpv.borrow().as_ref()) {
             mpv.set_mute(muted);
@@ -194,7 +194,7 @@ impl VideoShell {
         current.is_some() && current == self.tv.source()
     }
 
-    /// "Show this one on the TV": the TV plays what the player holds, from
+    /// "Show This One on the TV": the TV plays what the player holds, from
     /// where the player is, and the controls drive the TV again.
     fn replace_tv(&mut self) {
         self.tv_pill.popdown();
@@ -222,7 +222,7 @@ impl VideoShell {
         );
     }
 
-    /// "Play the TV's here": open in the player what the TV plays, at the
+    /// "Play the TV's Here": open in the player what the TV plays, at the
     /// TV's point. The TV plays on; the player stays free.
     fn follow_tv(&mut self) {
         self.tv_pill.popdown();
@@ -255,7 +255,7 @@ impl VideoShell {
         }
     }
 
-    /// The TV's file loaded after "Play the TV's here": catch up with the TV.
+    /// The TV's file loaded after "Play the TV's Here": catch up with the TV.
     pub(super) fn tv_catch_up_loaded(&mut self) {
         if !std::mem::take(&mut self.tv_catch_up) || !self.holds_the_tvs() {
             return;

@@ -39,7 +39,7 @@ pub fn present_cut_edit_dialog(
         .build();
 
     let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Edit cut"))
+        .title(i18n("Edit Cut"))
         .content_width(440)
         .content_height(360)
         .build();
@@ -83,7 +83,7 @@ fn cut_range_group(
     duration: f64,
     playhead: Rc<dyn Fn() -> f64>,
 ) -> (adw::PreferencesGroup, gtk::SpinButton, gtk::SpinButton) {
-    let group = BigPreferencesGroupSpec::new(i18n("Cut range"))
+    let group = BigPreferencesGroupSpec::new(i18n("Cut Range"))
         .description(i18n(
             "Use the clock buttons to copy the current playback position",
         ))

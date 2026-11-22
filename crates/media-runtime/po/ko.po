@@ -312,7 +312,7 @@ msgid "Music"
 msgstr "음악"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Same volume across songs"
+msgid "Same Volume Across Songs"
 msgstr "곡 간 음량 맞추기"
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -409,11 +409,11 @@ msgid "Press Mark at the start and end of each cut"
 msgstr "각 구간의 시작과 끝에서 표시를 누르세요"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Add Current Folder to Music Library"
 msgstr "현재 폴더를 음악 라이브러리에 추가"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "이 폴더를 음악 라이브러리에 추가"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -588,7 +588,7 @@ msgstr "속도"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer voice"
+msgid "Clearer Voice"
 msgstr "더 또렷한 목소리"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -639,7 +639,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
+msgid "Export Playlist"
 msgstr "재생 목록 내보내기"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -741,7 +741,7 @@ msgid "This podcast has no episodes to play."
 msgstr "이 팟캐스트에는 재생할 에피소드가 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "녹음을 저장했습니다"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -775,7 +775,7 @@ msgstr "닫기"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open file"
+msgid "Open File"
 msgstr "파일 열기"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -850,7 +850,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
+msgid "Add to Playlist"
 msgstr "재생 목록에 추가"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -894,12 +894,12 @@ msgstr "라이브러리 검색"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music folders"
+msgid "Music Folders"
 msgstr "음악 폴더"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "사용할 수 없는 파일 검토"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -916,7 +916,7 @@ msgstr ""
 "과 평점은 사용할 수 없는 파일을 직접 검토하기 전까지 유지됩니다."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "아직 추가된 폴더가 없습니다"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1188,7 +1188,7 @@ msgid "About"
 msgstr "정보"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "대기열에 에피소드 없음"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1196,7 +1196,7 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "왼쪽에서 팟캐스트를 선택하면 해당 에피소드가 대기열에 추가됩니다."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "여기에 트랙 놓기"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1213,7 +1213,7 @@ msgid "The list is not playing."
 msgstr "목록은 재생되고 있지 않습니다."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "목록 재생"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1230,7 +1230,7 @@ msgstr ""
 "지원 형식: MP3, FLAC, OGG, M4A, OPUS, WAV 등."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
+msgid "Open Files"
 msgstr "파일 열기"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1242,7 +1242,7 @@ msgid "Audio Files"
 msgstr "오디오 파일"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "빠른 팁"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1274,7 +1274,7 @@ msgid "Edit / Convert…"
 msgstr "편집 / 변환…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "영구 삭제"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1356,11 +1356,11 @@ msgid "Load"
 msgstr "불러오기"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "재생 목록 이름 바꾸기"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "재생 목록 삭제"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1391,7 +1391,7 @@ msgid "Loading…"
 msgstr "불러오는 중…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "라이브러리 스캔 중"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1415,7 +1415,7 @@ msgstr ""
 "며 미디어 파일은 삭제되지 않습니다."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "스캔 취소"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1467,19 +1467,19 @@ msgid "Checking the library…"
 msgstr "라이브러리 확인 중…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "검토 다시 시작"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "다시 확인"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "계속 확인"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "선택한 레코드 제거"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1528,7 +1528,7 @@ msgid "Remove selected library records?"
 msgstr "선택한 라이브러리 레코드를 제거하시겠습니까?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
+msgid "Remove Records"
 msgstr "레코드 제거"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1719,7 +1719,7 @@ msgstr "붙여넣고 재생"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "시간으로 이동"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1736,7 +1736,7 @@ msgstr "재생 목록 사이드바 전환"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media information"
+msgid "Media Information"
 msgstr "미디어 정보"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1797,7 +1797,7 @@ msgid "Fullscreen"
 msgstr "전체 화면"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "상단 표시줄"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1805,7 +1805,7 @@ msgid "Video Title"
 msgstr "비디오 제목"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "하단 표시줄"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -2007,7 +2007,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "품질 프리셋을 선택하세요. 품질이 높을수록 GPU를 더 많이 사용합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
+msgid "Shaders not Installed"
 msgstr "셰이더가 설치되지 않음"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2015,7 +2015,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "내장 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
+msgid "Neural Upscaler Shaders not Installed"
 msgstr "신경망 업스케일러 셰이더가 설치되지 않음"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2024,7 +2024,7 @@ msgstr ""
 "신경망 업스케일링 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
+msgid "Anime4K Shaders not Installed"
 msgstr "Anime4K 셰이더가 설치되지 않음"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2217,7 +2217,7 @@ msgstr ""
 "다."
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "채널 없음"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2358,7 +2358,7 @@ msgstr ""
 "Multimedia IPTV provider” 항목은 키 모음 관리자에서 삭제할 수 있습니다."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "아직 제공업체가 없습니다"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2451,7 +2451,7 @@ msgstr ""
 "비밀번호가 키 모음에 저장되어 있습니다. 유지하려면 비밀번호를 비워 두세요."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "HTTP 헤더 (선택 사항)"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2583,7 +2583,7 @@ msgid "Bottom"
 msgstr "아래"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "자르기 초기화"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -3332,7 +3332,7 @@ msgid "Turns off effects and shaders for very old graphics cards"
 msgstr "매우 오래된 그래픽 카드를 위해 효과와 셰이더를 끕니다"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "다음에 재생"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3341,16 +3341,16 @@ msgstr "이름 바꾸기…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "휴지통으로 이동"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "재생 목록에서 제거"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "포함된 폴더 열기"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3358,11 +3358,11 @@ msgid "Add Files"
 msgstr "파일 추가"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "폴더에서 선택"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "재생 목록이 비어 있습니다"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3410,11 +3410,11 @@ msgid "Video files"
 msgstr "비디오 파일"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "역순"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "하위 폴더 포함"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3422,15 +3422,15 @@ msgid "Sort by"
 msgstr "정렬 기준"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "재생 목록 저장…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "재생 목록 불러오기…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "재생 목록 비우기"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3519,7 +3519,7 @@ msgid "Home folder"
 msgstr "홈 폴더"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "폴더 선택…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3549,7 +3549,7 @@ msgid "Back"
 msgstr "뒤로"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "비디오 폴더"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3566,7 +3566,7 @@ msgid "Remove {}"
 msgstr "{} 제거"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "폴더 추가…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3574,7 +3574,7 @@ msgid "Add a Video Folder"
 msgstr "비디오 폴더 추가"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "표준 폴더 사용"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3611,7 +3611,7 @@ msgstr "{}에서 멈춤"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "TV 볼륨"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3671,7 +3671,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
+msgid "PC Volume"
 msgstr "PC 볼륨"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3877,7 +3877,7 @@ msgid "Online Video Quality"
 msgstr "온라인 비디오 품질"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "이 품질 사용"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -3953,21 +3953,21 @@ msgstr "네트워크 스트림은 내보낼 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "확대/축소 및 위치"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "효과 및 필터"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "이 비디오 정보"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "정지 시각 설정…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -3980,7 +3980,7 @@ msgid "{current} of {total}"
 msgstr "{current} / {total}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "온라인 화질"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4000,7 +4000,7 @@ msgid "Changed"
 msgstr "변경됨"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Back to Normal"
 msgstr "기본값으로 되돌리기"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4013,7 +4013,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "화면과 소리에 대한 모든 변경 사항을 되돌립니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "챕터로 이동"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4191,7 +4191,7 @@ msgid "Cleans the voice better"
 msgstr "목소리를 더 깨끗하게 정리함"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only voices"
+msgid "Only Voices"
 msgstr "목소리만"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4287,7 +4287,7 @@ msgid "Search again"
 msgstr "다시 검색"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "이 네트워크의 TV"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4336,11 +4336,11 @@ msgid "Playing on the TV"
 msgstr "TV에서 재생 중"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
+msgid "Stop Sending"
 msgstr "전송 중지"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
+msgid "Use the Player"
 msgstr "플레이어 사용"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4349,7 +4349,7 @@ msgstr ""
 "TV는 계속 재생하고, 플레이어는 이 비디오나 다른 비디오에 사용할 수 있습니다."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
+msgid "Show This One on the TV"
 msgstr "이것을 TV에 표시"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4357,7 +4357,7 @@ msgid "The TV plays what is in the player now, from where it is."
 msgstr "TV에서 지금 플레이어에 있는 내용을 현재 위치부터 재생합니다."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
+msgid "Play the TV's Here"
 msgstr "TV 재생 내용을 여기서 재생"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4365,7 +4365,7 @@ msgid "The player opens what the TV plays, at the same point."
 msgstr "플레이어에서 TV가 재생하는 내용을 같은 위치에서 엽니다."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
+msgid "Watch Here Too"
 msgstr "여기서도 시청"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4441,7 +4441,7 @@ msgstr ""
 "요. 기존 파일은 덮어쓰지 않았습니다."
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "재생 목록 내보내기"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
@@ -4506,11 +4506,11 @@ msgstr ""
 "해당 작업은 취소되지 않습니다."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "대기 중인 작업을 마무리하는 중"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "열어 두기"
 
 #: crates/media-runtime/src/settings/saving.rs
@@ -4523,11 +4523,11 @@ msgstr ""
 "습니다."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
+msgid "Some Changes Are not Confirmed as Saved"
 msgstr "저장이 확인되지 않은 변경 사항이 있습니다"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "저장되지 않은 변경 사항 없이 계속"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4798,7 +4798,7 @@ msgid "Sound"
 msgstr "소리"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even volume"
+msgid "Even Volume"
 msgstr "균일한 음량"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -4860,7 +4860,7 @@ msgstr "시작과 끝은 0.1초 이상 떨어져 있어야 합니다"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
+msgid "Edit Cut"
 msgstr "자르기 편집"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4868,7 +4868,7 @@ msgid "Apply"
 msgstr "적용"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "자르기 범위"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4944,7 +4944,7 @@ msgid "Search podcasts"
 msgstr "팟캐스트 검색"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "RSS 피드 추가"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5125,11 +5125,11 @@ msgstr ""
 "카메라로 QR 코드를 스캔하면 리모컨이 열립니다."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "웹 리모컨 사용"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "QR 코드"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5151,7 +5151,7 @@ msgstr ""
 "이쪽에서 따로 설정할 필요는 없습니다."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "휴대폰에 KDE Connect 설치"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5163,7 +5163,7 @@ msgstr ""
 "공유가 양방향으로 작동합니다."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "KDE Connect 다운로드 페이지 열기"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5190,7 +5190,7 @@ msgid "en"
 msgstr "ko"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "리모컨"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5374,35 +5374,11 @@ msgstr "이 구간 제거"
 #~ msgid "Voice Enhancement"
 #~ msgstr "음성 향상"
 
-#~ msgid "Export Playlist"
-#~ msgstr "재생 목록 내보내기"
-
-#~ msgid "Open File"
-#~ msgstr "파일 열기"
-
-#~ msgid "Add to Playlist"
-#~ msgstr "재생 목록에 추가"
-
 #~ msgid "Add Music Folder"
 #~ msgstr "음악 폴더 추가"
 
-#~ msgid "Music Folders"
-#~ msgstr "음악 폴더"
-
-#~ msgid "Open Files"
-#~ msgstr "파일 열기"
-
-#~ msgid "Rename Playlist"
-#~ msgstr "재생 목록 이름 바꾸기"
-
 #~ msgid "Play/Pause"
 #~ msgstr "재생/일시 정지"
-
-#~ msgid "Media Information"
-#~ msgstr "미디어 정보"
-
-#~ msgid "Go to Time"
-#~ msgstr "시간으로 이동"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "윤곽선 및 그림자"
@@ -5413,14 +5389,8 @@ msgstr "이 구간 제거"
 #~ msgid "Preset:"
 #~ msgstr "프리셋:"
 
-#~ msgid "Add RSS Feed"
-#~ msgstr "RSS 피드 추가"
-
 #~ msgid "This will permanently delete"
 #~ msgstr "다음 항목을 영구적으로 삭제합니다"
-
-#~ msgid "Edit Cut"
-#~ msgstr "자르기 편집"
 
 #~ msgid "Clear cuts"
 #~ msgstr "자르기 구간 지우기"
@@ -5529,9 +5499,6 @@ msgstr "이 구간 제거"
 
 #~ msgid "Use current position"
 #~ msgstr "현재 위치 사용"
-
-#~ msgid "Play Next"
-#~ msgstr "다음에 재생"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "태그 편집…"

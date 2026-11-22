@@ -335,7 +335,7 @@ impl Component for AudioPlaybackBar {
             AudioPlaybackBarInput::SetVolumeOfTv(tv) => {
                 use big_media_components::text::text;
                 let label = if tv {
-                    text("TV volume")
+                    text("TV Volume")
                 } else {
                     text("Volume")
                 };

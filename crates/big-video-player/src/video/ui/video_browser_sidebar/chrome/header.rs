@@ -172,12 +172,12 @@ fn build_options_menu(state: &Rc<BrowserState>, mode: SidebarMode) -> gtk::MenuB
                     "video-sidebar-sort-dir",
                     || {
                         let direction = gio::Menu::new();
-                        direction.append(Some(&i18n("Reverse order")), Some("pl.reverse"));
+                        direction.append(Some(&i18n("Reverse Order")), Some("pl.reverse"));
                         direction
                     },
                 );
                 let folder = gio::Menu::new();
-                folder.append(Some(&i18n("Include subfolders")), Some("pl.recursive"));
+                folder.append(Some(&i18n("Include Subfolders")), Some("pl.recursive"));
                 folder.append_submenu(Some(&i18n("Sort by")), &sort);
                 folder
             });
@@ -205,9 +205,9 @@ fn build_options_menu(state: &Rc<BrowserState>, mode: SidebarMode) -> gtk::MenuB
             );
             big_gtk_kit::menu::append_shared_section(&menu, None, "video-playlist-file", || {
                 let file = gio::Menu::new();
-                file.append(Some(&i18n("Save playlist…")), Some("pl.save"));
-                file.append(Some(&i18n("Load playlist…")), Some("pl.load"));
-                file.append(Some(&i18n("Clear playlist")), Some("pl.clear"));
+                file.append(Some(&i18n("Save Playlist…")), Some("pl.save"));
+                file.append(Some(&i18n("Load Playlist…")), Some("pl.load"));
+                file.append(Some(&i18n("Clear Playlist")), Some("pl.clear"));
                 file
             });
         }

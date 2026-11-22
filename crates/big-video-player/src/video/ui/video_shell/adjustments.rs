@@ -1,7 +1,7 @@
 //! "Active adjustments": every change from the normal picture and sound,
 //! named in words. A small pill beside the header's settings button says
 //! one is on (like the "No sound" pill), without covering the video; the
-//! settings panel lists them, each with its ×, and "Back to normal".
+//! settings panel lists them, each with its ×, and "Back to Normal".
 //!
 //! mpv (and, for the equalizer, `Settings`) stays the source of truth: the
 //! list is re-read from it whenever the controls appear or a dialog closes.
@@ -46,7 +46,7 @@ pub enum Adjustment {
     VideoEffects(Vec<String>),
     /// The saved upscaler, neural upscaler and Anime4K preset.
     ImageEnhancement([String; 3]),
-    /// Seconds left; a timer is a plan, not a change, so "Back to normal"
+    /// Seconds left; a timer is a plan, not a change, so "Back to Normal"
     /// leaves it.
     SleepTimer(u32),
 }

@@ -101,9 +101,9 @@ fn saved_row_formats_counts_and_minutes() {
         SavedPlaylistRowSpec {
             title: "Road Mix".to_string(),
             load_label: "Load",
-            rename_tooltip: "Rename playlist: Road Mix".to_string(),
-            export_tooltip: "Export playlist: Road Mix".to_string(),
-            delete_tooltip: "Delete playlist: Road Mix".to_string(),
+            rename_tooltip: "Rename Playlist: Road Mix".to_string(),
+            export_tooltip: "Export Playlist: Road Mix".to_string(),
+            delete_tooltip: "Delete Playlist: Road Mix".to_string(),
         }
     );
     assert_eq!(
@@ -133,7 +133,7 @@ fn name_prompts_keep_their_copy() {
     assert_eq!(
         rename_playlist_prompt_spec("Road Mix"),
         BigNamePromptSpec {
-            title: "Rename playlist".into(),
+            title: "Rename Playlist".into(),
             description: Some("New name".into()),
             entry_title: "Playlist name".into(),
             prefill: "Road Mix".to_string(),

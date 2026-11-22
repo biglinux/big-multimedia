@@ -1,6 +1,6 @@
 //! The player while a TV plays what it sent: the strip above the transport,
 //! the transport showing and driving the TV, the queue following it there,
-//! and "Use the player", which leaves the TV playing and gives the transport
+//! and "Use the Player", which leaves the TV playing and gives the transport
 //! back to mpv.
 
 use super::playback::volume_indicator;
@@ -15,7 +15,7 @@ impl AudioShell {
             TvCardAction::ToggleRelease => self.toggle_tv_release(),
             TvCardAction::Replace => self.replace_tv(),
             TvCardAction::Follow => self.follow_tv(),
-            // The strip offers no "Watch here too": there is no picture.
+            // The strip offers no "Watch Here Too": there is no picture.
             TvCardAction::Here => {}
         }
     }
@@ -62,7 +62,7 @@ impl AudioShell {
         self.tv_was_released = self.tv.released();
     }
 
-    /// "Use the player" (the TV plays on, the player picks up where it is) or
+    /// "Use the Player" (the TV plays on, the player picks up where it is) or
     /// "Control the TV" (the transport drives the TV again, the player pauses).
     fn toggle_tv_release(&mut self) {
         if self.tv.released() {
@@ -83,7 +83,7 @@ impl AudioShell {
         }
     }
 
-    /// "Show this one on the TV": the TV plays the player's track from where
+    /// "Show This One on the TV": the TV plays the player's track from where
     /// the player is, and the transport drives the TV again.
     fn replace_tv(&mut self) {
         let Some(state) = self.tv.playing() else {
@@ -113,7 +113,7 @@ impl AudioShell {
         );
     }
 
-    /// "Play the TV's here": play in the player the track the TV plays, at
+    /// "Play the TV's Here": play in the player the track the TV plays, at
     /// the TV's point. The TV plays on; the player stays free.
     fn follow_tv(&mut self) {
         let Some(source) = self.tv.source() else {
@@ -134,7 +134,7 @@ impl AudioShell {
         self.sync_current_to_panels();
     }
 
-    /// The TV's track loaded after "Play the TV's here": catch up with it.
+    /// The TV's track loaded after "Play the TV's Here": catch up with it.
     pub(super) fn tv_catch_up_loaded(&mut self) {
         if !std::mem::take(&mut self.tv_catch_up) {
             return;

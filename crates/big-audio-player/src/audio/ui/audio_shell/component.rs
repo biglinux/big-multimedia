@@ -114,8 +114,8 @@ impl Component for AudioShell {
                 fallback_dir: big_os_kit::xdg_dirs::user_dir(big_os_kit::xdg_dirs::UserDir::Music)
                     .or_else(|| big_os_kit::xdg_dirs::home_dir().map(|home| home.join("Music")))
                     .unwrap_or_else(|| PathBuf::from("/")),
-                add_current_label: i18n("Add current folder to Music Library"),
-                add_selected_label: i18n("Add this folder to Music Library"),
+                add_current_label: i18n("Add Current Folder to Music Library"),
+                add_selected_label: i18n("Add This Folder to Music Library"),
                 filter_placeholder: i18n("Filter files…"),
             })
             .forward(sender.input_sender(), AudioShellInput::Files);

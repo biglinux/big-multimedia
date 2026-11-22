@@ -313,7 +313,7 @@ msgid "Music"
 msgstr "Musica"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Same volume across songs"
+msgid "Same Volume Across Songs"
 msgstr "Stesso volume tra i brani"
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -417,11 +417,11 @@ msgid "Press Mark at the start and end of each cut"
 msgstr "Premi Segna all’inizio e alla fine di ogni taglio"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Add Current Folder to Music Library"
 msgstr "Aggiungi la cartella corrente alla libreria musicale"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "Aggiungi questa cartella alla libreria musicale"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -599,7 +599,7 @@ msgstr "Velocità"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer voice"
+msgid "Clearer Voice"
 msgstr "Voce più chiara"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -650,7 +650,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
+msgid "Export Playlist"
 msgstr "Esporta playlist"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -762,7 +762,7 @@ msgid "This podcast has no episodes to play."
 msgstr "Questo podcast non ha episodi da riprodurre."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "Registrazione salvata"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -796,7 +796,7 @@ msgstr "Chiudi"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open file"
+msgid "Open File"
 msgstr "Apri file"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -875,7 +875,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
+msgid "Add to Playlist"
 msgstr "Aggiungi a playlist"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -919,12 +919,12 @@ msgstr "Cerca nella libreria"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music folders"
+msgid "Music Folders"
 msgstr "Cartelle musicali"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "Controlla i file non disponibili"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -942,7 +942,7 @@ msgstr ""
 "vengono mantenute finché non controlli esplicitamente i file non disponibili."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "Nessuna cartella aggiunta"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1221,7 +1221,7 @@ msgid "About"
 msgstr "Informazioni"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "Nessun episodio in coda"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1229,7 +1229,7 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Scegli un podcast a sinistra per mettere in coda i suoi episodi."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "Rilascia le tracce qui"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1247,7 +1247,7 @@ msgid "The list is not playing."
 msgstr "La playlist non è in riproduzione."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "Riproduci la playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1265,7 +1265,7 @@ msgstr ""
 "Formati supportati: MP3, FLAC, OGG, M4A, OPUS, WAV e altri."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
+msgid "Open Files"
 msgstr "Apri file"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1277,7 +1277,7 @@ msgid "Audio Files"
 msgstr "File audio"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "Suggerimenti rapidi"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1309,7 +1309,7 @@ msgid "Edit / Convert…"
 msgstr "Modifica / Converti…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "Elimina definitivamente"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1392,11 +1392,11 @@ msgid "Load"
 msgstr "Carica"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "Rinomina playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "Elimina playlist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1427,7 +1427,7 @@ msgid "Loading…"
 msgstr "Caricamento…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "Scansione della libreria"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1451,7 +1451,7 @@ msgstr ""
 "confermate in precedenza e non elimina mai i file multimediali."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "Annulla scansione"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1505,19 +1505,19 @@ msgid "Checking the library…"
 msgstr "Controllo della libreria…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "Riavvia controllo"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "Ricontrolla"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "Continua il controllo"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "Rimuovi i record selezionati"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1568,7 +1568,7 @@ msgid "Remove selected library records?"
 msgstr "Rimuovere i record della libreria selezionati?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
+msgid "Remove Records"
 msgstr "Rimuovi record"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1762,7 +1762,7 @@ msgstr "Incolla e riproduci"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "Vai a tempo"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1779,7 +1779,7 @@ msgstr "Mostra/nascondi barra laterale della playlist"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media information"
+msgid "Media Information"
 msgstr "Informazioni sul contenuto multimediale"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1840,7 +1840,7 @@ msgid "Fullscreen"
 msgstr "Schermo intero"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "Barra superiore"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1848,7 +1848,7 @@ msgid "Video Title"
 msgstr "Titolo del video"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "Barra inferiore"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -2055,7 +2055,7 @@ msgstr ""
 "GPU"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
+msgid "Shaders not Installed"
 msgstr "Shader non installati"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2064,7 +2064,7 @@ msgstr ""
 "Installa il pacchetto big-media-runtime per ottenere gli shader integrati"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
+msgid "Neural Upscaler Shaders not Installed"
 msgstr "Shader dell’upscaler neurale non installati"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2074,7 +2074,7 @@ msgstr ""
 "neurale"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
+msgid "Anime4K Shaders not Installed"
 msgstr "Shader Anime4K non installati"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2269,7 +2269,7 @@ msgstr ""
 "può essere un preferito."
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "Nessun canale"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2415,7 +2415,7 @@ msgstr ""
 "gestore del portachiavi."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "Ancora nessun provider"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2510,7 +2510,7 @@ msgstr ""
 "mantenerla."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "Intestazioni HTTP (facoltativo)"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2641,7 +2641,7 @@ msgid "Bottom"
 msgstr "In basso"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "Ripristina ritaglio"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -3409,7 +3409,7 @@ msgid "Turns off effects and shaders for very old graphics cards"
 msgstr "Disattiva effetti e shader per schede grafiche molto vecchie"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "Riproduci successivo"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3418,16 +3418,16 @@ msgstr "Rinomina…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "Sposta nel cestino"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "Rimuovi dalla playlist"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "Apri cartella contenitore"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3435,11 +3435,11 @@ msgid "Add Files"
 msgstr "Aggiungi file"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "Scegli da una cartella"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "La tua playlist è vuota"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3487,11 +3487,11 @@ msgid "Video files"
 msgstr "File video"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "Ordine inverso"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "Includi sottocartelle"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3499,15 +3499,15 @@ msgid "Sort by"
 msgstr "Ordina per"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "Salva playlist…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "Carica playlist…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "Svuota playlist"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3598,7 +3598,7 @@ msgid "Home folder"
 msgstr "Cartella home"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "Scegli cartelle…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3630,7 +3630,7 @@ msgid "Back"
 msgstr "Indietro"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "Cartelle video"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3647,7 +3647,7 @@ msgid "Remove {}"
 msgstr "Rimuovi {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "Aggiungi una cartella…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3655,7 +3655,7 @@ msgid "Add a Video Folder"
 msgstr "Aggiungi una cartella video"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "Usa le cartelle standard"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3693,7 +3693,7 @@ msgstr "Interrotto a {}"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "Volume della TV"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3753,7 +3753,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
+msgid "PC Volume"
 msgstr "Volume del PC"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3960,7 +3960,7 @@ msgid "Online Video Quality"
 msgstr "Qualità dei video online"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "Usa questa qualità"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -4040,21 +4040,21 @@ msgstr "Impossibile esportare un flusso di rete"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "Zoom e posizione"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "Effetti e filtri"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "Informazioni su questo video"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "Interrompi dopo…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4067,7 +4067,7 @@ msgid "{current} of {total}"
 msgstr "{current} di {total}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "Qualità online"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4087,7 +4087,7 @@ msgid "Changed"
 msgstr "Modificato"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Back to Normal"
 msgstr "Torna normale"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4100,7 +4100,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "Annulla ogni modifica a immagine e audio"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "Vai a un capitolo"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4283,7 +4283,7 @@ msgid "Cleans the voice better"
 msgstr "Pulisce meglio la voce"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only voices"
+msgid "Only Voices"
 msgstr "Solo voci"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4379,7 +4379,7 @@ msgid "Search again"
 msgstr "Cerca di nuovo"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "TV su questa rete"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4428,11 +4428,11 @@ msgid "Playing on the TV"
 msgstr "In riproduzione sulla TV"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
+msgid "Stop Sending"
 msgstr "Interrompi l’invio"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
+msgid "Use the Player"
 msgstr "Usa il lettore"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4442,7 +4442,7 @@ msgstr ""
 "video."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
+msgid "Show This One on the TV"
 msgstr "Mostra questo sulla TV"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4450,7 +4450,7 @@ msgid "The TV plays what is in the player now, from where it is."
 msgstr "La TV riproduce ciò che è nel lettore ora, dal punto in cui si trova."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
+msgid "Play the TV's Here"
 msgstr "Riproduci qui quello della TV"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4458,7 +4458,7 @@ msgid "The player opens what the TV plays, at the same point."
 msgstr "Il lettore apre ciò che la TV riproduce, nello stesso punto."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
+msgid "Watch Here Too"
 msgstr "Guarda anche qui"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4539,7 +4539,7 @@ msgstr ""
 "nome di file; i file esistenti non sono stati sostituiti."
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "Esportazione playlist"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
@@ -4608,11 +4608,11 @@ msgstr ""
 "si chiuderà al termine. Tenerla aperta non annulla queste operazioni."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "Completamento delle operazioni in sospeso"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "Mantieni aperto"
 
 #: crates/media-runtime/src/settings/saving.rs
@@ -4625,11 +4625,11 @@ msgstr ""
 "come salvate."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
+msgid "Some Changes Are not Confirmed as Saved"
 msgstr "Alcune modifiche non risultano salvate"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "Continua senza salvare le modifiche"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4901,7 +4901,7 @@ msgid "Sound"
 msgstr "Audio"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even volume"
+msgid "Even Volume"
 msgstr "Volume uniforme"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -4965,7 +4965,7 @@ msgstr "L’inizio e la fine devono distare almeno 0,1 secondi"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
+msgid "Edit Cut"
 msgstr "Modifica taglio"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4973,7 +4973,7 @@ msgid "Apply"
 msgstr "Applica"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "Intervallo di taglio"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5051,7 +5051,7 @@ msgid "Search podcasts"
 msgstr "Cerca podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "Aggiungi feed RSS"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5235,11 +5235,11 @@ msgstr ""
 "il codice QR con la fotocamera del telefono per aprire il telecomando."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "Abilita telecomando web"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "Codice QR"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5262,7 +5262,7 @@ msgstr ""
 "configurazione aggiuntiva da parte nostra."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "Installa KDE Connect sul telefono"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5275,7 +5275,7 @@ msgstr ""
 "le direzioni."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "Apri la pagina di download di KDE Connect"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5301,7 +5301,7 @@ msgid "en"
 msgstr "it"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "Telecomando"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5489,35 +5489,11 @@ msgstr "Rimuovi questo taglio"
 #~ msgid "Voice Enhancement"
 #~ msgstr "Miglioramento della voce"
 
-#~ msgid "Export Playlist"
-#~ msgstr "Esporta playlist"
-
-#~ msgid "Open File"
-#~ msgstr "Apri file"
-
-#~ msgid "Add to Playlist"
-#~ msgstr "Aggiungi a playlist"
-
 #~ msgid "Add Music Folder"
 #~ msgstr "Aggiungi cartella musicale"
 
-#~ msgid "Music Folders"
-#~ msgstr "Cartelle musicali"
-
-#~ msgid "Open Files"
-#~ msgstr "Apri file"
-
-#~ msgid "Rename Playlist"
-#~ msgstr "Rinomina playlist"
-
 #~ msgid "Play/Pause"
 #~ msgstr "Riproduci/Pausa"
-
-#~ msgid "Media Information"
-#~ msgstr "Informazioni sul contenuto multimediale"
-
-#~ msgid "Go to Time"
-#~ msgstr "Vai a tempo"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "Contorno e ombra"
@@ -5528,14 +5504,8 @@ msgstr "Rimuovi questo taglio"
 #~ msgid "Preset:"
 #~ msgstr "Preset:"
 
-#~ msgid "Add RSS Feed"
-#~ msgstr "Aggiungi feed RSS"
-
 #~ msgid "This will permanently delete"
 #~ msgstr "Verrà eliminato definitivamente"
-
-#~ msgid "Edit Cut"
-#~ msgstr "Modifica taglio"
 
 #~ msgid "Clear cuts"
 #~ msgstr "Cancella tagli"
@@ -5645,9 +5615,6 @@ msgstr "Rimuovi questo taglio"
 
 #~ msgid "Use current position"
 #~ msgstr "Usa la posizione corrente"
-
-#~ msgid "Play Next"
-#~ msgstr "Riproduci successivo"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "Modifica tag…"

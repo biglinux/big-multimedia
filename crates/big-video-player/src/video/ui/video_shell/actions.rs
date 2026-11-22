@@ -123,7 +123,7 @@ pub(super) fn build_welcome_screen(sender: &ComponentSender<VideoShell>) -> gtk:
         .spacing(10)
         .margin_top(24)
         .build();
-    let open_file = welcome_button("folder-open-symbolic", &i18n("Open file"), sender, || {
+    let open_file = welcome_button("folder-open-symbolic", &i18n("Open File"), sender, || {
         VideoShellInput::ShowOpenFile
     });
     welcome_button_row.append(&open_file);

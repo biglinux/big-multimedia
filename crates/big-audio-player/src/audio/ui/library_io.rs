@@ -54,14 +54,14 @@ pub(super) fn show_manage_folders(
         MUSIC_FOLDERS_TIGHTENING_WIDTH,
     );
     page.root()
-        .update_property(&[gtk::accessible::Property::Label(&i18n("Music folders"))]);
+        .update_property(&[gtk::accessible::Property::Label(&i18n("Music Folders"))]);
 
     let content = page.content();
     content.set_spacing(14);
     content.append(&build_intro_label());
     content.append(&build_folders_card(parent, folders, sender));
     content.append(&build_tips_card());
-    let review = gtk::Button::with_label(&i18n("Review unavailable files"));
+    let review = gtk::Button::with_label(&i18n("Review Unavailable Files"));
     let out = sender.clone();
     review.connect_clicked(move |_| {
         let _ = out.output(LibraryPanelOutput::ReviewUnavailable);
@@ -69,7 +69,7 @@ pub(super) fn show_manage_folders(
     content.append(&review);
 
     let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Music folders"))
+        .title(i18n("Music Folders"))
         .content_width(MUSIC_FOLDERS_DIALOG_WIDTH)
         .content_height(MUSIC_FOLDERS_DIALOG_HEIGHT)
         .build();
@@ -149,11 +149,11 @@ fn build_folders_list(
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list".to_string()])
         .build();
-    list.update_property(&[gtk::accessible::Property::Label(&i18n("Music folders"))]);
+    list.update_property(&[gtk::accessible::Property::Label(&i18n("Music Folders"))]);
 
     if folders.is_empty() {
         let empty = BigDetailRow::new(
-            BigDetailRowSpec::new(i18n("No folders added yet"))
+            BigDetailRowSpec::new(i18n("No Folders Added Yet"))
                 .subtitle(i18n(
                     "Click the button below to add your first music folder",
                 ))

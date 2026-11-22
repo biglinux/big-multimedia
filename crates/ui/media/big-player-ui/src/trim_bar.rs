@@ -51,7 +51,7 @@ impl TrimBarLabels {
             export_tooltip: i18n("Export the marked cuts"),
             exit_trim_mode: i18n("Exit trim mode"),
             edit_cut_times: i18n("Edit cut times"),
-            edit_cut: i18n("Edit cut"),
+            edit_cut: i18n("Edit Cut"),
             remove_this_cut: i18n("Remove this cut"),
         }
     }

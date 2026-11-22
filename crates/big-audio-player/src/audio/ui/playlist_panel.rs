@@ -233,7 +233,7 @@ pub enum PlaylistPanelOutput {
         /// Dropped filesystem paths.
         paths: Vec<String>,
     },
-    /// First-run "Open files" picker chose audio files; shell imports + plays.
+    /// First-run "Open Files" picker chose audio files; shell imports + plays.
     OpenFiles(Vec<String>),
     /// Persist the queue column widths (`key=width,…`); the shell writes the
     /// settings key. Debounced to one emission per resize gesture.

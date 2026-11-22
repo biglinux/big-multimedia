@@ -67,7 +67,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     actions.append(&batch_button(
         state,
         "list-add-symbolic",
-        &i18n("Add to playlist"),
+        &i18n("Add to Playlist"),
         |state, sel| {
             state
                 .sender
@@ -78,7 +78,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     actions.append(&batch_button(
         state,
         "user-trash-symbolic",
-        &i18n("Move to trash"),
+        &i18n("Move to Trash"),
         |state, sel| {
             state
                 .sender

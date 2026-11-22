@@ -614,7 +614,7 @@ impl VideoShell {
     /// is loaded yet, start them. Pushes the updated queue back to the sidebar
     /// (which reveals Playlist mode).
     fn enqueue_paths(&mut self, paths: &[String]) {
-        // The queue holds each file once, as "Play next" keeps it: a second
+        // The queue holds each file once, as "Play Next" keeps it: a second
         // copy would make remove and play act on the first one.
         let mut seen: std::collections::HashSet<&str> =
             self.playlist_paths.iter().map(String::as_str).collect();

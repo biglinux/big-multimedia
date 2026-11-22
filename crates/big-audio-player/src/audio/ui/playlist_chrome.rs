@@ -128,7 +128,7 @@ fn main_menu() -> gio::Menu {
             "audio-menu-library",
             vec![
                 (i18n("Manage Playlists"), "win.show-manage-playlists"),
-                (i18n("Music folders"), "win.add-folder"),
+                (i18n("Music Folders"), "win.add-folder"),
             ],
         ),
         (
@@ -242,7 +242,7 @@ pub(super) fn build_empty_state(
 fn build_podcast_hint() -> adw::StatusPage {
     adw::StatusPage::builder()
         .icon_name("microphone-sensitivity-high-symbolic")
-        .title(i18n("No episodes queued"))
+        .title(i18n("No Episodes Queued"))
         .description(i18n("Choose a podcast on the left to queue its episodes."))
         .vexpand(true)
         .build()
@@ -252,7 +252,7 @@ fn build_podcast_hint() -> adw::StatusPage {
 fn build_drop_hint() -> adw::StatusPage {
     adw::StatusPage::builder()
         .icon_name("list-add-symbolic")
-        .title(i18n("Drop tracks here"))
+        .title(i18n("Drop Tracks Here"))
         .description(i18n(
             "Or double-click a track in the library, or select it and press Return.",
         ))
@@ -303,7 +303,7 @@ pub(super) fn build_radio_card(sender: &ComponentSender<PlaylistPanel>) -> Radio
     note.add_css_class("dim-label");
     root.append(&note);
     let play_list = build_button(
-        &BigButtonContentSpec::new("media-playback-start-symbolic", i18n("Play the list"))
+        &BigButtonContentSpec::new("media-playback-start-symbolic", i18n("Play the List"))
             .css_classes(["suggested-action", "pill"]),
     );
     play_list.set_halign(gtk::Align::Center);
@@ -369,8 +369,8 @@ fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
     container.append(&subtitle);
 
     let open_files_button = build_button(
-        &BigButtonContentSpec::new("document-open-symbolic", i18n("Open files"))
-            .accessible_label(i18n("Open files"))
+        &BigButtonContentSpec::new("document-open-symbolic", i18n("Open Files"))
+            .accessible_label(i18n("Open Files"))
             .css_classes(["suggested-action", "pill"]),
     );
     open_files_button.set_halign(gtk::Align::Center);
@@ -406,7 +406,7 @@ fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
         .build();
 
     let tips_header = gtk::Label::builder()
-        .label(i18n("Quick tips"))
+        .label(i18n("Quick Tips"))
         .halign(gtk::Align::Start)
         .build();
     tips_header.add_css_class("heading");

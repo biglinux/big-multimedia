@@ -35,7 +35,7 @@ pub fn show_playlist_export_result(parent: Option<&glib::WeakRef<gtk::Window>>, 
         return;
     };
     let dialog = big_gtk_kit::alert::Alert::builder()
-        .heading(i18n("Playlist export"))
+        .heading(i18n("Playlist Export"))
         .body(body)
         .build();
     dialog.add_response("close", &i18n("Close"));

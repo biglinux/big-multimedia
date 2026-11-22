@@ -229,7 +229,7 @@ fn show_delete_confirm(
 
     let group = BigPreferencesGroupSpec::untitled().build();
     let perm_row = adw::SwitchRow::builder()
-        .title(i18n("Delete permanently"))
+        .title(i18n("Delete Permanently"))
         .subtitle(i18n("Skip trash: cannot be undone"))
         .active(false)
         .build();

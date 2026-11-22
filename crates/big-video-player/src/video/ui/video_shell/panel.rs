@@ -38,11 +38,11 @@ impl PanelPage {
             Self::Home => i18n("Main Menu"),
             Self::Hdr => i18n("HDR"),
             Self::Picture => i18n("Picture"),
-            Self::Framing => i18n("Zoom and position"),
-            Self::Effects => i18n("Effects and filters"),
+            Self::Framing => i18n("Zoom and Position"),
+            Self::Effects => i18n("Effects and Filters"),
             Self::Sound => i18n("Equalizer"),
             Self::Chapters => i18n("Chapters"),
-            Self::SleepTimer => i18n("Stop after…"),
+            Self::SleepTimer => i18n("Stop After…"),
             Self::Tv => i18n("Play on a TV"),
             Self::Recent => i18n("Recent Files"),
         }
@@ -442,12 +442,12 @@ impl VideoShell {
             ),
             block(
                 "zoom-in-symbolic",
-                i18n("Zoom and position"),
+                i18n("Zoom and Position"),
                 PanelPage::Framing,
             ),
             block(
                 "applications-graphics-symbolic",
-                i18n("Effects and filters"),
+                i18n("Effects and Filters"),
                 PanelPage::Effects,
             ),
             block(
@@ -474,7 +474,7 @@ impl VideoShell {
             .then(|| Adjustment::SleepTimer(self.sleep_timer.remaining_secs()));
         blocks.push(Block {
             icon: "alarm-symbolic",
-            name: i18n("Stop after…"),
+            name: i18n("Stop After…"),
             state: timer
                 .as_ref()
                 .map_or_else(|| i18n("Off"), Adjustment::label),
@@ -488,7 +488,7 @@ impl VideoShell {
         {
             blocks.push(Block {
                 icon: "network-wireless-symbolic",
-                name: i18n("Online quality"),
+                name: i18n("Online Quality"),
                 state: i18n("Choose"),
                 changed: false,
                 target: BlockTarget::Action("win.ytdl-quality"),
@@ -497,7 +497,7 @@ impl VideoShell {
 
         blocks.push(Block {
             icon: "dialog-information-symbolic",
-            name: i18n("About this video"),
+            name: i18n("About This Video"),
             state: mpv
                 .video_source_size()
                 .map_or_else(String::new, |(width, height)| format!("{width} × {height}")),
@@ -599,7 +599,7 @@ impl VideoShell {
     }
 
     /// "Changed": every adjustment by name; a row opens its section, its ×
-    /// undoes it, and "Back to normal" undoes them all.
+    /// undoes it, and "Back to Normal" undoes them all.
     fn changes_group(adjustments: &[Adjustment], sender: &ComponentSender<Self>) -> gtk::Widget {
         let changes = group(&i18n("Changed"), None);
         for adjustment in adjustments {
@@ -613,7 +613,7 @@ impl VideoShell {
             }
             let undo = tooltip::icon_button(
                 "window-close-symbolic",
-                &i18n("Back to normal"),
+                &i18n("Back to Normal"),
                 &["flat", "circular"],
             );
             undo.set_valign(gtk::Align::Center);
@@ -636,7 +636,7 @@ impl VideoShell {
             .any(|a| !matches!(a, Adjustment::SleepTimer(_)))
         {
             let reset = gtk::Button::builder()
-                .label(i18n("Back to normal"))
+                .label(i18n("Back to Normal"))
                 .tooltip_text(i18n("Undo every change to the picture and sound"))
                 .css_classes(["adjustment-reset"])
                 .halign(gtk::Align::Center)
@@ -770,7 +770,7 @@ fn block_button(block: Block, sender: &ComponentSender<VideoShell>) -> gtk::Butt
 }
 
 fn chapters_page(mpv: &MpvBackend, sender: &ComponentSender<VideoShell>) -> gtk::Widget {
-    let chapters = group(&i18n("Jump to a chapter"), None);
+    let chapters = group(&i18n("Jump to a Chapter"), None);
     let current = mpv.get_current_chapter();
     for (index, (time, title)) in (0_i64..).zip(mpv.chapters()) {
         let row = adw::ActionRow::builder()

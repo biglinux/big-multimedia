@@ -106,7 +106,7 @@ pub enum VideoShellInput {
     /// A chip's × or a notice's button: put these back to normal, with an
     /// Undo in the settings panel.
     ResetAdjustments(Vec<super::adjustments::Adjustment>),
-    /// "Back to normal": every chip but the sleep timer at once.
+    /// "Back to Normal": every chip but the sleep timer at once.
     ResetAllAdjustments,
     /// A second after `path` loaded: offer HDR when it looks like
     /// undescribed HDR.

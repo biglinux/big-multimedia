@@ -313,7 +313,7 @@ msgid "Music"
 msgstr "Μουσική"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Same volume across songs"
+msgid "Same Volume Across Songs"
 msgstr "Ίδια ένταση μεταξύ τραγουδιών"
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -415,11 +415,11 @@ msgid "Press Mark at the start and end of each cut"
 msgstr "Πατήστε Σήμανση στην αρχή και στο τέλος κάθε αποκοπής"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Add Current Folder to Music Library"
 msgstr "Προσθήκη τρέχοντος φακέλου στη μουσική βιβλιοθήκη"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "Προσθήκη αυτού του φακέλου στη μουσική βιβλιοθήκη"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -597,7 +597,7 @@ msgstr "Ταχύτητα"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer voice"
+msgid "Clearer Voice"
 msgstr "Πιο καθαρή φωνή"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -648,7 +648,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
+msgid "Export Playlist"
 msgstr "Εξαγωγή λίστας αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -762,7 +762,7 @@ msgid "This podcast has no episodes to play."
 msgstr "Αυτό το podcast δεν έχει επεισόδια για αναπαραγωγή."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "Η εγγραφή αποθηκεύτηκε"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -796,7 +796,7 @@ msgstr "Κλείσιμο"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open file"
+msgid "Open File"
 msgstr "Άνοιγμα αρχείου"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -875,7 +875,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
+msgid "Add to Playlist"
 msgstr "Προσθήκη σε λίστα αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -919,12 +919,12 @@ msgstr "Αναζήτηση στη βιβλιοθήκη"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music folders"
+msgid "Music Folders"
 msgstr "Φάκελοι μουσικής"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "Έλεγχος μη διαθέσιμων αρχείων"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -942,7 +942,7 @@ msgstr ""
 "μέχρι να ελέγξετε ρητά τα μη διαθέσιμα αρχεία."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "Δεν έχουν προστεθεί ακόμη φάκελοι"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1226,7 +1226,7 @@ msgid "About"
 msgstr "Πληροφορίες"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "Δεν υπάρχουν επεισόδια στην ουρά"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1236,7 +1236,7 @@ msgstr ""
 "ουρά."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "Αποθέστε κομμάτια εδώ"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1254,7 +1254,7 @@ msgid "The list is not playing."
 msgstr "Η λίστα δεν αναπαράγεται."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "Αναπαραγωγή της λίστας"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1272,7 +1272,7 @@ msgstr ""
 "Υποστηριζόμενες μορφές: MP3, FLAC, OGG, M4A, OPUS, WAV και άλλες."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
+msgid "Open Files"
 msgstr "Άνοιγμα αρχείων"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1284,7 +1284,7 @@ msgid "Audio Files"
 msgstr "Αρχεία ήχου"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "Γρήγορες συμβουλές"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1316,7 +1316,7 @@ msgid "Edit / Convert…"
 msgstr "Επεξεργασία / Μετατροπή…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "Οριστική διαγραφή"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1400,11 +1400,11 @@ msgid "Load"
 msgstr "Φόρτωση"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "Μετονομασία λίστας αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "Διαγραφή λίστας αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1435,7 +1435,7 @@ msgid "Loading…"
 msgstr "Φόρτωση…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "Σάρωση της βιβλιοθήκης"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1460,7 +1460,7 @@ msgstr ""
 "πολυμέσων."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "Ακύρωση σάρωσης"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1514,19 +1514,19 @@ msgid "Checking the library…"
 msgstr "Έλεγχος της βιβλιοθήκης…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "Επανεκκίνηση ελέγχου"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "Έλεγχος ξανά"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "Συνέχιση ελέγχου"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "Αφαίρεση επιλεγμένων εγγραφών"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1578,7 +1578,7 @@ msgid "Remove selected library records?"
 msgstr "Αφαίρεση των επιλεγμένων εγγραφών βιβλιοθήκης;"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
+msgid "Remove Records"
 msgstr "Αφαίρεση εγγραφών"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1773,7 +1773,7 @@ msgstr "Επικόλληση και αναπαραγωγή"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "Μετάβαση σε χρόνο"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1790,7 +1790,7 @@ msgstr "Εναλλαγή πλευρικής στήλης λίστας αναπα
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media information"
+msgid "Media Information"
 msgstr "Πληροφορίες πολυμέσων"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1851,7 +1851,7 @@ msgid "Fullscreen"
 msgstr "Πλήρης οθόνη"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "Πάνω γραμμή"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1859,7 +1859,7 @@ msgid "Video Title"
 msgstr "Τίτλος βίντεο"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "Κάτω γραμμή"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -2069,7 +2069,7 @@ msgstr ""
 "περισσότερη ισχύ GPU"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
+msgid "Shaders not Installed"
 msgstr "Τα shaders δεν είναι εγκατεστημένα"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2079,7 +2079,7 @@ msgstr ""
 "shaders"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
+msgid "Neural Upscaler Shaders not Installed"
 msgstr "Τα shaders νευρωνικής μεγέθυνσης δεν είναι εγκατεστημένα"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2089,7 +2089,7 @@ msgstr ""
 "νευρωνικής μεγέθυνσης"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
+msgid "Anime4K Shaders not Installed"
 msgstr "Τα shaders Anime4K δεν είναι εγκατεστημένα"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2287,7 +2287,7 @@ msgstr ""
 "οπότε δεν μπορεί να γίνει αγαπημένο."
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "Κανένα κανάλι"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2436,7 +2436,7 @@ msgstr ""
 "κλειδοθήκης."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "Δεν υπάρχουν ακόμη πάροχοι"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2533,7 +2533,7 @@ msgstr ""
 "πεδίο Κωδικός πρόσβασης για να τον διατηρήσετε."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "Κεφαλίδες HTTP (προαιρετικά)"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2665,7 +2665,7 @@ msgid "Bottom"
 msgstr "Κάτω"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "Επαναφορά περικοπής"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -3445,7 +3445,7 @@ msgid "Turns off effects and shaders for very old graphics cards"
 msgstr "Απενεργοποιεί τα εφέ και τα shaders για πολύ παλιές κάρτες γραφικών"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "Αναπαραγωγή επόμενου"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3454,16 +3454,16 @@ msgstr "Μετονομασία…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "Μετακίνηση στον κάδο απορριμμάτων"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "Αφαίρεση από τη λίστα αναπαραγωγής"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "Άνοιγμα περιέχοντος φακέλου"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3471,11 +3471,11 @@ msgid "Add Files"
 msgstr "Προσθήκη αρχείων"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "Επιλογή από φάκελο"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "Η λίστα αναπαραγωγής σας είναι κενή"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3523,11 +3523,11 @@ msgid "Video files"
 msgstr "Αρχεία βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "Αντίστροφη σειρά"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "Συμπερίληψη υποφακέλων"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3535,15 +3535,15 @@ msgid "Sort by"
 msgstr "Ταξινόμηση κατά"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "Αποθήκευση λίστας αναπαραγωγής…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "Φόρτωση λίστας αναπαραγωγής…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "Εκκαθάριση λίστας αναπαραγωγής"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3634,7 +3634,7 @@ msgid "Home folder"
 msgstr "Προσωπικός φάκελος"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "Επιλογή φακέλων…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3668,7 +3668,7 @@ msgid "Back"
 msgstr "Πίσω"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "Φάκελοι βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3685,7 +3685,7 @@ msgid "Remove {}"
 msgstr "Αφαίρεση {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "Προσθήκη φακέλου…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3693,7 +3693,7 @@ msgid "Add a Video Folder"
 msgstr "Προσθήκη φακέλου βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "Χρήση των τυπικών φακέλων"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3731,7 +3731,7 @@ msgstr "Σταμάτησε στις {}"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "Ένταση τηλεόρασης"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3791,7 +3791,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
+msgid "PC Volume"
 msgstr "Ένταση PC"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3999,7 +3999,7 @@ msgid "Online Video Quality"
 msgstr "Ποιότητα διαδικτυακού βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "Χρήση αυτής της ποιότητας"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -4078,21 +4078,21 @@ msgstr "Δεν είναι δυνατή η εξαγωγή ροής δικτύου
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "Ζουμ και θέση"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "Εφέ και φίλτρα"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "Σχετικά με αυτό το βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "Διακοπή μετά από…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4105,7 +4105,7 @@ msgid "{current} of {total}"
 msgstr "{current} από {total}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "Διαδικτυακή ποιότητα"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4125,7 +4125,7 @@ msgid "Changed"
 msgstr "Άλλαξε"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Back to Normal"
 msgstr "Επιστροφή στο κανονικό"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4138,7 +4138,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "Αναίρεση κάθε αλλαγής στην εικόνα και τον ήχο"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "Μετάβαση σε κεφάλαιο"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4325,7 +4325,7 @@ msgid "Cleans the voice better"
 msgstr "Καθαρίζει καλύτερα τη φωνή"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only voices"
+msgid "Only Voices"
 msgstr "Μόνο φωνές"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4423,7 +4423,7 @@ msgid "Search again"
 msgstr "Αναζήτηση ξανά"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "Τηλεοράσεις σε αυτό το δίκτυο"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4475,11 +4475,11 @@ msgid "Playing on the TV"
 msgstr "Αναπαραγωγή στην τηλεόραση"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
+msgid "Stop Sending"
 msgstr "Διακοπή αποστολής"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
+msgid "Use the Player"
 msgstr "Χρήση της εφαρμογής"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4489,7 +4489,7 @@ msgstr ""
 "άλλο βίντεο."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
+msgid "Show This One on the TV"
 msgstr "Εμφάνιση αυτού στην τηλεόραση"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4499,7 +4499,7 @@ msgstr ""
 "βρίσκεται."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
+msgid "Play the TV's Here"
 msgstr "Αναπαραγωγή εδώ αυτού της τηλεόρασης"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4507,7 +4507,7 @@ msgid "The player opens what the TV plays, at the same point."
 msgstr "Η εφαρμογή ανοίγει ό,τι παίζει η τηλεόραση, στο ίδιο σημείο."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
+msgid "Watch Here Too"
 msgstr "Παρακολούθηση και εδώ"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4589,7 +4589,7 @@ msgstr ""
 "νέο όνομα αρχείου· τα υπάρχοντα αρχεία δεν αντικαταστάθηκαν."
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "Εξαγωγή λιστών αναπαραγωγής"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
@@ -4659,11 +4659,11 @@ msgstr ""
 "μετά. Αν το αφήσετε ανοιχτό, δεν ακυρώνονται αυτές οι λειτουργίες."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "Ολοκλήρωση εκκρεμών εργασιών"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "Να παραμείνει ανοιχτή"
 
 #: crates/media-runtime/src/settings/saving.rs
@@ -4676,11 +4676,11 @@ msgstr ""
 "συνεδρίας· δεν τις σημειώνει ως αποθηκευμένες."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
+msgid "Some Changes Are not Confirmed as Saved"
 msgstr "Ορισμένες αλλαγές δεν έχουν επιβεβαιωθεί ως αποθηκευμένες"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "Συνέχεια χωρίς τις αποθηκευμένες αλλαγές"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4954,7 +4954,7 @@ msgid "Sound"
 msgstr "Ήχος"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even volume"
+msgid "Even Volume"
 msgstr "Ομοιόμορφη ένταση"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -5018,7 +5018,7 @@ msgstr "Η αρχή και το τέλος πρέπει να απέχουν το
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
+msgid "Edit Cut"
 msgstr "Επεξεργασία αποκοπής"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5026,7 +5026,7 @@ msgid "Apply"
 msgstr "Εφαρμογή"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "Εύρος αποκοπής"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5104,7 +5104,7 @@ msgid "Search podcasts"
 msgstr "Αναζήτηση podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "Προσθήκη ροής RSS"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5288,11 +5288,11 @@ msgstr ""
 "για να ανοίξετε τον απομακρυσμένο έλεγχο."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "Ενεργοποίηση απομακρυσμένου ελέγχου μέσω web"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "Κωδικός QR"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5315,7 +5315,7 @@ msgstr ""
 "καμία πρόσθετη ρύθμιση από τη δική μας πλευρά."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "Εγκαταστήστε το KDE Connect στο κινητό σας"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5328,7 +5328,7 @@ msgstr ""
 "λειτουργούν και προς τις δύο κατευθύνσεις."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "Άνοιγμα της σελίδας λήψης του KDE Connect"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5355,7 +5355,7 @@ msgid "en"
 msgstr "el"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "Τηλεχειριστήριο"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5545,35 +5545,11 @@ msgstr "Αφαίρεση αυτής της αποκοπής"
 #~ msgid "Voice Enhancement"
 #~ msgstr "Βελτίωση φωνής"
 
-#~ msgid "Export Playlist"
-#~ msgstr "Εξαγωγή λίστας αναπαραγωγής"
-
-#~ msgid "Open File"
-#~ msgstr "Άνοιγμα αρχείου"
-
-#~ msgid "Add to Playlist"
-#~ msgstr "Προσθήκη σε λίστα αναπαραγωγής"
-
 #~ msgid "Add Music Folder"
 #~ msgstr "Προσθήκη φακέλου μουσικής"
 
-#~ msgid "Music Folders"
-#~ msgstr "Φάκελοι μουσικής"
-
-#~ msgid "Open Files"
-#~ msgstr "Άνοιγμα αρχείων"
-
-#~ msgid "Rename Playlist"
-#~ msgstr "Μετονομασία λίστας αναπαραγωγής"
-
 #~ msgid "Play/Pause"
 #~ msgstr "Αναπαραγωγή/Παύση"
-
-#~ msgid "Media Information"
-#~ msgstr "Πληροφορίες πολυμέσων"
-
-#~ msgid "Go to Time"
-#~ msgstr "Μετάβαση σε χρόνο"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "Περίγραμμα και σκιά"
@@ -5584,14 +5560,8 @@ msgstr "Αφαίρεση αυτής της αποκοπής"
 #~ msgid "Preset:"
 #~ msgstr "Προεπιλογή:"
 
-#~ msgid "Add RSS Feed"
-#~ msgstr "Προσθήκη ροής RSS"
-
 #~ msgid "This will permanently delete"
 #~ msgstr "Αυτό θα διαγράψει οριστικά"
-
-#~ msgid "Edit Cut"
-#~ msgstr "Επεξεργασία αποκοπής"
 
 #~ msgid "Clear cuts"
 #~ msgstr "Εκκαθάριση αποκοπών"
@@ -5719,9 +5689,6 @@ msgstr "Αφαίρεση αυτής της αποκοπής"
 
 #~ msgid "Use current position"
 #~ msgstr "Χρήση τρέχουσας θέσης"
-
-#~ msgid "Play Next"
-#~ msgstr "Αναπαραγωγή επόμενου"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "Επεξεργασία ετικετών…"

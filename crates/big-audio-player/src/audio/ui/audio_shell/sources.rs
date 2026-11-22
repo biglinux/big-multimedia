@@ -461,7 +461,7 @@ fn recording_metadata_has_content(is_file: bool, byte_len: u64) -> bool {
 fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf) {
     let saved_paths = recording_saved_paths(&path);
     let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Recording saved"))
+        .title(i18n("Recording Saved"))
         .content_width(460)
         .content_height(340)
         .build();
@@ -486,7 +486,7 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
         .build();
     page.content().append(&open_folder_button);
 
-    let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Close"), i18n("Open file")));
+    let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Close"), i18n("Open File")));
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
 

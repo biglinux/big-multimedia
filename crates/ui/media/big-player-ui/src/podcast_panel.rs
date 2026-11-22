@@ -138,7 +138,7 @@ impl Component for PodcastPanel {
         });
 
         let add_button =
-            tooltip::icon_button("list-add-symbolic", &i18n("Add RSS feed"), &["flat"]);
+            tooltip::icon_button("list-add-symbolic", &i18n("Add RSS Feed"), &["flat"]);
         let s = sender.clone();
         add_button.connect_clicked(move |_| s.input(PodcastPanelInput::AddFeedDialog));
 
@@ -595,7 +595,7 @@ fn present_add_feed_dialog(root: &gtk::Box, sender: &ComponentSender<PodcastPane
     };
 
     let spec = BigNamePromptSpec {
-        title: i18n("Add RSS feed"),
+        title: i18n("Add RSS Feed"),
         description: Some(i18n("Paste the podcast RSS feed URL below.")),
         entry_title: i18n("RSS feed URL"),
         prefill: String::new(),

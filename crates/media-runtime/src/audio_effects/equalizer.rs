@@ -368,7 +368,7 @@ fn show_gains(
 }
 
 /// Store the "Normal" preset, the equalizer's Reset and the video player's
-/// "Back to normal" alike. Applying it to the player is the caller's.
+/// "Back to Normal" alike. Applying it to the player is the caller's.
 pub fn store_normal_equalizer(settings: &crate::settings::Settings) {
     let normal = &presets()[0];
     let _ = settings.put_string(keys::EQ_PRESET, normal.id);

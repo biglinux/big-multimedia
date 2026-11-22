@@ -32,7 +32,7 @@ pub(super) fn create_music_page(
         .build();
 
     let leveling_group = adw::PreferencesGroup::builder()
-        .title(i18n("Same volume across songs"))
+        .title(i18n("Same Volume Across Songs"))
         .description(i18n(
             "Uses the loudness stored in the files so you do not have to adjust the volume between songs",
         ))

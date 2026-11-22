@@ -85,7 +85,7 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
     },
     OsdControl {
         id: "voice",
-        label: gettext_noop("Clearer voice"),
+        label: gettext_noop("Clearer Voice"),
         icon: "audio-input-microphone-symbolic",
         bar: "bottom",
         placement: ZonePlacement::Start,
@@ -176,14 +176,14 @@ fn build_spec() -> ZoneLayoutSpec {
         .collect();
     let bars = vec![
         BarSpec::new("top", vec![ZonePlacement::Start, ZonePlacement::End])
-            .with_label(i18n("Top bar"))
+            .with_label(i18n("Top Bar"))
             .with_decoration(BarDecoration {
                 title: Some(i18n("Video Title")),
                 seek_slider: false,
                 window_controls: true,
             }),
         BarSpec::new("bottom", ZonePlacement::ALL.to_vec())
-            .with_label(i18n("Bottom bar"))
+            .with_label(i18n("Bottom Bar"))
             .with_decoration(BarDecoration {
                 title: None,
                 seek_slider: true,

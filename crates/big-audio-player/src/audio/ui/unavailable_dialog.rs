@@ -38,7 +38,7 @@ struct View {
 
 pub(super) fn show(parent: &gtk::Window, db: DbHandle, on_changed: impl Fn() + 'static) {
     let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Review unavailable files"))
+        .title(i18n("Review Unavailable Files"))
         .content_width(640)
         .content_height(560)
         .build();
@@ -81,11 +81,11 @@ pub(super) fn show(parent: &gtk::Window, db: DbHandle, on_changed: impl Fn() + '
         .margin_start(12)
         .margin_end(12)
         .build();
-    let restart = gtk::Button::with_label(&i18n("Restart review"));
-    let refresh = gtk::Button::with_label(&i18n("Check again"));
-    let next = gtk::Button::with_label(&i18n("Continue checking"));
+    let restart = gtk::Button::with_label(&i18n("Restart Review"));
+    let refresh = gtk::Button::with_label(&i18n("Check Again"));
+    let next = gtk::Button::with_label(&i18n("Continue Checking"));
     let remove = gtk::Button::builder()
-        .label(i18n("Remove selected records"))
+        .label(i18n("Remove Selected Records"))
         .hexpand(true)
         .halign(gtk::Align::End)
         .css_classes(["destructive-action"])
@@ -256,7 +256,7 @@ impl View {
             .build();
         confirm.add_responses(&[
             ("cancel", &i18n("Cancel")),
-            ("remove", &i18n("Remove records")),
+            ("remove", &i18n("Remove Records")),
         ]);
         confirm.set_default_response(Some("cancel"));
         confirm.set_close_response("cancel");

@@ -272,7 +272,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     // Other
     ShortcutDef {
         action: "open-file",
-        display_name: gettext_noop("Open file"),
+        display_name: gettext_noop("Open File"),
         category: gettext_noop("Other"),
         default_accel: "<Ctrl>o",
         single_key: true,
@@ -293,7 +293,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     },
     ShortcutDef {
         action: "goto-time",
-        display_name: gettext_noop("Go to time"),
+        display_name: gettext_noop("Go to Time"),
         category: gettext_noop("Other"),
         default_accel: "<Ctrl>t",
         single_key: true,
@@ -322,7 +322,7 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     },
     ShortcutDef {
         action: "media-info",
-        display_name: gettext_noop("Media information"),
+        display_name: gettext_noop("Media Information"),
         category: gettext_noop("Other"),
         default_accel: "<Ctrl>i",
         single_key: true,

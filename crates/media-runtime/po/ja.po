@@ -314,7 +314,7 @@ msgid "Music"
 msgstr "ミュージック"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Same volume across songs"
+msgid "Same Volume Across Songs"
 msgstr "曲間の音量をそろえる"
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -412,11 +412,11 @@ msgid "Press Mark at the start and end of each cut"
 msgstr "各カットの開始位置と終了位置で「マーク」を押してください"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Add Current Folder to Music Library"
 msgstr "現在のフォルダーをミュージックライブラリに追加"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "このフォルダーをミュージックライブラリに追加"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -594,7 +594,7 @@ msgstr "速度"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer voice"
+msgid "Clearer Voice"
 msgstr "声をはっきり"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -645,7 +645,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
+msgid "Export Playlist"
 msgstr "プレイリストをエクスポート"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -754,7 +754,7 @@ msgid "This podcast has no episodes to play."
 msgstr "このポッドキャストには再生できるエピソードがありません。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "録音を保存しました"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -788,7 +788,7 @@ msgstr "閉じる"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open file"
+msgid "Open File"
 msgstr "ファイルを開く"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -864,7 +864,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
+msgid "Add to Playlist"
 msgstr "プレイリストに追加"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -908,12 +908,12 @@ msgstr "ライブラリを検索"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music folders"
+msgid "Music Folders"
 msgstr "ミュージックフォルダー"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "利用できないファイルを確認"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -931,7 +931,7 @@ msgstr ""
 "まで保持されます。"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "フォルダーはまだ追加されていません"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1207,7 +1207,7 @@ msgid "About"
 msgstr "このアプリについて"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "キューにエピソードがありません"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1215,7 +1215,7 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "左側でポッドキャストを選ぶと、そのエピソードがキューに追加されます。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "ここにトラックをドロップ"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1233,7 +1233,7 @@ msgid "The list is not playing."
 msgstr "リストは再生されていません。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "リストを再生"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1251,7 +1251,7 @@ msgstr ""
 "対応フォーマット: MP3、FLAC、OGG、M4A、OPUS、WAV など。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
+msgid "Open Files"
 msgstr "ファイルを開く"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1263,7 +1263,7 @@ msgid "Audio Files"
 msgstr "オーディオファイル"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "クイックヒント"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1295,7 +1295,7 @@ msgid "Edit / Convert…"
 msgstr "編集 / 変換…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "完全に削除"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1379,11 +1379,11 @@ msgid "Load"
 msgstr "読み込む"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "プレイリスト名を変更"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "プレイリストを削除"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1414,7 +1414,7 @@ msgid "Loading…"
 msgstr "読み込み中…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "ライブラリをスキャンしています"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1438,7 +1438,7 @@ msgstr ""
 "保持され、メディアファイルが削除されることはありません。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "スキャンをキャンセル"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1491,19 +1491,19 @@ msgid "Checking the library…"
 msgstr "ライブラリを確認しています…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "確認をやり直す"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "もう一度確認"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "確認を続ける"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "選択したレコードを削除"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1554,7 +1554,7 @@ msgid "Remove selected library records?"
 msgstr "選択したライブラリのレコードを削除しますか?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
+msgid "Remove Records"
 msgstr "レコードを削除"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1745,7 +1745,7 @@ msgstr "貼り付けて再生"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "時間を指定して移動"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1762,7 +1762,7 @@ msgstr "プレイリストサイドバーを切り替え"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media information"
+msgid "Media Information"
 msgstr "メディア情報"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1823,7 +1823,7 @@ msgid "Fullscreen"
 msgstr "全画面表示"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "上部バー"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1831,7 +1831,7 @@ msgid "Video Title"
 msgstr "ビデオのタイトル"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "下部バー"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -2033,7 +2033,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "品質プリセットを選択します。品質が高いほど GPU の負荷が大きくなります"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
+msgid "Shaders not Installed"
 msgstr "シェーダーがインストールされていません"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2043,7 +2043,7 @@ msgstr ""
 "い"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
+msgid "Neural Upscaler Shaders not Installed"
 msgstr "ニューラルアップスケーラーのシェーダーがインストールされていません"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2053,7 +2053,7 @@ msgstr ""
 "ケージをインストールしてください"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
+msgid "Anime4K Shaders not Installed"
 msgstr "Anime4K シェーダーがインストールされていません"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2249,7 +2249,7 @@ msgstr ""
 "に入りにできません。"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "チャンネルなし"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2395,7 +2395,7 @@ msgstr ""
 "す。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "プロバイダーはまだありません"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2490,7 +2490,7 @@ msgstr ""
 "まにしてください。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "HTTP ヘッダー (任意)"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2623,7 +2623,7 @@ msgid "Bottom"
 msgstr "下"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "トリミングをリセット"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -3385,7 +3385,7 @@ msgstr ""
 "非常に古いグラフィックスカード向けに、エフェクトとシェーダーを無効にします"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "次に再生"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3394,16 +3394,16 @@ msgstr "名前を変更…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "ゴミ箱に移動"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "プレイリストから削除"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "保存先のフォルダーを開く"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3411,11 +3411,11 @@ msgid "Add Files"
 msgstr "ファイルを追加"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "フォルダーから選択"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "プレイリストは空です"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3463,11 +3463,11 @@ msgid "Video files"
 msgstr "ビデオファイル"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "逆順"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "サブフォルダーを含める"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3475,15 +3475,15 @@ msgid "Sort by"
 msgstr "並べ替え"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "プレイリストを保存…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "プレイリストを読み込み…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "プレイリストをクリア"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3572,7 +3572,7 @@ msgid "Home folder"
 msgstr "ホームフォルダー"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "フォルダーを選択…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3602,7 +3602,7 @@ msgid "Back"
 msgstr "戻る"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "ビデオフォルダー"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3620,7 +3620,7 @@ msgid "Remove {}"
 msgstr "{} を削除"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "フォルダーを追加…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3628,7 +3628,7 @@ msgid "Add a Video Folder"
 msgstr "ビデオフォルダーを追加"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "標準のフォルダーを使用"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3665,7 +3665,7 @@ msgstr "{} で停止"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "TV の音量"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3725,7 +3725,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
+msgid "PC Volume"
 msgstr "PC の音量"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3932,7 +3932,7 @@ msgid "Online Video Quality"
 msgstr "オンラインビデオの品質"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "この品質を使用"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -4012,21 +4012,21 @@ msgstr "ネットワークストリームは書き出せません"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "ズームと位置"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "エフェクトとフィルター"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "このビデオについて"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "停止するまでの時間…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4039,7 +4039,7 @@ msgid "{current} of {total}"
 msgstr "{current} / {total}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "オンライン品質"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4059,7 +4059,7 @@ msgid "Changed"
 msgstr "変更済み"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Back to Normal"
 msgstr "標準に戻す"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4072,7 +4072,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "映像と音声のすべての変更を元に戻します"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "チャプターへ移動"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4251,7 +4251,7 @@ msgid "Cleans the voice better"
 msgstr "声をよりきれいにする"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only voices"
+msgid "Only Voices"
 msgstr "声のみ"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4348,7 +4348,7 @@ msgid "Search again"
 msgstr "もう一度検索"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "このネットワーク上のテレビ"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4399,11 +4399,11 @@ msgid "Playing on the TV"
 msgstr "テレビで再生中"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
+msgid "Stop Sending"
 msgstr "送信を停止"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
+msgid "Use the Player"
 msgstr "プレーヤーを使う"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4411,7 +4411,7 @@ msgid "The TV keeps playing, and the player is free for this or another video."
 msgstr "テレビは再生を続け、プレーヤーはこのビデオまたは別のビデオに使えます。"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
+msgid "Show This One on the TV"
 msgstr "これをテレビに表示"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4420,7 +4420,7 @@ msgstr ""
 "テレビには、プレーヤーで今再生している内容が、その位置から再生されます。"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
+msgid "Play the TV's Here"
 msgstr "テレビの内容をここで再生"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4428,7 +4428,7 @@ msgid "The player opens what the TV plays, at the same point."
 msgstr "プレーヤーで、テレビが再生している内容を同じ位置から開きます。"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
+msgid "Watch Here Too"
 msgstr "ここでも視聴"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4506,7 +4506,7 @@ msgstr ""
 "名を選んでください。既存のファイルは置き換えられていません。"
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "プレイリストの書き出し"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
@@ -4573,11 +4573,11 @@ msgstr ""
 "まにしても、これらの操作はキャンセルされません。"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "保留中の処理を完了しています"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "開いたままにする"
 
 #: crates/media-runtime/src/settings/saving.rs
@@ -4590,11 +4590,11 @@ msgstr ""
 "てマークされることはありません。"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
+msgid "Some Changes Are not Confirmed as Saved"
 msgstr "保存を確認できていない変更があります"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "保存されていない変更を無視して続行"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4866,7 +4866,7 @@ msgid "Sound"
 msgstr "サウンド"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even volume"
+msgid "Even Volume"
 msgstr "音量を均一に"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -4928,7 +4928,7 @@ msgstr "開始と終了は 0.1 秒以上離す必要があります"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
+msgid "Edit Cut"
 msgstr "カットを編集"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4936,7 +4936,7 @@ msgid "Apply"
 msgstr "適用"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "カット範囲"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5012,7 +5012,7 @@ msgid "Search podcasts"
 msgstr "ポッドキャストを検索"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "RSS フィードを追加"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5196,11 +5196,11 @@ msgstr ""
 "と、リモコンが開きます。"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "Web リモコンを有効にする"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "QR コード"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5223,7 +5223,7 @@ msgstr ""
 "ん。"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "スマートフォンに KDE Connect をインストール"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5235,7 +5235,7 @@ msgstr ""
 "メディアキー、通知、ファイル共有が双方向で使えます。"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "KDE Connect のダウンロードページを開く"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5263,7 +5263,7 @@ msgid "en"
 msgstr "ja"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "リモコン"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5450,35 +5450,11 @@ msgstr "このカットを削除"
 #~ msgid "Voice Enhancement"
 #~ msgstr "音声強調"
 
-#~ msgid "Export Playlist"
-#~ msgstr "プレイリストを書き出し"
-
-#~ msgid "Open File"
-#~ msgstr "ファイルを開く"
-
-#~ msgid "Add to Playlist"
-#~ msgstr "プレイリストに追加"
-
 #~ msgid "Add Music Folder"
 #~ msgstr "ミュージックフォルダーを追加"
 
-#~ msgid "Music Folders"
-#~ msgstr "ミュージックフォルダー"
-
-#~ msgid "Open Files"
-#~ msgstr "ファイルを開く"
-
-#~ msgid "Rename Playlist"
-#~ msgstr "プレイリスト名を変更"
-
 #~ msgid "Play/Pause"
 #~ msgstr "再生/一時停止"
-
-#~ msgid "Media Information"
-#~ msgstr "メディア情報"
-
-#~ msgid "Go to Time"
-#~ msgstr "時間を指定して移動"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "縁取りと影"
@@ -5489,14 +5465,8 @@ msgstr "このカットを削除"
 #~ msgid "Preset:"
 #~ msgstr "プリセット:"
 
-#~ msgid "Add RSS Feed"
-#~ msgstr "RSS フィードを追加"
-
 #~ msgid "This will permanently delete"
 #~ msgstr "次の項目を完全に削除します"
-
-#~ msgid "Edit Cut"
-#~ msgstr "カットを編集"
 
 #~ msgid "Clear cuts"
 #~ msgstr "カットをクリア"
@@ -5605,9 +5575,6 @@ msgstr "このカットを削除"
 
 #~ msgid "Use current position"
 #~ msgstr "現在位置を使用"
-
-#~ msgid "Play Next"
-#~ msgstr "次に再生"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "タグを編集…"

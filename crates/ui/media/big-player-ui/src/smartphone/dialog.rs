@@ -39,12 +39,12 @@ where
         .build();
 
     let enable_row = adw::SwitchRow::builder()
-        .title(i18n("Enable web remote"))
+        .title(i18n("Enable Web Remote"))
         .build();
     remote_group.add(&enable_row);
 
     let qr_row = adw::PreferencesRow::builder()
-        .title(i18n("QR code"))
+        .title(i18n("QR Code"))
         .activatable(false)
         .focusable(false)
         .build();
@@ -84,13 +84,13 @@ where
         .build();
 
     let kde_connect_row = BigNavigationRow::new(
-        BigNavigationRowSpec::new(i18n("Install KDE Connect on your phone"))
+        BigNavigationRowSpec::new(i18n("Install KDE Connect on Your Phone"))
             .subtitle(i18n(
                 "Open the link on the phone's app store. Pair once - then media keys, \
                  notifications and file sharing work both ways.",
             ))
             .trailing_icon_name("adw-external-link-symbolic")
-            .action_label(i18n("Open KDE Connect download page")),
+            .action_label(i18n("Open KDE Connect Download Page")),
     )
     .into_root();
 
@@ -219,7 +219,7 @@ fn clear_qr(parent: &gtk::Box) {
 fn remote_labels() -> RemoteLabels {
     RemoteLabels {
         language: pi18n("BCP 47 language tag of this translation", "en"),
-        heading: i18n("Remote control"),
+        heading: i18n("Remote Control"),
         media: i18n("Media"),
         progress: i18n("Playback progress"),
         previous: i18n("Previous"),

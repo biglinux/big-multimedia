@@ -256,11 +256,11 @@ pub(super) fn build_start_box(
     let pc_volume = build_volume_control(settings, mpv, None, &i18n("PC"), initial_volume);
     pc_volume.volume_box.set_visible(false);
     if let Some(title) = &pc_volume.title {
-        title.set_label(&i18n("PC volume"));
+        title.set_label(&i18n("PC Volume"));
     }
     pc_volume
         .scale
-        .update_property(&[gtk::accessible::Property::Label(&i18n("PC volume"))]);
+        .update_property(&[gtk::accessible::Property::Label(&i18n("PC Volume"))]);
     let volume_zone = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     volume_zone.append(&volume.volume_box);
     volume_zone.append(&pc_volume.volume_box);
@@ -281,7 +281,7 @@ pub(super) fn build_start_box(
 
     // Clearer voice.
     let voice_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let voice_button = osd_button("audio-input-microphone-symbolic", &i18n("Clearer voice"));
+    let voice_button = osd_button("audio-input-microphone-symbolic", &i18n("Clearer Voice"));
     let voice_label = gtk::Label::builder()
         .label("0")
         .width_chars(6)
@@ -387,7 +387,7 @@ pub(super) struct VolumeControl {
     /// Set while mirroring a change from elsewhere onto the slider, so it is
     /// not pushed back.
     pub(super) suppress: Rc<std::cell::Cell<bool>>,
-    /// The popover's heading: "Volume", "TV volume" or "PC volume".
+    /// The popover's heading: "Volume", "TV Volume" or "PC Volume".
     pub(super) title: Option<gtk::Label>,
 }
 

@@ -368,7 +368,7 @@ fn count(daemon: &Daemon, dir: &str) -> Option<usize> {
 // The places page
 
 /// With no folder open: the library's folders and the drives plugged in,
-/// then "Choose folders…". Each opens in the browser.
+/// then "Choose Folders…". Each opens in the browser.
 pub(super) fn build_places(state: &Rc<BrowserState>) {
     let page = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -404,7 +404,7 @@ pub(super) fn build_places(state: &Rc<BrowserState>) {
         counts.push((dir.clone(), row));
     }
     let choose = adw::ActionRow::builder()
-        .title(i18n("Choose folders…"))
+        .title(i18n("Choose Folders…"))
         .activatable(true)
         .build();
     choose.add_prefix(&gtk::Image::from_icon_name("folder-new-symbolic"));
@@ -643,7 +643,7 @@ fn result_row(state: &Rc<BrowserState>, path: &str) -> adw::ActionRow {
     frame.add_overlay(&picture);
     frame.set_measure_overlay(&picture, false);
     row.add_prefix(&frame);
-    let add = tooltip::icon_button("list-add-symbolic", &i18n("Add to playlist"), &["flat"]);
+    let add = tooltip::icon_button("list-add-symbolic", &i18n("Add to Playlist"), &["flat"]);
     add.set_valign(gtk::Align::Center);
     row.add_suffix(&add);
     {
@@ -700,7 +700,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
     top.append(&back);
     top.append(
         &gtk::Label::builder()
-            .label(i18n("Video folders"))
+            .label(i18n("Video Folders"))
             .css_classes(["heading"])
             .xalign(0.0)
             .hexpand(true)
@@ -753,7 +753,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
         list.append(&row);
     }
     let add = adw::ActionRow::builder()
-        .title(i18n("Add a folder…"))
+        .title(i18n("Add a Folder…"))
         .activatable(true)
         .build();
     add.add_prefix(&gtk::Image::from_icon_name("list-add-symbolic"));
@@ -782,7 +782,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
     page.append(&list);
 
     let defaults = gtk::Button::builder()
-        .label(i18n("Use the standard folders"))
+        .label(i18n("Use the Standard Folders"))
         .tooltip_text(i18n("Videos, Downloads and the home folder"))
         .halign(gtk::Align::Start)
         .css_classes(["flat"])

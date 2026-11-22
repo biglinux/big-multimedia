@@ -91,7 +91,7 @@ impl VideoShell {
             let row = BigNavigationRow::new(
                 BigNavigationRowSpec::new(title)
                     .subtitle(subtitle)
-                    .action_label(i18n("Use this quality")),
+                    .action_label(i18n("Use This Quality")),
             )
             .into_root();
             row.connect_activated({

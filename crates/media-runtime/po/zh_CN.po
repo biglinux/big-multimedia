@@ -313,7 +313,7 @@ msgid "Music"
 msgstr "音乐"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Same volume across songs"
+msgid "Same Volume Across Songs"
 msgstr "歌曲间音量一致"
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -409,11 +409,11 @@ msgid "Press Mark at the start and end of each cut"
 msgstr "在每个剪切的起点和终点按“标记”"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Add Current Folder to Music Library"
 msgstr "将当前文件夹添加到音乐库"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "将此文件夹添加到音乐库"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -582,7 +582,7 @@ msgstr "速度"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer voice"
+msgid "Clearer Voice"
 msgstr "更清晰的人声"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -631,7 +631,7 @@ msgstr "导出未完全完成。已发布的文件已保留；请选择一个空
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
+msgid "Export Playlist"
 msgstr "导出播放列表"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -731,7 +731,7 @@ msgid "This podcast has no episodes to play."
 msgstr "此播客没有可播放的单集。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "录音已保存"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -765,7 +765,7 @@ msgstr "关闭"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open file"
+msgid "Open File"
 msgstr "打开文件"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -833,7 +833,7 @@ msgstr "播放列表导入未完全完成。之前已确认的导入已保留。
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
+msgid "Add to Playlist"
 msgstr "添加到播放列表"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -877,12 +877,12 @@ msgstr "搜索资料库"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music folders"
+msgid "Music Folders"
 msgstr "音乐文件夹"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "检查不可用的文件"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -899,7 +899,7 @@ msgstr ""
 "件之前，曲目和评分都会保留。"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "尚未添加文件夹"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1169,7 +1169,7 @@ msgid "About"
 msgstr "关于"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "队列中没有单集"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1177,7 +1177,7 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "在左侧选择一个播客，即可将其单集加入队列。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "将曲目拖放到此处"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1193,7 +1193,7 @@ msgid "The list is not playing."
 msgstr "列表未在播放。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "播放此列表"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1210,7 +1210,7 @@ msgstr ""
 "支持的格式：MP3、FLAC、OGG、M4A、OPUS、WAV 等。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
+msgid "Open Files"
 msgstr "打开文件"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1222,7 +1222,7 @@ msgid "Audio Files"
 msgstr "音频文件"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "快速提示"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1254,7 +1254,7 @@ msgid "Edit / Convert…"
 msgstr "编辑 / 转换…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "永久删除"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1336,11 +1336,11 @@ msgid "Load"
 msgstr "加载"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "重命名播放列表"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "删除播放列表"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1371,7 +1371,7 @@ msgid "Loading…"
 msgstr "正在加载…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "正在扫描资料库"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1395,7 +1395,7 @@ msgstr ""
 "件。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "取消扫描"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1444,19 +1444,19 @@ msgid "Checking the library…"
 msgstr "正在检查资料库…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "重新开始检查"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "再次检查"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "继续检查"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "移除所选记录"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1502,7 +1502,7 @@ msgid "Remove selected library records?"
 msgstr "移除所选的资料库记录？"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
+msgid "Remove Records"
 msgstr "移除记录"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1692,7 +1692,7 @@ msgstr "粘贴并播放"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "跳转到时间"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1709,7 +1709,7 @@ msgstr "切换播放列表侧边栏"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media information"
+msgid "Media Information"
 msgstr "媒体信息"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1770,7 +1770,7 @@ msgid "Fullscreen"
 msgstr "全屏"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "顶栏"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1778,7 +1778,7 @@ msgid "Video Title"
 msgstr "视频标题"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "底栏"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1980,7 +1980,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "选择质量预设——质量越高，占用的 GPU 性能越多"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
+msgid "Shaders not Installed"
 msgstr "未安装着色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -1988,7 +1988,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "安装 big-media-runtime 软件包以获取内置着色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
+msgid "Neural Upscaler Shaders not Installed"
 msgstr "未安装神经网络放大着色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -1996,7 +1996,7 @@ msgid "Install the big-media-runtime package to get neural upscaling shaders"
 msgstr "安装 big-media-runtime 软件包以获取神经网络放大着色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
+msgid "Anime4K Shaders not Installed"
 msgstr "未安装 Anime4K 着色器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2187,7 +2187,7 @@ msgid ""
 msgstr "此频道的地址包含提供商的密码，因此无法收藏。"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "没有频道"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2322,7 +2322,7 @@ msgstr ""
 "的“Big Multimedia IPTV provider”项目。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "还没有提供商"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2410,7 +2410,7 @@ msgid "The password is saved in your keyring. Leave Password empty to keep it."
 msgstr "密码已保存在密钥环中。将“密码”留空即可保留它。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "HTTP 标头（可选）"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2541,7 +2541,7 @@ msgid "Bottom"
 msgstr "下"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "重置裁剪"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -3276,7 +3276,7 @@ msgid "Turns off effects and shaders for very old graphics cards"
 msgstr "为非常老旧的显卡关闭效果和着色器"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "下一个播放"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3285,16 +3285,16 @@ msgstr "重命名…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "移到回收站"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "从播放列表中移除"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "打开所在文件夹"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3302,11 +3302,11 @@ msgid "Add Files"
 msgstr "添加文件"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "从文件夹中选择"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "您的播放列表为空"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3352,11 +3352,11 @@ msgid "Video files"
 msgstr "视频文件"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "倒序"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "包含子文件夹"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3364,15 +3364,15 @@ msgid "Sort by"
 msgstr "排序方式"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "保存播放列表…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "加载播放列表…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "清空播放列表"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3459,7 +3459,7 @@ msgid "Home folder"
 msgstr "主文件夹"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "选择文件夹…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3489,7 +3489,7 @@ msgid "Back"
 msgstr "返回"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "视频文件夹"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3506,7 +3506,7 @@ msgid "Remove {}"
 msgstr "移除 {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "添加文件夹…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3514,7 +3514,7 @@ msgid "Add a Video Folder"
 msgstr "添加视频文件夹"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "使用标准文件夹"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3551,7 +3551,7 @@ msgstr "停在 {}"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "电视音量"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3611,7 +3611,7 @@ msgid "PC"
 msgstr "电脑"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
+msgid "PC Volume"
 msgstr "电脑音量"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3817,7 +3817,7 @@ msgid "Online Video Quality"
 msgstr "在线视频质量"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "使用此质量"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -3893,21 +3893,21 @@ msgstr "无法导出网络流"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "缩放和位置"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "效果和滤镜"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "关于此视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "在此之后停止…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -3920,7 +3920,7 @@ msgid "{current} of {total}"
 msgstr "第 {current} 个，共 {total} 个"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "在线质量"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -3940,7 +3940,7 @@ msgid "Changed"
 msgstr "已更改"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Back to Normal"
 msgstr "恢复正常"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -3953,7 +3953,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "撤销对画面和声音的所有更改"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "跳转到章节"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4125,7 +4125,7 @@ msgid "Cleans the voice better"
 msgstr "人声清理得更好"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only voices"
+msgid "Only Voices"
 msgstr "仅人声"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4221,7 +4221,7 @@ msgid "Search again"
 msgstr "重新搜索"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "此网络中的电视"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4270,11 +4270,11 @@ msgid "Playing on the TV"
 msgstr "正在电视上播放"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
+msgid "Stop Sending"
 msgstr "停止发送"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
+msgid "Use the Player"
 msgstr "使用播放器"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4282,7 +4282,7 @@ msgid "The TV keeps playing, and the player is free for this or another video."
 msgstr "电视继续播放，播放器可用于播放此视频或其他视频。"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
+msgid "Show This One on the TV"
 msgstr "在电视上显示此内容"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4290,7 +4290,7 @@ msgid "The TV plays what is in the player now, from where it is."
 msgstr "电视从当前进度开始播放播放器中的内容。"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
+msgid "Play the TV's Here"
 msgstr "在此播放电视上的内容"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4298,7 +4298,7 @@ msgid "The player opens what the TV plays, at the same point."
 msgstr "播放器在同一进度打开电视正在播放的内容。"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
+msgid "Watch Here Too"
 msgstr "也在此观看"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4370,7 +4370,7 @@ msgid ""
 msgstr "播放列表未导出。请检查存储空间或选择新的文件名；现有文件未被替换。"
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "播放列表导出"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
@@ -4431,11 +4431,11 @@ msgid ""
 msgstr "保存和导出仍在完成中。完成后窗口将关闭。保持窗口打开不会取消这些操作。"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "正在完成待处理的工作"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "保持打开"
 
 #: crates/media-runtime/src/settings/saving.rs
@@ -4447,11 +4447,11 @@ msgstr ""
 "不会被标记为已保存。"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
+msgid "Some Changes Are not Confirmed as Saved"
 msgstr "部分更改未确认已保存"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "不保存更改并继续"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4722,7 +4722,7 @@ msgid "Sound"
 msgstr "声音"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even volume"
+msgid "Even Volume"
 msgstr "音量均匀"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -4783,7 +4783,7 @@ msgstr "开始和结束之间必须至少相隔 0.1 秒"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
+msgid "Edit Cut"
 msgstr "编辑剪切"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4791,7 +4791,7 @@ msgid "Apply"
 msgstr "应用"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "剪切范围"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4867,7 +4867,7 @@ msgid "Search podcasts"
 msgstr "搜索播客"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "添加 RSS 订阅源"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5047,11 +5047,11 @@ msgstr ""
 "私有网络中使用。用手机相机扫描二维码即可打开遥控页面。"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "启用网页遥控"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "二维码"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5072,7 +5072,7 @@ msgstr ""
 "机就会显示此播放器的媒体控制、曲目信息和音量——无需我们这边做任何额外设置。"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "在手机上安装 KDE Connect"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5084,7 +5084,7 @@ msgstr ""
 "向使用。"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "打开 KDE Connect 下载页面"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5110,7 +5110,7 @@ msgid "en"
 msgstr "zh-CN"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "遥控器"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5284,35 +5284,11 @@ msgstr "移除此剪切"
 #~ msgid "Voice Enhancement"
 #~ msgstr "人声增强"
 
-#~ msgid "Export Playlist"
-#~ msgstr "导出播放列表"
-
-#~ msgid "Open File"
-#~ msgstr "打开文件"
-
-#~ msgid "Add to Playlist"
-#~ msgstr "添加到播放列表"
-
 #~ msgid "Add Music Folder"
 #~ msgstr "添加音乐文件夹"
 
-#~ msgid "Music Folders"
-#~ msgstr "音乐文件夹"
-
-#~ msgid "Open Files"
-#~ msgstr "打开文件"
-
-#~ msgid "Rename Playlist"
-#~ msgstr "重命名播放列表"
-
 #~ msgid "Play/Pause"
 #~ msgstr "播放/暂停"
-
-#~ msgid "Media Information"
-#~ msgstr "媒体信息"
-
-#~ msgid "Go to Time"
-#~ msgstr "跳转到时间"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "描边和阴影"
@@ -5323,14 +5299,8 @@ msgstr "移除此剪切"
 #~ msgid "Preset:"
 #~ msgstr "预设："
 
-#~ msgid "Add RSS Feed"
-#~ msgstr "添加 RSS 订阅源"
-
 #~ msgid "This will permanently delete"
 #~ msgstr "这将永久删除"
-
-#~ msgid "Edit Cut"
-#~ msgstr "编辑剪切"
 
 #~ msgid "Clear cuts"
 #~ msgstr "清除剪切"
@@ -5429,9 +5399,6 @@ msgstr "移除此剪切"
 
 #~ msgid "Use current position"
 #~ msgstr "使用当前位置"
-
-#~ msgid "Play Next"
-#~ msgstr "下一首播放"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "编辑标签…"

@@ -191,8 +191,8 @@ pub(super) fn wire_video_input(
         let av = gio::Menu::new();
         av.append(Some(&i18n("HDR")), Some("win.show-hdr"));
         av.append(Some(&i18n("Picture")), Some("win.show-image-adjust"));
-        av.append(Some(&i18n("Zoom and position")), Some("win.show-framing"));
-        av.append(Some(&i18n("Effects and filters")), Some("win.filters"));
+        av.append(Some(&i18n("Zoom and Position")), Some("win.show-framing"));
+        av.append(Some(&i18n("Effects and Filters")), Some("win.filters"));
         av.append(Some(&i18n("Equalizer")), Some("win.show-sound"));
         av
     });
@@ -200,7 +200,7 @@ pub(super) fn wire_video_input(
         let nav = gio::Menu::new();
         nav.append(Some(&i18n("Open File…")), Some("win.open-file"));
         nav.append(Some(&i18n("Open URL…")), Some("win.open-url"));
-        nav.append(Some(&i18n("About this video")), Some("win.media-info"));
+        nav.append(Some(&i18n("About This Video")), Some("win.media-info"));
         nav
     });
 

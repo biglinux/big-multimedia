@@ -174,7 +174,7 @@ fn build_queue_row(state: &Rc<BrowserState>) -> gtk::Box {
 
     let remove = big_relm4_components::feedback::tooltip::icon_button(
         "window-close-symbolic",
-        &crate::i18n::i18n("Remove from playlist"),
+        &crate::i18n::i18n("Remove From Playlist"),
         &["flat", "circular", "queue-remove"],
     );
     remove.set_valign(gtk::Align::Center);

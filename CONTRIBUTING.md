@@ -375,3 +375,10 @@ The words the players show, in English and Brazilian Portuguese, follow the
 with BigSound and the converters so a person meets one word for one thing
 across the desktop. A new string uses those words; a concept missing there is
 added there first.
+
+English text follows the GNOME HIG's capitalization: header capitalization
+("Add to Playlist") for window, dialog, page and group titles, headings,
+buttons, switch labels and menu items; sentence case for descriptions,
+subtitles, messages and the labels of fields, sliders and dropdowns
+and their options. The translations keep their language's own rule; pt_BR
+capitalizes the first word only.

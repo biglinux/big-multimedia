@@ -21,17 +21,17 @@ fn card_line(state: &State) -> String {
 /// What a [`TvCard`] button asks of its owner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TvCardAction {
-    /// "Stop sending".
+    /// "Stop Sending".
     Stop,
-    /// "Use the player" (the TV keeps playing and the player goes its own
+    /// "Use the Player" (the TV keeps playing and the player goes its own
     /// way), or "Control the TV", its way back.
     ToggleRelease,
-    /// "Show this one on the TV": the TV plays what the player holds instead.
+    /// "Show This One on the TV": the TV plays what the player holds instead.
     Replace,
-    /// "Play the TV's here": the player opens what the TV plays, where the TV
+    /// "Play the TV's Here": the player opens what the TV plays, where the TV
     /// is.
     Follow,
-    /// "Watch here too", or "Only on the TV".
+    /// "Watch Here Too", or "Only on the TV".
     Here,
 }
 
@@ -41,13 +41,13 @@ pub struct TvCard {
     pub root: gtk::Box,
     detail: gtk::Label,
     title: gtk::Label,
-    /// "Use the player", or "Control the TV" once the player was released.
+    /// "Use the Player", or "Control the TV" once the player was released.
     release: gtk::Button,
-    /// "Show this one on the TV" and "Play the TV's here": offered while
+    /// "Show This One on the TV" and "Play the TV's Here": offered while
     /// released, when the player holds something other than what the TV
     /// plays.
     swap: Option<gtk::Box>,
-    /// "Watch here too", or "Only on the TV" while the player follows the TV.
+    /// "Watch Here Too", or "Only on the TV" while the player follows the TV.
     here: Option<gtk::Button>,
 }
 
@@ -92,12 +92,12 @@ impl TvCard {
             .justify(justify)
             .build();
         let stop_button = gtk::Button::builder()
-            .label(i18n("Stop sending"))
+            .label(i18n("Stop Sending"))
             .css_classes(["pill", "destructive-action"])
             .build();
         on_click(&stop_button, TvCardAction::Stop);
         let release_button = gtk::Button::builder()
-            .label(i18n("Use the player"))
+            .label(i18n("Use the Player"))
             .tooltip_text(i18n(
                 "The TV keeps playing, and the player is free for this or another video.",
             ))
@@ -106,7 +106,7 @@ impl TvCard {
         on_click(&release_button, TvCardAction::ToggleRelease);
         let swap = swap.then(|| {
             let replace_button = gtk::Button::builder()
-                .label(i18n("Show this one on the TV"))
+                .label(i18n("Show This One on the TV"))
                 .tooltip_text(i18n(
                     "The TV plays what is in the player now, from where it is.",
                 ))
@@ -114,7 +114,7 @@ impl TvCard {
                 .build();
             on_click(&replace_button, TvCardAction::Replace);
             let follow_button = gtk::Button::builder()
-                .label(i18n("Play the TV's here"))
+                .label(i18n("Play the TV's Here"))
                 .tooltip_text(i18n(
                     "The player opens what the TV plays, at the same point.",
                 ))
@@ -211,10 +211,10 @@ impl TvCard {
         self.show_swap(false);
         self.show_here(
             state.is_some(),
-            &i18n("Watch here too"),
+            &i18n("Watch Here Too"),
             &i18n("The player plays the video too, in step with the TV, with its own volume starting silent."),
         );
-        self.release.set_label(&i18n("Use the player"));
+        self.release.set_label(&i18n("Use the Player"));
         self.release.set_tooltip_text(Some(&i18n(
             "The TV keeps playing, and the player is free for this or another video.",
         )));

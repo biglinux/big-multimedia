@@ -228,7 +228,7 @@ fn append_voice_only(
     // The denoiser mutes what its voice detector does not take for a voice:
     // music, noise and the silence between words.
     let voice_only = switch_line(
-        &i18n("Only voices"),
+        &i18n("Only Voices"),
         settings.get_bool(keys::NOISE_VOICE_ONLY),
     );
     panel.append(&voice_only.0);

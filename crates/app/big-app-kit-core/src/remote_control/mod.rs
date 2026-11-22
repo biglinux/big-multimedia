@@ -93,7 +93,7 @@ impl Default for RemoteLabels {
     fn default() -> Self {
         Self {
             language: "en".into(),
-            heading: "Remote control".into(),
+            heading: "Remote Control".into(),
             media: "Media".into(),
             progress: "Playback progress".into(),
             previous: "Previous".into(),

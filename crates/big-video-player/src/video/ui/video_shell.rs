@@ -119,7 +119,7 @@ pub struct VideoShell {
     adjustments_pill: gtk::Button,
     /// Header pill offering HDR for a picture that plays grey (this file).
     hdr_hint: gtk::Button,
-    /// What "Back to normal" just undid, for the panel's "Undo".
+    /// What "Back to Normal" just undid, for the panel's "Undo".
     last_reset: Option<Vec<adjustments::Adjustment>>,
     /// The settings panel (right-hand card over the video).
     panel: Rc<panel::SettingsPanel>,
@@ -132,7 +132,7 @@ pub struct VideoShell {
     tv_pill: gtk::MenuButton,
     /// What the TV plays and the ways back, under `tv_pill`.
     tv_menu: big_media_runtime::cast::tv::TvCard,
-    /// "Play the TV's here": seek to the TV's point once its file loads.
+    /// "Play the TV's Here": seek to the TV's point once its file loads.
     tv_catch_up: bool,
     /// The session's last state: where it was when it ended.
     tv_last: Option<crate::cast::daemon::State>,
@@ -142,7 +142,7 @@ pub struct VideoShell {
     /// Next/Previous or the end of a file: the TV that the next file to load
     /// goes to.
     tv_follow: Option<String>,
-    /// "Watch here too": the player plays in step with the TV, muted; holds
+    /// "Watch Here Too": the player plays in step with the TV, muted; holds
     /// the mute to give back.
     tv_here: Option<bool>,
     /// The last whole second told to the playlist (its end time).

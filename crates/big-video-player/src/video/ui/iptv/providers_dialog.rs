@@ -117,7 +117,7 @@ fn rebuild_list(list: &gtk::ListBox, store: &Rc<RefCell<IptvProviderStore>>, not
     let providers = store.borrow().providers.clone();
     if providers.is_empty() {
         let row = BigDetailRow::new(
-            BigDetailRowSpec::new(i18n("No providers yet"))
+            BigDetailRowSpec::new(i18n("No Providers Yet"))
                 .subtitle(i18n("Add an IPTV provider to get started")),
         )
         .into_root();
@@ -465,7 +465,7 @@ impl ProviderFormInputs {
         content.append(&path_group);
         content.append(&xtream_group);
 
-        let headers_group = BigPreferencesGroupSpec::new(i18n("HTTP headers (optional)")).build();
+        let headers_group = BigPreferencesGroupSpec::new(i18n("HTTP Headers (Optional)")).build();
         let ua_row = entry_row::build(adw::EntryRow::builder().title(i18n("User-Agent")));
         ua_row.set_text(&initial.user_agent);
         let referer_row = entry_row::build(adw::EntryRow::builder().title(i18n("Referer")));

@@ -314,7 +314,7 @@ msgid "Music"
 msgstr "Glazba"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Same volume across songs"
+msgid "Same Volume Across Songs"
 msgstr "Ista glasnoća između pjesama"
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -413,11 +413,11 @@ msgid "Press Mark at the start and end of each cut"
 msgstr "Pritisnite Označi na početku i kraju svakog reza"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Add Current Folder to Music Library"
 msgstr "Dodaj trenutačnu mapu u biblioteku glazbe"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "Dodaj ovu mapu u biblioteku glazbe"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -595,7 +595,7 @@ msgstr "Brzina"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer voice"
+msgid "Clearer Voice"
 msgstr "Jasniji glas"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -646,7 +646,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
+msgid "Export Playlist"
 msgstr "Izvezi popis za reprodukciju"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -754,7 +754,7 @@ msgid "This podcast has no episodes to play."
 msgstr "Ovaj podcast nema epizoda za reprodukciju."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "Snimka je spremljena"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -788,7 +788,7 @@ msgstr "Zatvori"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open file"
+msgid "Open File"
 msgstr "Otvori datoteku"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -868,7 +868,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
+msgid "Add to Playlist"
 msgstr "Dodaj u popis za reprodukciju"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -912,12 +912,12 @@ msgstr "Pretraži biblioteku"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music folders"
+msgid "Music Folders"
 msgstr "Mape glazbe"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "Pregledaj nedostupne datoteke"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -935,7 +935,7 @@ msgstr ""
 "pregledate nedostupne datoteke."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "Još nema dodanih mapa"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1215,7 +1215,7 @@ msgid "About"
 msgstr "O aplikaciji"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "Nema epizoda u redu čekanja"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1225,7 +1225,7 @@ msgstr ""
 "čekanja."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "Ispustite pjesme ovdje"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1242,7 +1242,7 @@ msgid "The list is not playing."
 msgstr "Popis se ne reproducira."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "Reproduciraj popis"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1260,7 +1260,7 @@ msgstr ""
 "Podržani formati: MP3, FLAC, OGG, M4A, OPUS, WAV i drugi."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
+msgid "Open Files"
 msgstr "Otvori datoteke"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1272,7 +1272,7 @@ msgid "Audio Files"
 msgstr "Audio datoteke"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "Brzi savjeti"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1304,7 +1304,7 @@ msgid "Edit / Convert…"
 msgstr "Uredi / Pretvori…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "Izbriši trajno"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1388,11 +1388,11 @@ msgid "Load"
 msgstr "Učitaj"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "Preimenuj popis za reprodukciju"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "Izbriši popis za reprodukciju"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1423,7 +1423,7 @@ msgid "Loading…"
 msgstr "Učitavanje…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "Skeniranje biblioteke"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1447,7 +1447,7 @@ msgstr ""
 "potvrđeni uvozi, a medijske datoteke se nikada ne brišu."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "Otkaži skeniranje"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1500,19 +1500,19 @@ msgid "Checking the library…"
 msgstr "Provjera biblioteke…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "Ponovno pokreni pregled"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "Provjeri ponovno"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "Nastavi provjeru"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "Ukloni odabrane zapise"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1562,7 +1562,7 @@ msgid "Remove selected library records?"
 msgstr "Ukloniti odabrane zapise biblioteke?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
+msgid "Remove Records"
 msgstr "Ukloni zapise"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1753,7 +1753,7 @@ msgstr "Zalijepi i reproduciraj"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "Idi na vrijeme"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1770,7 +1770,7 @@ msgstr "Uključi/isključi bočnu traku s popisom za reprodukciju"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media information"
+msgid "Media Information"
 msgstr "Informacije o mediju"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1831,7 +1831,7 @@ msgid "Fullscreen"
 msgstr "Cijeli zaslon"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "Gornja traka"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1839,7 +1839,7 @@ msgid "Video Title"
 msgstr "Naslov videa"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "Donja traka"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -2043,7 +2043,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "Odaberite predložak kvalitete — veća kvaliteta troši više snage GPU-a"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
+msgid "Shaders not Installed"
 msgstr "Shaderi nisu instalirani"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2051,7 +2051,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "Instalirajte paket big-media-runtime za ugrađene shadere"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
+msgid "Neural Upscaler Shaders not Installed"
 msgstr "Shaderi neuronskog povećavača nisu instalirani"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2059,7 +2059,7 @@ msgid "Install the big-media-runtime package to get neural upscaling shaders"
 msgstr "Instalirajte paket big-media-runtime za shadere neuronskog povećavanja"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
+msgid "Anime4K Shaders not Installed"
 msgstr "Anime4K shaderi nisu instalirani"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2254,7 +2254,7 @@ msgid ""
 msgstr "Adresa ovog kanala sadrži lozinku pružatelja pa ne može biti favorit."
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "Nema kanala"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2401,7 +2401,7 @@ msgstr ""
 "upraviteljem skupa ključeva."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "Još nema pružatelja"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2496,7 +2496,7 @@ msgstr ""
 "biste je zadržali."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "HTTP zaglavlja (neobavezno)"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2627,7 +2627,7 @@ msgid "Bottom"
 msgstr "Dolje"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "Vrati obrezivanje"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -3385,7 +3385,7 @@ msgid "Turns off effects and shaders for very old graphics cards"
 msgstr "Isključuje efekte i shadere za vrlo stare grafičke kartice"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "Reproduciraj sljedeće"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3394,16 +3394,16 @@ msgstr "Preimenuj…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "Premjesti u smeće"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "Ukloni s popisa za reprodukciju"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "Otvori mapu koja sadrži datoteku"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3411,11 +3411,11 @@ msgid "Add Files"
 msgstr "Dodaj datoteke"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "Odaberi iz mape"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "Vaš popis za reprodukciju je prazan"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3463,11 +3463,11 @@ msgid "Video files"
 msgstr "Video datoteke"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "Obrnuti redoslijed"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "Uključi podmape"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3475,15 +3475,15 @@ msgid "Sort by"
 msgstr "Poredaj po"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "Spremi popis za reprodukciju…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "Učitaj popis za reprodukciju…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "Očisti popis za reprodukciju"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3576,7 +3576,7 @@ msgid "Home folder"
 msgstr "Osobna mapa"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "Odaberi mape…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3610,7 +3610,7 @@ msgid "Back"
 msgstr "Natrag"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "Mape s videima"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3627,7 +3627,7 @@ msgid "Remove {}"
 msgstr "Ukloni {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "Dodaj mapu…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3635,7 +3635,7 @@ msgid "Add a Video Folder"
 msgstr "Dodaj mapu s videima"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "Koristi standardne mape"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3674,7 +3674,7 @@ msgstr "Zaustavljeno na {}"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "Glasnoća televizora"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3734,7 +3734,7 @@ msgid "PC"
 msgstr "Računalo"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
+msgid "PC Volume"
 msgstr "Glasnoća računala"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3942,7 +3942,7 @@ msgid "Online Video Quality"
 msgstr "Kvaliteta online videa"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "Koristi ovu kvalitetu"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -4019,21 +4019,21 @@ msgstr "Mrežni tok nije moguće izvesti"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "Zumiranje i položaj"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "Efekti i filtri"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "O ovom videu"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "Zaustavi nakon…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4046,7 +4046,7 @@ msgid "{current} of {total}"
 msgstr "{current} od {total}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "Online kvaliteta"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4066,7 +4066,7 @@ msgid "Changed"
 msgstr "Promijenjeno"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Back to Normal"
 msgstr "Natrag na normalno"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4079,7 +4079,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "Poništi svaku promjenu slike i zvuka"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "Skoči na poglavlje"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4261,7 +4261,7 @@ msgid "Cleans the voice better"
 msgstr "Bolje čisti glas"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only voices"
+msgid "Only Voices"
 msgstr "Samo glasovi"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4357,7 +4357,7 @@ msgid "Search again"
 msgstr "Pretraži ponovno"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "Televizori na ovoj mreži"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4406,11 +4406,11 @@ msgid "Playing on the TV"
 msgstr "Reprodukcija na televizoru"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
+msgid "Stop Sending"
 msgstr "Zaustavi slanje"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
+msgid "Use the Player"
 msgstr "Koristi player"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4420,7 +4420,7 @@ msgstr ""
 "drugi video."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
+msgid "Show This One on the TV"
 msgstr "Prikaži ovo na televizoru"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4428,7 +4428,7 @@ msgid "The TV plays what is in the player now, from where it is."
 msgstr "Televizor reproducira ono što je sada u playeru, od mjesta gdje je."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
+msgid "Play the TV's Here"
 msgstr "Reproduciraj ovdje ono s televizora"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4436,7 +4436,7 @@ msgid "The player opens what the TV plays, at the same point."
 msgstr "Player otvara ono što televizor reproducira, na istom mjestu."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
+msgid "Watch Here Too"
 msgstr "Gledaj i ovdje"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4518,7 +4518,7 @@ msgstr ""
 "naziv datoteke; postojeće datoteke nisu zamijenjene."
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "Izvoz popisa za reprodukciju"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
@@ -4586,11 +4586,11 @@ msgstr ""
 "Ostavljanje prozora otvorenim ne otkazuje te radnje."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "Dovršavanje započetog posla"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "Ostavi otvoreno"
 
 #: crates/media-runtime/src/settings/saving.rs
@@ -4603,11 +4603,11 @@ msgstr ""
 "označavaju kao spremljene."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
+msgid "Some Changes Are not Confirmed as Saved"
 msgstr "Neke promjene nisu potvrđene kao spremljene"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "Nastavi bez spremljenih promjena"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4880,7 +4880,7 @@ msgid "Sound"
 msgstr "Zvuk"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even volume"
+msgid "Even Volume"
 msgstr "Ujednačena glasnoća"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -4941,7 +4941,7 @@ msgstr "Početak i kraj moraju biti udaljeni najmanje 0,1 sekunde"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
+msgid "Edit Cut"
 msgstr "Uredi rez"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4949,7 +4949,7 @@ msgid "Apply"
 msgstr "Primijeni"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "Raspon rezanja"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5026,7 +5026,7 @@ msgid "Search podcasts"
 msgstr "Traži podcaste"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "Dodaj RSS izvor"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5210,11 +5210,11 @@ msgstr ""
 "Skenirajte QR kod kamerom telefona za otvaranje daljinskog upravljača."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "Omogući web daljinski upravljač"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "QR kod"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5236,7 +5236,7 @@ msgstr ""
 "glasnoću za ovaj player — s naše strane nije potrebno dodatno podešavanje."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "Instalirajte KDE Connect na telefon"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5248,7 +5248,7 @@ msgstr ""
 "medijske tipke, obavijesti i dijeljenje datoteka rade u oba smjera."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "Otvori stranicu za preuzimanje KDE Connecta"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5275,7 +5275,7 @@ msgid "en"
 msgstr "hr"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "Daljinski upravljač"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5459,35 +5459,11 @@ msgstr "Ukloni ovaj rez"
 #~ msgid "Voice Enhancement"
 #~ msgstr "Poboljšanje glasa"
 
-#~ msgid "Export Playlist"
-#~ msgstr "Izvezi popis za reprodukciju"
-
-#~ msgid "Open File"
-#~ msgstr "Otvori datoteku"
-
-#~ msgid "Add to Playlist"
-#~ msgstr "Dodaj u popis za reprodukciju"
-
 #~ msgid "Add Music Folder"
 #~ msgstr "Dodaj mapu glazbe"
 
-#~ msgid "Music Folders"
-#~ msgstr "Mape glazbe"
-
-#~ msgid "Open Files"
-#~ msgstr "Otvori datoteke"
-
-#~ msgid "Rename Playlist"
-#~ msgstr "Preimenuj popis za reprodukciju"
-
 #~ msgid "Play/Pause"
 #~ msgstr "Reproduciraj/Pauziraj"
-
-#~ msgid "Media Information"
-#~ msgstr "Informacije o mediju"
-
-#~ msgid "Go to Time"
-#~ msgstr "Idi na vrijeme"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "Obrub i sjena"
@@ -5498,14 +5474,8 @@ msgstr "Ukloni ovaj rez"
 #~ msgid "Preset:"
 #~ msgstr "Predložak:"
 
-#~ msgid "Add RSS Feed"
-#~ msgstr "Dodaj RSS izvor"
-
 #~ msgid "This will permanently delete"
 #~ msgstr "Ovime će se trajno izbrisati"
-
-#~ msgid "Edit Cut"
-#~ msgstr "Uredi rez"
 
 #~ msgid "Clear cuts"
 #~ msgstr "Očisti rezove"
@@ -5631,9 +5601,6 @@ msgstr "Ukloni ovaj rez"
 
 #~ msgid "Use current position"
 #~ msgstr "Koristi trenutačni položaj"
-
-#~ msgid "Play Next"
-#~ msgstr "Reproduciraj sljedeće"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "Uredi oznake…"

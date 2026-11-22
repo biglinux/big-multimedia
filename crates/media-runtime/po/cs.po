@@ -312,7 +312,7 @@ msgid "Music"
 msgstr "Hudba"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Same volume across songs"
+msgid "Same Volume Across Songs"
 msgstr "Stejná hlasitost mezi skladbami"
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -410,11 +410,11 @@ msgid "Press Mark at the start and end of each cut"
 msgstr "Stiskněte Označit na začátku a na konci každého výstřihu"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Add Current Folder to Music Library"
 msgstr "Přidat aktuální složku do hudební knihovny"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "Přidat tuto složku do hudební knihovny"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -589,7 +589,7 @@ msgstr "Rychlost"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer voice"
+msgid "Clearer Voice"
 msgstr "Zřetelnější hlas"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -640,7 +640,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
+msgid "Export Playlist"
 msgstr "Exportovat seznam skladeb"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -749,7 +749,7 @@ msgid "This podcast has no episodes to play."
 msgstr "Tento podcast nemá žádné epizody k přehrání."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "Nahrávka uložena"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -783,7 +783,7 @@ msgstr "Zavřít"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open file"
+msgid "Open File"
 msgstr "Otevřít soubor"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -862,7 +862,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
+msgid "Add to Playlist"
 msgstr "Přidat do seznamu skladeb"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -906,12 +906,12 @@ msgstr "Hledat v knihovně"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music folders"
+msgid "Music Folders"
 msgstr "Složky s hudbou"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "Zkontrolovat nedostupné soubory"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -929,7 +929,7 @@ msgstr ""
 "nezkontrolujete nedostupné soubory."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "Zatím nebyly přidány žádné složky"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1209,7 +1209,7 @@ msgid "About"
 msgstr "O aplikaci"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "Ve frontě nejsou žádné epizody"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1217,7 +1217,7 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Vyberte vlevo podcast a jeho epizody se zařadí do fronty."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "Sem přetáhněte skladby"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1235,7 +1235,7 @@ msgid "The list is not playing."
 msgstr "Seznam se nepřehrává."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "Přehrát seznam"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1253,7 +1253,7 @@ msgstr ""
 "Podporované formáty: MP3, FLAC, OGG, M4A, OPUS, WAV a další."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
+msgid "Open Files"
 msgstr "Otevřít soubory"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1265,7 +1265,7 @@ msgid "Audio Files"
 msgstr "Zvukové soubory"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "Rychlé tipy"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1297,7 +1297,7 @@ msgid "Edit / Convert…"
 msgstr "Upravit / Převést…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "Trvale odstranit"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1381,11 +1381,11 @@ msgid "Load"
 msgstr "Načíst"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "Přejmenovat seznam skladeb"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "Odstranit seznam skladeb"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1416,7 +1416,7 @@ msgid "Loading…"
 msgstr "Načítání…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "Prohledávání knihovny"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1440,7 +1440,7 @@ msgstr ""
 "a mediální soubory se nikdy neodstraní."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "Zrušit prohledávání"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1492,19 +1492,19 @@ msgid "Checking the library…"
 msgstr "Kontrola knihovny…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "Zahájit kontrolu znovu"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "Zkontrolovat znovu"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "Pokračovat v kontrole"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "Odebrat vybrané záznamy"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1554,7 +1554,7 @@ msgid "Remove selected library records?"
 msgstr "Odebrat vybrané záznamy knihovny?"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
+msgid "Remove Records"
 msgstr "Odebrat záznamy"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1745,7 +1745,7 @@ msgstr "Vložit a přehrát"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "Přejít na čas"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1762,7 +1762,7 @@ msgstr "Přepnout postranní panel seznamu skladeb"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media information"
+msgid "Media Information"
 msgstr "Informace o médiu"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1823,7 +1823,7 @@ msgid "Fullscreen"
 msgstr "Celá obrazovka"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "Horní lišta"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1831,7 +1831,7 @@ msgid "Video Title"
 msgstr "Název videa"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "Dolní lišta"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -2035,7 +2035,7 @@ msgid "Select a quality preset; higher quality uses more GPU power"
 msgstr "Vyberte předvolbu kvality — vyšší kvalita využívá více výkonu GPU"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
+msgid "Shaders not Installed"
 msgstr "Shadery nejsou nainstalovány"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2043,7 +2043,7 @@ msgid "Install the big-media-runtime package to get built-in shaders"
 msgstr "Pro získání vestavěných shaderů nainstalujte balíček big-media-runtime"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
+msgid "Neural Upscaler Shaders not Installed"
 msgstr "Shadery neuronového zvětšování nejsou nainstalovány"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2053,7 +2053,7 @@ msgstr ""
 "runtime"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
+msgid "Anime4K Shaders not Installed"
 msgstr "Shadery Anime4K nejsou nainstalovány"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -2247,7 +2247,7 @@ msgstr ""
 "oblíbených."
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "Žádné kanály"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2394,7 +2394,7 @@ msgstr ""
 "klíčenky."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "Zatím žádní poskytovatelé"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2488,7 +2488,7 @@ msgstr ""
 "Heslo je uloženo v klíčence. Ponechte pole Heslo prázdné a zůstane zachováno."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "Hlavičky HTTP (volitelné)"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2619,7 +2619,7 @@ msgid "Bottom"
 msgstr "Dole"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "Obnovit oříznutí"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
@@ -3373,7 +3373,7 @@ msgid "Turns off effects and shaders for very old graphics cards"
 msgstr "Vypne efekty a shadery pro velmi staré grafické karty"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "Přehrát jako další"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3382,16 +3382,16 @@ msgstr "Přejmenovat…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "Přesunout do koše"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "Odebrat ze seznamu skladeb"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "Otevřít nadřazenou složku"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3399,11 +3399,11 @@ msgid "Add Files"
 msgstr "Přidat soubory"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "Vybrat ze složky"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "Váš seznam skladeb je prázdný"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3450,11 +3450,11 @@ msgid "Video files"
 msgstr "Videosoubory"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "Obrátit pořadí"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "Zahrnout podsložky"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3462,15 +3462,15 @@ msgid "Sort by"
 msgstr "Řadit podle"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "Uložit seznam skladeb…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "Načíst seznam skladeb…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "Vyprázdnit seznam skladeb"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3563,7 +3563,7 @@ msgid "Home folder"
 msgstr "Domovská složka"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "Vybrat složky…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3597,7 +3597,7 @@ msgid "Back"
 msgstr "Zpět"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "Složky s videi"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3614,7 +3614,7 @@ msgid "Remove {}"
 msgstr "Odebrat {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "Přidat složku…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3622,7 +3622,7 @@ msgid "Add a Video Folder"
 msgstr "Přidat složku s videi"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "Použít standardní složky"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3661,7 +3661,7 @@ msgstr "Zastaveno v {}"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "Hlasitost televize"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3721,7 +3721,7 @@ msgid "PC"
 msgstr "PC"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
+msgid "PC Volume"
 msgstr "Hlasitost počítače"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3929,7 +3929,7 @@ msgid "Online Video Quality"
 msgstr "Kvalita online videa"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "Použít tuto kvalitu"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -4006,21 +4006,21 @@ msgstr "Síťový proud nelze exportovat"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "Zvětšení a poloha"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "Efekty a filtry"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "O tomto videu"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "Zastavit po…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4033,7 +4033,7 @@ msgid "{current} of {total}"
 msgstr "{current} z {total}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "Kvalita online"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4053,7 +4053,7 @@ msgid "Changed"
 msgstr "Změněno"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Back to Normal"
 msgstr "Zpět na normál"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4066,7 +4066,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "Vrátit zpět každou změnu obrazu a zvuku"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "Přejít na kapitolu"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4247,7 +4247,7 @@ msgid "Cleans the voice better"
 msgstr "Lépe vyčistí hlas"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only voices"
+msgid "Only Voices"
 msgstr "Jen hlasy"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4343,7 +4343,7 @@ msgid "Search again"
 msgstr "Vyhledat znovu"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "Televize v této síti"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4393,11 +4393,11 @@ msgid "Playing on the TV"
 msgstr "Přehrává se na televizi"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
+msgid "Stop Sending"
 msgstr "Přestat odesílat"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
+msgid "Use the Player"
 msgstr "Použít přehrávač"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4405,7 +4405,7 @@ msgid "The TV keeps playing, and the player is free for this or another video."
 msgstr "Televize dál přehrává a přehrávač je volný pro toto nebo jiné video."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
+msgid "Show This One on the TV"
 msgstr "Zobrazit toto na televizi"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4413,7 +4413,7 @@ msgid "The TV plays what is in the player now, from where it is."
 msgstr "Televize přehraje to, co je nyní v přehrávači, od místa, kde právě je."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
+msgid "Play the TV's Here"
 msgstr "Přehrát zde to z televize"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4421,7 +4421,7 @@ msgid "The player opens what the TV plays, at the same point."
 msgstr "Přehrávač otevře to, co televize přehrává, ve stejném místě."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
+msgid "Watch Here Too"
 msgstr "Sledovat i zde"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4506,7 +4506,7 @@ msgstr ""
 "název souboru; stávající soubory nebyly nahrazeny."
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "Export seznamu skladeb"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
@@ -4573,11 +4573,11 @@ msgstr ""
 "otevřeného okna tyto operace nezruší."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "Dokončování čekajících operací"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "Ponechat otevřené"
 
 #: crates/media-runtime/src/settings/saving.rs
@@ -4590,11 +4590,11 @@ msgstr ""
 "neoznačí se jako uložené."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
+msgid "Some Changes Are not Confirmed as Saved"
 msgstr "Některé změny nejsou potvrzeny jako uložené"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "Pokračovat bez uložených změn"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4866,7 +4866,7 @@ msgid "Sound"
 msgstr "Zvuk"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even volume"
+msgid "Even Volume"
 msgstr "Vyrovnaná hlasitost"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -4927,7 +4927,7 @@ msgstr "Začátek a konec musí být od sebe vzdáleny alespoň 0,1 sekundy"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
+msgid "Edit Cut"
 msgstr "Upravit výstřih"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4935,7 +4935,7 @@ msgid "Apply"
 msgstr "Použít"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "Rozsah výstřihu"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5011,7 +5011,7 @@ msgid "Search podcasts"
 msgstr "Hledat podcasty"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "Přidat kanál RSS"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5192,11 +5192,11 @@ msgstr ""
 "Naskenujte QR kód fotoaparátem telefonu a otevřete dálkový ovladač."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "Povolit webové dálkové ovládání"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "QR kód"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5219,7 +5219,7 @@ msgstr ""
 "další nastavení."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "Nainstalujte si KDE Connect do telefonu"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5231,7 +5231,7 @@ msgstr ""
 "fungují multimediální klávesy, oznámení a sdílení souborů oběma směry."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "Otevřít stránku stahování KDE Connect"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5258,7 +5258,7 @@ msgid "en"
 msgstr "cs"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "Dálkové ovládání"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5441,35 +5441,11 @@ msgstr "Odebrat tento výstřih"
 #~ msgid "Voice Enhancement"
 #~ msgstr "Vylepšení hlasu"
 
-#~ msgid "Export Playlist"
-#~ msgstr "Exportovat seznam skladeb"
-
-#~ msgid "Open File"
-#~ msgstr "Otevřít soubor"
-
-#~ msgid "Add to Playlist"
-#~ msgstr "Přidat do seznamu skladeb"
-
 #~ msgid "Add Music Folder"
 #~ msgstr "Přidat složku s hudbou"
 
-#~ msgid "Music Folders"
-#~ msgstr "Složky s hudbou"
-
-#~ msgid "Open Files"
-#~ msgstr "Otevřít soubory"
-
-#~ msgid "Rename Playlist"
-#~ msgstr "Přejmenovat seznam skladeb"
-
 #~ msgid "Play/Pause"
 #~ msgstr "Přehrát/Pozastavit"
-
-#~ msgid "Media Information"
-#~ msgstr "Informace o médiu"
-
-#~ msgid "Go to Time"
-#~ msgstr "Přejít na čas"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "Obrys a stín"
@@ -5480,14 +5456,8 @@ msgstr "Odebrat tento výstřih"
 #~ msgid "Preset:"
 #~ msgstr "Předvolba:"
 
-#~ msgid "Add RSS Feed"
-#~ msgstr "Přidat kanál RSS"
-
 #~ msgid "This will permanently delete"
 #~ msgstr "Tímto trvale odstraníte"
-
-#~ msgid "Edit Cut"
-#~ msgstr "Upravit výstřih"
 
 #~ msgid "Clear cuts"
 #~ msgstr "Vymazat výstřihy"
@@ -5612,9 +5582,6 @@ msgstr "Odebrat tento výstřih"
 
 #~ msgid "Use current position"
 #~ msgstr "Použít aktuální pozici"
-
-#~ msgid "Play Next"
-#~ msgstr "Přehrát jako další"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "Upravit značky…"

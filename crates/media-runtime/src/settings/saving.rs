@@ -133,10 +133,10 @@ fn wait_for_pending_work(window: &gtk::Window, deciding: &Rc<Cell<bool>>) {
         "Saves and exports are still finishing. The window will close afterwards. Keeping it open does not cancel those operations.",
     );
     let dialog = big_gtk_kit::alert::Alert::builder()
-        .heading(i18n("Finishing pending work"))
+        .heading(i18n("Finishing Pending Work"))
         .body(body)
         .build();
-    dialog.add_response("keep", &i18n("Keep open"));
+    dialog.add_response("keep", &i18n("Keep Open"));
     dialog.set_close_response("keep");
     let (wake, changes) = async_channel::bounded(1);
     let keep = deciding.clone();
@@ -175,12 +175,12 @@ fn unsaved_dialog() -> big_gtk_kit::alert::Alert {
         "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
     );
     let dialog = big_gtk_kit::alert::Alert::builder()
-        .heading(i18n("Some changes are not confirmed as saved"))
+        .heading(i18n("Some Changes Are not Confirmed as Saved"))
         .body(body)
         .build();
     dialog.add_responses(&[
-        ("keep", &i18n("Keep open")),
-        ("discard", &i18n("Continue without saved changes")),
+        ("keep", &i18n("Keep Open")),
+        ("discard", &i18n("Continue Without Saved Changes")),
     ]);
     dialog.set_default_response(Some("keep"));
     dialog.set_close_response("keep");

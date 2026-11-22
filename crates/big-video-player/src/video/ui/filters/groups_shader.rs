@@ -422,7 +422,7 @@ pub(super) fn build_anime4k_group(
 
 fn not_installed_row() -> adw::ActionRow {
     BigDetailRow::new(
-        BigDetailRowSpec::new(i18n("Shaders not installed")).subtitle(i18n(
+        BigDetailRowSpec::new(i18n("Shaders not Installed")).subtitle(i18n(
             "Install the big-media-runtime package to get built-in shaders",
         )),
     )
@@ -431,7 +431,7 @@ fn not_installed_row() -> adw::ActionRow {
 
 fn neural_not_installed_row() -> adw::ActionRow {
     BigDetailRow::new(
-        BigDetailRowSpec::new(i18n("Neural upscaler shaders not installed")).subtitle(i18n(
+        BigDetailRowSpec::new(i18n("Neural Upscaler Shaders not Installed")).subtitle(i18n(
             "Install the big-media-runtime package to get neural upscaling shaders",
         )),
     )
@@ -440,7 +440,7 @@ fn neural_not_installed_row() -> adw::ActionRow {
 
 fn anime4k_not_installed_row() -> adw::ActionRow {
     BigDetailRow::new(
-        BigDetailRowSpec::new(i18n("Anime4K shaders not installed")).subtitle(i18n(
+        BigDetailRowSpec::new(i18n("Anime4K Shaders not Installed")).subtitle(i18n(
             "Install the big-media-runtime package to get Anime4K shaders",
         )),
     )

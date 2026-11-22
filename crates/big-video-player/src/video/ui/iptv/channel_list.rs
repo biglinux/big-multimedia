@@ -184,7 +184,7 @@ impl ChannelListView {
 
         if filtered.is_empty() {
             self.view
-                .set_items(vec![MediaRow::header(i18n("No channels"))]);
+                .set_items(vec![MediaRow::header(i18n("No Channels"))]);
             return;
         }
 

@@ -135,7 +135,7 @@ pub enum VideoControlsBarOutput {
     },
     /// Fullscreen button clicked.
     ToggleFullscreen,
-    /// The elapsed-time button was activated → open the "Go to time" dialog.
+    /// The elapsed-time button was activated → open the "Go to Time" dialog.
     GotoTimeClicked,
 }
 
@@ -262,10 +262,10 @@ impl Component for VideoControlsBar {
             .child(&position_label)
             .css_classes(["flat", "time-label-clickable"])
             .build();
-        position_button.update_property(&[gtk::accessible::Property::Label(&i18n("Go to time"))]);
-        position_button.set_tooltip_text(Some(&i18n("Go to time")));
+        position_button.update_property(&[gtk::accessible::Property::Label(&i18n("Go to Time"))]);
+        position_button.set_tooltip_text(Some(&i18n("Go to Time")));
         position_button.set_cursor_from_name(Some("pointer"));
-        // The elapsed-time counter opens the "Go to time" dialog. Keep it a real
+        // The elapsed-time counter opens the "Go to Time" dialog. Keep it a real
         // button so AT-SPI and keyboard users have the same path as pointer users.
         {
             let sender = sender.clone();
@@ -563,7 +563,7 @@ impl Component for VideoControlsBar {
             }
             VideoControlsBarInput::SetVolumeOfTv(tv) => {
                 let label = if tv {
-                    i18n("TV volume")
+                    i18n("TV Volume")
                 } else {
                     i18n("Volume")
                 };

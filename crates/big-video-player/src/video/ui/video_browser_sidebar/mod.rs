@@ -110,9 +110,9 @@ pub enum VideoBrowserSidebarOutput {
     /// (Files "add to playlist" / the header add button).
     Enqueue(Vec<String>),
     /// Put `path` right after the playing entry (adding it if absent), and
-    /// start it when `now`: "Play next", or a video found elsewhere.
+    /// start it when `now`: "Play Next", or a video found elsewhere.
     PlayNext { path: String, now: bool },
-    /// Show the other tab ("Choose from a folder" on an empty playlist): the
+    /// Show the other tab ("Choose From a Folder" on an empty playlist): the
     /// shell keeps its header buttons in step.
     ShowTab(SidebarMode),
     /// The playlist row for `path` was moved to position `to` (dragged, or

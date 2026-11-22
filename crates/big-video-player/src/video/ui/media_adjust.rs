@@ -481,7 +481,7 @@ fn build_crop_group(
     }
 
     let reset = gtk::Button::builder()
-        .label(i18n("Reset crop"))
+        .label(i18n("Reset Crop"))
         .halign(gtk::Align::End)
         .css_classes(["flat"])
         .build();
@@ -631,7 +631,7 @@ pub(super) fn build_picture_section(mpv: &Arc<MpvBackend>, wide: bool) -> gtk::W
     section.upcast()
 }
 
-/// The settings panel's "Zoom and position" section: zoom, fill, rotate,
+/// The settings panel's "Zoom and Position" section: zoom, fill, rotate,
 /// mirror and crop.
 pub(super) fn build_framing_section(
     mpv: &Arc<MpvBackend>,

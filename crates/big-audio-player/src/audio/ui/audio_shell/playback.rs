@@ -164,7 +164,7 @@ pub(super) fn transport_labels() -> BigAudioTransportLabels {
         repeat: i18n("Repeat"),
         volume: i18n("Volume"),
         speed: i18n("Speed"),
-        voice: i18n("Clearer voice"),
+        voice: i18n("Clearer Voice"),
         trim_export: i18n("Trim & Export"),
         lyrics: i18n("Lyrics"),
         status: i18n("Status"),

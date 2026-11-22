@@ -67,7 +67,7 @@ pub struct TvLink {
     switching: Cell<bool>,
     /// A failure nobody was waiting for (a switch), until someone shows it.
     failure: RefCell<Option<String>>,
-    /// "Use the player": the TV plays on and the controls are the player's.
+    /// "Use the Player": the TV plays on and the controls are the player's.
     /// Holds for one session; a new one has the controls again.
     released: Cell<bool>,
     /// The session `released` belongs to.
@@ -504,7 +504,7 @@ pub fn tv_page(
     let rescan = tooltip::icon_button("view-refresh-symbolic", &i18n("Search again"), &["flat"]);
     rescan.set_valign(gtk::Align::Center);
     let tvs = adw::PreferencesGroup::builder()
-        .title(i18n("TVs on this network"))
+        .title(i18n("TVs on This Network"))
         .description(i18n("Starts on the TV where it is now, and pauses here."))
         .header_suffix(&rescan)
         .build();
