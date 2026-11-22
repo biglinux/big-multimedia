@@ -3405,7 +3405,7 @@ msgstr "Abrir pasta do arquivo"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Add Files"
-msgstr "Adicionar Arquivos"
+msgstr "Adicionar arquivos"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Choose from a folder"

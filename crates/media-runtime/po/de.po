@@ -4352,7 +4352,7 @@ msgstr "Sehr streng"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Voice detection"
-msgstr "Spracherkennung"
+msgstr "Stimmerkennung"
 
 #: crates/media-runtime/src/cast/daemon.rs
 msgid "BigNetScreen returned an incompatible reply"
