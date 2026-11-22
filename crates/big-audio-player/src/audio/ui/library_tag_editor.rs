@@ -144,7 +144,6 @@ pub(super) fn show_tag_editor(
 
     let page = BigDialogPage::plain();
     let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Cancel"), i18n("Save")));
-    let cancel_button = footer.cancel_button().clone();
     let save_button = footer.accept_button().clone();
     save_button.set_sensitive(false);
 
@@ -162,16 +161,7 @@ pub(super) fn show_tag_editor(
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(&page.into_root()));
 
-    {
-        // Weak: the cancel button lives in the dialog; a strong clone is a
-        // dialog ⇄ button ⇄ closure cycle that leaks the dialog after close.
-        let dialog = dialog.downgrade();
-        cancel_button.connect_clicked(move |_| {
-            if let Some(dialog) = dialog.upgrade() {
-                dialog.close();
-            }
-        });
-    }
+    footer.close_on_cancel(&dialog);
     wire_save(&dialog, &save_button, track, &rows, sender);
 
     dialog.present(parent);

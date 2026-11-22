@@ -408,12 +408,7 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
         }
     });
 
-    let dialog_weak = dialog.downgrade();
-    footer.cancel_button().connect_clicked(move |_| {
-        if let Some(dialog) = dialog_weak.upgrade() {
-            dialog.close();
-        }
-    });
+    footer.close_on_cancel(&dialog);
 
     let s = sender.clone();
     let dialog_weak = dialog.downgrade();

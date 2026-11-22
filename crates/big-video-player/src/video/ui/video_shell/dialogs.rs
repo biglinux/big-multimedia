@@ -248,12 +248,7 @@ impl VideoShell {
             }
         });
 
-        let dialog_ref = dialog.downgrade();
-        footer.cancel_button().connect_clicked(move |_| {
-            if let Some(dialog) = dialog_ref.upgrade() {
-                dialog.close();
-            }
-        });
+        footer.close_on_cancel(&dialog);
 
         let dialog_ref = dialog.downgrade();
         let dropdown = disc_type_row.dropdown().clone();

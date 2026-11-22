@@ -508,12 +508,7 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
         }
     });
 
-    let dialog_weak = dialog.downgrade();
-    footer.cancel_button().connect_clicked(move |_| {
-        if let Some(dialog) = dialog_weak.upgrade() {
-            dialog.close();
-        }
-    });
+    footer.close_on_cancel(&dialog);
 
     dialog.present(Some(parent));
 }

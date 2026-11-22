@@ -86,15 +86,6 @@ impl BigDialogFooter {
         &self.root
     }
 
-    /// Return a reference to the `cancel button` exposed by this [`BigDialogFooter`].
-    ///
-    /// Useful when callers need to bind signals, query state, or compose the
-    /// widget into a larger surface without taking ownership.
-    #[must_use]
-    pub fn cancel_button(&self) -> &gtk::Button {
-        &self.cancel
-    }
-
     /// Return a reference to the `accept button` exposed by this [`BigDialogFooter`].
     ///
     /// Useful when callers need to bind signals, query state, or compose the
@@ -102,6 +93,17 @@ impl BigDialogFooter {
     #[must_use]
     pub fn accept_button(&self) -> &gtk::Button {
         &self.accept
+    }
+
+    /// Close `dialog` when Cancel is clicked. The button lives in the dialog,
+    /// so the handler holds it weakly; a strong one would keep it after close.
+    pub fn close_on_cancel(&self, dialog: &big_gtk_kit::dialog::Dialog) {
+        let dialog = dialog.downgrade();
+        self.cancel.connect_clicked(move |_| {
+            if let Some(dialog) = dialog.upgrade() {
+                dialog.close();
+            }
+        });
     }
 }
 

@@ -303,12 +303,7 @@ where
     page.root().add_bottom_bar(footer.root());
     form.set_child(Some(&page.into_root()));
 
-    let form_weak = form.downgrade();
-    footer.cancel_button().connect_clicked(move |_| {
-        if let Some(f) = form_weak.upgrade() {
-            f.close();
-        }
-    });
+    footer.close_on_cancel(&form);
 
     let form_weak = form.downgrade();
     let status_weak = keyring_status.downgrade();

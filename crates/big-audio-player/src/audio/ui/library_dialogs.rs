@@ -126,12 +126,7 @@ pub(super) fn show_add_to_playlist<W>(
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
 
-    let dialog_weak = dialog.downgrade();
-    footer.cancel_button().connect_clicked(move |_| {
-        if let Some(dialog) = dialog_weak.upgrade() {
-            dialog.close();
-        }
-    });
+    footer.close_on_cancel(&dialog);
 
     let out = sender.clone();
     let parent_weak = parent.as_ref().downgrade();
