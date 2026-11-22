@@ -37,7 +37,7 @@ fn native_sound_server_volume_tracks_external_changes() {
     let input = twenty_seconds_of_silence(temp.path());
     for driver in ["pulse", "pipewire"] {
         let name = format!("volume-test-{}-{driver}", std::process::id());
-        let backend = muted_at_37_percent(driver, &name, &input);
+        let (backend, _events) = muted_at_37_percent(driver, &name, &input);
         let (index, muted, percent) = sink_input(&name);
         assert!(muted, "{driver}: actual server mute");
         assert!((percent - 37.0).abs() < 1.0, "{driver}: server={percent}%");
@@ -79,15 +79,20 @@ fn native_sound_server_volume_tracks_external_changes() {
 }
 
 /// A backend on `driver` whose 37% muted volume, set before any output
-/// exists, has moved to the sound server's stream once `input` plays.
-fn muted_at_37_percent(driver: &str, name: &str, input: &std::path::Path) -> MpvBackend {
+/// exists, has moved to the sound server's stream once `input` plays. Its
+/// event loop stops when the returned receiver is dropped.
+fn muted_at_37_percent(
+    driver: &str,
+    name: &str,
+    input: &std::path::Path,
+) -> (MpvBackend, async_channel::Receiver<PlayerEvent>) {
     let mpv = MpvClient::with_initializer(|init| {
         apply_audio_only_options(init)?;
         init.set_option("audio-client-name", name)?;
         init.set_option("ao", driver)
     })
     .unwrap();
-    let (tx, _rx) = async_channel::unbounded();
+    let (tx, events) = async_channel::unbounded();
     let backend =
         MpvBackend::finish_mpv_init(mpv, tx, "test-native-volume", "test native volume", true);
     backend.set_volume(37.0);
@@ -103,7 +108,7 @@ fn muted_at_37_percent(driver: &str, name: &str, input: &std::path::Path) -> Mpv
             && backend.get_property_f64("volume") == 100.0
             && !backend.get_property_bool("mute")
     });
-    backend
+    (backend, events)
 }
 
 /// 20 s of 48 kHz stereo silence, long enough for the pauses and reopenings.
