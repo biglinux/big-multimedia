@@ -344,7 +344,7 @@ impl VideoShell {
             .default_response("cancel")
             .close_response("cancel")
             .build();
-        dialog.add_responses(&[("cancel", &i18n("Cancel")), ("restore", &i18n("Restore"))]);
+        dialog.add_responses(&[("cancel", &i18n("Cancel")), ("restore", &i18n("Reset"))]);
         dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
         dialog.connect_response(Some("restore"), move |_, _| {
             let _ = sender.send(VideoShellInput::RestoreDefaultsConfirmed);

@@ -3106,7 +3106,7 @@ msgstr "Mostra uma miniatura do vídeo ao apontar para a barra de progresso"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Restore Default Settings…"
-msgstr "Restaurar configurações padrão…"
+msgstr "Voltar às configurações padrão…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Save To"
@@ -3985,7 +3985,7 @@ msgstr "Caminho do dispositivo de disco"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Restore Default Settings?"
-msgstr "Restaurar as configurações padrão?"
+msgstr "Voltar às configurações padrão?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
@@ -4612,7 +4612,7 @@ msgstr "Aguardando…"
 
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Reset to Default"
-msgstr "Restaurar padrão"
+msgstr "Voltar ao padrão"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
