@@ -77,6 +77,42 @@ pub(super) fn show_manage_folders(
     dialog.present(Some(parent));
 }
 
+/// A framed card with an icon and heading on top; returns the card and the
+/// padded box below the heading that takes its content.
+fn titled_card(icon_name: &str, title: &str, spacing: i32) -> (gtk::Box, gtk::Box) {
+    let inner = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(spacing)
+        .margin_top(16)
+        .margin_bottom(16)
+        .margin_start(16)
+        .margin_end(16)
+        .build();
+    let header = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .spacing(10)
+        .build();
+    let icon = gtk::Image::from_icon_name(icon_name);
+    icon.set_pixel_size(24);
+    icon.set_valign(gtk::Align::Center);
+    header.append(&icon);
+    let title = gtk::Label::builder()
+        .label(title)
+        .hexpand(true)
+        .xalign(0.0)
+        .build();
+    title.add_css_class("heading");
+    header.append(&title);
+    inner.append(&header);
+
+    let card = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .css_classes(["card"])
+        .build();
+    card.append(&inner);
+    (card, inner)
+}
+
 /// The framed "Monitored Folders" card: header, description, the folder list,
 /// and the add/scan button strip.
 fn build_folders_card(
@@ -84,37 +120,7 @@ fn build_folders_card(
     folders: &[WatchFolder],
     sender: &ComponentSender<LibraryPanel>,
 ) -> gtk::Box {
-    let card = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(0)
-        .build();
-    card.add_css_class("card");
-
-    let inner = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(12)
-        .margin_top(16)
-        .margin_bottom(16)
-        .margin_start(16)
-        .margin_end(16)
-        .build();
-
-    let header = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
-        .build();
-    let icon = gtk::Image::from_icon_name("folder-music-symbolic");
-    icon.set_pixel_size(24);
-    icon.set_valign(gtk::Align::Center);
-    header.append(&icon);
-    let title = gtk::Label::builder()
-        .label(i18n("Monitored Folders"))
-        .hexpand(true)
-        .xalign(0.0)
-        .build();
-    title.add_css_class("heading");
-    header.append(&title);
-    inner.append(&header);
+    let (card, inner) = titled_card("folder-music-symbolic", &i18n("Monitored Folders"), 12);
 
     let desc = gtk::Label::builder()
         .label(i18n(
@@ -130,7 +136,6 @@ fn build_folders_card(
     inner.append(&build_folders_list(folders, sender));
     inner.append(&build_folder_buttons(parent, sender));
 
-    card.append(&inner);
     card
 }
 
@@ -271,37 +276,7 @@ fn build_intro_label() -> gtk::Label {
 
 /// The framed "Tips" card at the bottom of the dialog.
 fn build_tips_card() -> gtk::Box {
-    let card = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(0)
-        .build();
-    card.add_css_class("card");
-
-    let inner = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(8)
-        .margin_top(16)
-        .margin_bottom(16)
-        .margin_start(16)
-        .margin_end(16)
-        .build();
-
-    let header = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
-        .build();
-    let icon = gtk::Image::from_icon_name("dialog-information-symbolic");
-    icon.set_pixel_size(24);
-    icon.set_valign(gtk::Align::Center);
-    header.append(&icon);
-    let title = gtk::Label::builder()
-        .label(i18n("Tips"))
-        .hexpand(true)
-        .xalign(0.0)
-        .build();
-    title.add_css_class("heading");
-    header.append(&title);
-    inner.append(&header);
+    let (card, inner) = titled_card("dialog-information-symbolic", &i18n("Tips"), 8);
 
     for text in [
         i18n("• Supported formats: MP3, FLAC, OGG, Opus, M4A, WAV, WMA, AAC, APE, WavPack"),
@@ -319,7 +294,6 @@ fn build_tips_card() -> gtk::Box {
         inner.append(&tip);
     }
 
-    card.append(&inner);
     card
 }
 
