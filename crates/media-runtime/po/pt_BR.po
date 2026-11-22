@@ -4770,17 +4770,17 @@ msgstr "Fonte de cores"
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Follow System"
-msgstr "Seguir o sistema"
+msgstr "Igual ao sistema"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Light Theme"
-msgstr "Tema claro"
+msgstr "Claro"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Dark Theme"
-msgstr "Modo escuro"
+msgstr "Escuro"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
