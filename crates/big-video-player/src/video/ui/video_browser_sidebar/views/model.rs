@@ -61,8 +61,6 @@ pub(super) fn build_store(
     (store, folder_count)
 }
 
-/// Custom filter combining the kind chip and the fuzzy search query. The
-/// state keeps this filter, so the filter holds the state weakly.
 /// The views' selection over `store` through `filter`: nothing is chosen until
 /// the person chooses, and a chosen row can be let go.
 pub(super) fn build_selection(
@@ -77,6 +75,23 @@ pub(super) fn build_selection(
         .build()
 }
 
+/// A factory that gives each list item the child `build_child` makes.
+pub(super) fn child_factory<W: IsA<gtk::Widget>>(
+    state: &Rc<BrowserState>,
+    build_child: fn(&Rc<BrowserState>) -> W,
+) -> gtk::SignalListItemFactory {
+    let factory = gtk::SignalListItemFactory::new();
+    let state = state.clone();
+    factory.connect_setup(move |_, item| {
+        if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
+            item.set_child(Some(&build_child(&state)));
+        }
+    });
+    factory
+}
+
+/// Custom filter combining the kind chip and the fuzzy search query. The
+/// state keeps this filter, so the filter holds the state weakly.
 pub(super) fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
     let state = Rc::downgrade(state);
     gtk::CustomFilter::new(move |obj| {

@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::{BrowserState, chrome};
-use super::model::{build_filter, build_selection, build_store, finish_view};
+use super::model::{build_filter, build_selection, build_store, child_factory, finish_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, mark_unbound_rows, queue_row_name,
     row_index, set_accent,
@@ -23,18 +23,8 @@ pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gt
     let filter = build_filter(state);
     let selection = build_selection(&store, &filter);
 
-    let factory = gtk::SignalListItemFactory::new();
+    let factory = child_factory(state, build_queue_row);
     let generation = state.scan_generation.get();
-
-    factory.connect_setup({
-        let state = state.clone();
-        move |_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-                return;
-            };
-            item.set_child(Some(&build_queue_row(&state)));
-        }
-    });
     factory.connect_bind({
         let state = state.clone();
         move |_, item| {

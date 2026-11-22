@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::BrowserState;
-use super::model::{build_filter, build_selection, build_store, finish_view};
+use super::model::{build_filter, build_selection, build_store, child_factory, finish_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
     mark_unbound_rows, set_accent, video_row_name,
@@ -25,18 +25,8 @@ pub(crate) fn build_grid_view(
     let filter = build_filter(state);
     let selection = build_selection(&store, &filter);
 
-    let factory = gtk::SignalListItemFactory::new();
+    let factory = child_factory(state, build_card);
     let generation = state.scan_generation.get();
-
-    factory.connect_setup({
-        let state = state.clone();
-        move |_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-                return;
-            };
-            item.set_child(Some(&build_card(&state)));
-        }
-    });
     factory.connect_bind({
         let state = state.clone();
         move |_, item| {
