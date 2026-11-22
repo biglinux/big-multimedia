@@ -61,6 +61,30 @@ pub fn use_gl_renderer(force: bool) {
     }
 }
 
+/// The window a player's content is mounted in, standalone or in a host. It
+/// carries the player's class, which Big Gnome Center frosts (GNOME 51,
+/// "Windows" under Frosted glass), and drops repeated pointer motion.
+pub fn player_window(
+    app: &impl glib::object::IsA<gtk::Application>,
+    content: &gtk::Box,
+    title: &str,
+    (width, height): (i32, i32),
+    css_class: &str,
+) -> adw::ApplicationWindow {
+    use gtk::prelude::*;
+
+    let window = adw::ApplicationWindow::builder()
+        .application(app)
+        .default_width(width)
+        .default_height(height)
+        .title(title)
+        .content(content)
+        .build();
+    window.add_css_class(css_class);
+    ignore_repeated_pointer_motion(&window);
+    window
+}
+
 /// Drop pointer motion that repeats the last position in `window`.
 ///
 /// After every layout GTK re-delivers the pointer position as a motion event

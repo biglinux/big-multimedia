@@ -19,17 +19,15 @@ fn build_player_window(
     content: &gtk::Box,
 ) -> adw::ApplicationWindow {
     use gtk::prelude::*;
-    let window = adw::ApplicationWindow::builder()
-        .application(app)
-        .default_width(1200)
-        .default_height(720)
-        .title(i18n::i18n("Big Audio Player"))
-        .content(content)
-        .build();
-    // Big Gnome Center frosts the windows that carry their app's class
-    // (GNOME 51, "Windows" under Frosted glass). It shows through the
-    // theme's window colors; custom colors and the album art paint over it.
-    window.add_css_class("big-audio-player");
+    // The frosted glass shows through the theme's window colors; custom
+    // colors and the album art paint over it.
+    let window = big_media_runtime::app::player_window(
+        app,
+        content,
+        &i18n::i18n("Big Audio Player"),
+        (1200, 720),
+        "big-audio-player",
+    );
     // With the tray icon on, closing hides the window and playback goes on;
     // the icon brings it back, and its Quit (or Ctrl+Q) ends the player.
     // Connected here, before any other close handler, so it decides first.
@@ -40,7 +38,6 @@ fn build_player_window(
         }
         gtk::glib::Propagation::Proceed
     });
-    big_media_runtime::app::ignore_repeated_pointer_motion(&window);
     window
 }
 

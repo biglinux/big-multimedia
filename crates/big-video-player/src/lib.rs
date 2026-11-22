@@ -22,18 +22,16 @@ fn build_player_window(
     content: &gtk::Box,
 ) -> adw::ApplicationWindow {
     use gtk::prelude::*;
-    let window = adw::ApplicationWindow::builder()
-        .application(app)
-        .default_width(1100)
-        .default_height(680)
-        .title(i18n::i18n("Big Video Player"))
-        .content(content)
-        .build();
+    // Nothing here paints the window: the frosted glass shows through the
+    // area behind the video, the theme's window background.
+    let window = big_media_runtime::app::player_window(
+        app,
+        content,
+        &i18n::i18n("Big Video Player"),
+        (1100, 680),
+        "big-video-player",
+    );
     window.set_size_request(640, 400);
-    // Big Gnome Center frosts the windows that carry their app's class
-    // (GNOME 51, "Windows" under Frosted glass). Nothing here paints the
-    // window: the area behind the video is the theme's window background.
-    window.add_css_class("big-video-player");
     window
 }
 
@@ -136,7 +134,6 @@ pub fn run() -> gtk::glib::ExitCode {
             .detach();
         let window = build_player_window(app, controller.widget());
         big_media_runtime::app::log_active_renderer_once(&window);
-        big_media_runtime::app::ignore_repeated_pointer_motion(&window);
         if maximized {
             window.maximize();
         }
