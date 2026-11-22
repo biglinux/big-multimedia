@@ -113,6 +113,28 @@ pub(super) fn color_source_group() -> adw::PreferencesGroup {
     adw::PreferencesGroup::new()
 }
 
+/// Adds to `group` the "Color Source" dropdown naming `values` with `labels`,
+/// set to `current`, or to `values[fallback]` when `current` is none of them.
+pub(super) fn color_source_row(
+    group: &adw::PreferencesGroup,
+    values: &[&'static str],
+    labels: impl IntoIterator<Item = String>,
+    current: &str,
+    fallback: usize,
+) -> gtk::DropDown {
+    let selected = values
+        .iter()
+        .position(|&value| value == current)
+        .unwrap_or(fallback);
+    let (row, dropdown) = BigDropdownRow::new(
+        BigDropdownRowSpec::new(i18n("Color Source"), labels)
+            .selected(u32::try_from(selected).unwrap_or(0)),
+    )
+    .into_parts();
+    group.add(&row);
+    dropdown
+}
+
 /// Saves under `key` the source `dropdown` picks from `values`, and shows
 /// `custom_group` only while that source is the custom one.
 pub(super) fn save_color_source(

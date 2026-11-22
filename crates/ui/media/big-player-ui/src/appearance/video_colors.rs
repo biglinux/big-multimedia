@@ -3,15 +3,14 @@
 use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_relm4_components::theme;
 
 use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
-    CustomColorKeys, add_custom_color_group, color_source_group, colors_page, save_color_source,
-    transparency_row,
+    CustomColorKeys, add_custom_color_group, color_source_group, color_source_row, colors_page,
+    save_color_source, transparency_row,
 };
 
 /// Build the video-player Appearance → Colors page.
@@ -30,25 +29,19 @@ pub fn create_video_colors_page(
         theme::COLOR_SOURCE_CUSTOM,
     ];
     let current_source = settings.get_string(keys::UI_COLOR_SOURCE);
-    let idx = source_values
-        .iter()
-        .position(|&value| value == current_source)
-        .unwrap_or(3) as u32;
-    let source_dropdown_row = BigDropdownRow::new(
-        BigDropdownRowSpec::new(
-            i18n("Color Source"),
-            [
-                i18n("Follow System"),
-                i18n("Light Theme"),
-                i18n("Dark Theme"),
-                i18n("Video Colors"),
-                i18n("Custom Colors"),
-            ],
-        )
-        .selected(idx),
+    let source_dropdown = color_source_row(
+        &source_group,
+        &source_values,
+        [
+            i18n("Follow System"),
+            i18n("Light Theme"),
+            i18n("Dark Theme"),
+            i18n("Video Colors"),
+            i18n("Custom Colors"),
+        ],
+        &current_source,
+        3,
     );
-    let (source_row, source_dropdown) = source_dropdown_row.into_parts();
-    source_group.add(&source_row);
 
     for (title, key) in [
         (i18n("Background Transparency"), keys::UI_BG_OPACITY),
