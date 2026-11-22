@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:56-0300\n"
+"POT-Creation-Date: 2026-11-21 23:11-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3170,8 +3170,8 @@ msgid "Shadow Color"
 msgstr "그림자 색상"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Lower the opacity for a softer shadow"
-msgstr "불투명도를 낮추면 그림자가 더 부드러워집니다"
+msgid "More transparency makes the shadow softer"
+msgstr "투명도를 높이면 그림자가 더 부드러워집니다"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Position and Size"
@@ -4731,8 +4731,8 @@ msgstr "창 뒤에 있는 것을 보여 주며, 데스크톱이 지원하면 흐
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Background Opacity"
-msgstr "배경 불투명도"
+msgid "Background Transparency"
+msgstr "배경 투명도"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
@@ -4787,8 +4787,8 @@ msgid "Video Colors"
 msgstr "비디오 색상"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Menu Opacity"
-msgstr "메뉴 불투명도"
+msgid "Menu Transparency"
+msgstr "메뉴 투명도"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Icon and Text Shadow"
@@ -5261,6 +5261,15 @@ msgstr "자르기 시간 편집"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "이 구간 제거"
+
+#~ msgid "Lower the opacity for a softer shadow"
+#~ msgstr "불투명도를 낮추면 그림자가 더 부드러워집니다"
+
+#~ msgid "Background Opacity"
+#~ msgstr "배경 불투명도"
+
+#~ msgid "Menu Opacity"
+#~ msgstr "메뉴 불투명도"
 
 #~ msgid "Settings"
 #~ msgstr "설정"

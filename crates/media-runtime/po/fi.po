@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:56-0300\n"
+"POT-Creation-Date: 2026-11-21 23:11-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3214,8 +3214,8 @@ msgid "Shadow Color"
 msgstr "Varjon väri"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Lower the opacity for a softer shadow"
-msgstr "Pienennä peittävyyttä pehmeämpää varjoa varten"
+msgid "More transparency makes the shadow softer"
+msgstr "Suurempi läpinäkyvyys pehmentää varjoa"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Position and Size"
@@ -4800,8 +4800,8 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Background Opacity"
-msgstr "Taustan peittävyys"
+msgid "Background Transparency"
+msgstr "Taustan läpinäkyvyys"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
@@ -4856,8 +4856,8 @@ msgid "Video Colors"
 msgstr "Videon värit"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Menu Opacity"
-msgstr "Valikon peittävyys"
+msgid "Menu Transparency"
+msgstr "Valikon läpinäkyvyys"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Icon and Text Shadow"
@@ -5329,6 +5329,15 @@ msgstr "Muokkaa leikkausaikoja"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Poista tämä leikkaus"
+
+#~ msgid "Lower the opacity for a softer shadow"
+#~ msgstr "Pienennä peittävyyttä pehmeämpää varjoa varten"
+
+#~ msgid "Background Opacity"
+#~ msgstr "Taustan peittävyys"
+
+#~ msgid "Menu Opacity"
+#~ msgstr "Valikon peittävyys"
 
 #~ msgid "Settings"
 #~ msgstr "Asetukset"

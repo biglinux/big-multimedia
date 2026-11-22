@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:56-0300\n"
+"POT-Creation-Date: 2026-11-21 23:11-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3118,8 +3118,8 @@ msgid "Shadow Color"
 msgstr "阴影颜色"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Lower the opacity for a softer shadow"
-msgstr "降低不透明度可使阴影更柔和"
+msgid "More transparency makes the shadow softer"
+msgstr "提高透明度可使阴影更柔和"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Position and Size"
@@ -4655,8 +4655,8 @@ msgstr "显示窗口后面的内容，桌面支持时会进行模糊处理"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Background Opacity"
-msgstr "背景不透明度"
+msgid "Background Transparency"
+msgstr "背景透明度"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
@@ -4711,8 +4711,8 @@ msgid "Video Colors"
 msgstr "视频颜色"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Menu Opacity"
-msgstr "菜单不透明度"
+msgid "Menu Transparency"
+msgstr "菜单透明度"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Icon and Text Shadow"
@@ -5179,6 +5179,15 @@ msgstr "编辑剪切时间"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "移除此剪切"
+
+#~ msgid "Lower the opacity for a softer shadow"
+#~ msgstr "降低不透明度可使阴影更柔和"
+
+#~ msgid "Background Opacity"
+#~ msgstr "背景不透明度"
+
+#~ msgid "Menu Opacity"
+#~ msgstr "菜单不透明度"
 
 #~ msgid "Settings"
 #~ msgstr "设置"

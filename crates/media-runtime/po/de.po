@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:56-0300\n"
+"POT-Creation-Date: 2026-11-21 23:11-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3275,8 +3275,8 @@ msgid "Shadow Color"
 msgstr "Schattenfarbe"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Lower the opacity for a softer shadow"
-msgstr "Für einen weicheren Schatten die Deckkraft verringern"
+msgid "More transparency makes the shadow softer"
+msgstr "Mehr Transparenz macht den Schatten weicher"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Position and Size"
@@ -4887,8 +4887,8 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Background Opacity"
-msgstr "Deckkraft des Hintergrunds"
+msgid "Background Transparency"
+msgstr "Transparenz des Hintergrunds"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
@@ -4943,8 +4943,8 @@ msgid "Video Colors"
 msgstr "Videofarben"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Menu Opacity"
-msgstr "Deckkraft des Menüs"
+msgid "Menu Transparency"
+msgstr "Transparenz des Menüs"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Icon and Text Shadow"
@@ -5428,6 +5428,15 @@ msgstr "Schnittzeiten bearbeiten"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Diesen Schnitt entfernen"
+
+#~ msgid "Lower the opacity for a softer shadow"
+#~ msgstr "Für einen weicheren Schatten die Deckkraft verringern"
+
+#~ msgid "Background Opacity"
+#~ msgstr "Deckkraft des Hintergrunds"
+
+#~ msgid "Menu Opacity"
+#~ msgstr "Deckkraft des Menüs"
 
 #~ msgid "Settings"
 #~ msgstr "Einstellungen"

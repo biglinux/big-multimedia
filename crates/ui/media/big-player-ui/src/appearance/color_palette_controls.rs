@@ -137,10 +137,11 @@ pub(super) fn save_color_source(
     });
 }
 
-/// A row that edits the fraction `key` holds in percent, from `min` to 100.
-pub(super) fn opacity_row(
+/// A row that shows the opacity fraction `key` holds as transparency in
+/// percent, from 0 to `max`; the setting keeps storing the opacity.
+pub(super) fn transparency_row(
     title: &str,
-    min: f64,
+    max: f64,
     key: big_media_data::settings::keys::DoubleKey,
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
@@ -149,9 +150,11 @@ pub(super) fn opacity_row(
         .title(title)
         .digits(0)
         .adjustment(&gtk::Adjustment::new(
-            (settings.get_double(key) * 100.0).round().clamp(min, 100.0),
-            min,
-            100.0,
+            (100.0 - settings.get_double(key) * 100.0)
+                .round()
+                .clamp(0.0, max),
+            0.0,
+            max,
             5.0,
             10.0,
             0.0,
@@ -174,7 +177,7 @@ pub(super) fn opacity_row(
     let settings = settings.clone();
     let on_changed = on_changed.clone();
     row.connect_value_notify(move |row| {
-        let _ = settings.put_double(key, row.value() / 100.0);
+        let _ = settings.put_double(key, (100.0 - row.value()) / 100.0);
         on_changed();
     });
     row
@@ -286,7 +289,7 @@ fn add_color_row(
 
 #[cfg(test)]
 mod tests {
-    use super::{PRESET_LABELS, PRESETS, rgba_to_hex};
+    use super::{PRESET_LABELS, PRESETS, Rc, Settings, rgba_to_hex, transparency_row};
 
     #[test]
     fn hex_drops_alpha() {
@@ -297,5 +300,23 @@ mod tests {
     #[test]
     fn preset_arrays_stay_aligned() {
         assert_eq!(PRESET_LABELS.len(), PRESETS.len() + 1);
+    }
+
+    /// The row shows transparency; the setting keeps the opacity it always held.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn transparency_row_inverts_stored_opacity() {
+        gtk::init().expect("isolated GTK session");
+        let settings = Settings::memory_only();
+        let key = big_media_data::settings::keys::UI_BG_OPACITY;
+        let _ = settings.put_double(key, 0.95);
+        let on_changed: Rc<dyn Fn()> = Rc::new(|| {});
+
+        let row = transparency_row("", 70.0, key, &settings, &on_changed);
+        assert_eq!(row.value(), 5.0);
+        row.set_value(30.0);
+        assert!((settings.get_double(key) - 0.70).abs() < 1e-9);
+        row.set_value(90.0);
+        assert_eq!(row.value(), 70.0, "the row stops at its maximum");
     }
 }

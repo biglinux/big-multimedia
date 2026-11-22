@@ -135,7 +135,7 @@ pub(super) fn page(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::P
     add_mpv_color_row(
         &outline,
         &i18n("Shadow Color"),
-        &i18n("Lower the opacity for a softer shadow"),
+        &i18n("More transparency makes the shadow softer"),
         keys::SUB_SHADOW_COLOR,
         settings,
         live_str(mpv, MpvBackend::set_sub_shadow_color),

@@ -10,8 +10,8 @@ use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
-    CustomColorKeys, add_custom_color_group, color_source_group, colors_page, opacity_row,
-    save_color_source,
+    CustomColorKeys, add_custom_color_group, color_source_group, colors_page, save_color_source,
+    transparency_row,
 };
 
 /// Build the video-player Appearance → Colors page.
@@ -51,10 +51,10 @@ pub fn create_video_colors_page(
     source_group.add(&source_row);
 
     for (title, key) in [
-        (i18n("Background Opacity"), keys::UI_BG_OPACITY),
-        (i18n("Menu Opacity"), keys::UI_MENU_OPACITY),
+        (i18n("Background Transparency"), keys::UI_BG_OPACITY),
+        (i18n("Menu Transparency"), keys::UI_MENU_OPACITY),
     ] {
-        source_group.add(&opacity_row(&title, 0.0, key, settings, on_changed));
+        source_group.add(&transparency_row(&title, 100.0, key, settings, on_changed));
     }
 
     {

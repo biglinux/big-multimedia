@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 22:56-0300\n"
+"POT-Creation-Date: 2026-11-21 23:11-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3205,8 +3205,8 @@ msgid "Shadow Color"
 msgstr "Gölge rengi"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Lower the opacity for a softer shadow"
-msgstr "Daha yumuşak bir gölge için opaklığı azaltın"
+msgid "More transparency makes the shadow softer"
+msgstr "Daha fazla saydamlık gölgeyi yumuşatır"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Position and Size"
@@ -4775,8 +4775,8 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Background Opacity"
-msgstr "Arka plan opaklığı"
+msgid "Background Transparency"
+msgstr "Arka plan saydamlığı"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
@@ -4831,8 +4831,8 @@ msgid "Video Colors"
 msgstr "Video renkleri"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Menu Opacity"
-msgstr "Menü opaklığı"
+msgid "Menu Transparency"
+msgstr "Menü saydamlığı"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Icon and Text Shadow"
@@ -5309,6 +5309,15 @@ msgstr "Kesim zamanlarını düzenle"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Bu kesimi kaldır"
+
+#~ msgid "Lower the opacity for a softer shadow"
+#~ msgstr "Daha yumuşak bir gölge için opaklığı azaltın"
+
+#~ msgid "Background Opacity"
+#~ msgstr "Arka plan opaklığı"
+
+#~ msgid "Menu Opacity"
+#~ msgstr "Menü opaklığı"
 
 #~ msgid "Settings"
 #~ msgstr "Ayarlar"

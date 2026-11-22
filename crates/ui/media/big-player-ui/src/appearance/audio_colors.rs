@@ -11,8 +11,8 @@ use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
-    CustomColorKeys, add_custom_color_group, color_source_group, colors_page, opacity_row,
-    save_color_source,
+    CustomColorKeys, add_custom_color_group, color_source_group, colors_page, save_color_source,
+    transparency_row,
 };
 
 /// Build the audio-player Appearance → Colors page.
@@ -60,10 +60,10 @@ pub fn create_audio_colors_page(
             move |_| on_changed(),
         )
     };
-    // Below 30% text loses its ground.
-    let opacity = opacity_row(
-        &i18n("Background Opacity"),
-        30.0,
+    // Past 70% transparency text loses its ground.
+    let opacity = transparency_row(
+        &i18n("Background Transparency"),
+        70.0,
         keys::AUDIO_UI_BG_OPACITY,
         settings,
         on_changed,
