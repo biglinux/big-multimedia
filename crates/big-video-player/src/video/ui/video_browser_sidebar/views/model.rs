@@ -63,6 +63,20 @@ pub(super) fn build_store(
 
 /// Custom filter combining the kind chip and the fuzzy search query. The
 /// state keeps this filter, so the filter holds the state weakly.
+/// The views' selection over `store` through `filter`: nothing is chosen until
+/// the person chooses, and a chosen row can be let go.
+pub(super) fn build_selection(
+    store: &gio::ListStore,
+    filter: &gtk::CustomFilter,
+) -> gtk::SingleSelection {
+    let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
+    gtk::SingleSelection::builder()
+        .model(&model)
+        .autoselect(false)
+        .can_unselect(true)
+        .build()
+}
+
 pub(super) fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
     let state = Rc::downgrade(state);
     gtk::CustomFilter::new(move |obj| {

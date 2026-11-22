@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::{BrowserState, chrome};
-use super::model::{build_filter, build_store, finish_view};
+use super::model::{build_filter, build_selection, build_store, finish_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, mark_unbound_rows, queue_row_name,
     row_index, set_accent,
@@ -21,12 +21,7 @@ use big_media_components::time::duration_hms as format_duration_hms;
 pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gtk::ScrolledWindow {
     let (store, folder_count) = build_store(items, false, None, &[]);
     let filter = build_filter(state);
-    let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-    let selection = gtk::SingleSelection::builder()
-        .model(&model)
-        .autoselect(false)
-        .can_unselect(true)
-        .build();
+    let selection = build_selection(&store, &filter);
 
     let factory = gtk::SignalListItemFactory::new();
     let generation = state.scan_generation.get();

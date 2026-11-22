@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use super::super::BrowserState;
-use super::model::{build_filter, build_store, finish_view};
+use super::model::{build_filter, build_selection, build_store, finish_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, mark_unbound_rows,
     set_accent, video_row_name,
@@ -21,12 +21,7 @@ pub(crate) fn build_list_view(
     let (store, folder_count) =
         build_store(items, recursive_on, folder, &state.subfolders.borrow());
     let filter = build_filter(state);
-    let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-    let selection = gtk::SingleSelection::builder()
-        .model(&model)
-        .autoselect(false)
-        .can_unselect(true)
-        .build();
+    let selection = build_selection(&store, &filter);
 
     let factory = gtk::SignalListItemFactory::new();
     let generation = state.scan_generation.get();
