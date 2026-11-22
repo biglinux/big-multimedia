@@ -34,50 +34,33 @@ impl VideoControlsBar {
         ));
         rows.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
-        rows.append(&section_label(&i18n("Primary Subtitles")));
-        rows.append(&track_button(
-            &i18n("Disable Subtitles"),
-            &self.subtitle_menu_popover,
-            {
-                let mpv = self.mpv.clone();
-                move || set_primary_subtitle(&mpv, -1)
-            },
-        ));
-        for track in &subtitle_tracks {
-            let id = track.id;
-            rows.append(&track_button(
-                &track_label(track),
-                &self.subtitle_menu_popover,
-                {
+        let sections = [
+            (
+                i18n("Primary Subtitles"),
+                i18n("Disable Subtitles"),
+                set_primary_subtitle as fn(&MpvSlot, i64),
+            ),
+            (
+                i18n("Secondary Subtitles"),
+                i18n("Disable Secondary Subtitles"),
+                set_secondary_subtitle,
+            ),
+        ];
+        for (title, disable_label, select) in sections {
+            rows.append(&section_label(&title));
+            let choices = std::iter::once((disable_label, -1)).chain(
+                subtitle_tracks
+                    .iter()
+                    .map(|track| (track_label(track), track.id)),
+            );
+            for (label, id) in choices {
+                rows.append(&track_button(&label, &self.subtitle_menu_popover, {
                     let mpv = self.mpv.clone();
-                    move || set_primary_subtitle(&mpv, id)
-                },
-            ));
+                    move || select(&mpv, id)
+                }));
+            }
+            rows.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         }
-
-        rows.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-        rows.append(&section_label(&i18n("Secondary Subtitles")));
-        rows.append(&track_button(
-            &i18n("Disable Secondary Subtitles"),
-            &self.subtitle_menu_popover,
-            {
-                let mpv = self.mpv.clone();
-                move || set_secondary_subtitle(&mpv, -1)
-            },
-        ));
-        for track in &subtitle_tracks {
-            let id = track.id;
-            rows.append(&track_button(
-                &track_label(track),
-                &self.subtitle_menu_popover,
-                {
-                    let mpv = self.mpv.clone();
-                    move || set_secondary_subtitle(&mpv, id)
-                },
-            ));
-        }
-
-        rows.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         rows.append(&section_label(&i18n("Subtitles early or late")));
         rows.append(&subtitle_timing_row(&self.mpv));
 
