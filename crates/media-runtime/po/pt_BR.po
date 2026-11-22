@@ -304,7 +304,7 @@ msgstr "Todas as faixas"
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation_tests.rs
 #: crates/ui/media/big-player-ui/src/browser_node.rs
 msgid "Various Artists"
-msgstr "Vários Artistas"
+msgstr "Vários artistas"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -492,7 +492,7 @@ msgstr "Não foi possível salvar a playlist."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "Save Episode"
-msgstr "Salvar Episódio"
+msgstr "Salvar episódio"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
@@ -503,7 +503,7 @@ msgstr "Salvar"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "Save Episodes"
-msgstr "Salvar Episódios"
+msgstr "Salvar episódios"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid ""
@@ -3733,7 +3733,7 @@ msgstr "Editar e exportar"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Cut Video…"
-msgstr "Cortar Vídeo…"
+msgstr "Cortar vídeo…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Extract Audio…"
