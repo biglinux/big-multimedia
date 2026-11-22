@@ -584,18 +584,10 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
             .build(),
     );
     if total > hits.len() {
-        section.append(
-            &gtk::Label::builder()
-                .label(
-                    i18n("Showing the first {}. Type more to narrow the search.")
-                        .replace("{}", &hits.len().to_string()),
-                )
-                .xalign(0.0)
-                .wrap(true)
-                .max_width_chars(30)
-                .css_classes(["dim-label", "caption"])
-                .build(),
-        );
+        section.append(&sidebar_note(
+            &i18n("Showing the first {}. Type more to narrow the search.")
+                .replace("{}", &hits.len().to_string()),
+        ));
     }
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
@@ -707,18 +699,9 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
             .build(),
     );
     page.append(&top);
-    page.append(
-        &gtk::Label::builder()
-            .label(i18n(
-                "Their videos are listed and searched here. Folders BigSearch does not index are searched by the player, more slowly.",
-            ))
-            .wrap(true)
-            // Natural width short of the card's: it wraps inside, not widens it.
-            .max_width_chars(30)
-            .xalign(0.0)
-            .css_classes(["dim-label", "caption"])
-            .build(),
-    );
+    page.append(&sidebar_note(&i18n(
+        "Their videos are listed and searched here. Folders BigSearch does not index are searched by the player, more slowly.",
+    )));
 
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
@@ -800,6 +783,18 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
     if let Some(container) = state.container() {
         container.append(&page);
     }
+}
+
+/// A small dim note in the sidebar. Its natural width stays short of the
+/// sidebar's, so it wraps inside instead of widening it.
+fn sidebar_note(text: &str) -> gtk::Label {
+    gtk::Label::builder()
+        .label(text)
+        .wrap(true)
+        .max_width_chars(30)
+        .xalign(0.0)
+        .css_classes(["dim-label", "caption"])
+        .build()
 }
 
 #[cfg(test)]
