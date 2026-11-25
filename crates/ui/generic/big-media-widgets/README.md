@@ -12,7 +12,7 @@ GTK/libadwaita widget already solves it.
 
 ## Modules
 
-- `display`: sleep timer dialog and texture conversion.
+- `display`: the sleep timer dialog.
 - `feedback`: context and hover popovers.
 - `input`: slider, dropdown rows, the spin button row, shortcut
   capture/dialog, and the zone-layout editor.

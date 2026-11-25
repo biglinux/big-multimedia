@@ -17,7 +17,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 big-media-app-core = { path = "../crates/app/big-media-app-core", features = ["remote-control"] }
-big-os-kit = { git = "file:///code/big-gtk-kit", rev = "68bb143826d13b2543a8dda8ef098fdced4c2b09" }
+big-os-kit = { git = "file:///code/big-gtk-kit", rev = "55829616c5323763d5609f8883c7f5d14b14afce" }
 big-media-data = { path = "../crates/foundation/big-media-data", default-features = false, features = ["library"] }
 big-media-engines = { path = "../crates/foundation/big-media-engines", features = ["radio-browser"] }
 # The playlist parsers sit in the GTK-backed `media` module.
@@ -28,7 +28,7 @@ big-media-runtime = { path = "../crates/media-runtime", features = ["ui-core"] }
 relm4 = { path = "../third_party/relm4" }
 # big-image, under big-gtk-kit's big-relm4-components, calls what only the
 # kit's copy of glycin has (see ../Cargo.toml).
-glycin = { git = "file:///code/big-gtk-kit", rev = "68bb143826d13b2543a8dda8ef098fdced4c2b09" }
+glycin = { git = "file:///code/big-gtk-kit", rev = "55829616c5323763d5609f8883c7f5d14b14afce" }
 
 [profile.release]
 debug = 1

@@ -29,6 +29,7 @@ big-player-ui.workspace = true
 big-media-app.workspace = true
 big-relm4-components.workspace = true
 big-media-widgets.workspace = true
+big-image.workspace = true
 big-media-components.workspace = true
 relm4.workspace = true
 async-channel = "2.5"

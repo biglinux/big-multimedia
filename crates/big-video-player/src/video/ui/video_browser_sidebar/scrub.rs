@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_media_widgets::display::texture::{pixbuf_to_rgba, rgba_to_texture};
+use big_image::{pixbuf_to_rgba, rgba_to_texture};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 
 use super::BrowserState;
@@ -113,7 +113,7 @@ fn ensure_started(
         if scrub_state.borrow().path != path_owned {
             return;
         }
-        let textures: Vec<gdk::Texture> = frames.into_iter().map(rgba_to_texture).collect();
+        let textures: Vec<gdk::Texture> = frames.iter().filter_map(rgba_to_texture).collect();
         let mut scrub_state_borrow = scrub_state.borrow_mut();
         if scrub_state_borrow.path == path_owned {
             scrub_state_borrow.textures = textures;
