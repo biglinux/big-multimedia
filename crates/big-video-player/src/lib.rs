@@ -136,7 +136,7 @@ pub fn run() -> gtk::glib::ExitCode {
             .launch(())
             .detach();
         let window = build_player_window(app, controller.widget());
-        big_media_runtime::app::log_active_renderer_once(&window);
+        big_relm4_components::renderer::log_active_renderer_once(&window);
         if maximized {
             window.maximize();
         }

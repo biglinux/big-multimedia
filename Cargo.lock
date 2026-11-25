@@ -53,7 +53,7 @@ version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -64,7 +64,7 @@ checksum = "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -278,7 +278,7 @@ dependencies = [
 [[package]]
 name = "big-gtk-kit"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=55829616c5323763d5609f8883c7f5d14b14afce#55829616c5323763d5609f8883c7f5d14b14afce"
+source = "git+file:///code/big-gtk-kit?rev=7374776bcff81141ca175f8d763b3518e637bd89#7374776bcff81141ca175f8d763b3518e637bd89"
 dependencies = [
  "gtk4",
  "libadwaita",
@@ -287,7 +287,7 @@ dependencies = [
 [[package]]
 name = "big-image"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=55829616c5323763d5609f8883c7f5d14b14afce#55829616c5323763d5609f8883c7f5d14b14afce"
+source = "git+file:///code/big-gtk-kit?rev=7374776bcff81141ca175f8d763b3518e637bd89#7374776bcff81141ca175f8d763b3518e637bd89"
 dependencies = [
  "async-global-executor",
  "big-os-kit",
@@ -301,7 +301,7 @@ dependencies = [
 [[package]]
 name = "big-item-view"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=55829616c5323763d5609f8883c7f5d14b14afce#55829616c5323763d5609f8883c7f5d14b14afce"
+source = "git+file:///code/big-gtk-kit?rev=7374776bcff81141ca175f8d763b3518e637bd89#7374776bcff81141ca175f8d763b3518e637bd89"
 dependencies = [
  "big-gtk-kit",
  "gtk4",
@@ -441,7 +441,7 @@ version = "0.1.0"
 [[package]]
 name = "big-os-kit"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=55829616c5323763d5609f8883c7f5d14b14afce#55829616c5323763d5609f8883c7f5d14b14afce"
+source = "git+file:///code/big-gtk-kit?rev=7374776bcff81141ca175f8d763b3518e637bd89#7374776bcff81141ca175f8d763b3518e637bd89"
 dependencies = [
  "base64",
  "bon",
@@ -477,7 +477,7 @@ dependencies = [
 [[package]]
 name = "big-relm4-components"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=55829616c5323763d5609f8883c7f5d14b14afce#55829616c5323763d5609f8883c7f5d14b14afce"
+source = "git+file:///code/big-gtk-kit?rev=7374776bcff81141ca175f8d763b3518e637bd89#7374776bcff81141ca175f8d763b3518e637bd89"
 dependencies = [
  "big-gtk-kit",
  "big-image",
@@ -894,7 +894,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -1296,7 +1296,7 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps 9.0.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -1358,7 +1358,7 @@ dependencies = [
 [[package]]
 name = "glycin"
 version = "3.1.0"
-source = "git+file:///code/big-gtk-kit?rev=55829616c5323763d5609f8883c7f5d14b14afce#55829616c5323763d5609f8883c7f5d14b14afce"
+source = "git+file:///code/big-gtk-kit?rev=7374776bcff81141ca175f8d763b3518e637bd89#7374776bcff81141ca175f8d763b3518e637bd89"
 dependencies = [
  "async-fs",
  "async-global-executor",
@@ -2383,7 +2383,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2535,7 +2535,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "52d1cfed4120b4d927bf7c0f86d2087a4a7d6027c906d9f9d525a80573b9be51"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2639,7 +2639,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2771,7 +2771,7 @@ checksum = "f2f6fb2847f6742cd76af783a2a2c49e9375d0a111c7bef6f71cd9e738c72d6e"
 dependencies = [
  "memoffset",
  "tempfile",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2972,7 +2972,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]

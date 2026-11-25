@@ -116,32 +116,6 @@ pub fn ignore_repeated_pointer_motion(window: &impl glib::object::IsA<gtk::Windo
     window.as_ref().add_controller(filter);
 }
 
-/// Log which GSK renderer the display actually chose, once, when `window` maps.
-///
-/// The players pin `GSK_RENDERER` at boot, but GTK silently falls back when the
-/// pinned renderer cannot be created, and the fallback decides whether frames
-/// reach the compositor as a GPU dmabuf (`ngl`/`gl`) or as a per-frame software
-/// upload (`cairo`), which is the dominant per-frame CPU cost on an old GPU.
-/// This is the only place that says which one is really running.
-pub fn log_active_renderer_once(window: &impl glib::object::IsA<gtk::Window>) {
-    use gtk::prelude::*;
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    static LOGGED: AtomicBool = AtomicBool::new(false);
-    window.as_ref().connect_map(move |window| {
-        if LOGGED.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let renderer = window
-            .renderer()
-            .map_or_else(|| "unknown".to_owned(), |r| r.type_().name().to_string());
-        let pinned =
-            std::env::var("GSK_RENDERER").unwrap_or_else(|_| "unset (GTK default)".to_owned());
-        // Once at startup: the renderer every drawing bug report needs.
-        log::info!("GSK renderer in use: {renderer} (GSK_RENDERER={pinned})");
-    });
-}
-
 pub fn init_logging(default_rust_log: &str) {
     set_default_env("RUST_LOG", default_rust_log);
     env_logger::init();
