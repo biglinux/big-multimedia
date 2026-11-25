@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 //! Display-free zone-layout model: the data behind
-//! `big_relm4_components::input::zone_layout_editor::BigZoneLayoutEditor`
-//! (drag controls between zones) and `big_relm4_components::layout::zone_applier`
+//! `big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor`
+//! (drag controls between zones) and `big_media_widgets::layout::zone_applier`
 //! (runtime placement).
 //!
 //! Two halves:

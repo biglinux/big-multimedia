@@ -12,10 +12,10 @@ use std::path::Path;
 use adw::prelude::*;
 
 use big_app_kit::file_dialogs::FilePicker;
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
-use big_relm4_components::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use relm4::ComponentSender;
 
 use crate::db::models::WatchFolder;

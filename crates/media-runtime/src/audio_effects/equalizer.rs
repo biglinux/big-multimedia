@@ -1,11 +1,11 @@
 //! Binds equalizer dialog to app settings/mpv callbacks.
 
 use adw::prelude::*;
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::layout::secondary_window::secondary_window;
-use big_relm4_components::layout::toolbar_pane::{
+use big_media_widgets::layout::secondary_window::secondary_window;
+use big_media_widgets::layout::toolbar_pane::{
     BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
 };
+use big_relm4_components::feedback::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -14,7 +14,7 @@ use std::time::Duration;
 use crate::i18n::{gettext_noop, i18n};
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::keys;
-use big_relm4_components::input::debounce::BigDebouncedAction as DebouncedAction;
+use big_media_widgets::input::debounce::BigDebouncedAction as DebouncedAction;
 
 use super::{EQ_LABELS, parse_eq_bands, rebuild_filters};
 

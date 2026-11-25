@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use big_relm4_components::feedback::context_popover::BigContextPopover;
+use big_media_widgets::feedback::context_popover::BigContextPopover;
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput, fileops};
 use crate::i18n::i18n;

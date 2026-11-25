@@ -3,10 +3,10 @@
 use adw::prelude::*;
 use big_media_data::i18n::{gettext_noop, i18n};
 use big_media_data::settings::Settings;
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::theme::{self, parse_hex_to_rgba};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
-use big_relm4_components::theme::{self, parse_hex_to_rgba};
 use gtk::gdk;
 use std::rc::Rc;
 
@@ -168,7 +168,7 @@ pub(super) fn transparency_row(
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
 ) -> adw::SpinRow {
-    let row = big_relm4_components::input::spin_row::accessible_spin_row()
+    let row = big_relm4_components::input::spin_row::builder()
         .title(title)
         .digits(0)
         .adjustment(&gtk::Adjustment::new(
@@ -270,7 +270,7 @@ pub(super) fn add_custom_color_group(
         }
     });
 
-    custom_group.set_visible(current_source == big_relm4_components::theme::COLOR_SOURCE_CUSTOM);
+    custom_group.set_visible(current_source == big_media_widgets::theme::COLOR_SOURCE_CUSTOM);
     page.add(&custom_group);
     custom_group
 }

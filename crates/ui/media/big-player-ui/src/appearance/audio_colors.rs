@@ -3,8 +3,8 @@
 use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
+use big_media_widgets::theme;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
-use big_relm4_components::theme;
 
 use crate::preference_rows::add_switch_row;
 use std::rc::Rc;

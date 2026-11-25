@@ -1,7 +1,7 @@
 use super::*;
 use big_media_components::surface::BigMediaImmersionController;
+use big_media_widgets::theme::CssSlot;
 use big_relm4_components::task::spawn_blocking_result;
-use big_relm4_components::theme::CssSlot;
 
 use std::path::{Path, PathBuf};
 
@@ -161,7 +161,7 @@ pub(super) fn controls_bar_height(controls_revealer: &gtk::Revealer, settings: &
         .child()
         .map_or(0, |child| child.measure(gtk::Orientation::Vertical, -1).1);
     let fade = if settings.get_string(keys::UI_COLOR_SOURCE)
-        == big_relm4_components::theme::COLOR_SOURCE_GRADIENT
+        == big_media_widgets::theme::COLOR_SOURCE_GRADIENT
     {
         crate::video::ui::appearance::GRADIENT_FADE_PX
     } else {

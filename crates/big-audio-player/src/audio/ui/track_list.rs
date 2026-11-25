@@ -256,7 +256,7 @@ impl Columns {
 
     /// Saved widths, `key=width,…` as the settings keep them.
     pub(super) fn widths_spec(&self) -> Option<String> {
-        big_relm4_components::layout::column_persist::encode_column_width_entries(
+        big_media_widgets::layout::column_persist::encode_column_width_entries(
             self.order
                 .iter()
                 .map(|column| (column.key(), self.widths[column.id() as usize])),
@@ -577,7 +577,8 @@ fn show_column_menu(
         actions.add_action(&action);
         menu.append(Some(&column.title()), Some(&format!("columns.{name}")));
     }
-    let popover = big_relm4_components::feedback::popover_menu::from_model(&menu);
+    let popover =
+        big_relm4_components::layout::hamburger_menu::popover_menu(Some(menu.upcast_ref()));
     popover.insert_action_group("columns", Some(&actions));
     popover.set_has_arrow(false);
     popover.set_parent(header);

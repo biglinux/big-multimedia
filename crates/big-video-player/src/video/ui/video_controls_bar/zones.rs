@@ -6,15 +6,17 @@ use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover,
     setup_exclusive_hover_popover_group, volume_icon_name,
 };
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
-use big_relm4_components::layout::hamburger_menu::{
+use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
+use big_media_widgets::layout::action_popover::{
     BigMenuActionItem, attach_popover_to_button, build_flat_action_popover,
 };
-use big_relm4_components::layout::zone_applier::apply_zone_layout;
+use big_media_widgets::layout::zone_applier::apply_zone_layout;
+use big_relm4_components::feedback::tooltip;
 
 #[cfg(all(test, not(miri)))]
-use big_relm4_components::layout::hamburger_menu::{build_flat_menu_model, menu_action_names};
+use big_media_widgets::layout::action_popover::build_flat_menu_model;
+#[cfg(all(test, not(miri)))]
+use big_relm4_components::layout::hamburger_menu::menu_action_names;
 
 #[derive(Clone)]
 pub(crate) struct ButtonLayoutWidgets {

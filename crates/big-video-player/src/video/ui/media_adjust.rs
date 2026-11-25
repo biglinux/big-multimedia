@@ -21,10 +21,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_relm4_components::input::debounce::connect_debounced_adjustment;
-use big_relm4_components::input::preference_cards::BigSpinRange;
-use big_relm4_components::input::slider_row::{BigSliderRow, BigSliderRowSpec};
-use big_relm4_components::input::spin_row::accessible_spin_button;
+use big_media_widgets::input::debounce::connect_debounced_adjustment;
+use big_media_widgets::input::preference_cards::BigSpinRange;
+use big_media_widgets::input::slider_row::{BigSliderRow, BigSliderRowSpec};
+use big_media_widgets::input::spin_button::accessible_spin_button;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use crate::i18n::i18n;

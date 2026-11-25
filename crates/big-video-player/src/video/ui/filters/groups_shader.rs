@@ -8,10 +8,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_relm4_components::input::spin_row::accessible_spin_row;
+use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
+use big_relm4_components::input::spin_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
-use big_relm4_components::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 
 use super::filter_specs::{
     cas_shader_to_ui_pct, cas_ui_pct_to_shader, fsr_shader_to_ui_pct, fsr_ui_pct_to_shader,
@@ -22,7 +22,7 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::player::mpv_backend::shader_gen::{self, ShaderParam};
 use crate::settings::{Settings, keys};
-use big_relm4_components::input::debounce::BigDebouncedAction as DebouncedAction;
+use big_media_widgets::input::debounce::BigDebouncedAction as DebouncedAction;
 
 /// GPU processing: sharpen (debounced), deband, sigmoid-upscaling,
 /// correct-downscaling: all live mpv render properties.
@@ -74,7 +74,7 @@ fn build_gpu_sharpen_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
         0.0,
     );
     expander.add_row(
-        &accessible_spin_row()
+        &spin_row::builder()
             .title(i18n("Amount"))
             .adjustment(&adjustment)
             .digits(1)
@@ -167,7 +167,7 @@ pub(super) fn build_shaders_group(
         10.0,
         0.0,
     );
-    let intensity_row = accessible_spin_row()
+    let intensity_row = spin_row::builder()
         .title(i18n("Sharpening Intensity"))
         .subtitle(i18n(
             "Higher values produce a more visible sharpening effect",

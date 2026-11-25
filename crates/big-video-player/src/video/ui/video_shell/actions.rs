@@ -1,4 +1,4 @@
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 
 use super::panel::PanelPage;
 use super::*;
@@ -239,20 +239,23 @@ pub(super) fn toggle_keep_above(support: KeepAbove) {
         }
         KeepAbove::Wmctrl => {
             use big_app_kit::subprocess::BigSubprocessSpec;
-            big_media_components::player_chrome::spawn_blocking_task(move || {
-                let toggled = BigSubprocessSpec::builder()
-                    .program("wmctrl")
-                    .args(["-r", ":ACTIVE:", "-b", "toggle,above"])
-                    .build()
-                    .run();
-                match toggled {
-                    Ok(output) if output.status.success() => {}
-                    Ok(output) => {
-                        log::warn!("keep above: wmctrl exited with {:?}", output.status.code())
+            big_media_components::player_chrome::spawn_blocking_result(
+                move || {
+                    let toggled = BigSubprocessSpec::builder()
+                        .program("wmctrl")
+                        .args(["-r", ":ACTIVE:", "-b", "toggle,above"])
+                        .build()
+                        .run();
+                    match toggled {
+                        Ok(output) if output.status.success() => {}
+                        Ok(output) => {
+                            log::warn!("keep above: wmctrl exited with {:?}", output.status.code());
+                        }
+                        Err(error) => log::warn!("keep above: wmctrl did not run: {error}"),
                     }
-                    Err(error) => log::warn!("keep above: wmctrl did not run: {error}"),
-                }
-            });
+                },
+                |()| {},
+            );
         }
     }
 }

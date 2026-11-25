@@ -5,8 +5,8 @@
 
 use adw::prelude::*;
 use big_app_kit::file_dialogs::FilePicker;
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
-use big_relm4_components::layout::{
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::layout::{
     name_prompt::{prompt_name, trimmed_name},
     toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec},
 };
@@ -80,7 +80,9 @@ pub(super) fn build_toolbar(
         &i18n("Main Menu"),
         &["flat"],
     );
-    big_relm4_components::feedback::popover_menu::set_menu_model(&menu_button, &main_menu());
+    menu_button.set_popover(Some(
+        &big_relm4_components::layout::hamburger_menu::popover_menu(Some(main_menu().upcast_ref())),
+    ));
     menu_button.set_primary(true);
     install_queue_menu_actions(&menu_button, sender);
     bar.pack_end(&menu_button);

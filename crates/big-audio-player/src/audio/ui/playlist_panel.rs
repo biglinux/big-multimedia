@@ -18,7 +18,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use big_app_kit::mpris::PlaybackStatus;
-use big_relm4_components::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
+use big_media_widgets::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
 
 use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, track_of};
 use crate::audio::ui::{

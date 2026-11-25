@@ -11,7 +11,7 @@
 //! dialog can reapply `ui-zone-bottom-*` and `ui-show-*` live while this module
 //! refreshes the CSS provider.
 
-use big_relm4_components::theme::CssSlot;
+use big_media_widgets::theme::CssSlot;
 
 use crate::settings::{Settings, keys};
 
@@ -200,7 +200,7 @@ button.adjustment-reset {{
     fn css_customizations(&self) -> String {
         let mut css = String::new();
 
-        if self.color_source == big_relm4_components::theme::COLOR_SOURCE_GRADIENT {
+        if self.color_source == big_media_widgets::theme::COLOR_SOURCE_GRADIENT {
             css += &format!(
                 ".osd-controls {{\n\
                    background: linear-gradient(to top, rgba(0,0,0,{op:.2}), transparent);\n\

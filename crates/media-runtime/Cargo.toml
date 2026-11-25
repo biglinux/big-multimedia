@@ -39,6 +39,7 @@ big-os-kit.workspace = true
 big-media-engines.workspace = true
 big-gtk-kit = { workspace = true, optional = true }
 big-relm4-components = { workspace = true, optional = true }
+big-media-widgets = { workspace = true, optional = true }
 big-media-components = { workspace = true, optional = true }
 big-player-ui = { workspace = true, optional = true }
 big-mpv-render = { workspace = true, optional = true }
@@ -80,6 +81,7 @@ ui-core = [
     "dep:big-app-kit",
     "dep:big-gtk-kit",
     "dep:big-relm4-components",
+    "dep:big-media-widgets",
     "dep:big-media-components",
     "dep:big-player-ui",
 ]

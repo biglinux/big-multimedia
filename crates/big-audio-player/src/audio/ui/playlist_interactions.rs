@@ -6,11 +6,10 @@ use adw::prelude::*;
 use gtk::{gdk, glib};
 use relm4::ComponentSender;
 
-use big_relm4_components::feedback::context_popover::BigContextPopover;
+use big_media_widgets::feedback::context_popover::BigContextPopover;
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::{
-    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
-    preferences::BigPreferencesGroupSpec,
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
 use crate::db::models::Track;

@@ -29,6 +29,7 @@ big-media-allocator.workspace = true
 big-media-data.workspace = true
 big-media-engines.workspace = true
 big-relm4-components.workspace = true
+big-media-widgets.workspace = true
 big-media-components.workspace = true
 relm4.workspace = true
 async-channel = "2.5"

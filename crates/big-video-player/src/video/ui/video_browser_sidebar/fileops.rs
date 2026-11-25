@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_app_kit::file_dialogs::FilePicker;
-use big_relm4_components::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
 use {big_media_data::staging::StagedFile, big_os_kit::file_io::rename_no_replace};
 
 use super::{BrowserState, VideoBrowserSidebarOutput};

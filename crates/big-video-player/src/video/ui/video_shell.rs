@@ -39,7 +39,7 @@ use big_app_kit::file_dialogs::FilePicker;
 use big_media_components::media::files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_components::time::playback_time;
 use big_media_runtime::converter_handoff;
-use big_relm4_components::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 
 /// OSD auto-hide delay after the last pointer activity.
 const OSD_HIDE_DELAY_MS: u64 = 2500;
@@ -159,9 +159,9 @@ pub struct VideoShell {
     /// Player settings (passed to the on-demand filters/shortcuts dialogs).
     settings: Settings,
     /// Saves the volume once it stays put, not on every slider step.
-    volume_save: big_relm4_components::input::debounce::BigDebouncedAction,
+    volume_save: big_media_widgets::input::debounce::BigDebouncedAction,
     /// OSD palette and layout CSS, re-applied by the Appearance dialog.
-    theme: big_relm4_components::theme::CssSlot,
+    theme: big_media_widgets::theme::CssSlot,
     /// Live transform state for values mpv does not expose back directly
     /// (currently flip/crop), shared with cast snapshot construction.
     video_transform: media_adjust::VideoTransformState,

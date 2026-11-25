@@ -17,7 +17,7 @@ use std::time::Duration;
 use adw::prelude::*;
 use gtk::glib;
 
-use big_relm4_components::time::playback_time;
+use big_media_widgets::time::playback_time;
 
 use crate::cast::daemon::{Client, PlaybackStart, Receiver, State};
 use crate::i18n::i18n;

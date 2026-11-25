@@ -7,12 +7,12 @@
 //! "New Playlist" entry emits `CreatePlaylistWithTrack`.
 
 use adw::prelude::*;
-use big_relm4_components::layout::{
+use big_media_widgets::layout::{
     dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
     name_prompt::{BigNamePromptSpec, prompt_name, trimmed_name},
 };
-use big_relm4_components::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_relm4_components::layout::dialog_page::BigDialogPage;
 use relm4::ComponentSender;
 
 use crate::db::models::Track;

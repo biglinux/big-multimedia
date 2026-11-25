@@ -3,7 +3,7 @@
 //! [`CssSlot`]s. Kept app-local because the palette keys are audio-specific (the
 //! video player keeps a separate set).
 
-use big_relm4_components::theme::{CssSlot, HIGH_CONTRAST_CSS};
+use big_media_widgets::theme::{CssSlot, HIGH_CONTRAST_CSS};
 
 use crate::settings::{Settings, keys};
 

@@ -1,8 +1,6 @@
 use super::*;
 use big_app_kit::file_dialogs::FilePicker;
-use big_relm4_components::layout::hamburger_menu::{
-    BigMenuActionItem, populate_flat_action_popover,
-};
+use big_media_widgets::layout::action_popover::{BigMenuActionItem, populate_flat_action_popover};
 use gtk::gio;
 
 impl VideoControlsBar {

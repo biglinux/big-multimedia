@@ -15,7 +15,7 @@ crates/
 ├── foundation/              big-media-allocator, big-audio-effects, big-media-engines, big-mpv-render, big-media-data
 ├── app/                     big-app-kit, big-app-kit-core: actions, MPRIS, dialogs, shortcuts
 └── ui/
-    ├── generic/big-relm4-components     Reusable Relm4/libadwaita components
+    ├── generic/big-media-widgets        Relm4/libadwaita widgets beyond big-gtk-kit's components
     └── media/big-media-components       Media chrome, transport, metadata dialogs
         media/big-player-ui              Panels shared by the players
 third_party/relm4/           Relm4 with a lifetime patch

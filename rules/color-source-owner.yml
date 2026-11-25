@@ -1,8 +1,8 @@
 id: color-source-owner
 language: rust
 severity: error
-message: Name a color source with big_relm4_components::theme::COLOR_SOURCE_*
-note: crates/ui/generic/big-relm4-components/src/theme.rs names the values the pickers write and the theme code reads back; the settings defaults in keys.rs are the other place they are spelled.
+message: Name a color source with big_media_widgets::theme::COLOR_SOURCE_*
+note: crates/ui/generic/big-media-widgets/src/theme.rs names the values the pickers write and the theme code reads back; the settings defaults in keys.rs are the other place they are spelled.
 rule:
   kind: string_literal
   regex: '^"gtk-(default|light|dark)"$'
@@ -16,5 +16,5 @@ rule:
 ignores:
   - "**/tests.rs"
   - "**/tests/**"
-  - crates/ui/generic/big-relm4-components/src/theme.rs
+  - crates/ui/generic/big-media-widgets/src/theme.rs
   - crates/foundation/big-media-data/src/settings/keys.rs

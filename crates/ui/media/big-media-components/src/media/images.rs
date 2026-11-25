@@ -45,7 +45,7 @@ pub fn bytes_to_thumbnail(image_bytes: &[u8], size: i32) -> Option<gdk::Texture>
         gio::Cancellable::NONE,
     )
     .ok()?;
-    big_relm4_components::display::texture::pixbuf_to_texture(&pixbuf)
+    big_media_widgets::display::texture::pixbuf_to_texture(&pixbuf)
 }
 
 #[cfg(test)]

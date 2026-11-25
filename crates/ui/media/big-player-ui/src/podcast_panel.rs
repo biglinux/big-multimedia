@@ -26,7 +26,7 @@ use big_media_data::library::podcast::{
     PodcastSearchResult, Subscriptions, cache_feed_title, fetch_feed, load_subscriptions,
     load_title_cache, search_podcasts,
 };
-use big_relm4_components::layout::name_prompt::{BigNamePromptSpec, prompt_name};
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 
 /// Artwork pixel size for a podcast row.
 const ICON_PX: i32 = 40;

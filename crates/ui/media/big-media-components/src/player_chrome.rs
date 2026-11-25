@@ -11,17 +11,17 @@ use gtk::glib;
 use gtk::prelude::*;
 
 use crate::text::{decimal_text, text as i18n};
-use big_relm4_components::feedback::hover_popover::{
+use big_media_widgets::feedback::hover_popover::{
     build_vertical_popover_shell, next_cyclic_preset,
+};
+use big_media_widgets::input::scale_trough::{
+    update_scale_trough, voice_trough_color, volume_trough_color,
 };
 use big_relm4_components::input::scale_popover::{
     BigVerticalScalePopoverSpec, vertical_scale_popover,
 };
-use big_relm4_components::input::scale_trough::{
-    update_scale_trough, voice_trough_color, volume_trough_color,
-};
 
-pub use big_relm4_components::feedback::hover_popover::{
+pub use big_media_widgets::feedback::hover_popover::{
     setup_exclusive_hover_popover_group, setup_hover_controller_exclusive,
 };
 
@@ -65,7 +65,7 @@ struct VoicePopoverSpec {
     initial_strength_percent: f64,
 }
 
-pub use big_relm4_components::task::{spawn_blocking_result, spawn_blocking_task};
+pub use big_relm4_components::task::spawn_blocking_result;
 
 /// Briefly pulse the play/pause button (CSS class for ~250ms).
 pub fn pulse_play_button(button: &gtk::Button) {

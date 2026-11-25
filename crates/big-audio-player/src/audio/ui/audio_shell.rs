@@ -198,7 +198,7 @@ pub struct AudioShell {
     /// Persisted settings (audio config, column widths).
     settings: Settings,
     /// Saves the volume once it stays put, not on every slider step.
-    volume_save: big_relm4_components::input::debounce::BigDebouncedAction,
+    volume_save: big_media_widgets::input::debounce::BigDebouncedAction,
     sleep_timer: big_media_runtime::sleep_timer::SleepTimer,
     /// Current library grouping preset (drives tree + node resolution).
     library_grouping: LibraryGrouping,

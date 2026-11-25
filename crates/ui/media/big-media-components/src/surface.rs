@@ -7,7 +7,7 @@
 
 use gtk::prelude::*;
 
-pub use big_relm4_components::layout::media_window::{
+pub use big_media_widgets::layout::media_window::{
     BigMediaChrome, BigMediaChromePlacement, BigMediaImmersionController, BigMediaOverlayStack,
     MediaNotice, create_media_root, plain_banner,
 };

@@ -8,7 +8,7 @@ use big_app_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use big_media_data::media_probe::input_protocols;
 use gtk::glib;
 
-use big_relm4_components::display::texture::{RgbaImage, pixbuf_to_rgba, rgba_to_texture};
+use big_media_widgets::display::texture::{RgbaImage, pixbuf_to_rgba, rgba_to_texture};
 
 use super::metadata_cache::{acquire_slot, meta_cache, release_slot};
 

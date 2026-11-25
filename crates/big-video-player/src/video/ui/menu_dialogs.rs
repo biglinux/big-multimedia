@@ -13,7 +13,7 @@ use super::video_shell::{VideoShell, VideoShellInput};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::ScreenshotRequestError;
 use big_media_components::time::playback_time;
-use big_relm4_components::layout::name_prompt::{BigNamePromptSpec, prompt_name};
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 
 /// mpv took the request but did not save the picture; `error` says why.
 pub(crate) fn screenshot_not_saved_message(error: &str) -> String {

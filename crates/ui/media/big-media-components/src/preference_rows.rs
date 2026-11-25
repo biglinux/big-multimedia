@@ -5,7 +5,7 @@
 //! optional UI.
 
 use adw::prelude::*;
-use big_relm4_components::input::spin_row::accessible_spin_row;
+use big_relm4_components::input::spin_row;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
 use gtk::gdk;
 
@@ -154,7 +154,7 @@ fn add_spin_row(
         spec.page_increment,
         0.0,
     );
-    let row = accessible_spin_row()
+    let row = spin_row::builder()
         .title(&spec.title)
         .adjustment(&adj)
         .digits(spec.digits)

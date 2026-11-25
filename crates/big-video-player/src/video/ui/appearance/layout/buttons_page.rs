@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Button-layout editor page on the shared
-//! `big_relm4_components::input::zone_layout_editor::BigZoneLayoutEditor`.
+//! `big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor`.
 //! The video player owns only the SPEC (its 14 controls + the
 //! top/bottom bars) and the SETTINGS mapping; the editor widget is shared.
 //!
@@ -11,10 +11,10 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 
-use big_relm4_components::input::zone_layout::{
+use big_media_widgets::input::zone_layout::{
     BarDecoration, BarSpec, ZoneControl, ZoneLayout, ZoneLayoutSpec, ZonePlacement, slot_key,
 };
-use big_relm4_components::input::zone_layout_editor::BigZoneLayoutEditor;
+use big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use crate::i18n::{gettext_noop, i18n};

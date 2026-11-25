@@ -103,11 +103,11 @@ crates/media-runtime/src/settings/messages.rs
 crates/media-runtime/src/settings/saving.rs
 crates/media-runtime/src/shortcut_capture.rs
 crates/media-runtime/src/sleep_timer.rs
-crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
-crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
-crates/ui/generic/big-relm4-components/src/layout/media_window.rs
-crates/ui/generic/big-relm4-components/src/layout/media_window/sidebar.rs
-crates/ui/generic/big-relm4-components/src/layout/name_prompt.rs
+crates/ui/generic/big-media-widgets/src/feedback/hover_popover.rs
+crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
+crates/ui/generic/big-media-widgets/src/layout/media_window.rs
+crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
+crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 crates/ui/media/big-media-components/src/player_chrome.rs
 crates/ui/media/big-media-components/src/text.rs

@@ -25,6 +25,7 @@ gtk.workspace = true
 relm4.workspace = true
 log.workspace = true
 big-relm4-components.workspace = true
+big-media-widgets.workspace = true
 big-media-components.workspace = true
 big-app-kit = { workspace = true, features = ["remote-control"] }
 big-os-kit = { workspace = true, features = ["http-client"] }

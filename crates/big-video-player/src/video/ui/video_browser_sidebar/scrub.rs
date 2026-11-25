@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::display::texture::{pixbuf_to_rgba, rgba_to_texture};
+use big_media_widgets::display::texture::{pixbuf_to_rgba, rgba_to_texture};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 
 use super::BrowserState;

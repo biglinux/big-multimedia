@@ -1,11 +1,13 @@
 use super::input::shell_input_sender;
 use super::playback::is_remote_uri;
 use super::*;
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_relm4_components::layout::{
+use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::layout::{
     dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::{BigDialogPage, focus_when_shown},
     name_prompt::{BigNamePromptSpec, prompt_name},
+};
+use big_relm4_components::layout::{
+    dialog_page::{BigDialogPage, focus_when_shown},
     preferences::BigPreferencesGroupSpec,
 };
 

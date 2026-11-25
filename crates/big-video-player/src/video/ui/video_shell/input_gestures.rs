@@ -204,14 +204,15 @@ pub(super) fn wire_video_input(
         nav
     });
 
-    let popover = big_relm4_components::feedback::popover_menu::from_model(&context_menu);
+    let popover =
+        big_relm4_components::layout::hamburger_menu::popover_menu(Some(context_menu.upcast_ref()));
     popover.set_parent(main_overlay);
     popover.set_has_arrow(false);
     big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
         main_overlay.upcast_ref(),
         &popover,
     );
-    big_relm4_components::feedback::context_popover::open_context_menu_on_pointer(
+    big_media_widgets::feedback::context_popover::open_context_menu_on_pointer(
         main_overlay,
         move |_, x, y| {
             popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));

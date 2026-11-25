@@ -15,7 +15,7 @@ use big_item_view::{
 use gtk::{gdk, gio, glib};
 use relm4::ComponentSender;
 
-use big_relm4_components::feedback::context_popover::BigContextPopover;
+use big_media_widgets::feedback::context_popover::BigContextPopover;
 
 use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 use crate::db::models::Track;

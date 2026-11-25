@@ -6,8 +6,8 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
-use big_relm4_components::layout::zone_applier::apply_zone_layout;
+use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
+use big_media_widgets::layout::zone_applier::apply_zone_layout;
 
 use crate::settings::Settings;
 use crate::video::ui::appearance::layout::{CONTROLS, OsdControl};

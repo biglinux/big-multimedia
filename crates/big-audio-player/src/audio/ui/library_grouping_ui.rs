@@ -8,8 +8,8 @@
 //! (no hand-rolled `glib::timeout`).
 
 use adw::prelude::*;
+use big_media_widgets::list::signal_factory;
 use big_relm4_components::feedback::tooltip;
-use big_relm4_components::list::signal_factory;
 use gtk::glib;
 use relm4::ComponentSender;
 

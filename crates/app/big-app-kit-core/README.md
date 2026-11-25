@@ -18,7 +18,7 @@ names, the button-zone layout model and the LAN remote server.
 ## Where it fits
 
 `big-app-kit` re-exports these modules unchanged and adds the GTK pieces (the
-accelerator labels, dialogs, MPRIS, the tray). `big-relm4-components` uses
+accelerator labels, dialogs, MPRIS, the tray). `big-media-widgets` uses
 `zone_layout` and `keybindings` for its editors. The crate builds on
 `big-os-kit` and links no GTK.
 

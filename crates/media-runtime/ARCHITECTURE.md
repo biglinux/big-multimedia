@@ -30,7 +30,7 @@ README).
 
 Dependencies point one way: this crate uses `big-media-data`,
 `big-media-engines`, `big-os-kit` and `big-gtk-kit` (both from big-gtk-kit),
-`big-app-kit`, `big-relm4-components`,
+`big-app-kit`, `big-relm4-components` (big-gtk-kit), `big-media-widgets`,
 `big-media-components`, `big-player-ui`, `big-audio-effects` and
 `big-mpv-render`; none of them depends on it.
 
