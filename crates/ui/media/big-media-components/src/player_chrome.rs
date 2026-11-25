@@ -101,7 +101,7 @@ pub fn build_volume_popover(
         None,
     );
 
-    let trough = gtk::CssProvider::new();
+    let trough = big_gtk_kit::css::provider();
     let initial_color = volume_trough_color(initial_volume_percent, maximum_volume_percent);
     update_scale_trough(&trough, "volume-scale", &initial_color);
     big_gtk_kit::css::add_provider_for_widget_lifetime(
@@ -245,7 +245,7 @@ pub fn build_voice_popover(
     column.append(&scale);
     scroll_moves(parent, &scale, VOICE_SCROLL_PERCENT);
 
-    let trough = gtk::CssProvider::new();
+    let trough = big_gtk_kit::css::provider();
     let initial_color =
         voice_trough_color(voice_spec.initial_strength_percent, VOICE_MAXIMUM_PERCENT);
     update_scale_trough(&trough, "voice-scale", &initial_color);
@@ -470,20 +470,20 @@ mod tests {
         gtk::init().expect("isolated GTK session");
         let scale = gtk::Scale::with_range(gtk::Orientation::Vertical, 0.0, 150.0, 1.0);
         scale.set_value(120.0);
-        let trough = gtk::CssProvider::new();
+        let trough = big_gtk_kit::css::provider();
         let color = volume_trough_color(120.0, 150.0);
         update_scale_trough(&trough, "volume-scale", &color);
         follow_volume_trough(&scale.adjustment(), trough.clone(), color);
 
         set_volume_maximum(&scale, 200.0);
 
-        let expected = gtk::CssProvider::new();
+        let expected = big_gtk_kit::css::provider();
         update_scale_trough(
             &expected,
             "volume-scale",
             &volume_trough_color(120.0, 200.0),
         );
-        let stale = gtk::CssProvider::new();
+        let stale = big_gtk_kit::css::provider();
         update_scale_trough(&stale, "volume-scale", &volume_trough_color(120.0, 150.0));
         assert_ne!(expected.to_str(), stale.to_str());
         assert_eq!(trough.to_str(), expected.to_str());

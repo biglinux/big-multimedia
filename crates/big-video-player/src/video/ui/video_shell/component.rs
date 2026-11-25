@@ -45,7 +45,7 @@ impl Component for VideoShell {
         let settings = Settings::for_video();
 
         // App stylesheet, plus a scoped CSS class for black bg + rounded corners.
-        let provider = gtk::CssProvider::new();
+        let provider = big_gtk_kit::css::provider();
         provider.load_from_resource(&format!(
             "{}/style.css",
             crate::config::video::RESOURCE_PREFIX
