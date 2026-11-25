@@ -148,7 +148,7 @@ mod tests {
     }
 
     fn children(zone: &gtk::Box) -> Vec<gtk::Widget> {
-        std::iter::successors(zone.first_child(), gtk::Widget::next_sibling).collect()
+        big_gtk_kit::widget_tree::children(zone).collect()
     }
 
     fn widgets(buttons: &[&gtk::Button]) -> Vec<gtk::Widget> {

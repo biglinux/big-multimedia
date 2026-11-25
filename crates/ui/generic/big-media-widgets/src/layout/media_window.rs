@@ -316,8 +316,7 @@ pub fn plain_banner() -> adw::Banner {
 }
 
 fn label_outside_buttons(widget: &gtk::Widget) -> Option<gtk::Label> {
-    let mut child = widget.first_child();
-    while let Some(current) = child {
+    for current in big_gtk_kit::widget_tree::children(widget) {
         if let Some(label) = current.downcast_ref::<gtk::Label>() {
             return Some(label.clone());
         }
@@ -326,7 +325,6 @@ fn label_outside_buttons(widget: &gtk::Widget) -> Option<gtk::Label> {
         {
             return Some(label);
         }
-        child = current.next_sibling();
     }
     None
 }
@@ -784,11 +782,7 @@ mod tests {
             {
                 selectable.push(label.text().to_string());
             }
-            let mut child = widget.first_child();
-            while let Some(current) = child {
-                child = current.next_sibling();
-                pending.push(current);
-            }
+            pending.extend(big_gtk_kit::widget_tree::children(&widget));
         }
         assert_eq!(selectable, [message]);
     }

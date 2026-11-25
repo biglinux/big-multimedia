@@ -62,10 +62,8 @@ fn fill_recent_page(
         grid.append(&recent_card(entry, sender));
     }
     // Tab moves between the cards, not the flow box's own cells.
-    let mut cell = grid.first_child();
-    while let Some(child) = cell {
-        child.set_focusable(false);
-        cell = child.next_sibling();
+    for cell in big_gtk_kit::widget_tree::children(&grid) {
+        cell.set_focusable(false);
     }
 
     let (search, empty) = recent_search(&grid, names, sender);

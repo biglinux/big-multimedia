@@ -222,9 +222,7 @@ impl VideoShell {
 /// pinned trim bars; `(0, 0)` restores edge-to-edge. The OSD bars + welcome /
 /// buffering boxes are left untouched.
 fn apply_video_inset(overlay: &gtk::Overlay, top: i32, bottom: i32) {
-    let mut child = overlay.first_child();
-    while let Some(widget) = child {
-        let next = widget.next_sibling();
+    for widget in big_gtk_kit::widget_tree::children(overlay) {
         if widget.is::<gtk::GLArea>()
             || widget.is::<gtk::Picture>()
             || widget.is::<gtk::GraphicsOffload>()
@@ -232,6 +230,5 @@ fn apply_video_inset(overlay: &gtk::Overlay, top: i32, bottom: i32) {
             widget.set_margin_top(top);
             widget.set_margin_bottom(bottom);
         }
-        child = next;
     }
 }

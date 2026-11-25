@@ -269,8 +269,7 @@ fn install_keyboard_access(
     state: &PendingClose,
 ) {
     // The control is the anchor's first focusable child: a label may come first.
-    let control = std::iter::successors(anchor.first_child(), gtk::Widget::next_sibling)
-        .find(gtk::Widget::is_focusable);
+    let control = big_gtk_kit::widget_tree::children(anchor).find(gtk::Widget::is_focusable);
     let description = crate::i18n::t("Press Alt+Down to adjust. Press Escape to close.");
     if let Some(control) = &control {
         control.update_property(&[gtk::accessible::Property::Description(&description)]);
@@ -303,22 +302,15 @@ fn install_keyboard_access(
                 cancel_pending_close(&state);
                 popdown_all_others(&popover, &others);
                 popover.popup();
-                focus_first(popover.upcast_ref());
+                // The slider of a scale popover comes first; Tab entered the
+                // video bar's volume popover at its Mute button.
+                big_relm4_components::layout::widget_container::focus_first_control(&popover);
                 return glib::Propagation::Stop;
             }
             glib::Propagation::Proceed
         });
         widget.add_controller(controller);
     }
-}
-
-/// Focus the first focusable descendant in child order, which puts a scale
-/// popover's slider first. Tab order entered the video bar's volume popover at
-/// its Mute button instead.
-fn focus_first(widget: &gtk::Widget) -> bool {
-    std::iter::successors(widget.first_child(), gtk::Widget::next_sibling)
-        .filter(|child| child.is_visible() && child.is_sensitive())
-        .any(|child| (child.is_focusable() && child.grab_focus()) || focus_first(&child))
 }
 
 #[cfg(test)]

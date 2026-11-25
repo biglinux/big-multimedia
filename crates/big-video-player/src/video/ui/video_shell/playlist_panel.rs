@@ -175,11 +175,7 @@ fn focus_into(card: &gtk::Widget) {
 
 /// The first widget under `widget`, itself included, that `wanted` accepts.
 fn first_of(widget: &gtk::Widget, wanted: &dyn Fn(&gtk::Widget) -> bool) -> Option<gtk::Widget> {
-    if wanted(widget) {
-        return Some(widget.clone());
-    }
-    std::iter::successors(widget.first_child(), gtk::Widget::next_sibling)
-        .find_map(|child| first_of(&child, wanted))
+    big_gtk_kit::widget_tree::subtree(widget).find(|current| wanted(current))
 }
 
 #[cfg(test)]

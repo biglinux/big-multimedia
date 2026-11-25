@@ -222,17 +222,7 @@ fn focus_in_menu(widget: &gtk::Widget) -> bool {
 
 /// The first descendant of `widget` (or itself) with this widget name.
 fn find_named(widget: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
-    if widget.widget_name() == name {
-        return Some(widget.clone());
-    }
-    let mut child = widget.first_child();
-    while let Some(current) = child {
-        if let Some(found) = find_named(&current, name) {
-            return Some(found);
-        }
-        child = current.next_sibling();
-    }
-    None
+    big_gtk_kit::widget_tree::subtree(widget).find(|current| current.widget_name() == name)
 }
 
 fn media_key_action(keyval: gdk::Key) -> Option<&'static str> {
@@ -287,8 +277,11 @@ mod tests {
 
     #[test]
     fn track_rows_keep_separate_keys() {
-        let map =
-            big_media_app::keybindings::build_accel_map(SHORTCUTS, "next-track=<Ctrl><Alt>n", false);
+        let map = big_media_app::keybindings::build_accel_map(
+            SHORTCUTS,
+            "next-track=<Ctrl><Alt>n",
+            false,
+        );
         let lookup = |key, state| lookup_shortcut(&map, key, state);
         assert_eq!(
             lookup(

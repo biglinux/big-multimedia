@@ -1,0 +1,18 @@
+id: child-walk
+language: rust
+severity: error
+message: Walk a widget's children with big_gtk_kit::widget_tree (children, descendants or subtree)
+note: One walk of the widget tree, so a loop that removes the widget it holds and a search that must stay under its root behave the same everywhere.
+rule:
+  any:
+    - pattern: std::iter::successors($W.first_child(), $$$)
+    - pattern: $PENDING.extend($W.first_child())
+    - all:
+        - pattern: let mut $C = $W.first_child();
+        - precedes:
+            any:
+              - pattern: while let Some($X) = $C { $$$ }
+              - has:
+                  pattern: while let Some($X) = $C { $$$ }
+ignores:
+  - third_party/**

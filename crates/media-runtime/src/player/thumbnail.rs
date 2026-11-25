@@ -5,8 +5,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use big_media_data::media_probe::input_protocols;
+use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use log::debug;
 
 pub const THUMB_WIDTH: i32 = 240;

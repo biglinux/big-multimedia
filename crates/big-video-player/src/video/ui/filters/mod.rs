@@ -138,11 +138,7 @@ mod lifetime_tests {
                     }
                     created += 1;
                 }
-                let mut child = widget.first_child();
-                while let Some(current) = child {
-                    child = current.next_sibling();
-                    widgets.push(current);
-                }
+                widgets.extend(big_gtk_kit::widget_tree::children(&widget));
             }
             drop(presets);
             drop(adjustments);

@@ -80,11 +80,10 @@ impl EditorState {
         for key in &self.slot_keys {
             let mut ids = Vec::new();
             if let Some(zone) = self.slot_boxes.get(key).and_then(glib::WeakRef::upgrade) {
-                let mut child = zone.first_child();
-                while let Some(widget) = child {
-                    ids.push(widget.widget_name().to_string());
-                    child = widget.next_sibling();
-                }
+                ids.extend(
+                    big_gtk_kit::widget_tree::children(&zone)
+                        .map(|widget| widget.widget_name().to_string()),
+                );
             }
             slots.insert(key.clone(), ids);
         }
@@ -106,8 +105,7 @@ impl EditorState {
                 continue;
             };
             let zone_label = self.zone_labels.get(key).map_or("", String::as_str);
-            let controls: Vec<gtk::Widget> =
-                std::iter::successors(zone.first_child(), gtk::Widget::next_sibling).collect();
+            let controls: Vec<gtk::Widget> = big_gtk_kit::widget_tree::children(&zone).collect();
             for (index, control) in controls.iter().enumerate() {
                 let description = position_description(zone_label, index, controls.len());
                 control.update_property(&[gtk::accessible::Property::Description(&description)]);
@@ -140,9 +138,9 @@ impl EditorState {
         if let Some(parent) = button.parent().and_downcast::<gtk::Box>() {
             parent.remove(&button);
         }
-        let after = index.checked_sub(1).and_then(|before| {
-            std::iter::successors(zone.first_child(), gtk::Widget::next_sibling).nth(before)
-        });
+        let after = index
+            .checked_sub(1)
+            .and_then(|before| big_gtk_kit::widget_tree::children(&zone).nth(before));
         zone.insert_child_after(&button, after.as_ref());
         button.grab_focus();
         self.rebuild_and_notify();

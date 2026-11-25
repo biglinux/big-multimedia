@@ -10,10 +10,10 @@ use std::cmp::Ordering;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_media_app::mpris::PlaybackStatus;
 use big_item_view::{
     Column as ViewColumn, ColumnHeader, ColumnShows, Geometry, ItemContent, ItemPresenter, ItemView,
 };
+use big_media_app::mpris::PlaybackStatus;
 use gtk::{gdk, gio, glib};
 
 use crate::db::models::Track;

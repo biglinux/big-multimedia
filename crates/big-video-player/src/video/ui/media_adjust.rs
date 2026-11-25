@@ -268,10 +268,8 @@ fn reflowing_box(per_line: u32) -> gtk::FlowBox {
 
 /// Tab moves between the controls, not the flow box's own cells.
 fn unfocusable_children(flow: &gtk::FlowBox) {
-    let mut child = flow.first_child();
-    while let Some(cell) = child {
+    for cell in big_gtk_kit::widget_tree::children(flow) {
         cell.set_focusable(false);
-        child = cell.next_sibling();
     }
 }
 
