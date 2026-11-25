@@ -1,6 +1,6 @@
-# big-app-kit-core
+# big-media-app-core
 
-The display-free half of `big-app-kit`: shortcut tables, recent files, file
+The display-free half of `big-media-app`: shortcut tables, recent files, file
 names, the button-zone layout model and the LAN remote server.
 
 ## Entry points
@@ -17,7 +17,7 @@ names, the button-zone layout model and the LAN remote server.
 
 ## Where it fits
 
-`big-app-kit` re-exports these modules unchanged and adds the GTK pieces (the
+`big-media-app` re-exports these modules unchanged and adds the GTK pieces (the
 accelerator labels, dialogs, MPRIS, the tray). `big-media-widgets` uses
 `zone_layout` and `keybindings` for its editors. The crate builds on
 `big-os-kit` and links no GTK.
@@ -28,7 +28,7 @@ The LAN remote's limits and threat model are in
 ## Validate a change
 
 ```sh
-cargo test --locked -p big-app-kit-core --all-features
+cargo test --locked -p big-media-app-core --all-features
 ```
 
 ## License

@@ -4,7 +4,7 @@
 //! must be `Send + Sync`. The shell mutates these fields from mpv events (on the
 //! main thread) and the D-Bus thread reads them through an `Arc`.
 
-use big_app_kit::mpris::{PlaybackStatus, PlayerState};
+use big_media_app::mpris::{PlaybackStatus, PlayerState};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
@@ -128,7 +128,7 @@ fn write_cached_art(cache_dir: &std::path::Path, data: &[u8]) -> Option<String> 
         gtk::glib::real_time()
     ));
     // A cache: atomic so a reader never sees half a picture, never synced.
-    big_app_kit::storage::atomic_write(&art_path, data).ok()?;
+    big_os_kit::storage::atomic_write(&art_path, data).ok()?;
     Some(gtk::gio::File::for_path(&art_path).uri().to_string())
 }
 

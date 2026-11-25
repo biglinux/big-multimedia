@@ -5,14 +5,14 @@
 //!
 //! The display-free shortcut specs and override parsing (`ShortcutDef`,
 //! `resolve_accels`, `parse_custom`, …) live in
-//! `big_app_kit_core::keybindings` and are re-exported below; the gdk keyval
+//! `big_media_app_core::keybindings` and are re-exported below; the gdk keyval
 //! helpers and the GTK-backed `display_accel` label formatter stay here.
 
 use gtk::gdk;
 use gtk::prelude::IsA;
 
 #[doc(inline)]
-pub use big_app_kit_core::keybindings::{
+pub use big_media_app_core::keybindings::{
     AccelModifiers, ShortcutDef, accel_text, build_accel_map, parse_custom, remove_custom_override,
     resolve_accels, serialize_custom, set_custom_override,
 };

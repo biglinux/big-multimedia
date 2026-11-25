@@ -10,7 +10,7 @@ use std::cmp::Ordering;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_app_kit::mpris::PlaybackStatus;
+use big_media_app::mpris::PlaybackStatus;
 use big_item_view::{
     Column as ViewColumn, ColumnHeader, ColumnShows, Geometry, ItemContent, ItemPresenter, ItemView,
 };

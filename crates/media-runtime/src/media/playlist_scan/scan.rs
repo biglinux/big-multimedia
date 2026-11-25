@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use big_app_kit::subprocess::BigSubprocessSpec;
+use big_os_kit::subprocess::BigSubprocessSpec;
 use big_media_components::playlist_order::natural_path_cmp;
 
 use super::super::playlist::{AUDIO_EXTENSIONS, SCAN_LIMIT, ScanResult, VIDEO_EXTENSIONS};

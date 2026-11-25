@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_app_kit::actions::install_action;
+use big_media_app::actions::install_action;
 use big_media_widgets::feedback::context_popover::{
     open_context_menu_on_keys, open_context_menu_on_pointer,
 };

@@ -53,7 +53,7 @@ version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -64,7 +64,7 @@ checksum = "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -242,32 +242,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
-name = "big-app-kit"
-version = "0.1.0"
-dependencies = [
- "big-app-kit-core",
- "big-gtk-kit",
- "big-media-engines",
- "big-os-kit",
- "gtk4",
- "libadwaita",
- "log",
- "relm4",
- "tempfile",
-]
-
-[[package]]
-name = "big-app-kit-core"
-version = "0.1.0"
-dependencies = [
- "big-os-kit",
- "libc",
- "log",
- "rustix",
- "serde_json",
-]
-
-[[package]]
 name = "big-audio-effects"
 version = "0.1.0"
 
@@ -276,10 +250,10 @@ name = "big-audio-player"
 version = "0.1.0"
 dependencies = [
  "async-channel",
- "big-app-kit",
  "big-gtk-kit",
  "big-item-view",
  "big-media-allocator",
+ "big-media-app",
  "big-media-components",
  "big-media-data",
  "big-media-engines",
@@ -304,7 +278,7 @@ dependencies = [
 [[package]]
 name = "big-gtk-kit"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=615be9e44596d618923c8daaaadf2c9975a34e58#615be9e44596d618923c8daaaadf2c9975a34e58"
+source = "git+file:///code/big-gtk-kit?rev=68bb143826d13b2543a8dda8ef098fdced4c2b09#68bb143826d13b2543a8dda8ef098fdced4c2b09"
 dependencies = [
  "gtk4",
  "libadwaita",
@@ -313,7 +287,7 @@ dependencies = [
 [[package]]
 name = "big-image"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=615be9e44596d618923c8daaaadf2c9975a34e58#615be9e44596d618923c8daaaadf2c9975a34e58"
+source = "git+file:///code/big-gtk-kit?rev=68bb143826d13b2543a8dda8ef098fdced4c2b09#68bb143826d13b2543a8dda8ef098fdced4c2b09"
 dependencies = [
  "async-global-executor",
  "big-os-kit",
@@ -327,7 +301,7 @@ dependencies = [
 [[package]]
 name = "big-item-view"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=615be9e44596d618923c8daaaadf2c9975a34e58#615be9e44596d618923c8daaaadf2c9975a34e58"
+source = "git+file:///code/big-gtk-kit?rev=68bb143826d13b2543a8dda8ef098fdced4c2b09#68bb143826d13b2543a8dda8ef098fdced4c2b09"
 dependencies = [
  "big-gtk-kit",
  "gtk4",
@@ -339,6 +313,32 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "tikv-jemalloc-sys",
+]
+
+[[package]]
+name = "big-media-app"
+version = "0.1.0"
+dependencies = [
+ "big-gtk-kit",
+ "big-media-app-core",
+ "big-media-engines",
+ "big-os-kit",
+ "gtk4",
+ "libadwaita",
+ "log",
+ "relm4",
+ "tempfile",
+]
+
+[[package]]
+name = "big-media-app-core"
+version = "0.1.0"
+dependencies = [
+ "big-os-kit",
+ "libc",
+ "log",
+ "rustix",
+ "serde_json",
 ]
 
 [[package]]
@@ -388,9 +388,9 @@ name = "big-media-runtime"
 version = "2.0.0"
 dependencies = [
  "async-channel",
- "big-app-kit",
  "big-audio-effects",
  "big-gtk-kit",
+ "big-media-app",
  "big-media-components",
  "big-media-data",
  "big-media-engines",
@@ -422,9 +422,9 @@ dependencies = [
 name = "big-media-widgets"
 version = "0.1.0"
 dependencies = [
- "big-app-kit",
- "big-app-kit-core",
  "big-gtk-kit",
+ "big-media-app",
+ "big-media-app-core",
  "big-relm4-components",
  "gettext-rs",
  "gtk4",
@@ -439,7 +439,7 @@ version = "0.1.0"
 [[package]]
 name = "big-os-kit"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=615be9e44596d618923c8daaaadf2c9975a34e58#615be9e44596d618923c8daaaadf2c9975a34e58"
+source = "git+file:///code/big-gtk-kit?rev=68bb143826d13b2543a8dda8ef098fdced4c2b09#68bb143826d13b2543a8dda8ef098fdced4c2b09"
 dependencies = [
  "base64",
  "bon",
@@ -455,8 +455,8 @@ dependencies = [
 name = "big-player-ui"
 version = "0.1.0"
 dependencies = [
- "big-app-kit",
  "big-gtk-kit",
+ "big-media-app",
  "big-media-components",
  "big-media-data",
  "big-media-engines",
@@ -475,7 +475,7 @@ dependencies = [
 [[package]]
 name = "big-relm4-components"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=615be9e44596d618923c8daaaadf2c9975a34e58#615be9e44596d618923c8daaaadf2c9975a34e58"
+source = "git+file:///code/big-gtk-kit?rev=68bb143826d13b2543a8dda8ef098fdced4c2b09#68bb143826d13b2543a8dda8ef098fdced4c2b09"
 dependencies = [
  "big-gtk-kit",
  "big-image",
@@ -496,9 +496,9 @@ name = "big-video-player"
 version = "0.1.0"
 dependencies = [
  "async-channel",
- "big-app-kit",
  "big-gtk-kit",
  "big-media-allocator",
+ "big-media-app",
  "big-media-components",
  "big-media-data",
  "big-media-engines",
@@ -891,7 +891,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -1293,7 +1293,7 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps 9.0.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -1355,7 +1355,7 @@ dependencies = [
 [[package]]
 name = "glycin"
 version = "3.1.0"
-source = "git+file:///code/big-gtk-kit?rev=615be9e44596d618923c8daaaadf2c9975a34e58#615be9e44596d618923c8daaaadf2c9975a34e58"
+source = "git+file:///code/big-gtk-kit?rev=68bb143826d13b2543a8dda8ef098fdced4c2b09#68bb143826d13b2543a8dda8ef098fdced4c2b09"
 dependencies = [
  "async-fs",
  "async-global-executor",
@@ -2380,7 +2380,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2532,7 +2532,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "52d1cfed4120b4d927bf7c0f86d2087a4a7d6027c906d9f9d525a80573b9be51"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2636,7 +2636,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2768,7 +2768,7 @@ checksum = "f2f6fb2847f6742cd76af783a2a2c49e9375d0a111c7bef6f71cd9e738c72d6e"
 dependencies = [
  "memoffset",
  "tempfile",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -2969,7 +2969,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]

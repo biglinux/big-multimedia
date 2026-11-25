@@ -12,7 +12,7 @@ use std::rc::Rc;
 
 use super::*;
 
-use big_app_kit::keybindings::{attach_to_window, focus_accepts_text, lookup_shortcut};
+use big_media_app::keybindings::{attach_to_window, focus_accepts_text, lookup_shortcut};
 
 use crate::audio::keybindings::SHORTCUTS;
 use crate::audio::ui::library_grouping_ui::LIBRARY_FILTER_NAME;
@@ -110,7 +110,7 @@ impl Shortcuts {
         if bindings.0.as_deref() != Some(custom.as_str()) {
             *bindings = (
                 Some(custom.clone()),
-                big_app_kit::keybindings::build_accel_map(SHORTCUTS, &custom, false),
+                big_media_app::keybindings::build_accel_map(SHORTCUTS, &custom, false),
             );
         }
         lookup_shortcut(&bindings.1, keyval, state).map(str::to_string)
@@ -288,7 +288,7 @@ mod tests {
     #[test]
     fn track_rows_keep_separate_keys() {
         let map =
-            big_app_kit::keybindings::build_accel_map(SHORTCUTS, "next-track=<Ctrl><Alt>n", false);
+            big_media_app::keybindings::build_accel_map(SHORTCUTS, "next-track=<Ctrl><Alt>n", false);
         let lookup = |key, state| lookup_shortcut(&map, key, state);
         assert_eq!(
             lookup(
@@ -305,7 +305,7 @@ mod tests {
             lookup(gdk::Key::Right, gdk::ModifierType::CONTROL_MASK),
             None
         );
-        let map = big_app_kit::keybindings::build_accel_map(SHORTCUTS, "prev-track-key=b", false);
+        let map = big_media_app::keybindings::build_accel_map(SHORTCUTS, "prev-track-key=b", false);
         let lookup = |key, state| lookup_shortcut(&map, key, state);
         assert_eq!(
             lookup(gdk::Key::Left, gdk::ModifierType::CONTROL_MASK),
@@ -319,7 +319,7 @@ mod tests {
 
     #[test]
     fn bare_keys_ignore_caps_lock_shift() {
-        let map = big_app_kit::keybindings::build_accel_map(SHORTCUTS, "", false);
+        let map = big_media_app::keybindings::build_accel_map(SHORTCUTS, "", false);
         let lookup = |key, state| lookup_shortcut(&map, key, state);
         assert_eq!(
             lookup(gdk::Key::space, gdk::ModifierType::empty()),

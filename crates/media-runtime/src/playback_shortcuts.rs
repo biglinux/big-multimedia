@@ -1,7 +1,7 @@
 //! Playback shortcuts both players offer with the same keys, so a person who
 //! learns them in one player finds them in the other.
 
-use big_app_kit::keybindings::ShortcutDef;
+use big_media_app::keybindings::ShortcutDef;
 
 use crate::i18n::gettext_noop;
 

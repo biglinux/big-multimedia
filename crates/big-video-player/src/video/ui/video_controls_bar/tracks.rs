@@ -1,6 +1,6 @@
 use super::*;
-use big_app_kit::file_dialogs::FilePicker;
 use big_media_widgets::layout::action_popover::{BigMenuActionItem, populate_flat_action_popover};
+use big_relm4_components::file_dialog::{self, FileRequest};
 use gtk::gio;
 
 impl VideoControlsBar {
@@ -89,16 +89,23 @@ impl VideoControlsBar {
 fn open_subtitle_file_dialog(mpv: &MpvSlot, anchor: &gtk::Button) {
     let window = anchor.root().and_downcast::<gtk::Window>();
     let mpv = mpv.clone();
-    FilePicker::new(i18n("Load Subtitle File"))
-        .filter(
-            &i18n("Subtitle files"),
-            big_media_components::media::files::SUBTITLE_EXTENSIONS,
-        )
-        .open_optional(window.as_ref(), move |path| {
+    file_dialog::present(
+        window.as_ref(),
+        FileRequest::open_file()
+            .titled(i18n("Load Subtitle File"))
+            .offering_suffixes(
+                i18n("Subtitle files"),
+                big_media_components::media::files::SUBTITLE_EXTENSIONS,
+            ),
+        move |answer| {
+            let Some(path) = file_dialog::local_path(answer) else {
+                return;
+            };
             if let Some(mpv) = mpv.borrow().as_ref() {
                 mpv.add_subtitle_file(&path.to_string_lossy());
             }
-        });
+        },
+    );
 }
 
 /// Select the primary subtitle track (`id == -1` disables it).
@@ -194,7 +201,7 @@ fn section_label(text: &str) -> gtk::Label {
 /// Install a stateless action that selects an audio track on the live mpv backend.
 fn install_audio_track_action(group: &gio::SimpleActionGroup, name: &str, mpv: &MpvSlot, id: i64) {
     let mpv = mpv.clone();
-    big_app_kit::desktop::install_action(group, name, move || {
+    big_media_app::desktop::install_action(group, name, move || {
         if let Some(mpv) = mpv.borrow().as_ref() {
             mpv.set_audio_track(id);
         }

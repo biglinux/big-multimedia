@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::sync::{Arc, atomic::AtomicBool};
 
 use adw::prelude::*;
-use big_app_kit::remote_control::{self, RemoteHandlers, RemoteLabels, ServerHandle};
+use big_media_app::remote_control::{self, RemoteHandlers, RemoteLabels, ServerHandle};
 use big_media_data::i18n::{i18n, pi18n};
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_relm4_components::layout::{

@@ -42,7 +42,7 @@ impl AudioShell {
                 self.commit_queue();
             }
             LibraryPanelOutput::RevealInFileManager(path) => {
-                big_app_kit::desktop::reveal_in_file_manager(Path::new(&path));
+                big_media_app::desktop::reveal_in_file_manager(Path::new(&path));
             }
             LibraryPanelOutput::ShowAddToPlaylist(track) => {
                 self.request_add_to_playlist(track, sender);
@@ -146,7 +146,7 @@ impl AudioShell {
                 }
             }
             PlaylistPanelOutput::RevealInFileManager(path) => {
-                big_app_kit::desktop::reveal_in_file_manager(Path::new(&path));
+                big_media_app::desktop::reveal_in_file_manager(Path::new(&path));
             }
             PlaylistPanelOutput::DeleteTracksFromStorage { items, permanent } => {
                 self.snapshot_queue();
@@ -402,40 +402,56 @@ impl AudioShell {
             [] => {}
             [(url, title)] => {
                 let (url, title) = (url.clone(), title.clone());
-                FilePicker::save_file(i18n("Save Episode"))
-                    .accept_label(i18n("Save"))
-                    .initial_name(filename_from_url(&url, &title))
-                    .save(&window, move |dest| {
+                file_dialog::present(
+                    Some(window.upcast_ref::<gtk::Window>()),
+                    FileRequest::save_file(filename_from_url(&url, &title))
+                        .titled(i18n("Save Episode"))
+                        .accepting(i18n("Save")),
+                    move |answer| {
+                        let Some(dest) = file_dialog::local_path(answer) else {
+                            return;
+                        };
                         let _ = downloads.send(DownloadQueueInput::Enqueue { url, title, dest });
-                    });
+                    },
+                );
             }
             _ => {
                 let input = sender.input_sender().clone();
-                FilePicker::open_folder(i18n("Save Episodes")).select_folder(&window, move |dir| {
-                    spawn_blocking_result(
-                        move || {
-                            let destinations = episode_destinations(&dir, &episodes);
-                            (episodes, destinations)
-                        },
-                        move |(episodes, destinations)| match destinations {
-                            Ok(destinations) => {
-                                for ((url, title), dest) in episodes.into_iter().zip(destinations) {
-                                    let _ = downloads.send(DownloadQueueInput::EnqueueNoReplace {
-                                        url,
-                                        title,
-                                        dest,
-                                    });
+                file_dialog::present(
+                    Some(window.upcast_ref::<gtk::Window>()),
+                    FileRequest::select_folder().titled(i18n("Save Episodes")),
+                    move |answer| {
+                        let Some(dir) = file_dialog::local_path(answer) else {
+                            return;
+                        };
+                        spawn_blocking_result(
+                            move || {
+                                let destinations = episode_destinations(&dir, &episodes);
+                                (episodes, destinations)
+                            },
+                            move |(episodes, destinations)| match destinations {
+                                Ok(destinations) => {
+                                    for ((url, title), dest) in
+                                        episodes.into_iter().zip(destinations)
+                                    {
+                                        let _ =
+                                            downloads.send(DownloadQueueInput::EnqueueNoReplace {
+                                                url,
+                                                title,
+                                                dest,
+                                            });
+                                    }
                                 }
-                            }
-                            Err(e) => {
-                                log::warn!("choosing episode file names failed: {e}");
-                                let _ = input.send(AudioShellInput::Notify(i18n(
+                                Err(e) => {
+                                    log::warn!("choosing episode file names failed: {e}");
+                                    let _ = input.send(AudioShellInput::Notify(i18n(
                                     "The episodes could not be saved in this folder. Check its permissions and try again.",
                                 )));
-                            }
-                        },
-                    );
-                });
+                                }
+                            },
+                        );
+                    },
+                );
             }
         }
     }

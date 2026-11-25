@@ -179,7 +179,7 @@ pub enum AudioShellInput {
     /// The Maximum Volume preference changed: the volume slider follows it.
     VolumeMaxChanged,
     /// A click on the tray icon or its menu.
-    Tray(big_app_kit::tray::TrayCommand),
+    Tray(big_media_app::tray::TrayCommand),
     /// Arm the sleep timer for `minutes`, then perform `action` on expiry.
     SleepTimerStart {
         /// Countdown length in minutes.

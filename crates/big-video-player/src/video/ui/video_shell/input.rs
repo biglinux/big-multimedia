@@ -148,7 +148,7 @@ pub enum VideoShellInput {
     /// (in any order) make a cut.
     TrimMark,
     /// A command from the MPRIS2 D-Bus service (media keys, desktop widgets).
-    Mpris(big_app_kit::mpris::MprisCommand),
+    Mpris(big_media_app::mpris::MprisCommand),
 }
 
 /// Set when the process starts in order to open files, read once by the

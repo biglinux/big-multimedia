@@ -62,7 +62,7 @@ pub(super) fn install_window_actions(
     for (name, message) in pairs {
         let sender = sender.clone();
         let message = *message;
-        big_app_kit::desktop::install_action(&actions, name, move || sender.input(message()));
+        big_media_app::desktop::install_action(&actions, name, move || sender.input(message()));
     }
     // Stream Quality (yt-dlp format picker) only applies to online/streamed
     // media: start disabled; the shell enables it on a remote `FileLoaded` and
@@ -238,7 +238,7 @@ pub(super) fn toggle_keep_above(support: KeepAbove) {
             });
         }
         KeepAbove::Wmctrl => {
-            use big_app_kit::subprocess::BigSubprocessSpec;
+            use big_os_kit::subprocess::BigSubprocessSpec;
             big_media_components::player_chrome::spawn_blocking_result(
                 move || {
                     let toggled = BigSubprocessSpec::builder()

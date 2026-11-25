@@ -35,7 +35,6 @@ use crate::video::ui::video_browser_sidebar::{
 use crate::video::ui::video_controls_bar::{
     VideoControlsBar, VideoControlsBarInit, VideoControlsBarInput, VideoControlsBarOutput,
 };
-use big_app_kit::file_dialogs::FilePicker;
 use big_media_components::media::files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_components::time::playback_time;
 use big_media_runtime::converter_handoff;
@@ -195,9 +194,9 @@ pub struct VideoShell {
     /// and the trim key controller.
     trim_active: Rc<Cell<bool>>,
     /// MPRIS2 service, inactive without a session bus.
-    mpris: big_app_kit::mpris::Mpris,
+    mpris: big_media_app::mpris::Mpris,
     /// Snapshot the MPRIS service polls, mirrored from mpv events.
-    mpris_state: Arc<std::sync::Mutex<big_app_kit::mpris::PlayerState>>,
+    mpris_state: Arc<std::sync::Mutex<big_media_app::mpris::PlayerState>>,
     /// Counter behind each loaded file's MPRIS track id.
     mpris_track_seq: u64,
     /// True between an unpause and the next pause or end of file.

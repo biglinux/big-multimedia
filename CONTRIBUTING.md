@@ -138,7 +138,7 @@ bus on a session bus of their own, one at a time because each drives the default
 main context:
 
 ```sh
-dbus-run-session -- cargo test --locked -p big-app-kit -- --ignored --test-threads=1
+dbus-run-session -- cargo test --locked -p big-media-app -- --ignored --test-threads=1
 ```
 
 `secret_service_round_trip` stores, reads and deletes an item through

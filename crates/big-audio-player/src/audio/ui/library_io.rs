@@ -11,9 +11,9 @@ use std::path::Path;
 
 use adw::prelude::*;
 
-use big_app_kit::file_dialogs::FilePicker;
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
+use big_relm4_components::file_dialog::{self, FileRequest};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
 use relm4::ComponentSender;
@@ -208,12 +208,19 @@ fn build_folder_buttons(parent: &gtk::Window, sender: &ComponentSender<LibraryPa
         };
         let out = out_add.clone();
         let button = button.downgrade();
-        FilePicker::open_folder(i18n("Select Music Folder")).select_folder(&window, move |path| {
-            if let Some(button) = button.upgrade() {
-                close_enclosing_dialog(&button);
-            }
-            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-        });
+        file_dialog::present(
+            Some(window.upcast_ref::<gtk::Window>()),
+            FileRequest::select_folder().titled(i18n("Select Music Folder")),
+            move |answer| {
+                let Some(path) = file_dialog::local_path(answer) else {
+                    return;
+                };
+                if let Some(button) = button.upgrade() {
+                    close_enclosing_dialog(&button);
+                }
+                let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+            },
+        );
     });
     buttons.append(&add_folder_button);
 

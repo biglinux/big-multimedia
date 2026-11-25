@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use big_app_kit_core::remote_control::{RemoteHandlers, StatusSnapshot, fuzz_respond};
+use big_media_app_core::remote_control::{RemoteHandlers, StatusSnapshot, fuzz_respond};
 use big_media_runtime::media::iptv::{
     MAX_PLAYLIST_ENTRIES, decode_playlist, parse_channel_list, parse_m3u_content,
 };

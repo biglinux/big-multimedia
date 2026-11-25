@@ -4,12 +4,12 @@
 //! (save-as, clear, open-files). The list's columns live in `track_list`.
 
 use adw::prelude::*;
-use big_app_kit::file_dialogs::FilePicker;
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::layout::{
     name_prompt::{prompt_name, trimmed_name},
     toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec},
 };
+use big_relm4_components::file_dialog::{self, FileRequest};
 use gtk::gio;
 use relm4::ComponentSender;
 
@@ -180,7 +180,7 @@ fn install_queue_menu_actions(
     {
         let out = sender.clone();
         let menu_button = menu_button.downgrade();
-        big_app_kit::desktop::install_action(&actions, "save-as-playlist", move || {
+        big_media_app::desktop::install_action(&actions, "save-as-playlist", move || {
             let parent = menu_button
                 .upgrade()
                 .and_then(|button| button.root())
@@ -190,13 +190,13 @@ fn install_queue_menu_actions(
     }
     {
         let out = sender.clone();
-        big_app_kit::desktop::install_action(&actions, "remove-duplicates", move || {
+        big_media_app::desktop::install_action(&actions, "remove-duplicates", move || {
             let _ = out.output(PlaylistPanelOutput::RemoveDuplicates);
         });
     }
     {
         let out = sender.clone();
-        big_app_kit::desktop::install_action(&actions, "clear", move || {
+        big_media_app::desktop::install_action(&actions, "clear", move || {
             let _ = out.output(PlaylistPanelOutput::ClearQueue {
                 confirmed: true,
                 with_undo: true,
@@ -382,12 +382,19 @@ fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
         open_files_button.connect_clicked(move |button| {
             let parent = button.root().and_downcast::<gtk::Window>();
             let out = out.clone();
-            FilePicker::open_files(i18n("Open Audio Files"))
-                .filter(
-                    &i18n("Audio Files"),
-                    big_media_components::media::files::AUDIO_EXTENSIONS,
-                )
-                .open_multiple_optional(parent.as_ref(), move |paths| {
+            file_dialog::present_multiple(
+                parent.as_ref(),
+                FileRequest::open_files()
+                    .titled(i18n("Open Audio Files"))
+                    .offering_suffixes(
+                        i18n("Audio Files"),
+                        big_media_components::media::files::AUDIO_EXTENSIONS,
+                    ),
+                move |answer| {
+                    let paths = file_dialog::local_paths(answer);
+                    if paths.is_empty() {
+                        return;
+                    }
                     let strs: Vec<String> = paths
                         .into_iter()
                         .map(|p| p.to_string_lossy().into_owned())
@@ -395,7 +402,8 @@ fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
                     if should_emit_open_audio_paths(&strs) {
                         let _ = out.output(PlaylistPanelOutput::OpenFiles(strs));
                     }
-                });
+                },
+            );
         });
     }
     container.append(&open_files_button);

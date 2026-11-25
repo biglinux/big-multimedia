@@ -11,7 +11,7 @@
 use super::*;
 
 use crate::video::keybindings::build_single_key_map;
-use big_app_kit::keybindings::focus_accepts_text;
+use big_media_app::keybindings::focus_accepts_text;
 
 const SEEK_SHORT_SECS: f64 = 5.0;
 /// Shift+arrow seek; the shortcuts dialog calls it 30 s.
@@ -123,7 +123,7 @@ pub(super) fn wire_keyboard_shortcuts(
             Some(_) => glib::Propagation::Proceed,
         }
     });
-    big_app_kit::keybindings::attach_to_window(root, window_controller);
+    big_media_app::keybindings::attach_to_window(root, window_controller);
 }
 
 /// A button on the header or the control bar, outside any of their menus.
@@ -209,7 +209,7 @@ fn lookup_action(
     keyval: gtk::gdk::Key,
     state: gtk::gdk::ModifierType,
 ) -> Option<&str> {
-    big_app_kit::keybindings::lookup_shortcut(map, keyval, state)
+    big_media_app::keybindings::lookup_shortcut(map, keyval, state)
 }
 
 /// Play what the clipboard holds: a stream URL, a `file://` URI or a path to

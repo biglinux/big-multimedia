@@ -17,7 +17,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use big_app_kit::mpris::PlaybackStatus;
+use big_media_app::mpris::PlaybackStatus;
 use big_media_widgets::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
 
 use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, track_of};
@@ -397,7 +397,7 @@ fn queue_behavior(
                 let _ = out.output(PlaylistPanelOutput::ReorderTrack { from, to });
                 return true;
             }
-            let paths: Vec<String> = big_app_kit::widgets::drop_paths_from_value(value)
+            let paths: Vec<String> = big_media_app::widgets::drop_paths_from_value(value)
                 .into_iter()
                 .map(|path| path.to_string_lossy().into_owned())
                 .collect();

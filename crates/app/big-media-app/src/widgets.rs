@@ -79,7 +79,7 @@ pub fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
 /// # Examples
 ///
 /// ```no_run
-/// use big_app_kit::widgets::add_file_drop_target;
+/// use big_media_app::widgets::add_file_drop_target;
 /// use gtk::prelude::*;
 ///
 /// gtk::init().unwrap();

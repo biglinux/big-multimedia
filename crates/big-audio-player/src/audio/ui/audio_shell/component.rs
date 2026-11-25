@@ -365,7 +365,7 @@ impl Component for AudioShell {
 
         for action in PLAYBACK_SHORTCUT_ACTIONS {
             let input = sender.input_sender().clone();
-            big_app_kit::desktop::install_action(&win_actions, action, move || {
+            big_media_app::desktop::install_action(&win_actions, action, move || {
                 if let Some(message) = super::keyboard::shortcut_message(action) {
                     let _ = input.send(message);
                 }
@@ -389,7 +389,7 @@ impl Component for AudioShell {
             let tp = theme_slot.clone();
             let hp = hc_slot.clone();
             let blur_sender = sender.input_sender().clone();
-            big_app_kit::desktop::install_action(&win_actions, "show-appearance", move || {
+            big_media_app::desktop::install_action(&win_actions, "show-appearance", move || {
                 let s_apply = s.clone();
                 let tp = tp.clone();
                 let hp = hp.clone();
@@ -412,7 +412,7 @@ impl Component for AudioShell {
         {
             let root_weak = root.downgrade();
             let s = settings.clone();
-            big_app_kit::desktop::install_action(&win_actions, "show-shortcuts", move || {
+            big_media_app::desktop::install_action(&win_actions, "show-shortcuts", move || {
                 let Some(win) = root_weak
                     .upgrade()
                     .and_then(|content| content.root())
@@ -455,7 +455,7 @@ impl Component for AudioShell {
         ];
         for (name, message, enabled) in shell_actions {
             let input = sender.input_sender().clone();
-            big_app_kit::desktop::install_action(&win_actions, name, move || {
+            big_media_app::desktop::install_action(&win_actions, name, move || {
                 let _ = input.send(message());
             })
             .set_enabled(enabled);
@@ -595,7 +595,7 @@ impl Component for AudioShell {
         // handling tears this module's window down cleanly (host reaps it)
         // instead of leaving an orphaned dead window; the host process and
         // every sibling module/surface keep running.
-        big_app_kit::containment::contain_embedded_update(root, "player-audio", || {
+        big_media_app::containment::contain_embedded_update(root, "player-audio", || {
             self.handle_shell_input(message, sender);
             self.publish_mpris_snapshot();
         });

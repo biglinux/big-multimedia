@@ -2,7 +2,7 @@
 //! service polls, and turn bus commands into mpv calls.
 
 use super::*;
-use big_app_kit::mpris::{
+use big_media_app::mpris::{
     CommandCallback, LoopStatus, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
 use std::sync::{Mutex, PoisonError};

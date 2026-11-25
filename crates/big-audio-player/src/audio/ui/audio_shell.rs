@@ -61,8 +61,7 @@ use crate::player::mpv_backend::{
 };
 use crate::player::queue::{PlayQueue, RepeatMode};
 use crate::settings::{Settings, keys};
-use big_app_kit::file_dialogs::FilePicker;
-use big_app_kit::mpris::{
+use big_media_app::mpris::{
     CommandCallback, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
 use big_media_components::media::file_metadata_dialog::{
@@ -88,6 +87,7 @@ use big_player_ui::playback_bar::{
 use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
 use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
+use big_relm4_components::file_dialog::{self, FileRequest};
 
 /// Relm4 root component: the audio window + its child component tree + the
 /// shell-owned play queue.
@@ -173,7 +173,7 @@ pub struct AudioShell {
     /// Playback-state snapshot read by the MPRIS `StateCallback` (D-Bus thread).
     mpris_state: Arc<SharedMprisState>,
     /// System tray icon (None while the setting is off).
-    tray: Option<big_app_kit::tray::Tray>,
+    tray: Option<big_media_app::tray::Tray>,
     /// Duration of the loaded track (seek-percent → seconds conversion).
     duration_secs: f64,
     /// Whether visual trim mode is active.

@@ -2,8 +2,8 @@
 //! lock, screenshots, and the reset-everything action.
 
 use adw::prelude::*;
-use big_app_kit::file_dialogs::FilePicker;
 use big_relm4_components::feedback::tooltip;
+use big_relm4_components::file_dialog::{self, FileRequest};
 use std::sync::Arc;
 
 use crate::i18n::i18n;
@@ -219,9 +219,13 @@ fn screenshot_folder_row(settings: &Settings) -> adw::ActionRow {
     choose.connect_clicked(move |button| {
         let parent = button.root().and_downcast::<gtk::Window>();
         let save = save.clone();
-        FilePicker::open_folder(i18n("Screenshot Folder")).select_folder_optional(
+        file_dialog::present(
             parent.as_ref(),
-            move |path| {
+            FileRequest::select_folder().titled(i18n("Screenshot Folder")),
+            move |answer| {
+                let Some(path) = file_dialog::local_path(answer) else {
+                    return;
+                };
                 if let Some(folder) = path.to_str() {
                     save(folder);
                 }

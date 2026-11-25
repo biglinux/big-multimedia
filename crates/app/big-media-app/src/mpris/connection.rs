@@ -306,7 +306,7 @@ mod tests {
 
     /// A second window of the same player takes the MPRIS instance name.
     #[test]
-    #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-app-kit mpris -- --ignored"]
+    #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-media-app mpris -- --ignored"]
     fn second_player_takes_instance_name() {
         let host = glib::MainContext::default()
             .block_on(private_session_bus())
@@ -341,7 +341,7 @@ mod tests {
     /// The connection closing under a held name, as when the session bus goes
     /// away, releases the name without ending the process.
     #[test]
-    #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-app-kit mpris -- --ignored"]
+    #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-media-app mpris -- --ignored"]
     fn closed_connection_releases_name() {
         let host = glib::MainContext::default()
             .block_on(private_session_bus())

@@ -3,7 +3,7 @@
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
-use big_app_kit::desktop::install_quit_action;
+use big_media_app::desktop::install_quit_action;
 use gtk::{gio, glib};
 
 use crate::audio::ui::audio_shell::AudioShellInput;

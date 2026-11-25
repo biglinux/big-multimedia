@@ -333,7 +333,7 @@ impl Component for VideoShell {
         // Drag-and-drop a file onto the window → open it (old `setup_drag_drop`).
         {
             let sender = sender.clone();
-            big_app_kit::widgets::add_file_drop_target(&main_overlay, move |paths| {
+            big_media_app::widgets::add_file_drop_target(&main_overlay, move |paths| {
                 let paths: Vec<String> = paths
                     .iter()
                     .map(|path| path.to_string_lossy().into_owned())
@@ -353,7 +353,7 @@ impl Component for VideoShell {
         // they replace it (the window's own drop target, below).
         {
             let sender = sender.clone();
-            big_app_kit::widgets::add_file_drop_target(&playlist_panel.revealer, move |paths| {
+            big_media_app::widgets::add_file_drop_target(&playlist_panel.revealer, move |paths| {
                 let paths: Vec<String> = paths
                     .iter()
                     .map(|path| path.to_string_lossy().into_owned())
@@ -626,7 +626,7 @@ impl Component for VideoShell {
         }
 
         let mpris_state = Arc::new(std::sync::Mutex::new(
-            big_app_kit::mpris::PlayerState::default(),
+            big_media_app::mpris::PlayerState::default(),
         ));
         let mpris = super::mpris::build_mpris_service(&sender, &mpris_state, &settings);
 
@@ -706,7 +706,7 @@ impl Component for VideoShell {
         // Panic boundary (module contract): a panic in message handling reaps
         // this module's window cleanly (host closes it) instead of orphaning a
         // dead window; the host process and sibling modules survive.
-        big_app_kit::containment::contain_embedded_update(root, "video-player", || {
+        big_media_app::containment::contain_embedded_update(root, "video-player", || {
             let adw_window = root.root().and_downcast::<adw::ApplicationWindow>();
             let window_ref = adw_window.as_ref();
             let gtk_window = root.root().and_downcast::<gtk::Window>();

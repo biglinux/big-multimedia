@@ -16,7 +16,7 @@ cut timeline, and the audio player's radio, podcast, lyrics and download panels.
 
 Each panel is a Relm4 `Component` that owns its widgets and emits typed
 intents. The player's shell owns the queue, mpv, the database and the settings,
-and pushes display state back. The crate uses `big-media-data`, `big-app-kit`,
+and pushes display state back. The crate uses `big-media-data`, `big-media-app`,
 the component crates, `big-media-engines` and big-gtk-kit's `big-os-kit`, and never `big-media-runtime`, so no
 panel can reach mpv.
 

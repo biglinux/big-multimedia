@@ -126,11 +126,18 @@ impl VideoShell {
             log::warn!("video open-file dialog ignored before shell input registration");
             return;
         };
-        FilePicker::new(i18n("Open Video"))
-            .filter(&i18n("Video files"), VIDEO_EXTENSIONS)
-            .filter(&i18n("Playlist files"), PLAYLIST_EXTENSIONS)
-            .pattern_filter(&i18n("All files"), &["*"])
-            .open_multiple(root, move |paths| {
+        big_relm4_components::file_dialog::present_multiple(
+            Some(root.upcast_ref::<gtk::Window>()),
+            big_relm4_components::file_dialog::FileRequest::open_files()
+                .titled(i18n("Open Video"))
+                .offering_suffixes(i18n("Video files"), VIDEO_EXTENSIONS)
+                .offering_suffixes(i18n("Playlist files"), PLAYLIST_EXTENSIONS)
+                .offering(i18n("All files"), &["*"]),
+            move |answer| {
+                let paths = big_relm4_components::file_dialog::local_paths(answer);
+                if paths.is_empty() {
+                    return;
+                }
                 let strs: Vec<String> = paths
                     .into_iter()
                     .map(|p| p.to_string_lossy().into_owned())
@@ -138,7 +145,8 @@ impl VideoShell {
                 if !strs.is_empty() {
                     let _ = sender.send(VideoShellInput::OpenFiles(strs));
                 }
-            });
+            },
+        );
     }
 
     /// Present the open-URL entry dialog → `open_files([url])`. Validates the URL

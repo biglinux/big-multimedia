@@ -1,11 +1,11 @@
 [package]
-name = "big-app-kit-core"
+name = "big-media-app-core"
 version = "0.1.0"
-publish = false  # consumed by big-app-kit via path dep, not crates.io
+publish = false  # consumed by big-media-app via path dep, not crates.io
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Display-free (GTK-free) app-building contracts for BigLinux Rust desktop applications"
+description = "The GTK-free half of big-media-app: recent files, shortcut specs, the zone layout and the LAN remote"
 repository.workspace = true
 authors.workspace = true
 keywords = ["desktop", "biglinux", "app", "contracts"]

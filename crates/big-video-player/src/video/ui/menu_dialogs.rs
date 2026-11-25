@@ -176,6 +176,6 @@ pub(super) fn show_screenshot_result(
         i18n("Screenshot saved; disk synchronization could not be confirmed")
     };
     notice.show_action(&message, &i18n("Open"), move || {
-        big_app_kit::desktop::open_file(&path);
+        big_media_app::desktop::open_file(&path);
     });
 }
