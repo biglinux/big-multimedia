@@ -892,7 +892,9 @@ pub fn present_tv_dialog(
     page.set_margin_start(18);
     page.set_margin_end(18);
     let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
+    toolbar.add_top_bar(&big_relm4_components::layout::window_handle::header_bar(
+        adw::HeaderBar::builder(),
+    ));
     toolbar.set_content(Some(
         &gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)

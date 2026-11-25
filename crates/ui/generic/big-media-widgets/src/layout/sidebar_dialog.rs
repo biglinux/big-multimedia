@@ -90,18 +90,19 @@ impl BigSidebarDialog {
         // empty until a caller sets one via `set_sidebar_header`.
         let sidebar_toolbar = adw::ToolbarView::new();
         sidebar_toolbar.set_top_bar_style(adw::ToolbarStyle::Flat);
-        let sidebar_header = adw::HeaderBar::builder()
-            .show_title(false)
-            .css_classes(["flat"])
-            .build();
+        let sidebar_header = big_relm4_components::layout::window_handle::header_bar(
+            adw::HeaderBar::builder()
+                .show_title(false)
+                .css_classes(["flat"]),
+        );
         sidebar_toolbar.add_top_bar(&sidebar_header);
         let sidebar_page = adw::NavigationPage::new(&sidebar_toolbar, &spec.title);
 
         // Content pane: standard header with a live title.
         let content_title = adw::WindowTitle::new(&spec.content_title, "");
-        let content_header = adw::HeaderBar::builder()
-            .title_widget(&content_title)
-            .build();
+        let content_header = big_relm4_components::layout::window_handle::header_bar(
+            adw::HeaderBar::builder().title_widget(&content_title),
+        );
         let content_toolbar = adw::ToolbarView::new();
         content_toolbar.add_top_bar(&content_header);
         // AdwNavigationPage requires a non-empty title (the collapsed-mode

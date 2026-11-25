@@ -116,7 +116,9 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
     });
 
     let toolbar_view = adw::ToolbarView::new();
-    toolbar_view.add_top_bar(&adw::HeaderBar::new());
+    toolbar_view.add_top_bar(&big_relm4_components::layout::window_handle::header_bar(
+        adw::HeaderBar::builder(),
+    ));
 
     let content = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)

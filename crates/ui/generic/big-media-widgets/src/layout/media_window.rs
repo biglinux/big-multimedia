@@ -393,7 +393,8 @@ impl BigMediaChrome {
     /// shown (e.g. `false` for a welcome/background state with no media yet).
     #[must_use]
     pub fn new(menu_button: &impl IsA<gtk::Widget>, reveal_initially: bool) -> Self {
-        let header = adw::HeaderBar::new();
+        let header =
+            big_relm4_components::layout::window_handle::header_bar(adw::HeaderBar::builder());
         header.set_show_start_title_buttons(false);
         header.set_show_end_title_buttons(false);
         // Custom window controls: the OSD header floats over edge-to-edge video,
