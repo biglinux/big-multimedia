@@ -221,7 +221,7 @@ impl BrowserState {
         self.container.upgrade()
     }
 
-    /// Toplevel window (FilePicker parent); `None` before the sidebar is mapped.
+    /// Toplevel window (file dialog parent); `None` before the sidebar is mapped.
     fn window(&self) -> Option<gtk::Window> {
         self.container()?.root().and_downcast::<gtk::Window>()
     }
