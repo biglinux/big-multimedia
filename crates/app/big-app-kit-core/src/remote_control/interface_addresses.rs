@@ -1,4 +1,5 @@
 //! Addresses of this computer's network interfaces.
+#![expect(unsafe_code, reason = "getifaddrs, which neither std nor rustix wraps")]
 use std::ffi::CStr;
 use std::io;
 use std::net::Ipv4Addr;

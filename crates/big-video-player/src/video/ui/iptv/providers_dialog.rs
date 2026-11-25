@@ -13,8 +13,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
 
+use crate::media::iptv::keyring::{SecretService, Vault};
 use adw::prelude::*;
-use big_os_kit::keyring::{SecretService, Vault};
 use big_relm4_components::feedback::tooltip;
 use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_relm4_components::input::entry_row;
@@ -62,7 +62,7 @@ pub(super) fn present_providers_dialog(
             move || retry_store.borrow().retry_save(),
         ));
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("IPTV Providers"))
         .content_width(600)
         .content_height(480)
@@ -94,7 +94,7 @@ pub(super) fn present_providers_dialog(
     dialog.connect_closed(move |_| {
         sender.input(VideoIptvBrowserInput::ProvidersChanged);
     });
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// Hidden until a password the keyring kept could not be deleted.
@@ -229,7 +229,7 @@ fn forget_secret(
     }
     let store = Rc::clone(store);
     let (wake, changes) = async_channel::bounded(1);
-    let watch = big_os_kit::background::watch(move || {
+    let watch = big_media_data::background::watch(move || {
         let _ = wake.try_send(());
     });
     glib::spawn_future_local(async move {
@@ -282,7 +282,7 @@ fn show_provider_form<F>(parent: Option<&adw::Dialog>, initial: IptvProvider, on
 where
     F: Fn(IptvProvider) + 'static,
 {
-    let form = big_gtk_kit::dialog::Dialog::builder()
+    let form = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(i18n("IPTV Provider"))
         .content_width(540)
         .content_height(520)
@@ -368,11 +368,7 @@ where
         );
     });
 
-    if let Some(parent) = parent {
-        form.present(Some(parent));
-    } else {
-        form.present(None::<&adw::Dialog>);
-    }
+    form.present();
 }
 
 /// Field widgets of the provider form, kept together so the save handler can

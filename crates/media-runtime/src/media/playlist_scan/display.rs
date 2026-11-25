@@ -10,7 +10,7 @@ pub fn folder_display_name(path: &str) -> String {
 /// `/` when no absolute home folder is known.
 pub fn breadcrumb_segments(folder: &str) -> Vec<(String, String)> {
     let path = Path::new(folder);
-    let home = big_os_kit::xdg_dirs::home_dir();
+    let home = big_os_kit::settings::home_dir();
     let mut segments = Vec::new();
     let mut current = path.to_path_buf();
 

@@ -26,7 +26,7 @@ pub struct PlaylistEntries<T> {
     /// The playlist listed more entries than were kept.
     pub truncated: bool,
     /// Entries left out because the list may not name them, see
-    /// [`big_os_kit::url::accepts_list_entry`].
+    /// [`big_media_engines::url::accepts_list_entry`].
     pub skipped: usize,
 }
 
@@ -70,13 +70,13 @@ pub fn left_out_notice(truncated: bool, skipped: usize) -> Option<String> {
 #[must_use]
 pub fn parse_channel_list(
     content: &str,
-    origin: big_os_kit::url::ListOrigin,
+    origin: big_media_engines::url::ListOrigin,
 ) -> PlaylistEntries<IptvChannel> {
     let mut channels = parse_m3u_content(content);
     let listed = channels.entries.len();
     channels
         .entries
-        .retain(|channel| big_os_kit::url::accepts_list_entry(&channel.url, origin));
+        .retain(|channel| big_media_engines::url::accepts_list_entry(&channel.url, origin));
     channels.skipped = listed - channels.entries.len();
     channels
 }
@@ -142,9 +142,8 @@ pub fn decode_playlist(bytes: Vec<u8>) -> String {
 /// anything that is not a regular file once links are resolved.
 #[must_use]
 pub fn read_playlist_text(path: &Path) -> Option<String> {
-    let limit = usize::try_from(MAX_PLAYLIST_BYTES).ok()?;
     match std::fs::canonicalize(path)
-        .and_then(|real| big_os_kit::storage::read_regular_limited(&real, limit))
+        .and_then(|real| big_os_kit::file_io::read_bounded_if_exists(&real, MAX_PLAYLIST_BYTES))
     {
         Ok(bytes) => bytes.map(decode_playlist),
         Err(error) => {
@@ -236,7 +235,7 @@ mod tests {
 
     #[test]
     fn channel_lists_name_only_streams() {
-        use big_os_kit::url::ListOrigin;
+        use big_media_engines::url::ListOrigin;
         let dir = tempfile::tempdir().unwrap();
         let recording = dir.path().join("recording.ts");
         std::fs::write(&recording, b"").unwrap();

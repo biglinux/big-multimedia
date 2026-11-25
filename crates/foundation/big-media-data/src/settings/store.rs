@@ -109,7 +109,7 @@ impl Settings {
     /// Stores at `~/.config/<app_name>/settings.conf`.
     #[must_use]
     pub fn new(app_name: &str) -> Self {
-        let Some(config_dir) = big_os_kit::xdg_dirs::config_dir() else {
+        let Some(config_dir) = big_os_kit::settings::config_home_checked() else {
             return Self::memory_only();
         };
         Self::from_path(config_dir.join(app_name).join("settings.conf"))
@@ -151,7 +151,7 @@ impl Settings {
         if let Some(inner) = stores.get(&path).and_then(Weak::upgrade) {
             return Self { inner };
         }
-        let loaded = storage::read_regular_limited(&path, LIMIT);
+        let loaded = big_os_kit::file_io::read_bounded_if_exists(&path, LIMIT as u64);
         let mut values = keys::defaults();
         let load_error = match loaded.and_then(|bytes| bytes.map(|bytes| parse(&bytes)).transpose())
         {
@@ -439,7 +439,7 @@ impl Settings {
             inner.phase = SavePhase::Pending;
         }
         let settings = self.clone();
-        let result = big_os_kit::background::submit(move || {
+        let result = crate::background::submit(move || {
             let result =
                 std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| settings.try_flush()))
                     .unwrap_or_else(|_| {
@@ -473,7 +473,7 @@ impl Settings {
                 inner.phase = SavePhase::Failed;
                 inner.save_error = Some(error.to_string());
             }
-            big_os_kit::background::changed();
+            crate::background::changed();
         }
         result
     }
@@ -521,9 +521,9 @@ impl Settings {
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent)?;
             }
-            let _file_lock = storage::WriteLock::try_acquire(&path)?;
+            let _file_lock = storage::BigStorageFileLock::try_acquire(&path)?;
             let mut merged = keys::defaults();
-            if let Some(bytes) = storage::read_regular_limited(&path, LIMIT)? {
+            if let Some(bytes) = big_os_kit::file_io::read_bounded_if_exists(&path, LIMIT as u64)? {
                 merged.extend(parse(&bytes)?);
             }
             for key in &changed {

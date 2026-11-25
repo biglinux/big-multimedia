@@ -52,7 +52,7 @@ const MAX_SCANS: usize = 2;
 static ACTIVE_SCANS: AtomicUsize = AtomicUsize::new(0);
 /// A bound on admitted scans, not merely on threads actively consuming CPU.
 pub(crate) struct ScanAdmission {
-    _drain: big_os_kit::background::OperationGuard,
+    _drain: big_media_data::background::OperationGuard,
 }
 impl ScanAdmission {
     pub(crate) fn reserve() -> Option<Self> {
@@ -62,7 +62,7 @@ impl ScanAdmission {
             })
             .ok()
             .map(|_| Self {
-                _drain: big_os_kit::background::track_operation(),
+                _drain: big_media_data::background::track_operation(),
             })
     }
 }

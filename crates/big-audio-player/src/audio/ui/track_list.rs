@@ -409,7 +409,12 @@ impl ItemPresenter for TrackPresenter {
         self.behavior.drop.is_some()
     }
 
-    fn receive_drop(&self, target: Option<u32>, value: &glib::Value, _want_move: bool) -> bool {
+    fn receive_drop(
+        &self,
+        target: Option<u32>,
+        value: &glib::Value,
+        _action: gdk::DragAction,
+    ) -> bool {
         self.behavior
             .drop
             .as_ref()

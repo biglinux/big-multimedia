@@ -134,9 +134,9 @@ fn method_command(
         }
         "OpenUri" => {
             let (uri,) = params.get::<(String,)>().ok_or("InvalidArgs")?;
-            let scheme = big_os_kit::url::uri_scheme(&uri).ok_or("InvalidArgs")?;
+            let scheme = big_media_engines::url::uri_scheme(&uri).ok_or("InvalidArgs")?;
             if scheme.eq_ignore_ascii_case("file") {
-                let path = big_os_kit::url::file_uri_path(&uri)
+                let path = big_os_kit::uri_path::local_path(&uri)
                     .and_then(|path| path.into_os_string().into_string().ok())
                     .ok_or("InvalidArgs")?;
                 Ok(Some(C::OpenUri(path)))

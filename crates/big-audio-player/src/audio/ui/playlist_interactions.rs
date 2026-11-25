@@ -47,7 +47,7 @@ fn should_show_single_track_actions(count: usize) -> bool {
 fn downloadable_episode_items(selected: &[(usize, Track)]) -> Vec<(String, String)> {
     selected
         .iter()
-        .filter(|(_, track)| big_os_kit::url::is_http_url(&track.file_path))
+        .filter(|(_, track)| big_media_engines::url::is_http_url(&track.file_path))
         .map(|(_, track)| (track.file_path.clone(), track.display_title().to_string()))
         .collect()
 }
@@ -218,7 +218,7 @@ fn show_delete_confirm(
         items.first().map(|(_, track)| track.display_title()),
     );
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(&heading)
         .content_width(440)
         .content_height(280)
@@ -256,7 +256,7 @@ fn show_delete_confirm(
     });
 
     footer.close_on_cancel(&dialog);
-    dialog.present(parent);
+    dialog.present();
 }
 
 fn delete_storage_heading(count: usize) -> String {

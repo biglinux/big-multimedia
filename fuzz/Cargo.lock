@@ -86,11 +86,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
+name = "base64"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
+[[package]]
 name = "big-app-kit"
 version = "0.1.0"
 dependencies = [
  "big-app-kit-core",
  "big-gtk-kit",
+ "big-media-engines",
  "big-os-kit",
  "gtk4",
  "libadwaita",
@@ -105,6 +112,7 @@ dependencies = [
  "big-os-kit",
  "libc",
  "log",
+ "rustix",
  "serde_json",
 ]
 
@@ -115,7 +123,7 @@ version = "0.1.0"
 [[package]]
 name = "big-gtk-kit"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=9d1340753f74313b8d2fc0d9ecd2850aea042ac6#9d1340753f74313b8d2fc0d9ecd2850aea042ac6"
+source = "git+file:///code/big-gtk-kit?rev=d5eeb1b406f65c27ff797d9f588815936420f41d#d5eeb1b406f65c27ff797d9f588815936420f41d"
 dependencies = [
  "gtk4",
  "libadwaita",
@@ -127,6 +135,7 @@ version = "0.1.0"
 dependencies = [
  "big-gtk-kit",
  "big-media-engines",
+ "big-os-kit",
  "big-relm4-components",
  "gtk4",
  "libadwaita",
@@ -144,6 +153,7 @@ dependencies = [
  "ignore",
  "log",
  "roxmltree",
+ "rustix",
  "serde_json",
  "tempfile",
  "thiserror",
@@ -168,6 +178,7 @@ dependencies = [
  "big-gtk-kit",
  "big-media-components",
  "big-media-data",
+ "big-media-engines",
  "big-os-kit",
  "big-player-ui",
  "big-relm4-components",
@@ -201,10 +212,15 @@ dependencies = [
 [[package]]
 name = "big-os-kit"
 version = "0.1.0"
+source = "git+file:///code/big-gtk-kit?rev=d5eeb1b406f65c27ff797d9f588815936420f41d#d5eeb1b406f65c27ff797d9f588815936420f41d"
 dependencies = [
+ "base64",
  "bon",
  "libc",
  "log",
+ "rustix",
+ "serde",
+ "serde_json",
  "thiserror",
 ]
 
@@ -216,6 +232,7 @@ dependencies = [
  "big-gtk-kit",
  "big-media-components",
  "big-media-data",
+ "big-media-engines",
  "big-os-kit",
  "big-relm4-components",
  "gtk4",

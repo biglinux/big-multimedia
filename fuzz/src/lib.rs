@@ -8,8 +8,8 @@ use big_app_kit_core::remote_control::{RemoteHandlers, StatusSnapshot, fuzz_resp
 use big_media_runtime::media::iptv::{
     MAX_PLAYLIST_ENTRIES, decode_playlist, parse_channel_list, parse_m3u_content,
 };
-use big_os_kit::url::{
-    ListOrigin, accepts_list_entry, file_uri_path, filename_from_url_path, is_http_url, redact_url,
+use big_media_engines::url::{
+    ListOrigin, accepts_list_entry, filename_from_url_path, is_http_url, redact_url,
 };
 
 const TOKEN: &str = "fuzz-token-0123456789";
@@ -60,11 +60,6 @@ pub fn remote_request(data: &[u8]) {
             "action ran off the token route"
         );
     }
-}
-
-/// curl's header blocks never panic the reader.
-pub fn http_headers(data: &[u8]) {
-    big_os_kit::http_client::fuzz_read_headers(data);
 }
 
 /// Every episode a feed keeps has an address a network list may name.
@@ -154,7 +149,7 @@ pub fn url_parsing(data: &[u8]) {
     let Ok(text) = std::str::from_utf8(data) else {
         return;
     };
-    if let Some(path) = file_uri_path(text) {
+    if let Some(path) = big_os_kit::uri_path::local_path(text) {
         assert!(path.is_absolute(), "file URI path {path:?}");
     }
     let name = filename_from_url_path(text, "fallback.bin");

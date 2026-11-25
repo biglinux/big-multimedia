@@ -37,7 +37,7 @@ struct View {
 }
 
 pub(super) fn show(parent: &gtk::Window, db: DbHandle, on_changed: impl Fn() + 'static) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Review Unavailable Files"))
         .content_width(640)
         .content_height(560)
@@ -133,7 +133,7 @@ pub(super) fn show(parent: &gtk::Window, db: DbHandle, on_changed: impl Fn() + '
     dialog.connect_closed(move |_| {
         cancel.store(true, Ordering::Release);
     });
-    dialog.present(Some(parent));
+    dialog.present();
     view.load(0);
 }
 
@@ -250,7 +250,7 @@ impl View {
                 "Their ratings and saved playlist links will be removed. Media files will not be deleted. A restored file or changed record cancels the whole selection.",
             )
         );
-        let confirm = big_gtk_kit::alert::Alert::builder()
+        let confirm = big_gtk_kit::alert::Alert::builder(Some(&parent))
             .heading(i18n("Remove selected library records?"))
             .body(body)
             .build();
@@ -299,7 +299,7 @@ impl View {
                 },
             );
         });
-        confirm.present(Some(&parent));
+        confirm.present();
     }
 }
 

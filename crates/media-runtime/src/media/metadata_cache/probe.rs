@@ -19,10 +19,10 @@ pub fn probe_metadata(path: &str) -> Option<VideoMeta> {
 /// stream is never opened: the playlist probes every card, and an IPTV panel
 /// counts each probe against the account or refuses a stored channel URL.
 pub fn probe_metadata_cached(path: &str) -> Option<VideoMeta> {
-    if big_os_kit::url::is_stream_uri(path) {
+    if big_media_engines::url::is_stream_uri(path) {
         return None;
     }
-    let current_mtime = big_os_kit::storage::modified_secs(path).unwrap_or(0);
+    let current_mtime = big_os_kit::file_io::modified_secs(std::path::Path::new(path)).unwrap_or(0);
     if let Some(entry) = meta_cache().lock().ok()?.get(path).cloned()
         && entry.mtime == current_mtime
         && (entry.meta.codec.is_some() || entry.meta.resolution.is_some())

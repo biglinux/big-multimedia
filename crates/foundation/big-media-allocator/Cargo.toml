@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+[package]
+name = "big-media-allocator"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "jemalloc as the C allocator of the BigLinux media players"
+repository.workspace = true
+authors.workspace = true
+keywords = ["allocator", "jemalloc", "biglinux"]
+categories = ["memory-management"]
+# Names the metadata build.rs hands to the players' build scripts; links no library.
+links = "big_media_allocator"
+
+[dependencies]
+libc.workspace = true
+tikv-jemalloc-sys.workspace = true

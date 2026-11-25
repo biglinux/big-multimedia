@@ -17,7 +17,7 @@ pub const LOCAL_INPUT_PROTOCOLS: [&str; 2] = ["-protocol_whitelist", "file,pipe"
 /// network protocols its streams use instead, never `file`.
 #[must_use]
 pub fn input_protocols(input: &str) -> [&'static str; 2] {
-    if big_os_kit::url::is_stream_uri(input) {
+    if big_media_engines::url::is_stream_uri(input) {
         [
             "-protocol_whitelist",
             "http,https,tls,tcp,udp,rtp,rtmp,rtmps,mmsh,mmst,srt,crypto,data,hls,httpproxy",

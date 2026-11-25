@@ -3,7 +3,7 @@
 //! under one cooperating-writer lock. This is not a user-document overwrite API.
 //! Saves are atomic but not fsynced: losing the last seconds of player state to
 //! a power cut is acceptable, a sync per edit is not.
-use crate::storage;
+use big_os_kit::{file_io, storage};
 use std::io;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -110,7 +110,7 @@ impl Document {
     /// one does too, with a blocked writer, so a corrupt file is never replaced by
     /// an empty document.
     pub fn load<T: Default>(path: PathBuf, decode: impl FnOnce(&[u8]) -> Option<T>) -> (T, Self) {
-        match storage::read_regular_limited(&path, MAX_BYTES) {
+        match file_io::read_bounded_if_exists(&path, MAX_BYTES as u64) {
             Ok(None) => (T::default(), Self::reviewed(path, None)),
             Ok(Some(bytes)) => match decode(&bytes) {
                 Some(value) => (value, Self::reviewed(path, Some(bytes))),
@@ -254,10 +254,10 @@ impl Document {
             .parent()
             .ok_or_else(|| io::Error::other("missing private directory"))?;
         std::fs::create_dir_all(parent)?;
-        let _lock = storage::WriteLock::try_acquire(&self.path)?;
+        let _lock = storage::BigStorageFileLock::try_acquire(&self.path)?;
         if desired != expected {
             let ours = desired.ok_or_else(|| io::Error::other("no state submitted"))?;
-            let theirs = storage::read_regular_limited(&self.path, MAX_BYTES)?;
+            let theirs = file_io::read_bounded_if_exists(&self.path, MAX_BYTES as u64)?;
             let bytes = if theirs == expected {
                 ours.clone()
             } else {

@@ -20,7 +20,7 @@ pub fn present<F>(parent: &impl IsA<gtk::Widget>, build_remote: F)
 where
     F: Fn(Arc<AtomicBool>) -> RemoteHandlers + 'static,
 {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Smartphone"))
         .content_width(460)
         .content_height(640)
@@ -195,7 +195,7 @@ where
         server_for_close.borrow_mut().take();
     });
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 fn replace_qr(parent: &gtk::Box, qr_payload: &str) {

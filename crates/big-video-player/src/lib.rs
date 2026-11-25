@@ -8,6 +8,9 @@
 //! - `resources`: the player shell's GTK resource bundle.
 //! - [`video`]: the player shell, its dialogs and panels.
 
+// Linked for the C allocation functions it defines; nothing calls it by name.
+use big_media_allocator as _;
+
 pub use big_media_runtime::{cast, config, i18n, media, player, recent, settings};
 
 mod resources;

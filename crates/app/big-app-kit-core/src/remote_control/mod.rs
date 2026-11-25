@@ -24,6 +24,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
+mod interface_addresses;
 mod request;
 use request::respond;
 
@@ -148,7 +149,7 @@ const ACCEPT_RETRY_DELAY: Duration = Duration::from_millis(100);
 /// does not decide it. A public or carrier-grade NAT address is never offered.
 #[must_use]
 pub fn lan_address() -> Option<IpAddr> {
-    let addresses = match big_os_kit::interface_addresses::ipv4_interface_addresses() {
+    let addresses = match interface_addresses::ipv4_interface_addresses() {
         Ok(addresses) => addresses,
         Err(error) => {
             warn!("network interfaces unreadable: {error}");
@@ -383,15 +384,16 @@ fn admit_client(
 /// Waits, without waking while nothing happens, until a peer connects or
 /// `woken` turns readable.
 fn wait_for_peer(listener: &TcpListener, woken: &std::io::PipeReader) -> std::io::Result<()> {
-    use std::os::fd::AsFd;
-    big_os_kit::poll::poll(
-        &[
-            (Some(listener.as_fd()), libc::POLLIN),
-            (Some(woken.as_fd()), libc::POLLIN),
-        ],
-        -1,
-    )
-    .map(drop)
+    use rustix::event::{PollFd, PollFlags};
+    let mut watched = [
+        PollFd::new(listener, PollFlags::IN),
+        PollFd::new(woken, PollFlags::IN),
+    ];
+    // An interrupted wait returns too: the caller rechecks and waits again.
+    match rustix::event::poll(&mut watched, None) {
+        Ok(_) | Err(rustix::io::Errno::INTR) => Ok(()),
+        Err(error) => Err(error.into()),
+    }
 }
 
 /// Admits pending connections; `Err` once the listener fails for good.

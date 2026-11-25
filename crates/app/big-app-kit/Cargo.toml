@@ -19,6 +19,7 @@ gtk.workspace = true
 relm4.workspace = true
 log.workspace = true
 big-os-kit.workspace = true
+big-media-engines.workspace = true
 # Display-free contracts (specs, discovery-free helpers). Every module here is
 # re-exported so `big_app_kit::<module>::…` paths stay unchanged; the
 # remote-control code lives there too, behind a forwarded feature.

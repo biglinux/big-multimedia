@@ -16,7 +16,7 @@ ast-grep scan
 `ast-grep scan` runs the rules in `rules/`. Subprocesses take an argv array,
 never a shell command string: outside tests, a shell started as the program
 or with `-c` is refused. A URL's scheme is checked through
-`big_os_kit::url`: entries of feeds, IPTV lists and playlists reach mpv only
+`big_media_engines::url`: entries of feeds, IPTV lists and playlists reach mpv only
 as network streams, or as local files from a local list, because mpv's guard
 against unsafe playlist entries does not cover loads through its client API.
 ffmpeg and ffprobe open a local input with `LOCAL_INPUT_PROTOCOLS` from
@@ -152,7 +152,7 @@ mkdir -p -m 700 "$scratch/runtime"
 cat >"$scratch/keyring.sh" <<'EOF'
 printf throwaway | gnome-keyring-daemon --replace --unlock --components=secrets >/dev/null
 sleep 1
-BIG_MEDIA_TEST_KEYRING_ISOLATED=1 cargo test --locked -p big-os-kit --lib secret_service_round_trip -- --ignored
+BIG_MEDIA_TEST_KEYRING_ISOLATED=1 cargo test --locked -p big-media-runtime --lib secret_service_round_trip -- --ignored
 EOF
 env -u SECRET_SERVICE_BUS_NAME -u DISPLAY -u WAYLAND_DISPLAY "${isolated_home[@]}" \
 	XDG_RUNTIME_DIR="$scratch/runtime" \
@@ -175,7 +175,7 @@ env -u DISPLAY -u WAYLAND_DISPLAY "${isolated_home[@]}" XDG_RUNTIME_DIR="$scratc
 
 FAT and exFAT refuse hard links, so `StagedFile::publish` falls back to a
 no-replace rename there. `fat_publish_without_hard_links` checks that against a
-real mount and fails unless `BIG_OS_KIT_FAT_DIR` names a directory on vfat or
+real mount and fails unless `BIG_MEDIA_FAT_DIR` names a directory on vfat or
 exfat. A memory stick mounted with `udisksctl mount -b DEVICE` will do; make an
 empty directory on it for the run and remove it afterwards. The video move and
 podcast download tests write under `TMPDIR`, so the same directory runs them on
@@ -183,7 +183,7 @@ that filesystem; the FIFO test is skipped because FAT has no FIFOs:
 
 ```sh
 dir=/run/media/$USER/LABEL/big-multimedia-test
-BIG_OS_KIT_FAT_DIR="$dir" cargo test --locked -p big-os-kit --lib fat_publish_without_hard_links -- --ignored
+BIG_MEDIA_FAT_DIR="$dir" cargo test --locked -p big-media-data --lib fat_publish_without_hard_links -- --ignored
 TMPDIR="$dir" cargo test --locked -p big-video-player --lib fileops -- --skip cross_device_move_hides_partial_copies
 TMPDIR="$dir" cargo test --locked -p big-player-ui --features audio-panels --lib downloads_publish_only_complete_files
 ```
@@ -191,9 +191,10 @@ TMPDIR="$dir" cargo test --locked -p big-player-ui --features audio-panels --lib
 ### Fuzzing
 
 `fuzz/` holds cargo-fuzz targets for the parsers that read bytes from the
-network or from files other programs write: the phone remote's requests, curl's
-headers, podcast feeds, Radio Browser replies, IPTV lists, playlist files, MP4 and
-Matroska durations and URLs. Each target asserts the parser's contract, not only
+network or from files other programs write: the phone remote's requests,
+podcast feeds, Radio Browser replies, IPTV lists, playlist files, MP4 and
+Matroska durations and URLs; curl's headers are read, and fuzzed, in
+big-gtk-kit's `big-os-kit`. Each target asserts the parser's contract, not only
 that it survives. The package stays out of the workspace because libFuzzer
 needs nightly; it reaches private parsers through `fuzz_*` functions that exist
 only under `cfg(fuzzing)`.
@@ -364,8 +365,8 @@ heaptrack workloads. Build them with
 `CARGO_PROFILE_RELEASE_DEBUG=true CARGO_PROFILE_RELEASE_STRIP=false` and run
 `heaptrack --record-only` inside the isolated session. The players export
 jemalloc, which bypasses heaptrack's preload: a capture with zero allocation
-calls is invalid. Attribute allocations with a separate build that drops
-big-os-kit's `jemalloc` feature, and measure real memory and CPU with the
+calls is invalid. Attribute allocations with a separate build that leaves
+`big-media-allocator` out of the players, and measure real memory and CPU with the
 production allocator.
 
 ## Words on screen

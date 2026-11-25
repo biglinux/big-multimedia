@@ -12,7 +12,7 @@ crates/
 ├── big-video-player/        Video player (binary)
 ├── big-audio-player/        Audio player (binary)
 ├── media-runtime/           big-media-runtime: mpv engine, casting, probing, settings, translations
-├── foundation/              big-os-kit, big-audio-effects, big-media-engines, big-mpv-render, big-media-data
+├── foundation/              big-media-allocator, big-audio-effects, big-media-engines, big-mpv-render, big-media-data
 ├── app/                     big-app-kit, big-app-kit-core: actions, MPRIS, dialogs, shortcuts
 └── ui/
     ├── generic/big-relm4-components     Reusable Relm4/libadwaita components

@@ -347,7 +347,7 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
         return;
     };
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(&window))
         .title(i18n("Add Radio Station"))
         .content_width(440)
         .content_height(300)
@@ -434,7 +434,7 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
     });
 
     focus_when_shown(&name_entry, 0, -1);
-    dialog.present(Some(&window));
+    dialog.present();
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -449,7 +449,7 @@ fn accepted_radio_station_form(name: &str, url: &str) -> Option<RadioStationForm
     if name.is_empty() {
         return None;
     }
-    if !big_os_kit::url::is_http_url(url) {
+    if !big_media_engines::url::is_http_url(url) {
         return None;
     }
     Some(RadioStationForm {

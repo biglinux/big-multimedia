@@ -17,7 +17,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 big-app-kit-core = { path = "../crates/app/big-app-kit-core", features = ["remote-control"] }
-big-os-kit = { path = "../crates/foundation/big-os-kit" }
+big-os-kit = { git = "file:///code/big-gtk-kit", rev = "d5eeb1b406f65c27ff797d9f588815936420f41d" }
 big-media-data = { path = "../crates/foundation/big-media-data", default-features = false, features = ["library"] }
 big-media-engines = { path = "../crates/foundation/big-media-engines", features = ["radio-browser"] }
 # The playlist parsers sit in the GTK-backed `media` module.
@@ -33,13 +33,6 @@ debug = 1
 [[bin]]
 name = "remote_request"
 path = "fuzz_targets/remote_request.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "http_headers"
-path = "fuzz_targets/http_headers.rs"
 test = false
 doc = false
 bench = false

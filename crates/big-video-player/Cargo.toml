@@ -14,7 +14,10 @@ default = []
 
 [dependencies]
 big-gtk-kit = { workspace = true }
-big-os-kit = { workspace = true, features = ["jemalloc"] }
+big-os-kit = { workspace = true, features = ["http-client"] }
+big-media-allocator.workspace = true
+big-media-data.workspace = true
+big-media-engines.workspace = true
 adw.workspace = true
 gtk.workspace = true
 glib.workspace = true

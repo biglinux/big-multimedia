@@ -33,39 +33,15 @@ const SENSITIVE_QUERY_KEYS: &[&str] = &[
     "key-pair-id",
 ];
 
-fn hex(byte: u8) -> Option<u8> {
-    match byte {
-        b'0'..=b'9' => Some(byte - b'0'),
-        b'a'..=b'f' => Some(byte - b'a' + 10),
-        b'A'..=b'F' => Some(byte - b'A' + 10),
-        _ => None,
-    }
-}
 fn is_sensitive_query_key(key: &str) -> bool {
     // Bound decoding work. Malformed/oversize encoded keys are treated as
     // sensitive rather than creating a redaction bypass.
     if key.len() > 512 {
         return true;
     }
-    let mut decoded = Vec::with_capacity(key.len());
-    let bytes = key.as_bytes();
-    let mut index = 0;
-    while index < bytes.len() {
-        if bytes[index] == b'%' {
-            let Some(value) = bytes
-                .get(index + 1)
-                .and_then(|a| hex(*a))
-                .zip(bytes.get(index + 2).and_then(|b| hex(*b)))
-            else {
-                return true;
-            };
-            decoded.push(value.0 * 16 + value.1);
-            index += 3;
-        } else {
-            decoded.push(bytes[index]);
-            index += 1;
-        }
-    }
+    let Some(decoded) = big_os_kit::uri_path::percent_decoded(key) else {
+        return true;
+    };
     SENSITIVE_QUERY_KEYS
         .iter()
         .any(|sensitive| decoded.eq_ignore_ascii_case(sensitive.as_bytes()))
@@ -147,55 +123,15 @@ pub fn accepts_list_entry(entry: &str, origin: ListOrigin) -> bool {
         .is_ok_and(|path| !SYSTEM_PATH_DENY.iter().any(|deny| path.starts_with(deny)))
 }
 
-/// The local path a `file://` URI names (empty or `localhost` authority),
-/// percent-decoded. `None` for any other URI, a decoded NUL or an escaped `/`.
-#[must_use]
-pub fn file_uri_path(uri: &str) -> Option<std::path::PathBuf> {
-    use std::os::unix::ffi::OsStringExt;
-    let rest = has_scheme_of(uri, &["file"])?;
-    let path = if rest.starts_with('/') {
-        rest
-    } else {
-        let slash = rest.find('/')?;
-        if !rest[..slash].eq_ignore_ascii_case("localhost") {
-            return None;
-        }
-        &rest[slash..]
-    };
-    let bytes = path.as_bytes();
-    let mut decoded = Vec::with_capacity(bytes.len());
-    let mut index = 0;
-    while let Some(&byte) = bytes.get(index) {
-        if byte == b'%' {
-            let high = hex(*bytes.get(index + 1)?)?;
-            let low = hex(*bytes.get(index + 2)?)?;
-            // An escaped slash would join two path components, as GLib refuses.
-            let byte = high * 16 + low;
-            if byte == b'/' {
-                return None;
-            }
-            decoded.push(byte);
-            index += 3;
-        } else {
-            decoded.push(byte);
-            index += 1;
-        }
-    }
-    if decoded.contains(&0) {
-        return None;
-    }
-    Some(std::ffi::OsString::from_vec(decoded).into())
-}
-
 /// `value` as a path on this computer: an absolute path as written, or the
-/// [`file_uri_path`] of a `file://` URI. `None` for anything else, a relative
-/// path included.
+/// path a `file://` URI names ([`big_os_kit::uri_path::local_path`]). `None`
+/// for anything else, a relative path included.
 #[must_use]
 pub fn local_path(value: &str) -> Option<std::path::PathBuf> {
     if value.starts_with('/') {
         Some(value.into())
     } else {
-        file_uri_path(value)
+        big_os_kit::uri_path::local_path(value)
     }
 }
 
@@ -685,27 +621,6 @@ mod tests {
             );
         }
         std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn file_uri_decodes_to_a_path() {
-        for (uri, path) in [
-            ("file:///music/a%20b.mp3", Some("/music/a b.mp3")),
-            ("FILE://localhost/m/%C3%A9.ogg", Some("/m/é.ogg")),
-            ("file://host/m/a.mp3", None),
-            ("file:///m/a%2Fb", None),
-            ("file:///m/a%00b", None),
-            ("file:///m/a%zz", None),
-            ("file:///m/a%2", None),
-            ("https://h/a", None),
-            ("/m/a.mp3", None),
-        ] {
-            assert_eq!(
-                file_uri_path(uri).as_deref(),
-                path.map(std::path::Path::new),
-                "{uri}"
-            );
-        }
     }
 
     #[test]

@@ -25,7 +25,7 @@ fn thumbnail_cache_dir(cache_root: &Path) -> Option<PathBuf> {
 
 /// `path + mtime` so renames or edits invalidate the cached thumb.
 fn thumb_hash(path: &str) -> String {
-    let mtime = big_os_kit::storage::modified_secs(path).unwrap_or(0);
+    let mtime = big_os_kit::file_io::modified_secs(Path::new(path)).unwrap_or(0);
     format!(
         "{:016x}",
         big_os_kit::stable_hash::hash(&[path.as_bytes(), &mtime.to_le_bytes()])
@@ -102,7 +102,7 @@ fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubpro
 /// `target` was written. A network stream is never opened: an IPTV panel counts
 /// each card against the account.
 pub fn render_card_frame(video_path: &str, seek_secs: f64, target: &Path) -> bool {
-    if big_os_kit::url::is_stream_uri(video_path) {
+    if big_media_engines::url::is_stream_uri(video_path) {
         return false;
     }
     publish_converted(target, |partial| {
@@ -121,10 +121,10 @@ pub fn publish_converted(
     let (Some(directory), Some(extension)) = (target.parent(), target.extension()) else {
         return false;
     };
-    big_os_kit::storage::remove_stale_staging(directory);
+    big_media_data::staging::remove_stale_staging(directory);
     let mut partial_name = OsString::from(format!(
         "{}{}.",
-        big_os_kit::storage::staging_prefix(),
+        big_media_data::staging::staging_prefix(),
         PARTIAL_SEQ.fetch_add(1, Ordering::Relaxed)
     ));
     partial_name.push(extension);
@@ -164,10 +164,10 @@ fn seek_position(video_path: &str) -> f64 {
 /// without a private cache directory, and for a network stream, which
 /// [`render_card_frame`] does not open.
 fn get_or_generate_thumbnail(video_path: &str) -> Option<PathBuf> {
-    if big_os_kit::url::is_stream_uri(video_path) {
+    if big_media_engines::url::is_stream_uri(video_path) {
         return None;
     }
-    let cache_root = big_os_kit::xdg_dirs::cache_dir()?;
+    let cache_root = big_os_kit::settings::cache_home_checked()?;
     let cache = thumbnail_cache_dir(&cache_root)?;
     let hash = thumb_hash(video_path);
     let thumb_path = cache.join(format!("{hash}.png"));

@@ -505,7 +505,13 @@ fn search_row(result: &PodcastSearchResult) -> MediaRow {
             url: result.artwork_url.clone(),
             initials: result.title.clone(),
             size: ICON_PX,
-            fetch: std::sync::Arc::new(big_os_kit::http_client::http_get_bytes),
+            fetch: std::sync::Arc::new(|url: &str| {
+                use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
+                let timeout = std::time::Duration::from_secs(15);
+                let response =
+                    http_get_bytes_capped(url, &RequestHeaders::default(), 1024 * 1024, timeout);
+                response.ok().filter(|r| r.status == 200).map(|r| r.bytes)
+            }),
         }
     };
     MediaRow {
@@ -617,7 +623,7 @@ fn present_add_feed_dialog(root: &gtk::Box, sender: &ComponentSender<PodcastPane
 
 fn accepted_podcast_feed_url(url: &str) -> Option<String> {
     let url = url.trim();
-    big_os_kit::url::is_http_url(url).then(|| url.to_owned())
+    big_media_engines::url::is_http_url(url).then(|| url.to_owned())
 }
 
 #[cfg(test)]

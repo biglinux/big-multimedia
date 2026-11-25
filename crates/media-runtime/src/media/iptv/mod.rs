@@ -4,6 +4,7 @@
 //! the plain playlist reader in `playlist_scan`.
 
 mod channel;
+pub mod keyring;
 mod m3u;
 mod provider;
 

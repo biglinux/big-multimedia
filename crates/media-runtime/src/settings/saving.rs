@@ -45,14 +45,14 @@ pub fn attach_save_status_banner(page: &adw::PreferencesPage, settings: &Setting
 /// until it unmaps, so nothing runs while saves are idle.
 fn refresh_while_mapped(widget: &impl IsA<gtk::Widget>, refresh: impl FnMut() + 'static) {
     let refresh = Rc::new(RefCell::new(refresh));
-    let watch = Rc::new(RefCell::new(None::<big_os_kit::background::Watch>));
+    let watch = Rc::new(RefCell::new(None::<big_media_data::background::Watch>));
     let mapped = watch.clone();
     widget.connect_map(move |_| {
         if mapped.borrow().is_some() {
             return;
         }
         let (wake, changes) = async_channel::bounded(1);
-        *mapped.borrow_mut() = Some(big_os_kit::background::watch(move || {
+        *mapped.borrow_mut() = Some(big_media_data::background::watch(move || {
             let _ = wake.try_send(());
         }));
         (refresh.borrow_mut())();
@@ -98,7 +98,7 @@ pub fn bind_write_drain_with_unsaved(
             if deciding.get() {
                 return glib::Propagation::Stop;
             }
-            if big_os_kit::background::pending() > 0 {
+            if big_media_data::background::pending() > 0 {
                 deciding.set(true);
                 wait_for_pending_work(window, &deciding);
                 return glib::Propagation::Stop;
@@ -110,7 +110,7 @@ pub fn bind_write_drain_with_unsaved(
             let weak = window.downgrade();
             let waiting = deciding.clone();
             let approved = discard.clone();
-            let dialog = unsaved_dialog();
+            let dialog = unsaved_dialog(window);
             dialog.connect_response(None, move |_, response| {
                 waiting.set(false);
                 if response == "discard" {
@@ -120,7 +120,7 @@ pub fn bind_write_drain_with_unsaved(
                     }
                 }
             });
-            dialog.present(Some(window));
+            dialog.present();
             glib::Propagation::Stop
         });
     });
@@ -132,7 +132,7 @@ fn wait_for_pending_work(window: &gtk::Window, deciding: &Rc<Cell<bool>>) {
     let body = i18n(
         "Saves and exports are still finishing. The window will close afterwards. Keeping it open does not cancel those operations.",
     );
-    let dialog = big_gtk_kit::alert::Alert::builder()
+    let dialog = big_gtk_kit::alert::Alert::builder(Some(window))
         .heading(i18n("Finishing Pending Work"))
         .body(body)
         .build();
@@ -145,8 +145,8 @@ fn wait_for_pending_work(window: &gtk::Window, deciding: &Rc<Cell<bool>>) {
         keep.set(false);
         let _ = kept.try_send(());
     });
-    dialog.present(Some(window));
-    let watch = big_os_kit::background::watch(move || {
+    dialog.present();
+    let watch = big_media_data::background::watch(move || {
         let _ = wake.try_send(());
     });
     let weak = window.downgrade();
@@ -155,7 +155,7 @@ fn wait_for_pending_work(window: &gtk::Window, deciding: &Rc<Cell<bool>>) {
     glib::spawn_future_local(async move {
         let _watch = watch;
         let _hold = hold;
-        while waiting.get() && big_os_kit::background::pending() != 0 {
+        while waiting.get() && big_media_data::background::pending() != 0 {
             let _ = changes.recv().await;
         }
         if waiting.replace(false) {
@@ -168,13 +168,13 @@ fn wait_for_pending_work(window: &gtk::Window, deciding: &Rc<Cell<bool>>) {
 }
 
 fn unsaved_changes() -> bool {
-    Settings::any_unsaved() || big_os_kit::deferred::any_unsaved()
+    Settings::any_unsaved() || big_media_data::deferred::any_unsaved()
 }
-fn unsaved_dialog() -> big_gtk_kit::alert::Alert {
+fn unsaved_dialog(parent: &impl IsA<gtk::Widget>) -> big_gtk_kit::alert::Alert {
     let body = i18n(
         "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
     );
-    let dialog = big_gtk_kit::alert::Alert::builder()
+    let dialog = big_gtk_kit::alert::Alert::builder(Some(parent))
         .heading(i18n("Some Changes Are Not Confirmed as Saved"))
         .body(body)
         .build();
@@ -207,9 +207,9 @@ pub fn acknowledged_task<T: Send + 'static>(
         let _ = tx.try_send(result);
     };
     let admitted = if service {
-        big_os_kit::background::submit_service(job)
+        big_media_data::background::submit_service(job)
     } else {
-        big_os_kit::background::submit(job)
+        big_media_data::background::submit(job)
     };
     match admitted {
         Err(error) => done(Err(error)),
@@ -227,7 +227,7 @@ pub fn acknowledged_task<T: Send + 'static>(
 /// Small persistence indicator for independent state stores (IPTV/favorites).
 /// Refreshes only while mapped, uses weak widgets, and never displays document data.
 pub fn document_status(
-    snapshot: impl Fn() -> Option<big_os_kit::deferred::Status> + 'static,
+    snapshot: impl Fn() -> Option<big_media_data::deferred::Status> + 'static,
     retry: impl Fn() + 'static,
 ) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -249,7 +249,7 @@ pub fn document_status(
         };
         let status = snapshot();
         if status != last {
-            use big_os_kit::deferred::Phase;
+            use big_media_data::deferred::Phase;
             let phase = status.as_ref().map(|s| s.phase);
             label.set_label(&i18n(match phase {
                 None | Some(Phase::Saved) => "Changes are saved.",
@@ -279,12 +279,12 @@ pub fn after_writes(action: impl FnOnce() + 'static) {
 fn after_writes_inner(action: Box<dyn FnOnce()>, confirm: bool) {
     let hold = gio::Application::default().map(|app| app.hold());
     let (wake, changes) = async_channel::bounded(1);
-    let watch = big_os_kit::background::watch(move || {
+    let watch = big_media_data::background::watch(move || {
         let _ = wake.try_send(());
     });
     glib::spawn_future_local(async move {
         let _hold = hold;
-        while big_os_kit::background::pending() != 0 {
+        while big_media_data::background::pending() != 0 {
             let _ = changes.recv().await;
         }
         drop(watch);
@@ -293,7 +293,7 @@ fn after_writes_inner(action: Box<dyn FnOnce()>, confirm: bool) {
                 .and_downcast::<gtk::Application>()
                 .and_then(|app| app.active_window());
             if let Some(parent) = parent {
-                let dialog = unsaved_dialog();
+                let dialog = unsaved_dialog(&parent);
                 let action = Rc::new(RefCell::new(Some(action)));
                 dialog.connect_response(None, move |_, response| {
                     if response == "discard"
@@ -302,7 +302,7 @@ fn after_writes_inner(action: Box<dyn FnOnce()>, confirm: bool) {
                         after_writes_inner(action, false);
                     }
                 });
-                dialog.present(Some(&parent));
+                dialog.present();
             } else {
                 log::warn!(
                     "system action cancelled: unconfirmed settings and no confirmation window"

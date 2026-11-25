@@ -21,7 +21,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_os_kit::xdg_dirs::{UserDir, home_dir, user_dir};
+use big_os_kit::settings::{UserDir, home_dir, user_dir};
 use gtk::{gio, glib};
 
 use super::{BrowserState, VideoBrowserSidebarOutput};

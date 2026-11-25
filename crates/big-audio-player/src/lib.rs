@@ -5,6 +5,9 @@
 //! [`run`]; multicall hosts (big-host, big-modules) embed the player through
 //! [`open_in_application`] and [`open_paths`].
 
+// Linked for the C allocation functions it defines; nothing calls it by name.
+use big_media_allocator as _;
+
 pub use big_media_runtime::{cast, config, db, i18n, library, media, player, recent, settings};
 
 pub mod audio;

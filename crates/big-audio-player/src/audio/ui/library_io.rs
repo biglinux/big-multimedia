@@ -68,13 +68,13 @@ pub(super) fn show_manage_folders(
     });
     content.append(&review);
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Music Folders"))
         .content_width(MUSIC_FOLDERS_DIALOG_WIDTH)
         .content_height(MUSIC_FOLDERS_DIALOG_HEIGHT)
         .build();
     dialog.set_child(Some(&page.into_root()));
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// A framed card with an icon and heading on top; returns the card and the
@@ -233,7 +233,7 @@ fn build_folder_buttons(parent: &gtk::Window, sender: &ComponentSender<LibraryPa
 
 /// Rewrite a path inside the home folder to a `~`-abbreviated display form.
 fn abbreviate_home(path: &str) -> String {
-    let Some(home) = big_os_kit::xdg_dirs::home_dir() else {
+    let Some(home) = big_os_kit::settings::home_dir() else {
         return path.to_string();
     };
     match Path::new(path).strip_prefix(&home) {
@@ -305,7 +305,7 @@ mod tests {
     #[cfg(not(miri))]
     #[test]
     fn abbreviate_home_rewrites_prefix() {
-        let home = big_os_kit::xdg_dirs::home_dir().expect("an absolute home folder");
+        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
         let input = home.join("Music/Albums");
         assert_eq!(
             abbreviate_home(&input.to_string_lossy()),
@@ -320,7 +320,7 @@ mod tests {
             abbreviate_home("/mnt/media/lib"),
             "/mnt/media/lib".to_string()
         );
-        let home = big_os_kit::xdg_dirs::home_dir().expect("an absolute home folder");
+        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
         let sibling = format!("{}2/Music", home.display());
         assert_eq!(abbreviate_home(&sibling), sibling);
     }

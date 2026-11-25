@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! Publishes the C allocation functions `src/allocator.rs` defines, so an
-//! executable's build script reads them as `DEP_BIG_OS_KIT_ALLOCATOR_SYMBOLS`
+//! Publishes the C allocation functions `src/lib.rs` defines, so an
+//! executable's build script reads them as `DEP_BIG_MEDIA_ALLOCATOR_ALLOCATOR_SYMBOLS`
 //! and exports each one.
 
 fn main() {

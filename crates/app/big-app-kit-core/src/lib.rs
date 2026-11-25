@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #![deny(missing_docs)]
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 //! GTK-free app helpers behind `big-app-kit` (re-exported there unchanged).
 //!

@@ -60,7 +60,7 @@ pub fn prompt_name_with_reply(
     validate: impl Fn(&str) -> Option<String> + 'static,
     on_accept: impl Fn(String, BigNamePromptReply) + 'static,
 ) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(spec.title.as_str())
         .content_width(spec.content_width)
         .content_height(spec.content_height)
@@ -89,7 +89,7 @@ pub fn prompt_name_with_reply(
     dialog.set_child(Some(page.root()));
     connect_handlers(&dialog, &entry, &footer, validate, on_accept);
     focus_when_shown(&entry, 0, -1);
-    dialog.present(parent);
+    dialog.present();
 }
 
 /// The outcome of one accepted name, owed to the prompt it came from.

@@ -36,6 +36,7 @@ libc.workspace = true
 big-audio-effects.workspace = true
 big-app-kit = { workspace = true, features = ["remote-control"], optional = true }
 big-os-kit.workspace = true
+big-media-engines.workspace = true
 big-gtk-kit = { workspace = true, optional = true }
 big-relm4-components = { workspace = true, optional = true }
 big-media-components = { workspace = true, optional = true }

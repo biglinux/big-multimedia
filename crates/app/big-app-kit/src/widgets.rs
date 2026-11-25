@@ -26,11 +26,11 @@ fn parse_uri_list(text: &str, max_items: Option<usize>) -> Vec<String> {
 /// Resolve a `text/uri-list` drop payload to local filesystem paths.
 ///
 /// Each entry is parsed by [`parse_uri_list`] and kept when
-/// [`big_os_kit::url::local_path`] reads it as a path on this computer.
+/// [`big_media_engines::url::local_path`] reads it as a path on this computer.
 fn drop_paths_from_text(text: &str, max_items: Option<usize>) -> Vec<PathBuf> {
     parse_uri_list(text, max_items)
         .into_iter()
-        .filter_map(|entry| big_os_kit::url::local_path(&entry))
+        .filter_map(|entry| big_media_engines::url::local_path(&entry))
         .collect()
 }
 

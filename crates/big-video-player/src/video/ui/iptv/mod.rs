@@ -35,8 +35,8 @@ use big_relm4_components::task::spawn_blocking_result;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::i18n::i18n;
-use big_os_kit::keyring::{SecretService, Vault};
-use big_os_kit::url::ListOrigin;
+use crate::media::iptv::keyring::{SecretService, Vault};
+use big_media_engines::url::ListOrigin;
 
 use crate::media::iptv::{
     IptvChannel, IptvProvider, IptvProviderStore, MAX_PLAYLIST_ENTRIES, SECRET_SCOPE,

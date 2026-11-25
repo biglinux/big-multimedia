@@ -4,7 +4,7 @@
 //! on stdin, never argv/attributes. It may prompt to unlock the default collection.
 //! A missing helper, locked service, declined prompt, timeout or missing referenced
 //! item is an error; no case authorizes writing plaintext instead.
-use crate::subprocess::BigSubprocessSpec;
+use big_os_kit::subprocess::BigSubprocessSpec;
 use std::io;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
@@ -13,7 +13,7 @@ use std::time::Duration;
 pub const MAX_SECRET_BYTES: usize = 7900;
 /// Injectable boundary so tests never touch a real user's keyring.
 pub trait Vault {
-    /// Store one immutable item under a fresh [`crate::random::random_hex_id`].
+    /// Store one immutable item under a fresh [`big_os_kit::random::random_hex_id`].
     fn store(&self, scope: &str, id: &str, value: &[u8]) -> io::Result<()>;
     /// Retrieve exactly the referenced item. Absence is not a plaintext fallback.
     fn lookup(&self, scope: &str, id: &str) -> io::Result<Vec<u8>>;
@@ -32,7 +32,7 @@ const SCOPES: &[(&str, &str)] = &[(IPTV_SCOPE, "Big Multimedia IPTV provider")];
 /// Scope of the IPTV providers' passwords.
 pub const IPTV_SCOPE: &str = "iptv";
 /// The keyring label of an item, or an error for a scope or id not ours. Ids
-/// come from [`crate::random::random_hex_id`].
+/// come from [`big_os_kit::random::random_hex_id`].
 fn item_label(scope: &str, id: &str) -> io::Result<&'static str> {
     let label = SCOPES
         .iter()
@@ -142,7 +142,7 @@ mod tests {
         let vault = SecretService {
             cancelled: &cancelled,
         };
-        let id = crate::random::random_hex_id().unwrap();
+        let id = big_os_kit::random::random_hex_id().unwrap();
         let secret = "https://h/get.php?username=ana&password=s3cret";
         vault.store("iptv", &id, secret.as_bytes()).unwrap();
         assert_eq!(vault.lookup("iptv", &id).unwrap(), secret.as_bytes());

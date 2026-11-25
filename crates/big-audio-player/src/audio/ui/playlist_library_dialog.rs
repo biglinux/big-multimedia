@@ -393,7 +393,7 @@ fn suffix_button(icon: &str, tooltip: &str) -> gtk::Button {
 /// Present a destructive confirmation; `on_confirm` fires on accept.
 fn confirm_delete(parent: Option<&adw::Window>, name: &str, on_confirm: impl Fn() + 'static) {
     let prompt_spec = delete_playlist_prompt_spec(name);
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(i18n(prompt_spec.heading))
         .content_width(420)
         .content_height(220)
@@ -424,7 +424,7 @@ fn confirm_delete(parent: Option<&adw::Window>, name: &str, on_confirm: impl Fn(
     });
 
     footer.close_on_cancel(&dialog);
-    dialog.present(parent);
+    dialog.present();
 }
 
 #[cfg(test)]

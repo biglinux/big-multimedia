@@ -2,7 +2,7 @@
 
 ## Owners and thread boundaries
 
-`big-os-kit::background` has a bounded, serial lane for short disk transactions
+`big_media_data::background` has a bounded, serial lane for short disk transactions
 (64 queued tasks) and a separate serial service lane for keyring access (8
 tasks). Admission uses `try_send`. A widget disappearing does not discard an admitted write. GTK
 objects never enter the worker closure; completions use weak widget references.
@@ -45,7 +45,7 @@ secret goes on stdin, not argv or lookup attributes. Payload is capped at 7,900
 UTF-8 bytes, below the helper's current 8,192-byte input buffer.
 
 IPTV providers keep their secret there: the Xtream password, or the whole M3U
-URL when `big_os_kit::url::redact_url` would change it (credentials in the
+URL when `big_media_engines::url::redact_url` would change it (credentials in the
 query or userinfo). `iptv-providers.toml` holds the item's random 128-bit
 `secret_id` and, for an M3U URL, its redacted form. Saving the provider form
 stores the item first and adds the provider only after the keyring accepts it;

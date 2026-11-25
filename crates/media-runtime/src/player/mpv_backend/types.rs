@@ -121,14 +121,14 @@ impl EndReason {
 
 /// Who named a load target. mpv's guard against unsafe playlist entries does
 /// not cover loads through its client API, so a list's targets must pass
-/// [`big_os_kit::url::is_list_target`] at the load too.
+/// [`big_media_engines::url::is_list_target`] at the load too.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum TargetSource {
     /// The person typed, picked or opened it.
     #[default]
     Person,
     /// A feed, an IPTV list or a playlist file named it.
-    List(big_os_kit::url::ListOrigin),
+    List(big_media_engines::url::ListOrigin),
 }
 
 /// Demuxer-cache sizing policy for the audio-only backend. Each profile is

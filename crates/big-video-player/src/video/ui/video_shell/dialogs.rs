@@ -75,7 +75,7 @@ impl VideoShell {
         let page = BigDialogPage::scrolled_clamped(420, 360);
         page.content().append(&group);
 
-        let dialog = big_gtk_kit::dialog::Dialog::builder()
+        let dialog = big_gtk_kit::dialog::Dialog::builder(Some(root))
             .title(i18n("Online Video Quality"))
             .content_width(420)
             .content_height(360)
@@ -100,7 +100,7 @@ impl VideoShell {
             });
             group.add(&row);
         }
-        dialog.present(Some(root));
+        dialog.present();
     }
 
     /// Present the live media-details dialog for the loaded media. No-op
@@ -176,7 +176,7 @@ impl VideoShell {
             log::warn!("video open-disc dialog ignored before shell input registration");
             return;
         };
-        let dialog = big_gtk_kit::dialog::Dialog::builder()
+        let dialog = big_gtk_kit::dialog::Dialog::builder(Some(root))
             .title(i18n("Open Disc"))
             .content_width(460)
             .content_height(320)
@@ -257,7 +257,7 @@ impl VideoShell {
         });
 
         focus_when_shown(&entry, 0, -1);
-        dialog.present(Some(root));
+        dialog.present();
     }
 
     /// Open the categorized preferences window bound to the live settings + mpv
@@ -336,7 +336,7 @@ impl VideoShell {
             log::warn!("video restore-defaults dialog ignored before shell input registration");
             return;
         };
-        let dialog = big_gtk_kit::alert::Alert::builder()
+        let dialog = big_gtk_kit::alert::Alert::builder(Some(parent))
             .heading(i18n("Restore Default Settings?"))
             .body(i18n(
                 "Settings and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Video Output, Audio Output and the custom mpv options take effect after reopening the player.",
@@ -350,7 +350,7 @@ impl VideoShell {
             let _ = sender.send(VideoShellInput::RestoreDefaultsConfirmed);
             on_confirmed();
         });
-        dialog.present(Some(parent));
+        dialog.present();
     }
 }
 
@@ -397,7 +397,7 @@ pub(super) fn present_controller_dialog(
     let page = BigDialogPage::plain();
     page.root().set_content(Some(widget));
     let dialog_root = page.into_root();
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(root))
         .title(title)
         .content_width(content_width)
         .content_height(content_height)
@@ -412,7 +412,7 @@ pub(super) fn present_controller_dialog(
         }
         widget.unparent();
     });
-    dialog.present(Some(root));
+    dialog.present();
 }
 
 #[cfg(test)]

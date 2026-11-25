@@ -1,7 +1,6 @@
 //! Writing a playlist to a file: the save picker and the result alert both
 //! players show.
 
-use adw::prelude::*;
 use big_app_kit::file_dialogs::FilePicker;
 use gtk::glib;
 
@@ -34,10 +33,10 @@ pub fn show_playlist_export_result(parent: Option<&glib::WeakRef<gtk::Window>>, 
     let Some(parent) = parent.and_then(glib::WeakRef::upgrade) else {
         return;
     };
-    let dialog = big_gtk_kit::alert::Alert::builder()
+    let dialog = big_gtk_kit::alert::Alert::builder(Some(&parent))
         .heading(i18n("Playlist Export"))
         .body(body)
         .build();
     dialog.add_response("close", &i18n("Close"));
-    dialog.present(Some(&parent));
+    dialog.present();
 }

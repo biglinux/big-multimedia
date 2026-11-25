@@ -24,7 +24,10 @@ pango = { version = "0.22", package = "pango" }
 big-media-runtime = { workspace = true, features = ["audio"] }
 big-player-ui = { workspace = true, features = ["audio-panels"] }
 big-app-kit.workspace = true
-big-os-kit = { workspace = true, features = ["jemalloc"] }
+big-os-kit.workspace = true
+big-media-allocator.workspace = true
+big-media-data.workspace = true
+big-media-engines.workspace = true
 big-relm4-components.workspace = true
 big-media-components.workspace = true
 relm4.workspace = true

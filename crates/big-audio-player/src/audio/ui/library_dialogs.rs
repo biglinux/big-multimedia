@@ -68,7 +68,7 @@ pub(super) fn show_add_to_playlist<W>(
 {
     let dialog_spec = add_to_playlist_dialog_spec();
     let track_id = track.id;
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n(dialog_spec.title))
         .content_width(dialog_spec.content_width)
         .content_height(dialog_spec.content_height)
@@ -140,7 +140,7 @@ pub(super) fn show_add_to_playlist<W>(
         }
     });
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// Name-entry dialog for "New Playlist" → `CreatePlaylistWithTrack`. Ignores an

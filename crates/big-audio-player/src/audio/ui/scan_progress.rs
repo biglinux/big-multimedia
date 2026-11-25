@@ -6,7 +6,7 @@ use big_relm4_components::layout::dialog_page::BigDialogPage;
 use std::sync::{Arc, atomic::Ordering};
 
 pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Scanning the Library"))
         .content_width(440)
         .build();
@@ -191,7 +191,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
             big_gtk_kit::source::remove(timer);
         }
     });
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// One count under the status: a large number over its name.

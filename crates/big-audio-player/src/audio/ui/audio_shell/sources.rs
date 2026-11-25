@@ -436,8 +436,8 @@ struct RecordingSavedPaths {
 
 /// The person's Music folder, or `Music` in their home when XDG names none.
 pub(super) fn music_dir() -> Option<PathBuf> {
-    big_os_kit::xdg_dirs::user_dir(big_os_kit::xdg_dirs::UserDir::Music)
-        .or_else(|| big_os_kit::xdg_dirs::home_dir().map(|home| home.join("Music")))
+    big_os_kit::settings::user_dir(big_os_kit::settings::UserDir::Music)
+        .or_else(|| big_os_kit::settings::home_dir().map(|home| home.join("Music")))
 }
 
 fn recording_saved_paths(path: &Path) -> RecordingSavedPaths {
@@ -462,7 +462,7 @@ fn recording_metadata_has_content(is_file: bool, byte_len: u64) -> bool {
 
 fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf) {
     let saved_paths = recording_saved_paths(&path);
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Recording Saved"))
         .content_width(460)
         .content_height(340)
@@ -512,7 +512,7 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
 
     footer.close_on_cancel(&dialog);
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// A failed station write keeps the shown list and says so; a successful one rereads it.

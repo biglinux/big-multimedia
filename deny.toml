@@ -46,6 +46,9 @@ external-default-features = "allow"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# The local big-gtk-kit checkout until its revision is published, then the
+# github entry below covers it and this goes. A file:// source cannot ship.
+allow-git = ["file:///code/big-gtk-kit"]
 
 # Shared BigLinux crates (big-gtk-kit) come from the project's own GitHub
 # organization; every other git source stays refused.

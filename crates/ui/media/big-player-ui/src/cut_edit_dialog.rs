@@ -38,7 +38,7 @@ pub fn present_cut_edit_dialog(
         .css_classes(["error"])
         .build();
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Edit Cut"))
         .content_width(440)
         .content_height(360)
@@ -74,7 +74,7 @@ pub fn present_cut_edit_dialog(
         }
     ));
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// The start and end rows, with their spin buttons for Apply to read.

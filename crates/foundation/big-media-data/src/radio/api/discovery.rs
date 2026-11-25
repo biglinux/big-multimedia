@@ -1,7 +1,7 @@
 //! Radio Browser API server discovery via DNS round-robin and per-call rotation.
 //! Falls back to a hard-coded server list if DNS resolution fails.
 
-use big_os_kit::http_client::http_get_fast;
+use big_os_kit::http_client::{RequestHeaders, http_get_with_headers};
 use log::{debug, info, warn};
 use std::net::ToSocketAddrs;
 
@@ -96,8 +96,11 @@ fn rotate_servers(mut servers: Vec<String>) -> Vec<String> {
 pub(super) fn radio_browser_get_with_fallback(path: &str, servers: &[String]) -> Option<String> {
     for server in servers {
         let url = format!("https://{server}{path}");
-        debug!("[radio] trying {}", big_os_kit::url::MediaLogTarget(&url));
-        match http_get_fast(&url) {
+        debug!(
+            "[radio] trying {}",
+            big_media_engines::url::MediaLogTarget(&url)
+        );
+        match http_get_with_headers(&url, &RequestHeaders::default()) {
             Some(body) => return Some(body),
             None => debug!("[radio] server {server} failed, trying next"),
         }

@@ -22,14 +22,16 @@ All three features are on by default.
 
 `big-player-ui` uses it for its panels, and `big-media-runtime` re-exports it
 as `config`, `db`, `error`, `i18n`, `library` and `settings`, so the players
-reach it through the runtime. It builds on `big-os-kit` for files and HTTP, and
-links neither GTK nor mpv.
+reach it through the runtime. It builds on big-gtk-kit's `big-os-kit` for
+files and HTTP, and links neither GTK nor mpv. It owns the save workers
+(`background`, `deferred`) and the files staged next to the person's own
+(`staging`).
 
 ## Rules for callers
 
 - Database, scan, network and ffprobe calls block: run them on a
   worker, never on the GTK main loop.
-- `Settings` reads from memory and saves on the `big-os-kit` background lane,
+- `Settings` reads from memory and saves on the `background` lane,
   without fsync. A settings file that fails to parse is never overwritten.
 
 ## Validate a change

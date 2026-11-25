@@ -68,7 +68,7 @@ impl SharedMprisState {
 /// Blocking (`create_dir_all` + `write`): run off the GTK main thread (see
 /// `AudioShell::apply_resolved_art`, which offloads it via `spawn_blocking_result`).
 pub(crate) fn save_mpris_art(data: &[u8]) -> Option<String> {
-    let cache_dir = big_os_kit::xdg_dirs::cache_dir()?
+    let cache_dir = big_os_kit::settings::cache_home_checked()?
         .join(crate::config::audio::CONFIG_DIR)
         .join("mpris-art-cache");
     write_cached_art(&cache_dir, data)
@@ -85,7 +85,8 @@ fn write_cached_art(cache_dir: &std::path::Path, data: &[u8]) -> Option<String> 
     std::fs::create_dir_all(cache_dir).ok()?;
     // Cooperative workers/processes share one short nonblocking cache lock.
     // This directory contains cache entries only, never original artwork.
-    let _lock = big_app_kit::storage::WriteLock::try_acquire(&cache_dir.join("index")).ok()?;
+    let _lock =
+        big_os_kit::storage::BigStorageFileLock::try_acquire(&cache_dir.join("index")).ok()?;
     let mut entries = Vec::new();
     // Bound the scan, but well above the 32 entries eviction keeps: the lock
     // file and leftovers from interrupted writes also live here, and they must

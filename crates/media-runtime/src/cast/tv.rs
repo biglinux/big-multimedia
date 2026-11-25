@@ -311,7 +311,7 @@ impl TvLink {
                 &i18n("BigNetScreen is unavailable"),
             )
         })?;
-        if big_os_kit::url::is_http_url(&media.source) {
+        if big_media_engines::url::is_http_url(&media.source) {
             let content_type = if media.audio {
                 "audio/mpeg"
             } else {
@@ -870,7 +870,7 @@ pub fn present_tv_dialog(
     media: impl Fn() -> Option<TvMedia> + 'static,
     on_started: impl Fn() + 'static,
 ) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Listen on a TV"))
         .content_width(480)
         // Fixed: the page grows as TVs are found, and a dialog sized to its
@@ -900,7 +900,7 @@ pub fn present_tv_dialog(
             .build(),
     ));
     dialog.set_child(Some(&toolbar));
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 #[cfg(test)]

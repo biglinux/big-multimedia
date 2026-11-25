@@ -136,7 +136,7 @@ pub(super) fn show_tag_editor(
     const CONTENT_W: i32 = 900;
     const CONTENT_H: i32 = 640;
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(i18n("Track Info"))
         .content_width(CONTENT_W)
         .content_height(CONTENT_H)
@@ -164,7 +164,7 @@ pub(super) fn show_tag_editor(
     footer.close_on_cancel(&dialog);
     wire_save(&dialog, &save_button, track, &rows, sender);
 
-    dialog.present(parent);
+    dialog.present();
     editor_handle
 }
 

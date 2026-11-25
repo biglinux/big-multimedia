@@ -15,13 +15,13 @@ use std::fs;
 use std::path::PathBuf;
 
 use crate::config;
-use big_os_kit::http_client::{RequestHeaders, http_get_bytes_with_headers};
+use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 
 /// Logo cache directory, created on demand. `None` without an XDG cache
 /// directory.
 #[must_use]
 pub(super) fn cache_dir() -> Option<PathBuf> {
-    let dir = big_os_kit::xdg_dirs::cache_dir()?
+    let dir = big_os_kit::settings::cache_home_checked()?
         .join(config::video::CONFIG_DIR)
         .join("iptv-logos");
     let _ = fs::create_dir_all(&dir);
@@ -78,7 +78,15 @@ pub(super) fn fetch_bytes(url: &str, user_agent: &str, referer: &str) -> Option<
         user_agent,
         referer,
     };
-    let bytes = http_get_bytes_with_headers(url, &headers)?;
+    let response = http_get_bytes_capped(
+        url,
+        &headers,
+        1024 * 1024,
+        std::time::Duration::from_secs(15),
+    )
+    .ok()
+    .filter(|response| response.status == 200)?;
+    let bytes = response.bytes;
     // Atomic: a cut-off write would otherwise be served from cache forever.
     if let Some(path) = path
         && let Err(error) = big_os_kit::storage::atomic_write(&path, &bytes)

@@ -54,7 +54,7 @@ impl RecentStore {
     pub fn try_load(&self, kind: &str) -> Result<Vec<RecentEntry>, String> {
         self.validate(kind)?;
         let Some(bytes) =
-            big_os_kit::storage::read_regular_limited(&self.path_for_kind(kind), 1024 * 1024)
+            big_os_kit::file_io::read_bounded_if_exists(&self.path_for_kind(kind), 1024 * 1024)
                 .map_err(|_| "Could not read recent history")?
         else {
             return Ok(Vec::new());
@@ -97,7 +97,7 @@ impl RecentStore {
             .to_owned();
         fs::create_dir_all(&self.state_dir).map_err(|_| "Could not create recent directory")?;
         let path = self.path_for_kind(kind);
-        let _lock = big_os_kit::storage::WriteLock::try_acquire(&path)
+        let _lock = big_os_kit::storage::BigStorageFileLock::try_acquire(&path)
             .map_err(|_| "Recent history busy")?;
         let mut entries = self.try_load(kind)?;
         entries.retain(|entry| entry.path != canonical);
@@ -126,7 +126,7 @@ impl RecentStore {
         self.validate(kind)?;
         fs::create_dir_all(&self.state_dir).map_err(|_| "Could not create recent directory")?;
         let path = self.path_for_kind(kind);
-        let _lock = big_os_kit::storage::WriteLock::try_acquire(&path)
+        let _lock = big_os_kit::storage::BigStorageFileLock::try_acquire(&path)
             .map_err(|_| "Recent history busy")?;
         big_os_kit::storage::atomic_write_private(&path, b"")
             .map_err(|_| "Recent history clear failed".into())

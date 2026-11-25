@@ -1,9 +1,14 @@
-//! Bounded internal-state I/O and cooperating-writer transactions.
-//! Parents must be application-owned directories. Advisory locks are not a
-//! sandbox against arbitrary writers or directory replacement by the same UID.
+// SPDX-License-Identifier: MIT
+//! Files written next to the person's own files (downloads, screenshots,
+//! playlists, retagged songs): staged under a hidden name, then published
+//! without replacing anything, and swept when the process that staged them
+//! died. Program state goes through `big_os_kit::storage` instead.
+
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read};
+use std::io;
 use std::path::{Path, PathBuf};
+
+use rustix::io::Errno;
 
 /// Result after atomic publication; an error before publication remains Err.
 #[derive(Debug)]
@@ -13,9 +18,14 @@ pub enum CommitOutcome {
     /// The destination holds the new bytes, but the directory fsync failed.
     PublishedNotSynced(io::Error),
 }
+
 impl CommitOutcome {
     /// Collapse into `io::Result`; the error says publication occurred.
     /// Transactional callers match the outcome instead of retrying.
+    ///
+    /// # Errors
+    ///
+    /// [`Self::PublishedNotSynced`]'s error, saying the file was published.
     pub fn into_io_result(self) -> io::Result<()> {
         match self {
             Self::Durable => Ok(()),
@@ -26,108 +36,15 @@ impl CommitOutcome {
     }
 }
 
-/// Open a regular file for reading. Does not follow a final symlink on Unix
-/// and does not block opening a FIFO.
+/// Synchronize the containing directory after publication (no rewrite).
 ///
 /// # Errors
 ///
-/// The open error (`NotFound` for a missing file, `ELOOP` for a final
-/// symlink), or `InvalidData` when the path is not a regular file.
-pub fn open_regular_read(path: &Path) -> io::Result<File> {
-    let mut options = OpenOptions::new();
-    options.read(true);
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        #[expect(clippy::disallowed_methods, reason = "the owner of no-follow reads")]
-        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
-    }
-    let file = options.open(path)?;
-    if !file.metadata()?.is_file() {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "expected a regular file",
-        ));
-    }
-    Ok(file)
-}
-
-/// Read one regular file through the same handle with a byte limit, opened
-/// as [`open_regular_read`] does.
-/// Missing files return None; permission, corruption and excess-size errors do not.
-pub fn read_regular_limited(path: &Path, limit: usize) -> io::Result<Option<Vec<u8>>> {
-    let file = match open_regular_read(path) {
-        Ok(file) => file,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(error),
-    };
-    let mut bytes = Vec::new();
-    file.take((limit as u64).saturating_add(1))
-        .read_to_end(&mut bytes)?;
-    if bytes.len() > limit {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "file exceeds its read limit",
-        ));
-    }
-    Ok(Some(bytes))
-}
-
-/// Nonblocking cooperating-writer lock. The lock inode is never
-/// unlinked, otherwise another writer could lock a different inode at that name.
-pub struct WriteLock {
-    _file: File,
-}
-impl WriteLock {
-    /// Acquire a lock next to the target; WouldBlock asks the caller to retry
-    /// later, not to freeze GTK.
-    pub fn try_acquire(target: &Path) -> io::Result<Self> {
-        let mut name = target
-            .file_name()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing target name"))?
-            .to_os_string();
-        name.push(".lock");
-        let path = target.with_file_name(name);
-        {
-            use std::os::fd::AsRawFd;
-            use std::os::unix::fs::OpenOptionsExt;
-            #[expect(
-                clippy::disallowed_methods,
-                reason = "creates the lock file, which a read-only open cannot"
-            )]
-            let file = OpenOptions::new()
-                .read(true)
-                .write(true)
-                .create(true)
-                .truncate(false)
-                .mode(0o600)
-                .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-                .open(path)?;
-            if !file.metadata()?.is_file() {
-                return Err(io::Error::other("lock is not a regular file"));
-            }
-            // A child forked by another thread shares the lock until it execs,
-            // a window of microseconds; a few short tries outlast it, while a
-            // real writer still holds the lock after them.
-            for attempt in 0.. {
-                // SAFETY: owned fd; LOCK_NB forbids waiting for another writer.
-                if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
-                    break;
-                }
-                let error = io::Error::last_os_error();
-                if attempt == 4 || error.kind() != io::ErrorKind::WouldBlock {
-                    return Err(error);
-                }
-                std::thread::sleep(std::time::Duration::from_millis(2));
-            }
-            Ok(Self { _file: file })
-        }
-    }
-}
-
-/// Synchronize the containing directory after publication (no rewrite).
+/// The open or `fsync` failure of the directory.
 pub fn sync_parent(path: &Path) -> io::Result<()> {
     File::open(parent(path))?.sync_all()
 }
+
 fn parent(path: &Path) -> &Path {
     path.parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -135,11 +52,20 @@ fn parent(path: &Path) -> &Path {
 }
 
 /// Leading name of every staging entry next to user files.
-pub(super) const STAGING_PREFIX: &str = ".big-media-";
+const STAGING_PREFIX: &str = ".big-media-";
+
+/// Whether `name` is a write in progress of this module, which a media
+/// scanner must not import.
+#[must_use]
+pub fn is_staging_name(name: &std::ffi::OsStr) -> bool {
+    name.as_encoded_bytes()
+        .starts_with(STAGING_PREFIX.as_bytes())
+}
 
 /// Name prefix, carrying this machine's tag and this process's PID, for
 /// staging next to user files; [`remove_stale_staging`] removes such entries
 /// once the process has exited.
+#[must_use]
 pub fn staging_prefix() -> String {
     format!(
         "{STAGING_PREFIX}{}-{}-",
@@ -155,7 +81,8 @@ pub fn staging_prefix() -> String {
 fn machine_tag() -> Option<&'static str> {
     static TAG: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
     TAG.get_or_init(|| {
-        let id = read_regular_limited(Path::new("/etc/machine-id"), 64).ok()??;
+        let id = big_os_kit::file_io::read_bounded_if_exists(Path::new("/etc/machine-id"), 64)
+            .ok()??;
         let hex = id.get(..8)?;
         hex.iter()
             .all(u8::is_ascii_hexdigit)
@@ -185,17 +112,15 @@ pub fn remove_stale_staging(directory: &Path) {
     let Ok(entries) = fs::read_dir(directory) else {
         return;
     };
-    // SAFETY: geteuid has no preconditions and cannot fail.
-    let uid = unsafe { libc::geteuid() };
+    let uid = rustix::process::geteuid().as_raw();
     for entry in entries.flatten() {
         let name = entry.file_name();
         let Some(pid) = name.to_str().and_then(|name| staging_owner(name, tag)) else {
             continue;
         };
-        // SAFETY: signal 0 only checks that the process exists; pid is positive.
-        if unsafe { libc::kill(pid, 0) } == 0
-            || io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
-        {
+        // Signal 0 only asks whether the process exists; another user's
+        // process answers EPERM and keeps its entries.
+        if rustix::process::test_kill_process(pid) != Err(Errno::SRCH) {
             continue;
         }
         // DirEntry::metadata does not follow symlinks.
@@ -218,42 +143,34 @@ pub fn remove_stale_staging(directory: &Path) {
 /// Remove the files of the directory at `path` owned by `uid`, through a
 /// descriptor opened without following a symlink: a name swapped for a link
 /// after it was checked never leads the removal into another folder.
-fn empty_directory_nofollow(path: &Path, uid: libc::uid_t) {
-    use std::os::unix::ffi::OsStrExt;
-    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
-    use std::os::unix::io::AsRawFd;
-    let mut options = fs::OpenOptions::new();
-    options.read(true);
-    #[expect(clippy::disallowed_methods, reason = "the owner of no-follow reads")]
-    options.custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW);
-    let Ok(directory) = options.open(path) else {
+fn empty_directory_nofollow(path: &Path, uid: u32) {
+    use rustix::fs::{AtFlags, Mode, OFlags};
+    let Ok(directory) = rustix::fs::open(
+        path,
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::empty(),
+    ) else {
         return;
     };
-    if !directory
-        .metadata()
-        .is_ok_and(|metadata| metadata.uid() == uid)
-    {
+    if !rustix::fs::fstat(&directory).is_ok_and(|stat| stat.st_uid == uid) {
         return;
     }
-    let fd = directory.as_raw_fd();
-    let Ok(staged) = fs::read_dir(format!("/proc/self/fd/{fd}")) else {
+    let Ok(staged) = rustix::fs::Dir::read_from(&directory) else {
         return;
     };
     for file in staged.flatten() {
-        let Ok(name) = std::ffi::CString::new(file.file_name().as_bytes()) else {
-            continue;
-        };
-        // SAFETY: `fd` stays open while `directory` lives, and `name` is a
-        // NUL-terminated entry name of that directory.
-        unsafe { libc::unlinkat(fd, name.as_ptr(), 0) };
+        let name = file.file_name();
+        if name != c"." && name != c".." {
+            let _ = rustix::fs::unlinkat(&directory, name, AtFlags::empty());
+        }
     }
 }
 
 /// The PID in a staging name made on the machine tagged `tag`.
-fn staging_owner(name: &str, tag: &str) -> Option<i32> {
+fn staging_owner(name: &str, tag: &str) -> Option<rustix::process::Pid> {
     let rest = name.strip_prefix(STAGING_PREFIX)?.strip_prefix(tag)?;
     let (pid, _) = rest.strip_prefix('-')?.split_once('-')?;
-    pid.parse::<i32>().ok().filter(|pid| *pid > 0)
+    rustix::process::Pid::from_raw(pid.parse().ok()?)
 }
 
 /// Private staging file in the destination filesystem. Dropping it removes only
@@ -264,17 +181,23 @@ pub struct StagedFile {
     directory: PathBuf,
     path: PathBuf,
 }
+
 impl StagedFile {
     /// Reserve a mode-0700 directory holding a regular file created with the
     /// umask's mode, which the published file keeps. The extension is inherited
     /// so tools that infer an encoder/container see the intended type.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidInput` for a target without a file name, the random source's
+    /// failure, or the creation of the directory or the file.
     pub fn new(target: &Path) -> io::Result<Self> {
         let name = target
             .file_name()
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing target name"))?;
         let parent = parent(target);
         remove_stale_staging(parent);
-        let hex = crate::random::random_hex_id()?;
+        let hex = big_os_kit::random::random_hex_id()?;
         let directory = parent.join(format!("{}{hex}", staging_prefix()));
         let mut builder = fs::DirBuilder::new();
         {
@@ -292,25 +215,39 @@ impl StagedFile {
             .open(&stage.path)?;
         Ok(stage)
     }
+
     /// Path for the external writer. Do not expose it as a final user result.
+    #[must_use]
     pub fn path(&self) -> &Path {
         &self.path
     }
+
     /// Publish without replacing an existing destination, which fails with
     /// `AlreadyExists`. Atomic unless the filesystem supports neither hard links
     /// nor `RENAME_NOREPLACE`, where the bytes are copied into a newly created
     /// file. Validate the media first. The outcome says whether it is durable.
     /// An empty file is refused as a failed writer's output.
+    ///
+    /// # Errors
+    ///
+    /// `AlreadyExists`, `InvalidData` for an empty output, or the failure
+    /// to read, sync or place the staged file.
     pub fn publish(&self, target: &Path) -> io::Result<CommitOutcome> {
         self.place(target, false)
     }
+
     /// [`Self::publish`] for a copy of a file that exists elsewhere, such as a
     /// move across filesystems, where an empty file is a complete copy.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::publish`], without the refusal of an empty file.
     pub fn publish_copy(&self, target: &Path) -> io::Result<CommitOutcome> {
         self.place(target, true)
     }
+
     fn place(&self, target: &Path, empty_allowed: bool) -> io::Result<CommitOutcome> {
-        let file = open_regular_read(&self.path)?;
+        let file = big_os_kit::file_io::open_regular_no_follow(&self.path)?;
         if file.metadata()?.len() == 0 && !empty_allowed {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -318,66 +255,58 @@ impl StagedFile {
             ));
         }
         file.sync_all()?;
-        place_no_replace(&self.path, target, hard_link, rename_no_replace)?;
+        place_no_replace(
+            &self.path,
+            target,
+            hard_link,
+            big_os_kit::file_io::rename_no_replace,
+        )?;
         Ok(match sync_parent(target) {
             Ok(()) => CommitOutcome::Durable,
             Err(error) => CommitOutcome::PublishedNotSynced(error),
         })
     }
 }
+
 fn hard_link(stage: &Path, target: &Path) -> io::Result<()> {
     fs::hard_link(stage, target)
 }
 
-/// `rename` that fails with `AlreadyExists` instead of replacing `dest`.
-/// Filesystems without `RENAME_NOREPLACE` (some FUSE and NFS mounts) fail with
-/// `EINVAL`; the caller chooses the fallback.
-pub fn rename_no_replace(src: &Path, dest: &Path) -> io::Result<()> {
-    use std::os::unix::ffi::OsStrExt;
-    let src = std::ffi::CString::new(src.as_os_str().as_bytes())?;
-    let dest = std::ffi::CString::new(dest.as_os_str().as_bytes())?;
-    #[expect(clippy::disallowed_methods, reason = "the owner of no-replace renames")]
-    // SAFETY: both pointers come from CStrings bound for the whole call, and
-    // renameat2 only reads them.
-    let status = unsafe {
-        libc::renameat2(
-            libc::AT_FDCWD,
-            src.as_ptr(),
-            libc::AT_FDCWD,
-            dest.as_ptr(),
-            libc::RENAME_NOREPLACE,
-        )
-    };
-    if status == 0 {
-        Ok(())
-    } else {
-        Err(io::Error::last_os_error())
-    }
+/// Whether `error` is a filesystem refusing a hard link (FAT, exFAT, some
+/// FUSE and SMB mounts) rather than a failure of this one.
+fn link_refused(error: &io::Error) -> bool {
+    [
+        Errno::PERM,
+        Errno::OPNOTSUPP,
+        Errno::XDEV,
+        Errno::MLINK,
+        Errno::NOSYS,
+    ]
+    .iter()
+    .any(|refusal| error.raw_os_error() == Some(refusal.raw_os_error()))
 }
 
 type MoveStep = fn(&Path, &Path) -> io::Result<()>;
 
 /// Move `stage` to the absent `target`: a hard link, then a no-replace rename
-/// where links are refused (FAT, exFAT, some FUSE and SMB mounts), then an
-/// exclusive create and copy where that rename is unsupported.
+/// where links are refused, then an exclusive create and copy where that
+/// rename is unsupported too. `rename` falls back to a link itself where the
+/// flag is unsupported, so its link refusal also means unsupported.
 fn place_no_replace(
     stage: &Path,
     target: &Path,
     link: MoveStep,
     rename: MoveStep,
 ) -> io::Result<()> {
-    let refused = match link(stage, target) {
+    match link(stage, target) {
         Ok(()) => return Ok(()),
-        Err(error) => error,
-    };
-    if !matches!(
-        refused.raw_os_error(),
-        Some(libc::EPERM | libc::EOPNOTSUPP | libc::EXDEV | libc::EMLINK | libc::ENOSYS)
-    ) {
-        return Err(refused);
+        Err(error) if !link_refused(&error) => return Err(error),
+        Err(_) => {}
     }
     match rename(stage, target) {
-        Err(error) if matches!(error.raw_os_error(), Some(libc::EINVAL | libc::ENOSYS)) => {}
+        Err(error)
+            if error.raw_os_error() == Some(Errno::INVAL.raw_os_error())
+                || link_refused(&error) => {}
         result => return result,
     }
     let mut input = File::open(stage)?;
@@ -392,6 +321,7 @@ fn place_no_replace(
     }
     copied
 }
+
 impl Drop for StagedFile {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.path);
@@ -406,12 +336,26 @@ mod tests {
     static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     fn directory() -> PathBuf {
         let path = std::env::temp_dir().join(format!(
-            "big-storage-test-{}-{}",
+            "big-staging-test-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
         fs::create_dir(&path).unwrap();
         path
+    }
+    #[test]
+    fn staging_names_recognized() {
+        for (name, staging) in [
+            (".big-media-1-2.tmp", true),
+            ("song.mp3", false),
+            (".big-other", false),
+        ] {
+            assert_eq!(
+                is_staging_name(std::ffi::OsStr::new(name)),
+                staging,
+                "{name}"
+            );
+        }
     }
     #[test]
     fn staging_never_replaces_existing_output() {
@@ -484,10 +428,15 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
     fn refuse_link(_: &Path, _: &Path) -> io::Result<()> {
-        Err(io::Error::from_raw_os_error(libc::EPERM))
+        Err(Errno::PERM.into())
     }
     fn rename_unsupported(_: &Path, _: &Path) -> io::Result<()> {
-        Err(io::Error::from_raw_os_error(libc::EINVAL))
+        Err(Errno::INVAL.into())
+    }
+    /// `big_os_kit::file_io::rename_no_replace` where the flag is unsupported
+    /// and its own link fallback is refused too.
+    fn rename_link_refused(_: &Path, _: &Path) -> io::Result<()> {
+        Err(Errno::PERM.into())
     }
     #[test]
     fn unreadable_stage_leaves_no_target() {
@@ -502,10 +451,11 @@ mod tests {
     /// fall back to a no-replace rename, then to an exclusive create and copy.
     #[test]
     fn publish_falls_back_without_replacing() {
-        let steps: [(MoveStep, MoveStep); 3] = [
-            (hard_link, rename_no_replace),
-            (refuse_link, rename_no_replace),
+        let steps: [(MoveStep, MoveStep); 4] = [
+            (hard_link, big_os_kit::file_io::rename_no_replace),
+            (refuse_link, big_os_kit::file_io::rename_no_replace),
             (refuse_link, rename_unsupported),
+            (refuse_link, rename_link_refused),
         ];
         for (index, (link, rename)) in steps.into_iter().enumerate() {
             let dir = directory();
@@ -534,41 +484,39 @@ mod tests {
         }
     }
     /// The `statfs` magic number of the filesystem holding `path`.
-    fn filesystem_type(path: &Path) -> libc::c_long {
-        use std::os::unix::ffi::OsStrExt;
-        let c_path = std::ffi::CString::new(path.as_os_str().as_bytes()).unwrap();
-        let mut stat = std::mem::MaybeUninit::<libc::statfs>::uninit();
-        // SAFETY: c_path is a NUL-terminated path bound for the whole call,
-        // and stat is writable storage for one statfs.
-        let status = unsafe { libc::statfs(c_path.as_ptr(), stat.as_mut_ptr()) };
-        let error = io::Error::last_os_error();
-        assert_eq!(status, 0, "statfs {}: {error}", path.display());
-        // SAFETY: statfs returned 0, so it filled stat.
-        unsafe { stat.assume_init() }.f_type
+    fn filesystem_type(path: &Path) -> i64 {
+        let stat = rustix::fs::statfs(path)
+            .unwrap_or_else(|error| panic!("statfs {}: {error}", path.display()));
+        stat.f_type
     }
     /// The real filesystem counterpart of `publish_falls_back_without_replacing`.
     #[test]
-    #[ignore = "needs a FAT/exFAT directory in BIG_OS_KIT_FAT_DIR"]
+    #[ignore = "needs a FAT/exFAT directory in BIG_MEDIA_FAT_DIR"]
     fn fat_publish_without_hard_links() {
-        // From linux/magic.h; libc names only MSDOS_SUPER_MAGIC.
-        const EXFAT_SUPER_MAGIC: libc::c_long = 0x2011_BAB0;
+        // From linux/magic.h.
+        const MSDOS_SUPER_MAGIC: i64 = 0x4d44;
+        const EXFAT_SUPER_MAGIC: i64 = 0x2011_BAB0;
         let root = PathBuf::from(
-            std::env::var_os("BIG_OS_KIT_FAT_DIR")
-                .expect("BIG_OS_KIT_FAT_DIR must name a directory on a vfat or exfat mount"),
+            std::env::var_os("BIG_MEDIA_FAT_DIR")
+                .expect("BIG_MEDIA_FAT_DIR must name a directory on a vfat or exfat mount"),
         );
         let filesystem = filesystem_type(&root);
         assert!(
-            matches!(filesystem, libc::MSDOS_SUPER_MAGIC | EXFAT_SUPER_MAGIC),
+            matches!(filesystem, MSDOS_SUPER_MAGIC | EXFAT_SUPER_MAGIC),
             "{} is not on vfat or exfat (f_type {filesystem:#x})",
             root.display()
         );
 
-        let dir = root.join(format!("big-os-kit-fat-{}", std::process::id()));
+        let dir = root.join(format!("big-media-fat-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         let probe = dir.join("probe");
         fs::write(&probe, b"").unwrap();
         let refused = fs::hard_link(&probe, dir.join("probe-link")).unwrap_err();
-        assert_eq!(refused.raw_os_error(), Some(libc::EPERM), "{refused}");
+        assert_eq!(
+            refused.raw_os_error(),
+            Some(Errno::PERM.raw_os_error()),
+            "{refused}"
+        );
         fs::remove_file(probe).unwrap();
 
         let target = dir.join("out.png");
@@ -598,43 +546,6 @@ mod tests {
             .collect();
         names.sort();
         assert_eq!(names, ["empty.png", "out.png"], "staging left behind");
-        fs::remove_dir_all(dir).unwrap();
-    }
-    #[test]
-    fn bounded_read_distinguishes_missing_and_oversize() {
-        let dir = directory();
-        let target = dir.join("state");
-        assert!(read_regular_limited(&target, 3).unwrap().is_none());
-        fs::write(&target, b"four").unwrap();
-        assert!(read_regular_limited(&target, 3).is_err());
-        assert_eq!(read_regular_limited(&target, 4).unwrap().unwrap(), b"four");
-        fs::remove_dir_all(dir).unwrap();
-    }
-    #[test]
-    fn no_symlink_read_and_nonblocking_writer_lock() {
-        let dir = directory();
-        let target = dir.join("state");
-        fs::write(&target, b"data").unwrap();
-        std::os::unix::fs::symlink(&target, dir.join("link")).unwrap();
-        assert!(read_regular_limited(&dir.join("link"), 10).is_err());
-        let first = WriteLock::try_acquire(&target).unwrap();
-        assert!(WriteLock::try_acquire(&target).is_err());
-        drop(first);
-        assert!(WriteLock::try_acquire(&target).is_ok());
-        fs::remove_dir_all(dir).unwrap();
-    }
-    #[test]
-    fn regular_open_refuses_special_files() {
-        use std::os::unix::ffi::OsStrExt;
-        let dir = directory();
-        let fifo = dir.join("fifo");
-        let name = std::ffi::CString::new(fifo.as_os_str().as_bytes()).unwrap();
-        // SAFETY: `name` is a live NUL-terminated path for the whole call.
-        assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
-        let kind = |path: &Path| open_regular_read(path).unwrap_err().kind();
-        assert_eq!(kind(&fifo), io::ErrorKind::InvalidData);
-        assert_eq!(kind(&dir), io::ErrorKind::InvalidData);
-        assert_eq!(kind(&dir.join("missing")), io::ErrorKind::NotFound);
         fs::remove_dir_all(dir).unwrap();
     }
 }

@@ -247,7 +247,9 @@ pub(super) fn toggle_keep_above(support: KeepAbove) {
                     .run();
                 match toggled {
                     Ok(output) if output.status.success() => {}
-                    Ok(output) => log::warn!("keep above: wmctrl exited with {}", output.status),
+                    Ok(output) => {
+                        log::warn!("keep above: wmctrl exited with {:?}", output.status.code())
+                    }
                     Err(error) => log::warn!("keep above: wmctrl did not run: {error}"),
                 }
             });
