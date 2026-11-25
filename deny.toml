@@ -10,7 +10,19 @@ all-features = true
 [advisories]
 version = 2
 yanked = "warn"
-ignore = []
+# Each ignore names what clears it and a revisit date. These four come with
+# glycin, which big-gtk-kit's big-image pulls in, and are ignored there too.
+ignore = [
+    # paste is unmaintained with no successor release; glycin 3.1.0 pulls it
+    # through glycin-common, glycin-utils and gufo. Drop with the glycin that
+    # leaves it.
+    { id = "RUSTSEC-2024-0436", reason = "glycin 3.1 needs paste; revisit 2027-01-19" },
+    # zvariant, zvariant_derive and zbus_names moved into zbus 6. glycin 3.1
+    # still builds on zbus 5. Drop with the glycin on zbus 6.
+    { id = "RUSTSEC-2026-0370", reason = "glycin needs zbus 5; revisit 2027-01-19" },
+    { id = "RUSTSEC-2026-0371", reason = "glycin needs zbus 5; revisit 2027-01-19" },
+    { id = "RUSTSEC-2026-0372", reason = "glycin needs zbus 5; revisit 2027-01-19" },
+]
 
 [licenses]
 version = 2
