@@ -7,7 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 description = "Reusable media UI components for BigLinux Rust applications"
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 readme = "README.md"
 keywords = ["gtk4", "media", "libadwaita", "components", "biglinux"]

@@ -35,12 +35,10 @@ impl std::fmt::Debug for IptvFavorites {
 }
 impl IptvFavorites {
     fn path() -> PathBuf {
-        big_os_kit::xdg_dirs::config_dir()
-            .map(|p| {
-                p.join(config::video::CONFIG_DIR)
-                    .join("iptv-favorites.json")
-            })
-            .unwrap_or_default()
+        big_os_kit::xdg_dirs::config_dir().map_or_default(|p| {
+            p.join(config::video::CONFIG_DIR)
+                .join("iptv-favorites.json")
+        })
     }
     #[must_use]
     pub fn load() -> Self {

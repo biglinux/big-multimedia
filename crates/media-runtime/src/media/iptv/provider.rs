@@ -200,12 +200,10 @@ pub struct IptvProviderStore {
 impl IptvProviderStore {
     /// Location only: no directories are created on the GUI thread.
     pub fn config_path() -> PathBuf {
-        big_os_kit::xdg_dirs::config_dir()
-            .map(|p| {
-                p.join(crate::config::video::CONFIG_DIR)
-                    .join("iptv-providers.toml")
-            })
-            .unwrap_or_default()
+        big_os_kit::xdg_dirs::config_dir().map_or_default(|p| {
+            p.join(crate::config::video::CONFIG_DIR)
+                .join("iptv-providers.toml")
+        })
     }
 
     /// Read bounded state. Corruption is retained as a blocked writer, never
@@ -510,7 +508,7 @@ mod tests {
             },
         ];
         assert_eq!(store.providers, expected);
-        assert!(store.unprotected().is_empty());
+        assert_eq!(store.unprotected().len(), 0);
     }
 
     /// Secret Service stand-in: items by (scope, id), or refusing every call
@@ -710,11 +708,11 @@ mod tests {
                 (index, original, provider)
             })
             .collect();
-        assert!(store.apply_protected(protected).is_empty());
+        assert_eq!(store.apply_protected(protected).len(), 0);
 
         let rewritten = toml::to_string_pretty(&store).expect("serialize");
         assert!(!rewritten.contains("s3cret"), "{rewritten}");
-        assert!(store.unprotected().is_empty());
+        assert_eq!(store.unprotected().len(), 0);
         assert_eq!(store.providers.len(), 2);
         assert_eq!(
             store.providers[0].resolved_source(&vault).unwrap(),

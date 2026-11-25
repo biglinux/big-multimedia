@@ -444,12 +444,10 @@ fn recording_saved_paths(path: &Path) -> RecordingSavedPaths {
     RecordingSavedPaths {
         file_name: path
             .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+            .map_or_default(|name| name.to_string_lossy().into_owned()),
         folder_name: path
             .parent()
-            .map(|folder| folder.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+            .map_or_default(|folder| folder.to_string_lossy().into_owned()),
     }
 }
 

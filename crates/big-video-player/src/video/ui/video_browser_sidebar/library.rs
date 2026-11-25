@@ -205,8 +205,7 @@ impl Daemon {
     fn find(socket: &Path) -> Option<Self> {
         let status = ask(socket, &serde_json::json!({ "v": 2, "cmd": "status" }))?;
         let roots = ask(socket, &serde_json::json!({ "v": 2, "cmd": "sources" }))
-            .map(|reply| reply.roots.into_iter().map(|root| root.path).collect())
-            .unwrap_or_default();
+            .map_or_default(|reply| reply.roots.into_iter().map(|root| root.path).collect());
         Some(Self {
             socket: socket.to_path_buf(),
             roots,
@@ -610,8 +609,7 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
 fn result_row(state: &Rc<BrowserState>, path: &str) -> adw::ActionRow {
     let folder = Path::new(path)
         .parent()
-        .map(|parent| parent.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or_default(|parent| parent.to_string_lossy().into_owned());
     let row = adw::ActionRow::builder()
         .title(glib::markup_escape_text(&playlist::display_name(path)))
         .subtitle(glib::markup_escape_text(&folder))

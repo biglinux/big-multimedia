@@ -6,7 +6,6 @@ edition.workspace = true
 authors = ["BigLinux Team"]
 license = "GPL-3.0-or-later"
 description = "Shared runtime for BigLinux multimedia applications"
-homepage = "https://github.com/biglinux/big-multimedia"
 repository = "https://github.com/biglinux/big-multimedia"
 rust-version.workspace = true
 autobins = false

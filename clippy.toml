@@ -1,5 +1,3 @@
-msrv = "1.98.1"
-
 # ── Complexity thresholds ──────────────────────────────────────────
 cognitive-complexity-threshold = 25
 too-many-arguments-threshold = 8

@@ -7,7 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 description = "Reusable Relm4/libadwaita components for BigLinux applications"
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 readme = "README.md"
 keywords = ["relm4", "gtk4", "libadwaita", "components", "biglinux"]

@@ -7,7 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 description = "Reusable Relm4 player-UI panels for BigLinux media players (engine-free: data + components only)"
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 keywords = ["gtk4", "relm4", "media-player", "biglinux", "ui"]
 categories = ["gui", "multimedia"]

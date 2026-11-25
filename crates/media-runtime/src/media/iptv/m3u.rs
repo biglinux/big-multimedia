@@ -355,12 +355,15 @@ http://cnn.example.com
 
     #[test]
     fn empty_input_yields_empty() {
-        assert!(parse_m3u_content("").entries.is_empty());
+        assert_eq!(parse_m3u_content("").entries, Vec::<IptvChannel>::new());
     }
 
     #[test]
     fn header_only_yields_empty() {
-        assert!(parse_m3u_content("#EXTM3U\n").entries.is_empty());
+        assert_eq!(
+            parse_m3u_content("#EXTM3U\n").entries,
+            Vec::<IptvChannel>::new()
+        );
     }
 
     #[test]

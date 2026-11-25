@@ -361,7 +361,7 @@ mod flip_tests {
             }
             backend.vf_remove("picture");
             assert_eq!(backend.get_hwdec(), expected);
-            assert!(backend.get_vf().is_empty());
+            assert_eq!(backend.get_vf(), "");
         }
     }
     #[test]

@@ -247,7 +247,7 @@ fn filter_recent(
         let names = Rc::clone(&names);
         grid.set_filter_func(move |child| {
             let index = usize::try_from(child.index()).unwrap_or(usize::MAX);
-            let query = search.upgrade().map(|s| s.text()).unwrap_or_default();
+            let query = search.upgrade().map_or_default(|s| s.text());
             if query.trim().is_empty() {
                 return index < SHOWN;
             }

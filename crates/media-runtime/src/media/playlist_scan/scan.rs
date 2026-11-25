@@ -159,8 +159,7 @@ fn walk_dir(dir: &Path, result: &mut Vec<String>, visited: &mut HashSet<(u64, u6
             if path.is_dir() {
                 let name = path
                     .file_name()
-                    .map(|name| name.to_string_lossy().to_string())
-                    .unwrap_or_default();
+                    .map_or_default(|name| name.to_string_lossy().to_string());
                 if !name.starts_with('.') && !SKIP_DIRS.contains(&name.as_str()) {
                     walk_dir(&path, result, visited, depth + 1);
                 }

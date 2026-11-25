@@ -377,19 +377,18 @@ fn ended_event_thread_waits_for_mpv() {
 /// Settings lines across the directory; mpv also writes comment-only
 /// redirect entries for the parent directories.
 fn saved_watch_later_lines(watch_dir: &std::path::Path) -> Vec<String> {
-    std::fs::read_dir(watch_dir)
-        .map(|entries| {
-            entries
-                .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
-                .flat_map(|text| {
-                    text.lines()
-                        .filter(|line| !line.starts_with('#'))
-                        .map(str::to_owned)
-                        .collect::<Vec<_>>()
-                })
-                .collect()
+    let Ok(entries) = std::fs::read_dir(watch_dir) else {
+        return Vec::new();
+    };
+    entries
+        .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
+        .flat_map(|text| {
+            text.lines()
+                .filter(|line| !line.starts_with('#'))
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
         })
-        .unwrap_or_default()
+        .collect()
 }
 
 #[test]

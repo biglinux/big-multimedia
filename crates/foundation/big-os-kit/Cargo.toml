@@ -8,7 +8,6 @@ rust-version.workspace = true
 license.workspace = true
 description = "GTK-free OS/persistence/secret contracts for BigLinux Rust apps (subprocess, atomic storage, keyring)"
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 keywords = ["subprocess", "keyring", "storage", "biglinux"]
 categories = ["os", "filesystem"]

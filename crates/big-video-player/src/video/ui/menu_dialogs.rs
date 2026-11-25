@@ -28,7 +28,7 @@ struct ScreenshotPreparation;
 impl ScreenshotPreparation {
     fn acquire() -> Option<Self> {
         SCREENSHOT_PREPARATIONS
-            .fetch_update(
+            .try_update(
                 std::sync::atomic::Ordering::AcqRel,
                 std::sync::atomic::Ordering::Acquire,
                 |count| (count < 8).then_some(count + 1),

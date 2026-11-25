@@ -134,13 +134,10 @@ impl Column {
                 big_media_components::time::playback_time(track.duration_secs)
             }
             Self::Genre => track.genre.clone().unwrap_or_default(),
-            Self::Year => track.year.map(|year| year.to_string()).unwrap_or_default(),
-            Self::Bitrate => track
-                .bitrate
-                .map(|bps| {
-                    big_media_components::audio::labels::bitrate_kbps_label_from_bps(bps.into())
-                })
-                .unwrap_or_default(),
+            Self::Year => track.year.map_or_default(|year| year.to_string()),
+            Self::Bitrate => track.bitrate.map_or_default(|bps| {
+                big_media_components::audio::labels::bitrate_kbps_label_from_bps(bps.into())
+            }),
             Self::Format => track.format.clone().unwrap_or_default(),
             Self::Duration | Self::Rating | Self::Action => String::new(),
         }
@@ -397,9 +394,7 @@ impl ItemPresenter for TrackPresenter {
     }
 
     fn title(&self, _position: u32, item: &glib::Object) -> String {
-        track_of(item)
-            .map(|track| track.display_title().to_owned())
-            .unwrap_or_default()
+        track_of(item).map_or_default(|track| track.display_title().to_owned())
     }
 
     fn tooltip(&self, _position: u32, item: &glib::Object) -> Option<String> {

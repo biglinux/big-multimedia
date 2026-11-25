@@ -203,8 +203,7 @@ impl Adjustment {
                 let at = glib::DateTime::now_local()
                     .and_then(|now| now.add_seconds(f64::from(*secs)))
                     .and_then(|at| at.format("%H:%M"))
-                    .map(|at| at.to_string())
-                    .unwrap_or_default();
+                    .map_or_default(|at| at.to_string());
                 i18n("Stops at {time}").replace("{time}", &at)
             }
         }
@@ -408,6 +407,6 @@ mod tests {
             [Some("denoise"), Some("big-flip"), Some("source-colors")]
         );
         assert_eq!(vf_label("format=gamma=pq"), None);
-        assert!(vf_entries("").is_empty());
+        assert_eq!(vf_entries(""), Vec::<&str>::new());
     }
 }

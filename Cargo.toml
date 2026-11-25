@@ -30,10 +30,9 @@ members = [
 # runtime declare their own GPL-3.0-or-later license explicitly.
 [workspace.package]
 edition = "2024"
-rust-version = "1.98.1"
+rust-version = "1.100.0"
 license = "MIT"
 repository = "https://github.com/biglinux/big-multimedia"
-homepage = "https://github.com/biglinux/big-multimedia"
 authors = ["BigLinux contributors"]
 
 [workspace.dependencies]

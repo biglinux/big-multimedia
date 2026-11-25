@@ -674,7 +674,7 @@ mod tests {
                 .map(|tranche| tranche.indices.clone()),
             Some(vec![63])
         );
-        assert!(collected.pending.indices.is_empty());
+        assert_eq!(collected.pending.indices, Vec::<u16>::new());
         assert_eq!(tranche_indices(&[1, 0, 2, 0, 9]), vec![1, 2]);
     }
 

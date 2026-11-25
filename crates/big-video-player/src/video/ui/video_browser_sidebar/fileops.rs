@@ -180,8 +180,7 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
     };
     let current_name = old
         .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or_default(|n| n.to_string_lossy().into_owned());
 
     let spec = BigNamePromptSpec {
         title: i18n("Rename"),

@@ -58,7 +58,7 @@ fn build_handlers(
                 return false;
             }
             if pending
-                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
                     (n < 16).then_some(n + 1)
                 })
                 .is_err()

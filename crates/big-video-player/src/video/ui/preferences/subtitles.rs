@@ -252,8 +252,7 @@ fn font_row(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::ActionRo
         let family = button
             .font_desc()
             .and_then(|description| description.family())
-            .map(|family| family.to_string())
-            .unwrap_or_default();
+            .map_or_default(|family| family.to_string());
         let _ = settings.put_string(keys::SUB_FONT, &family);
         if let Some(mpv) = &mpv {
             mpv.set_sub_font(&family);

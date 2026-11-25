@@ -108,15 +108,13 @@ pub fn played_channels(
 ) -> Result<Vec<(String, String)>, FetchError> {
     resolve_channels(entries, providers, vault, &|provider| {
         let origin = provider.source.list_origin();
-        cache::read(&provider_identifier(provider))
-            .map(|text| {
-                parse_channel_list(&text, origin)
-                    .entries
-                    .into_iter()
-                    .map(|channel| channel.url)
-                    .collect()
-            })
-            .unwrap_or_default()
+        cache::read(&provider_identifier(provider)).map_or_default(|text| {
+            parse_channel_list(&text, origin)
+                .entries
+                .into_iter()
+                .map(|channel| channel.url)
+                .collect()
+        })
     })
 }
 

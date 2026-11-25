@@ -57,7 +57,7 @@ pub(crate) struct ScanAdmission {
 impl ScanAdmission {
     pub(crate) fn reserve() -> Option<Self> {
         ACTIVE_SCANS
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |count| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |count| {
                 (count < MAX_SCANS).then_some(count + 1)
             })
             .ok()
