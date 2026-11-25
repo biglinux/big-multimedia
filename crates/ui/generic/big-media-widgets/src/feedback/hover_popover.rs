@@ -18,7 +18,7 @@ thread_local! {
 
 #[derive(Default)]
 struct CloseState {
-    source: RefCell<Option<glib::SourceId>>,
+    timer: big_gtk_kit::timer::OnceTimer,
     keyboard_focus: Cell<bool>,
 }
 
@@ -235,9 +235,7 @@ fn popdown_all_others(current: &gtk::Popover, explicit_others: &[glib::WeakRef<g
 }
 
 fn cancel_pending_close(close_id: &PendingClose) {
-    if let Some(id) = close_id.source.borrow_mut().take() {
-        big_gtk_kit::source::remove(id);
-    }
+    close_id.timer.cancel();
 }
 
 fn schedule_popover_close(popover: &gtk::Popover, close_id: &PendingClose) {
@@ -247,11 +245,11 @@ fn schedule_popover_close(popover: &gtk::Popover, close_id: &PendingClose) {
     }
     let popover = popover.downgrade();
     let state = close_id.clone();
-    let id = glib::timeout_add_local_once(
+    // The timer forgets its source before this runs, so the unmap and focus
+    // signals of popdown may arm or cancel it again.
+    close_id.timer.arm(
         std::time::Duration::from_millis(DEFAULT_HOVER_CLOSE_DELAY_MS),
         move || {
-            // Clear before popdown: unmap/focus signals may re-enter this code.
-            state.source.borrow_mut().take();
             if !state.keyboard_focus.get()
                 && let Some(popover) = popover.upgrade()
             {
@@ -259,7 +257,6 @@ fn schedule_popover_close(popover: &gtk::Popover, close_id: &PendingClose) {
             }
         },
     );
-    close_id.source.borrow_mut().replace(id);
 }
 
 fn install_keyboard_access(

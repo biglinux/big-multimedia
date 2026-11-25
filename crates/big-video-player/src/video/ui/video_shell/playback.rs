@@ -166,9 +166,10 @@ impl VideoShell {
             PlayerEvent::VolumeChanged(volume) if !tv => {
                 self.controls.emit(VideoControlsBarInput::SetVolume(volume));
                 let settings = self.settings.clone();
-                self.volume_save.run(move || {
-                    settings.put_video_volume_percent(volume);
-                });
+                self.volume_save
+                    .arm(big_media_runtime::settings::VOLUME_SAVE_DELAY, move || {
+                        settings.put_video_volume_percent(volume);
+                    });
             }
             PlayerEvent::MuteChanged(muted) if !tv => {
                 self.controls.emit(VideoControlsBarInput::SetMuted(muted));

@@ -22,7 +22,6 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::player::mpv_backend::shader_gen::{self, ShaderParam};
 use crate::settings::{Settings, keys};
-use big_media_widgets::input::debounce::BigDebouncedAction as DebouncedAction;
 
 /// GPU processing: sharpen (debounced), deband, sigmoid-upscaling,
 /// correct-downscaling: all live mpv render properties.
@@ -191,7 +190,7 @@ pub(super) fn build_shaders_group(
         settings_combo.put_string(keys::BUILTIN_UPSCALER, key);
     });
 
-    let debounce = DebouncedAction::new(Duration::from_millis(300));
+    let debounce = big_gtk_kit::timer::OnceTimer::new();
     let settings_spin = settings.clone();
     // Weak back-ref: `combo`'s own handler strong-holds this intensity row, so a
     // strong capture here would form a mutual reference cycle (both leak).
@@ -214,7 +213,7 @@ pub(super) fn build_shaders_group(
             _ => {}
         }
         let mpv = Arc::clone(&mpv_spin);
-        debounce.run(move || {
+        debounce.arm(Duration::from_millis(300), move || {
             apply_builtin_upscaler(&mpv, &key, pct);
         });
     });

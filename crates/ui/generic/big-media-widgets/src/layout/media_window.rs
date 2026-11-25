@@ -586,7 +586,7 @@ pub struct BigMediaImmersionController {
     idle_timeout_ms: Cell<u64>,
     inhibit_count: Cell<u32>,
     should_hide_cursor_when_idle: Cell<bool>,
-    idle_timer: RefCell<Option<gtk::glib::SourceId>>,
+    idle_timer: big_gtk_kit::timer::OnceTimer,
     self_weak: RefCell<Weak<Self>>,
 }
 
@@ -602,7 +602,7 @@ impl BigMediaImmersionController {
             idle_timeout_ms: Cell::new(DEFAULT_IMMERSION_IDLE_TIMEOUT_MS),
             inhibit_count: Cell::new(0),
             should_hide_cursor_when_idle: Cell::new(false),
-            idle_timer: RefCell::new(None),
+            idle_timer: big_gtk_kit::timer::OnceTimer::new(),
             self_weak: RefCell::new(Weak::new()),
         });
         *controller.self_weak.borrow_mut() = Rc::downgrade(&controller);
@@ -650,20 +650,15 @@ impl BigMediaImmersionController {
         }
         let controller = self.self_weak.borrow().clone();
         let idle_timeout = std::time::Duration::from_millis(self.idle_timeout_ms.get());
-        let id = gtk::glib::timeout_add_local(idle_timeout, move || {
+        self.idle_timer.arm(idle_timeout, move || {
             if let Some(controller) = controller.upgrade() {
                 controller.hide_all();
-                controller.idle_timer.borrow_mut().take();
             }
-            gtk::glib::ControlFlow::Break
         });
-        *self.idle_timer.borrow_mut() = Some(id);
     }
 
     fn cancel_pending(&self) {
-        if let Some(source_id) = self.idle_timer.borrow_mut().take() {
-            big_gtk_kit::source::remove(source_id);
-        }
+        self.idle_timer.cancel();
     }
 
     fn guard_snapshot(&self) -> BigMediaImmersionGuardSnapshot {
@@ -740,9 +735,7 @@ impl BigMediaImmersionController {
 
 impl Drop for BigMediaImmersionController {
     fn drop(&mut self) {
-        if let Some(source_id) = self.idle_timer.borrow_mut().take() {
-            big_gtk_kit::source::remove(source_id);
-        }
+        self.idle_timer.cancel();
     }
 }
 

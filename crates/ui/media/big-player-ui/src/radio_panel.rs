@@ -131,7 +131,7 @@ pub struct RadioPanel {
     saved_urls: Rc<RefCell<HashSet<String>>>,
     filter: String,
     search_gen: u32,
-    search_debounce: Option<glib::SourceId>,
+    search_debounce: big_gtk_kit::timer::OnceTimer,
     /// The stream playing now; empty while a file plays. Its row alone offers
     /// recording, which captures whatever plays.
     playing_stream: Rc<RefCell<String>>,
@@ -141,9 +141,7 @@ pub struct RadioPanel {
 
 impl Drop for RadioPanel {
     fn drop(&mut self) {
-        if let Some(source) = self.search_debounce.take() {
-            big_gtk_kit::source::remove(source);
-        }
+        self.search_debounce.cancel();
     }
 }
 
@@ -265,7 +263,7 @@ impl Component for RadioPanel {
                 saved_urls,
                 filter: String::new(),
                 search_gen: 0,
-                search_debounce: None,
+                search_debounce: big_gtk_kit::timer::OnceTimer::new(),
                 playing_stream,
                 recording,
             },
@@ -317,9 +315,7 @@ impl Component for RadioPanel {
                 self.rebuild_list();
             }
             RadioPanelInput::SearchQueryChanged(query) => {
-                if let Some(id) = self.search_debounce.take() {
-                    big_gtk_kit::source::remove(id);
-                }
+                self.search_debounce.cancel();
                 self.filter = query.clone();
                 if query.is_empty() {
                     self.search_gen = self.search_gen.wrapping_add(1);
@@ -329,16 +325,12 @@ impl Component for RadioPanel {
                 }
                 self.rebuild_list();
                 let s = sender.input_sender().clone();
-                let id = glib::timeout_add_local_once(
-                    std::time::Duration::from_millis(500),
-                    move || {
+                self.search_debounce
+                    .arm(std::time::Duration::from_millis(500), move || {
                         let _ = s.send(RadioPanelInput::RunSearch(query));
-                    },
-                );
-                self.search_debounce = Some(id);
+                    });
             }
             RadioPanelInput::RunSearch(query) => {
-                self.search_debounce.take();
                 self.start_query(QueryKind::Name(query), &sender);
             }
             RadioPanelInput::GenreSelected(genre) => match genre {
@@ -478,21 +470,23 @@ mod lifetime_tests {
         while context.pending() {
             context.iteration(false);
         }
-        let source = context
-            .find_source_by_id(panel.model().search_debounce.as_ref().unwrap())
-            .unwrap();
+        let search = panel.model().search_debounce.clone();
+        assert!(
+            search.is_pending(),
+            "the search waits for the typing to stop"
+        );
         drop(panel);
         for _ in 0..100 {
             while context.pending() {
                 context.iteration(false);
             }
-            if source.is_destroyed() {
+            if !search.is_pending() {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
         assert!(
-            source.is_destroyed(),
+            !search.is_pending(),
             "radio debounce survived its component"
         );
     }

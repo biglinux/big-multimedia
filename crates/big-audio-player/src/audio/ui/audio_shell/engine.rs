@@ -112,9 +112,10 @@ impl AudioShell {
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = vol;
                 let settings = self.settings.clone();
-                self.volume_save.run(move || {
-                    settings.put_audio_volume_percent(vol);
-                });
+                self.volume_save
+                    .arm(big_media_runtime::settings::VOLUME_SAVE_DELAY, move || {
+                        settings.put_audio_volume_percent(vol);
+                    });
                 let muted = self.mpv.as_ref().is_some_and(|mpv| mpv.get_mute());
                 self.playback_bar.emit(volume_indicator(vol, muted));
                 self.playback_bar

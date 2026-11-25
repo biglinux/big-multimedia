@@ -563,9 +563,7 @@ impl Component for AudioShell {
                 db: None,
                 db_read: None,
                 settings,
-                volume_save: big_media_widgets::input::debounce::BigDebouncedAction::new(
-                    big_media_runtime::settings::VOLUME_SAVE_DELAY,
-                ),
+                volume_save: big_gtk_kit::timer::OnceTimer::new(),
                 sleep_timer: big_media_runtime::sleep_timer::SleepTimer::default(),
                 library_grouping: initial_grouping,
                 library_filter: String::new(),

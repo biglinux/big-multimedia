@@ -14,7 +14,6 @@ use std::time::Duration;
 use crate::i18n::{gettext_noop, i18n};
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::keys;
-use big_media_widgets::input::debounce::BigDebouncedAction as DebouncedAction;
 
 use super::{EQ_LABELS, parse_eq_bands, rebuild_filters};
 
@@ -260,7 +259,7 @@ pub fn create_equalizer_content(
                 let m = mpv.clone();
                 let gain_value_label = val_label;
                 let updating = updating_from_preset.clone();
-                let debounce = DebouncedAction::new(Duration::from_millis(150));
+                let debounce = big_gtk_kit::timer::OnceTimer::new();
                 let on_chg = on_change.clone();
                 adj.connect_value_changed(move |adj| {
                     let value = adj.value();
@@ -275,7 +274,7 @@ pub fn create_equalizer_content(
                     let s = s.clone();
                     let m = m.clone();
                     let on_chg2 = on_chg.clone();
-                    debounce.run(move || {
+                    debounce.arm(Duration::from_millis(150), move || {
                         let current = *gains.borrow();
                         commit_gains(&s, &current, m.as_deref(), on_chg2.as_ref());
                     });

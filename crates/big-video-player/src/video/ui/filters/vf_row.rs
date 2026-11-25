@@ -12,7 +12,6 @@ use adw::prelude::*;
 use big_relm4_components::input::spin_row;
 
 use crate::player::mpv_backend::MpvBackend;
-use big_media_widgets::input::debounce::BigDebouncedAction as DebouncedAction;
 
 /// Spec for a single-parameter `vf` filter row.
 pub(super) struct VfFilterSpec<F: Fn(f64) -> String + Clone + 'static> {
@@ -105,7 +104,7 @@ pub(super) fn wire_filter_expander(
             remove();
         }
     });
-    let debounce = debounce.map(DebouncedAction::new);
+    let debounce = debounce.map(|delay| (delay, big_gtk_kit::timer::OnceTimer::new()));
     // Weak: the expander owns the value widgets whose handlers keep this
     // callback, so a strong capture would be a cycle that leaks on close.
     let expander = expander.downgrade();
@@ -118,9 +117,9 @@ pub(super) fn wire_filter_expander(
         }
         match &debounce {
             // Switched off before the delay ends: nothing to reapply.
-            Some(debounce) => {
+            Some((delay, timer)) => {
                 let (apply, expander) = (apply.clone(), expander.clone());
-                debounce.run(move || {
+                timer.arm(*delay, move || {
                     if expander
                         .upgrade()
                         .is_some_and(|row| row.enables_expansion())

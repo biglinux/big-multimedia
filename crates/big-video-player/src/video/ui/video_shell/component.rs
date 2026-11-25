@@ -667,9 +667,7 @@ impl Component for VideoShell {
                 video_start,
                 duration_secs: 0.0,
                 settings,
-                volume_save: big_media_widgets::input::debounce::BigDebouncedAction::new(
-                    big_media_runtime::settings::VOLUME_SAVE_DELAY,
-                ),
+                volume_save: big_gtk_kit::timer::OnceTimer::new(),
                 theme,
                 video_transform,
                 osd,

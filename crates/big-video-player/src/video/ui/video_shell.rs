@@ -158,7 +158,7 @@ pub struct VideoShell {
     /// Player settings (passed to the on-demand filters/shortcuts dialogs).
     settings: Settings,
     /// Saves the volume once it stays put, not on every slider step.
-    volume_save: big_media_widgets::input::debounce::BigDebouncedAction,
+    volume_save: big_gtk_kit::timer::OnceTimer,
     /// OSD palette and layout CSS, re-applied by the Appearance dialog.
     theme: big_media_widgets::theme::CssSlot,
     /// Live transform state for values mpv does not expose back directly
