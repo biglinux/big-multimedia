@@ -275,12 +275,13 @@ impl Component for VideoControlsBar {
         seek_row.append(&position_button);
 
         let seek_adj = gtk::Adjustment::new(0.0, 0.0, 1.0, 0.01, 0.1, 0.0);
-        let seek_bar = gtk::Scale::builder()
-            .adjustment(&seek_adj)
-            .hexpand(true)
-            .draw_value(false)
-            .css_classes(["seek-scale"])
-            .build();
+        let seek_bar = big_gtk_kit::slider::build(
+            gtk::Scale::builder()
+                .adjustment(&seek_adj)
+                .hexpand(true)
+                .draw_value(false)
+                .css_classes(["seek-scale"]),
+        );
         seek_bar.update_property(&[gtk::accessible::Property::Label(&i18n("Seek position"))]);
 
         // Trim mode swaps the GtkScale for a dedicated cut timeline (a fully-owned

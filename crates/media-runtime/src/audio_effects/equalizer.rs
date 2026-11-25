@@ -229,13 +229,14 @@ pub fn create_equalizer_content(
             band_box.append(&freq_label);
 
             let adj = gtk::Adjustment::new(initial_gains[i], -12.0, 12.0, 0.5, 1.0, 0.0);
-            let scale = gtk::Scale::builder()
-                .orientation(gtk::Orientation::Vertical)
-                .adjustment(&adj)
-                .inverted(true)
-                .draw_value(false)
-                .height_request(160)
-                .build();
+            let scale = big_gtk_kit::slider::build(
+                gtk::Scale::builder()
+                    .orientation(gtk::Orientation::Vertical)
+                    .adjustment(&adj)
+                    .inverted(true)
+                    .draw_value(false)
+                    .height_request(160),
+            );
             scale.add_mark(0.0, gtk::PositionType::Right, None);
             let frequency = match EQ_LABELS[i].strip_suffix('k') {
                 Some(khz) => format!("{khz} kHz"),

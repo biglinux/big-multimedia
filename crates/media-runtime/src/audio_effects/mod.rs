@@ -302,7 +302,7 @@ fn detection_controls(level: i32, names: &[String; 5]) -> (gtk::Box, gtk::Label,
             .build(),
     );
     heading.append(&level_name);
-    let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 1.0, 5.0, 1.0);
+    let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 1.0, 5.0, 1.0);
     scale.set_round_digits(0);
     scale.set_draw_value(false);
     scale.set_value(f64::from(level));
@@ -341,3 +341,4 @@ mod tests {
         assert_eq!(gains[3..], [0.0; 7]);
     }
 }
+

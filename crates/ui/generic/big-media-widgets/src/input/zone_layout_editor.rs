@@ -414,11 +414,12 @@ impl BigZoneLayoutEditor {
         for bar in &spec.bars {
             if bar.decoration.seek_slider {
                 // A picture of the seek bar, not a control.
-                let seek = gtk::Scale::builder()
-                    .orientation(gtk::Orientation::Horizontal)
-                    .adjustment(&gtk::Adjustment::new(35.0, 0.0, 100.0, 1.0, 0.0, 0.0))
-                    .accessible_role(gtk::AccessibleRole::Presentation)
-                    .build();
+                let seek = big_gtk_kit::slider::build(
+                    gtk::Scale::builder()
+                        .orientation(gtk::Orientation::Horizontal)
+                        .adjustment(&gtk::Adjustment::new(35.0, 0.0, 100.0, 1.0, 0.0, 0.0))
+                        .accessible_role(gtk::AccessibleRole::Presentation),
+                );
                 seek.set_sensitive(false);
                 seek.add_css_class("zle-seek");
                 layout_box.append(&seek);

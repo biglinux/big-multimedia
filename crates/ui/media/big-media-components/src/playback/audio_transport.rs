@@ -513,12 +513,13 @@ fn build_seek_row(
         .css_classes(["caption"])
         .build();
     let adjustment = gtk::Adjustment::new(0.0, 0.0, 100.0, 5.0, 0.0, 0.0);
-    let seek_bar = gtk::Scale::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .draw_value(false)
-        .hexpand(true)
-        .adjustment(&adjustment)
-        .build();
+    let seek_bar = big_gtk_kit::slider::build(
+        gtk::Scale::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .draw_value(false)
+            .hexpand(true)
+            .adjustment(&adjustment),
+    );
     big_gtk_kit::tooltip::name_control(&seek_bar, &labels.seek);
     let cut_timeline = CutTimeline::new(&labels.cut_timeline);
     cut_timeline.set_tooltip_text(Some(&labels.cut_timeline));

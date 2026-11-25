@@ -363,12 +363,13 @@ fn slider_scale(
     title: &str,
     adjustment: &gtk::Adjustment,
 ) -> gtk::Scale {
-    let scale = gtk::Scale::builder()
-        .adjustment(adjustment)
-        .draw_value(false)
-        .hexpand(true)
-        .width_request(resolved.scale_width_request)
-        .build();
+    let scale = big_gtk_kit::slider::build(
+        gtk::Scale::builder()
+            .adjustment(adjustment)
+            .draw_value(false)
+            .hexpand(true)
+            .width_request(resolved.scale_width_request),
+    );
     scale.set_digits(resolved.digits);
     scale.update_property(&[gtk::accessible::Property::Label(title)]);
     scale.add_mark(

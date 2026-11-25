@@ -220,7 +220,7 @@ pub fn build_voice_popover(
     let (popover, column) =
         build_vertical_popover_shell(parent, &voice_spec.title, voice_spec.shell_spacing);
 
-    let scale = gtk::Scale::with_range(
+    let scale = big_gtk_kit::slider::with_range(
         gtk::Orientation::Vertical,
         voice_spec.scale_minimum_percent,
         voice_spec.scale_maximum_percent,
@@ -468,7 +468,7 @@ mod tests {
     #[ignore = "requires an isolated GTK session"]
     fn volume_trough_follows_a_new_maximum() {
         gtk::init().expect("isolated GTK session");
-        let scale = gtk::Scale::with_range(gtk::Orientation::Vertical, 0.0, 150.0, 1.0);
+        let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Vertical, 0.0, 150.0, 1.0);
         scale.set_value(120.0);
         let trough = big_gtk_kit::css::provider();
         let color = volume_trough_color(120.0, 150.0);
