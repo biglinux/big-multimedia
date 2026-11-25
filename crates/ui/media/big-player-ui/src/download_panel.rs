@@ -14,8 +14,8 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
 use big_media_components::bytes;
-use big_relm4_components::feedback::tooltip;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::download::transfer::{ExistingDestination, download_file};

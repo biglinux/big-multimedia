@@ -181,11 +181,7 @@ pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActio
         .iter()
         .map(String::as_str)
         .collect::<Vec<_>>();
-    let button = big_relm4_components::feedback::tooltip::icon_button(
-        &spec.icon_name,
-        &spec.label,
-        &class_refs,
-    );
+    let button = big_gtk_kit::tooltip::icon_button(&spec.icon_name, &spec.label, &class_refs);
     let root = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     root.set_valign(gtk::Align::Center);
     root.append(&button);

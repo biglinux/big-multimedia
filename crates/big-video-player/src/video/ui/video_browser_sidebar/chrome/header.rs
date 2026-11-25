@@ -1,9 +1,9 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_gtk_kit::tooltip;
 use big_media_widgets::layout::sidebar_header::{BigSidebarHeader, BigSidebarHeaderSpec};
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::file_dialog::{self, FileRequest};
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use gtk::{gio, glib};
 

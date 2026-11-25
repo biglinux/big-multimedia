@@ -1,7 +1,7 @@
 //! Writing a playlist to a file: the save picker and the result alert both
 //! players show.
 
-use big_relm4_components::file_dialog::FileRequest;
+use big_gtk_kit::file_dialog::FileRequest;
 use gtk::glib;
 
 use crate::i18n::i18n;

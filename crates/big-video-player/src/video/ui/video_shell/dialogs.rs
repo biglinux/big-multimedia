@@ -126,15 +126,15 @@ impl VideoShell {
             log::warn!("video open-file dialog ignored before shell input registration");
             return;
         };
-        big_relm4_components::file_dialog::present_multiple(
+        big_gtk_kit::file_dialog::present_multiple(
             Some(root.upcast_ref::<gtk::Window>()),
-            big_relm4_components::file_dialog::FileRequest::open_files()
+            big_gtk_kit::file_dialog::FileRequest::open_files()
                 .titled(i18n("Open Video"))
                 .offering_suffixes(i18n("Video files"), VIDEO_EXTENSIONS)
                 .offering_suffixes(i18n("Playlist files"), PLAYLIST_EXTENSIONS)
                 .offering(i18n("All files"), &["*"]),
             move |answer| {
-                let paths = big_relm4_components::file_dialog::local_paths(answer);
+                let paths = big_gtk_kit::file_dialog::local_paths(answer);
                 if paths.is_empty() {
                     return;
                 }

@@ -25,7 +25,7 @@ mod logos;
 mod providers_dialog;
 mod xtream;
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::atomic::AtomicBool;

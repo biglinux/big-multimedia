@@ -8,8 +8,8 @@
 //! a dialog in the audio player, [`present_tv_dialog`]), the card over the
 //! video, and the transport controls, which drive the TV while it plays.
 
+use big_gtk_kit::tooltip;
 use big_media_components::playback::set_play_pause;
-use big_relm4_components::feedback::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;

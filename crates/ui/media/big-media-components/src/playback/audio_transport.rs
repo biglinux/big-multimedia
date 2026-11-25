@@ -14,7 +14,7 @@
 //! `big-media-runtime`).
 
 use adw::prelude::*;
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use relm4::gtk;
 
 use super::cut_timeline::CutTimeline;
@@ -519,7 +519,7 @@ fn build_seek_row(
         .hexpand(true)
         .adjustment(&adjustment)
         .build();
-    big_relm4_components::feedback::tooltip::name_control(&seek_bar, &labels.seek);
+    big_gtk_kit::tooltip::name_control(&seek_bar, &labels.seek);
     let cut_timeline = CutTimeline::new(&labels.cut_timeline);
     cut_timeline.set_tooltip_text(Some(&labels.cut_timeline));
     let bar_stack = gtk::Stack::builder().hexpand(true).build();

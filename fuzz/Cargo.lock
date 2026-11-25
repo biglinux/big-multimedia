@@ -254,16 +254,19 @@ version = "0.1.0"
 [[package]]
 name = "big-gtk-kit"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=3c9a4a54332cf25675b3e794dc670623707594f0#3c9a4a54332cf25675b3e794dc670623707594f0"
+source = "git+file:///code/big-gtk-kit?rev=78d45583a1b2dab0b95a054d3891ca8770d9ef08#78d45583a1b2dab0b95a054d3891ca8770d9ef08"
 dependencies = [
+ "futures-channel",
+ "gdk4-wayland",
  "gtk4",
  "libadwaita",
+ "log",
 ]
 
 [[package]]
 name = "big-image"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=3c9a4a54332cf25675b3e794dc670623707594f0#3c9a4a54332cf25675b3e794dc670623707594f0"
+source = "git+file:///code/big-gtk-kit?rev=78d45583a1b2dab0b95a054d3891ca8770d9ef08#78d45583a1b2dab0b95a054d3891ca8770d9ef08"
 dependencies = [
  "async-global-executor",
  "big-os-kit",
@@ -400,7 +403,7 @@ dependencies = [
 [[package]]
 name = "big-os-kit"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=3c9a4a54332cf25675b3e794dc670623707594f0#3c9a4a54332cf25675b3e794dc670623707594f0"
+source = "git+file:///code/big-gtk-kit?rev=78d45583a1b2dab0b95a054d3891ca8770d9ef08#78d45583a1b2dab0b95a054d3891ca8770d9ef08"
 dependencies = [
  "base64",
  "bon",
@@ -436,7 +439,7 @@ dependencies = [
 [[package]]
 name = "big-relm4-components"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=3c9a4a54332cf25675b3e794dc670623707594f0#3c9a4a54332cf25675b3e794dc670623707594f0"
+source = "git+file:///code/big-gtk-kit?rev=78d45583a1b2dab0b95a054d3891ca8770d9ef08#78d45583a1b2dab0b95a054d3891ca8770d9ef08"
 dependencies = [
  "big-gtk-kit",
  "big-image",
@@ -1241,7 +1244,7 @@ dependencies = [
 [[package]]
 name = "glycin"
 version = "3.1.0"
-source = "git+file:///code/big-gtk-kit?rev=3c9a4a54332cf25675b3e794dc670623707594f0#3c9a4a54332cf25675b3e794dc670623707594f0"
+source = "git+file:///code/big-gtk-kit?rev=78d45583a1b2dab0b95a054d3891ca8770d9ef08#78d45583a1b2dab0b95a054d3891ca8770d9ef08"
 dependencies = [
  "async-fs",
  "async-global-executor",

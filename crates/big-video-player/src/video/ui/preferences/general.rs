@@ -2,8 +2,8 @@
 //! lock, screenshots, and the reset-everything action.
 
 use adw::prelude::*;
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::file_dialog::{self, FileRequest};
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_gtk_kit::tooltip;
 use std::sync::Arc;
 
 use crate::i18n::i18n;

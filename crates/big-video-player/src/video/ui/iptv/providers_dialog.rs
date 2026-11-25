@@ -15,6 +15,7 @@ use std::sync::atomic::AtomicBool;
 
 use crate::media::iptv::keyring::{SecretService, Vault};
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_media_widgets::list::bounded_list_box::{
@@ -24,7 +25,6 @@ use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_media_widgets::list::editable_action_row::{
     BigEditableActionRow, BigEditableActionRowSpec,
 };
-use big_relm4_components::feedback::tooltip;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::layout::{
     dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,

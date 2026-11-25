@@ -368,7 +368,7 @@ fn update_maximize_restore_button(
     }
     if let Some((maximize, restore)) = &*labels.borrow() {
         let label = if is_maximized { restore } else { maximize };
-        big_relm4_components::feedback::tooltip::name_control(button, label);
+        big_gtk_kit::tooltip::name_control(button, label);
     }
 }
 

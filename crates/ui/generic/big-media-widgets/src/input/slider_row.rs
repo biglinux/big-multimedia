@@ -7,7 +7,7 @@ use adw::prelude::*;
 use relm4::gtk;
 
 use super::preference_cards::{BigSpinRange, finite_or};
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 
 const DEFAULT_SCALE_WIDTH: i32 = 200;
 const DEFAULT_VALUE_WIDTH_CHARS: i32 = 5;

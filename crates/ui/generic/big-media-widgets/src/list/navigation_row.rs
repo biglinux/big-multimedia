@@ -6,7 +6,7 @@
 use adw::prelude::*;
 use relm4::gtk;
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 
 use super::row_core::{action_label_or_title, row_text};
 

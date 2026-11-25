@@ -3,7 +3,7 @@
 
 //! Plain context popover with flat action rows.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use relm4::gtk;
 use relm4::gtk::gdk;
 use relm4::gtk::prelude::*;

@@ -10,8 +10,8 @@ use std::rc::Rc;
 use adw::prelude::*;
 use relm4::ComponentSender;
 
+use big_gtk_kit::tooltip;
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_relm4_components::feedback::tooltip;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::layout::{
     dialog_page::{BigDialogPage, focus_when_shown},

@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use super::*;
 use crate::video::ui::appearance::layout::{CONTROLS, OsdControl, ZONE_KEYS};
+use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover,
     setup_exclusive_hover_popover_group, volume_icon_name,
@@ -11,7 +12,6 @@ use big_media_widgets::layout::action_popover::{
     BigMenuActionItem, attach_popover_to_button, build_flat_action_popover,
 };
 use big_media_widgets::layout::zone_applier::apply_zone_layout;
-use big_relm4_components::feedback::tooltip;
 
 #[cfg(all(test, not(miri)))]
 use big_media_widgets::layout::action_popover::build_flat_menu_model;

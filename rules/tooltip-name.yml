@@ -1,7 +1,7 @@
 id: tooltip-name
 language: rust
 severity: error
-message: Name a control with big_relm4_components::feedback::tooltip::name_control
+message: Name a control with big_gtk_kit::tooltip::name_control
 note: The tooltip a person reads and the label a screen reader announces are one name, set in one place.
 rule:
   kind: expression_statement

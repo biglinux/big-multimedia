@@ -9,6 +9,7 @@ use super::render::{
     FastRenderContextSlot, VideoRealizeOptions, VideoStart, wire_close, wire_realize,
 };
 use super::*;
+use big_gtk_kit::tooltip;
 use big_media_components::surface::{
     BigMediaChrome, BigMediaChromePlacement, BigMediaOverlayStack, MediaNotice, create_media_root,
     toggle_surface_fullscreened,
@@ -19,7 +20,6 @@ use big_media_widgets::layout::action_popover::{
     BigHamburgerMenuSpec, BigMenuActionItem, build_flat_action_popover_button,
 };
 use big_media_widgets::theme::CssSlot;
-use big_relm4_components::feedback::tooltip;
 
 impl Component for VideoShell {
     type Init = ();

@@ -4,12 +4,12 @@
 //! (save-as, clear, open-files). The list's columns live in `track_list`.
 
 use adw::prelude::*;
+use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::layout::{
     name_prompt::{prompt_name, trimmed_name},
     toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec},
 };
-use big_relm4_components::file_dialog::{self, FileRequest};
 use gtk::gio;
 use relm4::ComponentSender;
 
@@ -75,11 +75,8 @@ pub(super) fn build_toolbar(
     );
 
     // A native menu: grouped, with each action's shortcut beside it.
-    let menu_button = big_relm4_components::feedback::tooltip::icon_menu_button(
-        "open-menu-symbolic",
-        &i18n("Main Menu"),
-        &["flat"],
-    );
+    let menu_button =
+        big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main Menu"), &["flat"]);
     menu_button.set_popover(Some(
         &big_relm4_components::layout::hamburger_menu::popover_menu(Some(main_menu().upcast_ref())),
     ));
@@ -88,7 +85,7 @@ pub(super) fn build_toolbar(
     bar.pack_end(&menu_button);
 
     // While the sidebar is folded, this bar is the window's only title row.
-    let sidebar_button = big_relm4_components::feedback::tooltip::icon_toggle_button(
+    let sidebar_button = big_gtk_kit::tooltip::icon_toggle_button(
         "sidebar-show-symbolic",
         &i18n("Show Sidebar"),
         false,

@@ -11,7 +11,7 @@
 //! Push-model: subscription CRUD, podcast search (network) and feed-title
 //! fetches are internal; selecting a feed emits `PodcastPanelOutput::LoadFeed`.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;

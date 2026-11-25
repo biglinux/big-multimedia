@@ -13,7 +13,7 @@
 
 use super::adjustments::{Adjustment, changes_summary, detect};
 use super::*;
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 
 mod recent;
 use recent::recent_page;
@@ -583,7 +583,7 @@ impl VideoShell {
                 .child(&content)
                 .css_classes(["settings-link"])
                 .build();
-            big_relm4_components::feedback::tooltip::name_control(&link, &label);
+            big_gtk_kit::tooltip::name_control(&link, &label);
             let sender = sender.clone();
             link.connect_clicked(move |link| {
                 let _ = link.activate_action(action, None);

@@ -7,7 +7,7 @@
 //! resize the lyrics/playlist split. Manual `impl Component` idiom.
 
 use adw::prelude::*;
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use gtk::pango;
 use relm4::{Component, ComponentParts, ComponentSender};
 
@@ -167,7 +167,7 @@ fn build_header(sender: &ComponentSender<LyricsPanel>) -> gtk::Box {
             ("view-fullscreen-symbolic", i18n("Show only lyrics"))
         };
         button.set_icon_name(icon);
-        big_relm4_components::feedback::tooltip::name_control(button, &label);
+        big_gtk_kit::tooltip::name_control(button, &label);
         let _ = s.output(LyricsPanelOutput::ExpandToggled(active));
     });
     header.append(&expand_button);

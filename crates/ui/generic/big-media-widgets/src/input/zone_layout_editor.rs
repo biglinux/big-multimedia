@@ -17,7 +17,7 @@
 //! only weak widget refs (no widget⇄closure strong cycle), so dropping the
 //! editor finalizes the whole subtree.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;

@@ -15,8 +15,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
 use big_player_ui::media_list::{MediaListView, MediaRow, RowImage};
-use big_relm4_components::feedback::tooltip;
 use relm4::ComponentSender;
 
 use crate::i18n::{i18n, ni18n};

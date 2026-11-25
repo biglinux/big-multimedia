@@ -61,6 +61,7 @@ use crate::player::mpv_backend::{
 };
 use crate::player::queue::{PlayQueue, RepeatMode};
 use crate::settings::{Settings, keys};
+use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_app::mpris::{
     CommandCallback, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
@@ -87,7 +88,6 @@ use big_player_ui::playback_bar::{
 use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
 use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
-use big_relm4_components::file_dialog::{self, FileRequest};
 
 /// Relm4 root component: the audio window + its child component tree + the
 /// shell-owned play queue.

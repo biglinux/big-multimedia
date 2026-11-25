@@ -12,7 +12,7 @@
 //! are data from another process: only absolute paths to videos that are
 //! there now are shown.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
@@ -745,12 +745,12 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
                 return;
             };
             let state = state.clone();
-            big_relm4_components::file_dialog::present(
+            big_gtk_kit::file_dialog::present(
                 Some(window.upcast_ref::<gtk::Window>()),
-                big_relm4_components::file_dialog::FileRequest::select_folder()
+                big_gtk_kit::file_dialog::FileRequest::select_folder()
                     .titled(i18n("Add a Video Folder")),
                 move |answer| {
-                    let Some(folder) = big_relm4_components::file_dialog::local_path(answer) else {
+                    let Some(folder) = big_gtk_kit::file_dialog::local_path(answer) else {
                         return;
                     };
                     let folder = folder.to_string_lossy().into_owned();

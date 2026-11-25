@@ -1,11 +1,11 @@
 //! Binds equalizer dialog to app settings/mpv callbacks.
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
 use big_media_widgets::layout::secondary_window::secondary_window;
 use big_media_widgets::layout::toolbar_pane::{
     BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
 };
-use big_relm4_components::feedback::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;

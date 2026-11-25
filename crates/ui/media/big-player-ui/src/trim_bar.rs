@@ -8,10 +8,10 @@
 use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
+use big_gtk_kit::tooltip;
 use big_media_components::time;
 use big_media_data::i18n::i18n;
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
-use big_relm4_components::feedback::tooltip;
 
 use crate::cut_list::{Cut, CutList};
 

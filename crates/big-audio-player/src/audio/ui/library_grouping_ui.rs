@@ -8,8 +8,8 @@
 //! (no hand-rolled `glib::timeout`).
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
 use big_media_widgets::list::signal_factory;
-use big_relm4_components::feedback::tooltip;
 use gtk::glib;
 use relm4::ComponentSender;
 
@@ -107,7 +107,7 @@ fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingCo
         .build();
     // GtkDropDown does not surface its accessible name reliably, so set it in
     // code for screen readers; a tooltip mirrors it for sighted users.
-    big_relm4_components::feedback::tooltip::name_control(&dropdown, &i18n("Library view mode"));
+    big_gtk_kit::tooltip::name_control(&dropdown, &i18n("Library view mode"));
     dropdown.set_list_factory(Some(&dropdown_list_factory()));
 
     let out = sender.clone();
@@ -209,12 +209,11 @@ fn build_add_folder_button(sender: &ComponentSender<LibraryPanel>) -> gtk::Butto
     add_folder_button.connect_clicked(move |button| {
         let parent = button.root().and_downcast::<gtk::Window>();
         let out = out.clone();
-        big_relm4_components::file_dialog::present(
+        big_gtk_kit::file_dialog::present(
             parent.as_ref(),
-            big_relm4_components::file_dialog::FileRequest::select_folder()
-                .titled(i18n("Add music folder")),
+            big_gtk_kit::file_dialog::FileRequest::select_folder().titled(i18n("Add music folder")),
             move |answer| {
-                let Some(path) = big_relm4_components::file_dialog::local_path(answer) else {
+                let Some(path) = big_gtk_kit::file_dialog::local_path(answer) else {
                     return;
                 };
                 let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });

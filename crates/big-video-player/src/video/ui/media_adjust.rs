@@ -14,7 +14,7 @@
 //! The pure slider-spec → range/default mapping is exercised by the unit tests
 //! at the bottom (range monotonicity + default-in-range invariants).
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
