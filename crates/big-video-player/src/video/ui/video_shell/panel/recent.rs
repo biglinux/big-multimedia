@@ -103,8 +103,10 @@ fn recent_card(
         let sender = sender.clone();
         let path = entry.path.clone();
         card.connect_clicked(move |_| {
-            sender.input(VideoShellInput::OpenFiles(vec![path.clone()]));
-            sender.input(VideoShellInput::ClosePanel);
+            let _ = sender
+                .input_sender()
+                .send(VideoShellInput::OpenFiles(vec![path.clone()]));
+            let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
         });
     }
     if playback::is_remote_uri(&entry.path) {
@@ -223,7 +225,7 @@ fn recent_search(
         let sender = sender.clone();
         move |search| {
             if search.text().is_empty() {
-                sender.input(VideoShellInput::ClosePanel);
+                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
             } else {
                 search.set_text("");
             }

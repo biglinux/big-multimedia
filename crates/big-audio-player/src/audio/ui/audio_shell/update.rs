@@ -322,7 +322,9 @@ impl AudioShell {
                         )
                     )),
                 }
-                sender.input(AudioShellInput::RefreshPlaylists);
+                let _ = sender
+                    .input_sender()
+                    .send(AudioShellInput::RefreshPlaylists);
             }
             AudioShellInput::ShowSleepTimer => self.show_sleep_timer(&sender),
             AudioShellInput::ConvertTrack => self.open_in_converter(&[]),

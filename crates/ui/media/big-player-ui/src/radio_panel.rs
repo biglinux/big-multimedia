@@ -216,7 +216,11 @@ impl Component for RadioPanel {
         let list = MediaListView::new(
             {
                 let sender = sender.clone();
-                move |url| sender.input(RadioPanelInput::PlayClicked(url.to_owned()))
+                move |url| {
+                    let _ = sender
+                        .input_sender()
+                        .send(RadioPanelInput::PlayClicked(url.to_owned()));
+                }
             },
             widgets::row_suffix_builder(&sender, &saved_urls, &playing_stream, &recording),
         );

@@ -399,7 +399,9 @@ fn add_leaf_menu_items(
         // "Track Info" opens the panel-owned tag editor (opened via an Input).
         let (input_sender, track) = (sender.clone(), track.clone());
         menu.append_button(i18n("Track Info"), &[], move || {
-            input_sender.input(LibraryPanelInput::EditTags(track.clone()));
+            let _ = input_sender
+                .input_sender()
+                .send(LibraryPanelInput::EditTags(track.clone()));
         });
     }
 }

@@ -319,10 +319,12 @@ impl VideoShell {
             .flatten();
             // Nothing playable still answers, so a launch that skipped the
             // welcome screen can bring it back.
-            sender.input(VideoShellInput::PlaylistResolved {
-                list: resolved.unwrap_or_default(),
-                generation,
-            });
+            let _ = sender
+                .input_sender()
+                .send(VideoShellInput::PlaylistResolved {
+                    list: resolved.unwrap_or_default(),
+                    generation,
+                });
         });
     }
 

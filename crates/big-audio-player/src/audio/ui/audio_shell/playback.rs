@@ -72,7 +72,7 @@ impl AudioShell {
                     .emit(AudioPlaybackBarInput::SetShuffleActive(active));
             }
             AudioPlaybackBarOutput::ShowTrimExport => {
-                sender.input(AudioShellInput::ShowTrimExport);
+                let _ = sender.input_sender().send(AudioShellInput::ShowTrimExport);
             }
             AudioPlaybackBarOutput::SpeedChanged(speed) => {
                 if let Some(mpv) = &self.mpv {

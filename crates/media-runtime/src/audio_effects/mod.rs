@@ -341,4 +341,3 @@ mod tests {
         assert_eq!(gains[3..], [0.0; 7]);
     }
 }
-

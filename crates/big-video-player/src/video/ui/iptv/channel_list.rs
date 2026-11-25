@@ -65,10 +65,12 @@ impl ChannelListView {
                     .iter()
                     .find(|c| c.url == url)
                     .map_or_else(|| url.to_string(), |c| c.name.clone());
-                sender.input(VideoIptvBrowserInput::PlayChannel {
-                    url: url.to_string(),
-                    title,
-                });
+                let _ = sender
+                    .input_sender()
+                    .send(VideoIptvBrowserInput::PlayChannel {
+                        url: url.to_string(),
+                        title,
+                    });
             }
         };
 
@@ -101,7 +103,9 @@ impl ChannelListView {
                 favorite_button.connect_toggled(move |button| {
                     let now_starred = favorites.borrow_mut().toggle(&url);
                     button.set_icon_name(star_icon(now_starred));
-                    sender.input(VideoIptvBrowserInput::FavoriteToggled);
+                    let _ = sender
+                        .input_sender()
+                        .send(VideoIptvBrowserInput::FavoriteToggled);
                 });
                 vec![favorite_button.upcast()]
             }

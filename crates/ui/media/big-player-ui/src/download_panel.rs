@@ -121,7 +121,9 @@ impl Component for DownloadQueuePanel {
         );
         clear_button.set_has_frame(false);
         let s = sender.clone();
-        clear_button.connect_clicked(move |_| s.input(DownloadQueueInput::ClearFinished));
+        clear_button.connect_clicked(move |_| {
+            let _ = s.input_sender().send(DownloadQueueInput::ClearFinished);
+        });
         header.append(&clear_button);
 
         let close_button = tooltip::icon_button(
@@ -131,7 +133,9 @@ impl Component for DownloadQueuePanel {
         );
         close_button.set_has_frame(false);
         let s = sender.clone();
-        close_button.connect_clicked(move |_| s.input(DownloadQueueInput::Hide));
+        close_button.connect_clicked(move |_| {
+            let _ = s.input_sender().send(DownloadQueueInput::Hide);
+        });
         header.append(&close_button);
 
         panel.append(&header);
@@ -289,7 +293,7 @@ impl DownloadQueuePanel {
         }
         let s = sender.clone();
         let id = gtk::glib::timeout_add_local(std::time::Duration::from_millis(500), move || {
-            s.input(DownloadQueueInput::Tick);
+            let _ = s.input_sender().send(DownloadQueueInput::Tick);
             gtk::glib::ControlFlow::Continue
         });
         self.timer = Some(id);

@@ -29,7 +29,9 @@ impl PlaylistPanel {
             let sender = sender.clone();
             move |_, key, _, _| {
                 if key == gtk::gdk::Key::Escape {
-                    sender.input(VideoShellInput::HidePlaylistPanel);
+                    let _ = sender
+                        .input_sender()
+                        .send(VideoShellInput::HidePlaylistPanel);
                     return glib::Propagation::Stop;
                 }
                 glib::Propagation::Proceed
@@ -54,7 +56,9 @@ impl PlaylistPanel {
                     return glib::Propagation::Proceed;
                 };
                 if search.text().is_empty() {
-                    sender.input(VideoShellInput::HidePlaylistPanel);
+                    let _ = sender
+                        .input_sender()
+                        .send(VideoShellInput::HidePlaylistPanel);
                 } else {
                     search.set_text("");
                 }

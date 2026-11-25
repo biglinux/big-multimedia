@@ -62,7 +62,9 @@ pub(super) fn install_window_actions(
     for (name, message) in pairs {
         let sender = sender.clone();
         let message = *message;
-        big_media_app::desktop::install_action(&actions, name, move || sender.input(message()));
+        big_media_app::desktop::install_action(&actions, name, move || {
+            let _ = sender.input_sender().send(message());
+        });
     }
     // Stream Quality (yt-dlp format picker) only applies to online/streamed
     // media: start disabled; the shell enables it on a remote `FileLoaded` and
@@ -157,7 +159,9 @@ fn welcome_button(
     );
     button.set_halign(gtk::Align::Center);
     let sender = sender.clone();
-    button.connect_clicked(move |_| sender.input(message()));
+    button.connect_clicked(move |_| {
+        let _ = sender.input_sender().send(message());
+    });
     button
 }
 

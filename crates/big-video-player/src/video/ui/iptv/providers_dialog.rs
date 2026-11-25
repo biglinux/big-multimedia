@@ -91,7 +91,9 @@ pub(super) fn present_providers_dialog(
 
     let sender = sender.clone();
     dialog.connect_closed(move |_| {
-        sender.input(VideoIptvBrowserInput::ProvidersChanged);
+        let _ = sender
+            .input_sender()
+            .send(VideoIptvBrowserInput::ProvidersChanged);
     });
     dialog.present();
 }

@@ -227,7 +227,9 @@ pub(super) fn paste_and_play(root: &gtk::Box, sender: &ComponentSender<VideoShel
             path.is_file().then(|| path.to_string_lossy().into_owned())
         });
         if let Some(target) = target {
-            sender.input(VideoShellInput::OpenFiles(vec![target]));
+            let _ = sender
+                .input_sender()
+                .send(VideoShellInput::OpenFiles(vec![target]));
         }
     });
 }

@@ -166,12 +166,16 @@ pub(super) fn wire_video_input(
                         .any(|widget| widget.has_css_class("settings-panel"))
                 });
             if n_press == 1 && !on_panel {
-                sender.input(VideoShellInput::ClosePanel);
-                sender.input(VideoShellInput::HidePlaylistPanel);
+                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::HidePlaylistPanel);
             }
             if n_press == 2 {
                 gesture.set_state(gtk::EventSequenceState::Claimed);
-                sender.input(VideoShellInput::ToggleFullscreen);
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::ToggleFullscreen);
             }
         });
     }

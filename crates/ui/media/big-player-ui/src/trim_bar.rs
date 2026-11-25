@@ -205,7 +205,9 @@ impl Component for TrimBar {
         mark_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(TrimBarInput::MarkHere)
+            move |_| {
+                let _ = sender.input_sender().send(TrimBarInput::MarkHere);
+            }
         ));
 
         let clear_button = tooltip::icon_button(
@@ -216,7 +218,9 @@ impl Component for TrimBar {
         clear_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(TrimBarInput::ClearSegments)
+            move |_| {
+                let _ = sender.input_sender().send(TrimBarInput::ClearSegments);
+            }
         ));
 
         let play_selection_button = tooltip::icon_toggle_button(
@@ -269,7 +273,9 @@ impl Component for TrimBar {
         export_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(TrimBarInput::RequestExport)
+            move |_| {
+                let _ = sender.input_sender().send(TrimBarInput::RequestExport);
+            }
         ));
 
         let exit_button = tooltip::icon_button(
@@ -393,7 +399,9 @@ fn build_segment_chip(
     {
         let sender = sender.clone();
         let id = segment.id;
-        delete_button.connect_clicked(move |_| sender.input(TrimBarInput::DeleteSegment(id)));
+        delete_button.connect_clicked(move |_| {
+            let _ = sender.input_sender().send(TrimBarInput::DeleteSegment(id));
+        });
     }
 
     chip.append(&edit_button);

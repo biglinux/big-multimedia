@@ -170,14 +170,16 @@ impl SettingsPanel {
 
         back.connect_clicked({
             let sender = sender.clone();
-            move |_| sender.input(VideoShellInput::PanelBack)
+            move |_| {
+                let _ = sender.input_sender().send(VideoShellInput::PanelBack);
+            }
         });
         let keys = gtk::EventControllerKey::new();
         keys.connect_key_pressed({
             let sender = sender.clone();
             move |_, key, _, _| {
                 if key == gtk::gdk::Key::Escape {
-                    sender.input(VideoShellInput::PanelEscape);
+                    let _ = sender.input_sender().send(VideoShellInput::PanelEscape);
                     return glib::Propagation::Stop;
                 }
                 glib::Propagation::Proceed
@@ -534,7 +536,9 @@ impl VideoShell {
                 .build();
             let sender = sender.clone();
             undo.connect_clicked(move |_| {
-                sender.input(VideoShellInput::RestoreAdjustments(undone.clone()));
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::RestoreAdjustments(undone.clone()));
             });
             page.append(&undo);
         }
@@ -587,7 +591,7 @@ impl VideoShell {
             let sender = sender.clone();
             link.connect_clicked(move |link| {
                 let _ = link.activate_action(action, None);
-                sender.input(VideoShellInput::ClosePanel);
+                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
             });
             let column = i32::try_from(index % per_row).unwrap_or(0);
             let row = i32::try_from(index / per_row).unwrap_or(0);
@@ -622,7 +626,7 @@ impl VideoShell {
             let sender = sender.clone();
             let adjustment = adjustment.clone();
             undo.connect_clicked(move |_| {
-                sender.input(match &adjustment {
+                let _ = sender.input_sender().send(match &adjustment {
                     Adjustment::SleepTimer(_) => VideoShellInput::SleepTimerCancel,
                     other => VideoShellInput::ResetAdjustments(vec![other.clone()]),
                 });
@@ -642,7 +646,11 @@ impl VideoShell {
                 .margin_top(8)
                 .build();
             let sender = sender.clone();
-            reset.connect_clicked(move |_| sender.input(VideoShellInput::ResetAllAdjustments));
+            reset.connect_clicked(move |_| {
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::ResetAllAdjustments);
+            });
             changes.add(&reset);
         }
         changes.upcast()
@@ -691,13 +699,17 @@ impl VideoShell {
             },
             &self.panel.card,
             move || {
-                cancel.input(VideoShellInput::SleepTimerCancel);
+                let _ = cancel
+                    .input_sender()
+                    .send(VideoShellInput::SleepTimerCancel);
             },
             move |minutes, action| {
-                start.input(VideoShellInput::SleepTimerStart { minutes, action });
+                let _ = start
+                    .input_sender()
+                    .send(VideoShellInput::SleepTimerStart { minutes, action });
             },
             move || {
-                close.input(VideoShellInput::ClosePanel);
+                let _ = close.input_sender().send(VideoShellInput::ClosePanel);
             },
         )
         .upcast()
@@ -755,13 +767,15 @@ fn block_button(block: Block, sender: &ComponentSender<VideoShell>) -> gtk::Butt
     match block.target {
         BlockTarget::Page(page) => {
             button.connect_clicked(move |_| {
-                sender.input(VideoShellInput::PanelNavigate(page));
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::PanelNavigate(page));
             });
         }
         BlockTarget::Action(action) => {
             button.connect_clicked(move |button| {
                 let _ = button.activate_action(action, None);
-                sender.input(VideoShellInput::ClosePanel);
+                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
             });
         }
     }
@@ -782,8 +796,12 @@ fn chapters_page(mpv: &MpvBackend, sender: &ComponentSender<VideoShell>) -> gtk:
         }
         let sender = sender.clone();
         row.connect_activated(move |_| {
-            sender.input(VideoShellInput::SetChapter(index));
-            sender.input(VideoShellInput::PanelNavigate(PanelPage::Chapters));
+            let _ = sender
+                .input_sender()
+                .send(VideoShellInput::SetChapter(index));
+            let _ = sender
+                .input_sender()
+                .send(VideoShellInput::PanelNavigate(PanelPage::Chapters));
         });
         chapters.add(&row);
     }

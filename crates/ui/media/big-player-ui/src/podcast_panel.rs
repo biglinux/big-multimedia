@@ -85,7 +85,7 @@ pub enum PodcastPanelOutput {
 pub struct PodcastPanel {
     list: MediaListView,
     scroll: gtk::ScrolledWindow,
-    search_spinner: gtk::Spinner,
+    search_spinner: adw::Spinner,
     status: adw::StatusPage,
     /// `None` until the first read finishes; edits are refused until it succeeds.
     subscriptions: Option<Result<Subscriptions, String>>,
@@ -124,23 +124,25 @@ impl Component for PodcastPanel {
         let s = sender.clone();
         search_entry.connect_search_changed(move |entry| {
             if entry.text().trim().is_empty() {
-                s.input(PodcastPanelInput::ClearSearch);
+                let _ = s.input_sender().send(PodcastPanelInput::ClearSearch);
             }
         });
         let s = sender.clone();
         search_entry.connect_activate(move |entry| {
             let query = entry.text().trim().to_string();
             if query.is_empty() {
-                s.input(PodcastPanelInput::ClearSearch);
+                let _ = s.input_sender().send(PodcastPanelInput::ClearSearch);
             } else {
-                s.input(PodcastPanelInput::Search(query));
+                let _ = s.input_sender().send(PodcastPanelInput::Search(query));
             }
         });
 
         let add_button =
             tooltip::icon_button("list-add-symbolic", &i18n("Add RSS Feed"), &["flat"]);
         let s = sender.clone();
-        add_button.connect_clicked(move |_| s.input(PodcastPanelInput::AddFeedDialog));
+        add_button.connect_clicked(move |_| {
+            let _ = s.input_sender().send(PodcastPanelInput::AddFeedDialog);
+        });
 
         let toolbar = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
@@ -154,8 +156,7 @@ impl Component for PodcastPanel {
         toolbar.append(&add_button);
         root.append(&toolbar);
 
-        let search_spinner = gtk::Spinner::builder()
-            .spinning(false)
+        let search_spinner = adw::Spinner::builder()
             .visible(false)
             .margin_top(24)
             .margin_bottom(24)
@@ -178,7 +179,11 @@ impl Component for PodcastPanel {
         let list = MediaListView::new(
             {
                 let sender = sender.clone();
-                move |url| sender.input(PodcastPanelInput::ActivateFeed(url.to_owned()))
+                move |url| {
+                    let _ = sender
+                        .input_sender()
+                        .send(PodcastPanelInput::ActivateFeed(url.to_owned()));
+                }
             },
             row_suffix_builder(&sender, &subscribed),
         );
@@ -190,7 +195,7 @@ impl Component for PodcastPanel {
             .build();
         root.append(&scroll);
 
-        sender.input(PodcastPanelInput::RefreshFeeds);
+        let _ = sender.input_sender().send(PodcastPanelInput::RefreshFeeds);
 
         ComponentParts {
             model: Self {
@@ -228,7 +233,7 @@ impl Component for PodcastPanel {
                                 HashMap::new(),
                             ),
                         };
-                    s.input(PodcastPanelInput::FeedsLoaded {
+                    let _ = s.input_sender().send(PodcastPanelInput::FeedsLoaded {
                         subscriptions,
                         titles,
                     });
@@ -261,14 +266,12 @@ impl Component for PodcastPanel {
             }
             PodcastPanelInput::Search(query) => self.start_search(query, &sender),
             PodcastPanelInput::ShowSearchResults(results) => {
-                self.search_spinner.set_spinning(false);
                 self.search_spinner.set_visible(false);
                 self.status.set_visible(false);
                 self.search_results = results;
                 self.rebuild_list();
             }
             PodcastPanelInput::SearchFailed => {
-                self.search_spinner.set_spinning(false);
                 self.search_spinner.set_visible(false);
                 let _ = sender.output(PodcastPanelOutput::Notify(i18n(
                     "Connection error; try again",
@@ -276,7 +279,6 @@ impl Component for PodcastPanel {
             }
             PodcastPanelInput::ClearSearch => {
                 self.search_spinner.set_visible(false);
-                self.search_spinner.set_spinning(false);
                 self.search_results.clear();
                 self.rebuild_list();
             }
@@ -354,7 +356,6 @@ impl PodcastPanel {
     fn start_search(&self, query: String, sender: &ComponentSender<Self>) {
         self.status.set_visible(false);
         self.search_spinner.set_visible(true);
-        self.search_spinner.set_spinning(true);
 
         let s = sender.clone();
         glib::spawn_future_local(async move {
@@ -363,8 +364,14 @@ impl PodcastPanel {
                 .await
                 .unwrap_or(None);
             match results {
-                Some(r) => s.input(PodcastPanelInput::ShowSearchResults(r)),
-                None => s.input(PodcastPanelInput::SearchFailed),
+                Some(r) => {
+                    let _ = s
+                        .input_sender()
+                        .send(PodcastPanelInput::ShowSearchResults(r));
+                }
+                None => {
+                    let _ = s.input_sender().send(PodcastPanelInput::SearchFailed);
+                }
             }
         });
     }
@@ -436,7 +443,9 @@ impl PodcastPanel {
                 .await
                 .ok()
                 .flatten();
-                s.input(PodcastPanelInput::FeedTitleResolved { url, title });
+                let _ = s
+                    .input_sender()
+                    .send(PodcastPanelInput::FeedTitleResolved { url, title });
             });
         }
     }
@@ -547,7 +556,11 @@ fn row_suffix_builder(
             ))]);
             let s = sender.clone();
             let url = row.id.clone();
-            remove.connect_clicked(move |_| s.input(PodcastPanelInput::Unsubscribe(url.clone())));
+            remove.connect_clicked(move |_| {
+                let _ = s
+                    .input_sender()
+                    .send(PodcastPanelInput::Unsubscribe(url.clone()));
+            });
             vec![remove.upcast()]
         }
         TAG_SEARCH => {
@@ -567,7 +580,9 @@ fn row_suffix_builder(
                 let s = sender.clone();
                 let feed_url = row.id.clone();
                 sub.connect_clicked(move |button| {
-                    s.input(PodcastPanelInput::Subscribe(feed_url.clone()));
+                    let _ = s
+                        .input_sender()
+                        .send(PodcastPanelInput::Subscribe(feed_url.clone()));
                     button.set_sensitive(false);
                     button.set_icon_name("object-select-symbolic");
                 });
@@ -615,7 +630,7 @@ fn present_add_feed_dialog(root: &gtk::Box, sender: &ComponentSender<PodcastPane
         &spec,
         accepted_podcast_feed_url,
         move |url| {
-            s.input(PodcastPanelInput::Subscribe(url));
+            let _ = s.input_sender().send(PodcastPanelInput::Subscribe(url));
             true
         },
     );

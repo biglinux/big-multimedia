@@ -183,7 +183,7 @@ impl Component for VideoShell {
             let updating = toggles_updating.clone();
             button.connect_toggled(move |_| {
                 if !updating.get() {
-                    sender.input(match mode {
+                    let _ = sender.input_sender().send(match mode {
                         SidebarMode::Files => VideoShellInput::ToggleFilesSidebar,
                         SidebarMode::Playlist => VideoShellInput::TogglePlaylistSidebar,
                     });
@@ -245,14 +245,18 @@ impl Component for VideoShell {
             let sender = sender.clone();
             move |hint| {
                 hint.set_visible(false);
-                sender.input(VideoShellInput::RestoreAdjustments(vec![
-                    super::adjustments::Adjustment::SourceColors(1),
-                ]));
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::RestoreAdjustments(vec![
+                        super::adjustments::Adjustment::SourceColors(1),
+                    ]));
             }
         });
         let tv_menu = big_media_runtime::cast::tv::TvCard::new("tv-menu", false, true, true, {
             let sender = sender.clone();
-            move |action| sender.input(VideoShellInput::Tv(action))
+            move |action| {
+                let _ = sender.input_sender().send(VideoShellInput::Tv(action));
+            }
         });
         let tv_pill = gtk::MenuButton::builder()
             .label(i18n("On the TV"))
@@ -269,7 +273,9 @@ impl Component for VideoShell {
             let sender = sender.clone();
             move |revealer| {
                 if revealer.reveals_child() {
-                    sender.input(VideoShellInput::RefreshAdjustments);
+                    let _ = sender
+                        .input_sender()
+                        .send(VideoShellInput::RefreshAdjustments);
                 }
             }
         });
@@ -300,7 +306,9 @@ impl Component for VideoShell {
                 let sender = sender.clone();
                 let handler = window.connect_visible_dialog_notify(move |window| {
                     if window.visible_dialog().is_none() {
-                        sender.input(VideoShellInput::RefreshAdjustments);
+                        let _ = sender
+                            .input_sender()
+                            .send(VideoShellInput::RefreshAdjustments);
                     }
                 });
                 *watched = Some((window.downgrade(), handler));
@@ -341,7 +349,9 @@ impl Component for VideoShell {
                 if paths.is_empty() {
                     return false;
                 }
-                sender.input(VideoShellInput::OpenFiles(paths));
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::OpenFiles(paths));
                 true
             });
         }
@@ -361,7 +371,9 @@ impl Component for VideoShell {
                 if paths.is_empty() {
                     return false;
                 }
-                sender.input(VideoShellInput::EnqueueFiles(paths));
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::EnqueueFiles(paths));
                 true
             });
         }
@@ -447,7 +459,9 @@ impl Component for VideoShell {
         let tv_card =
             big_media_runtime::cast::tv::TvCard::new("settings-panel", false, false, true, {
                 let sender = sender.clone();
-                move |action| sender.input(VideoShellInput::Tv(action))
+                move |action| {
+                    let _ = sender.input_sender().send(VideoShellInput::Tv(action));
+                }
             });
         main_overlay.add_overlay(&tv_card.root);
         let panel = super::panel::SettingsPanel::new(&sender);
