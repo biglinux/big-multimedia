@@ -581,10 +581,9 @@ impl VideoShell {
             );
             let link = gtk::Button::builder()
                 .child(&content)
-                .tooltip_text(&label)
                 .css_classes(["settings-link"])
                 .build();
-            link.update_property(&[gtk::accessible::Property::Label(&label)]);
+            big_relm4_components::feedback::tooltip::name_control(&link, &label);
             let sender = sender.clone();
             link.connect_clicked(move |link| {
                 let _ = link.activate_action(action, None);

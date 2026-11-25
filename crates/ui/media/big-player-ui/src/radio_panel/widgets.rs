@@ -99,8 +99,7 @@ fn mark_saved(add: &gtk::Button, station: &str) {
     let label = i18n("{station} is in my stations").replace("{station}", station);
     add.set_sensitive(false);
     add.set_icon_name("object-select-symbolic");
-    add.set_tooltip_text(Some(&label));
-    add.update_property(&[gtk::accessible::Property::Label(&label)]);
+    tooltip::name_control(add, &label);
 }
 
 /// Record or stop the playing stream; the shell's `RecordingChanged` redraws it.
@@ -238,8 +237,7 @@ pub(super) fn build_toolbar() -> (gtk::Box, gtk::SearchEntry, gtk::DropDown, gtk
         .hexpand(true)
         .css_classes(["flat"])
         .build();
-    genre_dropdown.set_tooltip_text(Some(&i18n("Filter by genre")));
-    genre_dropdown.update_property(&[gtk::accessible::Property::Label(&i18n("Filter by genre"))]);
+    tooltip::name_control(&genre_dropdown, &i18n("Filter by genre"));
     filter_row.append(&genre_dropdown);
 
     let add_button = tooltip::icon_button(

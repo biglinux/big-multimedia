@@ -187,9 +187,7 @@ impl SoundIndicator {
                 volume, muted,
             ));
         let action = if muted { i18n("Unmute") } else { i18n("Mute") };
-        self.button.set_tooltip_text(Some(&action));
-        self.button
-            .update_property(&[gtk::accessible::Property::Label(&action)]);
+        tooltip::name_control(&self.button, &action);
         self.button
             .update_state(&[gtk::accessible::State::Pressed(if muted {
                 gtk::AccessibleTristate::True

@@ -262,8 +262,10 @@ impl Component for VideoControlsBar {
             .child(&position_label)
             .css_classes(["flat", "time-label-clickable"])
             .build();
-        position_button.update_property(&[gtk::accessible::Property::Label(&i18n("Go to Time"))]);
-        position_button.set_tooltip_text(Some(&i18n("Go to Time")));
+        big_relm4_components::feedback::tooltip::name_control(
+            &position_button,
+            &i18n("Go to Time"),
+        );
         position_button.set_cursor_from_name(Some("pointer"));
         // The elapsed-time counter opens the "Go to Time" dialog. Keep it a real
         // button so AT-SPI and keyboard users have the same path as pointer users.

@@ -519,8 +519,7 @@ fn build_seek_row(
         .hexpand(true)
         .adjustment(&adjustment)
         .build();
-    seek_bar.set_tooltip_text(Some(&labels.seek));
-    seek_bar.update_property(&[gtk::accessible::Property::Label(&labels.seek)]);
+    big_relm4_components::feedback::tooltip::name_control(&seek_bar, &labels.seek);
     let cut_timeline = CutTimeline::new(&labels.cut_timeline);
     cut_timeline.set_tooltip_text(Some(&labels.cut_timeline));
     let bar_stack = gtk::Stack::builder().hexpand(true).build();

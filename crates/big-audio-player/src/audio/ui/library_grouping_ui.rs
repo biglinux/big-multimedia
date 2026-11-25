@@ -107,8 +107,7 @@ fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingCo
         .build();
     // GtkDropDown does not surface its accessible name reliably, so set it in
     // code for screen readers; a tooltip mirrors it for sighted users.
-    dropdown.update_property(&[gtk::accessible::Property::Label(&i18n("Library view mode"))]);
-    dropdown.set_tooltip_text(Some(&i18n("Library view mode")));
+    big_relm4_components::feedback::tooltip::name_control(&dropdown, &i18n("Library view mode"));
     dropdown.set_list_factory(Some(&dropdown_list_factory()));
 
     let out = sender.clone();

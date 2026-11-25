@@ -17,6 +17,5 @@ pub fn set_play_pause(button: &gtk::Button, paused: bool, play_label: &str, paus
         ("media-playback-pause-symbolic", pause_label)
     };
     button.set_icon_name(icon);
-    button.set_tooltip_text(Some(action));
-    button.update_property(&[gtk::accessible::Property::Label(action)]);
+    big_relm4_components::feedback::tooltip::name_control(button, action);
 }

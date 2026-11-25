@@ -368,8 +368,7 @@ fn update_maximize_restore_button(
     }
     if let Some((maximize, restore)) = &*labels.borrow() {
         let label = if is_maximized { restore } else { maximize };
-        button.set_tooltip_text(Some(label));
-        button.update_property(&[gtk::accessible::Property::Label(label)]);
+        big_relm4_components::feedback::tooltip::name_control(button, label);
     }
 }
 

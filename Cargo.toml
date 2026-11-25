@@ -62,11 +62,11 @@ big-player-ui = { path = "crates/ui/media/big-player-ui", version = "0.1.0" }
 # The crates of big-gtk-kit, all at one revision. Development pin on the local
 # checkout until the kit is published: a file:// source cannot ship, so it moves
 # to https://github.com/biglinux/big-gtk-kit, same revision, before a release.
-big-gtk-kit = { git = "file:///code/big-gtk-kit", rev = "7374776bcff81141ca175f8d763b3518e637bd89" }
-big-item-view = { git = "file:///code/big-gtk-kit", rev = "7374776bcff81141ca175f8d763b3518e637bd89" }
-big-os-kit = { git = "file:///code/big-gtk-kit", rev = "7374776bcff81141ca175f8d763b3518e637bd89" }
-big-relm4-components = { git = "file:///code/big-gtk-kit", rev = "7374776bcff81141ca175f8d763b3518e637bd89" }
-big-image = { git = "file:///code/big-gtk-kit", rev = "7374776bcff81141ca175f8d763b3518e637bd89" }
+big-gtk-kit = { git = "file:///code/big-gtk-kit", rev = "3c9a4a54332cf25675b3e794dc670623707594f0" }
+big-item-view = { git = "file:///code/big-gtk-kit", rev = "3c9a4a54332cf25675b3e794dc670623707594f0" }
+big-os-kit = { git = "file:///code/big-gtk-kit", rev = "3c9a4a54332cf25675b3e794dc670623707594f0" }
+big-relm4-components = { git = "file:///code/big-gtk-kit", rev = "3c9a4a54332cf25675b3e794dc670623707594f0" }
+big-image = { git = "file:///code/big-gtk-kit", rev = "3c9a4a54332cf25675b3e794dc670623707594f0" }
 
 [profile.release]
 opt-level = 3
@@ -84,4 +84,4 @@ relm4 = { path = "third_party/relm4" }
 # lets a pool start its loaders at a nice value (its
 # third_party/glycin/BIGLINUX-PATCH.md), and big-image, under the kit's
 # big-relm4-components, calls what only the copy has.
-glycin = { git = "file:///code/big-gtk-kit", rev = "7374776bcff81141ca175f8d763b3518e637bd89" }
+glycin = { git = "file:///code/big-gtk-kit", rev = "3c9a4a54332cf25675b3e794dc670623707594f0" }

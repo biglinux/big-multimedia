@@ -28,18 +28,13 @@ pub(super) fn cache_dir() -> Option<PathBuf> {
     Some(dir)
 }
 
-// FNV-1a 64-bit; deterministic without pulling in a crypto dep.
 #[must_use]
 fn cache_file_for_url(url: &str) -> Option<PathBuf> {
     Some(cache_file_for_url_in_dir(cache_dir()?, url))
 }
 
 fn cache_file_for_url_in_dir(cache_dir: PathBuf, url: &str) -> PathBuf {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in url.as_bytes() {
-        hash ^= u64::from(*b);
-        hash = hash.wrapping_mul(0x0100_0000_01b3);
-    }
+    let hash = big_os_kit::stable_hash::hash(&[url.as_bytes()]);
     let ext = extension_from_url(url).unwrap_or("img");
     cache_dir.join(format!("{hash:016x}.{ext}"))
 }

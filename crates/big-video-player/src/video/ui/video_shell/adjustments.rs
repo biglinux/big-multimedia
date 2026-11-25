@@ -315,9 +315,7 @@ impl VideoShell {
         let text = changes_summary(&found.iter().collect::<Vec<_>>()).unwrap_or_default();
         let tooltip = format!("{}\n{}", names.join("\n"), i18n("Click to see or undo"));
         self.adjustments_pill.set_label(&format!("● {text}"));
-        self.adjustments_pill.set_tooltip_text(Some(&tooltip));
-        self.adjustments_pill
-            .update_property(&[gtk::accessible::Property::Label(&tooltip)]);
+        big_relm4_components::feedback::tooltip::name_control(&self.adjustments_pill, &tooltip);
         self.adjustments_pill.set_visible(!found.is_empty());
         if self.video_transform.source_colors_index() != 0 {
             self.hdr_hint.set_visible(false);

@@ -325,11 +325,7 @@ fn switch_line(label: &str, active: bool) -> (gtk::Box, gtk::Switch) {
             .hexpand(true)
             .build(),
     );
-    let switch = gtk::Switch::builder()
-        .active(active)
-        .valign(gtk::Align::Center)
-        .build();
-    switch.update_property(&[gtk::accessible::Property::Label(label)]);
+    let switch = big_relm4_components::input::switch::named_switch(active, label);
     line.append(&switch);
     (line, switch)
 }

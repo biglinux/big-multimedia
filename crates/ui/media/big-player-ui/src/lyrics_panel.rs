@@ -167,8 +167,7 @@ fn build_header(sender: &ComponentSender<LyricsPanel>) -> gtk::Box {
             ("view-fullscreen-symbolic", i18n("Show only lyrics"))
         };
         button.set_icon_name(icon);
-        button.set_tooltip_text(Some(&label));
-        button.update_property(&[gtk::accessible::Property::Label(&label)]);
+        big_relm4_components::feedback::tooltip::name_control(button, &label);
         let _ = s.output(LyricsPanelOutput::ExpandToggled(active));
     });
     header.append(&expand_button);
