@@ -137,7 +137,7 @@ pub fn publish_converted(
 
 fn publish_frame(rendered: bool, partial: &Path, target: &Path) -> bool {
     let whole = rendered && partial.metadata().is_ok_and(|m| m.len() > 0);
-    if whole && std::fs::rename(partial, target).is_ok() {
+    if whole && big_os_kit::file_io::rename(partial, target).is_ok() {
         return true;
     }
     let _ = std::fs::remove_file(partial);

@@ -65,7 +65,7 @@ pub fn download_file(
     }
     match existing {
         ExistingDestination::Replace => {
-            std::fs::rename(stage.path(), dest).map_err(|e| e.to_string())
+            big_os_kit::file_io::rename(stage.path(), dest).map_err(|e| e.to_string())
         }
         ExistingDestination::Keep => match stage.publish(dest).map_err(|e| e.to_string())? {
             CommitOutcome::Durable => Ok(()),
