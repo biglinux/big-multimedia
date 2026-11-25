@@ -95,11 +95,12 @@ pub fn combo_row(
     selected: u32,
     on_change: impl Fn(u32) + 'static,
 ) -> adw::ComboRow {
-    let row = adw::ComboRow::builder()
-        .title(title)
-        .model(&gtk::StringList::new(labels))
-        .selected(selected.min(labels.len().saturating_sub(1) as u32))
-        .build();
+    let row = big_relm4_components::input::dropdown::build(
+        adw::ComboRow::builder()
+            .title(title)
+            .model(&gtk::StringList::new(labels))
+            .selected(selected.min(labels.len().saturating_sub(1) as u32)),
+    );
     if !subtitle.is_empty() {
         row.set_subtitle(subtitle);
     }

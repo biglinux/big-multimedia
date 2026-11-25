@@ -523,18 +523,19 @@ pub fn tv_page(
         heights.append(&resolution_label(height));
     }
     let saved = saved_height(settings);
-    let resolution = adw::ComboRow::builder()
-        .title(i18n("Resolution"))
-        .subtitle(i18n("Size of the picture sent to the TV"))
-        .model(&heights)
-        .selected(
-            HEIGHTS
-                .iter()
-                .position(|&h| h == saved)
-                .and_then(|i| u32::try_from(i).ok())
-                .unwrap_or(0),
-        )
-        .build();
+    let resolution = big_relm4_components::input::dropdown::build(
+        adw::ComboRow::builder()
+            .title(i18n("Resolution"))
+            .subtitle(i18n("Size of the picture sent to the TV"))
+            .model(&heights)
+            .selected(
+                HEIGHTS
+                    .iter()
+                    .position(|&h| h == saved)
+                    .and_then(|i| u32::try_from(i).ok())
+                    .unwrap_or(0),
+            ),
+    );
     resolution.connect_selected_notify({
         let settings = settings.clone();
         move |row| {

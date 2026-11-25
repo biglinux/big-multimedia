@@ -153,7 +153,9 @@ pub fn create_equalizer_content(
     let preset_names: Vec<String> = presets().iter().map(|p| i18n(p.name)).collect();
     let preset_refs: Vec<&str> = preset_names.iter().map(String::as_str).collect();
     let preset_list = gtk::StringList::new(&preset_refs);
-    let preset_combo = gtk::DropDown::builder().model(&preset_list).build();
+    let preset_combo = big_relm4_components::input::dropdown::build_drop_down(
+        gtk::DropDown::builder().model(&preset_list),
+    );
 
     let current_preset = settings.get_string(keys::EQ_PRESET);
     let preset_idx = presets()

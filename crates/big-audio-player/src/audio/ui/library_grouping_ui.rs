@@ -102,13 +102,14 @@ pub(super) fn build_grouping_bar(
 fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingControls {
     let presets = LibraryGrouping::presets();
     let labels: Vec<&str> = presets.iter().map(|(label, _)| label.as_str()).collect();
-    let dropdown = gtk::DropDown::builder()
-        .model(&gtk::StringList::new(&labels))
-        .build();
+    let dropdown = big_relm4_components::input::dropdown::build_drop_down(
+        gtk::DropDown::builder()
+            .model(&gtk::StringList::new(&labels))
+            .list_factory(&dropdown_list_factory()),
+    );
     // GtkDropDown does not surface its accessible name reliably, so set it in
     // code for screen readers; a tooltip mirrors it for sighted users.
     big_gtk_kit::tooltip::name_control(&dropdown, &i18n("Library view mode"));
-    dropdown.set_list_factory(Some(&dropdown_list_factory()));
 
     let out = sender.clone();
     let selection_signal_id = dropdown.connect_selected_notify(move |dropdown| {
@@ -128,14 +129,12 @@ fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingCo
 fn build_age_dropdown(sender: &ComponentSender<LibraryPanel>) -> gtk::DropDown {
     let names: Vec<String> = AgeFilter::all().iter().map(|a| a.display_name()).collect();
     let name_refs: Vec<&str> = names.iter().map(String::as_str).collect();
-    let dropdown = gtk::DropDown::builder()
-        .model(&gtk::StringList::new(&name_refs))
-        .build();
-    dropdown.update_property(&[gtk::accessible::Property::Label(&i18n(
-        "Filter by date added",
-    ))]);
-    dropdown.set_tooltip_text(Some(&i18n("Filter by date added")));
-    dropdown.set_list_factory(Some(&dropdown_list_factory()));
+    let dropdown = big_relm4_components::input::dropdown::build_drop_down(
+        gtk::DropDown::builder()
+            .model(&gtk::StringList::new(&name_refs))
+            .list_factory(&dropdown_list_factory()),
+    );
+    big_gtk_kit::tooltip::name_control(&dropdown, &i18n("Filter by date added"));
 
     // Compact button display: the default "all" preset
     // (index 0) shows only a clock icon; any active filter shows its label.

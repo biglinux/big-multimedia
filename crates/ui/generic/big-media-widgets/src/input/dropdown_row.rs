@@ -109,7 +109,7 @@ impl BigDropdownRow {
 
         let root = builder.build();
         let label_refs: Vec<&str> = resolved.labels.iter().map(String::as_str).collect();
-        let dropdown = gtk::DropDown::from_strings(&label_refs);
+        let dropdown = big_relm4_components::input::dropdown::from_strings(&label_refs);
         dropdown.set_selected(resolved.selected);
         dropdown.set_valign(gtk::Align::Center);
         // The suffix is independently focusable; the row title alone does not

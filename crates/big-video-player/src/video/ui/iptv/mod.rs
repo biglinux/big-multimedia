@@ -163,10 +163,11 @@ impl Component for VideoIptvBrowser {
         provider_row_box.append(&provider_label);
 
         let provider_model = gtk::StringList::new(&[]);
-        let provider_dropdown = gtk::DropDown::builder()
-            .model(&provider_model)
-            .hexpand(true)
-            .build();
+        let provider_dropdown = big_relm4_components::input::dropdown::build_drop_down(
+            gtk::DropDown::builder()
+                .model(&provider_model)
+                .hexpand(true),
+        );
         // A raw GtkDropDown derives its AT-SPI name from the selected item, so
         // with an empty provider list the `Label` property is overridden to ''
         // (screen-reader-invisible). Bind the visible "Provider" heading via the
