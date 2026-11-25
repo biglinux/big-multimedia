@@ -346,21 +346,21 @@ impl VideoShell {
             log::warn!("video restore-defaults dialog ignored before shell input registration");
             return;
         };
-        let dialog = big_gtk_kit::alert::Alert::builder(Some(parent))
-            .heading(i18n("Restore Default Settings?"))
-            .body(i18n(
+        big_relm4_components::feedback::confirm::confirm_destructive(
+            Some(parent),
+            &i18n("Restore Default Settings?"),
+            &i18n(
                 "Settings and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Video Output, Audio Output and the custom mpv options take effect after reopening the player.",
-            ))
-            .default_response("cancel")
-            .close_response("cancel")
-            .build();
-        dialog.add_responses(&[("cancel", &i18n("Cancel")), ("restore", &i18n("Reset"))]);
-        dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
-        dialog.connect_response(Some("restore"), move |_, _| {
-            let _ = sender.send(VideoShellInput::RestoreDefaultsConfirmed);
-            on_confirmed();
-        });
-        dialog.present();
+            ),
+            &i18n("Reset"),
+            &i18n("Cancel"),
+            move |restore| {
+                if restore {
+                    let _ = sender.send(VideoShellInput::RestoreDefaultsConfirmed);
+                    on_confirmed();
+                }
+            },
+        );
     }
 }
 
