@@ -61,6 +61,8 @@ fn shared_handles_share_one_store() {
     let b = Settings::from_path(path.clone());
     a.put_double(keys::VOLUME, 0.0);
     assert_eq!(b.get_double(keys::VOLUME), 0.0);
+    // Dropping a handle saves it, which would write the file again.
+    drop((a, b));
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_file(
         path.with_file_name(format!("settings-shared-{}.conf.lock", std::process::id())),
