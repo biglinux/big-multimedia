@@ -61,8 +61,17 @@ fn shared_handles_share_one_store() {
     let b = Settings::from_path(path.clone());
     a.put_double(keys::VOLUME, 0.0);
     assert_eq!(b.get_double(keys::VOLUME), 0.0);
-    // Dropping a handle saves it, which would write the file again.
-    drop((a, b));
+    // The edit queued a save on a background thread; it writes the file and
+    // its lock again unless it ends before they are removed.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while a.save_status().phase != SavePhase::Saved {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "{:?}",
+            a.save_status()
+        );
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_file(
         path.with_file_name(format!("settings-shared-{}.conf.lock", std::process::id())),
