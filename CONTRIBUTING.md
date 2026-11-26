@@ -10,8 +10,13 @@ cargo build --workspace --locked
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --locked --all-features
 scripts/check-media-surface-imports.sh
+scripts/kit_revision.py --check
 ast-grep scan
 ```
+
+`scripts/kit_revision.py --check` requires one big-gtk-kit revision in every
+manifest and lockfile, the fuzz workspace included, and a current fuzz
+lockfile.
 
 `ast-grep scan` runs the rules in `rules/`. Subprocesses take an argv array,
 never a shell command string: outside tests, a shell started as the program
