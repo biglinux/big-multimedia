@@ -187,13 +187,9 @@ pub fn init_process_locale() {
         gtk::disable_setlocale();
     }
     // SAFETY: called from main() before any other thread starts.
-    unsafe {
-        gettextrs::setlocale(gettextrs::LocaleCategory::LcAll, "");
-    }
-    set_bootstrap_env("LC_NUMERIC", "C");
-    // SAFETY: as above.
-    unsafe {
-        libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
+    unsafe { big_os_kit::init_c_numeric_locale() };
+    if let Err(error) = big_os_kit::set_locale_from_environment() {
+        log::warn!("the locale is not set: {error}");
     }
 }
 

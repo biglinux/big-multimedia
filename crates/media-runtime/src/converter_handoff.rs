@@ -31,6 +31,15 @@ pub fn open(
     // The launch context hands the converter an activation token, so the
     // compositor focuses its window.
     let context = gdk::Display::default().map(|display| display.app_launch_context());
+    // The converter shows the person's numbers, not the player's C.
+    if let Some(context) = &context {
+        for (variable, value) in big_os_kit::subprocess::person_environment() {
+            match value {
+                Some(value) => context.setenv(variable, value),
+                None => context.unsetenv(variable),
+            }
+        }
+    }
     match launch(program, paths, cuts, source_hdr, context.as_ref()) {
         // The converter's own window is the answer.
         Ok(()) => None,
