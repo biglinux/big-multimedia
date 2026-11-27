@@ -278,7 +278,7 @@ dependencies = [
 [[package]]
 name = "big-gtk-kit"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=b99d5eb5ac4be649cd114d3762ff571defdbc3d4#b99d5eb5ac4be649cd114d3762ff571defdbc3d4"
+source = "git+file:///code/big-gtk-kit?rev=a350f1b1b86296dbb2a2941869e09d28e4d1ef38#a350f1b1b86296dbb2a2941869e09d28e4d1ef38"
 dependencies = [
  "futures-channel",
  "gdk4-wayland",
@@ -290,7 +290,7 @@ dependencies = [
 [[package]]
 name = "big-image"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=b99d5eb5ac4be649cd114d3762ff571defdbc3d4#b99d5eb5ac4be649cd114d3762ff571defdbc3d4"
+source = "git+file:///code/big-gtk-kit?rev=a350f1b1b86296dbb2a2941869e09d28e4d1ef38#a350f1b1b86296dbb2a2941869e09d28e4d1ef38"
 dependencies = [
  "async-global-executor",
  "big-os-kit",
@@ -304,7 +304,7 @@ dependencies = [
 [[package]]
 name = "big-item-view"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=b99d5eb5ac4be649cd114d3762ff571defdbc3d4#b99d5eb5ac4be649cd114d3762ff571defdbc3d4"
+source = "git+file:///code/big-gtk-kit?rev=a350f1b1b86296dbb2a2941869e09d28e4d1ef38#a350f1b1b86296dbb2a2941869e09d28e4d1ef38"
 dependencies = [
  "big-gtk-kit",
  "gtk4",
@@ -444,7 +444,7 @@ version = "0.1.0"
 [[package]]
 name = "big-os-kit"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=b99d5eb5ac4be649cd114d3762ff571defdbc3d4#b99d5eb5ac4be649cd114d3762ff571defdbc3d4"
+source = "git+file:///code/big-gtk-kit?rev=a350f1b1b86296dbb2a2941869e09d28e4d1ef38#a350f1b1b86296dbb2a2941869e09d28e4d1ef38"
 dependencies = [
  "base64",
  "bon",
@@ -480,7 +480,7 @@ dependencies = [
 [[package]]
 name = "big-relm4-components"
 version = "0.1.0"
-source = "git+file:///code/big-gtk-kit?rev=b99d5eb5ac4be649cd114d3762ff571defdbc3d4#b99d5eb5ac4be649cd114d3762ff571defdbc3d4"
+source = "git+file:///code/big-gtk-kit?rev=a350f1b1b86296dbb2a2941869e09d28e4d1ef38#a350f1b1b86296dbb2a2941869e09d28e4d1ef38"
 dependencies = [
  "big-gtk-kit",
  "big-image",
@@ -1361,7 +1361,7 @@ dependencies = [
 [[package]]
 name = "glycin"
 version = "3.1.0"
-source = "git+file:///code/big-gtk-kit?rev=b99d5eb5ac4be649cd114d3762ff571defdbc3d4#b99d5eb5ac4be649cd114d3762ff571defdbc3d4"
+source = "git+file:///code/big-gtk-kit?rev=a350f1b1b86296dbb2a2941869e09d28e4d1ef38#a350f1b1b86296dbb2a2941869e09d28e4d1ef38"
 dependencies = [
  "async-fs",
  "async-global-executor",
