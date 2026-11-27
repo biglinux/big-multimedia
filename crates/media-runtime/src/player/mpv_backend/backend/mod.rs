@@ -106,7 +106,8 @@ pub struct MpvBackend {
 }
 
 // SAFETY: raw_mpv_handle points to an mpv_handle that lives as long as the
-// Arc<Mutex<MpvClient>>; mpv_command_async and mpv_wakeup are thread-safe on it.
+// Arc<Mutex<MpvClient>>; mpv_command_async, the call made on it off the lock, is
+// thread-safe.
 unsafe impl Send for MpvBackend {}
 unsafe impl Sync for MpvBackend {}
 
