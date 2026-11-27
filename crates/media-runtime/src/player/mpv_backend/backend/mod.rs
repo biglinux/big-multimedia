@@ -89,9 +89,10 @@ pub struct MpvBackend {
     pub(in crate::player::mpv_backend) screenshots: Arc<super::screenshots::Screenshots>,
     event_thread: Option<std::thread::JoinHandle<()>>,
     event_sender: async_channel::Sender<PlayerEvent>,
-    /// Userdata of mpv's wakeup callback. Dropped after Drop has run
-    /// mpv_terminate_destroy, the last point mpv can call it.
-    _wakeup: Box<SyncSender<()>>,
+    /// Userdata of mpv's wakeup callback, and the way this side wakes the
+    /// event loop. Dropped after Drop has run mpv_terminate_destroy, the last
+    /// point mpv can call it.
+    wakeup: Box<SyncSender<()>>,
     /// Tracks whether audio filters are currently set, so we can skip
     /// the expensive ao-reload when clearing an already-empty chain.
     pub(in crate::player::mpv_backend) has_af: AtomicBool,
@@ -209,7 +210,7 @@ impl MpvBackend {
         let raw_mpv_handle = mpv.raw_handle();
         let (wake_sender, wake) = std::sync::mpsc::sync_channel(1);
         let wakeup = Box::new(wake_sender);
-        // SAFETY: the handle is live and `wakeup` outlives it (see `_wakeup`).
+        // SAFETY: the handle is live and `wakeup` outlives it (see the field).
         unsafe {
             mpv_sys::mpv_set_wakeup_callback(
                 raw_mpv_handle,
@@ -248,7 +249,7 @@ impl MpvBackend {
             screenshots,
             event_thread: Some(event_thread),
             event_sender: sender,
-            _wakeup: wakeup,
+            wakeup,
             has_af: AtomicBool::new(false),
             hwdec_before_filters: Mutex::new(None),
             #[cfg(feature = "video")]
@@ -262,9 +263,13 @@ impl MpvBackend {
     }
 
     /// Make the event loop run a pass now, also when it waits with nothing loaded.
+    ///
+    /// Sent on the loop's own channel: mpv calls its wakeup callback for its
+    /// own events, and `mpv_wakeup` promises no call per request, so a wake
+    /// left to it could be lost and leave the loop, and Drop's join, waiting.
     pub(in crate::player::mpv_backend) fn wake_event_loop(&self) {
-        // SAFETY: mpv_wakeup is thread-safe and the handle is live until Drop.
-        unsafe { mpv_sys::mpv_wakeup(self.raw_mpv_handle) };
+        // Full means a wake is already pending, which is all this asks for.
+        let _ = self.wakeup.try_send(());
     }
 
     fn get_track_list_locked(mpv: &MpvClient) -> Result<Vec<TrackMetadata>, MpvError> {
