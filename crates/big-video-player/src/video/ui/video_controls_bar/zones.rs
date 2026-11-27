@@ -8,10 +8,9 @@ use big_media_components::player_chrome::{
     setup_exclusive_hover_popover_group, volume_icon_name,
 };
 use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
-use big_media_widgets::layout::action_popover::{
-    BigMenuActionItem, attach_popover_to_button, build_flat_action_popover,
-};
+use big_media_widgets::layout::action_popover::attach_popover_to_button;
 use big_media_widgets::layout::zone_applier::apply_zone_layout;
+use big_relm4_components::layout::hamburger_menu::{BigMenuActionItem, build_flat_action_popover};
 
 #[cfg(all(test, not(miri)))]
 use big_media_widgets::layout::action_popover::build_flat_menu_model;

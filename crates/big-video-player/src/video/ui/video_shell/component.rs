@@ -17,9 +17,10 @@ use big_media_components::surface::{
 #[cfg(all(test, not(miri)))]
 use big_media_widgets::layout::action_popover::build_flat_menu_model;
 use big_media_widgets::layout::action_popover::{
-    BigHamburgerMenuSpec, BigMenuActionItem, build_flat_action_popover_button,
+    BigHamburgerMenuSpec, build_flat_action_popover_button,
 };
 use big_media_widgets::theme::CssSlot;
+use big_relm4_components::layout::hamburger_menu::BigMenuActionItem;
 
 impl Component for VideoShell {
     type Init = ();
