@@ -249,23 +249,7 @@ fn is_bare_escape(keyval: gdk::Key, state: gdk::ModifierType) -> bool {
         )
 }
 
-/// Returns `true` if modifier key.
-#[must_use]
-pub fn is_modifier_key(keyval: gdk::Key) -> bool {
-    matches!(
-        keyval,
-        gdk::Key::Shift_L
-            | gdk::Key::Shift_R
-            | gdk::Key::Control_L
-            | gdk::Key::Control_R
-            | gdk::Key::Alt_L
-            | gdk::Key::Alt_R
-            | gdk::Key::Super_L
-            | gdk::Key::Super_R
-            | gdk::Key::Meta_L
-            | gdk::Key::Meta_R
-    )
-}
+pub use big_relm4_components::input::shortcut_editor::is_modifier_key;
 
 #[cfg(test)]
 mod tests {
@@ -277,6 +261,8 @@ mod tests {
         assert!(is_modifier_key(gdk::Key::Control_R));
         assert!(is_modifier_key(gdk::Key::Alt_L));
         assert!(is_modifier_key(gdk::Key::Super_R));
+        // AltGr: recorded as the shortcut's key before the kit's list.
+        assert!(is_modifier_key(gdk::Key::ISO_Level3_Shift));
         assert!(!is_modifier_key(gdk::Key::a));
     }
 }
