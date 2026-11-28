@@ -17,20 +17,17 @@
 //! The app supplies the header's primary button (a menu, a settings panel):
 //! the chrome only places it before the window controls.
 //! App actions go in the header slots and the bottom bar; auto-hide is driven by
-//! [`BigMediaImmersionController`].
+//! `big_gtk_kit::immersion::BigMediaImmersionController`.
 
 use adw::prelude::*;
 use relm4::gtk;
 use std::cell::{Cell, RefCell};
-use std::rc::{Rc, Weak};
+use std::rc::Rc;
 
 #[path = "media_window/sidebar.rs"]
 mod sidebar;
 
 pub use sidebar::{BigMediaSidebarShell, BigMediaSidebarSpec};
-
-const DEFAULT_IMMERSION_IDLE_TIMEOUT_MS: u64 = 2_000;
-const MIN_IMMERSION_IDLE_TIMEOUT_MS: u64 = 250;
 
 /// Overlay policy for one media scene layer.
 ///
@@ -572,190 +569,6 @@ impl BigMediaChrome {
     }
 }
 
-/// Shared idle-reveal controller for media chrome.
-///
-/// The controller observes pointer and keyboard activity on a media root, keeps
-/// registered revealers or opacity targets visible while the user is active,
-/// and hides them after a short idle timeout unless the app temporarily
-/// inhibits hiding while a popover or dialog is open.
-pub struct BigMediaImmersionController {
-    opacity_targets: RefCell<Vec<gtk::glib::WeakRef<gtk::Widget>>>,
-    reveal_targets: RefCell<Vec<gtk::glib::WeakRef<gtk::Revealer>>>,
-    hide_guard_predicates: RefCell<Vec<Box<dyn Fn() -> bool>>>,
-    cursor_host: gtk::glib::WeakRef<gtk::Widget>,
-    idle_timeout_ms: Cell<u64>,
-    inhibit_count: Cell<u32>,
-    should_hide_cursor_when_idle: Cell<bool>,
-    idle_timer: big_gtk_kit::timer::OnceTimer,
-    self_weak: RefCell<Weak<Self>>,
-}
-
-impl BigMediaImmersionController {
-    /// Create a controller whose cursor is restored on `cursor_host` activity.
-    #[must_use]
-    pub fn new(cursor_host: &impl IsA<gtk::Widget>) -> Rc<Self> {
-        let controller = Rc::new(Self {
-            opacity_targets: RefCell::new(Vec::new()),
-            reveal_targets: RefCell::new(Vec::new()),
-            hide_guard_predicates: RefCell::new(Vec::new()),
-            cursor_host: cursor_host.upcast_ref::<gtk::Widget>().downgrade(),
-            idle_timeout_ms: Cell::new(DEFAULT_IMMERSION_IDLE_TIMEOUT_MS),
-            inhibit_count: Cell::new(0),
-            should_hide_cursor_when_idle: Cell::new(false),
-            idle_timer: big_gtk_kit::timer::OnceTimer::new(),
-            self_weak: RefCell::new(Weak::new()),
-        });
-        *controller.self_weak.borrow_mut() = Rc::downgrade(&controller);
-        controller
-    }
-
-    /// Override the default idle timeout used before hiding registered chrome.
-    pub fn set_idle_timeout(&self, idle_timeout: std::time::Duration) {
-        self.idle_timeout_ms
-            .set(bounded_immersion_idle_timeout_ms(idle_timeout));
-    }
-
-    /// Hide the cursor on the controller host when media chrome becomes idle.
-    pub fn set_hide_cursor_when_idle(&self, should_hide: bool) {
-        self.should_hide_cursor_when_idle.set(should_hide);
-    }
-
-    /// Hide `revealer` when the media surface becomes idle. Neither keyboard
-    /// focus nor the pointer resting on it pins it open: while it shows, the
-    /// video cannot go to a hardware plane. The app pins it with a hide guard
-    /// while a control is in use.
-    pub fn register_revealer(&self, revealer: &gtk::Revealer) {
-        self.reveal_targets.borrow_mut().push(revealer.downgrade());
-    }
-
-    /// Keep chrome visible while `should_keep_visible` returns `true`.
-    pub fn register_hide_guard(&self, should_keep_visible: impl Fn() -> bool + 'static) {
-        self.hide_guard_predicates
-            .borrow_mut()
-            .push(Box::new(should_keep_visible));
-    }
-
-    /// Reveal registered chrome without arming an idle hide.
-    pub fn show_now(&self) {
-        self.cancel_pending();
-        self.show_all();
-    }
-
-    /// Reveal registered chrome and arm the idle hide timer when guards allow it.
-    pub fn show_and_schedule_hide(&self) {
-        self.cancel_pending();
-        self.show_all();
-        if self.should_keep_chrome_visible() {
-            return;
-        }
-        let controller = self.self_weak.borrow().clone();
-        let idle_timeout = std::time::Duration::from_millis(self.idle_timeout_ms.get());
-        self.idle_timer.arm(idle_timeout, move || {
-            if let Some(controller) = controller.upgrade() {
-                controller.hide_all();
-            }
-        });
-    }
-
-    fn cancel_pending(&self) {
-        self.idle_timer.cancel();
-    }
-
-    fn guard_snapshot(&self) -> BigMediaImmersionGuardSnapshot {
-        BigMediaImmersionGuardSnapshot {
-            active_inhibitor_count: self.inhibit_count.get(),
-            active_hide_guard_count: self
-                .hide_guard_predicates
-                .borrow()
-                .iter()
-                .filter(|should_keep_visible| should_keep_visible())
-                .count(),
-        }
-    }
-
-    fn should_keep_chrome_visible(&self) -> bool {
-        self.guard_snapshot().should_keep_chrome_visible()
-    }
-
-    fn show_all(&self) {
-        for widget in self
-            .opacity_targets
-            .borrow()
-            .iter()
-            .filter_map(gtk::glib::WeakRef::upgrade)
-        {
-            widget.set_opacity(1.0);
-        }
-        for revealer in self
-            .reveal_targets
-            .borrow()
-            .iter()
-            .filter_map(gtk::glib::WeakRef::upgrade)
-        {
-            revealer.set_can_target(true);
-            revealer.set_reveal_child(true);
-        }
-        if self.should_hide_cursor_when_idle.get()
-            && let Some(host) = self.cursor_host.upgrade()
-        {
-            host.set_cursor_from_name(Some("default"));
-        }
-    }
-
-    fn hide_all(&self) {
-        if self.should_keep_chrome_visible() {
-            return;
-        }
-        for widget in self
-            .opacity_targets
-            .borrow()
-            .iter()
-            .filter_map(gtk::glib::WeakRef::upgrade)
-        {
-            widget.set_opacity(0.0);
-        }
-        for revealer in self
-            .reveal_targets
-            .borrow()
-            .iter()
-            .filter_map(gtk::glib::WeakRef::upgrade)
-        {
-            // A fading bar slides under a resting pointer: its hover popovers
-            // and tooltips must not wake it up again.
-            revealer.set_can_target(false);
-            revealer.set_reveal_child(false);
-        }
-        if self.should_hide_cursor_when_idle.get()
-            && let Some(host) = self.cursor_host.upgrade()
-        {
-            host.set_cursor_from_name(Some("none"));
-        }
-    }
-}
-
-impl Drop for BigMediaImmersionController {
-    fn drop(&mut self) {
-        self.idle_timer.cancel();
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct BigMediaImmersionGuardSnapshot {
-    active_inhibitor_count: u32,
-    active_hide_guard_count: usize,
-}
-
-impl BigMediaImmersionGuardSnapshot {
-    const fn should_keep_chrome_visible(self) -> bool {
-        self.active_inhibitor_count > 0 || self.active_hide_guard_count > 0
-    }
-}
-
-fn bounded_immersion_idle_timeout_ms(idle_timeout: std::time::Duration) -> u64 {
-    let timeout_ms = idle_timeout.as_millis().try_into().unwrap_or(u64::MAX);
-    timeout_ms.max(MIN_IMMERSION_IDLE_TIMEOUT_MS)
-}
-
 #[cfg(test)]
 mod tests {
     #[test]
@@ -780,11 +593,7 @@ mod tests {
         assert_eq!(selectable, [message]);
     }
 
-    use super::BigMediaImmersionGuardSnapshot;
-    use super::{
-        BigMediaChromePlacement, BigMediaOverlayLayerRole, MIN_IMMERSION_IDLE_TIMEOUT_MS,
-        bounded_immersion_idle_timeout_ms,
-    };
+    use super::{BigMediaChromePlacement, BigMediaOverlayLayerRole};
 
     #[test]
     fn overlay_layer_roles_follow_policy() {
@@ -838,47 +647,6 @@ mod tests {
         assert_eq!(
             format!("{:?}", BigMediaChromePlacement::HeaderThenBottom),
             "HeaderThenBottom"
-        );
-    }
-
-    #[test]
-    fn inhibitors_and_guards_pin_chrome() {
-        assert!(
-            BigMediaImmersionGuardSnapshot {
-                active_inhibitor_count: 1,
-                active_hide_guard_count: 0,
-            }
-            .should_keep_chrome_visible()
-        );
-        assert!(
-            BigMediaImmersionGuardSnapshot {
-                active_inhibitor_count: 0,
-                active_hide_guard_count: 1,
-            }
-            .should_keep_chrome_visible()
-        );
-        assert!(
-            !BigMediaImmersionGuardSnapshot {
-                active_inhibitor_count: 0,
-                active_hide_guard_count: 0,
-            }
-            .should_keep_chrome_visible()
-        );
-    }
-
-    #[test]
-    fn immersion_idle_timeout_never_flickers_immediately() {
-        assert_eq!(
-            bounded_immersion_idle_timeout_ms(std::time::Duration::ZERO),
-            MIN_IMMERSION_IDLE_TIMEOUT_MS
-        );
-        assert_eq!(
-            bounded_immersion_idle_timeout_ms(std::time::Duration::from_millis(1)),
-            MIN_IMMERSION_IDLE_TIMEOUT_MS
-        );
-        assert_eq!(
-            bounded_immersion_idle_timeout_ms(std::time::Duration::from_millis(1_500)),
-            1_500
         );
     }
 }

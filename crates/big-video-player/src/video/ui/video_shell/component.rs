@@ -9,6 +9,7 @@ use super::render::{
     FastRenderContextSlot, VideoRealizeOptions, VideoStart, wire_close, wire_realize,
 };
 use super::*;
+use big_gtk_kit::immersion::BIG_MEDIA_CHROME_IDLE_CSS_CLASS;
 use big_gtk_kit::tooltip;
 use big_media_components::surface::{
     BigMediaChrome, BigMediaChromePlacement, BigMediaOverlayStack, MediaNotice, create_media_root,
@@ -270,10 +271,10 @@ impl Component for VideoShell {
         chrome.header().pack_end(&hdr_hint);
         chrome.header().pack_end(&tv_pill);
         chrome.set_bottom_child(controls.widget());
-        chrome.bottom_revealer().connect_reveal_child_notify({
+        chrome.bottom_revealer().connect_css_classes_notify({
             let sender = sender.clone();
             move |revealer| {
-                if revealer.reveals_child() {
+                if !revealer.has_css_class(BIG_MEDIA_CHROME_IDLE_CSS_CLASS) {
                     let _ = sender
                         .input_sender()
                         .send(VideoShellInput::RefreshAdjustments);

@@ -30,7 +30,7 @@ impl VideoShell {
         // Pin the OSD so the transport (scrub/play) stays available while cutting
         // (the OSD shares this same flag) and turn the seek bar into the cut
         // editor.
-        self.osd.show();
+        self.osd.show_and_schedule_hide();
         // SetEditMode reveals the trim controls row (above the kept transport) and
         // turns the seek bar into the dedicated cut timeline.
         self.controls.emit(VideoControlsBarInput::SetEditMode(true));
