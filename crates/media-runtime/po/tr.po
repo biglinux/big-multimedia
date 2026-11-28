@@ -4365,8 +4365,8 @@ msgid ""
 "The player plays the video too, in step with the TV, with its own volume "
 "starting silent."
 msgstr ""
-"Oynatıcı videoyu TV ile eş zamanlı olarak oynatır; kendi ses düzeyi sessiz "
-"başlar."
+"Oynatıcı da videoyu TV ile eş zamanlı olarak oynatır; kendi ses düzeyi "
+"sessiz başlar."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Listen Here Too"
