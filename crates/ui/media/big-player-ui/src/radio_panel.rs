@@ -199,13 +199,9 @@ impl Component for RadioPanel {
                 let (Some(scroll), Some(states)) = (states_scroll.upgrade(), state.parent()) else {
                     return;
                 };
-                let mut child = states.first_child();
-                let mut any_visible = false;
-                while let Some(widget) = child {
-                    any_visible |= widget.get_visible();
-                    child = widget.next_sibling();
-                }
-                scroll.set_visible(any_visible);
+                scroll.set_visible(
+                    big_gtk_kit::widget_tree::children(&states).any(|state| state.get_visible()),
+                );
             });
         }
         root.append(&states_scroll);
