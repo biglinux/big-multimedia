@@ -65,7 +65,7 @@ fn build_gpu_sharpen_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
         .build();
 
     let adjustment = gtk::Adjustment::new(
-        if is_active { current } else { 0.5 },
+        if is_active { current } else { 2.2 },
         0.0,
         5.0,
         0.1,
@@ -132,8 +132,6 @@ pub(super) fn build_shaders_group(
     }
 
     let current = settings.get_string(keys::BUILTIN_UPSCALER);
-    let fsr_value = settings.get_double(keys::SHADER_FSR_SHARPNESS);
-    let cas_value = settings.get_double(keys::SHADER_CAS_SHARPENING);
 
     let ids = ["", "fsr", "cas"];
     let (upscaling_shader_row, combo) = BigDropdownRow::new(
@@ -153,13 +151,8 @@ pub(super) fn build_shaders_group(
     combo.set_selected(ids.iter().position(|id| *id == current).unwrap_or(0) as u32);
     group.add(&upscaling_shader_row);
 
-    let fsr_default = if fsr_value == 0.0 { 0.2 } else { fsr_value };
     let intensity = gtk::Adjustment::new(
-        match current.as_str() {
-            "fsr" => fsr_shader_to_ui_pct(fsr_default),
-            "cas" => cas_shader_to_ui_pct(cas_value),
-            _ => 50.0,
-        },
+        saved_upscaler_percent(settings, &current),
         0.0,
         100.0,
         1.0,
@@ -224,10 +217,7 @@ pub(super) fn build_shaders_group(
 /// The intensity (UI percent) saved for upscaler `key`.
 fn saved_upscaler_percent(settings: &Settings, key: &str) -> f64 {
     match key {
-        "fsr" => {
-            let v = settings.get_double(keys::SHADER_FSR_SHARPNESS);
-            fsr_shader_to_ui_pct(if v == 0.0 { 0.2 } else { v })
-        }
+        "fsr" => fsr_shader_to_ui_pct(settings.get_double(keys::SHADER_FSR_SHARPNESS)),
         "cas" => cas_shader_to_ui_pct(settings.get_double(keys::SHADER_CAS_SHARPENING)),
         _ => 50.0,
     }
@@ -457,5 +447,20 @@ mod tests {
         assert_eq!(settings.get_string(keys::BUILTIN_UPSCALER), "fsr");
         assert_eq!(settings.get_string(keys::NEURAL_UPSCALER), "ravu-r4");
         assert_eq!(settings.get_string(keys::ANIME4K_PRESET), "mode-a");
+    }
+
+    #[test]
+    fn upscalers_start_at_full_strength() {
+        let settings = Settings::memory_only();
+        for key in ["fsr", "cas"] {
+            assert!(
+                (saved_upscaler_percent(&settings, key) - 100.0).abs() < 1e-9,
+                "{key}"
+            );
+        }
+        for percent in [40.0, 100.0] {
+            settings.put_double(keys::SHADER_FSR_SHARPNESS, fsr_ui_pct_to_shader(percent));
+            assert!((saved_upscaler_percent(&settings, "fsr") - percent).abs() < 1e-9);
+        }
     }
 }

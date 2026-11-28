@@ -328,7 +328,7 @@ fn restore_defaults_keeps_user_data() {
         ("tray-icon", "true", "false"),
         ("audio-album-art-bg", "false", "true"),
         ("shader-fsr-sharpness", "0.5", "0"),
-        ("shader-cas-sharpening", "0.5", "0"),
+        ("shader-cas-sharpening", "0.5", "1"),
         ("hwdec", "vaapi", "auto-safe"),
         ("ui-show-volume", "false", "true"),
         ("volume-max", "200", "150"),

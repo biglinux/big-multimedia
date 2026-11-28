@@ -138,9 +138,9 @@ catalog! {
     GAMUT_MAPPING_MODE: StringKey("gamut-mapping-mode") = "auto";
 
     BUILTIN_UPSCALER: StringKey("builtin-upscaler") = "";
-    // FSR reads 0 as its 0.2 sharpness.
+    // Shader units, each at its strongest: FSR 0 (sharpest) to 2, CAS 0 to 1.
     SHADER_FSR_SHARPNESS: DoubleKey("shader-fsr-sharpness") = "0";
-    SHADER_CAS_SHARPENING: DoubleKey("shader-cas-sharpening") = "0";
+    SHADER_CAS_SHARPENING: DoubleKey("shader-cas-sharpening") = "1";
     ANIME4K_PRESET: StringKey("anime4k-preset") = "";
     NEURAL_UPSCALER: StringKey("neural-upscaler") = "";
 
