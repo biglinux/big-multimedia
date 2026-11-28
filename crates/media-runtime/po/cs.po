@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-25 12:53-0300\n"
+"POT-Creation-Date: 2026-11-28 02:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -550,6 +550,22 @@ msgstr "Opakovat"
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Hlasitost"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "Hlasitost počítače"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "TV"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1530,14 +1546,6 @@ msgstr ""
 "zruší celý výběr."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "Odebrat vybrané záznamy knihovny?"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove Records"
-msgstr "Odebrat záznamy"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "Opětovná kontrola výběru a aktualizace knihovny…"
 
@@ -1548,6 +1556,14 @@ msgid ""
 msgstr ""
 "Odebrání nebylo potvrzeno. Soubor mohl být znovu dostupný nebo se záznam "
 "změnil. Před výběrem záznamů proveďte novou kontrolu."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "Odebrat vybrané záznamy knihovny?"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "Odebrat záznamy"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3694,18 +3710,6 @@ msgid "Mute"
 msgstr "Ztlumit"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "TV"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "PC"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC Volume"
-msgstr "Hlasitost počítače"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Edit & Export"
 msgstr "Upravit a exportovat"
 
@@ -4369,6 +4373,29 @@ msgstr ""
 "Zkontrolujte, zda je televize zapnutá a ve stejné síti jako tento počítač."
 
 #: crates/media-runtime/src/cast/tv/card.rs
+msgid "Watch Here Too"
+msgstr "Sledovat i zde"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the video too, in step with the TV, with its own volume "
+"starting silent."
+msgstr ""
+"Přehrávač přehrává video také, synchronizovaně s televizí, s vlastní "
+"hlasitostí, která začíná ztlumená."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "Poslouchat i zde"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr ""
+"Přehrávač přehrává skladbu také, synchronizovaně s televizí, s vlastní "
+"hlasitostí."
+
+#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Playing on the TV"
 msgstr "Přehrává se na televizi"
 
@@ -4399,18 +4426,6 @@ msgstr "Přehrát zde to z televize"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The player opens what the TV plays, at the same point."
 msgstr "Přehrávač otevře to, co televize přehrává, ve stejném místě."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch Here Too"
-msgstr "Sledovat i zde"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid ""
-"The player plays the video too, in step with the TV, with its own volume "
-"starting silent."
-msgstr ""
-"Přehrávač přehrává video také, synchronizovaně s televizí, s vlastní "
-"hlasitostí, která začíná ztlumená."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
@@ -4577,6 +4592,10 @@ msgid "Keep Open"
 msgstr "Ponechat otevřené"
 
 #: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Některé změny nejsou potvrzeny jako uložené"
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -4584,10 +4603,6 @@ msgstr ""
 "Ponechte přehrávač otevřený, abyste mohli zkontrolovat chyby ukládání a "
 "zkusit to znovu. Pokračováním můžete zahodit neuložené změny relace; "
 "neoznačí se jako uložené."
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "Některé změny nejsou potvrzeny jako uložené"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"

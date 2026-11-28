@@ -3,19 +3,22 @@
 //! be resized, and the window keeps the size the person gave it.
 
 use adw::prelude::*;
+use big_media_data::settings::Settings;
+use big_media_data::settings::keys::IntKey;
 
-/// Present the Appearance window with `pages`: restore the saved size (each
-/// dimension `<= 0` takes `default_size`), and on close hand the final size to
-/// `persist_size` before `on_closed` runs.
+/// Present the Appearance window with `pages` at the size saved under
+/// `size_keys` (width, height), each dimension `<= 0` taking `default_size`,
+/// and save its size there on close.
 #[allow(deprecated)]
 pub fn show_appearance_window(
     parent: &impl IsA<gtk::Window>,
-    saved_size: (i32, i32),
+    settings: &Settings,
+    size_keys: (IntKey, IntKey),
     default_size: (i32, i32),
     pages: &[adw::PreferencesPage],
-    persist_size: impl Fn(i32, i32) + 'static,
-    on_closed: impl Fn() + 'static,
 ) {
+    let (width_key, height_key) = size_keys;
+    let saved_size = (settings.get_int(width_key), settings.get_int(height_key));
     let width = if saved_size.0 > 0 {
         saved_size.0
     } else {
@@ -40,9 +43,10 @@ pub fn show_appearance_window(
         win.add(page);
     }
 
+    let settings = settings.clone();
     win.connect_close_request(move |w| {
-        persist_size(w.width(), w.height());
-        on_closed();
+        let _ = settings.put_int(width_key, w.width());
+        let _ = settings.put_int(height_key, w.height());
         gtk::glib::Propagation::Proceed
     });
 

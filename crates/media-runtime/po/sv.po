@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-25 12:53-0300\n"
+"POT-Creation-Date: 2026-11-28 02:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -554,6 +554,22 @@ msgstr "Upprepa"
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Volym"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "Datorvolym"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "TV"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "Dator"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1523,14 +1539,6 @@ msgstr ""
 "Om en fil har återställts eller en post har ändrats avbryts hela markeringen."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "Ta bort markerade biblioteksposter?"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove Records"
-msgstr "Ta bort poster"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "Kontrollerar markeringen igen och uppdaterar biblioteket…"
 
@@ -1541,6 +1549,14 @@ msgid ""
 msgstr ""
 "Borttagningen bekräftades inte. En fil kan vara tillgänglig igen eller en "
 "post har ändrats. Kontrollera igen innan du markerar poster."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "Ta bort markerade biblioteksposter?"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "Ta bort poster"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3688,18 +3704,6 @@ msgid "Mute"
 msgstr "Ljud av"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "TV"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "Dator"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC Volume"
-msgstr "Datorvolym"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Edit & Export"
 msgstr "Redigera och exportera"
 
@@ -4360,6 +4364,27 @@ msgid "Check that the TV is on and on the same network as this computer."
 msgstr "Kontrollera att TV:n är på och i samma nätverk som den här datorn."
 
 #: crates/media-runtime/src/cast/tv/card.rs
+msgid "Watch Here Too"
+msgstr "Titta här också"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the video too, in step with the TV, with its own volume "
+"starting silent."
+msgstr ""
+"Spelaren spelar också videon, i takt med TV:n, med egen volym som startar "
+"tyst."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "Lyssna här också"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr "Spelaren spelar också spåret, i takt med TV:n, med egen volym."
+
+#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Playing on the TV"
 msgstr "Spelas på TV:n"
 
@@ -4392,18 +4417,6 @@ msgstr "Spela TV:ns här"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The player opens what the TV plays, at the same point."
 msgstr "Spelaren öppnar det som TV:n spelar, vid samma punkt."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch Here Too"
-msgstr "Titta här också"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid ""
-"The player plays the video too, in step with the TV, with its own volume "
-"starting silent."
-msgstr ""
-"Spelaren spelar också videon, i takt med TV:n, med egen volym som startar "
-"tyst."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
@@ -4568,6 +4581,10 @@ msgid "Keep Open"
 msgstr "Håll öppen"
 
 #: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Vissa ändringar är inte bekräftade som sparade"
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -4575,10 +4592,6 @@ msgstr ""
 "Låt spelaren vara öppen för att granska sparfel och försöka igen. Om du "
 "fortsätter kan osparade sessionsändringar gå förlorade; de markeras inte som "
 "sparade."
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "Vissa ändringar är inte bekräftade som sparade"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"

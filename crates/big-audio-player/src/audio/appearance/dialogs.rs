@@ -58,28 +58,17 @@ pub fn show_audio_appearance_dialog(
 ) {
     let on_changed: Rc<dyn Fn()> = Rc::new(on_changed);
     let window_spec = audio_appearance_window_spec();
-
-    let saved = (
-        settings.get_int(window_spec.saved_width_key),
-        settings.get_int(window_spec.saved_height_key),
-    );
-
     let pages = [
         create_audio_colors_page(settings, &on_changed),
         create_effects_page(settings, &on_changed),
     ];
 
-    let s = settings.clone();
     show_appearance_window(
         parent,
-        saved,
+        settings,
+        (window_spec.saved_width_key, window_spec.saved_height_key),
         (window_spec.default_width, window_spec.default_height),
         &pages,
-        move |w, h| {
-            let _ = s.put_int(window_spec.saved_width_key, w);
-            let _ = s.put_int(window_spec.saved_height_key, h);
-        },
-        || {},
     );
 }
 

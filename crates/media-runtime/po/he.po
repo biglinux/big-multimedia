@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-25 12:53-0300\n"
+"POT-Creation-Date: 2026-11-28 02:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -546,6 +546,22 @@ msgstr "חזרה"
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "עוצמת קול"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "עוצמת הקול במחשב"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "טלוויזיה"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "מחשב"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1499,14 +1515,6 @@ msgstr ""
 "יימחקו. קובץ ששוחזר או רשומה ששונתה מבטלים את הבחירה כולה."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "להסיר את רשומות הספרייה שנבחרו?"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove Records"
-msgstr "הסרת רשומות"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "בודק שוב את הבחירה ומעדכן את הספרייה…"
 
@@ -1517,6 +1525,14 @@ msgid ""
 msgstr ""
 "ההסרה לא אומתה. ייתכן שקובץ זמין שוב או שרשומה השתנתה. בדקו שוב לפני בחירת "
 "רשומות."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "להסיר את רשומות הספרייה שנבחרו?"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "הסרת רשומות"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3646,18 +3662,6 @@ msgid "Mute"
 msgstr "השתקה"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "טלוויזיה"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "מחשב"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC Volume"
-msgstr "עוצמת הקול במחשב"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Edit & Export"
 msgstr "עריכה וייצוא"
 
@@ -4321,6 +4325,27 @@ msgid "Check that the TV is on and on the same network as this computer."
 msgstr "ודאו שהטלוויזיה דלוקה ונמצאת באותה רשת כמו המחשב הזה."
 
 #: crates/media-runtime/src/cast/tv/card.rs
+msgid "Watch Here Too"
+msgstr "צפייה גם כאן"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the video too, in step with the TV, with its own volume "
+"starting silent."
+msgstr ""
+"הנגן מנגן את הווידאו גם הוא, בסנכרון עם הטלוויזיה, כשעוצמת הקול שלו מתחילה "
+"מושתקת."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "האזנה גם כאן"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr "הנגן מנגן את הרצועה גם הוא, בסנכרון עם הטלוויזיה, בעוצמת קול משלו."
+
+#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Playing on the TV"
 msgstr "מתנגן בטלוויזיה"
 
@@ -4351,18 +4376,6 @@ msgstr "ניגון כאן של מה שבטלוויזיה"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The player opens what the TV plays, at the same point."
 msgstr "הנגן פותח את מה שהטלוויזיה מנגנת, באותה נקודה."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch Here Too"
-msgstr "צפייה גם כאן"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid ""
-"The player plays the video too, in step with the TV, with its own volume "
-"starting silent."
-msgstr ""
-"הנגן מנגן את הווידאו גם הוא, בסנכרון עם הטלוויזיה, כשעוצמת הקול שלו מתחילה "
-"מושתקת."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
@@ -4527,16 +4540,16 @@ msgid "Keep Open"
 msgstr "השארה פתוח"
 
 #: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "לא אומת ששמירת חלק מהשינויים הצליחה"
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
 msgstr ""
 "השאירו את הנגן פתוח כדי לסקור שגיאות שמירה ולנסות שוב. המשך עלול להשליך "
 "שינויי הפעלה שלא נשמרו; הוא אינו מסמן אותם כשמורים."
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "לא אומת ששמירת חלק מהשינויים הצליחה"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"

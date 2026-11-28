@@ -12,6 +12,7 @@ use super::*;
 
 use crate::video::keybindings::build_single_key_map;
 use big_media_app::keybindings::focus_accepts_text;
+use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
 const SEEK_SHORT_SECS: f64 = 5.0;
 /// Shift+arrow seek; the shortcuts dialog calls it 30 s.
@@ -46,7 +47,7 @@ pub(super) fn wire_keyboard_shortcuts(
 ) {
     let input = sender.input_sender().clone();
     let shortcuts = Rc::new(Shortcuts {
-        single_key_actions: RefCell::default(),
+        keys: ShortcutKeys::new(settings.clone(), build_single_key_map),
         mpv: mpv.clone(),
         tv: tv.clone(),
         input: input.clone(),
@@ -116,7 +117,8 @@ pub(super) fn wire_keyboard_shortcuts(
             }
             Some(focus)
                 if is_osd_button(&focus, &osd_areas)
-                    && shortcuts.action_for(keyval, state).as_deref() == Some("play-pause") =>
+                    && shortcuts.keys.action_for(keyval, state).as_deref()
+                        == Some("play-pause") =>
             {
                 shortcuts.handle(keyval, state, false)
             }
@@ -138,9 +140,7 @@ fn is_osd_button(focus: &gtk::Widget, osd_areas: &[glib::WeakRef<gtk::Widget>]) 
 
 /// What the shortcut keys act on.
 struct Shortcuts {
-    /// The saved custom bindings and the key map built from them, rebuilt
-    /// when the shortcuts dialog saves a change.
-    single_key_actions: RefCell<(Option<String>, std::collections::HashMap<String, String>)>,
+    keys: ShortcutKeys,
     mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
     tv: Rc<big_media_runtime::cast::tv::TvLink>,
     input: relm4::Sender<VideoShellInput>,
@@ -150,16 +150,8 @@ struct Shortcuts {
 }
 
 impl Shortcuts {
-    /// The action bound to a key press under the current bindings.
-    fn action_for(&self, keyval: gtk::gdk::Key, state: gtk::gdk::ModifierType) -> Option<String> {
-        let custom = self.settings.get_string(keys::CUSTOM_KEYBINDINGS);
-        let mut cache = self.single_key_actions.borrow_mut();
-        if cache.0.as_deref() != Some(custom.as_str()) {
-            *cache = (Some(custom.clone()), build_single_key_map(&custom));
-        }
-        lookup_action(&cache.1, keyval, state).map(str::to_string)
-    }
-
+    // kept: the audio player's handler differs: there a text field lets the
+    // keys it has no use for act, and Ctrl+Y redoes.
     fn handle(
         &self,
         keyval: gtk::gdk::Key,
@@ -181,7 +173,7 @@ impl Shortcuts {
         if keyval == gtk::gdk::Key::Escape && close_open_popovers(&self.popovers) {
             return glib::Propagation::Stop;
         }
-        let Some(action) = self.action_for(keyval, state) else {
+        let Some(action) = self.keys.action_for(keyval, state) else {
             return glib::Propagation::Proceed;
         };
         if dispatch_video_shortcut(&action, &self.mpv, &self.tv, &self.input, volume_max) {
@@ -202,14 +194,6 @@ fn close_open_popovers(popovers: &[glib::WeakRef<gtk::Popover>]) -> bool {
         }
     }
     closed
-}
-
-fn lookup_action(
-    map: &std::collections::HashMap<String, String>,
-    keyval: gtk::gdk::Key,
-    state: gtk::gdk::ModifierType,
-) -> Option<&str> {
-    big_media_app::keybindings::lookup_shortcut(map, keyval, state)
 }
 
 /// Play what the clipboard holds: a stream URL, a `file://` URI or a path to
@@ -343,13 +327,11 @@ fn dispatch_video_shortcut(
 
 /// Map hardware media keys to shortcut action ids.
 fn media_key_action(keyval: gtk::gdk::Key) -> Option<&'static str> {
-    use gtk::gdk::Key;
-    match keyval {
-        Key::AudioPlay | Key::AudioPause | Key::AudioMedia => Some("play-pause"),
-        Key::AudioNext => Some("playlist-next"),
-        Key::AudioPrev => Some("playlist-prev"),
-        _ => None,
-    }
+    Some(match media_key(keyval)? {
+        MediaKey::PlayPause => "play-pause",
+        MediaKey::Next => "playlist-next",
+        MediaKey::Previous => "playlist-prev",
+    })
 }
 
 #[cfg(test)]
@@ -417,7 +399,7 @@ mod tests {
     fn key_lookup_ignores_caps_lock_shift() {
         use gtk::gdk::{Key, ModifierType};
         let map = build_single_key_map("");
-        let lookup = |key, state| lookup_action(&map, key, state);
+        let lookup = |key, state| big_media_app::keybindings::lookup_shortcut(&map, key, state);
         assert_eq!(
             lookup(Key::space, ModifierType::empty()),
             Some("play-pause")

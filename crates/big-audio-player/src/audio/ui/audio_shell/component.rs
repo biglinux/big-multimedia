@@ -310,12 +310,18 @@ impl Component for AudioShell {
                 let _ = input.send(AudioShellInput::TvChanged);
             }
         });
-        let tv_card = big_media_runtime::cast::tv::TvCard::new("tv-strip", true, true, false, {
-            let input = sender.input_sender().clone();
-            move |action| {
-                let _ = input.send(AudioShellInput::Tv(action));
-            }
-        });
+        let tv_card = big_media_runtime::cast::tv::TvCard::new(
+            "tv-strip",
+            true,
+            true,
+            Some(big_media_runtime::cast::tv::PlaysHere::Track),
+            {
+                let input = sender.input_sender().clone();
+                move |action| {
+                    let _ = input.send(AudioShellInput::Tv(action));
+                }
+            },
+        );
         content_pane.add_bottom_bar(&tv_card.root);
         content_pane.add_bottom_bar(playback_bar.widget());
 
@@ -512,12 +518,13 @@ impl Component for AudioShell {
                 playlist_library_dialog,
                 playlist,
                 playback_bar,
+                tv_session: big_media_runtime::cast::tv::TvSession::new(
+                    tv.clone(),
+                    settings.clone(),
+                    true,
+                ),
                 tv,
                 tv_card,
-                tv_last: None,
-                tv_was_released: false,
-                tv_follow: None,
-                tv_catch_up: false,
                 trim,
                 _files: files,
                 radio,

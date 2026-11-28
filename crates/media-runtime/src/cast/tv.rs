@@ -24,7 +24,9 @@ use crate::i18n::i18n;
 use crate::settings::{Settings, keys};
 
 mod card;
-pub use card::{TvCard, TvCardAction};
+mod session;
+pub use card::{PlaysHere, TvCard, TvCardAction};
+pub use session::{TvChange, TvSession, keep_in_step};
 
 /// While the page is on screen, well inside the daemon's 3-minute idle exit.
 const KEEP_ALIVE: Duration = Duration::from_secs(60);
@@ -778,8 +780,19 @@ fn render_rows(view: &View, state: &State) {
                         "tv-symbolic"
                     },
                 ));
+                // A button as well as the row: GTK gives an activatable row no
+                // accessible action, so a screen reader could not choose the TV.
+                let go =
+                    tooltip::icon_button("go-next-symbolic", &receiver.name, &["flat", "circular"]);
+                go.set_valign(gtk::Align::Center);
+                let row_weak = row.downgrade();
+                go.connect_clicked(move |_| {
+                    if let Some(row) = row_weak.upgrade() {
+                        ActionRowExt::activate(&row);
+                    }
+                });
                 let suffix = gtk::Stack::new();
-                suffix.add_named(&gtk::Image::from_icon_name("go-next-symbolic"), Some("go"));
+                suffix.add_named(&go, Some("go"));
                 suffix.add_named(&adw::Spinner::new(), Some("starting"));
                 row.add_suffix(&suffix);
                 if let Some(activate) = view.activate.get().cloned() {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-25 12:53-0300\n"
+"POT-Creation-Date: 2026-11-28 02:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -558,6 +558,22 @@ msgstr "Επανάληψη"
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Ένταση"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "Ένταση PC"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "Τηλεόραση"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1554,14 +1570,6 @@ msgstr ""
 "μια εγγραφή που άλλαξε ακυρώνει ολόκληρη την επιλογή."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "Αφαίρεση των επιλεγμένων εγγραφών βιβλιοθήκης;"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove Records"
-msgstr "Αφαίρεση εγγραφών"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "Επανέλεγχος της επιλογής και ενημέρωση της βιβλιοθήκης…"
 
@@ -1572,6 +1580,14 @@ msgid ""
 msgstr ""
 "Η αφαίρεση δεν επιβεβαιώθηκε. Ένα αρχείο μπορεί να είναι ξανά διαθέσιμο ή "
 "μια εγγραφή να άλλαξε. Ελέγξτε ξανά πριν επιλέξετε εγγραφές."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "Αφαίρεση των επιλεγμένων εγγραφών βιβλιοθήκης;"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "Αφαίρεση εγγραφών"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3764,18 +3780,6 @@ msgid "Mute"
 msgstr "Σίγαση"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "Τηλεόραση"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "PC"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC Volume"
-msgstr "Ένταση PC"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Edit & Export"
 msgstr "Επεξεργασία και εξαγωγή"
 
@@ -4451,6 +4455,29 @@ msgstr ""
 "υπολογιστή."
 
 #: crates/media-runtime/src/cast/tv/card.rs
+msgid "Watch Here Too"
+msgstr "Παρακολούθηση και εδώ"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the video too, in step with the TV, with its own volume "
+"starting silent."
+msgstr ""
+"Η εφαρμογή παίζει κι αυτή το βίντεο, συγχρονισμένα με την τηλεόραση, με τη "
+"δική της ένταση που ξεκινά σε σίγαση."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "Ακρόαση και εδώ"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr ""
+"Η εφαρμογή παίζει κι αυτή το κομμάτι, συγχρονισμένα με την τηλεόραση, με τη "
+"δική της ένταση."
+
+#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Playing on the TV"
 msgstr "Αναπαραγωγή στην τηλεόραση"
 
@@ -4485,18 +4512,6 @@ msgstr "Αναπαραγωγή εδώ αυτού της τηλεόρασης"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The player opens what the TV plays, at the same point."
 msgstr "Η εφαρμογή ανοίγει ό,τι παίζει η τηλεόραση, στο ίδιο σημείο."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch Here Too"
-msgstr "Παρακολούθηση και εδώ"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid ""
-"The player plays the video too, in step with the TV, with its own volume "
-"starting silent."
-msgstr ""
-"Η εφαρμογή παίζει κι αυτή το βίντεο, συγχρονισμένα με την τηλεόραση, με τη "
-"δική της ένταση που ξεκινά σε σίγαση."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
@@ -4663,6 +4678,10 @@ msgid "Keep Open"
 msgstr "Να παραμείνει ανοιχτή"
 
 #: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Ορισμένες αλλαγές δεν έχουν επιβεβαιωθεί ως αποθηκευμένες"
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -4670,10 +4689,6 @@ msgstr ""
 "Αφήστε την εφαρμογή ανοιχτή για να εξετάσετε τα σφάλματα αποθήκευσης και να "
 "δοκιμάσετε ξανά. Η συνέχεια μπορεί να απορρίψει μη αποθηκευμένες αλλαγές της "
 "συνεδρίας· δεν τις σημειώνει ως αποθηκευμένες."
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "Ορισμένες αλλαγές δεν έχουν επιβεβαιωθεί ως αποθηκευμένες"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"
