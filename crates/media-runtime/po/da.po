@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-25 12:53-0300\n"
+"POT-Creation-Date: 2026-11-28 02:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -554,6 +554,22 @@ msgstr "Gentag"
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Lydstyrke"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "Pc-lydstyrke"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "Tv"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "Pc"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1532,14 +1548,6 @@ msgstr ""
 "hele valget."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "Fjern valgte biblioteksposter?"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove Records"
-msgstr "Fjern poster"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "Kontrollerer valget igen og opdaterer biblioteket…"
 
@@ -1550,6 +1558,14 @@ msgid ""
 msgstr ""
 "Fjernelsen blev ikke bekræftet. En fil kan være tilgængelig igen, eller en "
 "post er ændret. Kontrollér igen, før du vælger poster."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "Fjern valgte biblioteksposter?"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "Fjern poster"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3693,18 +3709,6 @@ msgid "Mute"
 msgstr "Slå lyden fra"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "Tv"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "Pc"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC Volume"
-msgstr "Pc-lydstyrke"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Edit & Export"
 msgstr "Redigér og eksportér"
 
@@ -4365,6 +4369,28 @@ msgid "Check that the TV is on and on the same network as this computer."
 msgstr "Kontrollér, at tv'et er tændt og på samme netværk som denne computer."
 
 #: crates/media-runtime/src/cast/tv/card.rs
+msgid "Watch Here Too"
+msgstr "Se her også"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the video too, in step with the TV, with its own volume "
+"starting silent."
+msgstr ""
+"Afspilleren afspiller også videoen i takt med tv'et, med sin egen lydstyrke, "
+"der starter på lydløs."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "Lyt her også"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr ""
+"Afspilleren afspiller også nummeret i takt med tv'et, med sin egen lydstyrke."
+
+#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Playing on the TV"
 msgstr "Afspiller på tv'et"
 
@@ -4397,18 +4423,6 @@ msgstr "Afspil tv'ets her"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The player opens what the TV plays, at the same point."
 msgstr "Afspilleren åbner det, tv'et afspiller, på samme punkt."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch Here Too"
-msgstr "Se her også"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid ""
-"The player plays the video too, in step with the TV, with its own volume "
-"starting silent."
-msgstr ""
-"Afspilleren afspiller også videoen i takt med tv'et, med sin egen lydstyrke, "
-"der starter på lydløs."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
@@ -4573,6 +4587,10 @@ msgid "Keep Open"
 msgstr "Hold åben"
 
 #: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Nogle ændringer er ikke bekræftet som gemt"
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -4580,10 +4598,6 @@ msgstr ""
 "Hold afspilleren åben for at gennemgå lagringsfejl og prøve igen. Hvis du "
 "fortsætter, kan ikke-gemte sessionsændringer gå tabt; de markeres ikke som "
 "gemt."
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "Nogle ændringer er ikke bekræftet som gemt"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"

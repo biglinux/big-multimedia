@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-25 12:53-0300\n"
+"POT-Creation-Date: 2026-11-28 02:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -549,6 +549,22 @@ msgstr "반복"
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "볼륨"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "PC 볼륨"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "TV"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1504,14 +1520,6 @@ msgstr ""
 "다. 파일이 복원되었거나 레코드가 변경되면 선택 전체가 취소됩니다."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "선택한 라이브러리 레코드를 제거하시겠습니까?"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove Records"
-msgstr "레코드 제거"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "선택 항목을 다시 확인하고 라이브러리를 업데이트하는 중…"
 
@@ -1522,6 +1530,14 @@ msgid ""
 msgstr ""
 "제거를 확인하지 못했습니다. 파일을 다시 사용할 수 있게 되었거나 레코드가 변경"
 "되었을 수 있습니다. 레코드를 선택하기 전에 다시 확인하세요."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "선택한 라이브러리 레코드를 제거하시겠습니까?"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "레코드 제거"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3644,18 +3660,6 @@ msgid "Mute"
 msgstr "음소거"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "TV"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "PC"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC Volume"
-msgstr "PC 볼륨"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Edit & Export"
 msgstr "편집 및 내보내기"
 
@@ -4312,6 +4316,27 @@ msgid "Check that the TV is on and on the same network as this computer."
 msgstr "TV가 켜져 있고 이 컴퓨터와 같은 네트워크에 연결되어 있는지 확인하세요."
 
 #: crates/media-runtime/src/cast/tv/card.rs
+msgid "Watch Here Too"
+msgstr "여기서도 시청"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the video too, in step with the TV, with its own volume "
+"starting silent."
+msgstr ""
+"플레이어에서도 TV와 맞춰 비디오를 재생합니다. 볼륨은 음소거 상태로 시작합니"
+"다."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "여기서도 듣기"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr "플레이어에서도 TV와 맞춰 자체 볼륨으로 트랙을 재생합니다."
+
+#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Playing on the TV"
 msgstr "TV에서 재생 중"
 
@@ -4343,18 +4368,6 @@ msgstr "TV 재생 내용을 여기서 재생"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The player opens what the TV plays, at the same point."
 msgstr "플레이어에서 TV가 재생하는 내용을 같은 위치에서 엽니다."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch Here Too"
-msgstr "여기서도 시청"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid ""
-"The player plays the video too, in step with the TV, with its own volume "
-"starting silent."
-msgstr ""
-"플레이어에서도 TV와 맞춰 비디오를 재생합니다. 볼륨은 음소거 상태로 시작합니"
-"다."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
@@ -4510,6 +4523,10 @@ msgid "Keep Open"
 msgstr "열어 두기"
 
 #: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "저장이 확인되지 않은 변경 사항이 있습니다"
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -4517,10 +4534,6 @@ msgstr ""
 "플레이어를 열어 두고 저장 오류를 확인한 뒤 다시 시도할 수 있습니다. 계속하면 "
 "저장되지 않은 세션 변경 사항이 사라질 수 있으며, 저장된 것으로 표시되지는 않"
 "습니다."
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "저장이 확인되지 않은 변경 사항이 있습니다"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"

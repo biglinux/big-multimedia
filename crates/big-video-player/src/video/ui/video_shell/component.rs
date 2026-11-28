@@ -253,12 +253,18 @@ impl Component for VideoShell {
                     ]));
             }
         });
-        let tv_menu = big_media_runtime::cast::tv::TvCard::new("tv-menu", false, true, true, {
-            let sender = sender.clone();
-            move |action| {
-                let _ = sender.input_sender().send(VideoShellInput::Tv(action));
-            }
-        });
+        let tv_menu = big_media_runtime::cast::tv::TvCard::new(
+            "tv-menu",
+            false,
+            true,
+            Some(big_media_runtime::cast::tv::PlaysHere::Video),
+            {
+                let sender = sender.clone();
+                move |action| {
+                    let _ = sender.input_sender().send(VideoShellInput::Tv(action));
+                }
+            },
+        );
         let tv_pill = gtk::MenuButton::builder()
             .label(i18n("On the TV"))
             .tooltip_text(i18n("The TV is still playing"))
@@ -457,13 +463,18 @@ impl Component for VideoShell {
         // The settings panel sits over the video, clear of header and controls,
         // which stay shown while it is open.
         // Attached, the TV already plays what the player holds: no swap.
-        let tv_card =
-            big_media_runtime::cast::tv::TvCard::new("settings-panel", false, false, true, {
+        let tv_card = big_media_runtime::cast::tv::TvCard::new(
+            "settings-panel",
+            false,
+            false,
+            Some(big_media_runtime::cast::tv::PlaysHere::Video),
+            {
                 let sender = sender.clone();
                 move |action| {
                     let _ = sender.input_sender().send(VideoShellInput::Tv(action));
                 }
-            });
+            },
+        );
         main_overlay.add_overlay(&tv_card.root);
         let panel = super::panel::SettingsPanel::new(&sender);
         main_overlay.add_overlay(&panel.revealer);

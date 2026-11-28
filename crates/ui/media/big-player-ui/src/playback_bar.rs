@@ -18,7 +18,7 @@ use big_media_components::playback::queue::RepeatMode;
 
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover, set_volume_maximum,
-    setup_exclusive_hover_popover_group,
+    setup_exclusive_hover_popover_group, volume_icon_name, volume_readout,
 };
 
 use crate::cut_timeline::{install_cut_timeline_draw, wire_cut_timeline_interaction};
@@ -81,6 +81,9 @@ pub enum AudioPlaybackBarInput {
     SetMaxVolume(f64),
     /// Whose volume the slider moves: the TV's while a TV has the transport.
     SetVolumeOfTv(bool),
+    /// The PC's own volume percent and mute, shown beside the TV's while the
+    /// player plays along with a TV; `None` hides it.
+    ShowPcVolume(Option<(f64, bool)>),
     /// Toggle the `voice-active` style on the voice button.
     SetVoiceActive(bool),
     /// Reflect the lyrics-panel visibility on the toggle without emitting.
@@ -121,6 +124,10 @@ pub enum AudioPlaybackBarOutput {
     VolumeChanged(f64),
     /// Volume button clicked (mute/unmute).
     VolumeMuteToggled,
+    /// The PC's volume slider moved; carries the new percent.
+    PcVolumeChanged(f64),
+    /// The PC's volume button clicked (mute/unmute).
+    PcVolumeMuteToggled,
     /// Speed slider moved; carries the new multiplier.
     SpeedChanged(f64),
     /// Voice strength slider moved; carries the new percent.
@@ -136,6 +143,7 @@ pub struct AudioPlaybackBar {
     seek_fraction: Rc<Cell<f64>>,
     duration_secs: Rc<Cell<f64>>,
     volume_scale: gtk::Scale,
+    pc_volume_scale: gtk::Scale,
     /// Guards programmatic toggle/slider updates from re-emitting intents.
     updating: Rc<Cell<bool>>,
     /// Hover popovers kept alive for the lifetime of the bar.
@@ -220,7 +228,7 @@ impl Component for AudioPlaybackBar {
         );
 
         wire_transport_signals(&transport, &sender, &updating);
-        let (volume_scale, popovers) = build_hover_popovers(
+        let (volume_scale, pc_volume_scale, popovers) = build_hover_popovers(
             &transport,
             max_volume,
             initial_volume,
@@ -239,6 +247,7 @@ impl Component for AudioPlaybackBar {
                 seek_fraction,
                 duration_secs,
                 volume_scale,
+                pc_volume_scale,
                 updating,
                 _popovers: popovers,
             },
@@ -327,9 +336,11 @@ impl Component for AudioPlaybackBar {
                 self.with_guard(|| scale.set_value(value));
             }
             AudioPlaybackBarInput::SetMaxVolume(maximum) => {
-                set_volume_maximum(&self.volume_scale, maximum);
-                if self.volume_scale.value() > maximum {
-                    self.volume_scale.set_value(maximum);
+                for scale in [&self.volume_scale, &self.pc_volume_scale] {
+                    set_volume_maximum(scale, maximum);
+                    if scale.value() > maximum {
+                        scale.set_value(maximum);
+                    }
                 }
             }
             AudioPlaybackBarInput::SetVolumeOfTv(tv) => {
@@ -351,6 +362,17 @@ impl Component for AudioPlaybackBar {
                 }
                 self.volume_scale
                     .update_property(&[gtk::accessible::Property::Label(&label)]);
+            }
+            AudioPlaybackBarInput::ShowPcVolume(pc) => {
+                if let Some((volume, muted)) = pc {
+                    let scale = self.pc_volume_scale.clone();
+                    self.with_guard(|| scale.set_value(volume));
+                    t.pc_volume_label()
+                        .set_label(&volume_readout(volume, muted));
+                    t.pc_volume_button()
+                        .set_icon_name(volume_icon_name(volume, muted));
+                }
+                t.set_pc_volume_visible(pc.is_some());
             }
             AudioPlaybackBarInput::SetVoiceActive(active) => {
                 if active {
@@ -447,9 +469,9 @@ fn wire_transport_signals(
     });
 }
 
-/// Build the volume/speed/voice hover popovers and the exclusive hover group.
-/// Returns the volume scale (for programmatic updates) and the popovers to
-/// keep alive.
+/// Build the volume/PC volume/speed/voice hover popovers and the exclusive
+/// hover group. Returns the two volume scales (for programmatic updates) and
+/// the popovers to keep alive, the volume's first.
 fn build_hover_popovers(
     transport: &BigAudioTransport,
     max_volume: f64,
@@ -458,7 +480,7 @@ fn build_hover_popovers(
     voice_settings: &gtk::Widget,
     sender: &ComponentSender<AudioPlaybackBar>,
     updating: &Rc<Cell<bool>>,
-) -> (gtk::Scale, Vec<gtk::Popover>) {
+) -> (gtk::Scale, gtk::Scale, Vec<gtk::Popover>) {
     let (vol_popover, volume_scale) =
         build_volume_popover(transport.volume_hover_box(), max_volume, initial_volume);
     let s = sender.clone();
@@ -475,6 +497,30 @@ fn build_hover_popovers(
     let s = sender.clone();
     transport.volume_button().connect_clicked(move |_| {
         let _ = s.output(AudioPlaybackBarOutput::VolumeMuteToggled);
+    });
+
+    let (pc_volume_popover, pc_volume_scale) =
+        build_volume_popover(transport.pc_volume_hover_box(), max_volume, initial_volume);
+    let pc_volume_title = big_media_components::text::text("PC Volume");
+    if let Some(title) = pc_volume_popover
+        .child()
+        .and_then(|content| content.first_child())
+        .and_downcast::<gtk::Label>()
+    {
+        title.set_label(&pc_volume_title);
+    }
+    pc_volume_scale.update_property(&[gtk::accessible::Property::Label(&pc_volume_title)]);
+    let s = sender.clone();
+    let guard = updating.clone();
+    pc_volume_scale.connect_value_changed(move |scale| {
+        if guard.get() {
+            return;
+        }
+        let _ = s.output(AudioPlaybackBarOutput::PcVolumeChanged(scale.value()));
+    });
+    let s = sender.clone();
+    transport.pc_volume_button().connect_clicked(move |_| {
+        let _ = s.output(AudioPlaybackBarOutput::PcVolumeMuteToggled);
     });
 
     let s = sender.clone();
@@ -503,9 +549,10 @@ fn build_hover_popovers(
         (transport.volume_hover_box(), &vol_popover),
         (transport.speed_hover_box(), &spd_popover),
         (transport.voice_hover_box(), &voice_popover),
+        (transport.pc_volume_hover_box(), &pc_volume_popover),
     ]);
 
-    (volume_scale, popovers)
+    (volume_scale, pc_volume_scale, popovers)
 }
 
 #[cfg(test)]

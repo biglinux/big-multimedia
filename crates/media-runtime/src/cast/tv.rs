@@ -25,7 +25,7 @@ use crate::settings::{Settings, keys};
 
 mod card;
 mod session;
-pub use card::{TvCard, TvCardAction};
+pub use card::{PlaysHere, TvCard, TvCardAction};
 pub use session::{TvChange, TvSession, keep_in_step};
 
 /// While the page is on screen, well inside the daemon's 3-minute idle exit.

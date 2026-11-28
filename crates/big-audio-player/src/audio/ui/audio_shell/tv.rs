@@ -1,7 +1,7 @@
 //! The player while a TV plays what it sent: the strip above the transport,
 //! the transport showing and driving the TV, the queue following it there,
-//! and "Use the Player", which leaves the TV playing and gives the transport
-//! back to mpv.
+//! "Listen Here Too", which plays the track here as well, and "Use the
+//! Player", which leaves the TV playing and gives the transport back to mpv.
 
 // kept: the rules both players share are `TvSession`'s; the video player's
 // copies of what stays here move mpv's playlist and the controls over the video.
@@ -9,7 +9,7 @@
 use super::playback::volume_indicator;
 use super::*;
 use crate::cast::daemon::State;
-use big_media_runtime::cast::tv::{TvCardAction, TvChange};
+use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
 
 impl AudioShell {
     pub(super) fn on_tv_card(&mut self, action: TvCardAction) {
@@ -17,9 +17,10 @@ impl AudioShell {
             TvCardAction::Stop => self.tv.stop(),
             TvCardAction::ToggleRelease => self.toggle_tv_release(),
             TvCardAction::Replace => self.replace_tv(),
-            TvCardAction::Follow => self.follow_tv(),
-            // The strip offers no "Watch Here Too": there is no picture.
-            TvCardAction::Here => {}
+            TvCardAction::Follow => {
+                self.follow_tv();
+            }
+            TvCardAction::Here => self.toggle_tv_here(),
         }
     }
 
@@ -36,6 +37,10 @@ impl AudioShell {
             TvChange::Playing(state) => {
                 if self.tv.released() {
                     self.tv_card.show_released(&state, !self.holds_the_tvs());
+                } else if self.tv_session.here() {
+                    self.tv_card.show_synced(&state);
+                    self.keep_up_with_tv(&state);
+                    self.show_tv_in_transport(&state);
                 } else {
                     self.tv_card.show(Some(&state));
                     self.show_tv_in_transport(&state);
@@ -47,11 +52,62 @@ impl AudioShell {
                 self.tv_card.show(None);
             }
             TvChange::Ended(last) | TvChange::Stopped(last) => {
+                self.stop_here();
                 self.tv_card.hide();
                 self.follow_tv_position(&last);
                 self.show_mpv_in_transport();
             }
-            TvChange::Gone => self.tv_card.hide(),
+            TvChange::Gone => {
+                self.stop_here();
+                self.tv_card.hide();
+            }
+        }
+    }
+
+    /// "Listen Here Too" and back: the player plays the TV's track in step
+    /// with it, with its own sound and volume beside the TV's, or stops and
+    /// waits with the sound it had.
+    fn toggle_tv_here(&mut self) {
+        let Some(mpv) = self.mpv.clone() else {
+            return;
+        };
+        if self.tv_session.here() {
+            self.stop_here();
+            mpv.pause();
+        } else {
+            self.tv_session.start_here(&mpv);
+            self.playback_bar
+                .emit(AudioPlaybackBarInput::ShowPcVolume(Some((
+                    mpv.get_volume(),
+                    mpv.get_mute(),
+                ))));
+            // The TV's track first; it catches up once loaded.
+            if !self.holds_the_tvs() {
+                if !self.follow_tv() {
+                    self.stop_here();
+                }
+                return;
+            }
+        }
+        self.on_tv_changed();
+    }
+
+    /// Leave "Listen Here Too", giving the player the sound it had.
+    fn stop_here(&mut self) {
+        if let Some(mpv) = &self.mpv
+            && self.tv_session.stop_here(mpv)
+        {
+            self.playback_bar
+                .emit(AudioPlaybackBarInput::ShowPcVolume(None));
+        }
+    }
+
+    /// Keep the player where the TV is, when it holds the TV's track.
+    fn keep_up_with_tv(&self, state: &State) {
+        if let Some(mpv) = &self.mpv
+            && self.holds_the_tvs()
+        {
+            keep_in_step(mpv, state);
         }
     }
 
@@ -69,6 +125,7 @@ impl AudioShell {
             return;
         };
         self.follow_tv_position(&state);
+        self.stop_here();
         self.tv.release();
         self.show_mpv_in_transport();
         if let Some(mpv) = &self.mpv {
@@ -92,10 +149,11 @@ impl AudioShell {
     }
 
     /// "Play the TV's Here": play in the player the track the TV plays, at
-    /// the TV's point. The TV plays on; the player stays free.
-    fn follow_tv(&mut self) {
+    /// the TV's point. The TV plays on; the player stays free. False when the
+    /// queue does not hold that track.
+    fn follow_tv(&mut self) -> bool {
         let Some(source) = self.tv.source() else {
-            return;
+            return false;
         };
         let Some(index) = self
             .queue
@@ -104,12 +162,13 @@ impl AudioShell {
             .position(|track| track.file_path == source)
         else {
             self.notify(&i18n("The TV's track is no longer in the queue."));
-            return;
+            return false;
         };
         self.tv_session.start_catch_up();
         self.queue.jump_to(index);
         self.play_current();
         self.sync_current_to_panels();
+        true
     }
 
     /// The TV's track loaded after "Play the TV's Here": catch up with it.
