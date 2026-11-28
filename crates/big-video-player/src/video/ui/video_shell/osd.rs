@@ -1,5 +1,5 @@
 use super::*;
-use big_media_components::surface::BigMediaImmersionController;
+use big_gtk_kit::immersion::{BIG_MEDIA_CHROME_IDLE_CSS_CLASS, BigMediaImmersionController};
 use big_media_widgets::theme::CssSlot;
 use big_relm4_components::task::spawn_blocking_result;
 
@@ -49,6 +49,9 @@ impl OsdState {
             .into_iter()
             .chain(controls_menu_popovers)
             .collect();
+        for popover in &menu_popovers {
+            immersion.register_popover_hide_guard(popover);
+        }
 
         let state = Rc::new(Self {
             header_revealer: header_revealer.clone(),
@@ -66,27 +69,12 @@ impl OsdState {
                 .upgrade()
                 .is_some_and(|state| state.should_keep_visible())
         });
-        // A menu was just used: the fade starts from its closing, as the
-        // click that picked an item came while the menu still pinned the OSD.
-        for popover in &state.menu_popovers {
-            let state = Rc::downgrade(&state);
-            popover.connect_closed(move |_| {
-                if let Some(state) = state.upgrade() {
-                    state.show_and_schedule_hide();
-                }
-            });
-        }
         state
     }
 
     /// Keep the header and controls shown while `pinned` says so.
     pub(super) fn keep_shown_while(&self, pinned: impl Fn() -> bool + 'static) {
         self.immersion.register_hide_guard(pinned);
-    }
-
-    /// Reveal the header + controls and restore the default cursor.
-    pub(super) fn show(&self) {
-        self.immersion.show_now();
     }
 
     /// Collapse the OSD when the window loses focus (alt-tab away). Bypasses the
@@ -104,8 +92,7 @@ impl OsdState {
         ) {
             return;
         }
-        self.header_revealer.set_reveal_child(false);
-        self.controls_revealer.set_reveal_child(false);
+        self.immersion.hide_now();
     }
 
     /// Reveal the OSD now and (re)arm the auto-hide timer. Never arms the timer
@@ -125,7 +112,6 @@ impl OsdState {
             self.is_welcome_visible.get(),
             self.is_paused.get(),
             self.trim_active.get(),
-            self.any_menu_open(),
             self.button_held.get(),
         )
     }
@@ -139,16 +125,10 @@ fn focus_out_should_hide(welcome: bool, trim: bool, any_menu_open: bool) -> bool
 }
 
 /// Pure: keep the OSD shown while the welcome screen is up, playback is paused,
-/// trim mode is active, a menu is open or a button is held (the idle-hide
-/// timer is never armed while true). Where the pointer rests is not an input.
-fn should_keep_osd_visible(
-    welcome: bool,
-    paused: bool,
-    trim: bool,
-    menu_open: bool,
-    button_held: bool,
-) -> bool {
-    welcome || paused || trim || menu_open || button_held
+/// trim mode is active or a button is held (the idle-hide timer is never armed
+/// while true); the immersion controller keeps it for an open menu.
+fn should_keep_osd_visible(welcome: bool, paused: bool, trim: bool, button_held: bool) -> bool {
+    welcome || paused || trim || button_held
 }
 
 /// mpv scales the subtitle margin to the shown video's height: one unit is
@@ -193,7 +173,7 @@ impl SubtitleLift {
             mpv: mpv.clone(),
             settings: settings.clone(),
         });
-        controls_revealer.connect_reveal_child_notify({
+        controls_revealer.connect_css_classes_notify({
             let lift = Rc::downgrade(&lift);
             move |_| {
                 if let Some(lift) = lift.upgrade() {
@@ -229,15 +209,15 @@ impl SubtitleLift {
         else {
             return;
         };
-        let lift = if controls_revealer.reveals_child() {
+        let lift = if controls_revealer.has_css_class(BIG_MEDIA_CHROME_IDLE_CSS_CLASS) {
+            0
+        } else {
             subtitle_lift(
                 controls_bar_height(&controls_revealer, &self.settings),
                 overlay.width(),
                 overlay.height(),
                 mpv.get_video_dimensions(),
             )
-        } else {
-            0
         };
         mpv.set_sub_margin_lift(lift);
     }
@@ -552,20 +532,15 @@ mod tests {
 
     #[test]
     fn osd_pinned_by_welcome_pause_trim() {
-        assert!(!should_keep_osd_visible(false, false, false, false, false));
-        assert!(should_keep_osd_visible(true, false, false, false, false));
-        assert!(should_keep_osd_visible(false, true, false, false, false));
-        assert!(should_keep_osd_visible(false, false, true, false, false));
-    }
-
-    #[test]
-    fn open_menu_keeps_osd() {
-        assert!(should_keep_osd_visible(false, false, false, true, false));
+        assert!(!should_keep_osd_visible(false, false, false, false));
+        assert!(should_keep_osd_visible(true, false, false, false));
+        assert!(should_keep_osd_visible(false, true, false, false));
+        assert!(should_keep_osd_visible(false, false, true, false));
     }
 
     #[test]
     fn held_button_keeps_osd() {
-        assert!(should_keep_osd_visible(false, false, false, false, true));
+        assert!(should_keep_osd_visible(false, false, false, true));
     }
 
     #[test]

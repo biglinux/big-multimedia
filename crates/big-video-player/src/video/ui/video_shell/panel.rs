@@ -360,7 +360,7 @@ impl VideoShell {
         panel.back.set_visible(page.parent().is_some());
         if !panel.is_open() {
             panel.direct.set(direct);
-            self.osd.show();
+            self.osd.show_and_schedule_hide();
             panel.revealer.set_reveal_child(true);
         }
         panel.page.set(page);

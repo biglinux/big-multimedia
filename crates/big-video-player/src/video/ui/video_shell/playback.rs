@@ -69,11 +69,7 @@ impl VideoShell {
                 // The controls stay shown while paused; resuming re-arms the
                 // auto-hide.
                 self.osd.is_paused.set(paused);
-                if paused {
-                    self.osd.show();
-                } else {
-                    self.osd.show_and_schedule_hide();
-                }
+                self.osd.show_and_schedule_hide();
             }
             PlayerEvent::FileLoaded(_title) => {
                 self.drop_trim_for_new_file();
