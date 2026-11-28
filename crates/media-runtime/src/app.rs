@@ -223,6 +223,25 @@ pub fn player_startup(
     theming::apply_color_scheme(settings, &settings.get_string(color_source_key), bg_key);
 }
 
+/// Open the player's window on `app`'s first activation; a later one, as from
+/// a second launch, presents that window instead. `open` builds and presents
+/// the window and returns what keeps its content alive.
+pub fn open_window_once<K: 'static>(
+    app: &impl glib::object::IsA<gtk::Application>,
+    open: impl Fn(&gtk::Application) -> K + 'static,
+) {
+    use gtk::prelude::*;
+    let content: RefCell<Option<K>> = RefCell::new(None);
+    app.upcast_ref::<gtk::Application>()
+        .connect_activate(move |app| {
+            if let Some(window) = app.active_window() {
+                window.present();
+                return;
+            }
+            content.replace(Some(open(app)));
+        });
+}
+
 /// Bring the player forward for files opened from outside: present its
 /// window while the open request is being handled, when GTK still holds the
 /// activation token that came with it (from the file manager, say), so the

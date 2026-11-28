@@ -17,6 +17,8 @@ static EMBED_BOOT: std::sync::Once = std::sync::Once::new();
 
 /// Wrap the player content (the shell's window-agnostic `gtk::Box` Root)
 /// in an application window with the standard player geometry + title. Each mount point supplies its own window.
+// kept: the video player's differs in title, geometry and class, and has a
+// minimum size where this one hides on close while the tray icon is on.
 fn build_player_window(
     app: &impl gtk::prelude::IsA<gtk::Application>,
     content: &gtk::Box,
@@ -132,22 +134,12 @@ pub fn run() -> gtk::glib::ExitCode {
     use relm4::{Component, ComponentController};
 
     let app = audio::app::Application::new();
-    let shell: std::rc::Rc<
-        std::cell::RefCell<Option<relm4::Controller<audio::ui::audio_shell::AudioShell>>>,
-    > = std::rc::Rc::new(std::cell::RefCell::new(None));
-    let shell_for_activate = shell.clone();
-    app.connect_activate(move |app| {
-        // Single-instance: a second launch re-presents the existing window.
-        if let Some(window) = app.active_window() {
-            window.present();
-            return;
-        }
+    big_media_runtime::app::open_window_once(&app, |app| {
         let controller = audio::ui::audio_shell::AudioShell::builder()
             .launch(())
             .detach();
-        let window = build_player_window(app, controller.widget());
-        window.present();
-        *shell_for_activate.borrow_mut() = Some(controller);
+        build_player_window(app, controller.widget()).present();
+        controller
     });
     app.run()
 }
