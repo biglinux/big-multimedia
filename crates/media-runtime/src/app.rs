@@ -374,23 +374,47 @@ pub struct AboutDialogConfig {
     /// Empty `""` to omit the comments line; mark it with `gettext_noop`, the
     /// dialog translates it.
     pub comments: &'static str,
+    /// A credits section: its heading, marked with `gettext_noop`, and its lines.
+    pub credits: Option<(&'static str, &'static [&'static str])>,
 }
 
-/// Returns the dialog **before** presenting so callers can append credits.
-pub fn build_about_dialog(about_dialog_config: &AboutDialogConfig) -> adw::AboutDialog {
+/// Add a player's application actions: `app.about`, which presents `about`
+/// over the active window, and `app.quit`.
+pub fn install_app_actions(
+    app: &impl glib::object::IsA<gtk::Application>,
+    about: AboutDialogConfig,
+) {
+    use adw::prelude::*;
+
+    let app = app.upcast_ref::<gtk::Application>();
+    let entry = gio::ActionEntry::builder("about")
+        .activate(move |app: &gtk::Application, _, _| {
+            if let Some(window) = app.active_window() {
+                build_about_dialog(&about).present(Some(&window));
+            }
+        })
+        .build();
+    big_media_app::desktop::install_quit_action(app);
+    app.add_action_entries([entry]);
+}
+
+fn build_about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
     let mut builder = adw::AboutDialog::builder()
-        .application_name(about_dialog_config.app_name)
-        .application_icon(about_dialog_config.app_icon)
+        .application_name(about.app_name)
+        .application_icon(about.app_icon)
         .developer_name("BigLinux")
         .version(crate::config::APP_VERSION)
         .website("https://biglinux.com.br")
         .license_type(gtk::License::Gpl30);
 
-    if !about_dialog_config.comments.is_empty() {
-        builder = builder.comments(crate::i18n::i18n(about_dialog_config.comments));
+    if !about.comments.is_empty() {
+        builder = builder.comments(crate::i18n::i18n(about.comments));
     }
-
-    builder.build()
+    let dialog = builder.build();
+    if let Some((heading, lines)) = about.credits {
+        dialog.add_credit_section(Some(&crate::i18n::i18n(heading)), lines);
+    }
+    dialog
 }
 
 fn strip_icon_from_layout(raw: &str) -> String {
