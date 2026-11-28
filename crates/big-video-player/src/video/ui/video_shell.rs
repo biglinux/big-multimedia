@@ -131,19 +131,7 @@ pub struct VideoShell {
     tv_pill: gtk::MenuButton,
     /// What the TV plays and the ways back, under `tv_pill`.
     tv_menu: big_media_runtime::cast::tv::TvCard,
-    /// "Play the TV's Here": seek to the TV's point once its file loads.
-    tv_catch_up: bool,
-    /// The session's last state: where it was when it ended.
-    tv_last: Option<crate::cast::daemon::State>,
-    /// Whether the session was released at the last change: a released
-    /// session ending leaves the player where it is.
-    tv_was_released: bool,
-    /// Next/Previous or the end of a file: the TV that the next file to load
-    /// goes to.
-    tv_follow: Option<String>,
-    /// "Watch Here Too": the player plays in step with the TV, muted; holds
-    /// the mute to give back.
-    tv_here: Option<bool>,
+    tv_session: big_media_runtime::cast::tv::TvSession,
     /// The last whole second told to the playlist (its end time).
     playlist_second: i64,
     /// Video playback backend (system libmpv). `None` until the surface

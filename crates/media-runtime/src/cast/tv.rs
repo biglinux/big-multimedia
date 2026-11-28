@@ -24,7 +24,9 @@ use crate::i18n::i18n;
 use crate::settings::{Settings, keys};
 
 mod card;
+mod session;
 pub use card::{TvCard, TvCardAction};
+pub use session::{TvChange, TvSession, keep_in_step};
 
 /// While the page is on screen, well inside the daemon's 3-minute idle exit.
 const KEEP_ALIVE: Duration = Duration::from_secs(60);

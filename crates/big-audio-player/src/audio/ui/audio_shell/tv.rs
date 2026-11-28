@@ -3,10 +3,13 @@
 //! and "Use the Player", which leaves the TV playing and gives the transport
 //! back to mpv.
 
+// kept: the rules both players share are `TvSession`'s; the video player's
+// copies of what stays here move mpv's playlist and the controls over the video.
+
 use super::playback::volume_indicator;
 use super::*;
-use crate::cast::daemon::{PlaybackStart, State};
-use big_media_runtime::cast::tv::{TvCardAction, TvMedia};
+use crate::cast::daemon::State;
+use big_media_runtime::cast::tv::{TvCardAction, TvChange};
 
 impl AudioShell {
     pub(super) fn on_tv_card(&mut self, action: TvCardAction) {
@@ -29,36 +32,27 @@ impl AudioShell {
         if let Some(failure) = self.tv.take_failure() {
             self.notify(&failure);
         }
-        match self.tv.playing() {
-            Some(state) => {
+        match self.tv_session.changed() {
+            TvChange::Playing(state) => {
                 if self.tv.released() {
                     self.tv_card.show_released(&state, !self.holds_the_tvs());
                 } else {
                     self.tv_card.show(Some(&state));
                     self.show_tv_in_transport(&state);
                 }
-                self.tv_last = Some(state);
             }
-            None if self.tv.switching() => self.tv_card.show(None),
-            None => {
-                let released = std::mem::take(&mut self.tv_was_released);
-                let last = self.tv_last.take();
-                match last {
-                    Some(last) if !released => {
-                        // The track ended on the TV: the next one goes there.
-                        if last.reached_end() && self.tv_skip(true, last.receiver_id.clone()) {
-                            self.tv_card.show(None);
-                            return;
-                        }
-                        self.tv_card.hide();
-                        self.follow_tv_position(&last);
-                        self.show_mpv_in_transport();
-                    }
-                    _ => self.tv_card.hide(),
-                }
+            TvChange::Switching => self.tv_card.show(None),
+            // The track ended on the TV: the next one goes there.
+            TvChange::Ended(last) if self.tv_skip(true, last.receiver_id.clone()) => {
+                self.tv_card.show(None);
             }
+            TvChange::Ended(last) | TvChange::Stopped(last) => {
+                self.tv_card.hide();
+                self.follow_tv_position(&last);
+                self.show_mpv_in_transport();
+            }
+            TvChange::Gone => self.tv_card.hide(),
         }
-        self.tv_was_released = self.tv.released();
     }
 
     /// "Use the Player" (the TV plays on, the player picks up where it is) or
@@ -85,24 +79,15 @@ impl AudioShell {
     /// "Show This One on the TV": the TV plays the player's track from where
     /// the player is, and the transport drives the TV again.
     fn replace_tv(&mut self) {
-        let Some(state) = self.tv.playing() else {
+        let (Some(state), Some(mpv)) = (self.tv.playing(), &self.mpv) else {
             return;
         };
-        let (seconds, title) = self.mpv.as_ref().map_or((0.0, String::new()), |mpv| {
-            mpv.pause();
-            (
-                mpv.get_position(),
-                mpv.get_media_title().unwrap_or_default(),
-            )
-        });
-        self.tv.switch_to(
+        self.tv_session.send(
             state.receiver_id.clone(),
-            TvMedia {
-                source: self.current_file.clone(),
-                title,
-                audio: true,
-                start: PlaybackStart::with_tv_sound(seconds, Some(&state), 0),
-            },
+            mpv,
+            self.current_file.clone(),
+            mpv.get_position(),
+            Some(&state),
         );
     }
 
@@ -121,7 +106,7 @@ impl AudioShell {
             self.notify(&i18n("The TV's track is no longer in the queue."));
             return;
         };
-        self.tv_catch_up = true;
+        self.tv_session.start_catch_up();
         self.queue.jump_to(index);
         self.play_current();
         self.sync_current_to_panels();
@@ -129,7 +114,7 @@ impl AudioShell {
 
     /// The TV's track loaded after "Play the TV's Here": catch up with it.
     pub(super) fn tv_catch_up_loaded(&mut self) {
-        if !std::mem::take(&mut self.tv_catch_up) {
+        if !self.tv_session.take_catch_up() {
             return;
         }
         if let (Some(mpv), Some(state)) = (&self.mpv, self.tv.playing())
@@ -184,7 +169,7 @@ impl AudioShell {
         if moved.is_none() {
             return false;
         }
-        self.tv_follow = Some(receiver);
+        self.tv_session.follow_next(receiver);
         self.play_current_as(PlaybackStatus::Paused);
         self.sync_current_to_panels();
         true
@@ -192,26 +177,10 @@ impl AudioShell {
 
     /// A track loaded after Next/Previous or the end of one: the TV follows.
     pub(super) fn tv_follow_loaded(&mut self) {
-        let Some(receiver) = self.tv_follow.take() else {
-            return;
-        };
         if let Some(mpv) = &self.mpv {
-            mpv.pause();
+            self.tv_session
+                .send_loaded(mpv, Some(self.current_file.clone()));
         }
-        let title = self
-            .mpv
-            .as_ref()
-            .and_then(|mpv| mpv.get_media_title())
-            .unwrap_or_default();
-        self.tv.switch_to(
-            receiver,
-            TvMedia {
-                source: self.current_file.clone(),
-                title,
-                audio: true,
-                start: PlaybackStart::with_tv_sound(0.0, self.tv_last.as_ref(), 0),
-            },
-        );
     }
 
     /// Seek the player to where the TV is, if it plays the same track.
