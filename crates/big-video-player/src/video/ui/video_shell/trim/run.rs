@@ -2,7 +2,6 @@
 //! the live mpv position, paint the cuts on the transport seek bar, and hand them
 //! to the video converter.
 
-use std::path::PathBuf;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -187,19 +186,6 @@ impl VideoShell {
                 self.open_in_converter(converter_handoff::VIDEO_CONVERTER, &ranges);
             }
         }
-    }
-
-    /// The current local (non-stream) input path, or `None`.
-    fn current_local_input(&self) -> Option<PathBuf> {
-        let path = self
-            .mpv
-            .borrow()
-            .as_ref()
-            .and_then(|mpv| mpv.get_current_file())?;
-        if super::super::playback::is_remote_uri(&path) {
-            return None;
-        }
-        Some(PathBuf::from(path))
     }
 
     /// Best-known duration (mpv `duration` falls back when the cached value is
