@@ -3,7 +3,6 @@
 use adw::prelude::*;
 use big_media_data::i18n::{gettext_noop, i18n};
 use big_media_data::settings::Settings;
-use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::theme::{self, parse_hex_to_rgba};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
@@ -116,24 +115,23 @@ pub(super) fn color_source_row(
     labels: impl IntoIterator<Item = String>,
     current: &str,
     fallback: usize,
-) -> gtk::DropDown {
+) -> adw::ComboRow {
     let selected = values
         .iter()
         .position(|&value| value == current)
         .unwrap_or(fallback);
-    let (row, dropdown) = BigDropdownRow::new(
-        BigDropdownRowSpec::new(i18n("Theme"), labels)
-            .selected(u32::try_from(selected).unwrap_or(0)),
-    )
-    .into_parts();
+    let labels: Vec<String> = labels.into_iter().collect();
+    let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let row = big_gtk_kit::dropdown::choice_row(&i18n("Theme"), &labels);
+    row.set_selected(u32::try_from(selected).unwrap_or(0));
     group.add(&row);
-    dropdown
+    row
 }
 
 /// Saves under `key` the source `dropdown` picks from `values`, and shows
 /// `custom_group` only while that source is the custom one.
 pub(super) fn save_color_source(
-    dropdown: &gtk::DropDown,
+    dropdown: &adw::ComboRow,
     values: &[&'static str],
     key: big_media_data::settings::keys::StringKey,
     settings: &Settings,
@@ -261,11 +259,9 @@ pub(super) fn add_custom_color_group(
     let custom_group = BigPreferencesGroupSpec::new(i18n("Custom Colors")).build();
 
     let preset_labels: Vec<String> = PRESET_LABELS.iter().map(|label| i18n(label)).collect();
-    let preset_dropdown_row = BigDropdownRow::new(
-        BigDropdownRowSpec::new(i18n("Color Preset"), preset_labels).selected(0),
-    );
-    let (preset_row, preset_dropdown) = preset_dropdown_row.into_parts();
-    custom_group.add(&preset_row);
+    let preset_labels: Vec<&str> = preset_labels.iter().map(String::as_str).collect();
+    let preset_dropdown = big_gtk_kit::dropdown::choice_row(&i18n("Color Preset"), &preset_labels);
+    custom_group.add(&preset_dropdown);
 
     let bg_button = add_color_row(
         &custom_group,
