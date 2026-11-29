@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 23:11-0300\n"
+"POT-Creation-Date: 2026-11-28 23:29-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -46,7 +46,6 @@ msgid "Go back to the previous track in the running player"
 msgstr "Voltar à faixa anterior no reprodutor em execução"
 
 #: crates/big-audio-player/src/audio/appearance/dialogs.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Effects"
 msgstr "Efeitos"
 
@@ -197,7 +196,7 @@ msgid "This Year"
 msgstr "Este ano"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "None"
 msgstr "Nenhum"
 
@@ -301,6 +300,7 @@ msgid "Level By"
 msgstr "Nivelar por"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -1935,247 +1935,121 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "Redimensiona também os botões de minimizar, maximizar e fechar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Processing"
-msgstr "Processamento por GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Deband"
-msgstr "Deband"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Remove color banding artifacts"
-msgstr "Remove artefactos de bandas de cor"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sigmoid Upscaling"
-msgstr "Ampliação sigmoide"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Reduces ringing when scaling video up"
-msgstr "Reduz o efeito de halo ao ampliar o vídeo"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Correct Downscaling"
-msgstr "Redução correta"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher quality when scaling video down"
-msgstr "Maior qualidade ao reduzir o vídeo"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpen"
+#, fuzzy
+msgid "Sharpness"
 msgstr "Nitidez"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU sharpening (unsharp mask)"
-msgstr "Nitidez por GPU (máscara de nitidez)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Amount"
-msgstr "Quantidade"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Upscaling Shaders"
-msgstr "Shaders de ampliação por GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Upscaling Shader"
-msgstr "Shader de ampliação"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "FidelityFX Super Resolution (FSR)"
-msgstr "FidelityFX Super Resolution (FSR)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "CAS Upscaling"
-msgstr "Ampliação CAS"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Enhances image quality when the video resolution is lower than your display"
+msgid "Crisper edges and fine detail"
 msgstr ""
-"Melhora a qualidade da imagem quando a resolução do vídeo é inferior à do "
-"seu ecrã"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpening Intensity"
-msgstr "Intensidade da nitidez"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher values produce a more visible sharpening effect"
-msgstr "Valores mais altos produzem um efeito de nitidez mais visível"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Network Upscaling"
-msgstr "Ampliação com rede neuronal"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "RAVU Neural Upscaler"
-msgstr "Ampliador neuronal RAVU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Reconstructs detail lost during video compression, using RAVU r4, the best "
-"fragment-shader neural upscaler available"
-msgstr ""
-"Reconstrói o detalhe perdido durante a compressão de vídeo — utiliza RAVU "
-"r4, o melhor ampliador neuronal por fragment shader disponível"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime / Cartoon Enhancement"
-msgstr "Melhoria de anime / desenhos animados"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Preset"
-msgstr "Predefinição do Anime4K"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Disabled"
-msgstr "Desativado"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality A: Best (1080p sources)"
-msgstr "Qualidade A — Melhor (fontes de 1080p)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality B: Soft Restore (720p sources)"
-msgstr "Qualidade B — Restauro suave (fontes de 720p)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality C: Fast (low-end GPU)"
-msgstr "Qualidade C — Rápida (GPU de gama baixa)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Select a quality preset; higher quality uses more GPU power"
-msgstr ""
-"Selecione uma predefinição de qualidade — maior qualidade utiliza mais GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders Not Installed"
-msgstr "Shaders não instalados"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get built-in shaders"
-msgstr "Instale o pacote big-media-runtime para obter os shaders integrados"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders Not Installed"
-msgstr "Shaders de ampliação neuronal não instalados"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get neural upscaling shaders"
-msgstr ""
-"Instale o pacote big-media-runtime para obter os shaders de ampliação "
-"neuronal"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders Not Installed"
-msgstr "Shaders do Anime4K não instalados"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get Anime4K shaders"
-msgstr "Instale o pacote big-media-runtime para obter os shaders do Anime4K"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise and Sharpen"
-msgstr "Redução de ruído e nitidez"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise (hqdn3d)"
-msgstr "Redução de ruído (hqdn3d)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Reduces visual noise and grain from old or low-light footage"
-msgstr "Reduz o ruído visual e o grão de gravações antigas ou com pouca luz"
-
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "Intensidade"
 
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sharpen (CAS)"
-msgstr "Nitidez (CAS)"
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Too much draws bright outlines around edges"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Smooth Gradients"
+msgstr "Suavizar contornos"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Removes the steps in skies and dark scenes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Fast"
+msgstr "Mais rápida"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Detailed"
+msgstr "Detalhada"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Cartoon and Anime"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Acts when the video is smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Not available: its files are not installed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "Acting now: {height}p enlarged {factor}×"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "No effect now: the video is not smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "No effect now: it needs the video enlarged {least}× or more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Small Video"
+msgstr "Vídeo"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Enlarge With"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Software contrast-adaptive sharpening that works at any resolution"
+#, fuzzy
+msgctxt "strength"
+msgid "Light"
+msgstr "Claro"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Medium"
+msgstr "Multimédia"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "strength"
+msgid "Strong"
 msgstr ""
-"Nitidez adaptativa ao contraste por software — funciona em qualquer resolução"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Improve the Picture"
+msgstr "Utilizar a pasta Imagens"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Reduce Grain"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "For old videos or ones filmed in low light"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Uses more processing power while on"
+msgstr "Exige menos do processador"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "These effects use more processing power while on"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "Cor"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Temperature"
-msgstr "Temperatura de cor"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Warm or cool tone (Kelvin)"
-msgstr "Tom quente ou frio (Kelvin)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Temperature"
-msgstr "Temperatura"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Vibrance"
-msgstr "Vibração"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Boost color saturation intelligently"
-msgstr "Aumenta a saturação da cor de forma inteligente"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Intensity"
-msgstr "Intensidade"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Colorize"
-msgstr "Colorizar"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Apply a color tint overlay"
-msgstr "Aplica uma sobreposição de tonalidade de cor"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Hue"
-msgstr "Matiz"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Saturation"
-msgstr "Saturação"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mix"
-msgstr "Mistura"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Monochrome"
-msgstr "Monocromático"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Cinematic black and white"
-msgstr "Preto e branco cinematográfico"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Style Presets"
-msgstr "Predefinições de estilo"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Curves"
-msgstr "Curvas de cor"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Predefined color grading looks"
-msgstr "Estilos de classificação de cor predefinidos"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Preset"
-msgstr "Predefinição"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -2186,68 +2060,98 @@ msgid "Cross Process"
 msgstr "Cross Process"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darker"
-msgstr "Mais escuro"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Lighter"
-msgstr "Mais claro"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "More Contrast"
-msgstr "Mais contraste"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Strong Contrast"
-msgstr "Contraste forte"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Color Negative"
 msgstr "Negativo de cor"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Color Style"
+msgstr "Origem das cores"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Black and White"
+msgstr "Preto e branco cinematográfico"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Artistic Effects"
+msgstr "Efeitos"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "Vinheta"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darken edges of the image"
+#, fuzzy
+msgid "Darkens the edges"
 msgstr "Escurece os limites da imagem"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Pixelize"
-msgstr "Pixelizar"
+msgid "Mosaic"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mosaic / pixel art effect"
-msgstr "Efeito de mosaico / pixel art"
+msgid "The picture in blocks"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
 msgstr "Tamanho do bloco"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Gaussian Blur"
-msgstr "Desfocagem gaussiana"
+msgctxt "size"
+msgid "Small"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Smooth blur effect"
-msgstr "Efeito de desfocagem suave"
+#, fuzzy
+msgctxt "size"
+msgid "Medium"
+msgstr "Multimédia"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sigma"
-msgstr "Sigma"
+msgctxt "size"
+msgid "Large"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Blur"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "A soft picture, out of focus"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
 msgstr "Rasto de movimento"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Slowly fading visual trail effect"
-msgstr "Efeito de rasto visual com desvanecimento lento"
+msgid "A trail that fades little by little"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Decay"
-msgstr "Desvanecimento"
+#, fuzzy
+msgid "Length"
+msgstr "Intensidade"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Short"
+msgstr "Atalhos"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Medium"
+msgstr "Multimédia"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "length"
+msgid "Long"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2696,6 +2600,10 @@ msgid "Lightens or darkens the shadows"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Hue"
+msgstr "Matiz"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Turns every color around the wheel"
 msgstr ""
 
@@ -2711,6 +2619,26 @@ msgstr ""
 #, fuzzy
 msgid "Brighter"
 msgstr "Mais claro"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Color Temperature"
+msgstr "Temperatura de cor"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Warmer"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -2960,6 +2888,10 @@ msgstr "Percetual"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Relative"
 msgstr "Relativo"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Saturation"
+msgstr "Saturação"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Absolute"
@@ -3310,10 +3242,6 @@ msgstr "Leve"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "Equilibrada"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Detailed"
-msgstr "Detalhada"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Hardware Decoding"
@@ -4049,6 +3977,15 @@ msgstr "Cor do vídeo: {name}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Picture adjusted"
 msgstr "Imagem ajustada"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Warmer picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+msgid "Cooler picture"
+msgstr "Temperatura de cor"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5060,6 +4997,10 @@ msgid "Playback speed"
 msgstr "Velocidade de reprodução"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Intensity"
+msgstr "Intensidade"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Sem som"
 
@@ -5627,6 +5568,200 @@ msgstr "Editar tempos do corte"
 msgid "Remove this cut"
 msgstr "Remover este corte"
 
+#~ msgid "GPU Processing"
+#~ msgstr "Processamento por GPU"
+
+#~ msgid "Deband"
+#~ msgstr "Deband"
+
+#~ msgid "Remove color banding artifacts"
+#~ msgstr "Remove artefactos de bandas de cor"
+
+#~ msgid "Sigmoid Upscaling"
+#~ msgstr "Ampliação sigmoide"
+
+#~ msgid "Reduces ringing when scaling video up"
+#~ msgstr "Reduz o efeito de halo ao ampliar o vídeo"
+
+#~ msgid "Correct Downscaling"
+#~ msgstr "Redução correta"
+
+#~ msgid "Higher quality when scaling video down"
+#~ msgstr "Maior qualidade ao reduzir o vídeo"
+
+#~ msgid "GPU sharpening (unsharp mask)"
+#~ msgstr "Nitidez por GPU (máscara de nitidez)"
+
+#~ msgid "Amount"
+#~ msgstr "Quantidade"
+
+#~ msgid "GPU Upscaling Shaders"
+#~ msgstr "Shaders de ampliação por GPU"
+
+#~ msgid "Upscaling Shader"
+#~ msgstr "Shader de ampliação"
+
+#~ msgid "FidelityFX Super Resolution (FSR)"
+#~ msgstr "FidelityFX Super Resolution (FSR)"
+
+#~ msgid "CAS Upscaling"
+#~ msgstr "Ampliação CAS"
+
+#~ msgid ""
+#~ "Enhances image quality when the video resolution is lower than your "
+#~ "display"
+#~ msgstr ""
+#~ "Melhora a qualidade da imagem quando a resolução do vídeo é inferior à do "
+#~ "seu ecrã"
+
+#~ msgid "Sharpening Intensity"
+#~ msgstr "Intensidade da nitidez"
+
+#~ msgid "Higher values produce a more visible sharpening effect"
+#~ msgstr "Valores mais altos produzem um efeito de nitidez mais visível"
+
+#~ msgid "Neural Network Upscaling"
+#~ msgstr "Ampliação com rede neuronal"
+
+#~ msgid "RAVU Neural Upscaler"
+#~ msgstr "Ampliador neuronal RAVU"
+
+#~ msgid ""
+#~ "Reconstructs detail lost during video compression, using RAVU r4, the "
+#~ "best fragment-shader neural upscaler available"
+#~ msgstr ""
+#~ "Reconstrói o detalhe perdido durante a compressão de vídeo — utiliza RAVU "
+#~ "r4, o melhor ampliador neuronal por fragment shader disponível"
+
+#~ msgid "Anime / Cartoon Enhancement"
+#~ msgstr "Melhoria de anime / desenhos animados"
+
+#~ msgid "Anime4K Preset"
+#~ msgstr "Predefinição do Anime4K"
+
+#~ msgid "Disabled"
+#~ msgstr "Desativado"
+
+#~ msgid "Quality A: Best (1080p sources)"
+#~ msgstr "Qualidade A — Melhor (fontes de 1080p)"
+
+#~ msgid "Quality B: Soft Restore (720p sources)"
+#~ msgstr "Qualidade B — Restauro suave (fontes de 720p)"
+
+#~ msgid "Quality C: Fast (low-end GPU)"
+#~ msgstr "Qualidade C — Rápida (GPU de gama baixa)"
+
+#~ msgid "Select a quality preset; higher quality uses more GPU power"
+#~ msgstr ""
+#~ "Selecione uma predefinição de qualidade — maior qualidade utiliza mais GPU"
+
+#~ msgid "Shaders Not Installed"
+#~ msgstr "Shaders não instalados"
+
+#~ msgid "Install the big-media-runtime package to get built-in shaders"
+#~ msgstr "Instale o pacote big-media-runtime para obter os shaders integrados"
+
+#~ msgid "Neural Upscaler Shaders Not Installed"
+#~ msgstr "Shaders de ampliação neuronal não instalados"
+
+#~ msgid ""
+#~ "Install the big-media-runtime package to get neural upscaling shaders"
+#~ msgstr ""
+#~ "Instale o pacote big-media-runtime para obter os shaders de ampliação "
+#~ "neuronal"
+
+#~ msgid "Anime4K Shaders Not Installed"
+#~ msgstr "Shaders do Anime4K não instalados"
+
+#~ msgid "Install the big-media-runtime package to get Anime4K shaders"
+#~ msgstr "Instale o pacote big-media-runtime para obter os shaders do Anime4K"
+
+#~ msgid "Denoise and Sharpen"
+#~ msgstr "Redução de ruído e nitidez"
+
+#~ msgid "Denoise (hqdn3d)"
+#~ msgstr "Redução de ruído (hqdn3d)"
+
+#~ msgid "Reduces visual noise and grain from old or low-light footage"
+#~ msgstr "Reduz o ruído visual e o grão de gravações antigas ou com pouca luz"
+
+#~ msgid "Sharpen (CAS)"
+#~ msgstr "Nitidez (CAS)"
+
+#~ msgid "Software contrast-adaptive sharpening that works at any resolution"
+#~ msgstr ""
+#~ "Nitidez adaptativa ao contraste por software — funciona em qualquer "
+#~ "resolução"
+
+#~ msgid "Warm or cool tone (Kelvin)"
+#~ msgstr "Tom quente ou frio (Kelvin)"
+
+#~ msgid "Temperature"
+#~ msgstr "Temperatura"
+
+#~ msgid "Vibrance"
+#~ msgstr "Vibração"
+
+#~ msgid "Boost color saturation intelligently"
+#~ msgstr "Aumenta a saturação da cor de forma inteligente"
+
+#~ msgid "Colorize"
+#~ msgstr "Colorizar"
+
+#~ msgid "Apply a color tint overlay"
+#~ msgstr "Aplica uma sobreposição de tonalidade de cor"
+
+#~ msgid "Mix"
+#~ msgstr "Mistura"
+
+#~ msgid "Monochrome"
+#~ msgstr "Monocromático"
+
+#~ msgid "Style Presets"
+#~ msgstr "Predefinições de estilo"
+
+#~ msgid "Color Curves"
+#~ msgstr "Curvas de cor"
+
+#~ msgid "Predefined color grading looks"
+#~ msgstr "Estilos de classificação de cor predefinidos"
+
+#~ msgid "Preset"
+#~ msgstr "Predefinição"
+
+#~ msgid "Darker"
+#~ msgstr "Mais escuro"
+
+#~ msgid "Lighter"
+#~ msgstr "Mais claro"
+
+#~ msgid "More Contrast"
+#~ msgstr "Mais contraste"
+
+#~ msgid "Strong Contrast"
+#~ msgstr "Contraste forte"
+
+#~ msgid "Pixelize"
+#~ msgstr "Pixelizar"
+
+#~ msgid "Mosaic / pixel art effect"
+#~ msgstr "Efeito de mosaico / pixel art"
+
+#~ msgid "Gaussian Blur"
+#~ msgstr "Desfocagem gaussiana"
+
+#~ msgid "Smooth blur effect"
+#~ msgstr "Efeito de desfocagem suave"
+
+#~ msgid "Sigma"
+#~ msgstr "Sigma"
+
+#~ msgid "Slowly fading visual trail effect"
+#~ msgstr "Efeito de rasto visual com desvanecimento lento"
+
+#~ msgid "Decay"
+#~ msgstr "Desvanecimento"
+
 #~ msgid "Transform"
 #~ msgstr "Transformar"
 
@@ -5785,9 +5920,6 @@ msgstr "Remover este corte"
 
 #~ msgid "Cleaning quality"
 #~ msgstr "Qualidade da limpeza"
-
-#~ msgid "Faster"
-#~ msgstr "Mais rápida"
 
 #~ msgid "Better, slower"
 #~ msgstr "Melhor, mais lenta"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 23:11-0300\n"
+"POT-Creation-Date: 2026-11-28 23:29-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -46,7 +46,6 @@ msgid "Go back to the previous track in the running player"
 msgstr "실행 중인 플레이어에서 이전 트랙으로 돌아가기"
 
 #: crates/big-audio-player/src/audio/appearance/dialogs.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Effects"
 msgstr "효과"
 
@@ -197,7 +196,7 @@ msgid "This Year"
 msgstr "올해"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "None"
 msgstr "없음"
 
@@ -300,6 +299,7 @@ msgid "Level By"
 msgstr "평준화 기준"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -1894,242 +1894,121 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "최소화, 최대화, 닫기 버튼의 크기도 함께 변경합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Processing"
-msgstr "GPU 처리"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Deband"
-msgstr "디밴드"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Remove color banding artifacts"
-msgstr "색 밴딩 현상을 제거합니다"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sigmoid Upscaling"
-msgstr "시그모이드 업스케일링"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Reduces ringing when scaling video up"
-msgstr "비디오를 확대할 때 링잉을 줄입니다"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Correct Downscaling"
-msgstr "정확한 다운스케일링"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher quality when scaling video down"
-msgstr "비디오를 축소할 때 품질이 향상됩니다"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpen"
+#, fuzzy
+msgid "Sharpness"
 msgstr "선명하게"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU sharpening (unsharp mask)"
-msgstr "GPU 선명화 (언샤프 마스크)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Amount"
-msgstr "강도"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Upscaling Shaders"
-msgstr "GPU 업스케일링 셰이더"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Upscaling Shader"
-msgstr "업스케일링 셰이더"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "FidelityFX Super Resolution (FSR)"
-msgstr "FidelityFX Super Resolution (FSR)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "CAS Upscaling"
-msgstr "CAS 업스케일링"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Enhances image quality when the video resolution is lower than your display"
-msgstr "비디오 해상도가 디스플레이보다 낮을 때 화질을 향상합니다"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpening Intensity"
-msgstr "선명화 강도"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher values produce a more visible sharpening effect"
-msgstr "값이 클수록 선명화 효과가 더 뚜렷해집니다"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Network Upscaling"
-msgstr "신경망 업스케일링"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "RAVU Neural Upscaler"
-msgstr "RAVU 신경망 업스케일러"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Reconstructs detail lost during video compression, using RAVU r4, the best "
-"fragment-shader neural upscaler available"
+msgid "Crisper edges and fine detail"
 msgstr ""
-"비디오 압축 중 손실된 세부 묘사를 복원합니다. 사용 가능한 최고의 프래그먼트 "
-"셰이더 방식 신경망 업스케일러인 RAVU r4를 사용합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime / Cartoon Enhancement"
-msgstr "애니메이션 / 만화 향상"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Preset"
-msgstr "Anime4K 프리셋"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Disabled"
-msgstr "끔"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality A: Best (1080p sources)"
-msgstr "품질 A — 최고 (1080p 원본)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality B: Soft Restore (720p sources)"
-msgstr "품질 B — 부드러운 복원 (720p 원본)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality C: Fast (low-end GPU)"
-msgstr "품질 C — 빠름 (저사양 GPU)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Select a quality preset; higher quality uses more GPU power"
-msgstr "품질 프리셋을 선택하세요. 품질이 높을수록 GPU를 더 많이 사용합니다"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders Not Installed"
-msgstr "셰이더가 설치되지 않음"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get built-in shaders"
-msgstr "내장 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders Not Installed"
-msgstr "신경망 업스케일러 셰이더가 설치되지 않음"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get neural upscaling shaders"
-msgstr ""
-"신경망 업스케일링 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders Not Installed"
-msgstr "Anime4K 셰이더가 설치되지 않음"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get Anime4K shaders"
-msgstr "Anime4K 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise and Sharpen"
-msgstr "노이즈 제거 및 선명화"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise (hqdn3d)"
-msgstr "노이즈 제거 (hqdn3d)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Reduces visual noise and grain from old or low-light footage"
-msgstr "오래된 영상이나 저조도 영상의 시각적 노이즈와 거친 입자를 줄입니다"
-
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "강도"
 
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sharpen (CAS)"
-msgstr "선명화 (CAS)"
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Too much draws bright outlines around edges"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Smooth Gradients"
+msgstr "가장자리 부드럽게"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Removes the steps in skies and dark scenes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Fast"
+msgstr "더 빠르게"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Detailed"
+msgstr "상세"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Cartoon and Anime"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Acts when the video is smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Not available: its files are not installed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "Acting now: {height}p enlarged {factor}×"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "No effect now: the video is not smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "No effect now: it needs the video enlarged {least}× or more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Small Video"
+msgstr "비디오"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Enlarge With"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Software contrast-adaptive sharpening that works at any resolution"
-msgstr "소프트웨어 대비 적응형 선명화로, 모든 해상도에서 작동합니다"
+#, fuzzy
+msgctxt "strength"
+msgid "Light"
+msgstr "밝음"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Medium"
+msgstr "미디어"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Improve the Picture"
+msgstr "사진 폴더 사용"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Reduce Grain"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "For old videos or ones filmed in low light"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Uses more processing power while on"
+msgstr "프로세서를 덜 사용함"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "These effects use more processing power while on"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "색상"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Temperature"
-msgstr "색온도"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Warm or cool tone (Kelvin)"
-msgstr "따뜻하거나 차가운 색조 (켈빈)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Temperature"
-msgstr "온도"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Vibrance"
-msgstr "생동감"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Boost color saturation intelligently"
-msgstr "색 채도를 자연스럽게 높입니다"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Intensity"
-msgstr "세기"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Colorize"
-msgstr "색 입히기"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Apply a color tint overlay"
-msgstr "색조 오버레이를 적용합니다"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Hue"
-msgstr "색조"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Saturation"
-msgstr "채도"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mix"
-msgstr "혼합"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Monochrome"
-msgstr "흑백"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Cinematic black and white"
-msgstr "영화 같은 흑백"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Style Presets"
-msgstr "스타일 프리셋"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Curves"
-msgstr "색상 곡선"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Predefined color grading looks"
-msgstr "미리 정의된 색 보정 룩"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Preset"
-msgstr "프리셋"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -2140,68 +2019,98 @@ msgid "Cross Process"
 msgstr "크로스 프로세스"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darker"
-msgstr "더 어둡게"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Lighter"
-msgstr "더 밝게"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "More Contrast"
-msgstr "대비 높이기"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Strong Contrast"
-msgstr "대비 크게 높이기"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Color Negative"
 msgstr "컬러 네거티브"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Color Style"
+msgstr "색상 소스"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Black and White"
+msgstr "영화 같은 흑백"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Artistic Effects"
+msgstr "효과"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "비네팅"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darken edges of the image"
+#, fuzzy
+msgid "Darkens the edges"
 msgstr "이미지 가장자리를 어둡게 합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Pixelize"
-msgstr "픽셀화"
+msgid "Mosaic"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mosaic / pixel art effect"
-msgstr "모자이크 / 픽셀 아트 효과"
+msgid "The picture in blocks"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
 msgstr "블록 크기"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Gaussian Blur"
-msgstr "가우시안 블러"
+msgctxt "size"
+msgid "Small"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Smooth blur effect"
-msgstr "부드러운 흐림 효과"
+#, fuzzy
+msgctxt "size"
+msgid "Medium"
+msgstr "미디어"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sigma"
-msgstr "시그마"
+msgctxt "size"
+msgid "Large"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Blur"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "A soft picture, out of focus"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
 msgstr "모션 트레일"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Slowly fading visual trail effect"
-msgstr "천천히 사라지는 잔상 효과"
+msgid "A trail that fades little by little"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Decay"
-msgstr "감쇠"
+#, fuzzy
+msgid "Length"
+msgstr "강도"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Short"
+msgstr "단축키"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Medium"
+msgstr "미디어"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "length"
+msgid "Long"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2644,6 +2553,10 @@ msgid "Lightens or darkens the shadows"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Hue"
+msgstr "색조"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Turns every color around the wheel"
 msgstr ""
 
@@ -2659,6 +2572,26 @@ msgstr ""
 #, fuzzy
 msgid "Brighter"
 msgstr "더 밝게"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Color Temperature"
+msgstr "색온도"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Warmer"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -2901,6 +2834,10 @@ msgstr "지각적"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Relative"
 msgstr "상대적"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Saturation"
+msgstr "채도"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Absolute"
@@ -3242,10 +3179,6 @@ msgstr "가벼움"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "균형"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Detailed"
-msgstr "상세"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Hardware Decoding"
@@ -3971,6 +3904,15 @@ msgstr "비디오 색상: {name}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Picture adjusted"
 msgstr "화면을 조정했습니다"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Warmer picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+msgid "Cooler picture"
+msgstr "색온도"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4958,6 +4900,10 @@ msgid "Playback speed"
 msgstr "재생 속도"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Intensity"
+msgstr "세기"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "소리 없음"
 
@@ -5520,6 +5466,195 @@ msgstr "자르기 시간 편집"
 msgid "Remove this cut"
 msgstr "이 구간 제거"
 
+#~ msgid "GPU Processing"
+#~ msgstr "GPU 처리"
+
+#~ msgid "Deband"
+#~ msgstr "디밴드"
+
+#~ msgid "Remove color banding artifacts"
+#~ msgstr "색 밴딩 현상을 제거합니다"
+
+#~ msgid "Sigmoid Upscaling"
+#~ msgstr "시그모이드 업스케일링"
+
+#~ msgid "Reduces ringing when scaling video up"
+#~ msgstr "비디오를 확대할 때 링잉을 줄입니다"
+
+#~ msgid "Correct Downscaling"
+#~ msgstr "정확한 다운스케일링"
+
+#~ msgid "Higher quality when scaling video down"
+#~ msgstr "비디오를 축소할 때 품질이 향상됩니다"
+
+#~ msgid "GPU sharpening (unsharp mask)"
+#~ msgstr "GPU 선명화 (언샤프 마스크)"
+
+#~ msgid "Amount"
+#~ msgstr "강도"
+
+#~ msgid "GPU Upscaling Shaders"
+#~ msgstr "GPU 업스케일링 셰이더"
+
+#~ msgid "Upscaling Shader"
+#~ msgstr "업스케일링 셰이더"
+
+#~ msgid "FidelityFX Super Resolution (FSR)"
+#~ msgstr "FidelityFX Super Resolution (FSR)"
+
+#~ msgid "CAS Upscaling"
+#~ msgstr "CAS 업스케일링"
+
+#~ msgid ""
+#~ "Enhances image quality when the video resolution is lower than your "
+#~ "display"
+#~ msgstr "비디오 해상도가 디스플레이보다 낮을 때 화질을 향상합니다"
+
+#~ msgid "Sharpening Intensity"
+#~ msgstr "선명화 강도"
+
+#~ msgid "Higher values produce a more visible sharpening effect"
+#~ msgstr "값이 클수록 선명화 효과가 더 뚜렷해집니다"
+
+#~ msgid "Neural Network Upscaling"
+#~ msgstr "신경망 업스케일링"
+
+#~ msgid "RAVU Neural Upscaler"
+#~ msgstr "RAVU 신경망 업스케일러"
+
+#~ msgid ""
+#~ "Reconstructs detail lost during video compression, using RAVU r4, the "
+#~ "best fragment-shader neural upscaler available"
+#~ msgstr ""
+#~ "비디오 압축 중 손실된 세부 묘사를 복원합니다. 사용 가능한 최고의 프래그먼"
+#~ "트 셰이더 방식 신경망 업스케일러인 RAVU r4를 사용합니다"
+
+#~ msgid "Anime / Cartoon Enhancement"
+#~ msgstr "애니메이션 / 만화 향상"
+
+#~ msgid "Anime4K Preset"
+#~ msgstr "Anime4K 프리셋"
+
+#~ msgid "Disabled"
+#~ msgstr "끔"
+
+#~ msgid "Quality A: Best (1080p sources)"
+#~ msgstr "품질 A — 최고 (1080p 원본)"
+
+#~ msgid "Quality B: Soft Restore (720p sources)"
+#~ msgstr "품질 B — 부드러운 복원 (720p 원본)"
+
+#~ msgid "Quality C: Fast (low-end GPU)"
+#~ msgstr "품질 C — 빠름 (저사양 GPU)"
+
+#~ msgid "Select a quality preset; higher quality uses more GPU power"
+#~ msgstr "품질 프리셋을 선택하세요. 품질이 높을수록 GPU를 더 많이 사용합니다"
+
+#~ msgid "Shaders Not Installed"
+#~ msgstr "셰이더가 설치되지 않음"
+
+#~ msgid "Install the big-media-runtime package to get built-in shaders"
+#~ msgstr "내장 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
+
+#~ msgid "Neural Upscaler Shaders Not Installed"
+#~ msgstr "신경망 업스케일러 셰이더가 설치되지 않음"
+
+#~ msgid ""
+#~ "Install the big-media-runtime package to get neural upscaling shaders"
+#~ msgstr ""
+#~ "신경망 업스케일링 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세"
+#~ "요"
+
+#~ msgid "Anime4K Shaders Not Installed"
+#~ msgstr "Anime4K 셰이더가 설치되지 않음"
+
+#~ msgid "Install the big-media-runtime package to get Anime4K shaders"
+#~ msgstr "Anime4K 셰이더를 사용하려면 big-media-runtime 패키지를 설치하세요"
+
+#~ msgid "Denoise and Sharpen"
+#~ msgstr "노이즈 제거 및 선명화"
+
+#~ msgid "Denoise (hqdn3d)"
+#~ msgstr "노이즈 제거 (hqdn3d)"
+
+#~ msgid "Reduces visual noise and grain from old or low-light footage"
+#~ msgstr "오래된 영상이나 저조도 영상의 시각적 노이즈와 거친 입자를 줄입니다"
+
+#~ msgid "Sharpen (CAS)"
+#~ msgstr "선명화 (CAS)"
+
+#~ msgid "Software contrast-adaptive sharpening that works at any resolution"
+#~ msgstr "소프트웨어 대비 적응형 선명화로, 모든 해상도에서 작동합니다"
+
+#~ msgid "Warm or cool tone (Kelvin)"
+#~ msgstr "따뜻하거나 차가운 색조 (켈빈)"
+
+#~ msgid "Temperature"
+#~ msgstr "온도"
+
+#~ msgid "Vibrance"
+#~ msgstr "생동감"
+
+#~ msgid "Boost color saturation intelligently"
+#~ msgstr "색 채도를 자연스럽게 높입니다"
+
+#~ msgid "Colorize"
+#~ msgstr "색 입히기"
+
+#~ msgid "Apply a color tint overlay"
+#~ msgstr "색조 오버레이를 적용합니다"
+
+#~ msgid "Mix"
+#~ msgstr "혼합"
+
+#~ msgid "Monochrome"
+#~ msgstr "흑백"
+
+#~ msgid "Style Presets"
+#~ msgstr "스타일 프리셋"
+
+#~ msgid "Color Curves"
+#~ msgstr "색상 곡선"
+
+#~ msgid "Predefined color grading looks"
+#~ msgstr "미리 정의된 색 보정 룩"
+
+#~ msgid "Preset"
+#~ msgstr "프리셋"
+
+#~ msgid "Darker"
+#~ msgstr "더 어둡게"
+
+#~ msgid "Lighter"
+#~ msgstr "더 밝게"
+
+#~ msgid "More Contrast"
+#~ msgstr "대비 높이기"
+
+#~ msgid "Strong Contrast"
+#~ msgstr "대비 크게 높이기"
+
+#~ msgid "Pixelize"
+#~ msgstr "픽셀화"
+
+#~ msgid "Mosaic / pixel art effect"
+#~ msgstr "모자이크 / 픽셀 아트 효과"
+
+#~ msgid "Gaussian Blur"
+#~ msgstr "가우시안 블러"
+
+#~ msgid "Smooth blur effect"
+#~ msgstr "부드러운 흐림 효과"
+
+#~ msgid "Sigma"
+#~ msgstr "시그마"
+
+#~ msgid "Slowly fading visual trail effect"
+#~ msgstr "천천히 사라지는 잔상 효과"
+
+#~ msgid "Decay"
+#~ msgstr "감쇠"
+
 #~ msgid "Transform"
 #~ msgstr "변형"
 
@@ -5677,9 +5812,6 @@ msgstr "이 구간 제거"
 
 #~ msgid "Cleaning quality"
 #~ msgstr "정리 품질"
-
-#~ msgid "Faster"
-#~ msgstr "더 빠르게"
 
 #~ msgid "Better, slower"
 #~ msgstr "더 좋게, 느리게"

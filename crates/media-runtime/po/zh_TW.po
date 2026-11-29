@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 23:11-0300\n"
+"POT-Creation-Date: 2026-11-28 23:29-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -47,7 +47,6 @@ msgid "Go back to the previous track in the running player"
 msgstr "在執行中的播放器回到上一首曲目"
 
 #: crates/big-audio-player/src/audio/appearance/dialogs.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Effects"
 msgstr "效果"
 
@@ -198,7 +197,7 @@ msgid "This Year"
 msgstr "今年"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "None"
 msgstr "無"
 
@@ -300,6 +299,7 @@ msgid "Level By"
 msgstr "平衡依據"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -1867,241 +1867,121 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "同時調整最小化、最大化和關閉按鈕的大小"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Processing"
-msgstr "GPU 處理"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Deband"
-msgstr "去色帶"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Remove color banding artifacts"
-msgstr "消除色彩條帶瑕疵"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sigmoid Upscaling"
-msgstr "Sigmoid 放大"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Reduces ringing when scaling video up"
-msgstr "減少影片放大時的振鈴效應"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Correct Downscaling"
-msgstr "正確縮小"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher quality when scaling video down"
-msgstr "縮小影片時畫質更高"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpen"
+#, fuzzy
+msgid "Sharpness"
 msgstr "銳利化"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU sharpening (unsharp mask)"
-msgstr "GPU 銳利化（遮色片銳利化）"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Amount"
-msgstr "強度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Upscaling Shaders"
-msgstr "GPU 放大著色器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Upscaling Shader"
-msgstr "放大著色器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "FidelityFX Super Resolution (FSR)"
-msgstr "FidelityFX Super Resolution (FSR)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "CAS Upscaling"
-msgstr "CAS 放大"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Enhances image quality when the video resolution is lower than your display"
-msgstr "當影片解析度低於顯示器解析度時提升畫質"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpening Intensity"
-msgstr "銳利化強度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher values produce a more visible sharpening effect"
-msgstr "數值越高，銳利化效果越明顯"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Network Upscaling"
-msgstr "類神經網路放大"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "RAVU Neural Upscaler"
-msgstr "RAVU 類神經網路放大器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Reconstructs detail lost during video compression, using RAVU r4, the best "
-"fragment-shader neural upscaler available"
+msgid "Crisper edges and fine detail"
 msgstr ""
-"重建影片壓縮過程中遺失的細節——使用 RAVU r4，這是目前最好的片段著色器類神經網"
-"路放大器"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime / Cartoon Enhancement"
-msgstr "動畫 / 卡通增強"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Preset"
-msgstr "Anime4K 預設"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Disabled"
-msgstr "關閉"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality A: Best (1080p sources)"
-msgstr "品質 A — 最佳（1080p 來源）"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality B: Soft Restore (720p sources)"
-msgstr "品質 B — 柔和修復（720p 來源）"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality C: Fast (low-end GPU)"
-msgstr "品質 C — 快速（低階 GPU）"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Select a quality preset; higher quality uses more GPU power"
-msgstr "選擇品質預設——品質越高，佔用的 GPU 效能越多"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders Not Installed"
-msgstr "未安裝著色器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get built-in shaders"
-msgstr "安裝 big-media-runtime 套件以取得內建著色器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders Not Installed"
-msgstr "未安裝類神經網路放大著色器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get neural upscaling shaders"
-msgstr "安裝 big-media-runtime 套件以取得類神經網路放大著色器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders Not Installed"
-msgstr "未安裝 Anime4K 著色器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get Anime4K shaders"
-msgstr "安裝 big-media-runtime 套件以取得 Anime4K 著色器"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise and Sharpen"
-msgstr "降噪與銳利化"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise (hqdn3d)"
-msgstr "降噪 (hqdn3d)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Reduces visual noise and grain from old or low-light footage"
-msgstr "減少老舊或低光源素材中的視覺雜訊和顆粒"
-
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "強度"
 
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sharpen (CAS)"
-msgstr "銳利化 (CAS)"
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Too much draws bright outlines around edges"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Smooth Gradients"
+msgstr "平滑邊緣"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Removes the steps in skies and dark scenes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Fast"
+msgstr "更快"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Detailed"
+msgstr "精細"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Cartoon and Anime"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Acts when the video is smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Not available: its files are not installed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "Acting now: {height}p enlarged {factor}×"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "No effect now: the video is not smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "No effect now: it needs the video enlarged {least}× or more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Small Video"
+msgstr "影片"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Enlarge With"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Software contrast-adaptive sharpening that works at any resolution"
-msgstr "軟體對比度自適應銳利化——適用於任何解析度"
+#, fuzzy
+msgctxt "strength"
+msgid "Light"
+msgstr "淺色"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Medium"
+msgstr "媒體"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Improve the Picture"
+msgstr "使用「圖片」資料夾"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Reduce Grain"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "For old videos or ones filmed in low light"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Uses more processing power while on"
+msgstr "處理器負載較低"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "These effects use more processing power while on"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "色彩"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Temperature"
-msgstr "色溫"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Warm or cool tone (Kelvin)"
-msgstr "暖色或冷色調（克耳文）"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Temperature"
-msgstr "溫度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Vibrance"
-msgstr "自然飽和度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Boost color saturation intelligently"
-msgstr "智慧提升色彩飽和度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Intensity"
-msgstr "強度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Colorize"
-msgstr "上色"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Apply a color tint overlay"
-msgstr "疊加一層色彩色調"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Hue"
-msgstr "色相"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Saturation"
-msgstr "飽和度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mix"
-msgstr "混合"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Monochrome"
-msgstr "單色"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Cinematic black and white"
-msgstr "電影感黑白"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Style Presets"
-msgstr "風格預設"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Curves"
-msgstr "色彩曲線"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Predefined color grading looks"
-msgstr "預先定義的調色風格"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Preset"
-msgstr "預設"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -2112,68 +1992,98 @@ msgid "Cross Process"
 msgstr "交叉沖印"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darker"
-msgstr "更暗"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Lighter"
-msgstr "更亮"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "More Contrast"
-msgstr "更高對比度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Strong Contrast"
-msgstr "強對比度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Color Negative"
 msgstr "彩色負片"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Color Style"
+msgstr "色彩來源"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Black and White"
+msgstr "電影感黑白"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Artistic Effects"
+msgstr "效果"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "暈影"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darken edges of the image"
+#, fuzzy
+msgid "Darkens the edges"
 msgstr "使影像邊緣變暗"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Pixelize"
-msgstr "像素化"
+msgid "Mosaic"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mosaic / pixel art effect"
-msgstr "馬賽克 / 像素藝術效果"
+msgid "The picture in blocks"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
 msgstr "區塊大小"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Gaussian Blur"
-msgstr "高斯模糊"
+msgctxt "size"
+msgid "Small"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Smooth blur effect"
-msgstr "平滑模糊效果"
+#, fuzzy
+msgctxt "size"
+msgid "Medium"
+msgstr "媒體"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sigma"
-msgstr "Sigma"
+msgctxt "size"
+msgid "Large"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Blur"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "A soft picture, out of focus"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
 msgstr "動態殘影"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Slowly fading visual trail effect"
-msgstr "緩慢淡出的視覺殘影效果"
+msgid "A trail that fades little by little"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Decay"
-msgstr "衰減"
+#, fuzzy
+msgid "Length"
+msgstr "強度"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Short"
+msgstr "快捷鍵"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Medium"
+msgstr "媒體"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "length"
+msgid "Long"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2603,6 +2513,10 @@ msgid "Lightens or darkens the shadows"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Hue"
+msgstr "色相"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Turns every color around the wheel"
 msgstr ""
 
@@ -2618,6 +2532,26 @@ msgstr ""
 #, fuzzy
 msgid "Brighter"
 msgstr "更亮"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Color Temperature"
+msgstr "色溫"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Warmer"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -2856,6 +2790,10 @@ msgstr "感知"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Relative"
 msgstr "相對"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Saturation"
+msgstr "飽和度"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Absolute"
@@ -3190,10 +3128,6 @@ msgstr "輕量"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "平衡"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Detailed"
-msgstr "精細"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Hardware Decoding"
@@ -3914,6 +3848,15 @@ msgstr "影片色彩：{name}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Picture adjusted"
 msgstr "畫面已調整"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Warmer picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+msgid "Cooler picture"
+msgstr "色溫"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4886,6 +4829,10 @@ msgid "Playback speed"
 msgstr "播放速度"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Intensity"
+msgstr "強度"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "無聲音"
 
@@ -5442,6 +5389,193 @@ msgstr "編輯剪輯時間"
 msgid "Remove this cut"
 msgstr "移除此剪輯"
 
+#~ msgid "GPU Processing"
+#~ msgstr "GPU 處理"
+
+#~ msgid "Deband"
+#~ msgstr "去色帶"
+
+#~ msgid "Remove color banding artifacts"
+#~ msgstr "消除色彩條帶瑕疵"
+
+#~ msgid "Sigmoid Upscaling"
+#~ msgstr "Sigmoid 放大"
+
+#~ msgid "Reduces ringing when scaling video up"
+#~ msgstr "減少影片放大時的振鈴效應"
+
+#~ msgid "Correct Downscaling"
+#~ msgstr "正確縮小"
+
+#~ msgid "Higher quality when scaling video down"
+#~ msgstr "縮小影片時畫質更高"
+
+#~ msgid "GPU sharpening (unsharp mask)"
+#~ msgstr "GPU 銳利化（遮色片銳利化）"
+
+#~ msgid "Amount"
+#~ msgstr "強度"
+
+#~ msgid "GPU Upscaling Shaders"
+#~ msgstr "GPU 放大著色器"
+
+#~ msgid "Upscaling Shader"
+#~ msgstr "放大著色器"
+
+#~ msgid "FidelityFX Super Resolution (FSR)"
+#~ msgstr "FidelityFX Super Resolution (FSR)"
+
+#~ msgid "CAS Upscaling"
+#~ msgstr "CAS 放大"
+
+#~ msgid ""
+#~ "Enhances image quality when the video resolution is lower than your "
+#~ "display"
+#~ msgstr "當影片解析度低於顯示器解析度時提升畫質"
+
+#~ msgid "Sharpening Intensity"
+#~ msgstr "銳利化強度"
+
+#~ msgid "Higher values produce a more visible sharpening effect"
+#~ msgstr "數值越高，銳利化效果越明顯"
+
+#~ msgid "Neural Network Upscaling"
+#~ msgstr "類神經網路放大"
+
+#~ msgid "RAVU Neural Upscaler"
+#~ msgstr "RAVU 類神經網路放大器"
+
+#~ msgid ""
+#~ "Reconstructs detail lost during video compression, using RAVU r4, the "
+#~ "best fragment-shader neural upscaler available"
+#~ msgstr ""
+#~ "重建影片壓縮過程中遺失的細節——使用 RAVU r4，這是目前最好的片段著色器類神經"
+#~ "網路放大器"
+
+#~ msgid "Anime / Cartoon Enhancement"
+#~ msgstr "動畫 / 卡通增強"
+
+#~ msgid "Anime4K Preset"
+#~ msgstr "Anime4K 預設"
+
+#~ msgid "Disabled"
+#~ msgstr "關閉"
+
+#~ msgid "Quality A: Best (1080p sources)"
+#~ msgstr "品質 A — 最佳（1080p 來源）"
+
+#~ msgid "Quality B: Soft Restore (720p sources)"
+#~ msgstr "品質 B — 柔和修復（720p 來源）"
+
+#~ msgid "Quality C: Fast (low-end GPU)"
+#~ msgstr "品質 C — 快速（低階 GPU）"
+
+#~ msgid "Select a quality preset; higher quality uses more GPU power"
+#~ msgstr "選擇品質預設——品質越高，佔用的 GPU 效能越多"
+
+#~ msgid "Shaders Not Installed"
+#~ msgstr "未安裝著色器"
+
+#~ msgid "Install the big-media-runtime package to get built-in shaders"
+#~ msgstr "安裝 big-media-runtime 套件以取得內建著色器"
+
+#~ msgid "Neural Upscaler Shaders Not Installed"
+#~ msgstr "未安裝類神經網路放大著色器"
+
+#~ msgid ""
+#~ "Install the big-media-runtime package to get neural upscaling shaders"
+#~ msgstr "安裝 big-media-runtime 套件以取得類神經網路放大著色器"
+
+#~ msgid "Anime4K Shaders Not Installed"
+#~ msgstr "未安裝 Anime4K 著色器"
+
+#~ msgid "Install the big-media-runtime package to get Anime4K shaders"
+#~ msgstr "安裝 big-media-runtime 套件以取得 Anime4K 著色器"
+
+#~ msgid "Denoise and Sharpen"
+#~ msgstr "降噪與銳利化"
+
+#~ msgid "Denoise (hqdn3d)"
+#~ msgstr "降噪 (hqdn3d)"
+
+#~ msgid "Reduces visual noise and grain from old or low-light footage"
+#~ msgstr "減少老舊或低光源素材中的視覺雜訊和顆粒"
+
+#~ msgid "Sharpen (CAS)"
+#~ msgstr "銳利化 (CAS)"
+
+#~ msgid "Software contrast-adaptive sharpening that works at any resolution"
+#~ msgstr "軟體對比度自適應銳利化——適用於任何解析度"
+
+#~ msgid "Warm or cool tone (Kelvin)"
+#~ msgstr "暖色或冷色調（克耳文）"
+
+#~ msgid "Temperature"
+#~ msgstr "溫度"
+
+#~ msgid "Vibrance"
+#~ msgstr "自然飽和度"
+
+#~ msgid "Boost color saturation intelligently"
+#~ msgstr "智慧提升色彩飽和度"
+
+#~ msgid "Colorize"
+#~ msgstr "上色"
+
+#~ msgid "Apply a color tint overlay"
+#~ msgstr "疊加一層色彩色調"
+
+#~ msgid "Mix"
+#~ msgstr "混合"
+
+#~ msgid "Monochrome"
+#~ msgstr "單色"
+
+#~ msgid "Style Presets"
+#~ msgstr "風格預設"
+
+#~ msgid "Color Curves"
+#~ msgstr "色彩曲線"
+
+#~ msgid "Predefined color grading looks"
+#~ msgstr "預先定義的調色風格"
+
+#~ msgid "Preset"
+#~ msgstr "預設"
+
+#~ msgid "Darker"
+#~ msgstr "更暗"
+
+#~ msgid "Lighter"
+#~ msgstr "更亮"
+
+#~ msgid "More Contrast"
+#~ msgstr "更高對比度"
+
+#~ msgid "Strong Contrast"
+#~ msgstr "強對比度"
+
+#~ msgid "Pixelize"
+#~ msgstr "像素化"
+
+#~ msgid "Mosaic / pixel art effect"
+#~ msgstr "馬賽克 / 像素藝術效果"
+
+#~ msgid "Gaussian Blur"
+#~ msgstr "高斯模糊"
+
+#~ msgid "Smooth blur effect"
+#~ msgstr "平滑模糊效果"
+
+#~ msgid "Sigma"
+#~ msgstr "Sigma"
+
+#~ msgid "Slowly fading visual trail effect"
+#~ msgstr "緩慢淡出的視覺殘影效果"
+
+#~ msgid "Decay"
+#~ msgstr "衰減"
+
 #~ msgid "Transform"
 #~ msgstr "變換"
 
@@ -5589,9 +5723,6 @@ msgstr "移除此剪輯"
 
 #~ msgid "Cleaning quality"
 #~ msgstr "清理品質"
-
-#~ msgid "Faster"
-#~ msgstr "更快"
 
 #~ msgid "Better, slower"
 #~ msgstr "更好，較慢"

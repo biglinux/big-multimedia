@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 23:11-0300\n"
+"POT-Creation-Date: 2026-11-28 23:29-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -46,7 +46,6 @@ msgid "Go back to the previous track in the running player"
 msgstr "Çalışan oynatıcıda önceki parçaya dön"
 
 #: crates/big-audio-player/src/audio/appearance/dialogs.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Effects"
 msgstr "Efektler"
 
@@ -199,7 +198,7 @@ msgid "This Year"
 msgstr "Bu yıl"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "None"
 msgstr "Yok"
 
@@ -303,6 +302,7 @@ msgid "Level By"
 msgstr "Dengeleme ölçütü"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -1913,249 +1913,121 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "Küçült, büyüt ve kapat düğmelerini de yeniden boyutlandırır"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Processing"
-msgstr "GPU işleme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Deband"
-msgstr "Bant giderme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Remove color banding artifacts"
-msgstr "Renk bantlanması kusurlarını kaldırır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sigmoid Upscaling"
-msgstr "Sigmoid ölçekleme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Reduces ringing when scaling video up"
-msgstr "Video büyütülürken halka etkisini azaltır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Correct Downscaling"
-msgstr "Doğru küçültme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher quality when scaling video down"
-msgstr "Video küçültülürken daha yüksek kalite"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpen"
+#, fuzzy
+msgid "Sharpness"
 msgstr "Keskinleştir"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU sharpening (unsharp mask)"
-msgstr "GPU keskinleştirme (unsharp mask)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Amount"
-msgstr "Miktar"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Upscaling Shaders"
-msgstr "GPU büyütme gölgelendiricileri"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Upscaling Shader"
-msgstr "Büyütme gölgelendiricisi"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "FidelityFX Super Resolution (FSR)"
-msgstr "FidelityFX Super Resolution (FSR)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "CAS Upscaling"
-msgstr "CAS ile büyütme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Enhances image quality when the video resolution is lower than your display"
+msgid "Crisper edges and fine detail"
 msgstr ""
-"Video çözünürlüğü ekranınızdan düşük olduğunda görüntü kalitesini artırır"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpening Intensity"
-msgstr "Keskinleştirme yoğunluğu"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher values produce a more visible sharpening effect"
-msgstr "Yüksek değerler daha belirgin bir keskinleştirme etkisi üretir"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Network Upscaling"
-msgstr "Sinir ağıyla büyütme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "RAVU Neural Upscaler"
-msgstr "RAVU sinirsel büyütücü"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Reconstructs detail lost during video compression, using RAVU r4, the best "
-"fragment-shader neural upscaler available"
-msgstr ""
-"Video sıkıştırması sırasında kaybolan ayrıntıları yeniden oluşturur — mevcut "
-"en iyi parça gölgelendirici tabanlı sinirsel büyütücü olan RAVU r4'ü kullanır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime / Cartoon Enhancement"
-msgstr "Anime / çizgi film iyileştirme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Preset"
-msgstr "Anime4K ön ayarı"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Disabled"
-msgstr "Kapalı"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality A: Best (1080p sources)"
-msgstr "Kalite A — En iyi (1080p kaynaklar)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality B: Soft Restore (720p sources)"
-msgstr "Kalite B — Yumuşak onarım (720p kaynaklar)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality C: Fast (low-end GPU)"
-msgstr "Kalite C — Hızlı (düşük seviye GPU)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Select a quality preset; higher quality uses more GPU power"
-msgstr ""
-"Bir kalite ön ayarı seçin — daha yüksek kalite daha fazla GPU gücü kullanır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders Not Installed"
-msgstr "Gölgelendiriciler kurulu değil"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get built-in shaders"
-msgstr ""
-"Yerleşik gölgelendiricileri almak için big-media-runtime paketini kurun"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders Not Installed"
-msgstr "Sinirsel büyütücü gölgelendiricileri kurulu değil"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get neural upscaling shaders"
-msgstr ""
-"Sinirsel büyütme gölgelendiricilerini almak için big-media-runtime paketini "
-"kurun"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders Not Installed"
-msgstr "Anime4K gölgelendiricileri kurulu değil"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get Anime4K shaders"
-msgstr ""
-"Anime4K gölgelendiricilerini almak için big-media-runtime paketini kurun"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise and Sharpen"
-msgstr "Gürültü azaltma ve keskinleştirme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise (hqdn3d)"
-msgstr "Gürültü azaltma (hqdn3d)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Reduces visual noise and grain from old or low-light footage"
-msgstr ""
-"Eski veya düşük ışıklı görüntülerdeki görsel gürültüyü ve tanecikleri azaltır"
-
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "Güç"
 
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sharpen (CAS)"
-msgstr "Keskinleştirme (CAS)"
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Too much draws bright outlines around edges"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Smooth Gradients"
+msgstr "Kenarları yumuşat"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Removes the steps in skies and dark scenes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Fast"
+msgstr "Daha hızlı"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Detailed"
+msgstr "Ayrıntılı"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Cartoon and Anime"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Acts when the video is smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Not available: its files are not installed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "Acting now: {height}p enlarged {factor}×"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "No effect now: the video is not smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "No effect now: it needs the video enlarged {least}× or more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Small Video"
+msgstr "Video"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Enlarge With"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Software contrast-adaptive sharpening that works at any resolution"
+#, fuzzy
+msgctxt "strength"
+msgid "Light"
+msgstr "Açık"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Medium"
+msgstr "Ortam"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "strength"
+msgid "Strong"
 msgstr ""
-"Yazılımsal karşıtlığa uyarlanır keskinleştirme — her çözünürlükte çalışır"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Improve the Picture"
+msgstr "Resimler klasörünü kullan"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Reduce Grain"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "For old videos or ones filmed in low light"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Uses more processing power while on"
+msgstr "Daha az işlemci kullanır"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "These effects use more processing power while on"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "Renk"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Temperature"
-msgstr "Renk sıcaklığı"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Warm or cool tone (Kelvin)"
-msgstr "Sıcak veya soğuk ton (Kelvin)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Temperature"
-msgstr "Sıcaklık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Vibrance"
-msgstr "Canlılık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Boost color saturation intelligently"
-msgstr "Renk doygunluğunu akıllıca artırır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Intensity"
-msgstr "Yoğunluk"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Colorize"
-msgstr "Renklendir"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Apply a color tint overlay"
-msgstr "Renk tonu bindirmesi uygular"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Hue"
-msgstr "Ton"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Saturation"
-msgstr "Doygunluk"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mix"
-msgstr "Karışım"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Monochrome"
-msgstr "Tek renkli"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Cinematic black and white"
-msgstr "Sinematik siyah beyaz"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Style Presets"
-msgstr "Stil ön ayarları"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Curves"
-msgstr "Renk eğrileri"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Predefined color grading looks"
-msgstr "Önceden tanımlı renk derecelendirme görünümleri"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Preset"
-msgstr "Ön ayar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -2166,68 +2038,98 @@ msgid "Cross Process"
 msgstr "Cross Process"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darker"
-msgstr "Daha koyu"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Lighter"
-msgstr "Daha açık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "More Contrast"
-msgstr "Daha fazla karşıtlık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Strong Contrast"
-msgstr "Güçlü karşıtlık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Color Negative"
 msgstr "Renk negatifi"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Color Style"
+msgstr "Renk kaynağı"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Black and White"
+msgstr "Sinematik siyah beyaz"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Artistic Effects"
+msgstr "Efektler"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "Vinyet"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darken edges of the image"
+#, fuzzy
+msgid "Darkens the edges"
 msgstr "Görüntünün kenarlarını karartır"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Pixelize"
-msgstr "Pikselleştir"
+msgid "Mosaic"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mosaic / pixel art effect"
-msgstr "Mozaik / piksel sanat efekti"
+msgid "The picture in blocks"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
 msgstr "Blok boyutu"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Gaussian Blur"
-msgstr "Gauss bulanıklığı"
+msgctxt "size"
+msgid "Small"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Smooth blur effect"
-msgstr "Yumuşak bulanıklık efekti"
+#, fuzzy
+msgctxt "size"
+msgid "Medium"
+msgstr "Ortam"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sigma"
-msgstr "Sigma"
+msgctxt "size"
+msgid "Large"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Blur"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "A soft picture, out of focus"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
 msgstr "Hareket izi"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Slowly fading visual trail effect"
-msgstr "Yavaşça solan görsel iz efekti"
+msgid "A trail that fades little by little"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Decay"
-msgstr "Sönümleme"
+#, fuzzy
+msgid "Length"
+msgstr "Güç"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Short"
+msgstr "Kısayollar"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Medium"
+msgstr "Ortam"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "length"
+msgid "Long"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2674,6 +2576,10 @@ msgid "Lightens or darkens the shadows"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Hue"
+msgstr "Ton"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Turns every color around the wheel"
 msgstr ""
 
@@ -2689,6 +2595,26 @@ msgstr ""
 #, fuzzy
 msgid "Brighter"
 msgstr "Daha açık"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Color Temperature"
+msgstr "Renk sıcaklığı"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Warmer"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -2933,6 +2859,10 @@ msgstr "Algısal"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Relative"
 msgstr "Göreli"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Saturation"
+msgstr "Doygunluk"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Absolute"
@@ -3280,10 +3210,6 @@ msgstr "Hafif"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "Dengeli"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Detailed"
-msgstr "Ayrıntılı"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Hardware Decoding"
@@ -4010,6 +3936,15 @@ msgstr "Video rengi: {name}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Picture adjusted"
 msgstr "Görüntü ayarlandı"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Warmer picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+msgid "Cooler picture"
+msgstr "Renk sıcaklığı"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5001,6 +4936,10 @@ msgid "Playback speed"
 msgstr "Oynatma hızı"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Intensity"
+msgstr "Yoğunluk"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Ses yok"
 
@@ -5569,6 +5508,204 @@ msgstr "Kesim zamanlarını düzenle"
 msgid "Remove this cut"
 msgstr "Bu kesimi kaldır"
 
+#~ msgid "GPU Processing"
+#~ msgstr "GPU işleme"
+
+#~ msgid "Deband"
+#~ msgstr "Bant giderme"
+
+#~ msgid "Remove color banding artifacts"
+#~ msgstr "Renk bantlanması kusurlarını kaldırır"
+
+#~ msgid "Sigmoid Upscaling"
+#~ msgstr "Sigmoid ölçekleme"
+
+#~ msgid "Reduces ringing when scaling video up"
+#~ msgstr "Video büyütülürken halka etkisini azaltır"
+
+#~ msgid "Correct Downscaling"
+#~ msgstr "Doğru küçültme"
+
+#~ msgid "Higher quality when scaling video down"
+#~ msgstr "Video küçültülürken daha yüksek kalite"
+
+#~ msgid "GPU sharpening (unsharp mask)"
+#~ msgstr "GPU keskinleştirme (unsharp mask)"
+
+#~ msgid "Amount"
+#~ msgstr "Miktar"
+
+#~ msgid "GPU Upscaling Shaders"
+#~ msgstr "GPU büyütme gölgelendiricileri"
+
+#~ msgid "Upscaling Shader"
+#~ msgstr "Büyütme gölgelendiricisi"
+
+#~ msgid "FidelityFX Super Resolution (FSR)"
+#~ msgstr "FidelityFX Super Resolution (FSR)"
+
+#~ msgid "CAS Upscaling"
+#~ msgstr "CAS ile büyütme"
+
+#~ msgid ""
+#~ "Enhances image quality when the video resolution is lower than your "
+#~ "display"
+#~ msgstr ""
+#~ "Video çözünürlüğü ekranınızdan düşük olduğunda görüntü kalitesini artırır"
+
+#~ msgid "Sharpening Intensity"
+#~ msgstr "Keskinleştirme yoğunluğu"
+
+#~ msgid "Higher values produce a more visible sharpening effect"
+#~ msgstr "Yüksek değerler daha belirgin bir keskinleştirme etkisi üretir"
+
+#~ msgid "Neural Network Upscaling"
+#~ msgstr "Sinir ağıyla büyütme"
+
+#~ msgid "RAVU Neural Upscaler"
+#~ msgstr "RAVU sinirsel büyütücü"
+
+#~ msgid ""
+#~ "Reconstructs detail lost during video compression, using RAVU r4, the "
+#~ "best fragment-shader neural upscaler available"
+#~ msgstr ""
+#~ "Video sıkıştırması sırasında kaybolan ayrıntıları yeniden oluşturur — "
+#~ "mevcut en iyi parça gölgelendirici tabanlı sinirsel büyütücü olan RAVU "
+#~ "r4'ü kullanır"
+
+#~ msgid "Anime / Cartoon Enhancement"
+#~ msgstr "Anime / çizgi film iyileştirme"
+
+#~ msgid "Anime4K Preset"
+#~ msgstr "Anime4K ön ayarı"
+
+#~ msgid "Disabled"
+#~ msgstr "Kapalı"
+
+#~ msgid "Quality A: Best (1080p sources)"
+#~ msgstr "Kalite A — En iyi (1080p kaynaklar)"
+
+#~ msgid "Quality B: Soft Restore (720p sources)"
+#~ msgstr "Kalite B — Yumuşak onarım (720p kaynaklar)"
+
+#~ msgid "Quality C: Fast (low-end GPU)"
+#~ msgstr "Kalite C — Hızlı (düşük seviye GPU)"
+
+#~ msgid "Select a quality preset; higher quality uses more GPU power"
+#~ msgstr ""
+#~ "Bir kalite ön ayarı seçin — daha yüksek kalite daha fazla GPU gücü "
+#~ "kullanır"
+
+#~ msgid "Shaders Not Installed"
+#~ msgstr "Gölgelendiriciler kurulu değil"
+
+#~ msgid "Install the big-media-runtime package to get built-in shaders"
+#~ msgstr ""
+#~ "Yerleşik gölgelendiricileri almak için big-media-runtime paketini kurun"
+
+#~ msgid "Neural Upscaler Shaders Not Installed"
+#~ msgstr "Sinirsel büyütücü gölgelendiricileri kurulu değil"
+
+#~ msgid ""
+#~ "Install the big-media-runtime package to get neural upscaling shaders"
+#~ msgstr ""
+#~ "Sinirsel büyütme gölgelendiricilerini almak için big-media-runtime "
+#~ "paketini kurun"
+
+#~ msgid "Anime4K Shaders Not Installed"
+#~ msgstr "Anime4K gölgelendiricileri kurulu değil"
+
+#~ msgid "Install the big-media-runtime package to get Anime4K shaders"
+#~ msgstr ""
+#~ "Anime4K gölgelendiricilerini almak için big-media-runtime paketini kurun"
+
+#~ msgid "Denoise and Sharpen"
+#~ msgstr "Gürültü azaltma ve keskinleştirme"
+
+#~ msgid "Denoise (hqdn3d)"
+#~ msgstr "Gürültü azaltma (hqdn3d)"
+
+#~ msgid "Reduces visual noise and grain from old or low-light footage"
+#~ msgstr ""
+#~ "Eski veya düşük ışıklı görüntülerdeki görsel gürültüyü ve tanecikleri "
+#~ "azaltır"
+
+#~ msgid "Sharpen (CAS)"
+#~ msgstr "Keskinleştirme (CAS)"
+
+#~ msgid "Software contrast-adaptive sharpening that works at any resolution"
+#~ msgstr ""
+#~ "Yazılımsal karşıtlığa uyarlanır keskinleştirme — her çözünürlükte çalışır"
+
+#~ msgid "Warm or cool tone (Kelvin)"
+#~ msgstr "Sıcak veya soğuk ton (Kelvin)"
+
+#~ msgid "Temperature"
+#~ msgstr "Sıcaklık"
+
+#~ msgid "Vibrance"
+#~ msgstr "Canlılık"
+
+#~ msgid "Boost color saturation intelligently"
+#~ msgstr "Renk doygunluğunu akıllıca artırır"
+
+#~ msgid "Colorize"
+#~ msgstr "Renklendir"
+
+#~ msgid "Apply a color tint overlay"
+#~ msgstr "Renk tonu bindirmesi uygular"
+
+#~ msgid "Mix"
+#~ msgstr "Karışım"
+
+#~ msgid "Monochrome"
+#~ msgstr "Tek renkli"
+
+#~ msgid "Style Presets"
+#~ msgstr "Stil ön ayarları"
+
+#~ msgid "Color Curves"
+#~ msgstr "Renk eğrileri"
+
+#~ msgid "Predefined color grading looks"
+#~ msgstr "Önceden tanımlı renk derecelendirme görünümleri"
+
+#~ msgid "Preset"
+#~ msgstr "Ön ayar"
+
+#~ msgid "Darker"
+#~ msgstr "Daha koyu"
+
+#~ msgid "Lighter"
+#~ msgstr "Daha açık"
+
+#~ msgid "More Contrast"
+#~ msgstr "Daha fazla karşıtlık"
+
+#~ msgid "Strong Contrast"
+#~ msgstr "Güçlü karşıtlık"
+
+#~ msgid "Pixelize"
+#~ msgstr "Pikselleştir"
+
+#~ msgid "Mosaic / pixel art effect"
+#~ msgstr "Mozaik / piksel sanat efekti"
+
+#~ msgid "Gaussian Blur"
+#~ msgstr "Gauss bulanıklığı"
+
+#~ msgid "Smooth blur effect"
+#~ msgstr "Yumuşak bulanıklık efekti"
+
+#~ msgid "Sigma"
+#~ msgstr "Sigma"
+
+#~ msgid "Slowly fading visual trail effect"
+#~ msgstr "Yavaşça solan görsel iz efekti"
+
+#~ msgid "Decay"
+#~ msgstr "Sönümleme"
+
 #~ msgid "Transform"
 #~ msgstr "Dönüştür"
 
@@ -5725,9 +5862,6 @@ msgstr "Bu kesimi kaldır"
 
 #~ msgid "Cleaning quality"
 #~ msgstr "Temizleme kalitesi"
-
-#~ msgid "Faster"
-#~ msgstr "Daha hızlı"
 
 #~ msgid "Better, slower"
 #~ msgstr "Daha iyi, daha yavaş"
