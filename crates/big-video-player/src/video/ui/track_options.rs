@@ -449,7 +449,7 @@ impl SpeechSteps {
         let subtitle = if playing {
             i18n("Click when you hear the line")
         } else {
-            i18n("Play the video first")
+            i18n("Press Space to play the video first")
         };
         for row in self.0.borrow().iter().filter_map(glib::WeakRef::upgrade) {
             row.set_subtitle(&subtitle);
