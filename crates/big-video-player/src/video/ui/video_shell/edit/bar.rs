@@ -32,11 +32,23 @@ const ROW_SPACING: i32 = 12;
 /// the seek trough.
 const OVERVIEW_HEIGHT: i32 = 18;
 
-/// The whole-video bar is a strip of parts without frames: the strip's part
-/// rules mark its parts, over the app's seek slider at its trough's height.
+/// The whole-video bar is a strip of parts without frames over the app's seek
+/// slider: each part a rounded band in the strip's part color, the selected
+/// one deeper.
 const OVERVIEW_CSS: &str = "
 part-strip.overview { background: none; border-radius: 0; }
 part-strip.overview > scale { padding: 0; }
+part-strip.overview > part {
+  border: none;
+  box-shadow: none;
+  border-radius: 9px;
+  background-color: alpha(var(--accent-bg-color), 0.3);
+}
+part-strip.overview > part.selected { background-color: alpha(var(--accent-bg-color), 0.5); }
+part-strip.overview.remove > part { background-color: alpha(var(--destructive-bg-color), 0.3); }
+part-strip.overview.remove > part.selected {
+  background-color: alpha(var(--destructive-bg-color), 0.5);
+}
 ";
 
 pub(super) struct EditBar {
