@@ -92,6 +92,18 @@ pub(super) fn wire_keyboard_shortcuts(
     key_controller.connect_key_pressed({
         let shortcuts = shortcuts.clone();
         move |controller, keyval, _code, state| {
+            // A focused switch leaves Space unhandled (GTK 4.24), which would
+            // pause the video instead of turning the switch.
+            if matches!(keyval, gtk::gdk::Key::space | gtk::gdk::Key::KP_Space)
+                && let Some(switch) = controller
+                    .widget()
+                    .and_then(|widget| widget.root())
+                    .and_then(|root| gtk::prelude::RootExt::focus(&root))
+                    .and_downcast::<gtk::Switch>()
+            {
+                switch.activate();
+                return glib::Propagation::Stop;
+            }
             let in_text = controller
                 .widget()
                 .is_some_and(|widget| focus_accepts_text(&widget));

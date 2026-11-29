@@ -128,13 +128,53 @@ pub(crate) fn build_picture_section(
         })
         .collect();
     let adjustments: Vec<gtk::Adjustment> = rows.iter().map(|row| row.adjustment.clone()).collect();
+    let temperature = temperature_row(mpv);
     let page = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(24)
         .build();
     page.append(&look_tiles(&adjustments, still));
-    page.append(&level_list(rows.iter()));
+    page.append(&level_list(rows.iter().chain([&temperature])));
     page.upcast()
+}
+
+/// Warm to cool: the one color control mpv has no GPU property for, so it is
+/// a software filter, on only away from normal.
+fn temperature_row(mpv: &Arc<MpvBackend>) -> LevelRow {
+    use crate::video::ui::filters::{
+        TEMPERATURE_VF_LABEL, colortemp_vf, temperature_kelvin, temperature_position,
+    };
+    let row = LevelRow::new(LevelSpec {
+        title: i18n("Color Temperature"),
+        subtitle: Some(i18n("Uses more processing power while on")),
+        range: (-100.0, 100.0, 1.0),
+        normal: 0.0,
+        initial: temperature_position(&mpv.get_vf()),
+        words: temperature_words,
+    });
+    let mpv = Arc::clone(mpv);
+    connect_debounced_adjustment(&row.adjustment, SLIDER_DEBOUNCE, move |position| {
+        if position.round() == 0.0 {
+            mpv.vf_remove(TEMPERATURE_VF_LABEL);
+        } else {
+            mpv.vf_append(
+                TEMPERATURE_VF_LABEL,
+                &colortemp_vf(temperature_kelvin(position)),
+            );
+        }
+    });
+    row
+}
+
+/// A temperature position (-100 warm to 100 cool) in words.
+fn temperature_words(position: f64) -> String {
+    match position.round() as i64 {
+        0 => i18n("Normal"),
+        1..=40 => i18n("A little cooler"),
+        41.. => i18n("Cooler"),
+        -40..=-1 => i18n("A little warmer"),
+        _ => i18n("Warmer"),
+    }
 }
 
 /// The looks as tiles over the levels' `adjustments`: picking one sets every
@@ -227,6 +267,14 @@ fn look_tile(name: &str, class: &str, still: Option<&gdk::Paintable>) -> gtk::To
 #[cfg(test)]
 mod tests {
     use super::{LOOKS, matching_look};
+
+    #[test]
+    fn temperature_said_by_direction() {
+        assert_eq!(super::temperature_words(0.0), "Normal");
+        assert_eq!(super::temperature_words(-20.0), "A little warmer");
+        assert_eq!(super::temperature_words(-100.0), "Warmer");
+        assert_eq!(super::temperature_words(41.0), "Cooler");
+    }
 
     #[test]
     fn looks_match_only_themselves() {

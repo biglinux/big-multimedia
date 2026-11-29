@@ -13,7 +13,6 @@ const NEUTRAL_KELVIN: f64 = 6500.0;
 
 /// The temperature, in Kelvin, at `position` (-100 warm to 100 cool).
 #[must_use]
-#[allow(dead_code, reason = "the Picture page's temperature row calls it")]
 pub(crate) fn temperature_kelvin(position: f64) -> f64 {
     NEUTRAL_KELVIN + position * KELVIN_PER_STEP
 }
@@ -30,7 +29,6 @@ pub(crate) fn temperature_position(vf: &str) -> f64 {
 
 /// `colortemperature` vf string for a Kelvin temperature.
 #[must_use]
-#[allow(dead_code, reason = "the Picture page's temperature row calls it")]
 pub(crate) fn colortemp_vf(kelvin: f64) -> String {
     format!("colortemperature=temperature={kelvin:.0}")
 }

@@ -226,7 +226,7 @@ enum BlockTarget {
 fn page_of(adjustment: &Adjustment) -> Option<PanelPage> {
     match adjustment {
         Adjustment::SourceColors(_) => Some(PanelPage::Hdr),
-        Adjustment::Picture(_) => Some(PanelPage::Picture),
+        Adjustment::Picture(_) | Adjustment::Temperature(_) => Some(PanelPage::Picture),
         Adjustment::Zoom { .. }
         | Adjustment::Rotation(_)
         | Adjustment::Flip { .. }
@@ -366,8 +366,14 @@ impl VideoShell {
         }
         panel.page.set(page);
         panel.scroller.vadjustment().set_value(0.0);
+        // Into the page's first control: asked of the scroller itself, GTK
+        // focuses the scroller, and Tab then leaves the card.
+        let first = wrapper.downgrade();
         glib::idle_add_local_once(move || {
-            if !panel.scroller.child_focus(gtk::DirectionType::TabForward) {
+            if !first
+                .upgrade()
+                .is_some_and(|page| page.child_focus(gtk::DirectionType::TabForward))
+            {
                 panel.card.grab_focus();
             }
         });
