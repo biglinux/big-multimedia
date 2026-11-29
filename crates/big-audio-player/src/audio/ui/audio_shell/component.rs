@@ -345,6 +345,11 @@ impl Component for AudioShell {
         big_gtk_kit::breakpoint::add(&responsive, fold_sidebar);
         root.append(&responsive);
 
+        root.connect_realize(|root| {
+            if let Some(window) = root.root().and_downcast::<gtk::Window>() {
+                window.add_css_class(crate::audio::ui::theming::PLAYER_WINDOW_CLASS);
+            }
+        });
         // App stylesheet (lyrics/radio/queue CSS classes).
         let provider = big_gtk_kit::css::provider();
         provider.load_from_resource(&format!(

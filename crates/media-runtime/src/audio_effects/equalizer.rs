@@ -106,7 +106,7 @@ pub fn create_equalizer_dialog(
     let dialog = secondary_window(|builder| {
         builder
             .title(i18n("Equalizer"))
-            .default_width(520)
+            .default_width(680)
             .modal(false)
     });
 
@@ -131,10 +131,10 @@ pub fn create_equalizer_content(
     let main_box = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(18)
-        .margin_top(8)
-        .margin_bottom(16)
-        .margin_start(16)
-        .margin_end(16)
+        .margin_top(16)
+        .margin_bottom(24)
+        .margin_start(24)
+        .margin_end(24)
         .build();
 
     let bands = Rc::new(Bands {
