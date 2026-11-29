@@ -16,6 +16,7 @@ use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
 use big_media_components::text::decimal_text;
 use big_media_runtime::i18n::gettext_noop;
+use big_media_widgets::input::radio_group::make_radio_group;
 use big_player_ui::preference_rows::add_switch_row;
 
 const TEXT_COLORS: [Swatch; 5] = [
@@ -53,7 +54,7 @@ struct LookPage {
     /// Set while the widgets are being made to show the style.
     updating: Cell<bool>,
     preview: SubtitlePreview,
-    gallery: gtk::FlowBox,
+    gallery: gtk::Box,
     tiles: Vec<(gtk::ToggleButton, SubtitlePreview)>,
     custom: (gtk::ToggleButton, SubtitlePreview),
     font: gtk::FontDialogButton,
@@ -240,18 +241,10 @@ impl LookPage {
         }
         let (custom, custom_preview) = &self.custom;
         custom_preview.set_style(style, margin);
-        // The flow box's cell, not the tile: a hidden tile leaves its cell,
-        // and an empty row, behind.
-        if let Some(cell) = custom.parent() {
-            cell.set_visible(matching.is_none());
-        }
+        custom.set_visible(matching.is_none());
         if matching.is_none() {
             custom.set_active(true);
         }
-        // One row of tiles filling the width, with or without "Custom".
-        let tiles = self.tiles.len() + usize::from(matching.is_none());
-        self.gallery
-            .set_max_children_per_line(u32::try_from(tiles).unwrap_or(u32::MAX));
     }
 
     /// The border rows for an outline or a box behind the text.
@@ -331,21 +324,21 @@ impl LookPage {
     }
 }
 
-/// The named styles as tiles, and "Custom" last.
+/// The named styles as tiles in one row filling the width, and "Custom"
+/// last. A row of equal tiles rather than a flow box: GtkFlowBox keeps Tab
+/// on a tile that takes no focus, as all but the chosen one in a radio group.
 fn gallery(
     page: &Weak<LookPage>,
     still: Option<gdk::Paintable>,
 ) -> (
-    gtk::FlowBox,
+    gtk::Box,
     Vec<(gtk::ToggleButton, SubtitlePreview)>,
     (gtk::ToggleButton, SubtitlePreview),
 ) {
-    let gallery = gtk::FlowBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
+    let gallery = gtk::Box::builder()
         .homogeneous(true)
-        .min_children_per_line(3)
-        .column_spacing(12)
-        .row_spacing(12)
+        .spacing(12)
+        .accessible_role(gtk::AccessibleRole::RadioGroup)
         .build();
     gallery.update_property(&[gtk::accessible::Property::Label(&i18n("Style"))]);
     let mut tiles = Vec::new();
@@ -368,9 +361,12 @@ fn gallery(
         }
         gallery.append(tile);
     }
-    for cell in big_gtk_kit::widget_tree::children(&gallery) {
-        cell.set_focusable(false);
-    }
+    let buttons: Vec<gtk::ToggleButton> = tiles
+        .iter()
+        .chain([&custom])
+        .map(|(tile, _)| tile.clone())
+        .collect();
+    make_radio_group(&buttons);
     (gallery, tiles, custom)
 }
 
@@ -560,6 +556,8 @@ impl SliderRow {
             .activatable(false)
             .child(&content)
             .build();
+        // A preferences row names itself only through an action row's labels.
+        row.update_property(&[gtk::accessible::Property::Label(title)]);
         Self {
             row,
             title: title_label,
@@ -580,6 +578,8 @@ impl SliderRow {
         self.title.set_label(title);
         self.subtitle.set_label(subtitle);
         self.row.set_title(title);
+        self.row
+            .update_property(&[gtk::accessible::Property::Label(title)]);
         self.scale
             .update_property(&[gtk::accessible::Property::Label(title)]);
     }
@@ -598,7 +598,7 @@ fn letter(class: &str) -> gtk::Label {
 /// below, and a check when chosen.
 fn style_tile(name: &str, still: Option<gdk::Paintable>) -> (gtk::ToggleButton, SubtitlePreview) {
     let preview = SubtitlePreview::new("Aa", still, Some(TILE_LETTERS));
-    preview.set_size_request(96, 64);
+    preview.set_size_request(72, 64);
     let check = gtk::Image::builder()
         .icon_name("object-select-symbolic")
         .halign(gtk::Align::End)
@@ -625,6 +625,7 @@ fn style_tile(name: &str, still: Option<gdk::Paintable>) -> (gtk::ToggleButton, 
     let tile = gtk::ToggleButton::builder()
         .child(&content)
         .css_classes(["style-tile", "flat"])
+        .accessible_role(gtk::AccessibleRole::Radio)
         .build();
     tile.update_property(&[gtk::accessible::Property::Label(name)]);
     tile.bind_property("active", &check, "visible")

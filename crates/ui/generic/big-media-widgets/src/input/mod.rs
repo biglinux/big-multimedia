@@ -4,6 +4,7 @@ pub mod button_content;
 pub mod debounce;
 pub mod dropdown_row;
 pub mod preference_cards;
+pub mod radio_group;
 pub mod scale_trough;
 pub mod shortcut_capture;
 pub mod shortcut_dialog;

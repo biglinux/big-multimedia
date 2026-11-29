@@ -69,6 +69,7 @@ impl LevelRow {
             .child(&content)
             .css_classes(["level-row"])
             .build();
+        root.update_property(&[gtk::accessible::Property::Label(&spec.title)]);
 
         let (normal, words) = (spec.normal, spec.words);
         // Held by the adjustment, which the slider holds: weak, or a cycle.

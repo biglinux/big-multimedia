@@ -13,6 +13,7 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use big_media_runtime::i18n::gettext_noop;
 use big_media_widgets::input::debounce::connect_debounced_adjustment;
+use big_media_widgets::input::radio_group::make_radio_group;
 
 /// mpv's video equalizer, in the order [`Look::levels`] lists it.
 #[derive(Clone, Copy)]
@@ -221,6 +222,7 @@ fn look_tiles(adjustments: &[gtk::Adjustment], still: Option<gdk::Paintable>) ->
         }
     };
     show_match();
+    make_radio_group(&buttons);
     let show_match = Rc::new(show_match);
     for adjustment in adjustments {
         let show_match = Rc::clone(&show_match);
@@ -261,6 +263,7 @@ fn look_tile(name: &str, class: &str, still: Option<&gdk::Paintable>) -> gtk::To
     let tile = gtk::ToggleButton::builder()
         .child(&content)
         .css_classes(["flat", "look-tile"])
+        .accessible_role(gtk::AccessibleRole::Radio)
         .build();
     tile.update_property(&[gtk::accessible::Property::Label(name)]);
     tile.bind_property("active", &check, "visible")
