@@ -13,6 +13,7 @@ use crate::settings::keys;
 use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
 
 mod equalizer;
+mod response_curve;
 mod voice_strength;
 
 pub use equalizer::{
