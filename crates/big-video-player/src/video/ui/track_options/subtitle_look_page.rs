@@ -527,7 +527,8 @@ impl SliderRow {
             .label(subtitle)
             .xalign(0.0)
             .wrap(true)
-            .css_classes(["caption", "dimmed"])
+            // The theme's row subtitle, the size every other row's has.
+            .css_classes(["subtitle"])
             .build();
         let titles = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
