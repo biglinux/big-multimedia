@@ -1,12 +1,13 @@
 //! The settings panel: one translucent card on the right, between the header
 //! and the controls, in place of a menu of separate dialogs. Its first page
-//! is a grid of blocks (Picture, Audio, Chapters, …) that each say, in
+//! is a grid of blocks (Picture, Effects, Chapters, …) that each say, in
 //! words, how that part is set now; a block opens its section in the same
 //! card, with "Back". A shortcut, a chip or the right-click menu opens a
 //! section directly, and then Esc closes the whole panel.
 //!
 //! What the controls bar already offers (volume, speed, tracks, subtitles,
-//! voice) is not repeated here: one place for each thing.
+//! the subtitle and audio options, voice) is not repeated here: one place
+//! for each thing.
 //!
 //! Pages are rebuilt from mpv and `Settings` each time they open, so they
 //! never show a stale value.
@@ -232,25 +233,6 @@ fn page_of(adjustment: &Adjustment) -> Option<PanelPage> {
     }
 }
 
-/// A home block that opens an options dialog, saying how its `changes` set it.
-fn option_block<'a>(
-    icon: &'static str,
-    name: String,
-    changes: impl Iterator<Item = &'a Adjustment>,
-    action: &'static str,
-) -> Block {
-    let changes: Vec<&Adjustment> = changes.collect();
-    let (state, changed) =
-        changes_summary(&changes).map_or_else(|| (i18n("Normal"), false), |text| (text, true));
-    Block {
-        icon,
-        name,
-        state,
-        changed,
-        target: BlockTarget::Action(action),
-    }
-}
-
 fn group(title: &str, description: Option<&str>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title(title).build();
     if let Some(description) = description {
@@ -466,22 +448,6 @@ impl VideoShell {
                 "applications-graphics-symbolic",
                 i18n("Effects and Filters"),
                 PanelPage::Effects,
-            ),
-            option_block(
-                "audio-speakers-symbolic",
-                i18n("Audio"),
-                adjustments.iter().filter(|a| {
-                    matches!(a, Adjustment::Equalizer { .. } | Adjustment::AudioDelay(_))
-                }),
-                "win.audio-options",
-            ),
-            option_block(
-                "media-view-subtitles-symbolic",
-                i18n("Subtitles"),
-                adjustments
-                    .iter()
-                    .filter(|a| matches!(a, Adjustment::SubtitleDelay(_))),
-                "win.subtitle-options",
             ),
         ];
         let chapters = mpv.get_chapter_count();
