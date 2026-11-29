@@ -7,6 +7,10 @@ type TrackMark = (i64, gtk::Button, gtk::Image);
 
 /// Both track menus are this wide, whatever their rows say.
 const MENU_WIDTH: i32 = 300;
+/// The style class of a row that opens a list one step in.
+const NAV_ROW: &str = "menu-nav";
+/// The style class of the row that goes back from such a list.
+const BACK_ROW: &str = "menu-back";
 
 impl VideoControlsBar {
     /// Build the Subtitles and Audio menus from mpv's track list: import a
@@ -221,17 +225,47 @@ fn set_menu(
     popover.add_css_class("menu");
     popover.add_css_class("track-menu");
     popover.set_width_request(MENU_WIDTH);
-    // The menu is not modal: at its first or last row the arrows would
-    // otherwise go on to the bar.
+    // The menu is not modal: every key that moves the focus stays in it, or
+    // at its first or last row the focus would go on to the bar.
     let keys = gtk::EventControllerKey::new();
-    keys.connect_key_pressed(|keys, key, _, _| {
-        let direction = match key {
-            gtk::gdk::Key::Up | gtk::gdk::Key::KP_Up => gtk::DirectionType::Up,
-            gtk::gdk::Key::Down | gtk::gdk::Key::KP_Down => gtk::DirectionType::Down,
-            _ => return glib::Propagation::Proceed,
+    keys.connect_key_pressed(|keys, key, _, modifiers| {
+        use gtk::gdk::Key;
+        let Some(content) = keys.widget() else {
+            return glib::Propagation::Proceed;
         };
-        if let Some(content) = keys.widget() {
-            content.child_focus(direction);
+        match key {
+            Key::Up | Key::KP_Up => {
+                content.child_focus(gtk::DirectionType::Up);
+            }
+            Key::Down | Key::KP_Down => {
+                content.child_focus(gtk::DirectionType::Down);
+            }
+            Key::Tab | Key::ISO_Left_Tab => {
+                let backward = key == Key::ISO_Left_Tab
+                    || modifiers.contains(gtk::gdk::ModifierType::SHIFT_MASK);
+                let direction = if backward {
+                    gtk::DirectionType::TabBackward
+                } else {
+                    gtk::DirectionType::TabForward
+                };
+                content.child_focus(direction);
+            }
+            // Right opens the list a row leads to, Left goes back from one.
+            Key::Right | Key::KP_Right => {
+                if let Some(row) = focused_row(&content)
+                    && row.has_css_class(NAV_ROW)
+                {
+                    row.activate();
+                }
+            }
+            Key::Left | Key::KP_Left => {
+                if let Some(back) = big_gtk_kit::widget_tree::descendants(&content)
+                    .find(|widget| widget.has_css_class(BACK_ROW) && widget.is_drawable())
+                {
+                    back.activate();
+                }
+            }
+            _ => return glib::Propagation::Proceed,
         }
         glib::Propagation::Stop
     });
@@ -243,6 +277,15 @@ fn set_menu(
             row.grab_focus();
         }
     });
+}
+
+/// The row of `content` holding the keyboard focus.
+fn focused_row(content: &gtk::Widget) -> Option<gtk::Widget> {
+    let mut focused = content.focus_child()?;
+    while let Some(child) = focused.focus_child() {
+        focused = child;
+    }
+    Some(focused)
 }
 
 /// Activate `action` from where the bar's actions resolve.
@@ -338,6 +381,7 @@ fn nav_item(label: &str, value: &gtk::Label) -> gtk::Button {
     content.append(&gtk::Image::from_icon_name("go-next-symbolic"));
     let button = menu_button(&content, gtk::AccessibleRole::MenuItem, label);
     button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
+    button.add_css_class(NAV_ROW);
     button
 }
 
@@ -353,7 +397,9 @@ fn back_item(label: &str) -> gtk::Button {
             .css_classes(["heading"])
             .build(),
     );
-    menu_button(&content, gtk::AccessibleRole::MenuItem, &i18n("Back"))
+    let button = menu_button(&content, gtk::AccessibleRole::MenuItem, &i18n("Back"));
+    button.add_css_class(BACK_ROW);
+    button
 }
 
 /// "Off" and one row per track, named by `labels`, each choosing its id (-1
