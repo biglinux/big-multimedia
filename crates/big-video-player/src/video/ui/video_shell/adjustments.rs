@@ -9,10 +9,12 @@
 use super::*;
 use crate::video::ui::media_adjust::{CropMargins, source_color_names};
 
-/// `vf` labels the chips track elsewhere (flip, source colors).
-const OWNED_VF_LABELS: [&str; 3] = [
+/// `vf` labels that are no effect of their own: flip, source colors and
+/// temperature have their own chips, and the YUV filter follows the effects.
+const OWNED_VF_LABELS: [&str; 4] = [
     MpvBackend::FLIP_VF_LABEL,
     MpvBackend::SOURCE_COLORS_VF_LABEL,
+    MpvBackend::YUV_OUT_VF_LABEL,
     crate::video::ui::filters::TEMPERATURE_VF_LABEL,
 ];
 
