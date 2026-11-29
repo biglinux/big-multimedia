@@ -77,10 +77,18 @@ impl VideoControlsBar {
                 if let Some(stack) = stack.upgrade() {
                     stack.set_visible_child_name("second");
                 }
-                if let Some(mpv) = mpv.borrow().as_ref()
-                    && let Some(row) = mark(&secondary, mpv.secondary_subtitle_track())
-                {
-                    row.grab_focus();
+                if let Some(mpv) = mpv.borrow().as_ref() {
+                    // mpv shows a track once: the main one is no second choice.
+                    let main = mpv.subtitle_track();
+                    let already = i18n("Already the main subtitle");
+                    for (id, row, _) in secondary.iter() {
+                        let is_main = *id >= 0 && *id == main;
+                        row.set_sensitive(!is_main);
+                        row.set_tooltip_text(is_main.then_some(already.as_str()));
+                    }
+                    if let Some(row) = mark(&secondary, mpv.secondary_subtitle_track()) {
+                        row.grab_focus();
+                    }
                 }
             }
         });
