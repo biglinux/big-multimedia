@@ -10,10 +10,12 @@ use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
 
+use super::super::adjustments::Adjustment;
 use super::super::{VideoShell, VideoShellInput};
 use super::clock::step_frames;
 use super::parts::Edge;
 use super::save_dialog::{SaveRequest, present_save_dialog};
+use super::save_plan::{SaveTarget, leaves_out};
 use super::tools::limit_note;
 use super::{EditAction, Tool};
 
@@ -186,6 +188,22 @@ impl VideoShell {
         self.edit
             .bar
             .show(&self.edit.parts, self.edit.mode, position, fps);
+        if let Some(header) = &self.edit.header {
+            let left_out: Vec<String> = self
+                .player_changes()
+                .iter()
+                .filter(|change| leaves_out(change, SaveTarget::Video))
+                .map(Adjustment::label)
+                .collect();
+            header.set_left_out(&left_out);
+        }
+    }
+
+    /// Every change from normal the player shows now, read from mpv.
+    fn player_changes(&self) -> Vec<Adjustment> {
+        self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
+            super::super::adjustments::detect(mpv, &self.settings, &self.video_transform)
+        })
     }
 
     fn seek_edit(&self, time: f64) {
@@ -363,6 +381,7 @@ impl VideoShell {
             mode: self.edit.mode,
             duration: self.edit.parts.duration(),
             recolor: self.video_transform.source_colors() != "auto",
+            player_changes: self.player_changes(),
         };
         let input = sender.input_sender().clone();
         present_save_dialog(root, request, move |plan| {

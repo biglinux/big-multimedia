@@ -6,13 +6,14 @@ use std::rc::Rc;
 use adw::prelude::*;
 
 use super::EditAction;
-use crate::i18n::i18n;
+use crate::i18n::{i18n, ni18n};
 
 pub(super) struct EditHeader {
     header: adw::HeaderBar,
     close: gtk::Button,
     save: gtk::Button,
-    title: gtk::Label,
+    /// "Edit Video", over the player's changes the saved video leaves out.
+    title: adw::WindowTitle,
     /// The player's own header content, put away while editing.
     player: Vec<gtk::Widget>,
 }
@@ -48,10 +49,7 @@ impl EditHeader {
         });
         header.pack_start(&close);
         header.pack_end(&save);
-        let title = gtk::Label::builder()
-            .label(i18n("Edit Video"))
-            .css_classes(["heading"])
-            .build();
+        let title = adw::WindowTitle::new(&i18n("Edit Video"), "");
         Self {
             header: header.clone(),
             close,
@@ -68,5 +66,23 @@ impl EditHeader {
         self.close.set_visible(editing);
         self.save.set_visible(editing);
         self.header.set_title_widget(editing.then_some(&self.title));
+    }
+
+    /// Say under the title that the player shows `changes` (their names)
+    /// the saved video will not have.
+    pub(super) fn set_left_out(&self, changes: &[String]) {
+        let note = match changes {
+            [] => String::new(),
+            [only] => i18n("{change}: not in the saved video").replace("{change}", only),
+            many => ni18n(
+                "{count} player change not in the saved video",
+                "{count} player changes not in the saved video",
+                many.len() as u64,
+            )
+            .replace("{count}", &many.len().to_string()),
+        };
+        self.title.set_subtitle(&note);
+        self.title
+            .set_tooltip_text((!changes.is_empty()).then(|| changes.join("\n")).as_deref());
     }
 }

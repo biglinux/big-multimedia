@@ -1,6 +1,7 @@
 //! The Save dialog of edit mode: video or sound only, a line saying what the
-//! new file holds, and the button that hands it to the converter, which
-//! decides the rest (name, folder, quality, track and format) in its window.
+//! new file holds and which of the player's changes it leaves out, and the
+//! button that hands it to the converter, which decides the rest (name,
+//! folder, quality, track and format) in its window.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -9,6 +10,7 @@ use adw::prelude::*;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_runtime::converter_handoff;
 
+use super::super::adjustments::Adjustment;
 use super::parts::PartsMode;
 use super::save_plan::{SaveCase, SavePlan, SaveTarget, offer};
 use crate::i18n::i18n;
@@ -20,6 +22,8 @@ pub(super) struct SaveRequest {
     pub(super) duration: f64,
     /// The colors are read another way than the file says.
     pub(super) recolor: bool,
+    /// Every change from normal the player shows.
+    pub(super) player_changes: Vec<Adjustment>,
 }
 
 /// The dialog's page and the rows that change with the choices.
@@ -31,6 +35,8 @@ struct SaveForm {
     from: adw::ToggleGroup,
     source: adw::ActionRow,
     summary: gtk::Label,
+    /// The player's changes the new file leaves out.
+    left_out: gtk::Label,
     problem: gtk::Label,
     note: gtk::Label,
 }
@@ -52,6 +58,7 @@ impl SaveForm {
             .selectable(true)
             .css_classes(["heading"])
             .build();
+        let left_out = gtk::Label::builder().wrap(true).xalign(0.0).build();
         let problem = gtk::Label::builder()
             .wrap(true)
             .xalign(0.0)
@@ -66,6 +73,7 @@ impl SaveForm {
         for widget in [
             choices.upcast_ref::<gtk::Widget>(),
             summary.upcast_ref(),
+            left_out.upcast_ref(),
             problem.upcast_ref(),
             note.upcast_ref(),
         ] {
@@ -79,6 +87,7 @@ impl SaveForm {
             from,
             source,
             summary,
+            left_out,
             problem,
             note,
         }
@@ -88,6 +97,13 @@ impl SaveForm {
         self.source.set_visible(plan.source_choice);
         self.summary.set_visible(!plan.nothing_left);
         self.summary.set_label(&plan.summary);
+        self.left_out
+            .set_visible(!plan.nothing_left && !plan.left_out.is_empty());
+        self.left_out.set_label(&format!(
+            "{}\n{}",
+            i18n("Not included, only in the player:"),
+            plan.left_out.join("\n")
+        ));
         let (proceed, converter, missing) = if sound {
             (
                 i18n("Continue in Audio Converter"),
@@ -153,6 +169,7 @@ impl SaveChoice {
             duration: self.request.duration,
             sound_from_parts: self.from_parts.get(),
             recolor: self.request.recolor,
+            player_changes: &self.request.player_changes,
         })
     }
 }
