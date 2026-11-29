@@ -470,6 +470,7 @@ impl Component for VideoShell {
             chrome.bottom_revealer(),
             &mpv,
             &settings,
+            &editing,
         );
         // The settings panel sits over the video, clear of header and controls,
         // which stay shown while it is open.

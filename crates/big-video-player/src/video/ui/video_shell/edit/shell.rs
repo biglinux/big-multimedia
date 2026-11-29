@@ -148,6 +148,7 @@ impl VideoShell {
         let controls =
             super::super::osd::controls_bar_height(&self.osd.controls_revealer, &self.settings);
         apply_video_inset(&self.main_overlay, header, controls);
+        self.subtitle_lift.apply();
         let (top, bottom) = self.panel_edges();
         self.edit.rail.root.set_margin_top(top);
         self.edit
@@ -191,6 +192,7 @@ impl VideoShell {
         }
         self.edit.bar.strip.set_file(None);
         apply_video_inset(&self.main_overlay, 0, 0);
+        self.subtitle_lift.apply();
         self.osd.show_and_schedule_hide();
     }
 

@@ -151,9 +151,11 @@ pub(super) fn controls_bar_height(controls_revealer: &gtk::Revealer, settings: &
 
 /// Keeps text subtitles above the controls bar while it shows, on top of the
 /// person's own distance from the bottom, and the second subtitle, drawn at
-/// the top, below the header.
+/// the top, below the header. Edit mode insets the video clear of the bars,
+/// so there they need no lift.
 pub(super) struct SubtitleLift {
     overlay: glib::WeakRef<gtk::Overlay>,
+    editing: Rc<Cell<bool>>,
     header_revealer: glib::WeakRef<gtk::Revealer>,
     controls_revealer: glib::WeakRef<gtk::Revealer>,
     mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
@@ -168,9 +170,11 @@ impl SubtitleLift {
         controls_revealer: &gtk::Revealer,
         mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
         settings: &Settings,
+        editing: &Rc<Cell<bool>>,
     ) -> Rc<Self> {
         let lift = Rc::new(Self {
             overlay: main_overlay.downgrade(),
+            editing: Rc::clone(editing),
             header_revealer: header_revealer.downgrade(),
             controls_revealer: controls_revealer.downgrade(),
             mpv: mpv.clone(),
@@ -215,7 +219,7 @@ impl SubtitleLift {
             return;
         };
         // The header and the controls show and hide together.
-        if controls_revealer.has_css_class(BIG_MEDIA_CHROME_IDLE_CSS_CLASS) {
+        if self.editing.get() || controls_revealer.has_css_class(BIG_MEDIA_CHROME_IDLE_CSS_CLASS) {
             mpv.set_chrome_clearance(0, 0);
             return;
         }
