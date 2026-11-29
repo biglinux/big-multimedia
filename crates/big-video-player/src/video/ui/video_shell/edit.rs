@@ -15,6 +15,7 @@ mod parts;
 mod save_dialog;
 mod save_plan;
 mod shell;
+mod silences;
 mod strip;
 mod tool_pages;
 mod tools;
