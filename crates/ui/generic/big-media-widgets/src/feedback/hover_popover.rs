@@ -40,6 +40,11 @@ pub fn build_vertical_popover_shell(
     );
     popover.set_position(gtk::PositionType::Top);
     popover.set_autohide(false);
+    // GTK counts a shown popover's expanding content as the parent's own, so
+    // the box would widen while the popover is open and the popover would
+    // center on the wider box, away from the pointer.
+    popover.set_hexpand(false);
+    popover.set_vexpand(false);
     popover.update_property(&[gtk::accessible::Property::Label(title)]);
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, spacing);
@@ -320,6 +325,21 @@ mod tests {
         assert_eq!(next_cyclic_preset(1.0, &presets, 0.01), Some(1.25));
         assert_eq!(next_cyclic_preset(1.5, &presets, 0.01), Some(1.0));
         assert_eq!(next_cyclic_preset(2.0, &presets, 0.01), Some(1.0));
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn open_popover_leaves_parent_width() {
+        gtk::init().expect("isolated GTK session");
+        let parent = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let (popover, content) = build_vertical_popover_shell(&parent, "Voice", 0);
+        content.append(&gtk::Label::builder().hexpand(true).build());
+        let window = gtk::Window::builder().child(&parent).build();
+        window.present();
+        popover.popup();
+        assert!(popover.is_visible());
+        assert!(!parent.compute_expand(gtk::Orientation::Horizontal));
+        window.destroy();
     }
 
     #[test]
