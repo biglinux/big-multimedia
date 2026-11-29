@@ -349,22 +349,27 @@ fn window_for_control(control: &gtk::Button) -> Option<gtk::Window> {
 /// app has given them.
 type MaximizeRestoreLabels = Rc<RefCell<Option<(String, String)>>>;
 
-/// Match the maximize/restore glyph, tooltip and accessible name to the
-/// window's maximized state.
+/// Maximized or fullscreen: the maximize button then offers to restore.
+fn is_enlarged(window: &gtk::Window) -> bool {
+    window.is_maximized() || window.is_fullscreen()
+}
+
+/// Match the maximize/restore glyph, tooltip and accessible name to whether
+/// the window is enlarged.
 fn update_maximize_restore_button(
     button: &gtk::Button,
-    is_maximized: bool,
+    enlarged: bool,
     labels: &MaximizeRestoreLabels,
 ) {
     if let Some(image) = button.child().and_downcast::<gtk::Image>() {
-        image.set_icon_name(Some(if is_maximized {
+        image.set_icon_name(Some(if enlarged {
             WINDOW_RESTORE_ICON
         } else {
             WINDOW_MAXIMIZE_ICON
         }));
     }
     if let Some((maximize, restore)) = &*labels.borrow() {
-        let label = if is_maximized { restore } else { maximize };
+        let label = if enlarged { restore } else { maximize };
         big_gtk_kit::tooltip::name_control(button, label);
     }
 }
@@ -412,21 +417,26 @@ impl BigMediaChrome {
                 let Some(window) = window_for_control(button) else {
                     return;
                 };
-                update_maximize_restore_button(button, window.is_maximized(), &labels);
-                let button = button.downgrade();
-                let labels = labels.clone();
-                window.connect_maximized_notify(move |window| {
-                    if let Some(button) = button.upgrade() {
-                        update_maximize_restore_button(&button, window.is_maximized(), &labels);
-                    }
-                });
+                update_maximize_restore_button(button, is_enlarged(&window), &labels);
+                for property in ["maximized", "fullscreened"] {
+                    let button = button.downgrade();
+                    let labels = labels.clone();
+                    window.connect_notify_local(Some(property), move |window, _| {
+                        if let Some(button) = button.upgrade() {
+                            update_maximize_restore_button(&button, is_enlarged(window), &labels);
+                        }
+                    });
+                }
             }
         });
+        // In fullscreen the button restores: it leaves fullscreen first.
         maximize_restore_button.connect_clicked(|button| {
             let Some(window) = window_for_control(button) else {
                 return;
             };
-            if window.is_maximized() {
+            if window.is_fullscreen() {
+                window.unfullscreen();
+            } else if window.is_maximized() {
                 window.unmaximize();
             } else {
                 window.maximize();
@@ -438,29 +448,12 @@ impl BigMediaChrome {
                 window.close();
             }
         });
-        // Fullscreen has no window to minimize, maximize or close from the
-        // header: the buttons go while it lasts. An inner box of their own,
-        // so the app's opt-in keeps `window_controls` to itself.
-        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        buttons.append(&minimize_button);
-        buttons.append(&maximize_restore_button);
-        buttons.append(&close_button);
-        buttons.connect_root_notify(|buttons| {
-            let Some(window) = buttons.root().and_downcast::<gtk::Window>() else {
-                return;
-            };
-            buttons.set_visible(!window.is_fullscreen());
-            let buttons = buttons.downgrade();
-            window.connect_fullscreened_notify(move |window| {
-                if let Some(buttons) = buttons.upgrade() {
-                    buttons.set_visible(!window.is_fullscreen());
-                }
-            });
-        });
         let window_controls = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         window_controls.set_valign(gtk::Align::Center);
         window_controls.set_visible(false);
-        window_controls.append(&buttons);
+        window_controls.append(&minimize_button);
+        window_controls.append(&maximize_restore_button);
+        window_controls.append(&close_button);
         header.pack_end(&window_controls);
         header.pack_end(menu_button);
 
@@ -508,11 +501,11 @@ impl BigMediaChrome {
         self.minimize_button.set_tooltip_text(Some(minimize_label));
         self.maximize_restore_labels
             .replace(Some((maximize_label.to_owned(), restore_label.to_owned())));
-        let is_maximized = window_for_control(&self.maximize_restore_button)
-            .is_some_and(|window| window.is_maximized());
+        let is_enlarged = window_for_control(&self.maximize_restore_button)
+            .is_some_and(|window| is_enlarged(&window));
         update_maximize_restore_button(
             &self.maximize_restore_button,
-            is_maximized,
+            is_enlarged,
             &self.maximize_restore_labels,
         );
         self.close_button.set_tooltip_text(Some(close_label));
