@@ -136,7 +136,7 @@ impl VideoShell {
                 }
                 Err(_) => i18n("The screenshot was not saved because of an unexpected error"),
             };
-            let _ = input.send(VideoShellInput::ScreenshotFailed(message));
+            let _ = input.send(VideoShellInput::Notify(message));
         });
     }
 

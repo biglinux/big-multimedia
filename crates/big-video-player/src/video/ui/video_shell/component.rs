@@ -851,7 +851,7 @@ impl Component for VideoShell {
                     }
                 }
                 VideoShellInput::Screenshot => self.take_screenshot(&sender),
-                VideoShellInput::ScreenshotFailed(message) => self.notify(&message),
+                VideoShellInput::Notify(message) => self.notify(&message),
                 VideoShellInput::SetChapter(idx) => self.set_chapter(idx),
                 VideoShellInput::SleepTimerStart { minutes, action } => {
                     let input = sender.input_sender().clone();

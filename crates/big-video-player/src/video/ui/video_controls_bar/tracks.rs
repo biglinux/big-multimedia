@@ -1,9 +1,12 @@
 use super::*;
 use big_gtk_kit::file_dialog::{self, FileRequest};
-use big_media_components::track_labels::{TrackLabelText, track_label};
+use big_media_components::track_labels::{TrackFacts, TrackLabelText, name_tracks};
 
 /// A track row of a menu: the id it selects and its check mark.
 type TrackMark = (i64, gtk::Button, gtk::Image);
+
+/// Both track menus are this wide, whatever their rows say.
+const MENU_WIDTH: i32 = 300;
 
 impl VideoControlsBar {
     /// Build the Subtitles and Audio menus from mpv's track list: import a
@@ -21,20 +24,17 @@ impl VideoControlsBar {
 
     fn populate_subtitle_menu(&self, subtitles: &[&TrackMetadata]) {
         let popover = &self.subtitle_menu_popover;
+        let labels = menu_labels(subtitles);
         let main = menu_list();
         main.append(&action_item(
             "document-open-symbolic",
             &i18n("Import Subtitle…"),
             popover,
-            {
-                let mpv = self.mpv.clone();
-                let anchor = self.subtitle_menu_button.clone();
-                move || open_track_file_dialog(&mpv, &anchor, TrackFile::Subtitle)
-            },
+            self.import_action(&self.subtitle_menu_button, TrackFile::Subtitle),
         ));
         main.append(&separator());
         main.append(&heading(&i18n("Subtitle")));
-        let primary = track_items(&main, &i18n("Off"), subtitles, popover, {
+        let primary = track_items(&main, &i18n("Off"), subtitles, &labels, popover, {
             let mpv = self.mpv.clone();
             move |id| {
                 if let Some(mpv) = mpv.borrow().as_ref() {
@@ -48,13 +48,11 @@ impl VideoControlsBar {
             .vhomogeneous(false)
             .interpolate_size(true)
             .build();
+        let second_title = i18n("Second Subtitle");
         let second_value = gtk::Label::builder().css_classes(["dimmed"]).build();
+        let second_row = nav_item(&second_title, &second_value);
         main.append(&separator());
-        main.append(&nav_item(
-            &i18n("Second Subtitle"),
-            &second_value,
-            show_page(&stack, "second"),
-        ));
+        main.append(&second_row);
         main.append(&separator());
         main.append(&action_item(
             "preferences-other-symbolic",
@@ -66,54 +64,81 @@ impl VideoControlsBar {
             },
         ));
 
-        let (second, secondary) = self.second_subtitle_list(&stack, subtitles);
+        let (second, back, secondary) = self.second_subtitle_list(subtitles, &labels);
         stack.add_named(&main, Some("main"));
         stack.add_named(&second, Some("second"));
+        second_row.connect_clicked({
+            let (mpv, stack, secondary) = (self.mpv.clone(), stack.downgrade(), secondary.clone());
+            move |_| {
+                if let Some(stack) = stack.upgrade() {
+                    stack.set_visible_child_name("second");
+                }
+                if let Some(mpv) = mpv.borrow().as_ref()
+                    && let Some(row) = mark(&secondary, mpv.secondary_subtitle_track())
+                {
+                    row.grab_focus();
+                }
+            }
+        });
+        back.connect_clicked({
+            let (stack, second_row) = (stack.downgrade(), second_row.downgrade());
+            move |_| {
+                if let Some(stack) = stack.upgrade() {
+                    stack.set_visible_child_name("main");
+                }
+                if let Some(row) = second_row.upgrade() {
+                    row.grab_focus();
+                }
+            }
+        });
 
         let mpv = self.mpv.clone();
         let names: Vec<(i64, String)> = std::iter::once((-1, i18n("Off")))
             .chain(
                 subtitles
                     .iter()
-                    .map(|track| (track.id, track_name(track).0)),
+                    .zip(&labels)
+                    .map(|(track, (name, _))| (track.id, name.clone())),
             )
             .collect();
+        let second_row = second_row.downgrade();
         let second_value = second_value.downgrade();
         let shown = stack.downgrade();
         set_menu(popover, &stack, move || {
-            let Some(mpv) = mpv.borrow().clone() else {
-                return;
-            };
+            let mpv = mpv.borrow().clone()?;
             let second_id = mpv.secondary_subtitle_track().max(-1);
-            mark(&primary, mpv.subtitle_track());
             mark(&secondary, second_id);
-            if let Some(label) = second_value.upgrade()
+            if let (Some(row), Some(label)) = (second_row.upgrade(), second_value.upgrade())
                 && let Some((_, name)) = names.iter().find(|(id, _)| *id == second_id)
             {
                 label.set_label(name);
+                row.update_property(&[gtk::accessible::Property::Label(&format!(
+                    "{second_title}, {name}"
+                ))]);
             }
             if let Some(stack) = shown.upgrade() {
                 stack.set_visible_child_full("main", gtk::StackTransitionType::None);
             }
+            mark(&primary, mpv.subtitle_track())
         });
     }
 
-    /// The second subtitle's own list, one step into the Subtitles menu.
+    /// The second subtitle's own list, one step into the Subtitles menu, and
+    /// its heading row, which goes back.
     fn second_subtitle_list(
         &self,
-        stack: &gtk::Stack,
         subtitles: &[&TrackMetadata],
-    ) -> (gtk::Box, Rc<[TrackMark]>) {
+        labels: &[(String, String)],
+    ) -> (gtk::Box, gtk::Button, Rc<[TrackMark]>) {
         let list = menu_list();
-        list.append(&back_item(
-            &i18n("Second Subtitle"),
-            show_page(stack, "main"),
-        ));
+        let back = back_item(&i18n("Second Subtitle"));
+        list.append(&back);
         let mpv = self.mpv.clone();
         let marks = track_items(
             &list,
             &i18n("Off"),
             subtitles,
+            labels,
             &self.subtitle_menu_popover,
             move |id| {
                 if let Some(mpv) = mpv.borrow().as_ref() {
@@ -125,7 +150,7 @@ impl VideoControlsBar {
                 }
             },
         );
-        (list, marks)
+        (list, back, marks)
     }
 
     fn populate_audio_menu(&self, audio: &[&TrackMetadata]) {
@@ -135,15 +160,11 @@ impl VideoControlsBar {
             "document-open-symbolic",
             &i18n("Import Audio…"),
             popover,
-            {
-                let mpv = self.mpv.clone();
-                let anchor = self.audio_track_menu_button.clone();
-                move || open_track_file_dialog(&mpv, &anchor, TrackFile::Audio)
-            },
+            self.import_action(&self.audio_track_menu_button, TrackFile::Audio),
         ));
         list.append(&separator());
         list.append(&heading(&i18n("Audio Track")));
-        let tracks = track_items(&list, &i18n("Off"), audio, popover, {
+        let tracks = track_items(&list, &i18n("Off"), audio, &menu_labels(audio), popover, {
             let mpv = self.mpv.clone();
             move |id| {
                 if let Some(mpv) = mpv.borrow().as_ref() {
@@ -163,31 +184,65 @@ impl VideoControlsBar {
         ));
         let mpv = self.mpv.clone();
         set_menu(popover, &list, move || {
-            if let Some(mpv) = mpv.borrow().as_ref() {
-                mark(&tracks, mpv.audio_track());
-            }
+            mark(&tracks, mpv.borrow().as_ref()?.audio_track())
         });
+    }
+
+    /// The Import row's action: pick a `kind` file, starting in the playing
+    /// video's folder.
+    fn import_action(&self, anchor: &gtk::Button, kind: TrackFile) -> impl Fn() + 'static {
+        let (mpv, current_file, anchor) = (
+            self.mpv.clone(),
+            self.current_file.clone(),
+            anchor.downgrade(),
+        );
+        move || {
+            let folder = current_file
+                .borrow()
+                .as_deref()
+                .and_then(|file| std::path::Path::new(file).parent())
+                .map(std::path::Path::to_path_buf);
+            if let Some(anchor) = anchor.upgrade() {
+                open_track_file_dialog(&mpv, &anchor, kind, folder);
+            }
+        }
     }
 }
 
 /// Show `content` in `popover`, calling `on_open` now and each time it opens.
-/// The handler is the content's, so a menu built again drops the old one.
-fn set_menu(popover: &gtk::Popover, content: &impl IsA<gtk::Widget>, on_open: impl Fn() + 'static) {
+/// Opened, the menu takes the keyboard on the row `on_open` returns, so the
+/// arrows move in it instead of acting on the player. The handler is the
+/// content's, so a menu built again drops the old one.
+fn set_menu(
+    popover: &gtk::Popover,
+    content: &impl IsA<gtk::Widget>,
+    on_open: impl Fn() -> Option<gtk::Button> + 'static,
+) {
     popover.add_css_class("menu");
     popover.add_css_class("track-menu");
+    popover.set_width_request(MENU_WIDTH);
+    // The menu is not modal: at its first or last row the arrows would
+    // otherwise go on to the bar.
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(|keys, key, _, _| {
+        let direction = match key {
+            gtk::gdk::Key::Up | gtk::gdk::Key::KP_Up => gtk::DirectionType::Up,
+            gtk::gdk::Key::Down | gtk::gdk::Key::KP_Down => gtk::DirectionType::Down,
+            _ => return glib::Propagation::Proceed,
+        };
+        if let Some(content) = keys.widget() {
+            content.child_focus(direction);
+        }
+        glib::Propagation::Stop
+    });
+    content.add_controller(keys);
     popover.set_child(Some(content));
     on_open();
-    content.connect_map(move |_| on_open());
-}
-
-/// Slide `stack` to its page `name`.
-fn show_page(stack: &gtk::Stack, name: &'static str) -> impl Fn() + 'static {
-    let stack = stack.downgrade();
-    move || {
-        if let Some(stack) = stack.upgrade() {
-            stack.set_visible_child_name(name);
+    content.connect_map(move |_| {
+        if let Some(row) = on_open() {
+            row.grab_focus();
         }
-    }
+    });
 }
 
 /// Activate `action` from where the bar's actions resolve.
@@ -274,7 +329,7 @@ fn action_item(
 }
 
 /// A row that opens a list one step in, saying what is chosen there.
-fn nav_item(label: &str, value: &gtk::Label, on_click: impl Fn() + 'static) -> gtk::Button {
+fn nav_item(label: &str, value: &gtk::Label) -> gtk::Button {
     let content = row_box();
     // Keeps the label in line with the track names under their check marks.
     content.append(&gtk::Image::builder().pixel_size(16).build());
@@ -283,12 +338,11 @@ fn nav_item(label: &str, value: &gtk::Label, on_click: impl Fn() + 'static) -> g
     content.append(&gtk::Image::from_icon_name("go-next-symbolic"));
     let button = menu_button(&content, gtk::AccessibleRole::MenuItem, label);
     button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
-    button.connect_clicked(move |_| on_click());
     button
 }
 
 /// The heading row of a list one step in, which goes back.
-fn back_item(label: &str, on_click: impl Fn() + 'static) -> gtk::Button {
+fn back_item(label: &str) -> gtk::Button {
     let content = row_box();
     content.append(&gtk::Image::from_icon_name("go-previous-symbolic"));
     content.append(
@@ -299,22 +353,25 @@ fn back_item(label: &str, on_click: impl Fn() + 'static) -> gtk::Button {
             .css_classes(["heading"])
             .build(),
     );
-    let button = menu_button(&content, gtk::AccessibleRole::MenuItem, &i18n("Back"));
-    button.connect_clicked(move |_| on_click());
-    button
+    menu_button(&content, gtk::AccessibleRole::MenuItem, &i18n("Back"))
 }
 
-/// "Off" and one row per track, each choosing its id (-1 for off) and
-/// closing the menu.
+/// "Off" and one row per track, named by `labels`, each choosing its id (-1
+/// for off) and closing the menu.
 fn track_items(
     list: &gtk::Box,
     off: &str,
     tracks: &[&TrackMetadata],
+    labels: &[(String, String)],
     popover: &gtk::Popover,
     choose: impl Fn(i64) + Clone + 'static,
 ) -> Rc<[TrackMark]> {
-    let rows = std::iter::once((-1, (off.to_owned(), String::new())))
-        .chain(tracks.iter().map(|track| (track.id, track_name(track))));
+    let rows = std::iter::once((-1, (off.to_owned(), String::new()))).chain(
+        tracks
+            .iter()
+            .zip(labels)
+            .map(|(track, label)| (track.id, label.clone())),
+    );
     let mut marks = Vec::new();
     for (id, (name, detail)) in rows {
         let check = gtk::Image::from_icon_name("object-select-symbolic");
@@ -354,10 +411,15 @@ fn track_items(
 }
 
 /// Check the row of `chosen` and clear the rest; the marks keep their room.
-fn mark(marks: &[TrackMark], chosen: i64) {
+/// Returns the checked row.
+fn mark(marks: &[TrackMark], chosen: i64) -> Option<gtk::Button> {
     let chosen = chosen.max(-1);
+    let mut checked = None;
     for (id, button, check) in marks {
         let on = *id == chosen;
+        if on {
+            checked = Some(button.clone());
+        }
         check.set_opacity(if on { 1.0 } else { 0.0 });
         button.update_state(&[gtk::accessible::State::Checked(if on {
             gtk::AccessibleTristate::True
@@ -365,17 +427,28 @@ fn mark(marks: &[TrackMark], chosen: i64) {
             gtk::AccessibleTristate::False
         })]);
     }
+    checked
 }
 
-/// A track's name and detail, its language in the person's language.
-fn track_name(track: &TrackMetadata) -> (String, String) {
-    let language = big_media_data::i18n::language_name(&track.lang);
-    track_label(
-        track.id,
-        &track.title,
-        language.as_deref(),
-        &track.codec,
-        track.external,
+/// Each track's name and detail, its language in the person's language.
+fn menu_labels(tracks: &[&TrackMetadata]) -> Vec<(String, String)> {
+    let languages: Vec<Option<String>> = tracks
+        .iter()
+        .map(|track| big_media_data::i18n::language_name(&track.lang))
+        .collect();
+    let facts: Vec<TrackFacts<'_>> = tracks
+        .iter()
+        .zip(&languages)
+        .map(|(track, language)| TrackFacts {
+            id: track.id,
+            title: &track.title,
+            language: language.as_deref(),
+            codec: &track.codec,
+            imported: track.external,
+        })
+        .collect();
+    name_tracks(
+        &facts,
         TrackLabelText {
             track: &i18n("Track"),
             imported: &crate::i18n::pi18n("media track", "Imported"),
@@ -389,11 +462,17 @@ enum TrackFile {
     Audio,
 }
 
-/// Pick a subtitle or sound file and add it to the playing video as a new
-/// track, shown or heard at once.
-fn open_track_file_dialog(mpv: &MpvSlot, anchor: &gtk::Button, kind: TrackFile) {
+/// Pick a subtitle or sound file, starting in `folder`, and add it to the
+/// playing video as a new track, shown or heard at once. A file mpv cannot
+/// read as one is said in the notice row.
+fn open_track_file_dialog(
+    mpv: &MpvSlot,
+    anchor: &gtk::Button,
+    kind: TrackFile,
+    folder: Option<std::path::PathBuf>,
+) {
     let window = anchor.root().and_downcast::<gtk::Window>();
-    let request = match kind {
+    let mut request = match kind {
         TrackFile::Subtitle => FileRequest::open_file()
             .titled(i18n("Import Subtitle"))
             .offering_suffixes(
@@ -407,17 +486,30 @@ fn open_track_file_dialog(mpv: &MpvSlot, anchor: &gtk::Button, kind: TrackFile) 
                 big_media_components::media::files::AUDIO_EXTENSIONS,
             ),
     };
+    if let Some(folder) = folder {
+        request = request.starting_in(folder);
+    }
     let mpv = mpv.clone();
     file_dialog::present(window.as_ref(), request, move |answer| {
         let Some(path) = file_dialog::local_path(answer) else {
             return;
         };
-        if let Some(mpv) = mpv.borrow().as_ref() {
-            let path = path.to_string_lossy();
-            match kind {
-                TrackFile::Subtitle => mpv.add_subtitle_file(&path),
-                TrackFile::Audio => mpv.add_audio_file(&path),
-            }
+        let Some(mpv) = mpv.borrow().clone() else {
+            return;
+        };
+        let path = path.to_string_lossy();
+        let added = match kind {
+            TrackFile::Subtitle => mpv.add_subtitle_file(&path),
+            TrackFile::Audio => mpv.add_audio_file(&path),
+        };
+        if !added {
+            let refusal = match kind {
+                TrackFile::Subtitle => i18n("This file could not be read as a subtitle"),
+                TrackFile::Audio => i18n("This file could not be read as a sound track"),
+            };
+            crate::video::ui::video_shell::send_to_shell(
+                crate::video::ui::video_shell::VideoShellInput::Notify(refusal),
+            );
         }
     });
 }
