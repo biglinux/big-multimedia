@@ -140,8 +140,9 @@ pub enum AudioShellInput {
     Tv(big_media_runtime::cast::tv::TvCardAction),
     /// Open the smartphone web-remote dialog (main menu).
     ShowSmartphone,
-    /// Re-evaluate the album-art background (Appearance toggle changed).
-    RefreshBlurArt,
+    /// An Appearance preference changed: apply the palette and re-evaluate the
+    /// album-art background.
+    AppearanceChanged,
     /// Open the playlist library dialog (main menu): resolves + presents.
     ShowManagePlaylists,
     /// Custom playlists resolved → push into the playlist library dialog.
@@ -171,7 +172,7 @@ pub enum AudioShellInput {
     /// Open the sleep-timer dialog (main menu).
     ShowSleepTimer,
     /// Open preferences bound to this shell's actual playback engine.
-    ShowPreferences,
+    ShowPreferences(crate::audio::preferences::OpenAt),
     /// Apply the persisted taskbar-progress choice without a restart.
     TaskbarProgressChanged(bool),
     /// Show or remove the tray icon, as Preferences now says.

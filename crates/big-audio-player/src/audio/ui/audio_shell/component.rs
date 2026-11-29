@@ -10,6 +10,8 @@ use big_media_widgets::layout::toolbar_pane::{
 };
 use big_media_widgets::theme::CssSlot;
 
+use crate::audio::preferences::OpenAt;
+
 const PLAYBACK_SHORTCUT_ACTIONS: &[&str] = &[
     "play-pause",
     "seek-forward",
@@ -380,39 +382,12 @@ impl Component for AudioShell {
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
         super::keyboard::wire_keyboard_shortcuts(&root, &settings, &sender);
 
-        // Appearance: apply the saved palette + high-contrast now, and let the dialog re-apply live through the
-        // same two slots, which leave the display with this content.
+        // Appearance: apply the saved palette + high-contrast now; Preferences
+        // re-applies them live through the same two slots, which leave the
+        // display with this content.
         let theme_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        let hc_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        crate::audio::ui::theming::apply_appearance(&settings, &theme_slot, &hc_slot);
-        {
-            // Weak: these actions live in the window's action map, so a strong
-            // window capture is a window⇄action cycle that pins the whole
-            // window after close (invisible standalone, where close exits).
-            let root_weak = root.downgrade();
-            let s = settings.clone();
-            let tp = theme_slot.clone();
-            let hp = hc_slot.clone();
-            let blur_sender = sender.input_sender().clone();
-            big_media_app::desktop::install_action(&win_actions, "show-appearance", move || {
-                let s_apply = s.clone();
-                let tp = tp.clone();
-                let hp = hp.clone();
-                let blur_sender = blur_sender.clone();
-                let Some(win) = root_weak
-                    .upgrade()
-                    .and_then(|content| content.root())
-                    .and_downcast::<gtk::Window>()
-                else {
-                    return;
-                };
-                crate::audio::appearance::show_audio_appearance_dialog(&win, &s, move || {
-                    crate::audio::ui::theming::apply_appearance(&s_apply, &tp, &hp);
-                    // The Effects toggle lives in this dialog; re-evaluate the bar.
-                    let _ = blur_sender.send(AudioShellInput::RefreshBlurArt);
-                });
-            });
-        }
+        let high_contrast_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
+        crate::audio::ui::theming::apply_appearance(&settings, &theme_slot, &high_contrast_slot);
 
         {
             let root_weak = root.downgrade();
@@ -439,12 +414,17 @@ impl Component for AudioShell {
         // GMenu references these). Cutting and converting happen in the audio
         // converter GUI: both are greyed out when it is not installed.
         let converter = converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER);
-        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 9] = [
+        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 10] = [
             ("add-folder", || AudioShellInput::ShowManageFolders, true),
             ("show-equalizer", || AudioShellInput::ShowEqualizer, true),
             (
                 "show-preferences",
-                || AudioShellInput::ShowPreferences,
+                || AudioShellInput::ShowPreferences(OpenAt::Music),
+                true,
+            ),
+            (
+                "show-appearance",
+                || AudioShellInput::ShowPreferences(OpenAt::Appearance),
                 true,
             ),
             ("show-cast", || AudioShellInput::ShowCast, true),
@@ -585,6 +565,8 @@ impl Component for AudioShell {
                 library_queries: library_generation::LatestMailbox::default(),
                 current_file: String::new(),
                 last_blur_art: None,
+                theme_slot,
+                high_contrast_slot,
                 is_playing: false,
                 is_stream: false,
                 failed_loads: 0,

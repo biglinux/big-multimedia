@@ -1,11 +1,14 @@
-//! Audio player preferences: a native `adw::PreferencesDialog` with the Music
-//! page (volume leveling, gapless, resume, taskbar progress, tray icon) and the Audio page
-//! shared with the video player.
+//! Audio player preferences: one window with a sidebar of Music (volume
+//! leveling, gapless, resume, taskbar progress, tray icon), Audio and
+//! Appearance, the last two built by the pages the video player shares.
 
 use adw::prelude::*;
+use std::rc::Rc;
 use std::sync::Arc;
 
+use big_player_ui::appearance::create_audio_colors_page;
 use big_player_ui::audio_preferences::create_music_audio_page;
+use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
 
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
@@ -21,15 +24,12 @@ pub struct DesktopToggles {
     pub tray_icon: Box<dyn Fn(bool) + 'static>,
 }
 
-pub(super) fn create_music_page(
+fn create_music_page(
     settings: &Settings,
     mpv: Option<&Arc<MpvBackend>>,
     toggles: DesktopToggles,
 ) -> adw::PreferencesPage {
-    let page = adw::PreferencesPage::builder()
-        .title(i18n("Music"))
-        .icon_name("emblem-music-symbolic")
-        .build();
+    let page = adw::PreferencesPage::new();
 
     let leveling_group = adw::PreferencesGroup::builder()
         .title(i18n("Same Volume Across Songs"))
@@ -156,35 +156,69 @@ pub(super) fn create_music_page(
     page
 }
 
-/// `toggles` and `volume_max_changed` fire when their preference changes, so
-/// the shell applies it without a restart.
-pub fn show_audio_preferences(
-    parent: &impl IsA<gtk::Widget>,
+/// The category the Preferences window opens at.
+#[derive(Clone, Copy, Debug)]
+pub enum OpenAt {
+    Music,
+    Appearance,
+}
+
+/// Present the Preferences window over `parent` at `open_at`. `toggles`,
+/// `volume_max_changed` and `appearance_changed` fire when their preference
+/// changes, so the shell applies it without a restart.
+pub fn show_preferences(
+    parent: &gtk::Window,
     settings: &Settings,
     mpv: Option<&Arc<MpvBackend>>,
+    open_at: OpenAt,
     toggles: DesktopToggles,
     volume_max_changed: impl Fn() + 'static,
+    appearance_changed: impl Fn() + 'static,
 ) {
-    let dialog = adw::PreferencesDialog::builder()
-        .title(i18n("Settings"))
-        .search_enabled(true)
-        .content_width(640)
-        .content_height(720)
-        .build();
-    let pages = [
-        create_music_page(settings, mpv, toggles),
-        create_music_audio_page(
-            settings,
-            big_media_runtime::audio_effects::audio_preference_actions(
+    let music_page = create_music_page(settings, mpv, toggles);
+    let appearance_changed: Rc<dyn Fn()> = Rc::new(appearance_changed);
+    let appearance_page = create_audio_colors_page(settings, &appearance_changed);
+    let start = match open_at {
+        OpenAt::Music => music_page.clone(),
+        OpenAt::Appearance => appearance_page.clone(),
+    };
+    let categories = [
+        (i18n("Music"), "emblem-music-symbolic", music_page),
+        (
+            i18n("Audio"),
+            "audio-speakers-symbolic",
+            create_music_audio_page(
                 settings,
-                mpv,
-                volume_max_changed,
+                big_media_runtime::audio_effects::audio_preference_actions(
+                    settings,
+                    mpv,
+                    volume_max_changed,
+                ),
             ),
         ),
-    ];
-    for page in &pages {
-        crate::settings::attach_save_status_banner(page, settings);
-        dialog.add(page);
-    }
-    dialog.present(Some(parent));
+        (
+            i18n("Appearance"),
+            "preferences-desktop-appearance-symbolic",
+            appearance_page,
+        ),
+    ]
+    .map(|(title, icon_name, page)| {
+        crate::settings::attach_save_status_banner(&page, settings);
+        PreferencesCategory {
+            title,
+            icon_name,
+            page,
+        }
+    });
+    show_preferences_window(
+        parent,
+        settings,
+        (
+            keys::PREFERENCES_WINDOW_WIDTH,
+            keys::PREFERENCES_WINDOW_HEIGHT,
+        ),
+        (860, 640),
+        categories.into(),
+        &start,
+    );
 }
