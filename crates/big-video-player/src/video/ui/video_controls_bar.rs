@@ -48,6 +48,10 @@ use zones::{
 /// Characters each time label keeps at least, the width of "0:00:00".
 const TIME_CHARS: u32 = 7;
 
+/// The rows' distance from the window's sides: libadwaita's header bar
+/// padding, so the bar's first and last buttons line up with the header's.
+const SIDE_INSET: i32 = 6;
+
 /// Shared, interior-mutable handle to the live mpv backend (set by the shell
 /// once the surface realizes; `None` before that). The popover callbacks read
 /// it, so each can drive mpv without owning a clone of the backend.
@@ -219,8 +223,6 @@ impl Component for VideoControlsBar {
         let seek_row = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .spacing(8)
-            .margin_start(4)
-            .margin_end(4)
             .build();
 
         // An inscription: its text never resizes the window (see the audio
@@ -268,6 +270,8 @@ impl Component for VideoControlsBar {
             .build();
         seek_row.append(&duration_label);
         let top_stack = gtk::Stack::builder()
+            .margin_start(SIDE_INSET)
+            .margin_end(SIDE_INSET)
             .vhomogeneous(false)
             .interpolate_size(true)
             .transition_type(gtk::StackTransitionType::Crossfade)
@@ -352,6 +356,8 @@ impl Component for VideoControlsBar {
         let responsive = adw::BreakpointBin::builder()
             .width_request(320)
             .height_request(36)
+            .margin_start(SIDE_INSET)
+            .margin_end(SIDE_INSET)
             .child(&center)
             .build();
         let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(

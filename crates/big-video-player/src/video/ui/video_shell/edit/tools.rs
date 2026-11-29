@@ -158,6 +158,13 @@ impl ToolRail {
         }
         self.syncing.set(false);
     }
+
+    /// Give the keyboard focus to `tool`'s button.
+    pub(super) fn focus(&self, tool: Tool) {
+        if let Some((_, button)) = self.buttons.iter().find(|(each, _)| *each == tool) {
+            button.grab_focus();
+        }
+    }
 }
 
 /// The card of the open tool: its title, whether the saved video takes its
@@ -167,6 +174,7 @@ pub(super) struct EditCard {
     card: gtk::Box,
     title: gtk::Label,
     unsaved: gtk::Label,
+    close: gtk::Button,
     scroller: gtk::ScrolledWindow,
 }
 
@@ -217,11 +225,20 @@ impl EditCard {
             }
         });
         card.add_controller(keys);
+        card.connect_map({
+            let (scroller, close) = (scroller.downgrade(), close.downgrade());
+            move |_| {
+                if let (Some(scroller), Some(close)) = (scroller.upgrade(), close.upgrade()) {
+                    focus_page(&close, &scroller);
+                }
+            }
+        });
         Self {
             revealer,
             card,
             title,
             unsaved,
+            close,
             scroller,
         }
     }
@@ -241,10 +258,39 @@ impl EditCard {
         self.scroller.set_child(Some(&wrapper));
         self.scroller.vadjustment().set_value(0.0);
         self.revealer.set_reveal_child(true);
+        // A card sliding in maps on the next frame, and its map handler focuses it.
+        if self.card.is_mapped() {
+            focus_page(&self.close, &self.scroller);
+        }
+    }
+
+    pub(super) fn has_focus_within(&self) -> bool {
+        self.card
+            .state_flags()
+            .contains(gtk::StateFlags::FOCUS_WITHIN)
     }
 
     pub(super) fn close(&self) {
         self.revealer.set_reveal_child(false);
         self.scroller.set_child(None::<&gtk::Widget>);
+    }
+}
+
+/// Focus the first control of the page in `scroller`, as the settings panel
+/// does, or the card's `close` button when the page leads with no enabled one.
+/// Asked of the scroller itself, GTK would focus the scroller; a selectable
+/// note taking the focus would show all its text selected.
+fn focus_page(close: &gtk::Button, scroller: &gtk::ScrolledWindow) {
+    let page = scroller
+        .child()
+        .and_downcast::<gtk::Viewport>()
+        .and_then(|viewport| viewport.child());
+    let on_control = page.is_some_and(|page| page.child_focus(gtk::DirectionType::TabForward))
+        && !close
+            .root()
+            .and_then(|root| root.focus())
+            .is_some_and(|focus| focus.is::<gtk::Label>());
+    if !on_control {
+        close.grab_focus();
     }
 }

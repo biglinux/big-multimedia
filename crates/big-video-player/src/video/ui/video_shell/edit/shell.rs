@@ -29,7 +29,7 @@ impl VideoShell {
         match action {
             EditAction::Toggle if self.edit.active.get() => self.leave_edit(),
             EditAction::Toggle => self.enter_edit(sender),
-            EditAction::Escape if self.edit.tool.is_some() => self.close_tool(),
+            EditAction::Escape if self.edit.tool.is_some() => self.put_tool_away(),
             EditAction::Leave | EditAction::Escape => self.leave_edit(),
             EditAction::Handoff { program, ranges } => {
                 self.open_in_converter(program, &ranges);
@@ -243,7 +243,7 @@ impl VideoShell {
 
     fn open_tool(&mut self, tool: Option<Tool>, sender: &ComponentSender<Self>) {
         let Some(tool) = tool else {
-            self.close_tool();
+            self.put_tool_away();
             return;
         };
         let Some(mpv) = self.mpv.borrow().clone() else {
@@ -326,6 +326,19 @@ impl VideoShell {
         self.edit.effects = None;
         self.edit.rail.show(None);
         self.edit.tool = None;
+    }
+
+    /// Close the open tool; a focus inside its card goes back to the tool's
+    /// rail button.
+    fn put_tool_away(&mut self) {
+        let Some(open) = self.edit.tool else {
+            return;
+        };
+        let focused = self.edit.card.has_focus_within();
+        self.close_tool();
+        if focused {
+            self.edit.rail.focus(open);
+        }
     }
 
     fn present_save(
