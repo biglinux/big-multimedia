@@ -25,6 +25,9 @@ const ONE_LINE_WIDTH_SP: f64 = 760.0;
 /// The width of the times above the choices, the row's narrowest.
 const STACKED_MIN_WIDTH: i32 = 440;
 
+/// Between the times and the choices, side by side or stacked.
+const ROW_SPACING: i32 = 12;
+
 /// The whole-video bar's height: its marks stand a little above and below
 /// the seek trough.
 const OVERVIEW_HEIGHT: i32 = 18;
@@ -46,6 +49,10 @@ pub(super) struct EditBar {
     play: gtk::Button,
     unmark: gtk::Button,
     count: gtk::Label,
+    /// The times and the choices, on one line or stacked.
+    row: adw::BreakpointBin,
+    times: gtk::Box,
+    choices: gtk::Box,
 }
 
 impl EditBar {
@@ -62,9 +69,7 @@ impl EditBar {
         let choices = gtk::Box::builder().spacing(12).hexpand(true).build();
         choices.append(&mode);
         choices.append(&ends);
-        let row = gtk::Box::builder().spacing(12).build();
-        row.append(&times);
-        row.append(&choices);
+        let row = stack_when_narrow(&times, &choices);
 
         let root = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -73,7 +78,7 @@ impl EditBar {
             .build();
         root.append(&overview.root);
         root.append(&strip);
-        root.append(&stack_when_narrow(&row, act));
+        root.append(&row);
         Self {
             root,
             overview,
@@ -84,7 +89,22 @@ impl EditBar {
             play,
             unmark,
             count,
+            row,
+            times,
+            choices,
         }
+    }
+
+    /// Before the bar shows, give the row the height it takes at the width
+    /// the bar has in the controls bar: the breakpoint stacks the row only
+    /// once the bar has that width, after it was allocated the one line's
+    /// height.
+    pub(super) fn fit_row_height(&self) {
+        let width = self.root.parent().map_or(0, |bar| bar.width());
+        let one_line = adw::LengthUnit::Sp.to_px(ONE_LINE_WIDTH_SP, Some(&self.root.settings()));
+        let stacked = f64::from(width) <= one_line;
+        self.row
+            .set_height_request(row_height(&self.times, &self.choices, stacked));
     }
 
     /// Show the parts, the selected one and what saving does with them.
@@ -259,13 +279,16 @@ fn slider_x(scale: &gtk::Scale, time: f64) -> i32 {
     trough.x() + knob / 2 + (fraction * f64::from(trough.width() - knob)).round() as i32
 }
 
-/// `row` in a bin that puts its times above its choices while it is narrower
-/// than the one line needs, reporting each change of height through `act`.
-fn stack_when_narrow(row: &gtk::Box, act: &Rc<dyn Fn(EditAction)>) -> adw::BreakpointBin {
+/// `times` and `choices` on one line, in a bin that puts the times above the
+/// choices while it is narrower than the line needs.
+fn stack_when_narrow(times: &gtk::Box, choices: &gtk::Box) -> adw::BreakpointBin {
+    let row = gtk::Box::builder().spacing(ROW_SPACING).build();
+    row.append(times);
+    row.append(choices);
     let bin = adw::BreakpointBin::builder()
         .width_request(STACKED_MIN_WIDTH)
-        .height_request(34)
-        .child(row)
+        .height_request(row_height(times, choices, false))
+        .child(&row)
         .build();
     let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
         adw::BreakpointConditionLengthType::MaxWidth,
@@ -273,20 +296,39 @@ fn stack_when_narrow(row: &gtk::Box, act: &Rc<dyn Fn(EditAction)>) -> adw::Break
         adw::LengthUnit::Sp,
     ));
     breakpoint.add_setter(
-        row,
+        &row,
         "orientation",
         Some(&gtk::Orientation::Vertical.to_value()),
     );
-    breakpoint.connect_apply({
-        let act = Rc::clone(act);
-        move |_| act(EditAction::Relayout)
-    });
-    breakpoint.connect_unapply({
-        let act = Rc::clone(act);
-        move |_| act(EditAction::Relayout)
-    });
+    // The bin takes none of its child's height: each layout asks for its own.
+    for stacked in [true, false] {
+        let (bin, times, choices) = (bin.downgrade(), times.downgrade(), choices.downgrade());
+        let fit = move |_: &adw::Breakpoint| {
+            if let (Some(bin), Some(times), Some(choices)) =
+                (bin.upgrade(), times.upgrade(), choices.upgrade())
+            {
+                bin.set_height_request(row_height(&times, &choices, stacked));
+            }
+        };
+        if stacked {
+            breakpoint.connect_apply(fit);
+        } else {
+            breakpoint.connect_unapply(fit);
+        }
+    }
     big_gtk_kit::breakpoint::add(&bin, breakpoint);
     bin
+}
+
+/// The least height of the row of `times` and `choices`, stacked or not.
+fn row_height(times: &gtk::Box, choices: &gtk::Box, stacked: bool) -> i32 {
+    let (times, _, _, _) = times.measure(gtk::Orientation::Vertical, -1);
+    let (choices, _, _, _) = choices.measure(gtk::Orientation::Vertical, -1);
+    if stacked {
+        times + ROW_SPACING + choices
+    } else {
+        times.max(choices)
+    }
 }
 
 /// What saving does with the marked parts.

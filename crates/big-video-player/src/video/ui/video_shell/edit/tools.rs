@@ -105,6 +105,8 @@ pub(super) struct ToolRail {
     buttons: Vec<(Tool, gtk::ToggleButton)>,
     /// Set while the shell shows which tool is open, so it is not asked back.
     syncing: Rc<Cell<bool>>,
+    /// The buttons' height in a column, measured while they last stood in one.
+    column_height: Cell<i32>,
 }
 
 impl ToolRail {
@@ -147,7 +149,28 @@ impl ToolRail {
             root,
             buttons,
             syncing,
+            column_height: Cell::new(0),
         }
+    }
+
+    /// Stand the buttons in a column while it fits in `room` pixels below the
+    /// rail's top, else in a row, so the rail never reaches over the edit bar.
+    pub(super) fn fit(&self, room: i32) {
+        if self.root.orientation() == gtk::Orientation::Vertical {
+            let (_, natural, _, _) = self.root.measure(gtk::Orientation::Vertical, -1);
+            self.column_height.set(natural - self.root.margin_top());
+        }
+        let orientation = if self.column_height.get() <= room {
+            gtk::Orientation::Vertical
+        } else {
+            gtk::Orientation::Horizontal
+        };
+        self.root.set_orientation(orientation);
+    }
+
+    /// The pixels from the window's right edge to the rail's left edge.
+    pub(super) fn reach(&self) -> i32 {
+        self.root.measure(gtk::Orientation::Horizontal, -1).1
     }
 
     /// Show `open` as the pressed tool.
@@ -243,12 +266,9 @@ impl EditCard {
         }
     }
 
-    /// Open the card on `tool`'s `page`, between `top` and `bottom` and
-    /// `end` pixels from the right edge.
-    pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, (top, bottom, end): (i32, i32, i32)) {
-        self.revealer.set_margin_top(top);
-        self.revealer.set_margin_bottom(bottom);
-        self.revealer.set_margin_end(end);
+    /// Open the card on `tool`'s `page`, placed at `edges`.
+    pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, edges: (i32, i32, i32)) {
+        self.place(edges);
         self.title.set_label(&tool.title());
         self.unsaved.set_visible(!tool.saved());
         self.card
@@ -262,6 +282,14 @@ impl EditCard {
         if self.card.is_mapped() {
             focus_page(&self.close, &self.scroller);
         }
+    }
+
+    /// Between `top` and `bottom` pixels from the window's top and bottom
+    /// edges, and `end` pixels from its right edge.
+    pub(super) fn place(&self, (top, bottom, end): (i32, i32, i32)) {
+        self.revealer.set_margin_top(top);
+        self.revealer.set_margin_bottom(bottom);
+        self.revealer.set_margin_end(end);
     }
 
     pub(super) fn has_focus_within(&self) -> bool {

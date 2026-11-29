@@ -3,7 +3,6 @@
 //! converter.
 
 use adw::prelude::*;
-use gtk::glib;
 use relm4::{Component, ComponentController, ComponentSender};
 
 use crate::i18n::i18n;
@@ -43,7 +42,7 @@ impl VideoShell {
                 return;
             }
             EditAction::Relayout => {
-                self.schedule_video_inset(std::time::Duration::ZERO);
+                self.relayout_edit();
                 return;
             }
             action => self.change_parts(action),
@@ -115,46 +114,48 @@ impl VideoShell {
         self.playlist_panel.hide();
         self.edit.active.set(true);
         self.edit.parts.set_duration(duration);
+        self.edit.bar.fit_row_height();
         self.controls.emit(VideoControlsBarInput::SetEditMode(true));
         if let Some(header) = &self.edit.header {
             header.set_editing(true);
         }
-        self.edit.rail.root.set_margin_top(self.panel_edges().0);
         self.edit.rail.root.set_visible(true);
         self.edit
             .bar
             .strip
             .set_file(Some(path.to_string_lossy().into_owned()));
         self.osd.show_and_schedule_hide();
-        // Inset the video once the edit bar has slid in.
-        self.schedule_video_inset(std::time::Duration::from_millis(350));
+        self.relayout_edit();
         self.show_edit();
     }
 
-    /// After `delay`, inset the video by the pinned bars, so the whole frame
-    /// shows between them; only while still editing.
-    fn schedule_video_inset(&self, delay: std::time::Duration) {
-        let main_overlay = self.main_overlay.downgrade();
-        let controls = self.osd.controls_revealer.downgrade();
-        let header = self.osd.header_revealer.downgrade();
-        let active = self.edit.active.clone();
-        let settings = self.settings.clone();
-        glib::timeout_add_local_once(delay, move || {
-            if !active.get() {
-                return;
-            }
-            if let (Some(main_overlay), Some(header), Some(controls)) =
-                (main_overlay.upgrade(), header.upgrade(), controls.upgrade())
-            {
-                // The bars themselves, without the fade the gradient look adds.
-                let header = header
-                    .child()
-                    .and_then(|bar| bar.first_child())
-                    .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
-                let controls = super::super::osd::controls_bar_height(&controls, &settings);
-                apply_video_inset(&main_overlay, header, controls);
-            }
-        });
+    /// Fit edit mode between the pinned bars: the video inset so its whole
+    /// frame shows, the rail in the room left, and the open card beside it.
+    fn relayout_edit(&self) {
+        // The bars themselves, without the fade the gradient look adds.
+        let header = self
+            .osd
+            .header_revealer
+            .child()
+            .and_then(|bar| bar.first_child())
+            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
+        let controls =
+            super::super::osd::controls_bar_height(&self.osd.controls_revealer, &self.settings);
+        apply_video_inset(&self.main_overlay, header, controls);
+        let (top, bottom) = self.panel_edges();
+        self.edit.rail.root.set_margin_top(top);
+        self.edit
+            .rail
+            .fit(self.main_overlay.height() - top - bottom);
+        if self.edit.tool.is_some() {
+            self.edit.card.place(self.card_edges());
+        }
+    }
+
+    /// Where a tool's card goes: between the bars, beside the rail.
+    fn card_edges(&self) -> (i32, i32, i32) {
+        let (top, bottom) = self.panel_edges();
+        (top, bottom, self.edit.rail.reach() + 8)
     }
 
     fn leave_edit(&mut self) {
@@ -294,11 +295,9 @@ impl VideoShell {
             controls.set_sensitive(false);
             page.append(&controls);
         }
-        let (top, bottom) = self.panel_edges();
-        let end = self.edit.rail.root.width().max(40) + 16;
         self.edit
             .card
-            .open(tool, page.upcast_ref(), (top, bottom, end));
+            .open(tool, page.upcast_ref(), self.card_edges());
         self.edit.rail.show(Some(tool));
         self.edit.tool = Some(tool);
     }
