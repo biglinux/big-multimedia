@@ -221,10 +221,7 @@ fn path_row(
     settings: &Settings,
     on_change: impl Fn(&str) + 'static,
 ) -> adw::ActionRow {
-    let row = adw::ActionRow::builder()
-        .title(&spec.title)
-        .subtitle_selectable(true)
-        .build();
+    let row = adw::ActionRow::builder().title(&spec.title).build();
     let choose = tooltip::icon_button(
         spec.choose_icon,
         &spec.choose_tooltip,

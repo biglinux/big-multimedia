@@ -283,7 +283,11 @@ impl LookPage {
             .build();
         style_group.add(&self.gallery);
         let text = adw::PreferencesGroup::builder().title(i18n("Text")).build();
-        let font_row = adw::ActionRow::builder().title(i18n("Font")).build();
+        // Rows here only hold their control: Tab goes to the control alone.
+        let font_row = adw::ActionRow::builder()
+            .title(i18n("Font"))
+            .focusable(false)
+            .build();
         font_row.add_suffix(&self.font);
         font_row.set_activatable_widget(Some(&self.font));
         text.add(&font_row);
@@ -293,7 +297,10 @@ impl LookPage {
         let border = adw::PreferencesGroup::builder()
             .title(i18n("Border"))
             .build();
-        let backdrop_row = adw::ActionRow::builder().title(i18n("Type")).build();
+        let backdrop_row = adw::ActionRow::builder()
+            .title(i18n("Type"))
+            .focusable(false)
+            .build();
         backdrop_row.add_suffix(&self.backdrop);
         border.add(&backdrop_row);
         border.add(&self.thickness.row);
@@ -438,7 +445,10 @@ fn color_row(
     swatches: &[Swatch],
     set: fn(&mut SubtitleStyle, String),
 ) -> (adw::ActionRow, ColorChoices) {
-    let row = adw::ActionRow::builder().title(title).build();
+    let row = adw::ActionRow::builder()
+        .title(title)
+        .focusable(false)
+        .build();
     let page = page.clone();
     let choices = ColorChoices::new(title, swatches, move |color| {
         if let Some(page) = page.upgrade() {
@@ -563,6 +573,7 @@ impl SliderRow {
         let row = adw::PreferencesRow::builder()
             .title(title)
             .activatable(false)
+            .focusable(false)
             .child(&content)
             .build();
         // A preferences row names itself only through an action row's labels.
