@@ -186,6 +186,10 @@ pub(super) fn present_save_dialog(
             close(&dialog);
         }
     });
+    // The form lives until the dialog has closed; its handlers reach it weakly.
+    dialog.connect_closed(move |_| {
+        let _ = &form;
+    });
     dialog.present();
 }
 
