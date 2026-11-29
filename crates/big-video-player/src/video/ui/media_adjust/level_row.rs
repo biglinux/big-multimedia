@@ -2,7 +2,6 @@
 //! away from normal. While its slider moves, the settings panel steps aside
 //! so the video shows: every widget but the row goes see-through.
 
-use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -169,43 +168,16 @@ pub(crate) fn level_words(level: f64) -> String {
 /// While the person moves `row`'s slider, by pointer or keys, the settings
 /// panel shows only that row; it comes back once the slider rests.
 fn step_aside_while_moving(row: &gtk::ListBoxRow, adjustment: &gtk::Adjustment) {
+    // Every step re-arms the timer, so a drag keeps the panel aside while it
+    // moves. Press and release are not watched: the slider claims the
+    // pointer, and a release never reaches another controller.
     let settle = Rc::new(big_gtk_kit::timer::OnceTimer::new());
-    let pressed = Rc::new(Cell::new(false));
-    let press = gtk::GestureClick::builder()
-        .propagation_phase(gtk::PropagationPhase::Capture)
-        .build();
-    press.connect_pressed(glib::clone!(
-        #[weak]
-        row,
-        #[strong]
-        pressed,
-        #[strong]
-        settle,
-        move |_, _, _, _| {
-            pressed.set(true);
-            settle.cancel();
-            set_aside(&row, true);
-        }
-    ));
-    press.connect_released(glib::clone!(
-        #[weak]
-        row,
-        #[strong]
-        pressed,
-        #[strong]
-        settle,
-        move |_, _, _, _| {
-            pressed.set(false);
-            come_back_later(&row, &settle);
-        }
-    ));
-    row.add_controller(press);
     adjustment.connect_value_changed(glib::clone!(
         #[weak]
         row,
         move |_| {
-            // Keys, not a look or a reset chosen elsewhere: the focus is in the row.
-            if !pressed.get() && row.focus_child().is_some() {
+            // Moved from the row, not by a look or a reset chosen elsewhere.
+            if row.focus_child().is_some() {
                 set_aside(&row, true);
                 come_back_later(&row, &settle);
             }

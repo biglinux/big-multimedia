@@ -358,6 +358,8 @@ impl VideoShell {
         if page != PanelPage::Effects {
             panel.effects.take();
         }
+        // A page left while a level was moving must not leave the card aside.
+        panel.card.remove_css_class("peek");
         let wrapper = page_box();
         wrapper.append(&content);
         panel.scroller.set_child(Some(&wrapper));
