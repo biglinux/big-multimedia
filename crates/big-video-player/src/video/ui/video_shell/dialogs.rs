@@ -12,6 +12,56 @@ use big_relm4_components::layout::{
 };
 
 impl VideoShell {
+    /// The subtitle options over the video, its preview drawn on the video
+    /// as it plays.
+    pub(super) fn show_subtitle_options(
+        &mut self,
+        page: crate::video::ui::track_options::SubtitlePage,
+        sender: &ComponentSender<Self>,
+    ) {
+        let Some(mpv) = self.mpv.borrow().clone() else {
+            return;
+        };
+        self.close_panel(sender);
+        // The surface mpv draws on: the first video layer shown over the
+        // overlay's background.
+        let video = big_gtk_kit::widget_tree::children(&self.main_overlay)
+            .find(|layer| {
+                layer.is_visible()
+                    && (layer.is::<gtk::GLArea>()
+                        || layer.is::<gtk::GraphicsOffload>()
+                        || layer.is::<gtk::Picture>())
+            })
+            .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast());
+        crate::video::ui::track_options::present_subtitle_options(
+            self.main_overlay.upcast_ref(),
+            &mpv,
+            &self.settings,
+            video,
+            page,
+            Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
+        );
+    }
+
+    /// The audio options over the video: equalizer and sound sync.
+    pub(super) fn show_audio_options(
+        &mut self,
+        page: crate::video::ui::track_options::AudioPage,
+        sender: &ComponentSender<Self>,
+    ) {
+        let Some(mpv) = self.mpv.borrow().clone() else {
+            return;
+        };
+        self.close_panel(sender);
+        crate::video::ui::track_options::present_audio_options(
+            self.main_overlay.upcast_ref(),
+            &mpv,
+            &self.settings,
+            page,
+            Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
+        );
+    }
+
     /// "Play on a TV", the settings panel's page: hand the loaded video,
     /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
     /// TV plays.

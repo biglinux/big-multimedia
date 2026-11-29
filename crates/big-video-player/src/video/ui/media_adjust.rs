@@ -1,15 +1,8 @@
-//! App-local picture and equalizer builders for the settings panel: the
-//! "Video color" choice up front and, under "More options", debounced
-//! `BigSliderRow`s plus rotate/flip/crop that drive the live
-//! `Arc<MpvBackend>` directly.
+//! App-local picture builders for the settings panel: the "Video color"
+//! choice up front and, under "More options", debounced `BigSliderRow`s plus
+//! rotate/flip/crop that drive the live `Arc<MpvBackend>` directly.
 //!
-//! The equalizer reuses the shared
-//! `big_media_runtime::audio_effects::create_equalizer_dialog`
-//! verbatim (the audio player drives the same dialog); only the
-//! transient/size/present wiring is app-local.
-//!
-//! mpv is the source of truth for these live values (the equalizer persists
-//! its bands through `Settings`).
+//! mpv is the source of truth for these live values.
 //!
 //! The pure slider-spec → range/default mapping is exercised by the unit tests
 //! at the bottom (range monotonicity + default-in-range invariants).
@@ -168,52 +161,6 @@ struct ImageSliderSpec {
     step: f64,
     digits: i32,
     apply: fn(&MpvBackend, f64),
-}
-
-/// A timing slider for the sound (`subtitles == false`) or the subtitles,
-/// named for the symptom it fixes.
-pub(super) fn build_delay_row(mpv: &Arc<MpvBackend>, subtitles: bool) -> gtk::Widget {
-    let (title, subtitle, initial, limit, apply): (_, _, _, _, fn(&MpvBackend, f64)) = if subtitles
-    {
-        (
-            i18n("Subtitles early or late"),
-            i18n("When the text shows before or after the speech. More = later"),
-            mpv.sub_delay(),
-            MpvBackend::SUB_DELAY_LIMIT_SECONDS,
-            |mpv, value| mpv.set_sub_delay(value),
-        )
-    } else {
-        (
-            i18n("Sound early or late"),
-            i18n("When voices do not match the lips. More = later"),
-            mpv.audio_delay(),
-            10.0,
-            |mpv, value| mpv.set_audio_delay(value),
-        )
-    };
-    let row = BigSliderRow::new(
-        BigSliderRowSpec::new(
-            title,
-            -limit,
-            limit,
-            0.0,
-            clamp_initial(initial, -limit, limit),
-            0.1,
-            i18n("Reset to zero"),
-        )
-        .subtitle(subtitle)
-        .digits(1)
-        .value_suffix(" s")
-        .value_width_chars(7)
-        .scale_width_request(80)
-        .title_heading(true)
-        .mark_label(Some("0")),
-    );
-    let (outer_box, adj, _, _, _) = row.into_parts();
-    let mpv = Arc::clone(mpv);
-    connect_debounced_adjustment(&adj, SLIDER_DEBOUNCE, move |value| apply(&mpv, value));
-    outer_box.add_css_class("panel-backed");
-    outer_box.upcast()
 }
 
 /// Append image sliders to `content`, each debounced onto its mpv setter.

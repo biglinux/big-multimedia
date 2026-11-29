@@ -1,89 +1,108 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! Shared media-track label formatting.
+//! How a media track is named in a menu.
 //!
-//! `mpv_track_label` is pure: it does no I/O and no translation. Callers
-//! pass already-translated label text through `TrackLabelText`.
+//! Pure: no I/O and no translation. Callers pass the language already named
+//! in the person's language and the words of [`TrackLabelText`].
 
-/// Translated literals used by [`mpv_track_label`].
-///
-/// Holding them in one struct keeps the function signature short and
-/// makes it impossible to forget the `external` variant in a translation
-/// catalog.
+/// Translated words [`track_label`] uses.
 #[derive(Debug, Clone, Copy)]
 pub struct TrackLabelText<'a> {
-    /// Generic word used in fallback labels, typically `"Track"`.
+    /// Generic word for a track that says nothing of itself, typically `"Track"`.
     pub track: &'a str,
-    /// Word that marks an external (sidecar) subtitle or audio source.
-    pub external: &'a str,
+    /// Word for a track loaded from a file of its own, typically `"Imported"`.
+    pub imported: &'a str,
 }
 
-/// Format an mpv-style track label, e.g. `"1: Director's commentary [eng] (aac) (external)"`.
+/// A track's name and a short detail beside it, e.g. `("English, Commentary",
+/// "AC-3")`: the language and title first, then whether it was imported or
+/// its format, which tells two tracks in one language apart.
 ///
-/// All four metadata fields are optional. When every metadata field is
-/// empty, the label degrades to `"<track> <id>"` using
-/// [`TrackLabelText::track`].
+/// `language` is the language's name, `None` when the track has none or an
+/// unknown tag. With neither language nor title the name is `"<track> <id>"`.
 #[must_use]
-pub fn mpv_track_label(
+pub fn track_label(
     id: i64,
     title: &str,
-    language: &str,
+    language: Option<&str>,
     codec: &str,
-    external: bool,
+    imported: bool,
     text: TrackLabelText<'_>,
-) -> String {
-    let mut parts = Vec::new();
-
-    if !title.is_empty() {
-        parts.push(title.to_string());
-    }
-    if !language.is_empty() {
-        parts.push(format!("[{language}]"));
-    }
-    if !codec.is_empty() {
-        parts.push(format!("({codec})"));
-    }
-    if external {
-        parts.push(format!("({})", text.external));
-    }
-
-    if parts.is_empty() {
-        format!("{} {id}", text.track)
+) -> (String, String) {
+    let title = title.trim();
+    let name = match (language, title.is_empty()) {
+        (Some(language), false) if !title.eq_ignore_ascii_case(language) => {
+            format!("{language}, {title}")
+        }
+        (Some(language), _) => language.to_owned(),
+        (None, false) => title.to_owned(),
+        (None, true) => format!("{} {id}", text.track),
+    };
+    let detail = if imported {
+        text.imported.to_owned()
     } else {
-        format!("{id}: {}", parts.join(" "))
+        codec_name(codec)
+    };
+    (name, detail)
+}
+
+/// The format as people know it: "AC-3" for mpv's `ac3`, "SRT" for `subrip`.
+fn codec_name(codec: &str) -> String {
+    match codec {
+        "subrip" => "SRT",
+        "ass" | "ssa" => "ASS",
+        "webvtt" => "WebVTT",
+        "mov_text" => "MP4",
+        "hdmv_pgs_subtitle" => "PGS",
+        "dvd_subtitle" | "dvdsub" => "DVD",
+        "dvb_subtitle" => "DVB",
+        "ac3" => "AC-3",
+        "eac3" => "E-AC-3",
+        "truehd" => "TrueHD",
+        "dts" => "DTS",
+        "opus" => "Opus",
+        "vorbis" => "Vorbis",
+        other => return other.to_ascii_uppercase(),
     }
+    .to_owned()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn labels() -> TrackLabelText<'static> {
+    fn text() -> TrackLabelText<'static> {
         TrackLabelText {
             track: "Track",
-            external: "external",
+            imported: "Imported",
         }
     }
 
     #[test]
-    fn mpv_track_label_formats_full_track_metadata() {
+    fn language_then_title() {
+        let label = |title, language, codec, imported| {
+            track_label(3, title, language, codec, imported, text())
+        };
         assert_eq!(
-            mpv_track_label(1, "Director Commentary", "eng", "aac", false, labels()),
-            "1: Director Commentary [eng] (aac)"
+            label("Commentary", Some("English"), "ac3", false),
+            ("English, Commentary".to_owned(), "AC-3".to_owned())
         );
-    }
-
-    #[test]
-    fn mpv_track_label_marks_external() {
         assert_eq!(
-            mpv_track_label(2, "Subs", "por", "srt", true, labels()),
-            "2: Subs [por] (srt) (external)"
+            label("english", Some("English"), "subrip", false),
+            ("English".to_owned(), "SRT".to_owned())
         );
-    }
-
-    #[test]
-    fn mpv_label_falls_back_to_id() {
-        assert_eq!(mpv_track_label(5, "", "", "", false, labels()), "Track 5");
+        assert_eq!(
+            label("", Some("Portuguese (BR)"), "aac", true),
+            ("Portuguese (BR)".to_owned(), "Imported".to_owned())
+        );
+        assert_eq!(
+            label("Signs", None, "ass", false),
+            ("Signs".to_owned(), "ASS".to_owned())
+        );
+        assert_eq!(
+            label("  ", None, "", false),
+            ("Track 3".to_owned(), String::new())
+        );
     }
 }

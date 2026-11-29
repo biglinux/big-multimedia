@@ -6,8 +6,6 @@
 
 use adw::prelude::*;
 use big_relm4_components::input::spin_row;
-use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
-use gtk::gdk;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct PreferenceSwitchRowSpec {
@@ -33,36 +31,6 @@ struct PreferenceEntryRowSpec {
     title: String,
     tooltip_text: Option<String>,
     text: String,
-}
-
-// mpv subtitle colors use #AARRGGBB; alpha first.
-fn rgba_to_mpv(rgba: gdk::RGBA) -> String {
-    let r = (rgba.red() * 255.0) as u8;
-    let g = (rgba.green() * 255.0) as u8;
-    let b = (rgba.blue() * 255.0) as u8;
-    let a = (rgba.alpha() * 255.0) as u8;
-    format!("#{a:02X}{r:02X}{g:02X}{b:02X}")
-}
-
-fn mpv_to_rgba(color: &str) -> gdk::RGBA {
-    let hex = color.trim_start_matches('#');
-    // ASCII only: byte slicing inside a multi-byte character would panic.
-    if !hex.is_ascii() {
-        gdk::RGBA::new(1.0, 1.0, 1.0, 1.0)
-    } else if hex.len() == 8 {
-        let a = f32::from(u8::from_str_radix(&hex[0..2], 16).unwrap_or(255)) / 255.0;
-        let r = f32::from(u8::from_str_radix(&hex[2..4], 16).unwrap_or(255)) / 255.0;
-        let g = f32::from(u8::from_str_radix(&hex[4..6], 16).unwrap_or(255)) / 255.0;
-        let b = f32::from(u8::from_str_radix(&hex[6..8], 16).unwrap_or(255)) / 255.0;
-        gdk::RGBA::new(r, g, b, a)
-    } else if hex.len() == 6 {
-        let r = f32::from(u8::from_str_radix(&hex[0..2], 16).unwrap_or(255)) / 255.0;
-        let g = f32::from(u8::from_str_radix(&hex[2..4], 16).unwrap_or(255)) / 255.0;
-        let b = f32::from(u8::from_str_radix(&hex[4..6], 16).unwrap_or(255)) / 255.0;
-        gdk::RGBA::new(r, g, b, 1.0)
-    } else {
-        gdk::RGBA::new(1.0, 1.0, 1.0, 1.0)
-    }
 }
 
 /// Append an [`adw::SwitchRow`] bound to `on_change` to `group`.
@@ -188,34 +156,6 @@ pub fn entry_row(
     row
 }
 
-/// Append a color picker row that reads and writes mpv's `#AARRGGBB` format.
-///
-/// mpv subtitle colors put alpha first, which neither `gdk::RGBA` nor most
-/// GTK widgets do natively. This helper translates between the two and
-/// wires the change callback.
-pub fn mpv_color_row(
-    group: &adw::PreferencesGroup,
-    title: &str,
-    subtitle: &str,
-    color: &str,
-    on_change: impl Fn(&str) + 'static,
-) -> adw::ActionRow {
-    let dialog = gtk::ColorDialog::builder().with_alpha(true).build();
-    let button = gtk::ColorDialogButton::new(Some(dialog));
-    button.set_rgba(&mpv_to_rgba(color));
-    let spec = mpv_color_row_spec(title, subtitle);
-    let row_builder = BigButtonStripRow::new(spec);
-    row_builder.append(&button);
-    row_builder.root().set_activatable_widget(Some(&button));
-    button.connect_rgba_notify(move |b| {
-        let color = rgba_to_mpv(b.rgba());
-        on_change(&color);
-    });
-    let row = row_builder.into_root();
-    group.add(&row);
-    row
-}
-
 fn switch_row_spec(title: &str, subtitle: &str, active: bool) -> PreferenceSwitchRowSpec {
     PreferenceSwitchRowSpec {
         title: title.to_string(),
@@ -253,14 +193,6 @@ fn entry_row_spec(title: &str, tooltip_text: &str, text: &str) -> PreferenceEntr
     }
 }
 
-fn mpv_color_row_spec(title: &str, subtitle: &str) -> BigButtonStripRowSpec {
-    let mut spec = BigButtonStripRowSpec::new(title);
-    if let Some(subtitle) = optional_non_empty_text(subtitle) {
-        spec = spec.subtitle(subtitle);
-    }
-    spec
-}
-
 fn optional_non_empty_text(text: &str) -> Option<String> {
     if text.is_empty() {
         None
@@ -276,21 +208,9 @@ fn spin_page_increment(step: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::{
-        entry_row_spec, mpv_color_row_spec, mpv_to_rgba, optional_non_empty_text, rgba_to_mpv,
-        spin_page_increment, spin_row_spec, switch_row_spec,
+        entry_row_spec, optional_non_empty_text, spin_page_increment, spin_row_spec,
+        switch_row_spec,
     };
-
-    #[test]
-    fn mpv_color_roundtrip_keeps_alpha_first_format() {
-        let rgba = mpv_to_rgba("#80402010");
-        assert_eq!(rgba_to_mpv(rgba), "#80402010");
-    }
-
-    #[test]
-    fn short_mpv_color_defaults_to_opaque() {
-        let rgba = mpv_to_rgba("#102030");
-        assert_eq!(rgba_to_mpv(rgba), "#FF102030");
-    }
 
     #[test]
     fn empty_optional_text_is_omitted() {
@@ -321,18 +241,10 @@ mod tests {
     }
 
     #[test]
-    fn entry_and_color_keep_optional_text() {
+    fn entry_keeps_optional_text() {
         let entry_spec = entry_row_spec("Command", "Shell-free argv", "mpv");
         assert_eq!(entry_spec.title, "Command");
         assert_eq!(entry_spec.tooltip_text, Some("Shell-free argv".to_string()));
         assert_eq!(entry_spec.text, "mpv");
-
-        let color_spec = mpv_color_row_spec("Subtitle color", "Alpha first");
-        let resolved = color_spec.resolved();
-        assert_eq!(resolved.title, "Subtitle color");
-        assert_eq!(resolved.subtitle, Some("Alpha first".to_string()));
-
-        let no_subtitle_color_spec = mpv_color_row_spec("Subtitle color", "");
-        assert_eq!(no_subtitle_color_spec.resolved().subtitle, None);
     }
 }

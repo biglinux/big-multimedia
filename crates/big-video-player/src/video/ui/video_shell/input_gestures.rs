@@ -197,7 +197,11 @@ pub(super) fn wire_video_input(
         av.append(Some(&i18n("Picture")), Some("win.show-image-adjust"));
         av.append(Some(&i18n("Zoom and Position")), Some("win.show-framing"));
         av.append(Some(&i18n("Effects and Filters")), Some("win.filters"));
-        av.append(Some(&i18n("Equalizer")), Some("win.show-sound"));
+        av.append(Some(&i18n("Audio Options…")), Some("win.audio-options"));
+        av.append(
+            Some(&i18n("Subtitle Options…")),
+            Some("win.subtitle-options"),
+        );
         av
     });
     big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-nav", || {

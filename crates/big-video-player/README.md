@@ -53,11 +53,13 @@ Shortcuts, in the main menu, lists every shortcut and changes it.
   with a software fallback.
 - **Every common format**: MP4, MKV, WebM, MOV, AVI and anything else mpv
   plays, plus DVD and Blu-ray discs, ISO images and folders.
-- **Subtitles** with a secondary track, delay control, styling, and loading of
-  external files.
+- **Subtitles** with a secondary track and imported files; named styles and
+  fine control of font, color and border, previewed on the playing video; and
+  a sync ruler the video shows through while it moves.
 - **Picture and sound**: brightness, contrast and color, zoom, crop and
-  rotation, HDR tone mapping, an equalizer, and upscaling shaders (FSR, CAS,
-  RAVU and Anime4K).
+  rotation, HDR tone mapping, an equalizer drawn as a response curve, sound
+  sync, imported audio tracks, and upscaling shaders (FSR, CAS, RAVU and
+  Anime4K).
 - **Streams and TV**: online video, IPTV playlists and Xtream providers, and
   playback on a TV on the same network.
 - **Library at hand**: a folder browser and a play queue in a side panel,

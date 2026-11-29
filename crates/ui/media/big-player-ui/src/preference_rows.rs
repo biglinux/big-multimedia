@@ -6,7 +6,7 @@
 )]
 
 use big_media_components::preference_rows::{
-    combo_row, entry_row, mpv_color_row, spin_double_row, spin_int_row, switch_row,
+    combo_row, entry_row, spin_double_row, spin_int_row, switch_row,
 };
 use big_media_data::settings::Settings;
 use big_media_data::settings::keys::{BoolKey, DoubleKey, IntKey, StringKey};
@@ -163,28 +163,6 @@ pub fn add_entry_row(
         move |text| {
             let _ = settings.put_string(key, text);
             on_change(text);
-        },
-    )
-}
-
-/// Append a color picker bound to `key`, stored in mpv's `#AARRGGBB` form.
-pub fn add_mpv_color_row(
-    group: &adw::PreferencesGroup,
-    title: &str,
-    subtitle: &str,
-    key: StringKey,
-    settings: &Settings,
-    on_change: impl Fn(&str) + 'static,
-) -> adw::ActionRow {
-    let settings = settings.clone();
-    mpv_color_row(
-        group,
-        title,
-        subtitle,
-        &settings.get_string(key),
-        move |color| {
-            let _ = settings.put_string(key, color);
-            on_change(color);
         },
     )
 }

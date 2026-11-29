@@ -1,6 +1,6 @@
 //! The settings panel: one translucent card on the right, between the header
 //! and the controls, in place of a menu of separate dialogs. Its first page
-//! is a grid of blocks (Picture, Sound, Chapters, …) that each say, in
+//! is a grid of blocks (Picture, Audio, Chapters, …) that each say, in
 //! words, how that part is set now; a block opens its section in the same
 //! card, with "Back". A shortcut, a chip or the right-click menu opens a
 //! section directly, and then Esc closes the whole panel.
@@ -25,7 +25,6 @@ pub enum PanelPage {
     Picture,
     Framing,
     Effects,
-    Sound,
     Chapters,
     SleepTimer,
     Tv,
@@ -40,7 +39,6 @@ impl PanelPage {
             Self::Picture => i18n("Picture"),
             Self::Framing => i18n("Zoom and Position"),
             Self::Effects => i18n("Effects and Filters"),
-            Self::Sound => i18n("Equalizer"),
             Self::Chapters => i18n("Chapters"),
             Self::SleepTimer => i18n("Stop After…"),
             Self::Tv => i18n("Play on a TV"),
@@ -230,8 +228,26 @@ fn page_of(adjustment: &Adjustment) -> Option<PanelPage> {
         | Adjustment::Flip { .. }
         | Adjustment::Crop { .. } => Some(PanelPage::Framing),
         Adjustment::VideoEffects(_) | Adjustment::ImageEnhancement(_) => Some(PanelPage::Effects),
-        Adjustment::Equalizer { .. } | Adjustment::AudioDelay(_) => Some(PanelPage::Sound),
         _ => None,
+    }
+}
+
+/// A home block that opens an options dialog, saying how its `changes` set it.
+fn option_block<'a>(
+    icon: &'static str,
+    name: String,
+    changes: impl Iterator<Item = &'a Adjustment>,
+    action: &'static str,
+) -> Block {
+    let changes: Vec<&Adjustment> = changes.collect();
+    let (state, changed) =
+        changes_summary(&changes).map_or_else(|| (i18n("Normal"), false), |text| (text, true));
+    Block {
+        icon,
+        name,
+        state,
+        changed,
+        target: BlockTarget::Action(action),
     }
 }
 
@@ -340,7 +356,6 @@ impl VideoShell {
             }
             PanelPage::Framing => media_adjust::build_framing_section(&mpv, &self.video_transform),
             PanelPage::Effects => self.effects_page(&mpv),
-            PanelPage::Sound => self.sound_page(&mpv),
             PanelPage::Chapters => chapters_page(&mpv, sender),
             PanelPage::SleepTimer => self.sleep_timer_page(sender),
             PanelPage::Tv => self.tv_page(),
@@ -452,10 +467,21 @@ impl VideoShell {
                 i18n("Effects and Filters"),
                 PanelPage::Effects,
             ),
-            block(
+            option_block(
                 "audio-speakers-symbolic",
-                i18n("Equalizer"),
-                PanelPage::Sound,
+                i18n("Audio"),
+                adjustments.iter().filter(|a| {
+                    matches!(a, Adjustment::Equalizer { .. } | Adjustment::AudioDelay(_))
+                }),
+                "win.audio-options",
+            ),
+            option_block(
+                "media-view-subtitles-symbolic",
+                i18n("Subtitles"),
+                adjustments
+                    .iter()
+                    .filter(|a| matches!(a, Adjustment::SubtitleDelay(_))),
+                "win.subtitle-options",
             ),
         ];
         let chapters = mpv.get_chapter_count();
@@ -666,23 +692,6 @@ impl VideoShell {
         let widget: gtk::Widget = controller.widget().clone().upcast();
         self.panel.effects.replace(Some(controller));
         widget
-    }
-
-    fn sound_page(&self, mpv: &Arc<MpvBackend>) -> gtk::Widget {
-        let page = page_box();
-        page.set_margin_start(0);
-        page.set_margin_end(0);
-        let equalizer = big_media_runtime::audio_effects::create_equalizer_content(
-            &self.settings,
-            Some(Arc::clone(mpv)),
-            Some(Rc::new(|| {
-                super::send_to_shell(VideoShellInput::RefreshAdjustments);
-            })),
-        );
-        equalizer.add_css_class("panel-backed");
-        page.append(&equalizer);
-        page.append(&media_adjust::build_delay_row(mpv, false));
-        page.upcast()
     }
 
     fn sleep_timer_page(&self, sender: &ComponentSender<Self>) -> gtk::Widget {

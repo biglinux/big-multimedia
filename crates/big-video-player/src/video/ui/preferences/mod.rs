@@ -11,8 +11,8 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
 use big_player_ui::preference_rows::{
-    add_combo_row, add_entry_row, add_index_combo_row, add_mpv_color_row, add_spin_double_row,
-    add_spin_int_row, add_switch_row,
+    add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row, add_spin_int_row,
+    add_switch_row,
 };
 
 mod advanced;
@@ -99,15 +99,7 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     // Subtitles
     mpv.set_preferred_sub_lang(&s.get_string(keys::PREFERRED_SUB_LANG));
     mpv.set_sub_auto(&s.get_string(keys::SUB_AUTO));
-    mpv.set_sub_font(&s.get_string(keys::SUB_FONT));
-    mpv.set_sub_font_size(i64::from(s.get_int(keys::SUBTITLE_FONT_SIZE)));
-    mpv.set_sub_bold(s.get_bool(keys::SUB_BOLD));
-    mpv.set_sub_color(&s.get_string(keys::SUB_COLOR));
-    mpv.set_sub_border_style(&s.get_string(keys::SUB_BORDER_STYLE));
-    mpv.set_sub_border_size(s.get_double(keys::SUB_BORDER_SIZE));
-    mpv.set_sub_border_color(&s.get_string(keys::SUB_BORDER_COLOR));
-    mpv.set_sub_shadow_offset(s.get_double(keys::SUB_SHADOW_OFFSET));
-    mpv.set_sub_shadow_color(&s.get_string(keys::SUB_SHADOW_COLOR));
+    crate::video::ui::track_options::apply_saved_subtitle_style(mpv, s);
     mpv.set_sub_margin_y(i64::from(s.get_int(keys::SUB_MARGIN_Y)));
     mpv.set_sub_scale_with_window(s.get_bool(keys::SUB_SCALE_WITH_WINDOW));
     mpv.set_sub_ass_scale_with_window(s.get_bool(keys::SUB_ASS_SCALE_WITH_WINDOW));

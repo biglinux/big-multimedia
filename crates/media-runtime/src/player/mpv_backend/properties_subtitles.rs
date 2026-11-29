@@ -5,14 +5,25 @@ use super::MpvBackend;
 use std::sync::atomic::Ordering;
 
 impl MpvBackend {
+    /// The shown subtitle track's id, -1 for none.
+    pub fn subtitle_track(&self) -> i64 {
+        self.with_mpv(|m| m.get_property::<i64>("sid").unwrap_or(-1))
+    }
+
+    /// The second subtitle track's id, -1 for none.
+    pub fn secondary_subtitle_track(&self) -> i64 {
+        self.with_mpv(|m| m.get_property::<i64>("secondary-sid").unwrap_or(-1))
+    }
+
     pub fn set_subtitle_track(&self, id: i64) {
         self.with_mpv(|m| {
             m.set_property_logged("sid", id);
         });
     }
 
+    /// Load an external subtitle file as a new track, and show it.
     pub fn add_subtitle_file(&self, path: &str) {
-        let added = self.with_mpv(|m| m.command("sub-add", &[path, "auto"]).is_ok());
+        let added = self.with_mpv(|m| m.command("sub-add", &[path, "select"]).is_ok());
         // The subtitle menu lists the new track only when told.
         if added {
             self.republish_tracks();
@@ -35,6 +46,22 @@ impl MpvBackend {
         );
         self.with_mpv(|m| {
             m.set_property_logged("sub-delay", delay);
+        });
+    }
+
+    /// Shift the subtitle delay so the line `skip` lines away shows now:
+    /// 1 for the next line, -1 for the previous one.
+    pub fn sub_step(&self, skip: i64) {
+        // mpv refuses when there is no line to step to; nothing changes then.
+        let _ = self.with_mpv(|m| m.command("sub-step", &[&skip.to_string()]));
+    }
+
+    /// Draw the selected primary and secondary subtitles, or keep them off
+    /// the picture while their style is previewed elsewhere.
+    pub fn set_sub_visibility(&self, visible: bool) {
+        self.with_mpv(|m| {
+            m.set_property_logged("sub-visibility", visible);
+            m.set_property_logged("secondary-sub-visibility", visible);
         });
     }
 

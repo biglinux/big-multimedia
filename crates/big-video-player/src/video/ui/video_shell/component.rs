@@ -776,6 +776,10 @@ impl Component for VideoShell {
                 VideoShellInput::ClosePanel => self.close_panel(&sender),
                 VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
                 VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
+                VideoShellInput::ShowSubtitleOptions(page) => {
+                    self.show_subtitle_options(page, &sender);
+                }
+                VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page, &sender),
                 VideoShellInput::ShowYtdlQuality => {
                     if let Some(root) = window_ref {
                         self.show_ytdl_quality_dialog(root);

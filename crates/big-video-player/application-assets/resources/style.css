@@ -362,3 +362,70 @@ progressbar.queue-watched > trough > progress {
   outline: 2px solid @accent_color;
   outline-offset: 2px;
 }
+
+/* ── Subtitles and Audio menus ── */
+.track-menu .menu-row {
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+/* ── Subtitle and audio options dialogs ── */
+subtitle-preview {
+  border-radius: var(--r-card, 12px);
+}
+.style-tile {
+  padding: 0;
+  background: none;
+}
+.style-tile subtitle-preview {
+  border-radius: var(--r-ctl, 9px);
+}
+.style-tile:checked subtitle-preview {
+  box-shadow: 0 0 0 2px var(--window-bg-color), 0 0 0 4px var(--accent-bg-color);
+}
+.tile-check {
+  padding: 4px;
+  border-radius: 50%;
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+  -gtk-icon-size: 12px;
+}
+.swatch-choice {
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: none;
+}
+.swatch-choice:checked {
+  box-shadow: inset 0 0 0 2px var(--accent-bg-color);
+}
+.sync-card {
+  padding: 24px 24px 16px;
+}
+.sync-card > box:first-child {
+  margin-bottom: 4px;
+}
+sync-ruler > .needle,
+sync-ruler > .offset-band {
+  border-radius: 2px;
+  background-color: var(--accent-bg-color);
+}
+
+/* While a sync ruler moves, the dialog steps aside: no dimming, and only the
+   ruler's card stays, so the video and its subtitles show through. */
+dialog.track-options.peek floating-sheet > dimming {
+  opacity: 0;
+}
+dialog.track-options.peek floating-sheet > sheet {
+  background: none;
+  box-shadow: none;
+  outline: none;
+}
+dialog.track-options.peek .peek-hide {
+  opacity: 0;
+}
+dialog.track-options.peek .sync-card {
+  background-color: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+}

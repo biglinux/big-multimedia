@@ -2,6 +2,7 @@ use big_media_widgets::input::button_content::{BigButtonContentSpec, build_butto
 
 use super::panel::PanelPage;
 use super::*;
+use crate::video::ui::track_options::{AudioPage, SubtitlePage};
 
 pub(super) fn install_window_actions(
     // The `win.*` actions are inserted on the content Root so they
@@ -36,8 +37,17 @@ pub(super) fn install_window_actions(
         ("show-framing", || {
             VideoShellInput::ShowPanel(PanelPage::Framing)
         }),
-        ("show-sound", || {
-            VideoShellInput::ShowPanel(PanelPage::Sound)
+        ("audio-options", || {
+            VideoShellInput::ShowAudioOptions(AudioPage::Equalizer)
+        }),
+        ("audio-sync", || {
+            VideoShellInput::ShowAudioOptions(AudioPage::Sync)
+        }),
+        ("subtitle-options", || {
+            VideoShellInput::ShowSubtitleOptions(SubtitlePage::Style)
+        }),
+        ("subtitle-sync", || {
+            VideoShellInput::ShowSubtitleOptions(SubtitlePage::Sync)
         }),
         ("ytdl-quality", || VideoShellInput::ShowYtdlQuality),
         ("media-info", || VideoShellInput::ShowMediaInfo),

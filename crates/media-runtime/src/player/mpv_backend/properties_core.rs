@@ -72,17 +72,39 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property::<f64>("speed").unwrap_or(1.0))
     }
 
+    /// The playing audio track's id, -1 for none.
+    pub fn audio_track(&self) -> i64 {
+        self.with_mpv(|m| m.get_property::<i64>("aid").unwrap_or(-1))
+    }
+
     pub fn set_audio_track(&self, id: i64) {
         self.with_mpv(|m| {
             m.set_property_logged("aid", id);
         });
     }
 
+    /// Load an external sound file for the open video as a new track, and play it.
+    pub fn add_audio_file(&self, path: &str) {
+        let added = self.with_mpv(|m| m.command("audio-add", &[path, "select"]).is_ok());
+        if added {
+            self.republish_tracks();
+        }
+    }
+
+    /// Largest sound delay, earlier or later, in seconds.
+    pub const AUDIO_DELAY_LIMIT_SECONDS: f64 = 10.0;
+
+    /// Seconds the sound plays after the picture; negative is earlier.
     pub fn audio_delay(&self) -> f64 {
         self.get_property_f64("audio-delay")
     }
 
+    /// Held within ±[`Self::AUDIO_DELAY_LIMIT_SECONDS`].
     pub fn set_audio_delay(&self, delay: f64) {
+        let delay = delay.clamp(
+            -Self::AUDIO_DELAY_LIMIT_SECONDS,
+            Self::AUDIO_DELAY_LIMIT_SECONDS,
+        );
         self.with_mpv(|m| {
             m.set_property_logged("audio-delay", delay);
         });

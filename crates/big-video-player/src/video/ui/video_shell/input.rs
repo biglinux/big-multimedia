@@ -41,6 +41,10 @@ pub enum VideoShellInput {
     PanelEscape,
     /// Close the settings panel.
     ClosePanel,
+    /// Open the subtitle options at a page (the Subtitles menu, a chip).
+    ShowSubtitleOptions(crate::video::ui::track_options::SubtitlePage),
+    /// Open the audio options at a page (the Audio menu, a chip, the panel).
+    ShowAudioOptions(crate::video::ui::track_options::AudioPage),
     /// Open yt-dlp stream-quality selector (Media menu).
     ShowYtdlQuality,
     /// Open the live media-information dialog (header button).

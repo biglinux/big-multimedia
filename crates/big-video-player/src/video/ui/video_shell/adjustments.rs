@@ -217,9 +217,11 @@ impl Adjustment {
             Self::Zoom { .. } | Self::Rotation(_) | Self::Flip { .. } | Self::Crop { .. } => {
                 Some("win.show-framing")
             }
-            // The controls bar is where these are set.
-            Self::Speed(_) | Self::SubtitleDelay(_) => None,
-            Self::AudioDelay(_) | Self::Equalizer { .. } => Some("win.show-sound"),
+            // The controls bar is where it is set.
+            Self::Speed(_) => None,
+            Self::SubtitleDelay(_) => Some("win.subtitle-sync"),
+            Self::AudioDelay(_) => Some("win.audio-sync"),
+            Self::Equalizer { .. } => Some("win.audio-options"),
             Self::VideoEffects(_) | Self::ImageEnhancement(_) => Some("win.filters"),
             Self::SleepTimer(_) => Some("win.sleep-timer"),
         }
