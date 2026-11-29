@@ -1,4 +1,5 @@
-//! Hover-thumbnail generator (raw RGB24, 240×135) backed by ffmpeg.
+//! Thumbnail generators backed by ffmpeg, in raw RGB24: the seek-bar hover
+//! preview (240×135) and the edit-mode strip (96×54).
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -12,6 +13,9 @@ use log::debug;
 pub const THUMB_WIDTH: i32 = 240;
 pub const THUMB_HEIGHT: i32 = 135;
 const THUMB_STRIDE: usize = THUMB_WIDTH as usize * 3; // RGB24
+pub const STRIP_WIDTH: i32 = 96;
+pub const STRIP_HEIGHT: i32 = 54;
+const STRIP_STRIDE: usize = STRIP_WIDTH as usize * 3;
 
 pub struct ThumbnailResult {
     request: ThumbnailRequest,
@@ -192,7 +196,128 @@ fn run_worker(
     }
 }
 
+/// One frame of the edit-mode strip, of `file` at `time` seconds.
+pub struct StripFrame {
+    pub file: String,
+    pub time: f64,
+    rgb_data: Arc<[u8]>,
+}
+
+impl StripFrame {
+    #[must_use]
+    pub fn into_texture(self) -> gtk::gdk::MemoryTexture {
+        gtk::gdk::MemoryTexture::new(
+            STRIP_WIDTH,
+            STRIP_HEIGHT,
+            gtk::gdk::MemoryFormat::R8g8b8,
+            &gtk::glib::Bytes::from_owned(self.rgb_data),
+            STRIP_STRIDE,
+        )
+    }
+}
+
+struct StripRequest {
+    file: String,
+    times: Vec<f64>,
+}
+
+/// Decodes the frames of the edit-mode strip on a worker thread, one batch at
+/// a time: a new batch replaces the frames of the last one still to come.
+pub struct StripFrames {
+    sender: async_channel::Sender<StripRequest>,
+    cancelled: Arc<AtomicBool>,
+}
+
+impl StripFrames {
+    pub fn new(results: async_channel::Sender<StripFrame>) -> Self {
+        let (sender, requests) = async_channel::bounded::<StripRequest>(1);
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let worker_cancelled = cancelled.clone();
+        std::thread::Builder::new()
+            .name("strip-frames".into())
+            .spawn(move || run_strip_worker(&requests, &results, &worker_cancelled))
+            .expect("Failed to spawn strip thread");
+        Self { sender, cancelled }
+    }
+
+    /// Decode `file` at each of `times`, in order.
+    pub fn request(&self, file: &str, times: Vec<f64>) {
+        let _ = self.sender.force_send(StripRequest {
+            file: file.to_owned(),
+            times,
+        });
+    }
+}
+
+impl Drop for StripFrames {
+    fn drop(&mut self) {
+        self.cancelled.store(true, Ordering::Relaxed);
+        self.sender.close();
+    }
+}
+
+fn run_strip_worker(
+    requests: &async_channel::Receiver<StripRequest>,
+    results: &async_channel::Sender<StripFrame>,
+    cancelled: &AtomicBool,
+) {
+    // About 4 MB of frames: a few windows of the strip to scroll back to.
+    const MAX_CACHE: usize = 4 * 1024 * 1024 / (STRIP_STRIDE * STRIP_HEIGHT as usize);
+    let mut cache: HashMap<(String, i64), Arc<[u8]>> = HashMap::new();
+    let mut lru_order: VecDeque<(String, i64)> = VecDeque::new();
+    let mut pending = None;
+    loop {
+        let request = match pending.take() {
+            Some(request) => request,
+            None => match requests.recv_blocking() {
+                Ok(request) => request,
+                Err(_) => break,
+            },
+        };
+        for &time in &request.times {
+            if cancelled.load(Ordering::Relaxed) {
+                return;
+            }
+            if let Ok(newer) = requests.try_recv() {
+                pending = Some(newer);
+                break;
+            }
+            let key = (request.file.clone(), (time * 1000.0).round() as i64);
+            let pixels = if let Some(pixels) = cache.get(&key) {
+                pixels.clone()
+            } else {
+                let spec = frame_spec(&request.file, time, STRIP_WIDTH, STRIP_HEIGHT);
+                let size = STRIP_STRIDE * STRIP_HEIGHT as usize;
+                let Some(pixels) = decode_frame(&spec, size, cancelled) else {
+                    continue;
+                };
+                let pixels: Arc<[u8]> = pixels.into();
+                if cache.len() >= MAX_CACHE
+                    && let Some(oldest) = lru_order.pop_front()
+                {
+                    cache.remove(&oldest);
+                }
+                cache.insert(key.clone(), pixels.clone());
+                lru_order.push_back(key);
+                pixels
+            };
+            let frame = StripFrame {
+                file: request.file.clone(),
+                time,
+                rgb_data: pixels,
+            };
+            if results.force_send(frame).is_err() {
+                return;
+            }
+        }
+    }
+}
+
 fn preview_frame_spec(file: &str, time: f64) -> BigSubprocessSpec {
+    frame_spec(file, time, THUMB_WIDTH, THUMB_HEIGHT)
+}
+
+fn frame_spec(file: &str, time: f64, width: i32, height: i32) -> BigSubprocessSpec {
     BigSubprocessSpec::builder()
         .program("ffmpeg")
         .args([
@@ -217,8 +342,8 @@ fn preview_frame_spec(file: &str, time: f64) -> BigSubprocessSpec {
             "-sn",
             "-vf",
             &format!(
-                "scale={THUMB_WIDTH}:{THUMB_HEIGHT}:force_original_aspect_ratio=decrease:reset_sar=1:flags=fast_bilinear,\
-                 pad={THUMB_WIDTH}:{THUMB_HEIGHT}:(ow-iw)/2:(oh-ih)/2:black"
+                "scale={width}:{height}:force_original_aspect_ratio=decrease:reset_sar=1:flags=fast_bilinear,\
+                 pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black"
             ),
             "-f",
             "rawvideo",
@@ -233,12 +358,21 @@ fn preview_frame_spec(file: &str, time: f64) -> BigSubprocessSpec {
 }
 
 fn generate_thumbnail(file: &str, time: f64, cancelled: &AtomicBool) -> Option<Vec<u8>> {
+    decode_frame(
+        &preview_frame_spec(file, time),
+        THUMB_STRIDE * THUMB_HEIGHT as usize,
+        cancelled,
+    )
+}
+
+fn decode_frame(
+    spec: &BigSubprocessSpec,
+    expected_size: usize,
+    cancelled: &AtomicBool,
+) -> Option<Vec<u8>> {
     // run() drains stdout while waiting, so a frame larger than the pipe
     // buffer cannot deadlock it.
-    let output = preview_frame_spec(file, time)
-        .run_cancellable(cancelled)
-        .ok()?;
-    let expected_size = THUMB_STRIDE * THUMB_HEIGHT as usize;
+    let output = spec.run_cancellable(cancelled).ok()?;
 
     if output.status.success() && output.stdout.len() == expected_size {
         Some(output.stdout)
@@ -284,6 +418,32 @@ mod tests {
                 ["-protocol_whitelist", protocols, "-i"],
                 "{argv:?}"
             );
+        }
+    }
+
+    /// Each requested time comes back as a frame of the strip's size, in order.
+    #[test]
+    fn strip_frames_arrive_in_order() {
+        let dir = tempfile::tempdir().expect("strip fixtures");
+        let red = dir.path().join("red.ppm");
+        std::fs::write(&red, b"P6\n1 1\n255\n\xff\x00\x00").unwrap();
+        let red = red.to_str().unwrap();
+        let (tx, rx) = async_channel::bounded(4);
+        let frames = StripFrames::new(tx);
+        frames.request(red, vec![0.0, 0.0]);
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        let mut received = Vec::new();
+        while received.len() < 2 {
+            if let Ok(frame) = rx.try_recv() {
+                received.push(frame);
+            }
+            assert!(std::time::Instant::now() < deadline, "no strip frames");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        for frame in received {
+            assert_eq!((frame.file.as_str(), frame.time), (red, 0.0));
+            assert_eq!(frame.rgb_data.len(), STRIP_STRIDE * STRIP_HEIGHT as usize);
+            assert!(frame.rgb_data[STRIP_STRIDE * 27 + 48 * 3] > 200, "red pixels");
         }
     }
 
