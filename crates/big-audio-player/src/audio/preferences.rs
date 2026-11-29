@@ -30,7 +30,13 @@ fn create_music_page(
     toggles: DesktopToggles,
 ) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::new();
+    page.add(&leveling_group(settings, mpv));
+    page.add(&playback_group(settings, mpv, toggles));
+    page
+}
 
+/// ReplayGain and the live leveler, the two ways to even out songs.
+fn leveling_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::PreferencesGroup {
     let leveling_group = adw::PreferencesGroup::builder()
         .title(i18n("Same Volume Across Songs"))
         .description(i18n(
@@ -79,60 +85,69 @@ fn create_music_page(
         .transform_to(|_, selected: u32| Some(selected != 0))
         .sync_create()
         .build();
-    {
-        let mpv = mpv.cloned();
-        let chain_settings = settings.clone();
-        add_switch_row(
-            &leveling_group,
-            &i18n("Even Volume While Playing"),
-            &i18n(
-                "Works without stored loudness, but softens the contrast between loud and quiet parts",
-            ),
-            keys::AUDIO_NORMALIZE,
-            settings,
-            move |_| {
-                if let Some(mpv) = &mpv {
-                    big_media_runtime::audio_effects::apply_voice_change(&chain_settings, mpv);
-                }
-            },
-        );
-    }
-    page.add(&leveling_group);
+    add_live_leveler_row(&leveling_group, settings, mpv);
+    leveling_group
+}
 
+/// The loudness filter, which rebuilds the playing effect chain when switched.
+fn add_live_leveler_row(
+    group: &adw::PreferencesGroup,
+    settings: &Settings,
+    mpv: Option<&Arc<MpvBackend>>,
+) {
+    let mpv = mpv.cloned();
+    let chain_settings = settings.clone();
+    add_switch_row(
+        group,
+        &i18n("Even Volume While Playing"),
+        &i18n(
+            "Works without stored loudness, but softens the contrast between loud and quiet parts",
+        ),
+        keys::AUDIO_NORMALIZE,
+        settings,
+        move |_| {
+            if let Some(mpv) = &mpv {
+                big_media_runtime::audio_effects::apply_voice_change(&chain_settings, mpv);
+            }
+        },
+    );
+}
+
+fn playback_group(
+    settings: &Settings,
+    mpv: Option<&Arc<MpvBackend>>,
+    toggles: DesktopToggles,
+) -> adw::PreferencesGroup {
     let playback_group = adw::PreferencesGroup::builder()
         .title(i18n("Playback"))
         .build();
 
-    {
-        let mpv = mpv.cloned();
-        add_switch_row(
-            &playback_group,
-            &i18n("No Gaps Between Songs"),
-            &i18n("Albums recorded as one continuous piece play without pauses"),
-            keys::GAPLESS_AUDIO,
-            settings,
-            move |active| {
-                if let Some(mpv) = &mpv {
-                    mpv.set_gapless(active);
-                }
-            },
-        );
-    }
-    {
-        let mpv = mpv.cloned();
-        add_switch_row(
-            &playback_group,
-            &i18n("Resume Where You Left Off"),
-            &i18n("Playing a song again continues from where it stopped"),
-            keys::RESUME_PLAYBACK,
-            settings,
-            move |active| {
-                if let Some(mpv) = &mpv {
-                    mpv.set_save_position(active);
-                }
-            },
-        );
-    }
+    let gapless_mpv = mpv.cloned();
+    add_switch_row(
+        &playback_group,
+        &i18n("No Gaps Between Songs"),
+        &i18n("Albums recorded as one continuous piece play without pauses"),
+        keys::GAPLESS_AUDIO,
+        settings,
+        move |active| {
+            if let Some(mpv) = &gapless_mpv {
+                mpv.set_gapless(active);
+            }
+        },
+    );
+    let resume_mpv = mpv.cloned();
+    add_switch_row(
+        &playback_group,
+        &i18n("Resume Where You Left Off"),
+        &i18n("Playing a song again continues from where it stopped"),
+        keys::RESUME_PLAYBACK,
+        settings,
+        move |active| {
+            if let Some(mpv) = &resume_mpv {
+                mpv.set_save_position(active);
+            }
+        },
+    );
     // Taskbar progress (KDE Plasma / Unity → Unity launcher protocol).
     add_switch_row(
         &playback_group,
@@ -150,10 +165,7 @@ fn create_music_page(
         settings,
         toggles.tray_icon,
     );
-
-    page.add(&playback_group);
-
-    page
+    playback_group
 }
 
 /// The category the Preferences window opens at.
@@ -178,6 +190,11 @@ pub fn show_preferences(
     let music_page = create_music_page(settings, mpv, toggles);
     let appearance_changed: Rc<dyn Fn()> = Rc::new(appearance_changed);
     let appearance_page = create_audio_colors_page(settings, &appearance_changed);
+    let audio_actions = big_media_runtime::audio_effects::audio_preference_actions(
+        settings,
+        mpv,
+        volume_max_changed,
+    );
     let start = match open_at {
         OpenAt::Music => music_page.clone(),
         OpenAt::Appearance => appearance_page.clone(),
@@ -187,14 +204,7 @@ pub fn show_preferences(
         (
             i18n("Audio"),
             "audio-speakers-symbolic",
-            create_music_audio_page(
-                settings,
-                big_media_runtime::audio_effects::audio_preference_actions(
-                    settings,
-                    mpv,
-                    volume_max_changed,
-                ),
-            ),
+            create_music_audio_page(settings, audio_actions),
         ),
         (
             i18n("Appearance"),

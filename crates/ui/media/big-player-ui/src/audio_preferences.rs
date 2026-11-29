@@ -93,15 +93,27 @@ fn audio_page(
         .title(i18n("Audio"))
         .icon_name("audio-speakers-symbolic")
         .build();
+    page.add(&sound_group(settings, actions.as_ref(), media));
+    if media == Media::Video {
+        page.add(&language_group(settings, actions.clone()));
+    }
+    page.add(&output_group(settings, actions));
+    page
+}
 
-    let sound_group = adw::PreferencesGroup::builder()
+fn sound_group(
+    settings: &Settings,
+    actions: Option<&PlayerAudioPreferenceActions>,
+    media: Media,
+) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder()
         .title(i18n("Sound"))
         .build();
 
     if media == Media::Video {
-        let actions = actions.clone();
+        let actions = actions.cloned();
         add_switch_row(
-            &sound_group,
+            &group,
             &i18n("Even Volume"),
             &i18n("Brings quiet speech and loud scenes to a similar volume"),
             keys::AUDIO_NORMALIZE,
@@ -114,9 +126,9 @@ fn audio_page(
         );
     }
 
-    let pitch_actions = actions.clone();
+    let pitch_actions = actions.cloned();
     add_switch_row(
-        &sound_group,
+        &group,
         &i18n("Keep Voices Natural"),
         &i18n("Voices keep their tone when playing faster or slower"),
         keys::AUDIO_PITCH_CORRECTION,
@@ -127,60 +139,74 @@ fn audio_page(
             }
         },
     );
+    add_volume_max_row(&group, settings, actions.cloned());
+    group
+}
 
-    let volume_actions = actions.clone();
-    let volume_max_range = Settings::VOLUME_MAX_PERCENT_RANGE;
-    let volume_max = add_spin_int_row(
-        &sound_group,
+/// The Maximum Volume row, which shows and accepts the value in percent.
+fn add_volume_max_row(
+    group: &adw::PreferencesGroup,
+    settings: &Settings,
+    actions: Option<PlayerAudioPreferenceActions>,
+) {
+    let range = Settings::VOLUME_MAX_PERCENT_RANGE;
+    let row = add_spin_int_row(
+        group,
         &i18n("Maximum Volume"),
         &i18n("Above 100% helps with quiet recordings but may distort"),
         keys::VOLUME_MAX,
-        f64::from(*volume_max_range.start()),
-        f64::from(*volume_max_range.end()),
+        f64::from(*range.start()),
+        f64::from(*range.end()),
         5.0,
         settings,
         move |value| {
-            if let Some(actions) = &volume_actions {
+            if let Some(actions) = &actions {
                 actions.set_volume_max(value);
             }
         },
     );
-    volume_max.connect_output(|row| {
+    row.connect_output(|row| {
         row.set_text(&percent_text(row.value()));
         true
     });
-    volume_max.connect_input(|row| Some(percent_value(&row.text()).ok_or(())));
-    page.add(&sound_group);
+    row.connect_input(|row| Some(percent_value(&row.text()).ok_or(())));
+}
 
-    if media == Media::Video {
-        let language_group = adw::PreferencesGroup::builder()
-            .title(i18n("Language"))
-            .description(i18n(
-                "For media with several audio tracks. Use language codes separated by commas, in order of preference, such as pt,en",
-            ))
-            .build();
-        let language_actions = actions.clone();
-        add_entry_row(
-            &language_group,
-            &i18n("Preferred Languages"),
-            "",
-            keys::PREFERRED_AUDIO_LANG,
-            settings,
-            move |value| {
-                if let Some(actions) = &language_actions {
-                    actions.set_preferred_audio_lang(value);
-                }
-            },
-        );
-        page.add(&language_group);
-    }
+fn language_group(
+    settings: &Settings,
+    actions: Option<PlayerAudioPreferenceActions>,
+) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder()
+        .title(i18n("Language"))
+        .description(i18n(
+            "For media with several audio tracks. Use language codes separated by commas, in order of preference, such as pt,en",
+        ))
+        .build();
+    add_entry_row(
+        &group,
+        &i18n("Preferred Languages"),
+        "",
+        keys::PREFERRED_AUDIO_LANG,
+        settings,
+        move |value| {
+            if let Some(actions) = &actions {
+                actions.set_preferred_audio_lang(value);
+            }
+        },
+    );
+    group
+}
 
-    let output_group = adw::PreferencesGroup::builder()
+fn output_group(
+    settings: &Settings,
+    actions: Option<PlayerAudioPreferenceActions>,
+) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder()
         .title(i18n("Sound System"))
         .description(i18n("Automatic works for most computers"))
         .build();
     add_combo_row(
-        &output_group,
+        &group,
         &i18n("Audio Output"),
         &i18n("Takes effect after reopening the player"),
         &[&i18n("Automatic"), "PipeWire", "PulseAudio", "ALSA", "JACK"],
@@ -189,9 +215,8 @@ fn audio_page(
         settings,
         |_| {},
     );
-    let channel_actions = actions.clone();
     add_combo_row(
-        &output_group,
+        &group,
         &i18n("Speakers"),
         &i18n("Mixes surround sound down for stereo speakers or headphones"),
         &[&i18n("Automatic"), &i18n("Stereo"), &i18n("Mono")],
@@ -199,14 +224,12 @@ fn audio_page(
         keys::AUDIO_CHANNELS,
         settings,
         move |value| {
-            if let Some(actions) = &channel_actions {
+            if let Some(actions) = &actions {
                 actions.set_audio_channels(value);
             }
         },
     );
-    page.add(&output_group);
-
-    page
+    group
 }
 
 /// The number in `text`, a percentage typed with or without its sign on
