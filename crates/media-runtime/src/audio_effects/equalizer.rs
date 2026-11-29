@@ -172,6 +172,9 @@ pub fn create_equalizer_content(
         gtk::Adjustment::new(initial_gains[band], -12.0, 12.0, 0.5, 3.0, 0.0)
     }));
     select_pill(&preset_pills, &custom_pill, &bands.syncing, &initial_gains);
+    let pills: Vec<gtk::ToggleButton> =
+        preset_pills.iter().chain([&custom_pill]).cloned().collect();
+    big_media_widgets::input::radio_group::make_radio_group(&pills);
     main_box.append(&ResponseCurve::new(&adjustments));
 
     let caption = gtk::Label::builder()
@@ -239,6 +242,7 @@ fn preset_pill(name: &str) -> gtk::ToggleButton {
     let pill = gtk::ToggleButton::builder()
         .child(&content)
         .css_classes(["eq-preset"])
+        .accessible_role(gtk::AccessibleRole::Radio)
         .build();
     pill.update_property(&[gtk::accessible::Property::Label(name)]);
     pill.bind_property("active", &check, "visible")

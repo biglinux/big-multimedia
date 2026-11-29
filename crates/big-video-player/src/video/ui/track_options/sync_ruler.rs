@@ -321,10 +321,10 @@ impl SyncRuler {
             #[weak(rename_to = ruler)]
             self,
             move |_, dx, _| {
-                // The ruler follows the pointer, so pulling it right brings
-                // earlier marks under the needle.
+                // Toward "Later" on the right is later, as the words under
+                // the ruler say: the marks slide the other way under the needle.
                 let seconds = dx / ruler.pixels_per_second(ruler.width());
-                ruler.set_by_person(ruler.imp().drag_origin.get() - seconds);
+                ruler.set_by_person(ruler.imp().drag_origin.get() + seconds);
             }
         ));
         drag.connect_drag_end(glib::clone!(

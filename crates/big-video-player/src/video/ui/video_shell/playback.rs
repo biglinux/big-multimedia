@@ -60,6 +60,7 @@ impl VideoShell {
             }
             PlayerEvent::PauseChanged(paused) => {
                 self.playing = !paused;
+                self.speech_steps.show_playing(!paused);
                 self.sync_screen_inhibit(root);
                 if !tv {
                     self.controls

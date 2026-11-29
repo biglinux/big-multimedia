@@ -199,7 +199,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-font-color` | string | `#FFFFFF` |  |
 | `ui-icon-color` | string | `#FFFFFF` |  |
 | `ui-menu-opacity` | number | `0.95` |  |
-| `ui-osd-shadow` | bool | `false` |  |
+| `ui-osd-shadow` | bool | `true` | Draws an outline around the bars' icons and text, so they read over bright video. |
 | `ui-show-audio-track` | bool | `true` |  |
 | `ui-show-fullscreen` | bool | `true` |  |
 | `ui-show-menu` | bool | `true` | Shows the Settings button in the video header. |

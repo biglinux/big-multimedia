@@ -89,8 +89,9 @@ pub enum VideoShellInput {
     ShowGotoTime,
     /// Capture the current frame to the Pictures dir (Playback menu).
     Screenshot,
-    /// A screenshot never reached mpv; the message says why and what to do.
-    ScreenshotFailed(String),
+    /// Say this in the notice row: a screenshot that never reached mpv, a
+    /// file a menu could not load.
+    Notify(String),
     /// Jump to chapter `idx` (chapter list dialog).
     SetChapter(i64),
     /// Arm the sleep timer for `minutes`, running `action` on expiry.

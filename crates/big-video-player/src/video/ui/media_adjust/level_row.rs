@@ -69,6 +69,7 @@ impl LevelRow {
             .child(&content)
             .css_classes(["level-row"])
             .build();
+        root.update_property(&[gtk::accessible::Property::Label(&spec.title)]);
 
         let (normal, words) = (spec.normal, spec.words);
         // Held by the adjustment, which the slider holds: weak, or a cycle.
@@ -84,7 +85,13 @@ impl LevelRow {
                 let text = words(level);
                 value.set_label(&text);
                 scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
-                undo.set_visible((level - normal).abs() > adjustment.step_increment() / 2.0);
+                let changed = (level - normal).abs() > adjustment.step_increment() / 2.0;
+                // A hidden focus would fall to the list, which the panel then
+                // scrolls into view: the page jumped after an undo click.
+                if !changed && undo.has_focus() {
+                    scale.grab_focus();
+                }
+                undo.set_visible(changed);
             }
         );
         show(&adjustment);

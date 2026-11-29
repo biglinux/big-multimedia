@@ -230,7 +230,8 @@ impl Component for VideoShell {
         // normal and offer HDR for a grey picture, without covering video.
         let adjustments_pill = gtk::Button::builder()
             .action_name("win.settings")
-            .css_classes(["header-pill"])
+            .css_classes(["header-pill", "caption-heading"])
+            .valign(gtk::Align::Center)
             .visible(false)
             .build();
         let hdr_hint = gtk::Button::builder()
@@ -238,7 +239,8 @@ impl Component for VideoShell {
             .tooltip_text(i18n(
                 "Does the picture look grey and washed out? Click to use HDR colors",
             ))
-            .css_classes(["header-pill", "hdr-hint"])
+            .css_classes(["header-pill", "caption-heading", "hdr-hint"])
+            .valign(gtk::Align::Center)
             .visible(false)
             .build();
         hdr_hint.connect_clicked({
@@ -267,7 +269,8 @@ impl Component for VideoShell {
         let tv_pill = gtk::MenuButton::builder()
             .label(i18n("On the TV"))
             .tooltip_text(i18n("The TV is still playing"))
-            .css_classes(["header-pill"])
+            .css_classes(["header-pill", "caption-heading"])
+            .valign(gtk::Align::Center)
             .popover(&gtk::Popover::builder().child(&tv_menu.root).build())
             .visible(false)
             .build();
@@ -459,8 +462,13 @@ impl Component for VideoShell {
         }
         wire_osd_autohide(&main_overlay, &osd);
         wire_osd_in_use(&main_overlay, &osd_areas, &osd);
-        let subtitle_lift =
-            SubtitleLift::wire(&main_overlay, chrome.bottom_revealer(), &mpv, &settings);
+        let subtitle_lift = SubtitleLift::wire(
+            &main_overlay,
+            chrome.header_revealer(),
+            chrome.bottom_revealer(),
+            &mpv,
+            &settings,
+        );
         // The settings panel sits over the video, clear of header and controls,
         // which stay shown while it is open.
         // Attached, the TV already plays what the player holds: no swap.
@@ -716,6 +724,7 @@ impl Component for VideoShell {
                 sleep_timer: big_media_runtime::sleep_timer::SleepTimer::default(),
                 aspect_snap,
                 subtitle_lift,
+                speech_steps: crate::video::ui::track_options::SpeechSteps::default(),
                 _shell_input: shell_input,
                 edit,
                 mpris,
@@ -851,7 +860,7 @@ impl Component for VideoShell {
                     }
                 }
                 VideoShellInput::Screenshot => self.take_screenshot(&sender),
-                VideoShellInput::ScreenshotFailed(message) => self.notify(&message),
+                VideoShellInput::Notify(message) => self.notify(&message),
                 VideoShellInput::SetChapter(idx) => self.set_chapter(idx),
                 VideoShellInput::SleepTimerStart { minutes, action } => {
                     let input = sender.input_sender().clone();
