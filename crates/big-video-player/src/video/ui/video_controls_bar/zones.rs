@@ -622,11 +622,29 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
 /// popover takes a Wayland grab that anchors to the window origin (top-left)
 /// instead of the button. The button click toggles it and selecting a row pops it
 /// down; the OSD keeps itself shown while it is open (see
-/// `VideoControlsBar::menu_popovers`).
+/// `VideoControlsBar::menu_popovers`). The button looks and reads pressed
+/// while its menu is open.
 fn setup_end_menu_popover(button: &gtk::Button, popover: &gtk::Popover) {
     popover.set_position(gtk::PositionType::Top);
     popover.set_autohide(false);
     attach_popover_to_button(button, popover);
+    button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
+    let pressed = |open: bool| {
+        let button = button.downgrade();
+        move |_: &gtk::Popover| {
+            let Some(button) = button.upgrade() else {
+                return;
+            };
+            if open {
+                button.set_state_flags(gtk::StateFlags::CHECKED, false);
+            } else {
+                button.unset_state_flags(gtk::StateFlags::CHECKED);
+            }
+            button.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
+        }
+    };
+    popover.connect_map(pressed(true));
+    popover.connect_unmap(pressed(false));
 }
 
 /// OSD icon button, its name in the tooltip and for screen readers.

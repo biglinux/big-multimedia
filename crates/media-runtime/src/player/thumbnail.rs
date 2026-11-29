@@ -443,7 +443,10 @@ mod tests {
         for frame in received {
             assert_eq!((frame.file.as_str(), frame.time), (red, 0.0));
             assert_eq!(frame.rgb_data.len(), STRIP_STRIDE * STRIP_HEIGHT as usize);
-            assert!(frame.rgb_data[STRIP_STRIDE * 27 + 48 * 3] > 200, "red pixels");
+            assert!(
+                frame.rgb_data[STRIP_STRIDE * 27 + 48 * 3] > 200,
+                "red pixels"
+            );
         }
     }
 

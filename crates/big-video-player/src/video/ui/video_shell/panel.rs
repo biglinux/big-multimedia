@@ -82,7 +82,7 @@ struct PanelLayout {
     compact: bool,
 }
 
-/// Width of the card on a page of rows.
+/// Width of the edit mode's tools card.
 pub(super) const PAGE_WIDTH: i32 = 420;
 
 fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLayout {
@@ -122,6 +122,12 @@ pub(super) struct SettingsPanel {
     /// Opened straight at a section: Esc closes instead of going back.
     direct: Cell<bool>,
     effects: RefCell<Option<Controller<VideoFiltersDialog>>>,
+    /// The home page's blocks by the page each opens, to come back to.
+    blocks: RefCell<Vec<(PanelPage, glib::WeakRef<gtk::Button>)>>,
+    /// The page Back is leaving, whose block takes the keyboard at home.
+    back_from: Cell<Option<PanelPage>>,
+    /// What had the keyboard when the panel opened.
+    opener: glib::WeakRef<gtk::Widget>,
 }
 
 impl SettingsPanel {
@@ -168,6 +174,18 @@ impl SettingsPanel {
             }
         });
         card.add_controller(keys);
+        // Opening, the page's first control takes the keyboard once the card
+        // has slid in.
+        revealer.connect_child_revealed_notify({
+            let scroller = scroller.downgrade();
+            move |revealer| {
+                if revealer.is_child_revealed()
+                    && let Some(page) = scroller.upgrade().and_then(|scroller| scroller.child())
+                {
+                    focus_first(&page);
+                }
+            }
+        });
 
         Rc::new(Self {
             revealer,
@@ -179,6 +197,9 @@ impl SettingsPanel {
             columns: Cell::new(2),
             direct: Cell::new(false),
             effects: RefCell::new(None),
+            blocks: RefCell::default(),
+            back_from: Cell::new(None),
+            opener: glib::WeakRef::new(),
         })
     }
 
@@ -250,6 +271,19 @@ fn group(title: &str, description: Option<&str>) -> adw::PreferencesGroup {
         group.set_description(Some(description));
     }
     group
+}
+
+/// Focus the first control of `page` in reading order: the first focusable
+/// widget that holds no other, as a list holds its rows. GTK's own Tab order
+/// sorts by position, which a page not laid out yet does not have.
+fn focus_first(page: &gtk::Widget) {
+    let takes_focus = |widget: &gtk::Widget| widget.is_focusable() && widget.is_drawable();
+    let _ = big_gtk_kit::widget_tree::descendants(page).find(|widget| {
+        takes_focus(widget)
+            && widget.is_sensitive()
+            && !big_gtk_kit::widget_tree::descendants(widget).any(|inner| takes_focus(&inner))
+            && (widget.has_focus() || widget.grab_focus())
+    });
 }
 
 pub(super) fn page_box() -> gtk::Box {
@@ -334,13 +368,8 @@ impl VideoShell {
                 panel.card.remove_css_class("compact");
             }
         }
-        // The blocks and Recent's cards take two columns; every other page is
-        // one column of rows.
-        let width = self.panel_layout_now().width;
-        panel.card.set_width_request(match page {
-            PanelPage::Home | PanelPage::Recent => width,
-            _ => width.min(PAGE_WIDTH),
-        });
+        // One width for every page, so the card does not jump at Back.
+        panel.card.set_width_request(self.panel_layout_now().width);
         let content = match page {
             PanelPage::Home => self.home_page(&mpv, sender),
             PanelPage::Hdr => media_adjust::build_hdr_section(&mpv, &self.video_transform),
@@ -371,22 +400,35 @@ impl VideoShell {
         panel.back.set_visible(page.parent().is_some());
         if !panel.is_open() {
             panel.direct.set(direct);
+            panel.opener.set(
+                self.main_overlay
+                    .root()
+                    .and_then(|root| root.focus())
+                    .as_ref(),
+            );
             self.osd.show_and_schedule_hide();
             panel.revealer.set_reveal_child(true);
         }
         panel.page.set(page);
         panel.scroller.vadjustment().set_value(0.0);
-        // Into the page's first control: asked of the scroller itself, GTK
-        // focuses the scroller, and Tab then leaves the card.
-        let first = wrapper.downgrade();
-        glib::idle_add_local_once(move || {
-            if !first
-                .upgrade()
-                .is_some_and(|page| page.child_focus(gtk::DirectionType::TabForward))
-            {
-                panel.card.grab_focus();
+        // A switch inside the open card moves the keyboard into the new page,
+        // shown by now: home after Back, onto the block of the section left.
+        // On opening, the revealer does it once the card is in.
+        if panel.revealer.is_child_revealed() {
+            let block = panel.back_from.take().and_then(|left| {
+                panel
+                    .blocks
+                    .borrow()
+                    .iter()
+                    .find(|(page, _)| *page == left)
+                    .and_then(|(_, block)| block.upgrade())
+            });
+            if let Some(block) = block {
+                block.grab_focus();
+            } else {
+                focus_first(wrapper.upcast_ref());
             }
-        });
+        }
     }
 
     pub(super) fn close_panel(&mut self, sender: &ComponentSender<Self>) {
@@ -398,6 +440,18 @@ impl VideoShell {
         self.panel.effects.take();
         self.last_reset = None;
         self.refresh_adjustments(sender);
+        // The keyboard goes back to the main menu button, or, for a section
+        // opened on its own (a shortcut, the TV button), where it was.
+        let menu = self
+            .header_buttons
+            .menu()
+            .filter(|_| !self.panel.direct.get())
+            .filter(|menu| menu.grab_focus());
+        if menu.is_none()
+            && let Some(opener) = self.panel.opener.upgrade()
+        {
+            opener.grab_focus();
+        }
     }
 
     /// Redraw the home page if it is showing (a reset or undo changed it).
@@ -411,6 +465,7 @@ impl VideoShell {
         let parent = self.panel.page.get().parent();
         match parent {
             Some(page) if !(escape && self.panel.direct.get()) => {
+                self.panel.back_from.set(Some(self.panel.page.get()));
                 self.show_panel(page, false, sender);
             }
             _ => self.close_panel(sender),
@@ -524,12 +579,22 @@ impl VideoShell {
             .row_spacing(8)
             .column_homogeneous(true)
             .build();
+        let mut pages = Vec::new();
         for (index, block) in blocks.into_iter().enumerate() {
             let columns = self.panel.columns.get();
             let column = i32::try_from(index % columns).unwrap_or(0);
             let row = i32::try_from(index / columns).unwrap_or(0);
-            grid.attach(&block_button(block, sender), column, row, 1, 1);
+            let page = match block.target {
+                BlockTarget::Page(page) => Some(page),
+                BlockTarget::Action(_) => None,
+            };
+            let button = block_button(block, sender);
+            if let Some(page) = page {
+                pages.push((page, button.downgrade()));
+            }
+            grid.attach(&button, column, row, 1, 1);
         }
+        self.panel.blocks.replace(pages);
 
         let page = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -597,7 +662,7 @@ impl VideoShell {
             );
             let link = gtk::Button::builder()
                 .child(&content)
-                .css_classes(["settings-link"])
+                .css_classes(["flat", "settings-link"])
                 .build();
             big_gtk_kit::tooltip::name_control(&link, &label);
             let sender = sender.clone();
@@ -613,8 +678,9 @@ impl VideoShell {
         page.upcast()
     }
 
-    /// "Changed": every adjustment by name; a row opens its section, its ×
-    /// undoes it, and "Back to Normal" undoes them all.
+    /// "Changed": every adjustment by name; a row opens its section, its
+    /// undo arrow undoes it, and "Back to Normal" in the heading undoes them
+    /// all.
     fn changes_group(adjustments: &[Adjustment], sender: &ComponentSender<Self>) -> gtk::Widget {
         let changes = group(&i18n("Changed"), None);
         for adjustment in adjustments {
@@ -627,7 +693,7 @@ impl VideoShell {
                 });
             }
             let undo = tooltip::icon_button(
-                "window-close-symbolic",
+                "edit-undo-symbolic",
                 &i18n("Back to Normal"),
                 &["flat", "circular"],
             );
@@ -653,9 +719,8 @@ impl VideoShell {
             let reset = gtk::Button::builder()
                 .label(i18n("Back to Normal"))
                 .tooltip_text(i18n("Undo every change to the picture and sound"))
-                .css_classes(["adjustment-reset"])
-                .halign(gtk::Align::Center)
-                .margin_top(8)
+                .css_classes(["flat"])
+                .valign(gtk::Align::Center)
                 .build();
             let sender = sender.clone();
             reset.connect_clicked(move |_| {
@@ -663,7 +728,7 @@ impl VideoShell {
                     .input_sender()
                     .send(VideoShellInput::ResetAllAdjustments);
             });
-            changes.add(&reset);
+            changes.set_header_suffix(Some(&reset));
         }
         changes.upcast()
     }

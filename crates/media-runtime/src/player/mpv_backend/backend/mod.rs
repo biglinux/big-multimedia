@@ -103,6 +103,10 @@ pub struct MpvBackend {
     /// Scaled pixels added to `sub_margin_base` while controls cover the bottom.
     #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) sub_margin_lift: std::sync::atomic::AtomicI64,
+    /// Scaled pixels the second subtitle keeps below the top while a header
+    /// covers it.
+    #[cfg(feature = "video")]
+    pub(in crate::player::mpv_backend) secondary_sub_clearance: std::sync::atomic::AtomicI64,
 }
 
 // SAFETY: raw_mpv_handle points to an mpv_handle that lives as long as the
@@ -260,6 +264,8 @@ impl MpvBackend {
             sub_margin_base: std::sync::atomic::AtomicI64::new(0),
             #[cfg(feature = "video")]
             sub_margin_lift: std::sync::atomic::AtomicI64::new(0),
+            #[cfg(feature = "video")]
+            secondary_sub_clearance: std::sync::atomic::AtomicI64::new(0),
         }
     }
 

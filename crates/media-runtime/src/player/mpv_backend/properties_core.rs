@@ -83,13 +83,16 @@ impl MpvBackend {
         });
     }
 
-    /// Load an external sound file for the open video as a new track, and play it.
+    /// Load an external sound file for the open video as a new track, and play
+    /// it; `false` when mpv finds no sound in it.
     #[cfg(feature = "video")]
-    pub fn add_audio_file(&self, path: &str) {
+    #[must_use]
+    pub fn add_audio_file(&self, path: &str) -> bool {
         let added = self.with_mpv(|m| m.command("audio-add", &[path, "select"]).is_ok());
         if added {
             self.republish_tracks();
         }
+        added
     }
 
     /// Largest sound delay, earlier or later, in seconds.

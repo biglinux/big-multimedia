@@ -169,6 +169,8 @@ pub struct VideoShell {
     aspect_snap: Rc<AspectSnap>,
     /// Subtitles kept above the controls while they show.
     subtitle_lift: Rc<SubtitleLift>,
+    /// The subtitle options' steps by ear, offered while the video plays.
+    speech_steps: crate::video::ui::track_options::SpeechSteps,
     /// Leaves the shell input slot on drop, so a closed host module does not
     /// keep the Relm4 component alive.
     _shell_input: big_media_runtime::app::ShellInputRegistration<relm4::Sender<VideoShellInput>>,

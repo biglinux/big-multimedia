@@ -25,7 +25,7 @@ impl VideoShell {
         };
         self.close_panel(sender);
         let video = self.video_paintable();
-        crate::video::ui::track_options::present_subtitle_options(
+        self.speech_steps = crate::video::ui::track_options::present_subtitle_options(
             self.main_overlay.upcast_ref(),
             &mpv,
             &self.settings,

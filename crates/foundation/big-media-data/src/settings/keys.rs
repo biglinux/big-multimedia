@@ -183,7 +183,7 @@ catalog! {
     UI_BG_COLOR: StringKey("ui-bg-color") = "#2A2A30";
     UI_BG_OPACITY: DoubleKey("ui-bg-opacity") = "0.90";
     UI_MENU_OPACITY: DoubleKey("ui-menu-opacity") = "0.95";
-    UI_OSD_SHADOW: BoolKey("ui-osd-shadow") = "false";
+    UI_OSD_SHADOW: BoolKey("ui-osd-shadow") = "true";
     UI_FONT_COLOR: StringKey("ui-font-color") = "#FFFFFF";
     UI_ICON_COLOR: StringKey("ui-icon-color") = "#FFFFFF";
     UI_DIALOG_COLOR: StringKey("ui-dialog-color") = "#2A2A30";
