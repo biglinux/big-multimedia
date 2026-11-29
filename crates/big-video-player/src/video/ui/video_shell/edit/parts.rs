@@ -150,7 +150,7 @@ impl Parts {
     }
 
     /// Replace part `id`, merged with any part it now overlaps.
-    pub(super) fn set_times(&mut self, id: u64, start: f64, end: f64) {
+    fn set_times(&mut self, id: u64, start: f64, end: f64) {
         if self.cuts.set_cut_times(id, start, end) {
             self.select_containing(f64::midpoint(start, end));
         }
@@ -279,6 +279,18 @@ mod tests {
         assert_eq!(parts.selected_place(), Some((2, 2)));
         parts.mark_end(60.0);
         assert_eq!(spans(&parts), [(10.0, 20.0), (50.0, 60.0)]);
+    }
+
+    /// An end before the selected part's start ends a new part instead of
+    /// stretching the selected one over the video.
+    #[test]
+    fn end_before_start_adds_part() {
+        let mut parts = parts(30.0);
+        parts.mark_start(15.0);
+        parts.mark_end(25.0);
+        parts.mark_end(5.0);
+        assert_eq!(spans(&parts), [(0.0, 5.0), (15.0, 25.0)]);
+        assert_eq!(selected_span(&parts), Some((0.0, 5.0)));
     }
 
     /// A new part reaches only to its neighbor: it never swallows one.

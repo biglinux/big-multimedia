@@ -7,8 +7,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use big_media_components::playback::cut_timeline::CutTimeline;
-use big_player_ui::cut_timeline::{install_cut_timeline_draw, wire_cut_timeline_interaction};
+use big_media_components::time::playback_time;
 
 use super::EditAction;
 use super::clock::{clock_text, parse_clock};
@@ -25,6 +24,17 @@ const ONE_LINE_WIDTH_SP: f64 = 760.0;
 
 /// The width of the times above the choices, the row's narrowest.
 const STACKED_MIN_WIDTH: i32 = 440;
+
+/// The whole-video bar's height: its marks stand a little above and below
+/// the seek trough.
+const OVERVIEW_HEIGHT: i32 = 18;
+
+/// The whole-video bar is a strip of parts without frames: the strip's part
+/// rules mark its parts, over the app's seek slider at its trough's height.
+const OVERVIEW_CSS: &str = "
+part-strip.overview { background: none; border-radius: 0; }
+part-strip.overview > scale { padding: 0; }
+";
 
 pub(super) struct EditBar {
     pub(super) root: gtk::Box,
@@ -61,7 +71,7 @@ impl EditBar {
             .spacing(6)
             .css_classes(["edit-bar"])
             .build();
-        root.append(&overview.timeline);
+        root.append(&overview.root);
         root.append(&strip);
         root.append(&stack_when_narrow(&row, act));
         Self {
@@ -80,9 +90,10 @@ impl EditBar {
     /// Show the parts, the selected one and what saving does with them.
     pub(super) fn show(&self, parts: &Parts, mode: PartsMode, playhead: f64, fps: f64) {
         let duration = parts.duration();
-        self.overview.show(parts);
-        self.set_playhead(playhead);
         let selected = parts.selected();
+        self.overview
+            .show(parts, selected.map(|cut| cut.id), mode == PartsMode::Remove);
+        self.set_playhead(playhead);
         self.start.show(selected.map(|cut| cut.start));
         self.end.show(selected.map(|cut| cut.end));
         self.play.set_sensitive(selected.is_some());
@@ -116,71 +127,136 @@ impl EditBar {
     }
 }
 
-/// The whole video as a slider over the playback position, with the marked
-/// parts on it: the trim mode's cut timeline.
+/// The whole video: the app's seek slider, where a click anywhere seeks, and
+/// over it the marked parts in the thumbnail strip's own part style.
 struct Overview {
-    timeline: CutTimeline,
-    parts: Rc<RefCell<Vec<(u64, f64, f64)>>>,
-    fraction: Rc<Cell<f64>>,
-    duration: Rc<Cell<f64>>,
+    root: gtk::Overlay,
+    scale: gtk::Scale,
+    /// Each part's mark with the part's start and end, in seconds.
+    marks: Rc<RefCell<Vec<(gtk::Widget, f64, f64)>>>,
+    /// Set while the playhead moves the slider, so it is not taken for a seek.
+    syncing: Rc<Cell<bool>>,
+    /// The whole second the slider last told assistive technology.
+    spoken_second: Cell<i64>,
 }
 
 impl Overview {
     fn new(act: &Rc<dyn Fn(EditAction)>) -> Self {
-        let parts: Rc<RefCell<Vec<(u64, f64, f64)>>> = Rc::default();
-        let fraction = Rc::new(Cell::new(0.0));
-        let duration = Rc::new(Cell::new(0.0));
-        let timeline = CutTimeline::new(&i18n("Position in the whole video"));
-        install_cut_timeline_draw(
-            timeline.upcast_ref(),
-            &parts,
-            &Rc::new(RefCell::new(None)),
-            &fraction,
-            &duration,
+        let scale = big_gtk_kit::slider::build(
+            gtk::Scale::builder()
+                .adjustment(&gtk::Adjustment::new(0.0, 0.0, 1.0, 1.0, 10.0, 0.0))
+                .draw_value(false)
+                .hexpand(true)
+                .valign(gtk::Align::Center)
+                .css_classes(["seek-scale"]),
         );
-        let seek = {
-            let act = Rc::clone(act);
-            let duration = Rc::clone(&duration);
-            move |fraction| act(EditAction::Seek(fraction * duration.get()))
-        };
-        let moved = {
-            let act = Rc::clone(act);
-            move |moved: big_player_ui::cut_timeline::CutSegmentAdjustment| {
-                act(EditAction::SetTimes {
-                    id: moved.id,
-                    start: moved.start,
-                    end: moved.end,
-                });
+        scale.update_property(&[gtk::accessible::Property::Label(&i18n(
+            "Position in the whole video",
+        ))]);
+        big_gtk_kit::css::install(OVERVIEW_CSS, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        let root = gtk::Overlay::builder()
+            .css_name("part-strip")
+            .css_classes(["overview"])
+            .height_request(OVERVIEW_HEIGHT)
+            .child(&scale)
+            .build();
+        let marks: Rc<RefCell<Vec<(gtk::Widget, f64, f64)>>> = Rc::default();
+        root.connect_get_child_position({
+            let (marks, scale) = (Rc::clone(&marks), scale.downgrade());
+            move |overlay, child| {
+                let scale = scale.upgrade()?;
+                let marks = marks.borrow();
+                let (_, start, end) = marks.iter().find(|(mark, _, _)| mark == child)?;
+                let (x0, x1) = (slider_x(&scale, *start), slider_x(&scale, *end));
+                Some(gtk::gdk::Rectangle::new(
+                    x0,
+                    0,
+                    (x1 - x0).max(2),
+                    overlay.height(),
+                ))
             }
-        };
-        wire_cut_timeline_interaction(&timeline, &parts, &duration, seek, moved);
+        });
+        let syncing = Rc::new(Cell::new(false));
+        scale.connect_value_changed({
+            let (act, syncing) = (Rc::clone(act), Rc::clone(&syncing));
+            move |scale| {
+                if !syncing.get() {
+                    act(EditAction::Seek(scale.value()));
+                }
+            }
+        });
         Self {
-            timeline,
-            parts,
-            fraction,
-            duration,
+            root,
+            scale,
+            marks,
+            syncing,
+            spoken_second: Cell::new(-1),
         }
     }
 
-    fn show(&self, parts: &Parts) {
-        self.duration.set(parts.duration());
-        self.parts.replace(
-            parts
-                .list()
-                .iter()
-                .map(|cut| (cut.id, cut.start, cut.end))
-                .collect(),
-        );
+    fn show(&self, parts: &Parts, selected: Option<u64>, remove: bool) {
+        let adjustment = self.scale.adjustment();
+        let upper = parts.duration().max(1.0);
+        if adjustment.upper() != upper {
+            self.syncing.set(true);
+            adjustment.set_upper(upper);
+            self.syncing.set(false);
+        }
+        if remove {
+            self.root.add_css_class("remove");
+        } else {
+            self.root.remove_css_class("remove");
+        }
+        let mut marks = self.marks.borrow_mut();
+        while marks.len() > parts.list().len() {
+            if let Some((mark, _, _)) = marks.pop() {
+                self.root.remove_overlay(&mark);
+            }
+        }
+        while marks.len() < parts.list().len() {
+            let mark: gtk::Widget = gtk::Box::builder()
+                .css_name("part")
+                .can_target(false)
+                .accessible_role(gtk::AccessibleRole::Presentation)
+                .build()
+                .upcast();
+            self.root.add_overlay(&mark);
+            marks.push((mark, 0.0, 0.0));
+        }
+        for ((mark, start, end), part) in marks.iter_mut().zip(parts.list()) {
+            (*start, *end) = (part.start, part.end);
+            if selected == Some(part.id) {
+                mark.add_css_class("selected");
+            } else {
+                mark.remove_css_class("selected");
+            }
+        }
+        drop(marks);
+        self.root.queue_allocate();
     }
 
     fn set_playhead(&self, playhead: f64) {
-        let duration = self.duration.get();
-        if duration > 0.0 {
-            self.fraction.set((playhead / duration).clamp(0.0, 1.0));
+        self.syncing.set(true);
+        self.scale.set_value(playhead);
+        self.syncing.set(false);
+        let second = playhead as i64;
+        if self.spoken_second.replace(second) != second {
+            self.scale
+                .update_property(&[gtk::accessible::Property::ValueText(&playback_time(
+                    second as f64,
+                ))]);
         }
-        self.timeline.set_position(playhead, duration);
-        self.timeline.queue_draw();
     }
+}
+
+/// Where the knob of `scale` stands at `time`: it moves inside the trough, so
+/// the ends of the video lie half a knob in from the trough's ends.
+fn slider_x(scale: &gtk::Scale, time: f64) -> i32 {
+    let trough = scale.range_rect();
+    let (knob_start, knob_end) = scale.slider_range();
+    let knob = knob_end - knob_start;
+    let fraction = (time / scale.adjustment().upper()).clamp(0.0, 1.0);
+    trough.x() + knob / 2 + (fraction * f64::from(trough.width() - knob)).round() as i32
 }
 
 /// `row` in a bin that puts its times above its choices while it is narrower

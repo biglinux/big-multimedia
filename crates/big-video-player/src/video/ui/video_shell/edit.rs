@@ -58,12 +58,6 @@ pub enum EditAction {
         edge: Edge,
         time: f64,
     },
-    /// A part dragged on the whole-video bar.
-    SetTimes {
-        id: u64,
-        start: f64,
-        end: f64,
-    },
     SetMode(PartsMode),
     /// Open a tool's card, or close it.
     Tool(Option<Tool>),

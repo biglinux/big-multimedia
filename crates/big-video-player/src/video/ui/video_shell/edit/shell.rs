@@ -61,7 +61,6 @@ impl VideoShell {
             EditAction::RemovePart => parts.remove_selected(),
             EditAction::Select(id) => parts.select(id),
             EditAction::MoveEdge { id, edge, time } => parts.move_edge(id, edge, time),
-            EditAction::SetTimes { id, start, end } => parts.set_times(id, start, end),
             EditAction::SetMode(mode) => self.edit.mode = mode,
             EditAction::PlayPart => {
                 if let Some(part) = parts.selected()
