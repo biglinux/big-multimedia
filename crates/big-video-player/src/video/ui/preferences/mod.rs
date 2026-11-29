@@ -124,7 +124,7 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     mpv.set_screenshot_tag_colorspace(s.get_bool(keys::SCREENSHOT_TAG_COLORSPACE));
     mpv.set_screenshot_high_bit_depth(s.get_bool(keys::SCREENSHOT_HIGH_BIT_DEPTH));
     mpv.set_glsl_shaders(&s.get_string(keys::GLSL_SHADERS));
-    crate::video::ui::filters::apply_saved_enhancements(mpv, s);
+    crate::video::ui::filters::apply_saved_enhancement(mpv, s);
 }
 
 /// Forward a row's new value to the running player, if there is one.

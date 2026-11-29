@@ -10,9 +10,10 @@ use super::*;
 use crate::video::ui::media_adjust::{CropMargins, source_color_names};
 
 /// `vf` labels the chips track elsewhere (flip, source colors).
-const OWNED_VF_LABELS: [&str; 2] = [
+const OWNED_VF_LABELS: [&str; 3] = [
     MpvBackend::FLIP_VF_LABEL,
     MpvBackend::SOURCE_COLORS_VF_LABEL,
+    crate::video::ui::filters::TEMPERATURE_VF_LABEL,
 ];
 
 /// One change from normal, holding the value it replaced so undoing the
@@ -22,6 +23,8 @@ pub enum Adjustment {
     SourceColors(usize),
     /// Contrast, brightness, gamma, saturation, hue.
     Picture([i64; 5]),
+    /// The picture page's color temperature, as its `vf` entry.
+    Temperature(String),
     Zoom {
         zoom: f64,
         panscan: f64,
@@ -44,8 +47,8 @@ pub enum Adjustment {
     },
     /// `vf` entries from the filters dialog, as `get_vf` lists them.
     VideoEffects(Vec<String>),
-    /// The saved upscaler, neural upscaler and Anime4K preset.
-    ImageEnhancement([String; 3]),
+    /// The saved enlargement of a small video.
+    ImageEnhancement(String),
     /// Seconds left; a timer is a plan, not a change, so "Back to Normal"
     /// leaves it.
     SleepTimer(u32),
@@ -75,6 +78,13 @@ pub(super) fn detect(
     ];
     if picture.iter().any(|v| *v != 0) {
         found.push(Adjustment::Picture(picture));
+    }
+    let vf = mpv.get_vf();
+    if let Some(entry) = crate::video::ui::filters::vf_entries(&vf)
+        .into_iter()
+        .find(|entry| vf_label(entry) == Some(crate::video::ui::filters::TEMPERATURE_VF_LABEL))
+    {
+        found.push(Adjustment::Temperature(entry.to_owned()));
     }
     let (zoom, panscan) = (mpv.get_video_zoom(), mpv.get_panscan());
     if changed(zoom) || changed(panscan) {
@@ -119,7 +129,7 @@ pub(super) fn detect(
             preset: settings.get_string(keys::EQ_PRESET),
         });
     }
-    let effects: Vec<String> = crate::video::ui::filters::vf_entries(&mpv.get_vf())
+    let effects: Vec<String> = crate::video::ui::filters::vf_entries(&vf)
         .into_iter()
         .filter(|entry| vf_label(entry).is_some_and(|label| !OWNED_VF_LABELS.contains(&label)))
         .map(str::to_owned)
@@ -127,9 +137,9 @@ pub(super) fn detect(
     if !effects.is_empty() {
         found.push(Adjustment::VideoEffects(effects));
     }
-    let enhancements = crate::video::ui::filters::saved_enhancements(settings);
-    if enhancements.iter().any(|choice| !choice.is_empty()) {
-        found.push(Adjustment::ImageEnhancement(enhancements));
+    let enhancement = crate::video::ui::filters::saved_enhancement(settings);
+    if !enhancement.is_empty() {
+        found.push(Adjustment::ImageEnhancement(enhancement));
     }
     found
 }
@@ -163,6 +173,12 @@ impl Adjustment {
                 source_color_names().get(*index).map_or("", String::as_str),
             ),
             Self::Picture(_) => i18n("Picture adjusted"),
+            Self::Temperature(entry)
+                if crate::video::ui::filters::temperature_position(entry) < 0.0 =>
+            {
+                i18n("Warmer picture")
+            }
+            Self::Temperature(_) => i18n("Cooler picture"),
             Self::Zoom { zoom, .. } if changed(*zoom) => i18n("Zoom {percent}%")
                 .replace("{percent}", &format!("{:.0}", 2_f64.powf(*zoom) * 100.0)),
             Self::Zoom { .. } => i18n("Picture enlarged to fill"),
@@ -213,7 +229,7 @@ impl Adjustment {
     pub(super) fn section_action(&self) -> Option<&'static str> {
         match self {
             Self::SourceColors(_) => Some("win.show-hdr"),
-            Self::Picture(_) => Some("win.show-image-adjust"),
+            Self::Picture(_) | Self::Temperature(_) => Some("win.show-image-adjust"),
             Self::Zoom { .. } | Self::Rotation(_) | Self::Flip { .. } | Self::Crop { .. } => {
                 Some("win.show-framing")
             }
@@ -278,6 +294,13 @@ impl Adjustment {
                 }
                 big_media_runtime::audio_effects::apply_voice_change(settings, mpv);
             }
+            Self::Temperature(entry) => {
+                if normal {
+                    mpv.vf_remove(crate::video::ui::filters::TEMPERATURE_VF_LABEL);
+                } else {
+                    mpv.vf_add_entry(entry);
+                }
+            }
             Self::VideoEffects(entries) => {
                 for entry in entries {
                     if normal {
@@ -289,14 +312,12 @@ impl Adjustment {
                     }
                 }
             }
-            Self::ImageEnhancement(choices) => {
-                let restored = if normal {
-                    [""; 3]
-                } else {
-                    choices.each_ref().map(String::as_str)
-                };
-                crate::video::ui::filters::put_enhancements(settings, restored);
-                crate::video::ui::filters::apply_saved_enhancements(mpv, settings);
+            Self::ImageEnhancement(choice) => {
+                crate::video::ui::filters::put_enhancement(
+                    settings,
+                    if normal { "" } else { choice },
+                );
+                crate::video::ui::filters::apply_saved_enhancement(mpv, settings);
             }
             Self::SleepTimer(_) => {}
         }
@@ -385,8 +406,21 @@ impl VideoShell {
 
 #[cfg(test)]
 mod tests {
-    use super::vf_label;
+    use super::{Adjustment, vf_label};
     use crate::video::ui::filters::vf_entries;
+
+    /// Below the 6500 K daylight white is warmer, above it cooler.
+    #[test]
+    fn temperature_named_by_direction() {
+        let cool =
+            Adjustment::Temperature("@colortemp:lavfi=[colortemperature=temperature=9000]".into());
+        let warm = Adjustment::Temperature(
+            "@colortemp:lavfi=graph=%33%colortemperature=temperature=4000".into(),
+        );
+        assert_eq!(warm.label(), "Warmer picture");
+        assert_eq!(cool.label(), "Cooler picture");
+        assert_eq!(warm.section_action(), Some("win.show-image-adjust"));
+    }
 
     #[test]
     fn labeled_entries_keep_quoted_commas() {

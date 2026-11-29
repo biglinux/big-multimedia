@@ -19,7 +19,7 @@ use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 
-mod level_row;
+pub(crate) mod level_row;
 mod picture;
 
 use level_row::{LevelRow, LevelSpec, level_list};

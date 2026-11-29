@@ -276,7 +276,7 @@ fn custom_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Pref
             move |shaders: &str| {
                 if let Some(mpv) = &mpv {
                     mpv.set_glsl_shaders(shaders);
-                    crate::video::ui::filters::apply_saved_enhancements(mpv, &settings);
+                    crate::video::ui::filters::apply_saved_enhancement(mpv, &settings);
                 }
             }
         },

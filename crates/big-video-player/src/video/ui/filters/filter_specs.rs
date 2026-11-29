@@ -1,46 +1,116 @@
-//! Pure, GTK-free filter/shader value mapping for the video filters dialog.
-//!
-//! Holds the UI↔shader percentage conversions (with their round-trip tests)
-//! and the single
-//! source of truth for each single-parameter `vf` filter's mpv string. Keeping
-//! the math here lets the Relm4 dialog stay a thin widget layer and lets the
-//! mappings be unit-tested without a running mpv backend.
+//! Pure, GTK-free `vf` mapping for the video filters dialog: the single
+//! source of truth for each single-parameter filter's mpv string, and the
+//! parsing of mpv's `vf` property back into entries. Keeping it here lets the
+//! dialog stay a thin widget layer, tested without a running mpv backend.
 
-/// FSR shader sharpness (0..=2, lower = sharper) → UI percent (0..=100).
+/// The `vf` label of the color temperature the picture page sets.
+pub(crate) const TEMPERATURE_VF_LABEL: &str = "colortemp";
+
+/// Kelvin per step of the picture page's temperature slider, whose 0 is
+/// 6500 K (daylight, no change) and whose ends are 3000 K and 10000 K.
+const KELVIN_PER_STEP: f64 = 35.0;
+const NEUTRAL_KELVIN: f64 = 6500.0;
+
+/// The temperature, in Kelvin, at `position` (-100 warm to 100 cool).
 #[must_use]
-pub(super) fn fsr_shader_to_ui_pct(sharpness: f64) -> f64 {
-    (1.0 - sharpness / 2.0) * 100.0
+#[allow(dead_code, reason = "the Picture page's temperature row calls it")]
+pub(crate) fn temperature_kelvin(position: f64) -> f64 {
+    NEUTRAL_KELVIN + position * KELVIN_PER_STEP
 }
 
-/// UI percent (0..=100) → FSR shader sharpness (0..=2).
+/// The slider position of the `colortemp` entry in mpv's `vf`; 0 when off.
 #[must_use]
-pub(super) fn fsr_ui_pct_to_shader(pct: f64) -> f64 {
-    2.0 * (1.0 - pct / 100.0)
-}
-
-/// CAS shader sharpening (0..=1) → UI percent (0..=100).
-#[must_use]
-pub(super) fn cas_shader_to_ui_pct(sharpening: f64) -> f64 {
-    sharpening * 100.0
-}
-
-/// UI percent (0..=100) → CAS shader sharpening (0..=1).
-#[must_use]
-pub(super) fn cas_ui_pct_to_shader(pct: f64) -> f64 {
-    pct / 100.0
+pub(crate) fn temperature_position(vf: &str) -> f64 {
+    active_vf_graph(vf, TEMPERATURE_VF_LABEL)
+        .and_then(|graph| vf_graph_number(&graph, "temperature"))
+        .map_or(0.0, |kelvin| {
+            ((kelvin - NEUTRAL_KELVIN) / KELVIN_PER_STEP).clamp(-100.0, 100.0)
+        })
 }
 
 /// `colortemperature` vf string for a Kelvin temperature.
 #[must_use]
-pub(super) fn colortemp_vf(kelvin: f64) -> String {
+#[allow(dead_code, reason = "the Picture page's temperature row calls it")]
+pub(crate) fn colortemp_vf(kelvin: f64) -> String {
     format!("colortemperature=temperature={kelvin:.0}")
 }
 
-/// `colorize` vf string from hue (deg), saturation (0..1), mix (0..1).
-#[must_use]
-pub(super) fn colorize_vf(hue: f64, saturation: f64, mix: f64) -> String {
-    format!("colorize=hue={hue:.0}:saturation={saturation:.2}:mix={mix:.2}")
+/// How a person names where a slider stands: its lower, middle or upper
+/// part, in that slider's own words.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Level {
+    Low,
+    Medium,
+    High,
 }
+
+/// A slider whose value is said as a [`Level`].
+pub(super) struct LevelSlider {
+    pub(super) min: f64,
+    pub(super) max: f64,
+    pub(super) default: f64,
+    pub(super) step: f64,
+    /// The values the low and the medium level end below.
+    pub(super) ends: [f64; 2],
+}
+
+impl LevelSlider {
+    #[must_use]
+    pub(super) fn level(&self, value: f64) -> Level {
+        if value < self.ends[0] {
+            Level::Low
+        } else if value < self.ends[1] {
+            Level::Medium
+        } else {
+            Level::High
+        }
+    }
+}
+
+/// Reduce Grain: `hqdn3d`'s spatial luma strength, 4 being ffmpeg's default.
+pub(super) const GRAIN_STRENGTH: LevelSlider = LevelSlider {
+    min: 1.0,
+    max: 8.0,
+    default: 4.0,
+    step: 0.5,
+    ends: [2.5, 5.5],
+};
+
+/// Sharpness, in percent of mpv's `sharpen` at full strength.
+pub(super) const SHARPNESS: LevelSlider = LevelSlider {
+    min: 10.0,
+    max: 100.0,
+    default: 50.0,
+    step: 5.0,
+    ends: [35.0, 70.0],
+};
+
+/// Mosaic: the side of a block, in pixels of the video.
+pub(super) const BLOCK_SIZE: LevelSlider = LevelSlider {
+    min: 4.0,
+    max: 64.0,
+    default: 16.0,
+    step: 2.0,
+    ends: [10.0, 32.0],
+};
+
+/// Blur: `gblur`'s sigma, in pixels of the video.
+pub(super) const BLUR: LevelSlider = LevelSlider {
+    min: 1.0,
+    max: 20.0,
+    default: 5.0,
+    step: 0.5,
+    ends: [3.0, 9.0],
+};
+
+/// Motion trail: how much of the previous frame `lagfun` keeps each frame.
+pub(super) const TRAIL: LevelSlider = LevelSlider {
+    min: 0.80,
+    max: 0.99,
+    default: 0.95,
+    step: 0.01,
+    ends: [0.90, 0.97],
+};
 
 /// `hqdn3d` denoise vf string from a single strength value.
 #[must_use]
@@ -277,27 +347,17 @@ mod tests {
     }
 
     #[test]
-    fn fsr_ui_roundtrip_keeps_percentage() {
-        let pct = 72.0;
-        let sharpness = fsr_ui_pct_to_shader(pct);
-        assert!((fsr_shader_to_ui_pct(sharpness) - pct).abs() < f64::EPSILON);
-    }
-
-    #[test]
-    fn fsr_zero_ui_means_max_shader_sharpness() {
-        assert!((fsr_ui_pct_to_shader(0.0) - 2.0).abs() < f64::EPSILON);
-    }
-
-    #[test]
-    fn cas_ui_roundtrip_keeps_percentage() {
-        let pct = 37.0;
-        let sharpening = cas_ui_pct_to_shader(pct);
-        assert!((cas_shader_to_ui_pct(sharpening) - pct).abs() < f64::EPSILON);
-    }
-
-    #[test]
-    fn cas_full_ui_means_full_shader_strength() {
-        assert!((cas_ui_pct_to_shader(100.0) - 1.0).abs() < f64::EPSILON);
+    fn temperature_reads_back_its_position() {
+        for position in [-100.0, -40.0, 25.0, 100.0] {
+            let vf = format!(
+                "@colortemp:lavfi=[{}]",
+                colortemp_vf(temperature_kelvin(position))
+            );
+            assert!((temperature_position(&vf) - position).abs() < 1e-9, "{vf}");
+        }
+        assert!((temperature_kelvin(-100.0) - 3000.0).abs() < 1e-9);
+        assert!((temperature_kelvin(100.0) - 10000.0).abs() < 1e-9);
+        assert!(temperature_position("").abs() < 1e-9);
     }
 
     #[test]
@@ -306,11 +366,21 @@ mod tests {
     }
 
     #[test]
-    fn colorize_formats_all_params() {
-        assert_eq!(
-            colorize_vf(30.0, 0.5, 0.75),
-            "colorize=hue=30:saturation=0.50:mix=0.75"
-        );
+    fn level_sliders_open_at_medium() {
+        for slider in [GRAIN_STRENGTH, SHARPNESS, BLOCK_SIZE, BLUR, TRAIL] {
+            assert_eq!(slider.level(slider.default), Level::Medium);
+            assert_eq!(slider.level(slider.min), Level::Low);
+            assert_eq!(slider.level(slider.max), Level::High);
+        }
+    }
+
+    #[test]
+    fn level_changes_at_its_ends() {
+        let slider = GRAIN_STRENGTH;
+        assert_eq!(slider.level(2.0), Level::Low);
+        assert_eq!(slider.level(2.5), Level::Medium);
+        assert_eq!(slider.level(5.0), Level::Medium);
+        assert_eq!(slider.level(5.5), Level::High);
     }
 
     #[test]

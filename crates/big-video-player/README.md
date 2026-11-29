@@ -58,8 +58,8 @@ Shortcuts, in the main menu, lists every shortcut and changes it.
   a sync ruler the video shows through while it moves.
 - **Picture and sound**: brightness, contrast and color, zoom, crop and
   rotation, HDR tone mapping, an equalizer drawn as a response curve, sound
-  sync, imported audio tracks, and upscaling shaders (FSR, CAS, RAVU and
-  Anime4K).
+  sync, imported audio tracks, upscaling shaders (FSR, RAVU and Anime4K),
+  grain reduction, sharpening and artistic effects.
 - **Streams and TV**: online video, IPTV playlists and Xtream providers, and
   playback on a TV on the same network.
 - **Library at hand**: a folder browser and a play queue in a side panel,

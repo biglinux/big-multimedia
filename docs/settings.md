@@ -121,11 +121,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `gpu-dumb-mode` | bool | `false` |  |
 | `custom-mpv-options` | string | empty |  |
 | `glsl-shaders` | string | empty |  |
-| `builtin-upscaler` | string | empty |  |
-| `shader-fsr-sharpness` | number | `0` | `0` reads as `0.2`. |
-| `shader-cas-sharpening` | number | `1` |  |
-| `anime4k-preset` | string | empty |  |
-| `neural-upscaler` | string | empty |  |
+| `builtin-upscaler` | string | empty | How a video smaller than the window is enlarged: `fsr`, `ravu` or `anime`; empty is off. |
 | `tone-mapping` | string | `auto` |  |
 | `target-peak` | integer | `0` |  |
 | `hdr-compute-peak` | bool | `false` |  |
