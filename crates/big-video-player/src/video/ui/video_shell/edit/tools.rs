@@ -21,7 +21,7 @@ pub enum Tool {
     Borders,
     Effects,
     Sound,
-    Silences,
+    Pauses,
     Stabilize,
 }
 
@@ -31,7 +31,7 @@ impl Tool {
         Self::Borders,
         Self::Effects,
         Self::Sound,
-        Self::Silences,
+        Self::Pauses,
         Self::Stabilize,
     ];
 
@@ -41,7 +41,7 @@ impl Tool {
             Self::Borders => "zoom-in-symbolic",
             Self::Effects => "applications-graphics-symbolic",
             Self::Sound => "audio-speakers-symbolic",
-            Self::Silences => "media-playlist-consecutive-symbolic",
+            Self::Pauses => "media-playlist-consecutive-symbolic",
             Self::Stabilize => "camera-video-symbolic",
         }
     }
@@ -52,7 +52,7 @@ impl Tool {
             Self::Borders => i18n("Crop and Rotate"),
             Self::Effects => i18n("Effects"),
             Self::Sound => i18n("Sound"),
-            Self::Silences => i18n("Find the Silences"),
+            Self::Pauses => i18n("Find Pauses"),
             Self::Stabilize => i18n("Stabilize the Picture"),
         }
     }
@@ -79,8 +79,8 @@ impl Tool {
             Self::Sound => i18n(
                 "Sound changes are not saved yet: Big Video Converter does not take them from the player.",
             ),
-            Self::Silences => i18n(
-                "Big Video Converter finds the silences: save, then use Find Pauses in its editor.",
+            Self::Pauses => i18n(
+                "Big Video Converter finds the pauses: save, then use Find Pauses in its editor.",
             ),
             Self::Stabilize => i18n(
                 "Big Video Converter stabilizes the picture: save, then turn on Stabilization in its editor.",
@@ -194,10 +194,22 @@ impl ToolRail {
     }
 }
 
+/// Where a tool's card goes: `top` and `bottom` pixels from the window's top
+/// and bottom edges, `end` pixels from its right edge, `width` wide.
+#[derive(Clone, Copy)]
+pub(super) struct CardPlace {
+    pub(super) top: i32,
+    pub(super) bottom: i32,
+    pub(super) end: i32,
+    pub(super) width: i32,
+}
+
 /// The card of the open tool: its title, whether the saved video takes its
 /// changes, a close button and its page.
 pub(super) struct EditCard {
     pub(super) revealer: gtk::Revealer,
+    /// The width it takes where the window has room.
+    width: i32,
     card: gtk::Box,
     title: gtk::Label,
     unsaved: gtk::Label,
@@ -239,6 +251,8 @@ impl EditCard {
             super::super::panel::side_card(&top, &["settings-panel", "edit-card"]);
         card.set_width_request(width);
         card.set_valign(gtk::Align::Start);
+        // A generic box takes no name: a group is announced as focus enters it.
+        card.set_property("accessible-role", gtk::AccessibleRole::Group);
         let keys = gtk::EventControllerKey::new();
         keys.connect_key_pressed({
             let act = Rc::clone(act);
@@ -251,16 +265,29 @@ impl EditCard {
             }
         });
         card.add_controller(keys);
-        card.connect_map({
-            let (scroller, close) = (scroller.downgrade(), close.downgrade());
-            move |_| {
-                if let (Some(scroller), Some(close)) = (scroller.upgrade(), close.upgrade()) {
-                    focus_page(&close, &scroller);
+        revealer.connect_child_revealed_notify({
+            let (card, title, scroller, close) = (
+                card.downgrade(),
+                title.downgrade(),
+                scroller.downgrade(),
+                close.downgrade(),
+            );
+            move |revealer| {
+                if revealer.is_child_revealed()
+                    && let (Some(card), Some(title), Some(scroller), Some(close)) = (
+                        card.upgrade(),
+                        title.upgrade(),
+                        scroller.upgrade(),
+                        close.upgrade(),
+                    )
+                {
+                    present(&card, &title, &close, &scroller);
                 }
             }
         });
         Self {
             revealer,
+            width,
             card,
             title,
             unsaved,
@@ -270,33 +297,40 @@ impl EditCard {
     }
 
     pub(super) fn width(&self) -> i32 {
-        self.card.width_request()
+        self.width
     }
 
-    /// Open the card on `tool`'s `page`, placed at `edges`.
-    pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, edges: (i32, i32, i32)) {
-        self.place(edges);
+    /// Open the card on `tool`'s `page`, described by its `note`, at `place`.
+    pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, note: &gtk::Label, place: CardPlace) {
+        self.place(place);
         self.title.set_label(&tool.title());
         self.unsaved.set_visible(!tool.saved());
-        self.card
-            .update_property(&[gtk::accessible::Property::Label(&tool.title())]);
+        big_gtk_kit::accessible::relate(
+            &self.card,
+            gtk::AccessibleRelation::DescribedBy,
+            &[note.upcast_ref()],
+        );
         let wrapper = super::super::panel::page_box();
         wrapper.append(page);
         self.scroller.set_child(Some(&wrapper));
         self.scroller.vadjustment().set_value(0.0);
         self.revealer.set_reveal_child(true);
-        // A card sliding in maps on the next frame, and its map handler focuses it.
-        if self.card.is_mapped() {
-            focus_page(&self.close, &self.scroller);
+        // A card sliding in is presented once it is in.
+        if self.revealer.is_child_revealed() {
+            present(&self.card, &self.title, &self.close, &self.scroller);
         }
     }
 
-    /// Between `top` and `bottom` pixels from the window's top and bottom
-    /// edges, and `end` pixels from its right edge.
-    pub(super) fn place(&self, (top, bottom, end): (i32, i32, i32)) {
-        self.revealer.set_margin_top(top);
-        self.revealer.set_margin_bottom(bottom);
-        self.revealer.set_margin_end(end);
+    /// The height the card's head and whole page take at `width`.
+    pub(super) fn natural_height(&self, width: i32) -> i32 {
+        self.card.measure(gtk::Orientation::Vertical, width).1
+    }
+
+    pub(super) fn place(&self, place: CardPlace) {
+        self.revealer.set_margin_top(place.top);
+        self.revealer.set_margin_bottom(place.bottom);
+        self.revealer.set_margin_end(place.end);
+        self.card.set_width_request(place.width);
     }
 
     pub(super) fn has_focus_within(&self) -> bool {
@@ -309,6 +343,19 @@ impl EditCard {
         self.revealer.set_reveal_child(false);
         self.scroller.set_child(None::<&gtk::Widget>);
     }
+}
+
+/// Name the shown `card` after its `title` and focus its page. Named by text,
+/// not by the title label, whose new text Orca misses, and only once shown:
+/// GTK gives assistive technology an empty name for a widget sliding in.
+fn present(
+    card: &gtk::Box,
+    title: &gtk::Label,
+    close: &gtk::Button,
+    scroller: &gtk::ScrolledWindow,
+) {
+    card.update_property(&[gtk::accessible::Property::Label(&title.label())]);
+    focus_page(close, scroller);
 }
 
 /// Focus the first control of the page in `scroller`, as the settings panel

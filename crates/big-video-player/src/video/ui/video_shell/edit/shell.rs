@@ -16,12 +16,17 @@ use super::clock::step_frames;
 use super::parts::Edge;
 use super::save_dialog::{SaveRequest, present_save_dialog};
 use super::save_plan::{SaveTarget, leaves_out};
-use super::tools::limit_note;
+use super::tools::{CardPlace, limit_note};
 use super::{EditAction, Tool};
 
 /// Between a tool's card and the rail, and between the card and the
 /// window's edge.
 const CARD_GAP: i32 = 8;
+
+/// The least height of a tool's card: its head and two rows of its page.
+/// Where the window leaves it less, and its page wants more, the strip and
+/// the times row fold away.
+const CARD_LEAST_HEIGHT: i32 = 170;
 
 impl VideoShell {
     /// Act on what the person did in edit mode.
@@ -39,6 +44,11 @@ impl VideoShell {
             EditAction::Handoff { program, ranges } => {
                 self.open_in_converter(program, &ranges);
                 self.leave_edit();
+            }
+            // Left: the controls bar shrinking back to its own height.
+            EditAction::Relayout if !self.edit.active.get() => {
+                self.subtitle_lift.apply();
+                return;
             }
             _ if !self.edit.active.get() => {}
             EditAction::Tool(tool) => self.open_tool(tool, sender),
@@ -136,7 +146,9 @@ impl VideoShell {
     }
 
     /// Fit edit mode between the pinned bars: the video inset so its whole
-    /// frame shows, the rail in the room left, and the open card by the rail.
+    /// frame shows, the rail in the room left, and the open card by the rail,
+    /// with the edit rows folded where it would be too short. The rail fits
+    /// the room the unfolded rows leave, so it stays put as they fold.
     fn relayout_edit(&self) {
         // The bars themselves, without the fade the gradient look adds.
         let header = self
@@ -150,25 +162,42 @@ impl VideoShell {
         apply_video_inset(&self.main_overlay, header, controls);
         self.subtitle_lift.apply();
         let (top, bottom) = self.panel_edges();
+        let unfolded_bottom = bottom + self.edit.bar.folded_height();
+        let height = self.main_overlay.height();
         self.edit.rail.root.set_margin_top(top);
-        self.edit
-            .rail
-            .fit(self.main_overlay.height() - top - bottom);
+        self.edit.rail.fit(height - top - unfolded_bottom);
         if self.edit.tool.is_some() {
-            self.edit.card.place(self.card_edges());
+            let place = self.card_place();
+            let wanted = self.edit.card.natural_height(place.width);
+            self.edit
+                .bar
+                .fold(height - place.top - unfolded_bottom < wanted.min(CARD_LEAST_HEIGHT));
+            self.edit.card.place(place);
         }
     }
 
-    /// Where a tool's card goes: between the bars, beside the rail, or under
-    /// it where the window is too narrow for both side by side.
-    fn card_edges(&self) -> (i32, i32, i32) {
+    /// Where a tool's card goes: at the window's right edge between the bars,
+    /// beside the rail standing in a column, or under it lying in a row.
+    fn card_place(&self) -> CardPlace {
         let (top, bottom) = self.panel_edges();
         let rail = &self.edit.rail;
-        let beside = rail.reach() + CARD_GAP;
-        if beside + self.edit.card.width() + CARD_GAP <= self.main_overlay.width() {
-            (top, bottom, beside)
+        let width = self.main_overlay.width();
+        if rail.root.orientation() == gtk::Orientation::Vertical {
+            let end = rail.reach() + CARD_GAP;
+            CardPlace {
+                top,
+                bottom,
+                end,
+                width: self.edit.card.width().min(width - end - CARD_GAP),
+            }
         } else {
-            (rail.bottom() + CARD_GAP, bottom, rail.root.margin_end())
+            let end = rail.root.margin_end();
+            CardPlace {
+                top: rail.bottom() + CARD_GAP,
+                bottom,
+                end,
+                width: self.edit.card.width().min(width - end - CARD_GAP),
+            }
         }
     }
 
@@ -192,7 +221,6 @@ impl VideoShell {
         }
         self.edit.bar.strip.set_file(None);
         apply_video_inset(&self.main_overlay, 0, 0);
-        self.subtitle_lift.apply();
         self.osd.show_and_schedule_hide();
     }
 
@@ -323,18 +351,20 @@ impl VideoShell {
                 self.edit.effects = Some(controller);
                 Some(widget)
             }
-            Tool::Sound | Tool::Silences | Tool::Stabilize => None,
+            Tool::Sound | Tool::Pauses | Tool::Stabilize => None,
         };
-        page.append(&limit_note(tool));
+        let note = limit_note(tool);
+        page.append(&note);
         if let Some(controls) = disabled {
             controls.set_sensitive(false);
             page.append(&controls);
         }
         self.edit
             .card
-            .open(tool, page.upcast_ref(), self.card_edges());
+            .open(tool, page.upcast_ref(), &note, self.card_place());
         self.edit.rail.show(Some(tool));
         self.edit.tool = Some(tool);
+        self.relayout_edit();
     }
 
     /// The panel's HDR choice, which the converter receives with the video.
@@ -366,6 +396,7 @@ impl VideoShell {
 
     fn close_tool(&mut self) {
         self.edit.card.close();
+        self.edit.bar.fold(false);
         self.edit.effects = None;
         self.edit.rail.show(None);
         self.edit.tool = None;

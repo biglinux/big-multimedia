@@ -6,6 +6,7 @@ use big_media_components::time::playback_time;
 use big_media_runtime::converter_handoff;
 
 use super::super::adjustments::Adjustment;
+use super::clock::clock_text;
 use super::parts::{PartsMode, kept_ranges};
 use crate::i18n::{i18n, ni18n};
 
@@ -102,7 +103,7 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
 }
 
 /// The length of what `kept` keeps (the whole video when `None`) and which
-/// marked parts make it, as one line.
+/// marked parts make it, as one line; a part's ends read as its time fields.
 fn summary(case: &SaveCase, kept: Option<&[(f64, f64)]>) -> String {
     use PartsMode::{Keep, Remove};
     use SaveTarget::{Sound, Video};
@@ -140,8 +141,8 @@ fn summary(case: &SaveCase, kept: Option<&[(f64, f64)]>) -> String {
     };
     let (start, end) = case.parts.first().copied().unwrap_or_default();
     text.replace("{length}", &whole_seconds(length))
-        .replace("{start}", &whole_seconds(start))
-        .replace("{end}", &whole_seconds(end))
+        .replace("{start}", &clock_text(start))
+        .replace("{end}", &clock_text(end))
         .replace("{count}", &count.to_string())
 }
 
@@ -191,7 +192,7 @@ mod tests {
         let audio = converter_handoff::AUDIO_CONVERTER;
         let line = str::to_owned;
         type Row<'a> = (SaveTarget, PartsMode, &'a [(f64, f64)], bool, Offered);
-        let table: [Row; 8] = [
+        let table: [Row; 9] = [
             // Nothing marked: the whole video.
             (
                 Video,
@@ -215,7 +216,21 @@ mod tests {
                     video,
                     vec![(11.0, 16.0)],
                     false,
-                    line("New video: 0:05, from 0:11–0:16"),
+                    line("New video: 0:05, from 0:11.0–0:16.0"),
+                ),
+            ),
+            // One part kept, its ends to the tenth as Start and End show
+            // them; 8.1 s long.
+            (
+                Video,
+                Keep,
+                &[(11.9, 20.0)],
+                false,
+                (
+                    video,
+                    vec![(11.9, 20.0)],
+                    false,
+                    line("New video: 0:08, from 0:11.9–0:20.0"),
                 ),
             ),
             // Two parts kept, joined.
@@ -241,7 +256,7 @@ mod tests {
                     video,
                     vec![(0.0, 11.0), (16.0, 60.0)],
                     false,
-                    line("New video: 0:55, without 0:11–0:16"),
+                    line("New video: 0:55, without 0:11.0–0:16.0"),
                 ),
             ),
             // Two parts removed: the rest, joined.
@@ -267,7 +282,7 @@ mod tests {
                     audio,
                     vec![(11.0, 16.0)],
                     true,
-                    line("Sound only: 0:05, from 0:11–0:16"),
+                    line("Sound only: 0:05, from 0:11.0–0:16.0"),
                 ),
             ),
             // Sound of the whole video, parts marked.

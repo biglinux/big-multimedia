@@ -28,21 +28,42 @@ const STACKED_MIN_WIDTH: i32 = 440;
 /// Between the times and the choices, side by side or stacked.
 const ROW_SPACING: i32 = 12;
 
+/// The edit rows' inset in the controls bar, which lines their edges up
+/// with the icons of the transport buttons below.
+const ROW_INSET: i32 = 8;
+
 /// The whole-video bar's height: its marks stand a little above and below
 /// the seek trough.
 const OVERVIEW_HEIGHT: i32 = 18;
 
-/// The whole-video bar is a strip of parts without frames: the strip's part
-/// rules mark its parts, over the app's seek slider at its trough's height.
+/// The whole-video bar is a strip of parts without frames over the app's seek
+/// slider: each part a rounded band in the strip's part color, the selected
+/// one deeper.
 const OVERVIEW_CSS: &str = "
 part-strip.overview { background: none; border-radius: 0; }
 part-strip.overview > scale { padding: 0; }
+part-strip.overview > scale > trough { margin: 0; }
+part-strip.overview > part {
+  border: none;
+  box-shadow: none;
+  border-radius: 9px;
+  background-color: alpha(var(--accent-bg-color), 0.3);
+}
+part-strip.overview > part.selected { background-color: alpha(var(--accent-bg-color), 0.5); }
+part-strip.overview.remove > part { background-color: alpha(var(--destructive-bg-color), 0.3); }
+part-strip.overview.remove > part.selected {
+  background-color: alpha(var(--destructive-bg-color), 0.5);
+}
 ";
 
 pub(super) struct EditBar {
     pub(super) root: gtk::Box,
     overview: Overview,
     pub(super) strip: PartStrip,
+    /// The strip and the times row, which give a tool's card their room in a
+    /// short window.
+    fold: gtk::Revealer,
+    rows: gtk::Box,
     start: TimeField,
     end: TimeField,
     mode: gtk::DropDown,
@@ -74,15 +95,30 @@ impl EditBar {
         let root = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(6)
+            .margin_start(ROW_INSET)
+            .margin_end(ROW_INSET)
             .css_classes(["edit-bar"])
             .build();
+        let rows = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(6)
+            .build();
+        rows.append(&strip);
+        rows.append(&row);
+        let fold = gtk::Revealer::builder()
+            .reveal_child(true)
+            .transition_type(gtk::RevealerTransitionType::SlideDown)
+            .transition_duration(150)
+            .child(&rows)
+            .build();
         root.append(&overview.root);
-        root.append(&strip);
-        root.append(&row);
+        root.append(&fold);
         Self {
             root,
             overview,
             strip,
+            fold,
+            rows,
             start,
             end,
             mode,
@@ -100,11 +136,23 @@ impl EditBar {
     /// once the bar has that width, after it was allocated the one line's
     /// height.
     pub(super) fn fit_row_height(&self) {
-        let width = self.root.parent().map_or(0, |bar| bar.width());
+        let width = self.root.parent().map_or(0, |bar| bar.width()) - 2 * ROW_INSET;
         let one_line = adw::LengthUnit::Sp.to_px(ONE_LINE_WIDTH_SP, Some(&self.root.settings()));
         let stacked = f64::from(width) <= one_line;
         self.row
             .set_height_request(row_height(&self.times, &self.choices, stacked));
+    }
+
+    /// Hide the strip and the times row for a tool's card, or show them.
+    pub(super) fn fold(&self, folded: bool) {
+        self.fold.set_reveal_child(!folded);
+    }
+
+    /// The pixels the folded rows leave to the card, fewer while they slide.
+    pub(super) fn folded_height(&self) -> i32 {
+        let (_, rows, _, _) = self.rows.measure(gtk::Orientation::Vertical, -1);
+        let (_, shown, _, _) = self.fold.measure(gtk::Orientation::Vertical, -1);
+        rows - shown
     }
 
     /// Show the parts, the selected one and what saving does with them.
@@ -487,16 +535,21 @@ fn time_label(
     shown: &Rc<RefCell<String>>,
     act: &Rc<dyn Fn(EditAction)>,
 ) -> gtk::EditableLabel {
+    // Its default generic role takes no name; a text box is read with its time.
     let time = gtk::EditableLabel::builder()
         .text(NO_TIME)
         .css_classes(["numeric"])
         .valign(gtk::Align::Center)
+        .accessible_role(gtk::AccessibleRole::TextBox)
         .build();
     time.set_width_chars(7);
     // GtkText asks for its own wide natural width otherwise.
     time.set_max_width_chars(7);
     time.set_alignment(0.5);
     tooltip::name_control(&time, name);
+    time.update_property(&[gtk::accessible::Property::Description(&i18n(
+        "Press Enter to type a time",
+    ))]);
     let act = Rc::clone(act);
     let shown = Rc::clone(shown);
     time.connect_editing_notify(move |time| {
