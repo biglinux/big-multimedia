@@ -11,10 +11,6 @@ use gtk::glib;
 use super::EditAction;
 use crate::i18n::i18n;
 
-/// A rail button whose changes the saved video does not take: Adwaita's dim
-/// level, which the panel's own `.dimmed` (90%, for text) would barely show.
-const UNSAVED_OPACITY: f64 = 0.55;
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tool {
     Picture,
@@ -41,7 +37,7 @@ impl Tool {
             Self::Borders => "zoom-in-symbolic",
             Self::Effects => "applications-graphics-symbolic",
             Self::Sound => "audio-speakers-symbolic",
-            Self::Pauses => "media-playlist-consecutive-symbolic",
+            Self::Pauses => "media-playback-pause-symbolic",
             Self::Stabilize => "camera-video-symbolic",
         }
     }
@@ -57,42 +53,23 @@ impl Tool {
         }
     }
 
-    /// Whether the saved video takes this tool's changes: of the tools, only
-    /// Picture's color reading reaches the converter.
-    fn saved(self) -> bool {
-        matches!(self, Self::Picture)
-    }
-
-    /// Why the saved video cannot take this tool's changes yet, and where the
-    /// person can make them instead.
-    fn limit(self) -> String {
+    /// What the tool changes in the saved video, in one line.
+    fn purpose(self) -> String {
         match self {
-            Self::Picture => i18n(
-                "Brightness, colors and looks are not saved yet: Big Video Converter does not take them from the player.",
-            ),
-            Self::Borders => i18n(
-                "Cropping, rotating and mirroring are not saved yet: Big Video Converter does not take them from the player. Its own editor crops and rotates.",
-            ),
-            Self::Effects => i18n(
-                "Effects are not saved yet: Big Video Converter does not take them from the player.",
-            ),
-            Self::Sound => i18n(
-                "Sound changes are not saved yet: Big Video Converter does not take them from the player.",
-            ),
-            Self::Pauses => i18n(
-                "Big Video Converter finds the pauses: save, then use Find Pauses in its editor.",
-            ),
-            Self::Stabilize => i18n(
-                "Big Video Converter stabilizes the picture: save, then turn on Stabilization in its editor.",
-            ),
+            Self::Picture => i18n("Brightness, colors and ready-made looks."),
+            Self::Borders => i18n("Crop, turn and mirror the picture."),
+            Self::Effects => i18n("Make the picture cleaner or give it a look."),
+            Self::Sound => i18n("Shape the sound and keep it in step with the picture."),
+            Self::Pauses => i18n("Take the silent pauses between words out of the video."),
+            Self::Stabilize => i18n("Steady a shaky picture."),
         }
     }
 }
 
-/// `tool`'s limit, as a line over its page.
-pub(super) fn limit_note(tool: Tool) -> gtk::Label {
+/// `tool`'s purpose, as a line over its page.
+pub(super) fn purpose_note(tool: Tool) -> gtk::Label {
     gtk::Label::builder()
-        .label(tool.limit())
+        .label(tool.purpose())
         .wrap(true)
         .xalign(0.0)
         .css_classes(["panel-backed"])
@@ -127,12 +104,6 @@ impl ToolRail {
             .map(|tool| {
                 let button =
                     tooltip::icon_toggle_button(tool.icon(), &tool.title(), false, &["flat"]);
-                if !tool.saved() {
-                    let unsaved = i18n("Not saved yet");
-                    button.set_opacity(UNSAVED_OPACITY);
-                    button.set_tooltip_text(Some(&format!("{}\n{unsaved}", tool.title())));
-                    button.update_property(&[gtk::accessible::Property::Description(&unsaved)]);
-                }
                 let act = Rc::clone(act);
                 let syncing = Rc::clone(&syncing);
                 button.connect_toggled(move |button| {
@@ -204,15 +175,13 @@ pub(super) struct CardPlace {
     pub(super) width: i32,
 }
 
-/// The card of the open tool: its title, whether the saved video takes its
-/// changes, a close button and its page.
+/// The card of the open tool: its title, a close button and its page.
 pub(super) struct EditCard {
     pub(super) revealer: gtk::Revealer,
     /// The width it takes where the window has room.
     width: i32,
     card: gtk::Box,
     title: gtk::Label,
-    unsaved: gtk::Label,
     close: gtk::Button,
     scroller: gtk::ScrolledWindow,
 }
@@ -223,10 +192,6 @@ impl EditCard {
             .hexpand(true)
             .xalign(0.0)
             .css_classes(["heading"])
-            .build();
-        let unsaved = gtk::Label::builder()
-            .label(i18n("Not saved yet"))
-            .css_classes(["caption-heading", "warning"])
             .build();
         let close = tooltip::icon_button(
             "window-close-symbolic",
@@ -245,7 +210,6 @@ impl EditCard {
             .margin_end(8)
             .build();
         top.append(&title);
-        top.append(&unsaved);
         top.append(&close);
         let (card, scroller, revealer) = super::super::panel::side_card(
             &top,
@@ -292,7 +256,6 @@ impl EditCard {
             width,
             card,
             title,
-            unsaved,
             close,
             scroller,
         }
@@ -306,7 +269,6 @@ impl EditCard {
     pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, note: &gtk::Label, place: CardPlace) {
         self.place(place);
         self.title.set_label(&tool.title());
-        self.unsaved.set_visible(!tool.saved());
         big_gtk_kit::accessible::relate(
             &self.card,
             gtk::AccessibleRelation::DescribedBy,

@@ -18,7 +18,10 @@ mod vf_row;
 pub(crate) use filter_specs::{
     TEMPERATURE_VF_LABEL, colortemp_vf, temperature_kelvin, temperature_position, vf_entries,
 };
-pub(crate) use groups_shader::{apply_saved_enhancement, put_enhancement, saved_enhancement};
+pub(crate) use groups_shader::{
+    apply_saved_enhancement, job_shader_effects, put_enhancement, saved_enhancement,
+};
+pub(crate) use groups_vf::job_effect;
 
 use std::sync::Arc;
 

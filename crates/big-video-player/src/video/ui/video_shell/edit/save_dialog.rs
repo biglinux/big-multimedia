@@ -28,6 +28,8 @@ pub(super) struct SaveRequest {
     pub(super) recolor: bool,
     /// Every change from normal the player shows.
     pub(super) player_changes: Vec<Adjustment>,
+    /// What edit mode's own tools ask of the saved video.
+    pub(super) tools: super::save_plan::ToolChoices,
 }
 
 /// The dialog's page and the rows that change with the choices.
@@ -119,7 +121,7 @@ impl SaveForm {
             (
                 i18n("Continue in Video Converter"),
                 i18n(
-                    "Big Video Converter opens with the video and the parts to keep; convert there. You can close it: the player keeps playing.",
+                    "Big Video Converter opens with the video and your edits; convert there. You can close it: the player keeps playing.",
                 ),
                 i18n("Install Big Video Converter to save the video."),
             )
@@ -140,7 +142,7 @@ impl SaveForm {
             format!(
                 "{converter} {}",
                 i18n(
-                    "The colors are read as you chose, so the video is made again: it takes longer."
+                    "Your changes go into the picture, so the video is made again: it takes longer."
                 )
             )
         } else {
@@ -173,6 +175,7 @@ impl SaveChoice {
             sound_from_parts: self.from_parts.get(),
             recolor: self.request.recolor,
             player_changes: &self.request.player_changes,
+            tools: self.request.tools,
         })
     }
 }

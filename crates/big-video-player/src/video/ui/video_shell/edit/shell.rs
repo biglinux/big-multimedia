@@ -9,6 +9,7 @@ use crate::i18n::i18n;
 use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
+use big_media_runtime::converter_handoff::{self, JobRange, JobSource, VideoJob};
 
 use super::super::adjustments::Adjustment;
 use super::super::{VideoShell, VideoShellInput};
@@ -16,7 +17,8 @@ use super::clock::step_frames;
 use super::parts::Edge;
 use super::save_dialog::{SaveRequest, present_save_dialog};
 use super::save_plan::{SaveTarget, leaves_out};
-use super::tools::{CardPlace, limit_note};
+use super::save_plan::{ToolChoices, job_adjust};
+use super::tools::{CardPlace, purpose_note};
 use super::{EditAction, Tool};
 
 /// Between a tool's card and the rail, and between the card and the
@@ -42,7 +44,11 @@ impl VideoShell {
             EditAction::Escape if self.edit.tool.is_some() => self.put_tool_away(),
             EditAction::Leave | EditAction::Escape => self.leave_edit(),
             EditAction::Handoff { program, ranges } => {
-                self.open_in_converter(program, &ranges);
+                if program == converter_handoff::VIDEO_CONVERTER {
+                    self.hand_video_job(&ranges);
+                } else {
+                    self.open_in_converter(program, &ranges);
+                }
                 self.leave_edit();
             }
             // Left: the controls bar shrinking back to its own height.
@@ -309,8 +315,49 @@ impl VideoShell {
     pub(in crate::video::ui::video_shell) fn drop_edit_for_new_file(&mut self) {
         self.edit.parts.clear();
         self.edit.mode = super::PartsMode::Keep;
+        self.edit.choices.set(ToolChoices::default());
         if self.edit.active.get() {
             self.leave_edit();
+        }
+    }
+
+    /// Hand the playing file to Big Video Converter as a job keeping `ranges`
+    /// (all when empty), with every change the player and the tools made.
+    fn hand_video_job(&self, ranges: &[(f64, f64)]) {
+        let Some(path) = self.current_local_input() else {
+            self.notify(&i18n("Cannot export a network stream"));
+            return;
+        };
+        let Some(mpv) = self.mpv.borrow().clone() else {
+            return;
+        };
+        let size = match std::fs::metadata(&path) {
+            Ok(metadata) => metadata.len(),
+            Err(error) => {
+                log::warn!("could not read {}: {error}", path.display());
+                self.notify(&i18n("The video file could not be read"));
+                return;
+            }
+        };
+        let source = JobSource {
+            path,
+            size,
+            duration: self.edit.parts.duration(),
+        };
+        let ranges = ranges
+            .iter()
+            .map(|&(start, end)| JobRange { start, end })
+            .collect();
+        let mut job = VideoJob::new(source, ranges);
+        let colors = self.video_transform.source_colors();
+        job.adjust = job_adjust(
+            &self.player_changes(),
+            (colors != "auto").then_some(colors),
+            crate::video::ui::filters::job_shader_effects(&mpv),
+            self.edit.choices.get(),
+        );
+        if let Some(failure) = converter_handoff::hand_job(&job) {
+            self.notify(&failure);
         }
     }
 
@@ -331,15 +378,14 @@ impl VideoShell {
         if tool == Tool::Picture {
             page.append(&self.color_reading(&mpv));
         }
-        let disabled: Option<gtk::Widget> = match tool {
-            Tool::Picture => Some(media_adjust::build_picture_section(
+        let note = purpose_note(tool);
+        page.append(&note);
+        let controls: gtk::Widget = match tool {
+            Tool::Picture => media_adjust::build_picture_section(
                 &mpv,
                 self.video_paintable().map(|video| video.current_image()),
-            )),
-            Tool::Borders => Some(media_adjust::build_framing_section(
-                &mpv,
-                &self.video_transform,
-            )),
+            ),
+            Tool::Borders => media_adjust::build_framing_section(&mpv, &self.video_transform),
             Tool::Effects => {
                 let controller = VideoFiltersDialog::builder()
                     .launch(VideoFiltersDialogInit {
@@ -349,16 +395,20 @@ impl VideoShell {
                     .detach();
                 let widget = controller.widget().clone().upcast();
                 self.edit.effects = Some(controller);
-                Some(widget)
+                widget
             }
-            Tool::Sound | Tool::Pauses | Tool::Stabilize => None,
+            Tool::Sound => big_media_runtime::audio_effects::create_equalizer_content(
+                &self.settings,
+                Some(mpv),
+                Some(std::rc::Rc::new(|| {
+                    super::super::send_to_shell(VideoShellInput::RefreshAdjustments);
+                })),
+            )
+            .upcast(),
+            Tool::Pauses => super::tool_pages::pauses_page(&self.edit.choices),
+            Tool::Stabilize => super::tool_pages::stabilize_page(&self.edit.choices),
         };
-        let note = limit_note(tool);
-        page.append(&note);
-        if let Some(controls) = disabled {
-            controls.set_sensitive(false);
-            page.append(&controls);
-        }
+        page.append(&controls);
         self.edit
             .card
             .open(tool, page.upcast_ref(), &note, self.card_place());
@@ -430,6 +480,7 @@ impl VideoShell {
             duration: self.edit.parts.duration(),
             recolor: self.video_transform.source_colors() != "auto",
             player_changes: self.player_changes(),
+            tools: self.edit.choices.get(),
         };
         let input = sender.input_sender().clone();
         present_save_dialog(root, request, move |plan| {

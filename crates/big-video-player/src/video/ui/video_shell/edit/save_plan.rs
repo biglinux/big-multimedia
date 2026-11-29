@@ -3,7 +3,9 @@
 //! the ranges.
 
 use big_media_components::time::playback_time;
-use big_media_runtime::converter_handoff;
+use big_media_runtime::converter_handoff::{
+    self, JobAdjust, JobCrop, JobEffect, JobPauses, JobPicture,
+};
 
 use super::super::adjustments::Adjustment;
 use super::clock::clock_text;
@@ -33,6 +35,8 @@ pub(super) struct SaveCase<'a> {
     pub(super) recolor: bool,
     /// Every change from normal the player shows.
     pub(super) player_changes: &'a [Adjustment],
+    /// What edit mode's own tools ask of the saved video.
+    pub(super) tools: ToolChoices,
 }
 
 /// The rows the dialog shows and what Save hands over.
@@ -55,23 +59,141 @@ pub(super) struct SavePlan {
 }
 
 /// Whether a file saved as `target` leaves out `change`, which the player
-/// shows: the converter takes the parts and the color reading, nothing else,
-/// and sound alone has no picture to change.
+/// shows. A video takes the picture, its effects and the sound's equalizer and
+/// delay; zoom and enlargement only fit the picture to the window, and the
+/// audio converter takes the parts alone. Sound alone has no picture to change.
 pub(super) fn leaves_out(change: &Adjustment, target: SaveTarget) -> bool {
     match change {
-        Adjustment::SourceColors(_) | Adjustment::SleepTimer(_) => false,
-        Adjustment::Equalizer { .. } | Adjustment::Speed(_) => true,
-        Adjustment::Picture(_)
+        Adjustment::SourceColors(_)
+        | Adjustment::SleepTimer(_)
+        | Adjustment::Picture(_)
         | Adjustment::Temperature(_)
-        | Adjustment::Zoom { .. }
         | Adjustment::Rotation(_)
         | Adjustment::Flip { .. }
         | Adjustment::Crop { .. }
-        | Adjustment::VideoEffects(_)
+        | Adjustment::AudioDelay(_) => false,
+        Adjustment::Speed(_) => true,
+        Adjustment::Equalizer { .. } => target == SaveTarget::Sound,
+        Adjustment::Zoom { .. }
         | Adjustment::ImageEnhancement(_)
-        | Adjustment::AudioDelay(_)
         | Adjustment::SubtitleDelay(_) => target == SaveTarget::Video,
+        Adjustment::VideoEffects(entries) => {
+            target == SaveTarget::Video
+                && entries
+                    .iter()
+                    .any(|entry| crate::video::ui::filters::job_effect(entry).is_none())
+        }
     }
+}
+
+/// Whether a saved video takes `change` into its picture or sound, so the
+/// converter makes it again instead of copying it.
+fn changes_the_file(change: &Adjustment) -> bool {
+    match change {
+        Adjustment::Picture(_)
+        | Adjustment::Temperature(_)
+        | Adjustment::Rotation(_)
+        | Adjustment::Flip { .. }
+        | Adjustment::Crop { .. }
+        | Adjustment::Equalizer { .. }
+        | Adjustment::AudioDelay(_) => true,
+        Adjustment::VideoEffects(_) => !leaves_out(change, SaveTarget::Video),
+        Adjustment::SourceColors(_)
+        | Adjustment::Zoom { .. }
+        | Adjustment::Speed(_)
+        | Adjustment::SubtitleDelay(_)
+        | Adjustment::ImageEnhancement(_)
+        | Adjustment::SleepTimer(_) => false,
+    }
+}
+
+/// What edit mode's own tools add to a saved video.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct ToolChoices {
+    pub(super) stabilize: bool,
+    /// Remove the pauses longer than this many seconds.
+    pub(super) min_pause: Option<f64>,
+}
+
+/// The voice detector's sensitivity the converter's Find Pauses starts at.
+const PAUSE_SENSITIVITY: u8 = 3;
+
+/// The player's `changes` and the tools' `choices` as a video job carries
+/// them; `shader` holds the GPU effects (smooth gradients, sharpness), which
+/// mpv runs before and after its filter chain.
+pub(super) fn job_adjust(
+    changes: &[Adjustment],
+    source_colors: Option<&str>,
+    shader: (Option<JobEffect>, Option<JobEffect>),
+    choices: ToolChoices,
+) -> JobAdjust {
+    let (deband, sharpness) = shader;
+    let mut adjust = JobAdjust {
+        source_colors: source_colors.map(str::to_owned),
+        stabilize: choices.stabilize,
+        remove_pauses: choices.min_pause.map(|min_pause| JobPauses {
+            min_pause,
+            sensitivity: PAUSE_SENSITIVITY,
+        }),
+        ..JobAdjust::default()
+    };
+    adjust.effects.extend(deband);
+    for change in changes {
+        match change {
+            Adjustment::Picture([contrast, brightness, gamma, saturation, hue]) => {
+                adjust.picture = Some(JobPicture {
+                    brightness: *brightness,
+                    contrast: *contrast,
+                    saturation: *saturation,
+                    gamma: *gamma,
+                    hue: *hue,
+                });
+            }
+            Adjustment::Temperature(entry) => {
+                use crate::video::ui::filters::{temperature_kelvin, temperature_position};
+                adjust.temperature = Some(temperature_kelvin(temperature_position(entry)));
+            }
+            Adjustment::Crop { crop, .. } => adjust.crop = job_crop(crop),
+            Adjustment::Rotation(degrees) => adjust.rotation = Some(degrees.rem_euclid(360)),
+            Adjustment::Flip {
+                horizontal,
+                vertical,
+            } => {
+                adjust.flip_h = *horizontal;
+                adjust.flip_v = *vertical;
+            }
+            Adjustment::VideoEffects(entries) => adjust.effects.extend(
+                entries
+                    .iter()
+                    .filter_map(|entry| crate::video::ui::filters::job_effect(entry)),
+            ),
+            Adjustment::Equalizer { bands, .. } => {
+                adjust.equalizer = Some(big_media_runtime::audio_effects::parse_eq_bands(bands));
+            }
+            Adjustment::AudioDelay(seconds) => adjust.audio_delay = Some(*seconds),
+            Adjustment::SourceColors(_)
+            | Adjustment::Zoom { .. }
+            | Adjustment::Speed(_)
+            | Adjustment::SubtitleDelay(_)
+            | Adjustment::ImageEnhancement(_)
+            | Adjustment::SleepTimer(_) => {}
+        }
+    }
+    adjust.effects.extend(sharpness);
+    adjust
+}
+
+/// mpv's `video-crop`, `WxH+X+Y` in source pixels, as a job's rectangle.
+fn job_crop(crop: &str) -> Option<JobCrop> {
+    let (size, offset) = crop.split_once('+')?;
+    let (width, height) = size.split_once('x')?;
+    let (x, y) = offset.split_once('+')?;
+    Some(JobCrop {
+        x: x.parse().ok()?,
+        y: y.parse().ok()?,
+        width: width.parse().ok()?,
+        height: height.parse().ok()?,
+    })
 }
 
 pub(super) fn offer(case: &SaveCase) -> SavePlan {
@@ -91,7 +213,10 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
         nothing_left: use_parts && ranges.is_empty(),
         source_choice: case.target == SaveTarget::Sound && !case.parts.is_empty(),
         summary: summary(case, use_parts.then_some(ranges.as_slice())),
-        remade: case.target == SaveTarget::Video && case.recolor,
+        remade: case.target == SaveTarget::Video
+            && (case.recolor
+                || case.tools.stabilize
+                || case.player_changes.iter().any(changes_the_file)),
         left_out: case
             .player_changes
             .iter()
@@ -171,6 +296,7 @@ mod tests {
             sound_from_parts,
             recolor: false,
             player_changes: &[],
+            tools: ToolChoices::default(),
         })
     }
 
@@ -335,23 +461,32 @@ mod tests {
             sound_from_parts: true,
             recolor: true,
             player_changes: &[],
+            tools: ToolChoices::default(),
         };
         assert!(offer(&case(SaveTarget::Video)).remade);
         assert!(!offer(&case(SaveTarget::Sound)).remade);
     }
 
-    /// Oracle: the converter takes the parts and the color reading only
-    /// (`converter_handoff`'s arguments), and sound alone has no picture.
+    /// Oracle: Big Video Converter's docs/player-job.md lists what a video
+    /// job carries; the audio converter takes the parts alone, and sound
+    /// alone has no picture.
     #[test]
     fn player_changes_left_out() {
         let effects = Adjustment::VideoEffects(vec!["@monochrome:lavfi=[monochrome]".into()]);
+        let unknown = Adjustment::VideoEffects(vec!["@colorize:lavfi=[colorize=hue=120]".into()]);
         let picture = Adjustment::Picture([0, 10, 0, 0, 0]);
         let speed = Adjustment::Speed(1.5);
+        let equalizer = Adjustment::Equalizer {
+            bands: "3,0,0,0,0,0,0,0,0,0".into(),
+            preset: String::new(),
+        };
         let changes = [
             Adjustment::SourceColors(1),
             effects.clone(),
+            unknown.clone(),
             picture.clone(),
             speed.clone(),
+            equalizer.clone(),
             Adjustment::SleepTimer(60),
         ];
         let left_out = |target| {
@@ -363,14 +498,18 @@ mod tests {
                 sound_from_parts: true,
                 recolor: true,
                 player_changes: &changes,
+                tools: ToolChoices::default(),
             })
             .left_out
         };
         assert_eq!(
             left_out(SaveTarget::Video),
-            [effects.label(), picture.label(), speed.label()]
+            [unknown.label(), speed.label()]
         );
-        assert_eq!(left_out(SaveTarget::Sound), [speed.label()]);
+        assert_eq!(
+            left_out(SaveTarget::Sound),
+            [speed.label(), equalizer.label()]
+        );
     }
 
     #[test]
@@ -382,5 +521,62 @@ mod tests {
         assert!(sound.nothing_left);
         let whole_sound = plan(SaveTarget::Sound, PartsMode::Remove, &whole, false);
         assert!(!whole_sound.nothing_left);
+    }
+
+    /// Oracle: docs/player-job.md's fields, from the player's own values:
+    /// mpv's equalizer order (contrast, brightness, gamma, saturation, hue),
+    /// `video-crop` as `WxH+X+Y`, and the effects in mpv's order, smooth
+    /// gradients before the filter chain and sharpness after it.
+    #[test]
+    fn job_carries_the_player_changes() {
+        let changes = [
+            Adjustment::Picture([-5, 10, 20, 35, 0]),
+            Adjustment::Crop {
+                margins: crate::video::ui::media_adjust::CropMargins::default(),
+                crop: "1920x800+0+140".into(),
+            },
+            Adjustment::Rotation(-90),
+            Adjustment::VideoEffects(vec![
+                "@gblur:lavfi=[gblur=sigma=5.0]".into(),
+                "@colorize:lavfi=[colorize=hue=120]".into(),
+            ]),
+            Adjustment::AudioDelay(0.25),
+            Adjustment::Speed(1.5),
+        ];
+        let deband = JobEffect {
+            id: "smooth_gradients",
+            level: None,
+        };
+        let sharpness = JobEffect {
+            id: "sharpness",
+            level: Some(50.0),
+        };
+        let choices = ToolChoices {
+            stabilize: true,
+            min_pause: Some(1.0),
+        };
+        let adjust = job_adjust(
+            &changes,
+            Some("pq"),
+            (Some(deband), Some(sharpness)),
+            choices,
+        );
+        assert_eq!(
+            serde_json::to_value(&adjust).unwrap(),
+            serde_json::json!({
+                "source_colors": "pq",
+                "picture": {"brightness": 10, "contrast": -5, "saturation": 35, "gamma": 20, "hue": 0},
+                "crop": {"x": 0, "y": 140, "width": 1920, "height": 800},
+                "rotation": 270,
+                "effects": [
+                    {"id": "smooth_gradients"},
+                    {"id": "blur", "level": 5.0},
+                    {"id": "sharpness", "level": 50.0}
+                ],
+                "audio_delay": 0.25,
+                "stabilize": true,
+                "remove_pauses": {"min_pause": 1.0, "sensitivity": 3}
+            })
+        );
     }
 }

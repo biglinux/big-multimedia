@@ -16,6 +16,7 @@ mod save_dialog;
 mod save_plan;
 mod shell;
 mod strip;
+mod tool_pages;
 mod tools;
 
 pub(super) use parts::{Edge, PartsMode};
@@ -88,6 +89,8 @@ pub(super) struct EditMode {
     effects: Option<relm4::Controller<crate::video::ui::filters::VideoFiltersDialog>>,
     /// Play the part: pause when playback reaches this time.
     play_until: Option<f64>,
+    /// What the Stabilize and Find Pauses tools ask of the saved video.
+    choices: Rc<Cell<save_plan::ToolChoices>>,
 }
 
 impl EditMode {
@@ -105,6 +108,7 @@ impl EditMode {
             tool: None,
             effects: None,
             play_until: None,
+            choices: Rc::default(),
         }
     }
 
