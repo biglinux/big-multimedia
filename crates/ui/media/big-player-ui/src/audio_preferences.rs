@@ -6,7 +6,9 @@ use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 
-use crate::preference_rows::{add_combo_row, add_entry_row, add_spin_int_row, add_switch_row};
+use crate::preference_rows::{
+    add_combo_row, add_entry_row, add_spin_int_row, add_switch_row, percent_text,
+};
 
 /// Live-player callbacks invoked by the generic audio preferences page.
 #[derive(Clone)]
@@ -104,7 +106,7 @@ pub fn create_player_audio_page(
 
     let volume_actions = actions.clone();
     let volume_max_range = Settings::VOLUME_MAX_PERCENT_RANGE;
-    add_spin_int_row(
+    let volume_max = add_spin_int_row(
         &sound_group,
         &i18n("Maximum Volume"),
         &i18n("Above 100% helps with quiet recordings but may distort"),
@@ -119,6 +121,11 @@ pub fn create_player_audio_page(
             }
         },
     );
+    volume_max.connect_output(|row| {
+        row.set_text(&percent_text(row.value()));
+        true
+    });
+    volume_max.connect_input(|row| Some(percent_value(&row.text()).ok_or(())));
     page.add(&sound_group);
 
     let language_group = adw::PreferencesGroup::builder()
@@ -174,4 +181,32 @@ pub fn create_player_audio_page(
     page.add(&output_group);
 
     page
+}
+
+/// The number in `text`, a percentage typed with or without its sign on
+/// either side.
+fn percent_value(text: &str) -> Option<f64> {
+    text.trim_matches(|c: char| c == '%' || c.is_whitespace())
+        .parse()
+        .ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::percent_value;
+
+    #[test]
+    fn percent_value_ignores_its_sign() {
+        for (text, expected) in [
+            ("150%", Some(150.0)),
+            ("150 %", Some(150.0)),
+            ("%150", Some(150.0)),
+            (" 120 ", Some(120.0)),
+            ("", None),
+            ("%", None),
+            ("loud", None),
+        ] {
+            assert_eq!(percent_value(text), expected, "{text:?}");
+        }
+    }
 }
