@@ -9,11 +9,10 @@ use adw::prelude::*;
 use gtk::glib;
 
 use crate::i18n::i18n;
+use crate::video::ui::video_shell::panel_holding;
 
 /// How long the panel stays aside after the slider last moved.
 const SETTLE: Duration = Duration::from_millis(900);
-/// The style class of the settings panel's card.
-const PANEL_CLASS: &str = "settings-panel";
 
 /// One level row: its root goes in a boxed list.
 pub(crate) struct LevelRow {
@@ -200,7 +199,7 @@ fn come_back_later(row: &gtk::ListBoxRow, settle: &big_gtk_kit::timer::OnceTimer
 
 /// Make everything in the panel but `row` see-through, or show it all again.
 fn set_aside(row: &gtk::ListBoxRow, aside: bool) {
-    let Some(card) = panel_card(row) else {
+    let Some(card) = row.parent().as_ref().and_then(panel_holding) else {
         return;
     };
     let opacity = if aside { 0.0 } else { 1.0 };
@@ -223,18 +222,6 @@ fn set_aside(row: &gtk::ListBoxRow, aside: bool) {
         card.remove_css_class("peek");
         row.remove_css_class("keep");
     }
-}
-
-/// The settings panel's card holding `widget`.
-fn panel_card(widget: &impl IsA<gtk::Widget>) -> Option<gtk::Widget> {
-    let mut current = widget.as_ref().parent();
-    while let Some(widget) = current {
-        if widget.has_css_class(PANEL_CLASS) {
-            return Some(widget);
-        }
-        current = widget.parent();
-    }
-    None
 }
 
 #[cfg(test)]

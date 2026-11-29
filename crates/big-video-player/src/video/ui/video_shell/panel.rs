@@ -158,7 +158,7 @@ impl SettingsPanel {
         // again or Esc closes it.
         top.append(&title);
 
-        let (card, scroller, revealer) = side_card(&top, &["settings-panel"]);
+        let (card, scroller, revealer) = side_card(&top, &[SETTINGS_PANEL]);
         card.update_property(&[gtk::accessible::Property::Label(&i18n("Main Menu"))]);
         revealer.set_margin_end(8);
 
@@ -267,6 +267,16 @@ impl SettingsPanel {
     pub(super) fn is_open(&self) -> bool {
         self.revealer.reveals_child()
     }
+}
+
+/// The style class of every card beside the video: the settings panel, the
+/// playlist and edit mode's tools.
+pub(crate) const SETTINGS_PANEL: &str = "settings-panel";
+
+/// The card beside the video that holds `widget`, if any.
+pub(crate) fn panel_holding(widget: &gtk::Widget) -> Option<gtk::Widget> {
+    std::iter::successors(Some(widget.clone()), gtk::Widget::parent)
+        .find(|widget| widget.has_css_class(SETTINGS_PANEL))
 }
 
 /// A card over the video at the right edge: `top` over a scroller, in a

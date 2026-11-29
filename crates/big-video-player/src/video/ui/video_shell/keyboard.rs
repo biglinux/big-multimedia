@@ -106,6 +106,19 @@ pub(super) fn wire_keyboard_shortcuts(
             {
                 return glib::Propagation::Stop;
             }
+            // In a card beside the video the arrows move between its
+            // controls, as in a dialog, never seeking or changing the volume.
+            if !in_text
+                && let Some(direction) = arrow_direction(keyval)
+                && let Some(panel) = controller
+                    .widget()
+                    .and_then(|widget| widget.root())
+                    .and_then(|root| gtk::prelude::RootExt::focus(&root))
+                    .and_then(|focus| super::panel::panel_holding(&focus))
+            {
+                panel.child_focus(direction);
+                return glib::Propagation::Stop;
+            }
             shortcuts.handle(keyval, state, in_text)
         }
     });
@@ -356,6 +369,18 @@ fn media_key_action(keyval: gtk::gdk::Key) -> Option<&'static str> {
         MediaKey::Next => "playlist-next",
         MediaKey::Previous => "playlist-prev",
     })
+}
+
+/// The focus direction an arrow key moves in.
+fn arrow_direction(keyval: gtk::gdk::Key) -> Option<gtk::DirectionType> {
+    use gtk::gdk::Key;
+    match keyval {
+        Key::Up | Key::KP_Up => Some(gtk::DirectionType::Up),
+        Key::Down | Key::KP_Down => Some(gtk::DirectionType::Down),
+        Key::Left | Key::KP_Left => Some(gtk::DirectionType::Left),
+        Key::Right | Key::KP_Right => Some(gtk::DirectionType::Right),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

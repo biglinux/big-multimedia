@@ -62,6 +62,7 @@ mod menus;
 mod mpris;
 mod osd;
 mod panel;
+pub(crate) use panel::panel_holding;
 mod playback;
 pub(crate) use playback::is_remote_uri;
 mod playlist_panel;
