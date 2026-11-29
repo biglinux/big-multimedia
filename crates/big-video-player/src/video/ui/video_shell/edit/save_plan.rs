@@ -1,10 +1,12 @@
 //! What the Save dialog offers for the marked parts and what it hands the
-//! converter. No GTK: the dialog shows a [`SavePlan`] and Save sends its
-//! ranges.
+//! converter. No GTK: the dialog shows a [`SavePlan`] and its button sends
+//! the ranges.
 
+use big_media_components::time::playback_time;
 use big_media_runtime::converter_handoff;
 
 use super::parts::{PartsMode, kept_ranges};
+use crate::i18n::{i18n, ni18n};
 
 /// What the person saves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,8 +40,8 @@ pub(super) struct SavePlan {
     pub(super) ranges: Vec<(f64, f64)>,
     /// Sound with parts marked: from the whole video or the parts.
     pub(super) source_choice: bool,
-    /// Video keeping two or more parts: joined or a file each.
-    pub(super) join_choice: bool,
+    /// The new file in one line: its length and what of the video it holds.
+    pub(super) summary: String,
     /// Removing the marked parts leaves nothing to save.
     pub(super) nothing_left: bool,
     /// The video is made again, not copied: slower.
@@ -62,12 +64,59 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
         program,
         nothing_left: use_parts && ranges.is_empty(),
         source_choice: case.target == SaveTarget::Sound && !case.parts.is_empty(),
-        join_choice: case.target == SaveTarget::Video
-            && case.mode == PartsMode::Keep
-            && case.parts.len() > 1,
+        summary: summary(case, use_parts.then_some(ranges.as_slice())),
         remade: case.target == SaveTarget::Video && case.recolor,
         ranges,
     }
+}
+
+/// The length of what `kept` keeps (the whole video when `None`) and which
+/// marked parts make it, as one line.
+fn summary(case: &SaveCase, kept: Option<&[(f64, f64)]>) -> String {
+    use PartsMode::{Keep, Remove};
+    use SaveTarget::{Sound, Video};
+    let length = kept.map_or(case.duration, |kept| {
+        kept.iter().map(|(start, end)| end - start).sum()
+    });
+    let count = case.parts.len() as u64;
+    let text = match (case.target, kept.is_some(), case.mode, case.parts) {
+        (Video, true, Keep, [_]) => i18n("New video: {length}, from {start}–{end}"),
+        (Sound, true, Keep, [_]) => i18n("Sound only: {length}, from {start}–{end}"),
+        (Video, true, Remove, [_]) => i18n("New video: {length}, without {start}–{end}"),
+        (Sound, true, Remove, [_]) => i18n("Sound only: {length}, without {start}–{end}"),
+        (Video, true, Keep, _) => ni18n(
+            "New video: {length}, {count} part joined",
+            "New video: {length}, {count} parts joined",
+            count,
+        ),
+        (Sound, true, Keep, _) => ni18n(
+            "Sound only: {length}, {count} part joined",
+            "Sound only: {length}, {count} parts joined",
+            count,
+        ),
+        (Video, true, Remove, _) => ni18n(
+            "New video: {length}, without {count} part",
+            "New video: {length}, without {count} parts",
+            count,
+        ),
+        (Sound, true, Remove, _) => ni18n(
+            "Sound only: {length}, without {count} part",
+            "Sound only: {length}, without {count} parts",
+            count,
+        ),
+        (Video, false, ..) => i18n("New video: {length}, the whole video"),
+        (Sound, false, ..) => i18n("Sound only: {length}, the whole video"),
+    };
+    let (start, end) = case.parts.first().copied().unwrap_or_default();
+    text.replace("{length}", &whole_seconds(length))
+        .replace("{start}", &whole_seconds(start))
+        .replace("{end}", &whole_seconds(end))
+        .replace("{count}", &count.to_string())
+}
+
+/// `secs` as `M:SS` or `H:MM:SS`, to the nearest second.
+fn whole_seconds(secs: f64) -> String {
+    playback_time(secs.round())
 }
 
 #[cfg(test)]
@@ -93,40 +142,76 @@ mod tests {
     }
 
     /// What the dialog offers in each case: the converter, the pieces it
-    /// keeps, and the "From" and "The parts" rows.
-    type Offered = (&'static str, Vec<(f64, f64)>, bool, bool);
+    /// keeps, the "From" row and the summary line.
+    type Offered = (&'static str, Vec<(f64, f64)>, bool, String);
 
     fn offered(plan: SavePlan) -> Offered {
-        (
-            plan.program,
-            plan.ranges,
-            plan.source_choice,
-            plan.join_choice,
-        )
+        (plan.program, plan.ranges, plan.source_choice, plan.summary)
     }
 
     /// The dialog's cases, from the approved mockup's save states; ranges
-    /// computed by hand for a 60 s video.
+    /// and lengths computed by hand for a 60 s video.
     #[test]
     fn each_case_offers_its_rows() {
         use PartsMode::{Keep, Remove};
         use SaveTarget::{Sound, Video};
         let video = converter_handoff::VIDEO_CONVERTER;
         let audio = converter_handoff::AUDIO_CONVERTER;
+        let line = str::to_owned;
         type Row<'a> = (SaveTarget, PartsMode, &'a [(f64, f64)], bool, Offered);
-        let table: [Row; 7] = [
+        let table: [Row; 8] = [
             // Nothing marked: the whole video.
-            (Video, Keep, &[], false, (video, vec![], false, false)),
+            (
+                Video,
+                Keep,
+                &[],
+                false,
+                (
+                    video,
+                    vec![],
+                    false,
+                    line("New video: 1:00, the whole video"),
+                ),
+            ),
             // One part kept.
             (
                 Video,
                 Keep,
                 &TWO[..1],
                 false,
-                (video, vec![(11.0, 16.0)], false, false),
+                (
+                    video,
+                    vec![(11.0, 16.0)],
+                    false,
+                    line("New video: 0:05, from 0:11–0:16"),
+                ),
             ),
-            // Two parts kept: joined or a file each.
-            (Video, Keep, &TWO, false, (video, TWO.to_vec(), false, true)),
+            // Two parts kept, joined.
+            (
+                Video,
+                Keep,
+                &TWO,
+                false,
+                (
+                    video,
+                    TWO.to_vec(),
+                    false,
+                    line("New video: 0:12, 2 parts joined"),
+                ),
+            ),
+            // One part removed.
+            (
+                Video,
+                Remove,
+                &TWO[..1],
+                false,
+                (
+                    video,
+                    vec![(0.0, 11.0), (16.0, 60.0)],
+                    false,
+                    line("New video: 0:55, without 0:11–0:16"),
+                ),
+            ),
             // Two parts removed: the rest, joined.
             (
                 Video,
@@ -137,7 +222,7 @@ mod tests {
                     video,
                     vec![(0.0, 11.0), (16.0, 40.0), (47.0, 60.0)],
                     false,
-                    false,
+                    line("New video: 0:48, without 2 parts"),
                 ),
             ),
             // Sound from the parts.
@@ -146,12 +231,39 @@ mod tests {
                 Keep,
                 &TWO[..1],
                 true,
-                (audio, vec![(11.0, 16.0)], true, false),
+                (
+                    audio,
+                    vec![(11.0, 16.0)],
+                    true,
+                    line("Sound only: 0:05, from 0:11–0:16"),
+                ),
             ),
             // Sound of the whole video, parts marked.
-            (Sound, Remove, &TWO, false, (audio, vec![], true, false)),
+            (
+                Sound,
+                Remove,
+                &TWO,
+                false,
+                (
+                    audio,
+                    vec![],
+                    true,
+                    line("Sound only: 1:00, the whole video"),
+                ),
+            ),
             // Sound, nothing marked: no choice of where from.
-            (Sound, Keep, &[], true, (audio, vec![], false, false)),
+            (
+                Sound,
+                Keep,
+                &[],
+                true,
+                (
+                    audio,
+                    vec![],
+                    false,
+                    line("Sound only: 1:00, the whole video"),
+                ),
+            ),
         ];
         for (target, mode, parts, from_parts, expected) in table {
             let plan = plan(target, mode, parts, from_parts);

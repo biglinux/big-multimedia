@@ -1,7 +1,6 @@
-//! The Save dialog of edit mode: video or sound only, and what the converter
-//! receives. What the converter decides in its own window (name, folder,
-//! quality, a file per part, track and format) shows here disabled, with the
-//! reason.
+//! The Save dialog of edit mode: video or sound only, a line saying what the
+//! new file holds, and the button that hands it to the converter, which
+//! decides the rest (name, folder, quality, track and format) in its window.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -27,34 +26,32 @@ pub(super) struct SaveRequest {
 struct SaveForm {
     page: BigDialogPage,
     cancel: gtk::Button,
-    save: gtk::Button,
+    proceed: gtk::Button,
     target: adw::ToggleGroup,
     from: adw::ToggleGroup,
-    video: adw::PreferencesGroup,
-    sound: adw::PreferencesGroup,
-    quality: adw::ActionRow,
-    join: adw::ActionRow,
     source: adw::ActionRow,
+    summary: gtk::Label,
     problem: gtk::Label,
     note: gtk::Label,
 }
 
 impl SaveForm {
     fn new(mode: PartsMode) -> Self {
-        let (page, cancel, save) = dialog_page();
+        let (page, cancel, proceed) = dialog_page();
         let target = toggles(
             &i18n("What to save"),
             &[("video", i18n("Video")), ("sound", i18n("Sound only"))],
         );
-        let first = adw::PreferencesGroup::new();
-        first.add(&choice_row(&i18n("What to save"), &target));
-        first.add(&decided_row(
-            &i18n("Name and folder"),
-            &i18n("Chosen in the converter, which opens next"),
-        ));
-
-        let (video, quality, join) = video_group();
-        let (sound, from, source) = sound_group(mode);
+        let (from, source) = source_row(mode);
+        let choices = adw::PreferencesGroup::new();
+        choices.add(&choice_row(&i18n("What to save"), &target));
+        choices.add(&source);
+        let summary = gtk::Label::builder()
+            .wrap(true)
+            .xalign(0.0)
+            .selectable(true)
+            .css_classes(["heading"])
+            .build();
         let problem = gtk::Label::builder()
             .wrap(true)
             .xalign(0.0)
@@ -67,9 +64,8 @@ impl SaveForm {
             .css_classes(["caption", "dimmed"])
             .build();
         for widget in [
-            first.upcast_ref::<gtk::Widget>(),
-            video.upcast_ref(),
-            sound.upcast_ref(),
+            choices.upcast_ref::<gtk::Widget>(),
+            summary.upcast_ref(),
             problem.upcast_ref(),
             note.upcast_ref(),
         ] {
@@ -78,31 +74,23 @@ impl SaveForm {
         Self {
             page,
             cancel,
-            save,
+            proceed,
             target,
             from,
-            video,
-            sound,
-            quality,
-            join,
             source,
+            summary,
             problem,
             note,
         }
     }
 
     fn show(&self, plan: &SavePlan, sound: bool) {
-        self.video.set_visible(!sound);
-        self.sound.set_visible(sound);
-        self.join.set_visible(plan.join_choice);
         self.source.set_visible(plan.source_choice);
-        self.quality.set_subtitle(&if plan.remade {
-            i18n("Chosen in Big Video Converter. The colors are read as you chose, so the video is made again: it takes longer.")
-        } else {
-            i18n("Chosen in Big Video Converter")
-        });
-        let (converter, missing) = if sound {
+        self.summary.set_visible(!plan.nothing_left);
+        self.summary.set_label(&plan.summary);
+        let (proceed, converter, missing) = if sound {
             (
+                i18n("Continue in Audio Converter"),
                 i18n(
                     "Big Audio Converter opens with the sound to save; convert there. You can close it: the player keeps playing.",
                 ),
@@ -110,6 +98,7 @@ impl SaveForm {
             )
         } else {
             (
+                i18n("Continue in Video Converter"),
                 i18n(
                     "Big Video Converter opens with the video and the parts to keep; convert there. You can close it: the player keeps playing.",
                 ),
@@ -128,8 +117,19 @@ impl SaveForm {
         self.problem.set_visible(problem.is_some());
         self.problem
             .set_label(problem.as_deref().unwrap_or_default());
-        self.note.set_label(&converter);
-        self.save.set_sensitive(problem.is_none());
+        let note = if plan.remade {
+            format!(
+                "{converter} {}",
+                i18n(
+                    "The colors are read as you chose, so the video is made again: it takes longer."
+                )
+            )
+        } else {
+            converter
+        };
+        self.note.set_label(&note);
+        self.proceed.set_label(&proceed);
+        self.proceed.set_sensitive(problem.is_none());
     }
 }
 
@@ -157,7 +157,8 @@ impl SaveChoice {
     }
 }
 
-/// Show the dialog on `parent`; Save hands `handoff` the plan to send.
+/// Show the dialog on `parent`; its main button hands `handoff` the plan to
+/// send.
 pub(super) fn present_save_dialog(
     parent: &impl IsA<gtk::Widget>,
     request: SaveRequest,
@@ -179,7 +180,7 @@ pub(super) fn present_save_dialog(
         let dialog = dialog.downgrade();
         move |_| close(&dialog)
     });
-    form.save.connect_clicked({
+    form.proceed.connect_clicked({
         let dialog = dialog.downgrade();
         move |_| {
             handoff(choice.plan());
@@ -231,38 +232,27 @@ fn close(dialog: &big_gtk_kit::dialog::WeakDialog) {
     }
 }
 
-/// The page with Cancel and Save in its header.
+/// The page with Cancel and the button that continues in the converter in
+/// its header.
 fn dialog_page() -> (BigDialogPage, gtk::Button, gtk::Button) {
     let page = BigDialogPage::plain();
     page.header().set_show_start_title_buttons(false);
     page.header().set_show_end_title_buttons(false);
-    let cancel = gtk::Button::builder().label(i18n("Cancel")).build();
-    let save = gtk::Button::builder()
-        .label(i18n("Save"))
+    let cancel = gtk::Button::builder()
+        .label(i18n("Cancel"))
+        .css_classes(["flat"])
+        .build();
+    let proceed = gtk::Button::builder()
         .css_classes(["suggested-action"])
         .build();
     page.header().pack_start(&cancel);
-    page.header().pack_end(&save);
+    page.header().pack_end(&proceed);
     page.content().set_spacing(18);
-    (page, cancel, save)
+    (page, cancel, proceed)
 }
 
-/// The rows of a video: what Big Video Converter decides.
-fn video_group() -> (adw::PreferencesGroup, adw::ActionRow, adw::ActionRow) {
-    let quality = decided_row(&i18n("Quality"), &i18n("Chosen in Big Video Converter"));
-    let join = decided_row(
-        &i18n("The parts"),
-        &i18n("Joined into one video; a file for each part is chosen in Big Video Converter"),
-    );
-    let video = adw::PreferencesGroup::new();
-    video.add(&quality);
-    video.add(&join);
-    (video, quality, join)
-}
-
-/// The rows of sound only: where from, as `mode` words it, and what Big
-/// Audio Converter decides.
-fn sound_group(mode: PartsMode) -> (adw::PreferencesGroup, adw::ToggleGroup, adw::ActionRow) {
+/// Where sound only comes from, as `mode` words the marked parts.
+fn source_row(mode: PartsMode) -> (adw::ToggleGroup, adw::ActionRow) {
     let parts_label = match mode {
         PartsMode::Keep => i18n("Only the marked parts"),
         PartsMode::Remove => i18n("Without the marked parts"),
@@ -273,13 +263,7 @@ fn sound_group(mode: PartsMode) -> (adw::PreferencesGroup, adw::ToggleGroup, adw
     );
     from.set_active_name(Some("parts"));
     let source = choice_row(&i18n("From"), &from);
-    let sound = adw::PreferencesGroup::new();
-    sound.add(&source);
-    sound.add(&decided_row(
-        &i18n("Sound track and format"),
-        &i18n("Chosen in Big Audio Converter"),
-    ));
-    (sound, from, source)
+    (from, source)
 }
 
 /// A row for a choice the person makes here: its title and `choice`.
@@ -287,15 +271,6 @@ fn choice_row(title: &str, choice: &adw::ToggleGroup) -> adw::ActionRow {
     let row = adw::ActionRow::builder().title(title).build();
     row.add_suffix(choice);
     row
-}
-
-/// A row for what the converter decides: its title and the reason, disabled.
-fn decided_row(title: &str, reason: &str) -> adw::ActionRow {
-    adw::ActionRow::builder()
-        .title(title)
-        .subtitle(reason)
-        .sensitive(false)
-        .build()
 }
 
 /// A linked choice named `name`, the first of `choices` active.

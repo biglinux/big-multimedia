@@ -11,6 +11,10 @@ use gtk::glib;
 use super::EditAction;
 use crate::i18n::i18n;
 
+/// A rail button whose changes the saved video does not take: Adwaita's dim
+/// level, which the panel's own `.dimmed` (90%, for text) would barely show.
+const UNSAVED_OPACITY: f64 = 0.55;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tool {
     Picture,
@@ -51,6 +55,12 @@ impl Tool {
             Self::Silences => i18n("Find the Silences"),
             Self::Stabilize => i18n("Stabilize the Picture"),
         }
+    }
+
+    /// Whether the saved video takes this tool's changes: of the tools, only
+    /// Picture's color reading reaches the converter.
+    fn saved(self) -> bool {
+        matches!(self, Self::Picture)
     }
 
     /// Why the saved video cannot take this tool's changes yet, and where the
@@ -116,6 +126,12 @@ impl ToolRail {
             .map(|tool| {
                 let button =
                     tooltip::icon_toggle_button(tool.icon(), &tool.title(), false, &["flat"]);
+                if !tool.saved() {
+                    let unsaved = i18n("Not saved yet");
+                    button.set_opacity(UNSAVED_OPACITY);
+                    button.set_tooltip_text(Some(&format!("{}\n{unsaved}", tool.title())));
+                    button.update_property(&[gtk::accessible::Property::Description(&unsaved)]);
+                }
                 let act = Rc::clone(act);
                 let syncing = Rc::clone(&syncing);
                 button.connect_toggled(move |button| {
@@ -144,20 +160,27 @@ impl ToolRail {
     }
 }
 
-/// The card of the open tool: its title, a close button and its page.
+/// The card of the open tool: its title, whether the saved video takes its
+/// changes, a close button and its page.
 pub(super) struct EditCard {
     pub(super) revealer: gtk::Revealer,
     card: gtk::Box,
     title: gtk::Label,
+    unsaved: gtk::Label,
     scroller: gtk::ScrolledWindow,
 }
 
 impl EditCard {
     pub(super) fn new(act: &Rc<dyn Fn(EditAction)>, width: i32) -> Self {
         let title = gtk::Label::builder()
-            .hexpand(true)
             .xalign(0.0)
             .css_classes(["heading"])
+            .build();
+        let unsaved = gtk::Label::builder()
+            .label(i18n("Not saved yet"))
+            .hexpand(true)
+            .xalign(0.0)
+            .css_classes(["caption-heading", "warning"])
             .build();
         let close = tooltip::icon_button(
             "window-close-symbolic",
@@ -176,6 +199,7 @@ impl EditCard {
             .margin_end(8)
             .build();
         top.append(&title);
+        top.append(&unsaved);
         top.append(&close);
         let (card, scroller, revealer) =
             super::super::panel::side_card(&top, &["settings-panel", "edit-card"]);
@@ -197,6 +221,7 @@ impl EditCard {
             revealer,
             card,
             title,
+            unsaved,
             scroller,
         }
     }
@@ -208,6 +233,7 @@ impl EditCard {
         self.revealer.set_margin_bottom(bottom);
         self.revealer.set_margin_end(end);
         self.title.set_label(&tool.title());
+        self.unsaved.set_visible(!tool.saved());
         self.card
             .update_property(&[gtk::accessible::Property::Label(&tool.title())]);
         let wrapper = super::super::panel::page_box();
