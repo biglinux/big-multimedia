@@ -1,10 +1,17 @@
 //! Hand files to the BigLinux converter GUIs. The players do no conversion of
-//! their own: cuts marked in a player travel as `--segments=START-END,...`
-//! (seconds), which both GUIs read into their queue before the user converts,
-//! and the video converter takes `--source-hdr=pq|hlg|sdr` for a file whose
-//! colors the user told the player how to read.
+//! their own. A video edited in the player travels as a job file
+//! ([`VideoJob`], the format Big Video Converter's `docs/player-job.md`
+//! describes); otherwise cuts travel as `--segments=START-END,...` (seconds),
+//! which both GUIs read into their queue before the user converts, and the
+//! video converter takes `--source-hdr=pq|hlg|sdr` for a file whose colors the
+//! user told the player how to read.
+
+use std::ffi::{OsStr, OsString};
+use std::os::unix::fs::DirBuilderExt;
+use std::path::PathBuf;
 
 use gdk::prelude::*;
+use serde::Serialize;
 
 use crate::i18n::i18n;
 
@@ -28,6 +35,155 @@ pub fn open(
     cuts: &[(f64, f64)],
     source_hdr: Option<&str>,
 ) -> Option<String> {
+    start(program, &converter_args(cuts, source_hdr), paths)
+}
+
+/// A video edited in the player, as Big Video Converter takes it: the
+/// format its `docs/player-job.md` describes, version 1.
+#[derive(Debug, Serialize)]
+pub struct VideoJob {
+    version: u32,
+    pub source: JobSource,
+    /// The parts to keep, sorted and disjoint; empty keeps the whole video.
+    pub ranges: Vec<JobRange>,
+    ranges_mode: &'static str,
+    pub adjust: JobAdjust,
+}
+
+impl VideoJob {
+    /// A job keeping `ranges` of `source`, with nothing adjusted yet.
+    #[must_use]
+    pub fn new(source: JobSource, ranges: Vec<JobRange>) -> Self {
+        Self {
+            version: 1,
+            source,
+            ranges,
+            ranges_mode: "keep",
+            adjust: JobAdjust::default(),
+        }
+    }
+}
+
+/// The file the job edits, as it was when the player saved.
+#[derive(Debug, Serialize)]
+pub struct JobSource {
+    pub path: PathBuf,
+    pub size: u64,
+    /// Seconds.
+    pub duration: f64,
+}
+
+/// One part, in seconds.
+#[derive(Debug, Serialize)]
+pub struct JobRange {
+    pub start: f64,
+    pub end: f64,
+}
+
+/// What the player changed; a field left empty is not sent, so the converter
+/// leaves that part of the picture or sound as it is.
+#[derive(Debug, Default, Serialize)]
+pub struct JobAdjust {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_colors: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub picture: Option<JobPicture>,
+    /// Kelvin.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub temperature: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub crop: Option<JobCrop>,
+    /// Degrees clockwise: 0, 90, 180 or 270.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rotation: Option<i64>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub flip_h: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub flip_v: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub effects: Vec<JobEffect>,
+    /// Ten gains in dB, 31 Hz to 16 kHz.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub equalizer: Option<[f64; 10]>,
+    /// Seconds; positive plays the sound later.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audio_delay: Option<f64>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub stabilize: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remove_pauses: Option<JobPauses>,
+}
+
+/// mpv's video equalizer, each from -100 to 100.
+#[derive(Debug, Serialize)]
+pub struct JobPicture {
+    pub brightness: i64,
+    pub contrast: i64,
+    pub saturation: i64,
+    pub gamma: i64,
+    pub hue: i64,
+}
+
+/// A rectangle of the source frame, in its pixels.
+#[derive(Debug, Serialize)]
+pub struct JobCrop {
+    pub x: i64,
+    pub y: i64,
+    pub width: i64,
+    pub height: i64,
+}
+
+/// An effect by the name the converter knows, with its level when it has one.
+#[derive(Debug, Serialize)]
+pub struct JobEffect {
+    pub id: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub level: Option<f64>,
+}
+
+/// Which pauses to remove: those longer than `min_pause` seconds, heard as
+/// `sensitivity` (1 to 5) tells the converter's voice detector.
+#[derive(Debug, Serialize)]
+pub struct JobPauses {
+    pub min_pause: f64,
+    pub sensitivity: u8,
+}
+
+/// Hand `job` to Big Video Converter: written where it reads jobs, then
+/// opened with `--job`. Returns what to tell the person when it failed.
+pub fn hand_job(job: &VideoJob) -> Option<String> {
+    match write_job(job) {
+        Ok(path) => {
+            let mut arg = OsString::from("--job=");
+            arg.push(&path);
+            start(VIDEO_CONVERTER, &[arg], &[])
+        }
+        Err(error) => {
+            log::warn!("could not write the converter's job: {error}");
+            Some(i18n("Could not hand the video to the converter"))
+        }
+    }
+}
+
+/// Publish `job` under `$XDG_STATE_HOME/big-video-converter/jobs/`, readable
+/// by this user alone, and return its path.
+fn write_job(job: &VideoJob) -> std::io::Result<PathBuf> {
+    let folder = glib::user_state_dir()
+        .join("big-video-converter")
+        .join("jobs");
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(&folder)?;
+    let path = folder.join(format!("{}.json", glib::uuid_string_random()));
+    let bytes = serde_json::to_vec(job).map_err(std::io::Error::other)?;
+    big_os_kit::storage::atomic_write_private(&path, &bytes)?;
+    Ok(path)
+}
+
+/// Start `program` with `args` and `paths`; returns what to tell the person
+/// when it could not be started.
+fn start(program: &str, args: &[OsString], paths: &[String]) -> Option<String> {
     // The launch context hands the converter an activation token, so the
     // compositor focuses its window.
     let context = gdk::Display::default().map(|display| display.app_launch_context());
@@ -40,7 +196,7 @@ pub fn open(
             }
         }
     }
-    match launch(program, paths, cuts, source_hdr, context.as_ref()) {
+    match launch(program, args, paths, context.as_ref()) {
         // The converter's own window is the answer.
         Ok(()) => None,
         Err(error) => {
@@ -50,20 +206,20 @@ pub fn open(
     }
 }
 
-/// Start `program` once with every path, through GIO, which reaps it.
+/// Start `program` once with `args` and every path, through GIO, which
+/// reaps it.
 fn launch(
     program: &str,
+    args: &[OsString],
     paths: &[String],
-    cuts: &[(f64, f64)],
-    source_hdr: Option<&str>,
     context: Option<&gdk::AppLaunchContext>,
 ) -> Result<(), glib::Error> {
     // GLib splits the command line like a shell without running one, then
     // expands `%` field codes; the paths go in as files through `%F`.
     let mut commandline = glib::shell_quote(program);
-    for arg in converter_args(cuts, source_hdr) {
+    for arg in args {
         commandline.push(" ");
-        commandline.push(glib::shell_quote(arg.replace('%', "%%")));
+        commandline.push(glib::shell_quote(escape_field_codes(arg)));
     }
     commandline.push(" %F");
     // The activation token is asked for here rather than by GLib's startup
@@ -81,7 +237,20 @@ fn launch(
     app.launch(&files, context)
 }
 
-fn converter_args(cuts: &[(f64, f64)], source_hdr: Option<&str>) -> Vec<String> {
+/// `arg` with each `%` doubled, so GLib reads none as a field code.
+fn escape_field_codes(arg: &OsStr) -> OsString {
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    let mut escaped = Vec::with_capacity(arg.len());
+    for &byte in arg.as_bytes() {
+        escaped.push(byte);
+        if byte == b'%' {
+            escaped.push(b'%');
+        }
+    }
+    OsString::from_vec(escaped)
+}
+
+fn converter_args(cuts: &[(f64, f64)], source_hdr: Option<&str>) -> Vec<OsString> {
     let mut args = Vec::with_capacity(3);
     if !cuts.is_empty() {
         let ranges: Vec<String> = cuts
@@ -90,19 +259,22 @@ fn converter_args(cuts: &[(f64, f64)], source_hdr: Option<&str>) -> Vec<String> 
             // past the duration the converter measures.
             .map(|(start, end)| format!("{start}-{end}"))
             .collect();
-        args.push(format!("--segments={}", ranges.join(",")));
+        args.push(format!("--segments={}", ranges.join(",")).into());
     }
     if let Some(mode) = source_hdr {
-        args.push(format!("--source-hdr={mode}"));
+        args.push(format!("--source-hdr={mode}").into());
     }
     // A file name starting with `-` must not read as an option.
-    args.push("--".to_string());
+    args.push("--".into());
     args
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{converter_args, launch};
+    use super::{
+        JobAdjust, JobCrop, JobEffect, JobPauses, JobPicture, JobRange, JobSource, VideoJob,
+        converter_args, launch,
+    };
     use std::os::unix::fs::PermissionsExt;
     use std::time::{Duration, Instant};
 
@@ -137,9 +309,8 @@ mod tests {
         ];
         launch(
             program.to_str().unwrap(),
+            &converter_args(&[(1.5, 3.0)], Some("hlg")),
             &paths,
-            &[(1.5, 3.0)],
-            Some("hlg"),
             None,
         )
         .unwrap();
@@ -152,5 +323,71 @@ mod tests {
             std::fs::read_to_string(&record).unwrap(),
             "--segments=1.5-3\n--source-hdr=hlg\n--\n/v/a b'c$HOME%f.mkv\n/v/-dash.mkv\n/v/u ri.mkv\n"
         );
+    }
+
+    /// Guards: persisted format: the job reads as Big Video Converter's
+    /// docs/player-job.md spells it, unchanged fields left out.
+    #[test]
+    fn job_reads_as_the_converter_expects() {
+        let mut job = VideoJob::new(
+            JobSource {
+                path: "/v/festa.mkv".into(),
+                size: 1024,
+                duration: 312.4,
+            },
+            vec![JobRange {
+                start: 5.0,
+                end: 20.5,
+            }],
+        );
+        job.adjust = JobAdjust {
+            picture: Some(JobPicture {
+                brightness: 10,
+                contrast: -5,
+                saturation: 35,
+                gamma: 0,
+                hue: 0,
+            }),
+            crop: Some(JobCrop {
+                x: 0,
+                y: 140,
+                width: 1920,
+                height: 800,
+            }),
+            rotation: Some(90),
+            flip_v: true,
+            effects: vec![
+                JobEffect {
+                    id: "blur",
+                    level: Some(5.0),
+                },
+                JobEffect {
+                    id: "monochrome",
+                    level: None,
+                },
+            ],
+            stabilize: true,
+            remove_pauses: Some(JobPauses {
+                min_pause: 1.0,
+                sensitivity: 3,
+            }),
+            ..JobAdjust::default()
+        };
+        let expected = serde_json::json!({
+            "version": 1,
+            "source": {"path": "/v/festa.mkv", "size": 1024, "duration": 312.4},
+            "ranges": [{"start": 5.0, "end": 20.5}],
+            "ranges_mode": "keep",
+            "adjust": {
+                "picture": {"brightness": 10, "contrast": -5, "saturation": 35, "gamma": 0, "hue": 0},
+                "crop": {"x": 0, "y": 140, "width": 1920, "height": 800},
+                "rotation": 90,
+                "flip_v": true,
+                "effects": [{"id": "blur", "level": 5.0}, {"id": "monochrome"}],
+                "stabilize": true,
+                "remove_pauses": {"min_pause": 1.0, "sensitivity": 3}
+            }
+        });
+        assert_eq!(serde_json::to_value(&job).unwrap(), expected);
     }
 }
