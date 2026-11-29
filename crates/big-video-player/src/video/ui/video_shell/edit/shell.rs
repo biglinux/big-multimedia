@@ -3,7 +3,6 @@
 //! converter.
 
 use adw::prelude::*;
-use gtk::glib;
 use relm4::{Component, ComponentController, ComponentSender};
 
 use crate::i18n::i18n;
@@ -11,12 +10,18 @@ use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
 
+use super::super::adjustments::Adjustment;
 use super::super::{VideoShell, VideoShellInput};
 use super::clock::step_frames;
 use super::parts::Edge;
 use super::save_dialog::{SaveRequest, present_save_dialog};
+use super::save_plan::{SaveTarget, leaves_out};
 use super::tools::limit_note;
 use super::{EditAction, Tool};
+
+/// Between a tool's card and the rail, and between the card and the
+/// window's edge.
+const CARD_GAP: i32 = 8;
 
 impl VideoShell {
     /// Act on what the person did in edit mode.
@@ -43,7 +48,7 @@ impl VideoShell {
                 return;
             }
             EditAction::Relayout => {
-                self.schedule_video_inset(std::time::Duration::ZERO);
+                self.relayout_edit();
                 return;
             }
             action => self.change_parts(action),
@@ -61,7 +66,6 @@ impl VideoShell {
             EditAction::RemovePart => parts.remove_selected(),
             EditAction::Select(id) => parts.select(id),
             EditAction::MoveEdge { id, edge, time } => parts.move_edge(id, edge, time),
-            EditAction::SetTimes { id, start, end } => parts.set_times(id, start, end),
             EditAction::SetMode(mode) => self.edit.mode = mode,
             EditAction::PlayPart => {
                 if let Some(part) = parts.selected()
@@ -116,46 +120,55 @@ impl VideoShell {
         self.playlist_panel.hide();
         self.edit.active.set(true);
         self.edit.parts.set_duration(duration);
+        self.edit.bar.fit_row_height();
         self.controls.emit(VideoControlsBarInput::SetEditMode(true));
         if let Some(header) = &self.edit.header {
             header.set_editing(true);
         }
-        self.edit.rail.root.set_margin_top(self.panel_edges().0);
         self.edit.rail.root.set_visible(true);
         self.edit
             .bar
             .strip
             .set_file(Some(path.to_string_lossy().into_owned()));
         self.osd.show_and_schedule_hide();
-        // Inset the video once the edit bar has slid in.
-        self.schedule_video_inset(std::time::Duration::from_millis(350));
+        self.relayout_edit();
         self.show_edit();
     }
 
-    /// After `delay`, inset the video by the pinned bars, so the whole frame
-    /// shows between them; only while still editing.
-    fn schedule_video_inset(&self, delay: std::time::Duration) {
-        let main_overlay = self.main_overlay.downgrade();
-        let controls = self.osd.controls_revealer.downgrade();
-        let header = self.osd.header_revealer.downgrade();
-        let active = self.edit.active.clone();
-        let settings = self.settings.clone();
-        glib::timeout_add_local_once(delay, move || {
-            if !active.get() {
-                return;
-            }
-            if let (Some(main_overlay), Some(header), Some(controls)) =
-                (main_overlay.upgrade(), header.upgrade(), controls.upgrade())
-            {
-                // The bars themselves, without the fade the gradient look adds.
-                let header = header
-                    .child()
-                    .and_then(|bar| bar.first_child())
-                    .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
-                let controls = super::super::osd::controls_bar_height(&controls, &settings);
-                apply_video_inset(&main_overlay, header, controls);
-            }
-        });
+    /// Fit edit mode between the pinned bars: the video inset so its whole
+    /// frame shows, the rail in the room left, and the open card by the rail.
+    fn relayout_edit(&self) {
+        // The bars themselves, without the fade the gradient look adds.
+        let header = self
+            .osd
+            .header_revealer
+            .child()
+            .and_then(|bar| bar.first_child())
+            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
+        let controls =
+            super::super::osd::controls_bar_height(&self.osd.controls_revealer, &self.settings);
+        apply_video_inset(&self.main_overlay, header, controls);
+        let (top, bottom) = self.panel_edges();
+        self.edit.rail.root.set_margin_top(top);
+        self.edit
+            .rail
+            .fit(self.main_overlay.height() - top - bottom);
+        if self.edit.tool.is_some() {
+            self.edit.card.place(self.card_edges());
+        }
+    }
+
+    /// Where a tool's card goes: between the bars, beside the rail, or under
+    /// it where the window is too narrow for both side by side.
+    fn card_edges(&self) -> (i32, i32, i32) {
+        let (top, bottom) = self.panel_edges();
+        let rail = &self.edit.rail;
+        let beside = rail.reach() + CARD_GAP;
+        if beside + self.edit.card.width() + CARD_GAP <= self.main_overlay.width() {
+            (top, bottom, beside)
+        } else {
+            (rail.bottom() + CARD_GAP, bottom, rail.root.margin_end())
+        }
     }
 
     fn leave_edit(&mut self) {
@@ -165,6 +178,7 @@ impl VideoShell {
             return;
         }
         self.edit.play_until = None;
+        let refocus = self.edit.has_focus();
         self.close_tool();
         self.edit.rail.root.set_visible(false);
         if let Some(header) = &self.edit.header {
@@ -172,6 +186,9 @@ impl VideoShell {
         }
         self.controls
             .emit(VideoControlsBarInput::SetEditMode(false));
+        if refocus {
+            self.controls.emit(VideoControlsBarInput::FocusEditButton);
+        }
         self.edit.bar.strip.set_file(None);
         apply_video_inset(&self.main_overlay, 0, 0);
         self.osd.show_and_schedule_hide();
@@ -186,6 +203,22 @@ impl VideoShell {
         self.edit
             .bar
             .show(&self.edit.parts, self.edit.mode, position, fps);
+        if let Some(header) = &self.edit.header {
+            let left_out: Vec<String> = self
+                .player_changes()
+                .iter()
+                .filter(|change| leaves_out(change, SaveTarget::Video))
+                .map(Adjustment::label)
+                .collect();
+            header.set_left_out(&left_out);
+        }
+    }
+
+    /// Every change from normal the player shows now, read from mpv.
+    fn player_changes(&self) -> Vec<Adjustment> {
+        self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
+            super::super::adjustments::detect(mpv, &self.settings, &self.video_transform)
+        })
     }
 
     fn seek_edit(&self, time: f64) {
@@ -295,11 +328,9 @@ impl VideoShell {
             controls.set_sensitive(false);
             page.append(&controls);
         }
-        let (top, bottom) = self.panel_edges();
-        let end = self.edit.rail.root.width().max(40) + 16;
         self.edit
             .card
-            .open(tool, page.upcast_ref(), (top, bottom, end));
+            .open(tool, page.upcast_ref(), self.card_edges());
         self.edit.rail.show(Some(tool));
         self.edit.tool = Some(tool);
     }
@@ -365,6 +396,7 @@ impl VideoShell {
             mode: self.edit.mode,
             duration: self.edit.parts.duration(),
             recolor: self.video_transform.source_colors() != "auto",
+            player_changes: self.player_changes(),
         };
         let input = sender.input_sender().clone();
         present_save_dialog(root, request, move |plan| {

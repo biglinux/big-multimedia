@@ -97,6 +97,9 @@ pub enum VideoControlsBarInput {
     /// Edit mode on or off: the edit bar or the seek row, and the Edit button
     /// pressed or not.
     SetEditMode(bool),
+    /// Give the keyboard focus to the Edit button, where leaving edit mode
+    /// returns a focus it hid.
+    FocusEditButton,
     /// Mirror an external mixer volume change (pavucontrol etc.) onto the volume
     /// slider + readout, without pushing the value back to the sound server.
     SetVolume(f64),
@@ -456,6 +459,9 @@ impl Component for VideoControlsBar {
                 self.edit_button_syncing.set(true);
                 self.edit_button.set_active(on);
                 self.edit_button_syncing.set(false);
+            }
+            VideoControlsBarInput::FocusEditButton => {
+                self.edit_button.grab_focus();
             }
             VideoControlsBarInput::SetChapters(chapters) => {
                 self.chapters.replace(chapters);

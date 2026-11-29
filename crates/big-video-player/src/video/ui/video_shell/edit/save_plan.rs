@@ -5,6 +5,7 @@
 use big_media_components::time::playback_time;
 use big_media_runtime::converter_handoff;
 
+use super::super::adjustments::Adjustment;
 use super::parts::{PartsMode, kept_ranges};
 use crate::i18n::{i18n, ni18n};
 
@@ -29,6 +30,8 @@ pub(super) struct SaveCase<'a> {
     /// The person told the player how to read the colors: the converter
     /// receives it and makes the video again instead of copying it.
     pub(super) recolor: bool,
+    /// Every change from normal the player shows.
+    pub(super) player_changes: &'a [Adjustment],
 }
 
 /// The rows the dialog shows and what Save hands over.
@@ -46,6 +49,28 @@ pub(super) struct SavePlan {
     pub(super) nothing_left: bool,
     /// The video is made again, not copied: slower.
     pub(super) remade: bool,
+    /// The player's changes the new file does not take, by name.
+    pub(super) left_out: Vec<String>,
+}
+
+/// Whether a file saved as `target` leaves out `change`, which the player
+/// shows: the converter takes the parts and the color reading, nothing else,
+/// and sound alone has no picture to change.
+pub(super) fn leaves_out(change: &Adjustment, target: SaveTarget) -> bool {
+    match change {
+        Adjustment::SourceColors(_) | Adjustment::SleepTimer(_) => false,
+        Adjustment::Equalizer { .. } | Adjustment::Speed(_) => true,
+        Adjustment::Picture(_)
+        | Adjustment::Temperature(_)
+        | Adjustment::Zoom { .. }
+        | Adjustment::Rotation(_)
+        | Adjustment::Flip { .. }
+        | Adjustment::Crop { .. }
+        | Adjustment::VideoEffects(_)
+        | Adjustment::ImageEnhancement(_)
+        | Adjustment::AudioDelay(_)
+        | Adjustment::SubtitleDelay(_) => target == SaveTarget::Video,
+    }
 }
 
 pub(super) fn offer(case: &SaveCase) -> SavePlan {
@@ -66,6 +91,12 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
         source_choice: case.target == SaveTarget::Sound && !case.parts.is_empty(),
         summary: summary(case, use_parts.then_some(ranges.as_slice())),
         remade: case.target == SaveTarget::Video && case.recolor,
+        left_out: case
+            .player_changes
+            .iter()
+            .filter(|change| leaves_out(change, case.target))
+            .map(Adjustment::label)
+            .collect(),
         ranges,
     }
 }
@@ -138,6 +169,7 @@ mod tests {
             duration: 60.0,
             sound_from_parts,
             recolor: false,
+            player_changes: &[],
         })
     }
 
@@ -287,9 +319,43 @@ mod tests {
             duration: 60.0,
             sound_from_parts: true,
             recolor: true,
+            player_changes: &[],
         };
         assert!(offer(&case(SaveTarget::Video)).remade);
         assert!(!offer(&case(SaveTarget::Sound)).remade);
+    }
+
+    /// Oracle: the converter takes the parts and the color reading only
+    /// (`converter_handoff`'s arguments), and sound alone has no picture.
+    #[test]
+    fn player_changes_left_out() {
+        let effects = Adjustment::VideoEffects(vec!["@monochrome:lavfi=[monochrome]".into()]);
+        let picture = Adjustment::Picture([0, 10, 0, 0, 0]);
+        let speed = Adjustment::Speed(1.5);
+        let changes = [
+            Adjustment::SourceColors(1),
+            effects.clone(),
+            picture.clone(),
+            speed.clone(),
+            Adjustment::SleepTimer(60),
+        ];
+        let left_out = |target| {
+            offer(&SaveCase {
+                target,
+                mode: PartsMode::Keep,
+                parts: &TWO,
+                duration: 60.0,
+                sound_from_parts: true,
+                recolor: true,
+                player_changes: &changes,
+            })
+            .left_out
+        };
+        assert_eq!(
+            left_out(SaveTarget::Video),
+            [effects.label(), picture.label(), speed.label()]
+        );
+        assert_eq!(left_out(SaveTarget::Sound), [speed.label()]);
     }
 
     #[test]

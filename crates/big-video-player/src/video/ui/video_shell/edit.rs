@@ -58,18 +58,12 @@ pub enum EditAction {
         edge: Edge,
         time: f64,
     },
-    /// A part dragged on the whole-video bar.
-    SetTimes {
-        id: u64,
-        start: f64,
-        end: f64,
-    },
     SetMode(PartsMode),
     /// Open a tool's card, or close it.
     Tool(Option<Tool>),
     /// Open the Save dialog.
     Save,
-    /// The edit bar changed height with the window's width.
+    /// The window or the controls bar holding the edit bar changed size.
     Relayout,
     /// The Save dialog's main button: open `program` keeping `ranges` (all
     /// when empty).
@@ -119,6 +113,21 @@ impl EditMode {
         self.bar.root.clone().upcast()
     }
 
+    /// Whether the keyboard focus is in one of edit mode's own widgets,
+    /// which hide when it ends.
+    fn has_focus(&self) -> bool {
+        use gtk::prelude::*;
+        let within =
+            |widget: &gtk::Widget| widget.state_flags().contains(gtk::StateFlags::FOCUS_WITHIN);
+        within(self.bar.root.upcast_ref())
+            || within(self.rail.root.upcast_ref())
+            || self.card.has_focus_within()
+            || self
+                .header
+                .as_ref()
+                .is_some_and(header::EditHeader::has_focus)
+    }
+
     /// Put the rail and the card over the video in `overlay`, and the edit
     /// buttons in `header` in place of `player`'s.
     pub(super) fn install(
@@ -131,5 +140,35 @@ impl EditMode {
         overlay.add_overlay(&self.card.revealer);
         overlay.add_overlay(&self.rail.root);
         self.header = Some(header::EditHeader::install(header, player, act));
+        self.follow_sizes(overlay, act);
+    }
+
+    /// Ask for [`EditAction::Relayout`] while editing whenever `overlay` or
+    /// the controls bar holding the edit bar changes size. Neither has a
+    /// signal for it, and the bar grows over several frames as the edit bar
+    /// slides in, but the overlay places its children after every change.
+    fn follow_sizes(&self, overlay: &gtk::Overlay, act: &Rc<dyn Fn(EditAction)>) {
+        use gtk::prelude::*;
+        let (active, bar, act) = (
+            Rc::clone(&self.active),
+            self.bar.root.downgrade(),
+            Rc::clone(act),
+        );
+        let placed = Cell::new(None);
+        overlay.connect_get_child_position(move |overlay, child| {
+            if !active.get() {
+                placed.set(None);
+                return None;
+            }
+            if !bar.upgrade()?.is_ancestor(child) {
+                return None;
+            }
+            let (_, height, _, _) = child.measure(gtk::Orientation::Vertical, overlay.width());
+            let sizes = Some((overlay.width(), overlay.height(), height));
+            if placed.replace(sizes) != sizes {
+                act(EditAction::Relayout);
+            }
+            None
+        });
     }
 }
