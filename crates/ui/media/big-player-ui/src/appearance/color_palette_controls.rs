@@ -1,4 +1,4 @@
-//! Shared color-page helpers for audio and video appearance dialogs.
+//! Rows the audio and video players' Appearance pages share.
 
 use adw::prelude::*;
 use big_media_data::i18n::{gettext_noop, i18n};
@@ -102,13 +102,6 @@ pub(super) const PRESETS: [ColorPreset; 11] = [
         dialog: "#FFD0DD",
     },
 ];
-
-pub(super) fn colors_page() -> adw::PreferencesPage {
-    adw::PreferencesPage::builder()
-        .title(i18n("Colors"))
-        .icon_name("preferences-color-symbolic")
-        .build()
-}
 
 /// Untitled: its first row is named "Theme" already.
 pub(super) fn color_source_group() -> adw::PreferencesGroup {

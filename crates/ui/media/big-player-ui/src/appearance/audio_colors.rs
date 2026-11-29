@@ -10,7 +10,7 @@ use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
-    CustomColorKeys, add_custom_color_group, color_source_group, color_source_row, colors_page,
+    CustomColorKeys, add_custom_color_group, color_source_group, color_source_row,
     save_color_source, transparency_row,
 };
 
@@ -19,7 +19,7 @@ pub fn create_audio_colors_page(
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
 ) -> adw::PreferencesPage {
-    let page = colors_page();
+    let page = adw::PreferencesPage::new();
     let source_group = color_source_group();
 
     let source_values: [&str; 4] = [
