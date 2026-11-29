@@ -148,7 +148,7 @@ fn fold_when_narrow(window: &adw::Window, split: &adw::NavigationSplitView) {
 }
 
 /// The size saved under `size_keys`, each dimension `<= 0` taking `default_size`.
-pub(crate) fn saved_size(
+fn saved_size(
     settings: &Settings,
     (width_key, height_key): (IntKey, IntKey),
     default_size: (i32, i32),
@@ -161,7 +161,7 @@ pub(crate) fn saved_size(
 }
 
 /// Save `window`'s size under `size_keys` (width, height) when it closes.
-pub(crate) fn keep_size_on_close(
+fn keep_size_on_close(
     window: &impl IsA<gtk::Window>,
     settings: &Settings,
     (width_key, height_key): (IntKey, IntKey),

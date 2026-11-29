@@ -243,8 +243,6 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 |---|---|---|---|
 | `preferences-window-width` | integer | `860` |  |
 | `preferences-window-height` | integer | `640` |  |
-| `audio-appearance-window-width` | integer | `500` |  |
-| `audio-appearance-window-height` | integer | `400` |  |
 
 ### Desktop integration and shortcuts
 

@@ -2,8 +2,6 @@
 //! radio, podcast, lyrics, downloads, and queue views, built on Relm4.
 
 pub mod app;
-/// Appearance dialog (custom palette / high-contrast).
-pub mod appearance;
 // Relocated to big-player-ui (engine-free UI crate); re-exported so the
 // app-local `ui::library_tree` can resolve `crate::audio::browser_node::*`.
 pub use big_player_ui::browser_node;
@@ -17,8 +15,7 @@ mod library_scan_engine;
 mod lyrics_fetch_engine;
 /// Shared MPRIS playback-state snapshot.
 mod mpris_state;
-/// Pure (GTK-free) M3U/PLS import parser.
-/// Audio + Music preferences window.
+/// The Preferences window: Music, Audio and Appearance.
 pub mod preferences;
 /// Pure (GTK-free) snapshot-based queue undo/redo.
 mod queue_undo;

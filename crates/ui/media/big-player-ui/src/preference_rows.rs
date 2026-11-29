@@ -8,8 +8,14 @@
 use big_media_components::preference_rows::{
     combo_row, entry_row, spin_double_row, spin_int_row, switch_row,
 };
+use big_media_data::i18n::i18n;
 use big_media_data::settings::Settings;
 use big_media_data::settings::keys::{BoolKey, DoubleKey, IntKey, StringKey};
+
+/// `value` as a whole percentage, the sign placed as the locale writes it.
+pub(crate) fn percent_text(value: f64) -> String {
+    i18n("{percent}%").replace("{percent}", &format!("{value:.0}"))
+}
 
 /// Append a switch bound to `key`.
 pub fn add_switch_row(

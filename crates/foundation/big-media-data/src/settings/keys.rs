@@ -71,8 +71,6 @@ catalog! {
     // Dialog sizes
     PREFERENCES_WINDOW_WIDTH: IntKey("preferences-window-width") = "860";
     PREFERENCES_WINDOW_HEIGHT: IntKey("preferences-window-height") = "640";
-    AUDIO_APPEARANCE_WINDOW_WIDTH: IntKey("audio-appearance-window-width") = "500";
-    AUDIO_APPEARANCE_WINDOW_HEIGHT: IntKey("audio-appearance-window-height") = "400";
 
     VOLUME: DoubleKey("volume") = "1";
 

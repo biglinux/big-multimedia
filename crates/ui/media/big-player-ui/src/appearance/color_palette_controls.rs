@@ -1,4 +1,4 @@
-//! Shared color-page helpers for audio and video appearance dialogs.
+//! Rows the audio and video players' Appearance pages share.
 
 use adw::prelude::*;
 use big_media_data::i18n::{gettext_noop, i18n};
@@ -9,6 +9,8 @@ use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
 use gtk::gdk;
 use std::rc::Rc;
+
+use crate::preference_rows::percent_text;
 
 pub(super) struct ColorPreset {
     pub(super) bg: &'static str,
@@ -101,13 +103,6 @@ pub(super) const PRESETS: [ColorPreset; 11] = [
     },
 ];
 
-pub(super) fn colors_page() -> adw::PreferencesPage {
-    adw::PreferencesPage::builder()
-        .title(i18n("Colors"))
-        .icon_name("preferences-color-symbolic")
-        .build()
-}
-
 /// Untitled: its first row is named "Theme" already.
 pub(super) fn color_source_group() -> adw::PreferencesGroup {
     adw::PreferencesGroup::new()
@@ -159,50 +154,94 @@ pub(super) fn save_color_source(
     });
 }
 
-/// A row that shows the opacity fraction `key` holds as transparency in
-/// percent, from 0 to `max`; the setting keeps storing the opacity.
+/// A slider from Opaque to Transparent over the opacity fraction `key` holds,
+/// shown as transparency in percent from 0 to `max`; the setting keeps storing
+/// the opacity.
 pub(super) fn transparency_row(
     title: &str,
     max: f64,
     key: big_media_data::settings::keys::DoubleKey,
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
-) -> adw::SpinRow {
-    let row = big_relm4_components::input::spin_row::builder()
-        .title(title)
-        .digits(0)
-        .adjustment(&gtk::Adjustment::new(
-            (100.0 - settings.get_double(key) * 100.0)
-                .round()
-                .clamp(0.0, max),
-            0.0,
-            max,
-            5.0,
-            10.0,
-            0.0,
-        ))
+) -> adw::PreferencesRow {
+    let value = gtk::Label::builder()
+        .css_classes(["numeric", "dimmed"])
+        .valign(gtk::Align::Start)
         .build();
-    row.connect_output(|row| {
-        row.set_text(&format!("{}%", row.value()));
-        true
-    });
-    row.connect_input(|row| {
-        Some(
-            row.text()
-                .trim()
-                .trim_end_matches('%')
-                .trim_end()
-                .parse::<f64>()
-                .map_err(|_| ()),
-        )
-    });
+    let line = gtk::Box::builder().spacing(12).build();
+    line.append(
+        &gtk::Label::builder()
+            .label(title)
+            .xalign(0.0)
+            .wrap(true)
+            .hexpand(true)
+            .build(),
+    );
+    line.append(&value);
+
+    let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 0.0, max, 5.0);
+    scale.set_draw_value(false);
+    scale.set_round_digits(0);
+    scale.update_property(&[gtk::accessible::Property::Label(title)]);
+    // Mark labels would be centered on the ends and overflow the row.
+    let ends = gtk::Box::builder()
+        .spacing(12)
+        .css_classes(["caption", "dimmed"])
+        .build();
+    ends.append(
+        &gtk::Label::builder()
+            .label(i18n("Opaque"))
+            .xalign(0.0)
+            .hexpand(true)
+            .build(),
+    );
+    ends.append(&gtk::Label::new(Some(&i18n("Transparent"))));
+    let show = move |scale: &gtk::Scale| {
+        let text = percent_text(scale.value());
+        scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
+        value.set_label(&text);
+    };
+    scale.set_value(transparency_percent(settings.get_double(key), max));
+    show(&scale);
+
+    let content = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(4)
+        .margin_top(12)
+        .margin_bottom(8)
+        .margin_start(12)
+        .margin_end(12)
+        .build();
+    content.append(&line);
+    content.append(&scale);
+    content.append(&ends);
+
     let settings = settings.clone();
     let on_changed = on_changed.clone();
-    row.connect_value_notify(move |row| {
-        let _ = settings.put_double(key, (100.0 - row.value()) / 100.0);
+    scale.connect_value_changed(move |scale| {
+        show(scale);
+        let _ = settings.put_double(key, opacity_of_transparency(scale.value()));
         on_changed();
     });
+    // Tab goes straight to the slider, which carries the name and value.
+    let row = adw::PreferencesRow::builder()
+        .title(title)
+        .activatable(false)
+        .focusable(false)
+        .child(&content)
+        .build();
+    row.update_property(&[gtk::accessible::Property::Label(title)]);
     row
+}
+
+/// The transparency in whole percent that `opacity`, a fraction, gives, at
+/// most `max`.
+fn transparency_percent(opacity: f64, max: f64) -> f64 {
+    (100.0 - opacity * 100.0).round().clamp(0.0, max)
+}
+
+fn opacity_of_transparency(percent: f64) -> f64 {
+    (100.0 - percent) / 100.0
 }
 
 pub(super) struct CustomColorKeys {
@@ -311,7 +350,9 @@ fn add_color_row(
 
 #[cfg(test)]
 mod tests {
-    use super::{PRESET_LABELS, PRESETS, Rc, Settings, rgba_to_hex, transparency_row};
+    use super::{
+        PRESET_LABELS, PRESETS, opacity_of_transparency, rgba_to_hex, transparency_percent,
+    };
 
     #[test]
     fn hex_drops_alpha() {
@@ -324,21 +365,15 @@ mod tests {
         assert_eq!(PRESET_LABELS.len(), PRESETS.len() + 1);
     }
 
-    /// The row shows transparency; the setting keeps the opacity it always held.
+    /// The slider shows transparency; the setting keeps the opacity it always held.
     #[test]
-    #[ignore = "requires an isolated GTK session"]
     fn transparency_row_inverts_stored_opacity() {
-        gtk::init().expect("isolated GTK session");
-        let settings = Settings::memory_only();
-        let key = big_media_data::settings::keys::UI_BG_OPACITY;
-        let _ = settings.put_double(key, 0.95);
-        let on_changed: Rc<dyn Fn()> = Rc::new(|| {});
-
-        let row = transparency_row("", 70.0, key, &settings, &on_changed);
-        assert_eq!(row.value(), 5.0);
-        row.set_value(30.0);
-        assert!((settings.get_double(key) - 0.70).abs() < 1e-9);
-        row.set_value(90.0);
-        assert_eq!(row.value(), 70.0, "the row stops at its maximum");
+        assert_eq!(transparency_percent(0.95, 70.0), 5.0);
+        assert!((opacity_of_transparency(30.0) - 0.70).abs() < 1e-9);
+        assert_eq!(
+            transparency_percent(0.10, 70.0),
+            70.0,
+            "the slider stops at its maximum"
+        );
     }
 }
