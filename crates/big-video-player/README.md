@@ -9,10 +9,9 @@ It is built on libmpv with a GL render path, and plays on a TV through the
 BigNetScreen daemon. A member of the big-multimedia workspace; see the root
 [README](../../README.md).
 
-The player converts nothing itself. Cut Video, Convert and Extract Audio hand
-the file (and any marked cuts) to `big-video-converter-gui` or
-`big-audio-converter-gui` through
-`big_media_runtime::converter_handoff`.
+The player converts nothing itself. Edit mode's Save hands the file and the
+parts to keep to `big-video-converter-gui`, or to `big-audio-converter-gui` for
+the sound only, through `big_media_runtime::converter_handoff`.
 
 ## Install
 
@@ -64,8 +63,10 @@ Shortcuts, in the main menu, lists every shortcut and changes it.
   playback on a TV on the same network.
 - **Library at hand**: a folder browser and a play queue in a side panel,
   thumbnail previews on the seek bar, and chapters.
-- **Cut and convert**: mark the parts to keep and hand them to Big Video
-  Converter, or extract the audio track.
+- **Edit mode**: the scissors button marks the parts to keep or remove on a
+  thumbnail strip (I and O at the playhead, or the handles), and Save hands
+  the video, or its sound only, to Big Video Converter or Big Audio Converter.
+  The edit tools that the converter cannot take from the player yet say so.
 - **Desktop integration**: MPRIS for media keys and the desktop's player
   controls, a sleep timer, screenshots, and configurable keyboard shortcuts.
 
@@ -102,7 +103,7 @@ big-video-player [--new-window] [--maximized] [FILE|URI...]
 - `src/video/app.rs`: the `adw::Application` subclass (actions, accelerators,
   file-open broker).
 - `src/video/ui/video_shell/`: the root Relm4 component that owns the mpv
-  backend, the render surface, MPRIS and the cut marks (`trim/`).
+  backend, the render surface, MPRIS and edit mode (`edit/`).
 - `src/video/ui/`: controls bar, browser sidebar, preferences, appearance,
   filters, IPTV and cast components.
 - `application-assets/resources/`: GResource CSS.

@@ -70,12 +70,46 @@ menubutton.osd-btn {
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0,0,0,0.4);
 }
-/* Trim toolbar: a flat, transparent row docked directly above the transport so
-   it sits IN the existing bottom controls (same surface as the seek bar +
-   buttons), NOT a separate dark card. No own background: it inherits the
-   controls surface. */
-.video-trim-bar {
-  padding: 4px 14px 0 14px;
+/* Edit mode: the parts on the thumbnail strip in the accent color, or in
+   the destructive one when saving removes them; the handles are the edges. */
+part-strip {
+  border-radius: 6px;
+  background-color: alpha(black, 0.35);
+}
+part-strip > part {
+  border-top: 2px solid var(--accent-bg-color);
+  border-bottom: 2px solid var(--accent-bg-color);
+}
+part-strip > part.selected {
+  box-shadow: inset 0 0 0 2px var(--accent-bg-color);
+}
+part-strip > handle {
+  min-width: 12px;
+  border-radius: 4px;
+  background-color: alpha(var(--accent-bg-color), 0.55);
+}
+part-strip > handle.selected {
+  background-color: var(--accent-bg-color);
+}
+part-strip.remove > part {
+  background-color: alpha(var(--destructive-bg-color), 0.3);
+  border-color: var(--destructive-bg-color);
+}
+part-strip.remove > part.selected {
+  box-shadow: inset 0 0 0 2px var(--destructive-bg-color);
+}
+part-strip.remove > handle {
+  background-color: alpha(var(--destructive-bg-color), 0.55);
+}
+part-strip.remove > handle.selected {
+  background-color: var(--destructive-bg-color);
+}
+part-strip > handle:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+.tool-rail {
+  padding: 4px;
 }
 
 /* Sidebar resizable drag handle */

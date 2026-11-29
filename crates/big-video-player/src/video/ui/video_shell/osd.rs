@@ -17,10 +17,9 @@ pub(super) struct OsdState {
     pub(super) is_paused: Cell<bool>,
     /// True while the welcome screen is up (nothing loaded): never auto-hide.
     pub(super) is_welcome_visible: Cell<bool>,
-    /// True while interactive trim mode is active: pin the OSD so the transport
-    /// (scrub / play-pause) stays reachable while marking cuts. Shared (`Rc`)
-    /// with the shell model and the trim key controller (one source of truth).
-    pub(super) trim_active: Rc<Cell<bool>>,
+    /// True in edit mode: the OSD stays shown so the edit bar and the
+    /// transport stay reachable. Shared with the shell and the edit keys.
+    pub(super) editing: Rc<Cell<bool>>,
     /// A pointer button or touch is down over the video or the OSD: a press,
     /// a seek-bar drag.
     pub(super) button_held: Cell<bool>,
@@ -38,7 +37,7 @@ impl OsdState {
         header_popovers: Vec<gtk::Popover>,
         controls_menu_popovers: Vec<gtk::Popover>,
         is_welcome_visible: bool,
-        trim_active: Rc<Cell<bool>>,
+        editing: Rc<Cell<bool>>,
     ) -> Rc<Self> {
         let immersion = BigMediaImmersionController::new(main_overlay);
         immersion.set_idle_timeout(Duration::from_millis(OSD_HIDE_DELAY_MS));
@@ -59,7 +58,7 @@ impl OsdState {
             immersion,
             is_paused: Cell::new(false),
             is_welcome_visible: Cell::new(is_welcome_visible),
-            trim_active,
+            editing,
             button_held: Cell::new(false),
             menu_popovers,
         });
@@ -79,7 +78,7 @@ impl OsdState {
 
     /// Collapse the OSD when the window loses focus (alt-tab away). Bypasses the
     /// paused guard (a paused video still loses its overlay on focus-out, like
-    /// other players) but keeps the welcome screen and trim controls up.
+    /// other players) but keeps the welcome screen and edit mode up.
     pub(super) fn hide_on_focus_out(&self) {
         // Opening a header menu (hamburger / open) grabs input, which the window
         // reports as a focus-out. Don't tear down the OSD then: that would also
@@ -87,7 +86,7 @@ impl OsdState {
         // happens with every menu closed, so this only skips the false positive.
         if !focus_out_should_hide(
             self.is_welcome_visible.get(),
-            self.trim_active.get(),
+            self.editing.get(),
             self.any_menu_open(),
         ) {
             return;
@@ -111,24 +110,24 @@ impl OsdState {
         should_keep_osd_visible(
             self.is_welcome_visible.get(),
             self.is_paused.get(),
-            self.trim_active.get(),
+            self.editing.get(),
             self.button_held.get(),
         )
     }
 }
 
 /// Pure: on a window focus-out, collapse the OSD only when nothing pins it: no
-/// welcome screen, not in trim mode, and no header menu open (a menu grab reads
+/// welcome screen, not in edit mode, and no header menu open (a menu grab reads
 /// as a focus-out, and tearing down then would hide the just-opened menu too).
-fn focus_out_should_hide(welcome: bool, trim: bool, any_menu_open: bool) -> bool {
-    !welcome && !trim && !any_menu_open
+fn focus_out_should_hide(welcome: bool, editing: bool, any_menu_open: bool) -> bool {
+    !welcome && !editing && !any_menu_open
 }
 
 /// Pure: keep the OSD shown while the welcome screen is up, playback is paused,
-/// trim mode is active or a button is held (the idle-hide timer is never armed
+/// edit mode is on or a button is held (the idle-hide timer is never armed
 /// while true); the immersion controller keeps it for an open menu.
-fn should_keep_osd_visible(welcome: bool, paused: bool, trim: bool, button_held: bool) -> bool {
-    welcome || paused || trim || button_held
+fn should_keep_osd_visible(welcome: bool, paused: bool, editing: bool, button_held: bool) -> bool {
+    welcome || paused || editing || button_held
 }
 
 /// mpv scales the subtitle margin to the shown video's height: one unit is
@@ -523,7 +522,7 @@ mod tests {
     fn focus_out_hides_only_when_unpinned() {
         assert!(focus_out_should_hide(false, false, false));
         assert!(!focus_out_should_hide(true, false, false), "welcome pins");
-        assert!(!focus_out_should_hide(false, true, false), "trim pins");
+        assert!(!focus_out_should_hide(false, true, false), "edit mode pins");
         assert!(
             !focus_out_should_hide(false, false, true),
             "open menu pins (grab reads as focus-out)"
@@ -531,7 +530,7 @@ mod tests {
     }
 
     #[test]
-    fn osd_pinned_by_welcome_pause_trim() {
+    fn osd_pinned_by_welcome_pause_edit() {
         assert!(!should_keep_osd_visible(false, false, false, false));
         assert!(should_keep_osd_visible(true, false, false, false));
         assert!(should_keep_osd_visible(false, true, false, false));

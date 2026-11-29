@@ -10,12 +10,6 @@ use big_media_components::player_chrome::{
 use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
 use big_media_widgets::layout::action_popover::attach_popover_to_button;
 use big_media_widgets::layout::zone_applier::apply_zone_layout;
-use big_relm4_components::layout::hamburger_menu::{BigMenuActionItem, build_flat_action_popover};
-
-#[cfg(all(test, not(miri)))]
-use big_media_widgets::layout::action_popover::build_flat_menu_model;
-#[cfg(all(test, not(miri)))]
-use big_relm4_components::layout::hamburger_menu::menu_action_names;
 
 #[derive(Clone)]
 pub(crate) struct ButtonLayoutWidgets {
@@ -28,8 +22,7 @@ pub(crate) struct ButtonLayoutWidgets {
     pub(super) previous_button: gtk::Button,
     pub(super) play_button: gtk::Button,
     pub(super) next_button: gtk::Button,
-    pub(super) export_menu_button: gtk::Button,
-    pub(super) export_menu_popover: gtk::Popover,
+    pub(super) edit_button: gtk::ToggleButton,
     pub(super) subtitle_menu_button: gtk::Button,
     pub(super) audio_track_menu_button: gtk::Button,
     pub(super) tv_button: gtk::Button,
@@ -55,7 +48,7 @@ impl ButtonLayoutWidgets {
             ("prev", self.previous_button.clone().upcast()),
             ("play", self.play_button.clone().upcast()),
             ("next", self.next_button.clone().upcast()),
-            (EDIT_EXPORT, self.export_menu_button.clone().upcast()),
+            (EDIT, self.edit_button.clone().upcast()),
             ("subtitle", self.subtitle_menu_button.clone().upcast()),
             ("audio-track", self.audio_track_menu_button.clone().upcast()),
             ("tv", self.tv_button.clone().upcast()),
@@ -71,8 +64,8 @@ impl ButtonLayoutWidgets {
             (end.as_str(), &self.end_zone),
         ];
 
-        // The edit menu leads the end zone.
-        let fallback_slots: Vec<(&str, String)> = [(EDIT_EXPORT, end.clone())]
+        // The Edit button leads the end zone.
+        let fallback_slots: Vec<(&str, String)> = [(EDIT, end.clone())]
             .into_iter()
             .chain(
                 bottom_bar_controls()
@@ -85,7 +78,7 @@ impl ButtonLayoutWidgets {
             .collect();
 
         // Visibility: the `ui-show-*` flags, and for what acts on the open
-        // file, one being open. The edit menu has no flag of its own. Voice is
+        // file, one being open. The Edit button has no flag of its own. Voice is
         // also gated on a real noise-reduction backend.
         let media = self.has_media.get();
         let mut visibility: HashMap<String, bool> = bottom_bar_controls()
@@ -99,15 +92,15 @@ impl ButtonLayoutWidgets {
                 (control.id.to_owned(), shown)
             })
             .collect();
-        visibility.insert(EDIT_EXPORT.to_owned(), media);
+        visibility.insert(EDIT.to_owned(), media);
 
         apply_zone_layout(&layout, &controls, &slots, &fallback, &visibility);
     }
 }
 
-/// The edit and export menu: always in the bottom bar, so the Buttons page
-/// does not list it.
-const EDIT_EXPORT: &str = "edit-export";
+/// The Edit button: always in the bottom bar, so the Buttons page does not
+/// list it.
+const EDIT: &str = "edit";
 
 fn bottom_bar_controls() -> impl Iterator<Item = &'static OsdControl> {
     CONTROLS.iter().filter(|control| control.bar == "bottom")
@@ -117,7 +110,7 @@ fn bottom_bar_controls() -> impl Iterator<Item = &'static OsdControl> {
 fn bottom_control_ids() -> Vec<&'static str> {
     bottom_bar_controls()
         .map(|control| control.id)
-        .chain([EDIT_EXPORT])
+        .chain([EDIT])
         .collect()
 }
 
@@ -551,12 +544,10 @@ pub(super) fn build_center_box() -> (gtk::Box, gtk::Button, gtk::Button, gtk::Bu
     (center, previous_button, play_button, next_button)
 }
 
-/// END box: edit-export popover · subtitle popover · audio-track popover · TV ·
-/// fullscreen.
+/// END box: Edit · subtitle popover · audio-track popover · TV · fullscreen.
 pub(super) struct EndBoxWidgets {
     pub(super) end_box: gtk::Box,
-    pub(super) export_menu_button: gtk::Button,
-    pub(super) export_menu_popover: gtk::Popover,
+    pub(super) edit_button: gtk::ToggleButton,
     pub(super) subtitle_menu_button: gtk::Button,
     pub(super) subtitle_menu_popover: gtk::Popover,
     pub(super) audio_track_menu_button: gtk::Button,
@@ -572,18 +563,13 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
         .valign(gtk::Align::Center)
         .build();
 
-    // Edit & Export: cut / extract audio / convert, a footer button next to the
-    // subtitle control. Items target the
-    // `win.*` window actions, resolved against the player window's action group.
-    // Plain button + popover parented to the button, not
-    // `build_flat_action_popover_button`: that helper wraps the button in a box
-    // and installs a destroy handler on the wrapper that unparents the popover
-    // when the wrapper drops, which orphans this popover so it opens at the
-    // window origin (top-left) and then crashes.
-    let export_menu_button =
-        tooltip::icon_button("edit-cut-symbolic", &i18n("Edit & Export"), &["osd-btn"]);
-    let export_menu_popover = build_flat_action_popover(&export_menu_button, &export_menu_items());
-    setup_end_menu_popover(&export_menu_button, &export_menu_popover);
+    let edit_button = tooltip::icon_toggle_button(
+        "edit-cut-symbolic",
+        &i18n("Edit Video"),
+        false,
+        &["osd-btn"],
+    );
+    edit_button.set_valign(gtk::Align::Center);
 
     let subtitle_menu_button = tooltip::icon_button(
         "media-view-subtitles-symbolic",
@@ -614,15 +600,14 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
 
     let fullscreen_button = osd_button("view-fullscreen-symbolic", &i18n("Fullscreen"));
 
-    end_box.append(&export_menu_button);
+    end_box.append(&edit_button);
     end_box.append(&subtitle_menu_button);
     end_box.append(&audio_track_menu_button);
     end_box.append(&tv_button);
     end_box.append(&fullscreen_button);
     EndBoxWidgets {
         end_box,
-        export_menu_button,
-        export_menu_popover,
+        edit_button,
         subtitle_menu_button,
         subtitle_menu_popover,
         audio_track_menu_button,
@@ -644,30 +629,6 @@ fn setup_end_menu_popover(button: &gtk::Button, popover: &gtk::Popover) {
     attach_popover_to_button(button, popover);
 }
 
-/// The Edit & Export menu (cut · extract audio · convert), targeting the
-/// player window's `win.*` actions; each hands the file to a converter GUI. Keep it flat so AT-SPI exposes named rows
-/// instead of nested "category/item" structures.
-fn export_menu_items() -> Vec<BigMenuActionItem> {
-    vec![
-        BigMenuActionItem::new(i18n("Cut Video…"), "win.trim"),
-        BigMenuActionItem::new(i18n("Extract Audio…"), "win.extract-audio"),
-        BigMenuActionItem::new(i18n("Convert…"), "win.convert"),
-    ]
-}
-
-#[cfg(test)]
-fn export_menu_action_names() -> Vec<String> {
-    export_menu_items()
-        .into_iter()
-        .map(|menu_item| menu_item.action)
-        .collect()
-}
-
-#[cfg(all(test, not(miri)))]
-fn build_export_menu_model() -> gio::Menu {
-    build_flat_menu_model(&export_menu_items())
-}
-
 /// OSD icon button, its name in the tooltip and for screen readers.
 fn osd_button(icon_name: &str, label: &str) -> gtk::Button {
     let button = tooltip::icon_button(icon_name, label, &["osd-btn"]);
@@ -684,25 +645,13 @@ mod tests {
     use crate::settings::keys;
 
     #[test]
-    fn edit_export_items_are_window_actions() {
-        assert_eq!(
-            export_menu_action_names(),
-            [
-                "win.trim".to_string(),
-                "win.extract-audio".to_string(),
-                "win.convert".to_string(),
-            ]
-        );
-    }
-
-    #[test]
     fn bottom_zones_drop_unknown_ids() {
         let settings = Settings::memory_only();
         settings.set_string(keys::UI_ZONE_BOTTOM_LEFT.0, "volume, speed,voice,previous");
         settings.set_string(keys::UI_ZONE_BOTTOM_CENTER.0, "prev,play,next,export");
         settings.set_string(
             keys::UI_ZONE_BOTTOM_RIGHT.0,
-            "edit-export,subtitles,subtitle,audio,audio-track,tv,fullscreen,unknown",
+            "edit,subtitles,subtitle,audio,audio-track,tv,fullscreen,unknown",
         );
         let start = slot_key("bottom", ZonePlacement::Start);
         let center = slot_key("bottom", ZonePlacement::Center);
@@ -714,19 +663,7 @@ mod tests {
         assert_eq!(layout.slots[&center], ["prev", "play", "next"]);
         assert_eq!(
             layout.slots[&end],
-            ["edit-export", "subtitle", "audio-track", "tv", "fullscreen"]
+            ["edit", "subtitle", "audio-track", "tv", "fullscreen"]
         );
-    }
-
-    #[cfg(not(miri))]
-    #[test]
-    fn edit_export_menu_is_flat_gio_menu() {
-        let menu = build_export_menu_model();
-
-        assert_eq!(menu_action_names(&menu), export_menu_action_names());
-        for index in 0..menu.n_items() {
-            assert!(menu.item_link(index, "section").is_none());
-            assert!(menu.item_link(index, "submenu").is_none());
-        }
     }
 }

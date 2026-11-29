@@ -1,0 +1,224 @@
+//! The edit tools: a rail of buttons at the right edge of the video, and the
+//! card one opens beside it, which looks like the settings panel.
+
+use std::cell::Cell;
+use std::rc::Rc;
+
+use adw::prelude::*;
+use big_gtk_kit::tooltip;
+use gtk::glib;
+
+use super::EditAction;
+use crate::i18n::i18n;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tool {
+    Picture,
+    Borders,
+    Effects,
+    Sound,
+    Silences,
+    Stabilize,
+}
+
+impl Tool {
+    const ALL: [Self; 6] = [
+        Self::Picture,
+        Self::Borders,
+        Self::Effects,
+        Self::Sound,
+        Self::Silences,
+        Self::Stabilize,
+    ];
+
+    fn icon(self) -> &'static str {
+        match self {
+            Self::Picture => "image-x-generic-symbolic",
+            Self::Borders => "zoom-in-symbolic",
+            Self::Effects => "applications-graphics-symbolic",
+            Self::Sound => "audio-speakers-symbolic",
+            Self::Silences => "media-playlist-consecutive-symbolic",
+            Self::Stabilize => "camera-video-symbolic",
+        }
+    }
+
+    pub(super) fn title(self) -> String {
+        match self {
+            Self::Picture => i18n("Picture"),
+            Self::Borders => i18n("Crop and Rotate"),
+            Self::Effects => i18n("Effects"),
+            Self::Sound => i18n("Sound"),
+            Self::Silences => i18n("Find the Silences"),
+            Self::Stabilize => i18n("Stabilize the Picture"),
+        }
+    }
+
+    /// Why the saved video cannot take this tool's changes yet, and where the
+    /// person can make them instead.
+    fn limit(self) -> String {
+        match self {
+            Self::Picture => i18n(
+                "Brightness, colors and looks are not saved yet: Big Video Converter does not take them from the player.",
+            ),
+            Self::Borders => i18n(
+                "Cropping, rotating and mirroring are not saved yet: Big Video Converter does not take them from the player. Its own editor crops and rotates.",
+            ),
+            Self::Effects => i18n(
+                "Effects are not saved yet: Big Video Converter does not take them from the player.",
+            ),
+            Self::Sound => i18n(
+                "Sound changes are not saved yet: Big Video Converter does not take them from the player.",
+            ),
+            Self::Silences => i18n(
+                "Big Video Converter finds the silences: save, then use Find Pauses in its editor.",
+            ),
+            Self::Stabilize => i18n(
+                "Big Video Converter stabilizes the picture: save, then turn on Stabilization in its editor.",
+            ),
+        }
+    }
+}
+
+/// `tool`'s limit, as a line over its page.
+pub(super) fn limit_note(tool: Tool) -> gtk::Label {
+    gtk::Label::builder()
+        .label(tool.limit())
+        .wrap(true)
+        .xalign(0.0)
+        .selectable(true)
+        .css_classes(["panel-backed"])
+        .build()
+}
+
+pub(super) struct ToolRail {
+    pub(super) root: gtk::Box,
+    buttons: Vec<(Tool, gtk::ToggleButton)>,
+    /// Set while the shell shows which tool is open, so it is not asked back.
+    syncing: Rc<Cell<bool>>,
+}
+
+impl ToolRail {
+    pub(super) fn new(act: &Rc<dyn Fn(EditAction)>) -> Self {
+        let root = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(4)
+            .halign(gtk::Align::End)
+            .valign(gtk::Align::Start)
+            .margin_end(8)
+            .css_classes(["settings-panel", "tool-rail"])
+            .accessible_role(gtk::AccessibleRole::Toolbar)
+            .visible(false)
+            .build();
+        root.update_property(&[gtk::accessible::Property::Label(&i18n("Edit tools"))]);
+        let syncing = Rc::new(Cell::new(false));
+        let buttons: Vec<(Tool, gtk::ToggleButton)> = Tool::ALL
+            .into_iter()
+            .map(|tool| {
+                let button =
+                    tooltip::icon_toggle_button(tool.icon(), &tool.title(), false, &["flat"]);
+                let act = Rc::clone(act);
+                let syncing = Rc::clone(&syncing);
+                button.connect_toggled(move |button| {
+                    if !syncing.get() {
+                        act(EditAction::Tool(button.is_active().then_some(tool)));
+                    }
+                });
+                root.append(&button);
+                (tool, button)
+            })
+            .collect();
+        Self {
+            root,
+            buttons,
+            syncing,
+        }
+    }
+
+    /// Show `open` as the pressed tool.
+    pub(super) fn show(&self, open: Option<Tool>) {
+        self.syncing.set(true);
+        for (tool, button) in &self.buttons {
+            button.set_active(open == Some(*tool));
+        }
+        self.syncing.set(false);
+    }
+}
+
+/// The card of the open tool: its title, a close button and its page.
+pub(super) struct EditCard {
+    pub(super) revealer: gtk::Revealer,
+    card: gtk::Box,
+    title: gtk::Label,
+    scroller: gtk::ScrolledWindow,
+}
+
+impl EditCard {
+    pub(super) fn new(act: &Rc<dyn Fn(EditAction)>, width: i32) -> Self {
+        let title = gtk::Label::builder()
+            .hexpand(true)
+            .xalign(0.0)
+            .css_classes(["heading"])
+            .build();
+        let close = tooltip::icon_button(
+            "window-close-symbolic",
+            &i18n("Close the tool"),
+            &["flat", "circular"],
+        );
+        close.connect_clicked({
+            let act = Rc::clone(act);
+            move |_| act(EditAction::Tool(None))
+        });
+        let top = gtk::Box::builder()
+            .spacing(6)
+            .height_request(34)
+            .margin_top(8)
+            .margin_start(12)
+            .margin_end(8)
+            .build();
+        top.append(&title);
+        top.append(&close);
+        let (card, scroller, revealer) =
+            super::super::panel::side_card(&top, &["settings-panel", "edit-card"]);
+        card.set_width_request(width);
+        card.set_valign(gtk::Align::Start);
+        let keys = gtk::EventControllerKey::new();
+        keys.connect_key_pressed({
+            let act = Rc::clone(act);
+            move |_, key, _, _| {
+                if key == gtk::gdk::Key::Escape {
+                    act(EditAction::Tool(None));
+                    return glib::Propagation::Stop;
+                }
+                glib::Propagation::Proceed
+            }
+        });
+        card.add_controller(keys);
+        Self {
+            revealer,
+            card,
+            title,
+            scroller,
+        }
+    }
+
+    /// Open the card on `tool`'s `page`, between `top` and `bottom` and
+    /// `end` pixels from the right edge.
+    pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, (top, bottom, end): (i32, i32, i32)) {
+        self.revealer.set_margin_top(top);
+        self.revealer.set_margin_bottom(bottom);
+        self.revealer.set_margin_end(end);
+        self.title.set_label(&tool.title());
+        self.card
+            .update_property(&[gtk::accessible::Property::Label(&tool.title())]);
+        let wrapper = super::super::panel::page_box();
+        wrapper.append(page);
+        self.scroller.set_child(Some(&wrapper));
+        self.scroller.vadjustment().set_value(0.0);
+        self.revealer.set_reveal_child(true);
+    }
+
+    pub(super) fn close(&self) {
+        self.revealer.set_reveal_child(false);
+        self.scroller.set_child(None::<&gtk::Widget>);
+    }
+}

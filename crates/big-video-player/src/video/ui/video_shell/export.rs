@@ -1,5 +1,5 @@
-//! Edit & Export menu actions: hand the playing file to a converter GUI. The
-//! player converts nothing itself; [`super::trim`] adds the cuts marked here.
+//! Hand the playing file to a converter GUI with the parts edit mode keeps.
+//! The player converts nothing itself.
 
 use super::*;
 
