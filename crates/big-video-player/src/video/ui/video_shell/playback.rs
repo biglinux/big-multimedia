@@ -38,8 +38,7 @@ impl VideoShell {
                             .emit(VideoControlsBarInput::SetPaused(mpv.is_paused()));
                     }
                 }
-                self.feed_trim_playhead(pos);
-                self.apply_play_selection(pos);
+                self.feed_edit_position(pos);
                 self.shuffle_when_listed();
                 // The playlist's end time moves with the minutes, not frames.
                 let second = pos as i64;
@@ -57,7 +56,7 @@ impl VideoShell {
                 }
                 self.controls
                     .emit(VideoControlsBarInput::SetDurationSecs(dur));
-                self.feed_trim_duration(dur);
+                self.feed_edit_duration(dur);
             }
             PlayerEvent::PauseChanged(paused) => {
                 self.playing = !paused;
@@ -72,7 +71,7 @@ impl VideoShell {
                 self.osd.show_and_schedule_hide();
             }
             PlayerEvent::FileLoaded(_title) => {
-                self.drop_trim_for_new_file();
+                self.drop_edit_for_new_file();
                 // Idle mode ("close player" / "close after first file") is only
                 // safe with a file loaded: on an empty playlist `idle=no` would
                 // make mpv quit at startup.
@@ -101,8 +100,8 @@ impl VideoShell {
                     }
                     self.controls
                         .emit(VideoControlsBarInput::SetDurationSecs(duration));
-                    self.feed_trim_duration(duration);
                 }
+                self.feed_edit_duration(self.duration_secs);
                 self.hdr_hint.set_visible(false);
                 super::send_to_shell(VideoShellInput::RefreshAdjustments);
                 self.sync_screen_inhibit(root);
@@ -847,10 +846,6 @@ impl VideoShell {
             }
             return;
         }
-        if let VideoControlsBarOutput::SegmentEdgeAdjusted { id, start, end } = out {
-            self.adjust_trim_segment(id, start, end);
-            return;
-        }
         if let Some(state) = self.tv.attached() {
             match out {
                 VideoControlsBarOutput::TogglePlay => self.tv.toggle_pause(),
@@ -881,9 +876,7 @@ impl VideoShell {
                 }
             }
             // Handled before the mpv borrow above (early return).
-            VideoControlsBarOutput::ToggleFullscreen
-            | VideoControlsBarOutput::GotoTimeClicked
-            | VideoControlsBarOutput::SegmentEdgeAdjusted { .. } => {}
+            VideoControlsBarOutput::ToggleFullscreen | VideoControlsBarOutput::GotoTimeClicked => {}
         }
     }
 }
