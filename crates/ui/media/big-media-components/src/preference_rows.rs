@@ -7,6 +7,8 @@
 use adw::prelude::*;
 use big_relm4_components::input::spin_row;
 
+use crate::text::{decimal_text, parse_decimal_text};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct PreferenceSwitchRowSpec {
     title: String,
@@ -130,6 +132,15 @@ fn add_spin_row(
         .build();
     if let Some(subtitle) = spec.subtitle.as_deref() {
         row.set_subtitle(subtitle);
+    }
+    if spec.digits > 0 {
+        // GTK writes decimals in the C numeric locale the players run with.
+        let places = spec.digits as usize;
+        row.connect_output(move |row| {
+            row.set_text(&decimal_text(row.value(), places));
+            true
+        });
+        row.connect_input(|row| Some(parse_decimal_text(&row.text()).ok_or(())));
     }
     adj.connect_value_changed(move |a| on_change(a.value()));
     group.add(&row);
