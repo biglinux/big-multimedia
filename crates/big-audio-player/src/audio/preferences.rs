@@ -5,7 +5,7 @@
 use adw::prelude::*;
 use std::sync::Arc;
 
-use big_player_ui::audio_preferences::create_player_audio_page as create_audio_page;
+use big_player_ui::audio_preferences::create_music_audio_page;
 
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
@@ -34,7 +34,7 @@ pub(super) fn create_music_page(
     let leveling_group = adw::PreferencesGroup::builder()
         .title(i18n("Same Volume Across Songs"))
         .description(i18n(
-            "Uses the loudness stored in the files so you do not have to adjust the volume between songs",
+            "So you do not have to adjust the volume between songs",
         ))
         .build();
 
@@ -42,7 +42,7 @@ pub(super) fn create_music_page(
     let leveling_row = add_combo_row(
         &leveling_group,
         &i18n("Level By"),
-        "",
+        &i18n("Uses the loudness stored in the files"),
         &[&i18n("Off"), &i18n("Per Song"), &i18n("Per Album")],
         &MpvBackend::REPLAYGAIN_MODES,
         keys::REPLAYGAIN,
@@ -79,6 +79,24 @@ pub(super) fn create_music_page(
         .transform_to(|_, selected: u32| Some(selected != 0))
         .sync_create()
         .build();
+    {
+        let mpv = mpv.cloned();
+        let chain_settings = settings.clone();
+        add_switch_row(
+            &leveling_group,
+            &i18n("Even Volume While Playing"),
+            &i18n(
+                "Works without stored loudness, but softens the contrast between loud and quiet parts",
+            ),
+            keys::AUDIO_NORMALIZE,
+            settings,
+            move |_| {
+                if let Some(mpv) = &mpv {
+                    big_media_runtime::audio_effects::apply_voice_change(&chain_settings, mpv);
+                }
+            },
+        );
+    }
     page.add(&leveling_group);
 
     let playback_group = adw::PreferencesGroup::builder()
@@ -155,7 +173,7 @@ pub fn show_audio_preferences(
         .build();
     let pages = [
         create_music_page(settings, mpv, toggles),
-        create_audio_page(
+        create_music_audio_page(
             settings,
             big_media_runtime::audio_effects::audio_preference_actions(
                 settings,

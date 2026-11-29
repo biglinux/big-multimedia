@@ -60,10 +60,34 @@ impl PlayerAudioPreferenceActions {
     }
 }
 
-/// Build the shared audio preferences page.
+/// The player an Audio page serves.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Media {
+    Music,
+    Video,
+}
+
+/// Build the Audio page with every group, as the video player shows it.
 pub fn create_player_audio_page(
     settings: &Settings,
     actions: Option<PlayerAudioPreferenceActions>,
+) -> adw::PreferencesPage {
+    audio_page(settings, actions, Media::Video)
+}
+
+/// Build the Audio page of the music player: songs carry no audio tracks to
+/// choose a language from, and its Music page levels the volume.
+pub fn create_music_audio_page(
+    settings: &Settings,
+    actions: Option<PlayerAudioPreferenceActions>,
+) -> adw::PreferencesPage {
+    audio_page(settings, actions, Media::Music)
+}
+
+fn audio_page(
+    settings: &Settings,
+    actions: Option<PlayerAudioPreferenceActions>,
+    media: Media,
 ) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::builder()
         .title(i18n("Audio"))
@@ -74,7 +98,7 @@ pub fn create_player_audio_page(
         .title(i18n("Sound"))
         .build();
 
-    {
+    if media == Media::Video {
         let actions = actions.clone();
         add_switch_row(
             &sound_group,
@@ -128,26 +152,28 @@ pub fn create_player_audio_page(
     volume_max.connect_input(|row| Some(percent_value(&row.text()).ok_or(())));
     page.add(&sound_group);
 
-    let language_group = adw::PreferencesGroup::builder()
-        .title(i18n("Language"))
-        .description(i18n(
-            "For media with several audio tracks. Use language codes separated by commas, in order of preference, such as pt,en",
-        ))
-        .build();
-    let language_actions = actions.clone();
-    add_entry_row(
-        &language_group,
-        &i18n("Preferred Languages"),
-        "",
-        keys::PREFERRED_AUDIO_LANG,
-        settings,
-        move |value| {
-            if let Some(actions) = &language_actions {
-                actions.set_preferred_audio_lang(value);
-            }
-        },
-    );
-    page.add(&language_group);
+    if media == Media::Video {
+        let language_group = adw::PreferencesGroup::builder()
+            .title(i18n("Language"))
+            .description(i18n(
+                "For media with several audio tracks. Use language codes separated by commas, in order of preference, such as pt,en",
+            ))
+            .build();
+        let language_actions = actions.clone();
+        add_entry_row(
+            &language_group,
+            &i18n("Preferred Languages"),
+            "",
+            keys::PREFERRED_AUDIO_LANG,
+            settings,
+            move |value| {
+                if let Some(actions) = &language_actions {
+                    actions.set_preferred_audio_lang(value);
+                }
+            },
+        );
+        page.add(&language_group);
+    }
 
     let output_group = adw::PreferencesGroup::builder()
         .title(i18n("Sound System"))
