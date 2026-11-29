@@ -290,7 +290,12 @@ fn source_row(mode: PartsMode) -> (adw::ToggleGroup, adw::ActionRow) {
 
 /// A row for a choice the person makes here: its title and `choice`.
 fn choice_row(title: &str, choice: &adw::ToggleGroup) -> adw::ActionRow {
-    let row = adw::ActionRow::builder().title(title).build();
+    // Tab goes straight to the choice; the row itself does nothing.
+    let row = adw::ActionRow::builder()
+        .title(title)
+        .activatable(false)
+        .focusable(false)
+        .build();
     row.add_suffix(choice);
     row
 }
