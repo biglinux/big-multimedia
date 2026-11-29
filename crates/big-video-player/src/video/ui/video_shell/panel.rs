@@ -703,17 +703,12 @@ impl VideoShell {
             .row_spacing(6)
             .column_homogeneous(true)
             .build();
-        let per_row = 2;
+        let per_row = 3;
         for (index, (icon, label, action)) in [
             (
                 "preferences-system-symbolic",
                 i18n("Preferences"),
                 "win.preferences",
-            ),
-            (
-                "preferences-desktop-appearance-symbolic",
-                i18n("Appearance"),
-                "win.appearance",
             ),
             (
                 "input-keyboard-symbolic",

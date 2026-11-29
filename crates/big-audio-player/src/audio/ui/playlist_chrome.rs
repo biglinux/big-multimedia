@@ -150,7 +150,6 @@ fn main_menu() -> gio::Menu {
         (
             "audio-menu-app",
             vec![
-                (i18n("Appearance"), "win.show-appearance"),
                 (i18n("Preferences"), "win.show-preferences"),
                 (i18n("Keyboard Shortcuts"), "win.show-shortcuts"),
                 (i18n("About"), "app.about"),
@@ -461,7 +460,6 @@ mod tests {
             "queue.remove-duplicates",
             "queue.clear",
             "win.show-equalizer",
-            "win.show-appearance",
             "win.show-preferences",
             "win.trim-export",
             "win.convert",

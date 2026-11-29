@@ -66,8 +66,6 @@ pub enum VideoShellInput {
     TogglePlaylistSidebar,
     /// Open the categorized preferences window (Settings menu).
     ShowPreferences,
-    /// Open the appearance (palette + layout) dialog (Settings menu).
-    ShowAppearance,
     /// Open the preferences window at Subtitles.
     ShowSubtitlePreferences,
     /// The preferences dialog closed: re-read settings the shell applies

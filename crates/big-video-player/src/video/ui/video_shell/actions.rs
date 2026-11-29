@@ -25,7 +25,6 @@ pub(super) fn install_window_actions(
             VideoShellInput::TogglePlaylistSidebar
         }),
         ("preferences", || VideoShellInput::ShowPreferences),
-        ("appearance", || VideoShellInput::ShowAppearance),
         ("restore-defaults", || VideoShellInput::ShowRestoreDefaults),
         ("settings", || VideoShellInput::TogglePanel),
         ("filters", || VideoShellInput::ShowPanel(PanelPage::Effects)),

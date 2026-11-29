@@ -22,7 +22,7 @@ impl AudioShell {
             AudioShellInput::RetryQueueSave => {
                 self.queue_persistence.load(&sender);
             }
-            AudioShellInput::ShowPreferences(open_at) => {
+            AudioShellInput::ShowPreferences => {
                 if let Some(window) = self.notice.widget().root().and_downcast::<gtk::Window>() {
                     let (taskbar_input, tray_input, volume_input, appearance_input) = (
                         sender.input_sender().clone(),
@@ -34,7 +34,6 @@ impl AudioShell {
                         &window,
                         &self.settings,
                         self.mpv.as_ref(),
-                        open_at,
                         crate::audio::preferences::DesktopToggles {
                             taskbar_progress: Box::new(move |enabled| {
                                 let _ = taskbar_input

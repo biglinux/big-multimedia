@@ -172,7 +172,7 @@ pub enum AudioShellInput {
     /// Open the sleep-timer dialog (main menu).
     ShowSleepTimer,
     /// Open preferences bound to this shell's actual playback engine.
-    ShowPreferences(crate::audio::preferences::OpenAt),
+    ShowPreferences,
     /// Apply the persisted taskbar-progress choice without a restart.
     TaskbarProgressChanged(bool),
     /// Show or remove the tray icon, as Preferences now says.

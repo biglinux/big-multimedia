@@ -365,11 +365,6 @@ impl VideoShell {
         self.open_preferences(root, OpenAt::General);
     }
 
-    /// Open the preferences window at Appearance.
-    pub(super) fn show_appearance(&self, root: &adw::ApplicationWindow) {
-        self.open_preferences(root, OpenAt::Appearance);
-    }
-
     /// Open the preferences window at Subtitles.
     pub(super) fn show_subtitle_preferences(&self, root: &adw::ApplicationWindow) {
         self.open_preferences(root, OpenAt::Subtitles);

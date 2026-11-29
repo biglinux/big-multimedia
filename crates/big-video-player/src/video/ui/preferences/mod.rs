@@ -31,7 +31,6 @@ mod video;
 pub enum OpenAt {
     General,
     Subtitles,
-    Appearance,
 }
 
 /// Present the preferences over `parent`, at `open_at`. `mpv` is `None` before
@@ -67,7 +66,6 @@ pub fn show_preferences(
     let start = match open_at {
         OpenAt::General => general_page.clone(),
         OpenAt::Subtitles => subtitles_page.clone(),
-        OpenAt::Appearance => appearance_page.clone(),
     };
     let categories = [
         (i18n("General"), "preferences-system-symbolic", general_page),

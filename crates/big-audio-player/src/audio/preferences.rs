@@ -168,21 +168,13 @@ fn playback_group(
     playback_group
 }
 
-/// The category the Preferences window opens at.
-#[derive(Clone, Copy, Debug)]
-pub enum OpenAt {
-    Music,
-    Appearance,
-}
-
-/// Present the Preferences window over `parent` at `open_at`. `toggles`,
+/// Present the Preferences window over `parent` at Music. `toggles`,
 /// `volume_max_changed` and `appearance_changed` fire when their preference
 /// changes, so the shell applies it without a restart.
 pub fn show_preferences(
     parent: &gtk::Window,
     settings: &Settings,
     mpv: Option<&Arc<MpvBackend>>,
-    open_at: OpenAt,
     toggles: DesktopToggles,
     volume_max_changed: impl Fn() + 'static,
     appearance_changed: impl Fn() + 'static,
@@ -195,10 +187,7 @@ pub fn show_preferences(
         mpv,
         volume_max_changed,
     );
-    let start = match open_at {
-        OpenAt::Music => music_page.clone(),
-        OpenAt::Appearance => appearance_page.clone(),
-    };
+    let start = music_page.clone();
     let categories = [
         (i18n("Music"), "emblem-music-symbolic", music_page),
         (

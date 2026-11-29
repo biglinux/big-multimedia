@@ -10,7 +10,6 @@ use big_media_widgets::layout::toolbar_pane::{
 };
 use big_media_widgets::theme::CssSlot;
 
-use crate::audio::preferences::OpenAt;
 
 const PLAYBACK_SHORTCUT_ACTIONS: &[&str] = &[
     "play-pause",
@@ -414,17 +413,12 @@ impl Component for AudioShell {
         // GMenu references these). Cutting and converting happen in the audio
         // converter GUI: both are greyed out when it is not installed.
         let converter = converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER);
-        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 10] = [
+        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 9] = [
             ("add-folder", || AudioShellInput::ShowManageFolders, true),
             ("show-equalizer", || AudioShellInput::ShowEqualizer, true),
             (
                 "show-preferences",
-                || AudioShellInput::ShowPreferences(OpenAt::Music),
-                true,
-            ),
-            (
-                "show-appearance",
-                || AudioShellInput::ShowPreferences(OpenAt::Appearance),
+                || AudioShellInput::ShowPreferences,
                 true,
             ),
             ("show-cast", || AudioShellInput::ShowCast, true),

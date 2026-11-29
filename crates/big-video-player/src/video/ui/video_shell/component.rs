@@ -852,11 +852,6 @@ impl Component for VideoShell {
                     self.controls
                         .emit(VideoControlsBarInput::SetMaxVolume(maximum));
                 }
-                VideoShellInput::ShowAppearance => {
-                    if let Some(root) = window_ref {
-                        self.show_appearance(root);
-                    }
-                }
                 VideoShellInput::ShowRestoreDefaults => {
                     if let Some(root) = window_ref {
                         Self::show_restore_defaults_dialog(root, || {});
