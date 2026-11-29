@@ -123,7 +123,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `glsl-shaders` | string | empty |  |
 | `builtin-upscaler` | string | empty |  |
 | `shader-fsr-sharpness` | number | `0` | `0` reads as `0.2`. |
-| `shader-cas-sharpening` | number | `0` |  |
+| `shader-cas-sharpening` | number | `1` |  |
 | `anime4k-preset` | string | empty |  |
 | `neural-upscaler` | string | empty |  |
 | `tone-mapping` | string | `auto` |  |
