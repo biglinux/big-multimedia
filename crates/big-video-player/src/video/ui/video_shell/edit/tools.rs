@@ -116,7 +116,7 @@ impl ToolRail {
             .halign(gtk::Align::End)
             .valign(gtk::Align::Start)
             .margin_end(8)
-            .css_classes(["settings-panel", "tool-rail"])
+            .css_classes([super::super::panel::SETTINGS_PANEL, "tool-rail"])
             .accessible_role(gtk::AccessibleRole::Toolbar)
             .visible(false)
             .build();
@@ -247,8 +247,10 @@ impl EditCard {
         top.append(&title);
         top.append(&unsaved);
         top.append(&close);
-        let (card, scroller, revealer) =
-            super::super::panel::side_card(&top, &["settings-panel", "edit-card"]);
+        let (card, scroller, revealer) = super::super::panel::side_card(
+            &top,
+            &[super::super::panel::SETTINGS_PANEL, "edit-card"],
+        );
         card.set_width_request(width);
         card.set_valign(gtk::Align::Start);
         // A generic box takes no name: a group is announced as focus enters it.
