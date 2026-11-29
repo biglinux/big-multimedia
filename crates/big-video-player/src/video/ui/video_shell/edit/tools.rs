@@ -21,7 +21,7 @@ pub enum Tool {
     Borders,
     Effects,
     Sound,
-    Silences,
+    Pauses,
     Stabilize,
 }
 
@@ -31,7 +31,7 @@ impl Tool {
         Self::Borders,
         Self::Effects,
         Self::Sound,
-        Self::Silences,
+        Self::Pauses,
         Self::Stabilize,
     ];
 
@@ -41,7 +41,7 @@ impl Tool {
             Self::Borders => "zoom-in-symbolic",
             Self::Effects => "applications-graphics-symbolic",
             Self::Sound => "audio-speakers-symbolic",
-            Self::Silences => "media-playlist-consecutive-symbolic",
+            Self::Pauses => "media-playlist-consecutive-symbolic",
             Self::Stabilize => "camera-video-symbolic",
         }
     }
@@ -52,7 +52,7 @@ impl Tool {
             Self::Borders => i18n("Crop and Rotate"),
             Self::Effects => i18n("Effects"),
             Self::Sound => i18n("Sound"),
-            Self::Silences => i18n("Find the Silences"),
+            Self::Pauses => i18n("Find Pauses"),
             Self::Stabilize => i18n("Stabilize the Picture"),
         }
     }
@@ -79,8 +79,8 @@ impl Tool {
             Self::Sound => i18n(
                 "Sound changes are not saved yet: Big Video Converter does not take them from the player.",
             ),
-            Self::Silences => i18n(
-                "Big Video Converter finds the silences: save, then use Find Pauses in its editor.",
+            Self::Pauses => i18n(
+                "Big Video Converter finds the pauses: save, then use Find Pauses in its editor.",
             ),
             Self::Stabilize => i18n(
                 "Big Video Converter stabilizes the picture: save, then turn on Stabilization in its editor.",

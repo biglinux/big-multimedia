@@ -323,7 +323,7 @@ impl VideoShell {
                 self.edit.effects = Some(controller);
                 Some(widget)
             }
-            Tool::Sound | Tool::Silences | Tool::Stabilize => None,
+            Tool::Sound | Tool::Pauses | Tool::Stabilize => None,
         };
         let note = limit_note(tool);
         page.append(&note);
