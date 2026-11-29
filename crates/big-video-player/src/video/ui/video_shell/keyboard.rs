@@ -64,8 +64,8 @@ pub(super) fn wire_keyboard_shortcuts(
             return glib::Propagation::Proceed;
         }
         let action = match keyval {
-            Key::i | Key::I => EditAction::MarkStart,
-            Key::o | Key::O => EditAction::MarkEnd,
+            Key::i | Key::I => EditAction::NewCut,
+            Key::o | Key::O => EditAction::FinishCut,
             Key::Escape => EditAction::Escape,
             _ => return glib::Propagation::Proceed,
         };

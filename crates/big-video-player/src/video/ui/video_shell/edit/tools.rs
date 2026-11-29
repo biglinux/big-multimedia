@@ -17,17 +17,15 @@ pub enum Tool {
     Borders,
     Effects,
     Sound,
-    Pauses,
     Stabilize,
 }
 
 impl Tool {
-    const ALL: [Self; 6] = [
+    const ALL: [Self; 5] = [
         Self::Picture,
         Self::Borders,
         Self::Effects,
         Self::Sound,
-        Self::Pauses,
         Self::Stabilize,
     ];
 
@@ -37,7 +35,6 @@ impl Tool {
             Self::Borders => "zoom-in-symbolic",
             Self::Effects => "applications-graphics-symbolic",
             Self::Sound => "audio-speakers-symbolic",
-            Self::Pauses => "media-playback-pause-symbolic",
             Self::Stabilize => "camera-video-symbolic",
         }
     }
@@ -48,7 +45,6 @@ impl Tool {
             Self::Borders => i18n("Crop and Rotate"),
             Self::Effects => i18n("Effects"),
             Self::Sound => i18n("Sound"),
-            Self::Pauses => i18n("Find Pauses"),
             Self::Stabilize => i18n("Stabilize the Picture"),
         }
     }
@@ -60,7 +56,6 @@ impl Tool {
             Self::Borders => i18n("Crop, turn and mirror the picture."),
             Self::Effects => i18n("Make the picture cleaner or give it a look."),
             Self::Sound => i18n("Shape the sound with the equalizer."),
-            Self::Pauses => i18n("Take the silent pauses between words out of the video."),
             Self::Stabilize => i18n("Steady a shaky picture."),
         }
     }
@@ -175,7 +170,8 @@ pub(super) struct CardPlace {
     pub(super) width: i32,
 }
 
-/// The card of the open tool: its title, a close button and its page.
+/// The card of the open tool, or of the cuts: its title, a close button and
+/// its page.
 pub(super) struct EditCard {
     pub(super) revealer: gtk::Revealer,
     /// The width it takes where the window has room.
@@ -195,12 +191,12 @@ impl EditCard {
             .build();
         let close = tooltip::icon_button(
             "window-close-symbolic",
-            &i18n("Close the tool"),
+            &i18n("Close"),
             &["flat", "circular"],
         );
         close.connect_clicked({
             let act = Rc::clone(act);
-            move |_| act(EditAction::Tool(None))
+            move |_| act(EditAction::CloseCard)
         });
         let top = gtk::Box::builder()
             .spacing(6)
@@ -224,7 +220,7 @@ impl EditCard {
             let act = Rc::clone(act);
             move |_, key, _, _| {
                 if key == gtk::gdk::Key::Escape {
-                    act(EditAction::Tool(None));
+                    act(EditAction::CloseCard);
                     return glib::Propagation::Stop;
                 }
                 glib::Propagation::Proceed
@@ -265,10 +261,17 @@ impl EditCard {
         self.width
     }
 
-    /// Open the card on `tool`'s `page`, described by its `note`, at `place`.
-    pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, note: &gtk::Label, place: CardPlace) {
+    /// Open the card on `page` under `title`, described by its `note`, at
+    /// `place`.
+    pub(super) fn open(
+        &self,
+        title: &str,
+        page: &gtk::Widget,
+        note: &gtk::Label,
+        place: CardPlace,
+    ) {
         self.place(place);
-        self.title.set_label(&tool.title());
+        self.title.set_label(title);
         big_gtk_kit::accessible::relate(
             &self.card,
             gtk::AccessibleRelation::DescribedBy,

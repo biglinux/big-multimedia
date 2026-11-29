@@ -7,8 +7,6 @@
 //! a second FFmpeg prints the peak level of every 10 ms. The noise DPDFNet
 //! leaves sits near -70 dBFS, under a threshold set from the speech level.
 
-#![expect(dead_code, reason = "wired by the edit bar's silence search")]
-
 use std::cell::Cell;
 use std::ffi::OsStr;
 use std::fmt;
@@ -86,6 +84,11 @@ impl fmt::Display for SearchError {
             Self::Failed(message) => formatter.write_str(message),
         }
     }
+}
+
+/// Whether dpdfnet-enhance, which the search hears speech with, is installed.
+pub(super) fn denoiser_installed() -> bool {
+    find_program(DENOISER).is_some()
 }
 
 /// A silence search on a worker thread. Its callbacks run on the GTK main

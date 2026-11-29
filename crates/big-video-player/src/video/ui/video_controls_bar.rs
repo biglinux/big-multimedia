@@ -537,6 +537,11 @@ impl VideoControlsBar {
         ]
     }
 
+    /// The Edit button, which edit mode's buttons fly out of.
+    pub(crate) fn edit_button(&self) -> gtk::Widget {
+        self.edit_button.clone().upcast()
+    }
+
     pub(crate) fn button_layout(&self) -> ButtonLayoutWidgets {
         self.button_layout.clone()
     }

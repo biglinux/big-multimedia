@@ -27,10 +27,8 @@ impl EditHeader {
     ) -> Self {
         let close = gtk::Button::builder()
             .label(i18n("Close Editor"))
-            .tooltip_text(i18n(
-                "Back to playing; the marked parts stay for this video",
-            ))
-            .css_classes(["flat"])
+            .tooltip_text(i18n("Back to playing; the cuts stay for this video"))
+            .valign(gtk::Align::Center)
             .visible(false)
             .build();
         close.connect_clicked({
@@ -66,6 +64,11 @@ impl EditHeader {
         self.close.set_visible(editing);
         self.save.set_visible(editing);
         self.header.set_title_widget(editing.then_some(&self.title));
+    }
+
+    /// Close Editor and Save, which the editor's opening flies in.
+    pub(super) fn buttons(&self) -> [gtk::Widget; 2] {
+        [self.close.clone().upcast(), self.save.clone().upcast()]
     }
 
     pub(super) fn has_focus(&self) -> bool {

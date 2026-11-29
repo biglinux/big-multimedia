@@ -1,32 +1,19 @@
 //! The edit bar above the transport in edit mode: the whole video with its
-//! marked parts, the thumbnail strip, and a row with the selected part's
-//! start and end, what saving does with the parts, and the part buttons.
+//! cuts, the thumbnail strip, and a row with the next step (New Cut, or End
+//! the Cut Here while one is begun) at one end and, at the other, Cut
+//! Silences and the count of cuts, which open the Cuts card.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_gtk_kit::tooltip;
 use big_media_components::time::playback_time;
 
 use super::EditAction;
-use super::clock::{clock_text, parse_clock};
-use super::parts::{Edge, Parts, PartsMode};
+use super::clock::clock_text;
+use super::parts::{Parts, PartsMode};
 use super::strip::{PartStrip, StripView};
-use crate::i18n::i18n;
-
-/// Shown in a time field while no part is selected.
-const NO_TIME: &str = "–:––";
-
-/// The width the times and choices take on one line, in sp; below it the
-/// choices go under the times.
-const ONE_LINE_WIDTH_SP: f64 = 760.0;
-
-/// The width of the times above the choices, the row's narrowest.
-const STACKED_MIN_WIDTH: i32 = 440;
-
-/// Between the times and the choices, side by side or stacked.
-const ROW_SPACING: i32 = 12;
+use crate::i18n::{i18n, ni18n};
 
 /// The edit rows' inset in the controls bar, which lines their edges up
 /// with the icons of the transport buttons below.
@@ -56,41 +43,89 @@ part-strip.overview.remove > part.selected {
 }
 ";
 
+/// What the bar's buttons show beside the parts.
+pub(super) struct BarState {
+    /// The Cuts card is open, at Cut Silences when `Some(true)`.
+    pub(super) card: Option<bool>,
+    /// The fraction of the video the silence search measured, while it runs.
+    pub(super) searching: Option<f64>,
+}
+
 pub(super) struct EditBar {
     pub(super) root: gtk::Box,
     overview: Overview,
     pub(super) strip: PartStrip,
-    /// The strip and the times row, which give a tool's card their room in a
+    /// The strip and the step row, which give a tool's card their room in a
     /// short window.
     fold: gtk::Revealer,
     rows: gtk::Box,
-    start: TimeField,
-    end: TimeField,
-    mode: gtk::DropDown,
-    play: gtk::Button,
-    unmark: gtk::Button,
-    count: gtk::Label,
-    /// The times and the choices, on one line or stacked.
-    row: adw::BreakpointBin,
-    times: gtk::Box,
-    choices: gtk::Box,
+    step: gtk::Button,
+    step_content: adw::ButtonContent,
+    give_up: gtk::Button,
+    hint: gtk::Label,
+    silences: gtk::ToggleButton,
+    silences_content: adw::ButtonContent,
+    count: gtk::ToggleButton,
+    count_content: adw::ButtonContent,
+    /// Set while the bar shows the card's state, so its toggles do not act.
+    syncing: Rc<Cell<bool>>,
 }
 
 impl EditBar {
     pub(super) fn new(act: &Rc<dyn Fn(EditAction)>) -> Self {
         let overview = Overview::new(act);
         let strip = PartStrip::new(Rc::clone(act));
-        let start = TimeField::new(Edge::Start, act);
-        let end = TimeField::new(Edge::End, act);
-        let mode = mode_drop_down(act);
-        let (ends, play, unmark, count) = part_actions(act);
-        let times = gtk::Box::builder().spacing(12).build();
-        times.append(&start.root);
-        times.append(&end.root);
-        let choices = gtk::Box::builder().spacing(12).hexpand(true).build();
-        choices.append(&mode);
-        choices.append(&ends);
-        let row = stack_when_narrow(&times, &choices);
+        let syncing = Rc::new(Cell::new(false));
+
+        let step_content = adw::ButtonContent::builder()
+            .icon_name("edit-cut-symbolic")
+            .build();
+        let step = gtk::Button::builder()
+            .child(&step_content)
+            .valign(gtk::Align::Center)
+            .css_classes(["cut-button"])
+            .build();
+        step.connect_clicked({
+            let act = Rc::clone(act);
+            move |step| {
+                let finishing = step.has_css_class("finishing");
+                act(if finishing {
+                    EditAction::FinishCut
+                } else {
+                    EditAction::NewCut
+                });
+            }
+        });
+        let give_up = gtk::Button::builder()
+            .label(i18n("Give Up"))
+            .valign(gtk::Align::Center)
+            .css_classes(["flat"])
+            .visible(false)
+            .build();
+        give_up.connect_clicked({
+            let act = Rc::clone(act);
+            move |_| act(EditAction::GiveUpCut)
+        });
+        let hint = gtk::Label::builder()
+            .xalign(0.0)
+            .hexpand(true)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .css_classes(["dimmed"])
+            .build();
+
+        let (silences, silences_content) =
+            card_toggle("audio-volume-muted-symbolic", act, &syncing, true);
+        silences_content.set_label(&i18n("Cut Silences"));
+        let (count, count_content) = card_toggle("view-list-symbolic", act, &syncing, false);
+
+        let row = gtk::Box::builder().spacing(12).build();
+        row.append(&step);
+        row.append(&give_up);
+        row.append(&hint);
+        let ends = gtk::Box::builder().spacing(8).build();
+        ends.append(&silences);
+        ends.append(&count);
+        row.append(&ends);
 
         let root = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -119,31 +154,24 @@ impl EditBar {
             strip,
             fold,
             rows,
-            start,
-            end,
-            mode,
-            play,
-            unmark,
+            step,
+            step_content,
+            give_up,
+            hint,
+            silences,
+            silences_content,
             count,
-            row,
-            times,
-            choices,
+            count_content,
+            syncing,
         }
     }
 
-    /// Before the bar shows, give the row the height it takes at the width
-    /// the bar has in the controls bar: the breakpoint stacks the row only
-    /// once the bar has that width, after it was allocated the one line's
-    /// height.
-    pub(super) fn fit_row_height(&self) {
-        let width = self.root.parent().map_or(0, |bar| bar.width()) - 2 * ROW_INSET;
-        let one_line = adw::LengthUnit::Sp.to_px(ONE_LINE_WIDTH_SP, Some(&self.root.settings()));
-        let stacked = f64::from(width) <= one_line;
-        self.row
-            .set_height_request(row_height(&self.times, &self.choices, stacked));
+    /// The New Cut button, which the editor's opening flies in.
+    pub(super) fn step_button(&self) -> &gtk::Button {
+        &self.step
     }
 
-    /// Hide the strip and the times row for a tool's card, or show them.
+    /// Hide the strip and the step row for a tool's card, or show them.
     pub(super) fn fold(&self, folded: bool) {
         self.fold.set_reveal_child(!folded);
     }
@@ -155,33 +183,75 @@ impl EditBar {
         rows - shown
     }
 
-    /// Show the parts, the selected one and what saving does with them.
-    pub(super) fn show(&self, parts: &Parts, mode: PartsMode, playhead: f64, fps: f64) {
+    /// Show the cuts, the cut begun, the next step and the card's buttons.
+    pub(super) fn show(
+        &self,
+        parts: &Parts,
+        mode: PartsMode,
+        playhead: f64,
+        fps: f64,
+        state: &BarState,
+    ) {
         let duration = parts.duration();
         let selected = parts.selected();
+        let pending = parts.pending();
+        let count = parts.list().len();
         self.overview
             .show(parts, selected.map(|cut| cut.id), mode == PartsMode::Remove);
         self.set_playhead(playhead);
-        self.start.show(selected.map(|cut| cut.start));
-        self.end.show(selected.map(|cut| cut.end));
-        self.play.set_sensitive(selected.is_some());
-        self.unmark.set_sensitive(selected.is_some());
-        let place = parts.selected_place().filter(|(_, total)| *total > 1);
-        self.count.set_visible(place.is_some());
-        if let Some((current, total)) = place {
-            self.count.set_label(
-                &i18n("{current} of {total}")
-                    .replace("{current}", &current.to_string())
-                    .replace("{total}", &total.to_string()),
+        if let Some(start) = pending {
+            self.step_content.set_label(&i18n("End the Cut Here"));
+            self.step_content
+                .set_icon_name("media-playback-stop-symbolic");
+            self.step.add_css_class("finishing");
+            self.hint.set_label(
+                &i18n("Cut {number} begins at {time}. Let it play to where it ends. Key O")
+                    .replace("{number}", &(count + 1).to_string())
+                    .replace("{time}", &clock_text(start)),
             );
+        } else {
+            self.step_content.set_label(&i18n("New Cut"));
+            self.step_content.set_icon_name("edit-cut-symbolic");
+            self.step.remove_css_class("finishing");
+            let hint = if state.searching.is_some() {
+                i18n("You can keep watching while the sound is analyzed")
+            } else if count == 0 {
+                i18n("Stop the video where the part begins, or drag over the pictures. Key I")
+            } else {
+                i18n("Key I")
+            };
+            self.hint.set_label(&hint);
         }
-        let index = u32::from(mode == PartsMode::Remove);
-        if self.mode.selected() != index {
-            self.mode.set_selected(index);
+        self.give_up.set_visible(pending.is_some());
+
+        self.syncing.set(true);
+        match state.searching {
+            Some(fraction) => self.silences_content.set_label(
+                &i18n("Detecting… {percent}%")
+                    .replace("{percent}", &format!("{:.0}", fraction * 100.0)),
+            ),
+            None => self.silences_content.set_label(&i18n("Cut Silences")),
         }
+        self.silences
+            .set_active(state.card == Some(true) || state.searching.is_some());
+        self.count.set_visible(count > 0);
+        let text = match mode {
+            PartsMode::Keep => ni18n("{count} cut to save", "{count} cuts to save", count as u64),
+            PartsMode::Remove => ni18n(
+                "{count} cut to remove",
+                "{count} cuts to remove",
+                count as u64,
+            ),
+        };
+        self.count_content
+            .set_label(&text.replace("{count}", &count.to_string()));
+        self.count.set_active(state.card == Some(false));
+        self.syncing.set(false);
+
         self.strip.set_view(StripView {
             parts: parts.list().to_vec(),
             selected: selected.map(|cut| cut.id),
+            pending,
             remove: mode == PartsMode::Remove,
             playhead,
             duration,
@@ -193,6 +263,29 @@ impl EditBar {
         self.overview.set_playhead(playhead);
         self.strip.set_playhead(playhead);
     }
+}
+
+/// A button at the bar's end that opens the Cuts card, at Cut Silences when
+/// `silences`, and looks pressed while the card shows it.
+fn card_toggle(
+    icon: &str,
+    act: &Rc<dyn Fn(EditAction)>,
+    syncing: &Rc<Cell<bool>>,
+    silences: bool,
+) -> (gtk::ToggleButton, adw::ButtonContent) {
+    let content = adw::ButtonContent::builder().icon_name(icon).build();
+    let toggle = gtk::ToggleButton::builder()
+        .child(&content)
+        .valign(gtk::Align::Center)
+        .css_classes(["cut-button"])
+        .build();
+    let (act, syncing) = (Rc::clone(act), Rc::clone(syncing));
+    toggle.connect_toggled(move |_| {
+        if !syncing.get() {
+            act(EditAction::Cuts { silences });
+        }
+    });
+    (toggle, content)
 }
 
 /// The whole video: the app's seek slider, where a click anywhere seeks, and
@@ -325,244 +418,4 @@ fn slider_x(scale: &gtk::Scale, time: f64) -> i32 {
     let knob = knob_end - knob_start;
     let fraction = (time / scale.adjustment().upper()).clamp(0.0, 1.0);
     trough.x() + knob / 2 + (fraction * f64::from(trough.width() - knob)).round() as i32
-}
-
-/// `times` and `choices` on one line, in a bin that puts the times above the
-/// choices while it is narrower than the line needs.
-fn stack_when_narrow(times: &gtk::Box, choices: &gtk::Box) -> adw::BreakpointBin {
-    let row = gtk::Box::builder().spacing(ROW_SPACING).build();
-    row.append(times);
-    row.append(choices);
-    let bin = adw::BreakpointBin::builder()
-        .width_request(STACKED_MIN_WIDTH)
-        .height_request(row_height(times, choices, false))
-        .child(&row)
-        .build();
-    let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
-        adw::BreakpointConditionLengthType::MaxWidth,
-        ONE_LINE_WIDTH_SP,
-        adw::LengthUnit::Sp,
-    ));
-    breakpoint.add_setter(
-        &row,
-        "orientation",
-        Some(&gtk::Orientation::Vertical.to_value()),
-    );
-    // The bin takes none of its child's height: each layout asks for its own.
-    for stacked in [true, false] {
-        let (bin, times, choices) = (bin.downgrade(), times.downgrade(), choices.downgrade());
-        let fit = move |_: &adw::Breakpoint| {
-            if let (Some(bin), Some(times), Some(choices)) =
-                (bin.upgrade(), times.upgrade(), choices.upgrade())
-            {
-                bin.set_height_request(row_height(&times, &choices, stacked));
-            }
-        };
-        if stacked {
-            breakpoint.connect_apply(fit);
-        } else {
-            breakpoint.connect_unapply(fit);
-        }
-    }
-    big_gtk_kit::breakpoint::add(&bin, breakpoint);
-    bin
-}
-
-/// The least height of the row of `times` and `choices`, stacked or not.
-fn row_height(times: &gtk::Box, choices: &gtk::Box, stacked: bool) -> i32 {
-    let (times, _, _, _) = times.measure(gtk::Orientation::Vertical, -1);
-    let (choices, _, _, _) = choices.measure(gtk::Orientation::Vertical, -1);
-    if stacked {
-        times + ROW_SPACING + choices
-    } else {
-        times.max(choices)
-    }
-}
-
-/// What saving does with the marked parts.
-fn mode_drop_down(act: &Rc<dyn Fn(EditAction)>) -> gtk::DropDown {
-    let mode = big_relm4_components::input::dropdown::named_drop_down(
-        gtk::DropDown::builder()
-            .model(&gtk::StringList::new(&[
-                &i18n("Keep the marked parts"),
-                &i18n("Remove the marked parts"),
-            ]))
-            .css_classes(["flat"])
-            .valign(gtk::Align::Center),
-        &i18n("Marked parts"),
-    );
-    let act = Rc::clone(act);
-    mode.connect_selected_notify(move |mode| {
-        act(EditAction::SetMode(if mode.selected() == 1 {
-            PartsMode::Remove
-        } else {
-            PartsMode::Keep
-        }));
-    });
-    mode
-}
-
-/// The selected part's buttons and its place among the parts, at the end
-/// of the row.
-fn part_actions(act: &Rc<dyn Fn(EditAction)>) -> (gtk::Box, gtk::Button, gtk::Button, gtk::Label) {
-    let play = action_button(
-        act,
-        "media-playback-start-symbolic",
-        &i18n("Play this part"),
-        EditAction::PlayPart,
-    );
-    let unmark = action_button(
-        act,
-        "edit-clear-symbolic",
-        &i18n("Unmark this part"),
-        EditAction::RemovePart,
-    );
-    let add = action_button(
-        act,
-        "list-add-symbolic",
-        &i18n("Mark another part here"),
-        EditAction::AddPart,
-    );
-    let count = gtk::Label::builder()
-        .css_classes(["caption", "dimmed", "numeric"])
-        .visible(false)
-        .build();
-    let ends = gtk::Box::builder()
-        .spacing(4)
-        .hexpand(true)
-        .halign(gtk::Align::End)
-        .build();
-    ends.append(&play);
-    ends.append(&unmark);
-    ends.append(&add);
-    ends.append(&count);
-    (ends, play, unmark, count)
-}
-
-fn action_button(
-    act: &Rc<dyn Fn(EditAction)>,
-    icon: &str,
-    label: &str,
-    action: EditAction,
-) -> gtk::Button {
-    let button = tooltip::icon_button(icon, label, &["flat", "circular"]);
-    button.set_valign(gtk::Align::Center);
-    let act = Rc::clone(act);
-    button.connect_clicked(move |_| act(action.clone()));
-    button
-}
-
-/// One end of the selected part: a frame back, the time (click to type), a
-/// frame forward, and a button that marks it at the playhead.
-struct TimeField {
-    root: gtk::Box,
-    time: gtk::EditableLabel,
-    steps: gtk::Box,
-    /// The text the field shows for the part, put back over a typo.
-    shown: Rc<RefCell<String>>,
-}
-
-impl TimeField {
-    fn new(edge: Edge, act: &Rc<dyn Fn(EditAction)>) -> Self {
-        let (name, earlier, later, mark) = match edge {
-            Edge::Start => (
-                i18n("Start"),
-                i18n("Start: one frame earlier"),
-                i18n("Start: one frame later"),
-                action_button(
-                    act,
-                    "go-first-symbolic",
-                    &i18n("Mark the start here (I)"),
-                    EditAction::MarkStart,
-                ),
-            ),
-            Edge::End => (
-                i18n("End"),
-                i18n("End: one frame earlier"),
-                i18n("End: one frame later"),
-                action_button(
-                    act,
-                    "go-last-symbolic",
-                    &i18n("Mark the end here (O)"),
-                    EditAction::MarkEnd,
-                ),
-            ),
-        };
-        let shown = Rc::new(RefCell::new(NO_TIME.to_owned()));
-        let time = time_label(edge, &name, &shown, act);
-        let step = |icon: &str, label: &str, frames: i64| {
-            let button = tooltip::icon_button(icon, label, &["image-button"]);
-            let act = Rc::clone(act);
-            button.connect_clicked(move |_| act(EditAction::StepEdge { edge, frames }));
-            button
-        };
-        let steps = gtk::Box::builder().css_classes(["linked"]).build();
-        steps.append(&step("go-previous-symbolic", &earlier, -1));
-        steps.append(&time);
-        steps.append(&step("go-next-symbolic", &later, 1));
-        let root = gtk::Box::builder().spacing(6).build();
-        root.append(
-            &gtk::Label::builder()
-                .label(&name)
-                .css_classes(["caption", "dimmed"])
-                .build(),
-        );
-        root.append(&steps);
-        root.append(&mark);
-        Self {
-            root,
-            time,
-            steps,
-            shown,
-        }
-    }
-
-    fn show(&self, time: Option<f64>) {
-        let text = time.map_or_else(|| NO_TIME.to_owned(), clock_text);
-        self.steps.set_sensitive(time.is_some());
-        if !self.time.is_editing() {
-            self.time.set_text(&text);
-        }
-        self.shown.replace(text);
-    }
-}
-
-/// The time of `edge`, named `name`: a click or Enter edits it, and a typed
-/// time that does not read gives way to the `shown` one.
-fn time_label(
-    edge: Edge,
-    name: &str,
-    shown: &Rc<RefCell<String>>,
-    act: &Rc<dyn Fn(EditAction)>,
-) -> gtk::EditableLabel {
-    // Its default generic role takes no name; a text box is read with its time.
-    let time = gtk::EditableLabel::builder()
-        .text(NO_TIME)
-        .css_classes(["numeric"])
-        .valign(gtk::Align::Center)
-        .accessible_role(gtk::AccessibleRole::TextBox)
-        .build();
-    time.set_width_chars(7);
-    // GtkText asks for its own wide natural width otherwise.
-    time.set_max_width_chars(7);
-    time.set_alignment(0.5);
-    tooltip::name_control(&time, name);
-    time.update_property(&[gtk::accessible::Property::Description(&i18n(
-        "Press Enter to type a time",
-    ))]);
-    let act = Rc::clone(act);
-    let shown = Rc::clone(shown);
-    time.connect_editing_notify(move |time| {
-        if time.is_editing() {
-            return;
-        }
-        match parse_clock(&time.text()) {
-            Some(seconds) => act(EditAction::TypeEdge {
-                edge,
-                time: seconds,
-            }),
-            None => time.set_text(&shown.borrow()),
-        }
-    });
-    time
 }

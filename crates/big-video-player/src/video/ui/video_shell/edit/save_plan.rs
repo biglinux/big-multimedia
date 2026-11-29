@@ -3,9 +3,7 @@
 //! the ranges.
 
 use big_media_components::time::playback_time;
-use big_media_runtime::converter_handoff::{
-    self, JobAdjust, JobCrop, JobEffect, JobPauses, JobPicture,
-};
+use big_media_runtime::converter_handoff::{self, JobAdjust, JobCrop, JobEffect, JobPicture};
 
 use super::super::adjustments::Adjustment;
 use super::clock::clock_text;
@@ -35,8 +33,8 @@ pub(super) struct SaveCase<'a> {
     pub(super) recolor: bool,
     /// Every change from normal the player shows.
     pub(super) player_changes: &'a [Adjustment],
-    /// What edit mode's own tools ask of the saved video.
-    pub(super) tools: ToolChoices,
+    /// Whether the Stabilize tool asks for a steadied picture.
+    pub(super) stabilize: bool,
 }
 
 /// The rows the dialog shows and what Save hands over.
@@ -107,34 +105,19 @@ fn changes_the_file(change: &Adjustment) -> bool {
     }
 }
 
-/// What edit mode's own tools add to a saved video.
-#[derive(Clone, Copy, Debug, Default)]
-pub(super) struct ToolChoices {
-    pub(super) stabilize: bool,
-    /// Remove the pauses longer than this many seconds.
-    pub(super) min_pause: Option<f64>,
-}
-
-/// The voice detector's sensitivity the converter's Find Pauses starts at.
-const PAUSE_SENSITIVITY: u8 = 3;
-
-/// The player's `changes` and the tools' `choices` as a video job carries
-/// them; `shader` holds the GPU effects (smooth gradients, sharpness), which
+/// The player's `changes` and the Stabilize tool's choice as a video job
+/// carries them; `shader` holds the GPU effects (smooth gradients, sharpness), which
 /// mpv runs before and after its filter chain.
 pub(super) fn job_adjust(
     changes: &[Adjustment],
     source_colors: Option<&str>,
     shader: (Option<JobEffect>, Option<JobEffect>),
-    choices: ToolChoices,
+    stabilize: bool,
 ) -> JobAdjust {
     let (deband, sharpness) = shader;
     let mut adjust = JobAdjust {
         source_colors: source_colors.map(str::to_owned),
-        stabilize: choices.stabilize,
-        remove_pauses: choices.min_pause.map(|min_pause| JobPauses {
-            min_pause,
-            sensitivity: PAUSE_SENSITIVITY,
-        }),
+        stabilize,
         ..JobAdjust::default()
     };
     adjust.effects.extend(deband);
@@ -214,9 +197,7 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
         source_choice: case.target == SaveTarget::Sound && !case.parts.is_empty(),
         summary: summary(case, use_parts.then_some(ranges.as_slice())),
         remade: case.target == SaveTarget::Video
-            && (case.recolor
-                || case.tools.stabilize
-                || case.player_changes.iter().any(changes_the_file)),
+            && (case.recolor || case.stabilize || case.player_changes.iter().any(changes_the_file)),
         left_out: case
             .player_changes
             .iter()
@@ -242,23 +223,23 @@ fn summary(case: &SaveCase, kept: Option<&[(f64, f64)]>) -> String {
         (Video, true, Remove, [_]) => i18n("New video: {length}, without {start}–{end}"),
         (Sound, true, Remove, [_]) => i18n("Sound only: {length}, without {start}–{end}"),
         (Video, true, Keep, _) => ni18n(
-            "New video: {length}, {count} part joined",
-            "New video: {length}, {count} parts joined",
+            "New video: {length}, {count} cut joined",
+            "New video: {length}, {count} cuts joined",
             count,
         ),
         (Sound, true, Keep, _) => ni18n(
-            "Sound only: {length}, {count} part joined",
-            "Sound only: {length}, {count} parts joined",
+            "Sound only: {length}, {count} cut joined",
+            "Sound only: {length}, {count} cuts joined",
             count,
         ),
         (Video, true, Remove, _) => ni18n(
-            "New video: {length}, without {count} part",
-            "New video: {length}, without {count} parts",
+            "New video: {length}, without {count} cut",
+            "New video: {length}, without {count} cuts",
             count,
         ),
         (Sound, true, Remove, _) => ni18n(
-            "Sound only: {length}, without {count} part",
-            "Sound only: {length}, without {count} parts",
+            "Sound only: {length}, without {count} cut",
+            "Sound only: {length}, without {count} cuts",
             count,
         ),
         (Video, false, ..) => i18n("New video: {length}, the whole video"),
@@ -296,7 +277,7 @@ mod tests {
             sound_from_parts,
             recolor: false,
             player_changes: &[],
-            tools: ToolChoices::default(),
+            stabilize: false,
         })
     }
 
@@ -369,7 +350,7 @@ mod tests {
                     video,
                     TWO.to_vec(),
                     false,
-                    line("New video: 0:12, 2 parts joined"),
+                    line("New video: 0:12, 2 cuts joined"),
                 ),
             ),
             // One part removed.
@@ -395,7 +376,7 @@ mod tests {
                     video,
                     vec![(0.0, 11.0), (16.0, 40.0), (47.0, 60.0)],
                     false,
-                    line("New video: 0:48, without 2 parts"),
+                    line("New video: 0:48, without 2 cuts"),
                 ),
             ),
             // Sound from the parts.
@@ -461,7 +442,7 @@ mod tests {
             sound_from_parts: true,
             recolor: true,
             player_changes: &[],
-            tools: ToolChoices::default(),
+            stabilize: false,
         };
         assert!(offer(&case(SaveTarget::Video)).remade);
         assert!(!offer(&case(SaveTarget::Sound)).remade);
@@ -498,7 +479,7 @@ mod tests {
                 sound_from_parts: true,
                 recolor: true,
                 player_changes: &changes,
-                tools: ToolChoices::default(),
+                stabilize: false,
             })
             .left_out
         };
@@ -551,16 +532,7 @@ mod tests {
             id: "sharpness",
             level: Some(50.0),
         };
-        let choices = ToolChoices {
-            stabilize: true,
-            min_pause: Some(1.0),
-        };
-        let adjust = job_adjust(
-            &changes,
-            Some("pq"),
-            (Some(deband), Some(sharpness)),
-            choices,
-        );
+        let adjust = job_adjust(&changes, Some("pq"), (Some(deband), Some(sharpness)), true);
         assert_eq!(
             serde_json::to_value(&adjust).unwrap(),
             serde_json::json!({
@@ -574,8 +546,7 @@ mod tests {
                     {"id": "sharpness", "level": 50.0}
                 ],
                 "audio_delay": 0.25,
-                "stabilize": true,
-                "remove_pauses": {"min_pause": 1.0, "sensitivity": 3}
+                "stabilize": true
             })
         );
     }

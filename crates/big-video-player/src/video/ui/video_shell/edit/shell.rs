@@ -2,6 +2,8 @@
 //! at the live mpv position, open the tools and hand the parts to the
 //! converter.
 
+use std::rc::Rc;
+
 use adw::prelude::*;
 use relm4::{Component, ComponentController, ComponentSender};
 
@@ -13,13 +15,14 @@ use big_media_runtime::converter_handoff::{self, JobRange, JobSource, VideoJob};
 
 use super::super::adjustments::Adjustment;
 use super::super::{VideoShell, VideoShellInput};
+use super::bar::BarState;
 use super::clock::step_frames;
+use super::cuts_page::{CutsPage, CutsView, SilenceView};
 use super::parts::Edge;
 use super::save_dialog::{SaveRequest, present_save_dialog};
-use super::save_plan::{SaveTarget, leaves_out};
-use super::save_plan::{ToolChoices, job_adjust};
+use super::save_plan::{SaveTarget, job_adjust, leaves_out};
 use super::tools::{CardPlace, purpose_note};
-use super::{EditAction, Tool};
+use super::{EditAction, SilenceState, Tool};
 
 /// Between a tool's card and the rail, and between the card and the
 /// window's edge.
@@ -42,6 +45,10 @@ impl VideoShell {
             EditAction::Toggle if self.edit.active.get() => self.leave_edit(),
             EditAction::Toggle => self.enter_edit(sender),
             EditAction::Escape if self.edit.tool.is_some() => self.put_tool_away(),
+            EditAction::Escape if self.edit.cuts.is_some() => self.close_cuts(),
+            EditAction::Escape if self.edit.parts.pending().is_some() => {
+                self.edit.parts.give_up();
+            }
             EditAction::Leave | EditAction::Escape => self.leave_edit(),
             EditAction::Handoff { program, ranges } => {
                 if program == converter_handoff::VIDEO_CONVERTER {
@@ -58,6 +65,21 @@ impl VideoShell {
             }
             _ if !self.edit.active.get() => {}
             EditAction::Tool(tool) => self.open_tool(tool, sender),
+            EditAction::Cuts { silences } => self.toggle_cuts(silences, sender),
+            EditAction::CloseCard if self.edit.tool.is_some() => self.put_tool_away(),
+            EditAction::CloseCard => self.close_cuts(),
+            EditAction::SetPauseLength(seconds) => self.edit.pause_length = seconds,
+            EditAction::DetectSilences => self.detect_silences(),
+            EditAction::CancelSilences => self.cancel_silences(),
+            EditAction::SilenceProgress(fraction) => {
+                if let SilenceState::Searching {
+                    fraction: shown, ..
+                } = &mut self.edit.silence
+                {
+                    *shown = fraction;
+                }
+            }
+            EditAction::SilencesFound(result) => self.silences_found(result),
             EditAction::Save => self.present_save(root, sender),
             EditAction::Seek(time) => {
                 self.seek_edit(time);
@@ -76,40 +98,45 @@ impl VideoShell {
         let position = self.edit_position();
         let parts = &mut self.edit.parts;
         match action {
-            EditAction::MarkStart => parts.mark_start(position),
-            EditAction::MarkEnd => parts.mark_end(position),
-            EditAction::AddPart => parts.add_at(position),
-            EditAction::RemovePart => parts.remove_selected(),
+            EditAction::NewCut => parts.begin(position),
+            EditAction::FinishCut => parts.finish(position),
+            EditAction::GiveUpCut => parts.give_up(),
+            EditAction::DragCut { start, end } => {
+                parts.begin(start);
+                parts.finish(end);
+            }
+            EditAction::RemovePart(id) => parts.remove(id),
             EditAction::Select(id) => parts.select(id),
             EditAction::MoveEdge { id, edge, time } => parts.move_edge(id, edge, time),
             EditAction::SetMode(mode) => self.edit.mode = mode,
-            EditAction::PlayPart => {
-                if let Some(part) = parts.selected()
+            EditAction::PlayPart(id) => {
+                if let Some(part) = parts.list().iter().find(|cut| cut.id == id).copied()
                     && let Some(mpv) = self.mpv.borrow().as_ref()
                 {
+                    parts.select(id);
                     mpv.seek_absolute(part.start);
                     mpv.play();
                     self.edit.play_until = Some(part.end);
                 }
             }
-            EditAction::StepEdge { edge, frames } => {
+            EditAction::StepEdge { id, edge, frames } => {
                 let fps = self
                     .mpv
                     .borrow()
                     .as_ref()
                     .map_or(0.0, |mpv| mpv.estimated_fps());
-                if let Some(part) = parts.selected() {
+                if let Some(part) = parts.list().iter().find(|cut| cut.id == id).copied() {
+                    parts.select(id);
                     let from = edge_time(part.start, part.end, edge);
                     let time = step_frames(from, frames, fps, parts.duration());
-                    parts.move_edge(part.id, edge, time);
+                    parts.move_edge(id, edge, time);
                     self.seek_edit(time);
                 }
             }
-            EditAction::TypeEdge { edge, time } => {
-                if let Some(part) = parts.selected() {
-                    parts.move_edge(part.id, edge, time);
-                    self.seek_edit(time);
-                }
+            EditAction::TypeEdge { id, edge, time } => {
+                parts.select(id);
+                parts.move_edge(id, edge, time);
+                self.seek_edit(time);
             }
             EditAction::Toggle
             | EditAction::Leave
@@ -117,6 +144,13 @@ impl VideoShell {
             | EditAction::Seek(_)
             | EditAction::Relayout
             | EditAction::Tool(_)
+            | EditAction::Cuts { .. }
+            | EditAction::CloseCard
+            | EditAction::SetPauseLength(_)
+            | EditAction::DetectSilences
+            | EditAction::CancelSilences
+            | EditAction::SilenceProgress(_)
+            | EditAction::SilencesFound(_)
             | EditAction::Save
             | EditAction::Handoff { .. } => {}
         }
@@ -136,7 +170,6 @@ impl VideoShell {
         self.playlist_panel.hide();
         self.edit.active.set(true);
         self.edit.parts.set_duration(duration);
-        self.edit.bar.fit_row_height();
         self.controls.emit(VideoControlsBarInput::SetEditMode(true));
         if let Some(header) = &self.edit.header {
             header.set_editing(true);
@@ -149,6 +182,15 @@ impl VideoShell {
         self.osd.show_and_schedule_hide();
         self.relayout_edit();
         self.show_edit();
+        if let Some(header) = &self.edit.header {
+            let mut targets = header.buttons().to_vec();
+            targets.push(self.edit.bar.step_button().clone().upcast());
+            super::fly_in::fly_in(
+                &self.main_overlay,
+                &self.controls.model().edit_button(),
+                targets,
+            );
+        }
     }
 
     /// Fit edit mode between the pinned bars: the video inset so its whole
@@ -172,7 +214,7 @@ impl VideoShell {
         let height = self.main_overlay.height();
         self.edit.rail.root.set_margin_top(top);
         self.edit.rail.fit(height - top - unfolded_bottom);
-        if self.edit.tool.is_some() {
+        if self.edit.tool.is_some() || self.edit.cuts.is_some() {
             let place = self.card_place();
             let wanted = self.edit.card.natural_height(place.width);
             self.edit
@@ -216,6 +258,7 @@ impl VideoShell {
         self.edit.play_until = None;
         let refocus = self.edit.has_focus();
         self.close_tool();
+        self.close_cuts();
         self.edit.rail.root.set_visible(false);
         if let Some(header) = &self.edit.header {
             header.set_editing(false);
@@ -236,9 +279,20 @@ impl VideoShell {
             .borrow()
             .as_ref()
             .map_or((0.0, 0.0), |mpv| (mpv.get_position(), mpv.estimated_fps()));
+        let searching = match &self.edit.silence {
+            SilenceState::Searching { fraction, .. } => Some(*fraction),
+            _ => None,
+        };
+        let state = BarState {
+            card: self.edit.cuts.as_ref().map(|(_, silences)| *silences),
+            searching,
+        };
         self.edit
             .bar
-            .show(&self.edit.parts, self.edit.mode, position, fps);
+            .show(&self.edit.parts, self.edit.mode, position, fps, &state);
+        if let Some((page, silences)) = &self.edit.cuts {
+            page.show(&self.cuts_view(*silences));
+        }
         if let Some(header) = &self.edit.header {
             let left_out: Vec<String> = self
                 .player_changes()
@@ -315,7 +369,9 @@ impl VideoShell {
     pub(in crate::video::ui::video_shell) fn drop_edit_for_new_file(&mut self) {
         self.edit.parts.clear();
         self.edit.mode = super::PartsMode::Keep;
-        self.edit.choices.set(ToolChoices::default());
+        self.edit.stabilize.set(false);
+        self.cancel_silences();
+        self.edit.silence = SilenceState::Ready;
         if self.edit.active.get() {
             self.leave_edit();
         }
@@ -354,7 +410,7 @@ impl VideoShell {
             &self.player_changes(),
             (colors != "auto").then_some(colors),
             crate::video::ui::filters::job_shader_effects(&mpv),
-            self.edit.choices.get(),
+            self.edit.stabilize.get(),
         );
         if let Some(failure) = converter_handoff::hand_job(&job) {
             self.notify(&failure);
@@ -370,6 +426,7 @@ impl VideoShell {
             return;
         };
         self.close_panel(sender);
+        self.close_cuts();
         self.edit.effects = None;
         let page = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -405,13 +462,12 @@ impl VideoShell {
                 })),
             )
             .upcast(),
-            Tool::Pauses => super::tool_pages::pauses_page(&self.edit.choices),
-            Tool::Stabilize => super::tool_pages::stabilize_page(&self.edit.choices),
+            Tool::Stabilize => super::tool_pages::stabilize_page(&self.edit.stabilize),
         };
         page.append(&controls);
         self.edit
             .card
-            .open(tool, page.upcast_ref(), &note, self.card_place());
+            .open(&tool.title(), page.upcast_ref(), &note, self.card_place());
         self.edit.rail.show(Some(tool));
         self.edit.tool = Some(tool);
         self.relayout_edit();
@@ -465,6 +521,135 @@ impl VideoShell {
         }
     }
 
+    /// Search the sound for silences; the speech found replaces the cuts.
+    fn detect_silences(&mut self) {
+        let Some(path) = self.current_local_input() else {
+            return;
+        };
+        let duration = self.edit.parts.duration();
+        let (progress, done) = (Rc::clone(&self.edit.act), Rc::clone(&self.edit.act));
+        let search = super::silences::SilenceSearch::start(
+            &path,
+            self.edit.pause_length,
+            super::silences::DEFAULT_VOICE_SENSITIVITY,
+            duration,
+            move |fraction| progress(EditAction::SilenceProgress(fraction)),
+            move |result| {
+                done(EditAction::SilencesFound(
+                    result
+                        .map(|pauses| {
+                            (
+                                pauses.len(),
+                                super::silences::speech_ranges(&pauses, duration),
+                            )
+                        })
+                        .map_err(|error| error.to_string()),
+                ));
+            },
+        );
+        self.edit.silence = SilenceState::Searching {
+            search,
+            fraction: 0.0,
+            started: std::time::Instant::now(),
+        };
+    }
+
+    fn cancel_silences(&mut self) {
+        if let SilenceState::Searching { search, .. } = &self.edit.silence {
+            search.cancel();
+            self.edit.silence = SilenceState::Ready;
+        }
+    }
+
+    /// The search ended: the speech between the pauses found becomes the cuts.
+    fn silences_found(&mut self, result: Result<(usize, Vec<(f64, f64)>), String>) {
+        if !matches!(self.edit.silence, SilenceState::Searching { .. }) {
+            return;
+        }
+        self.edit.silence = match result {
+            Ok((silences, speech)) => {
+                self.edit.parts.replace_all(&speech);
+                self.edit.mode = super::PartsMode::Keep;
+                SilenceState::Found {
+                    silences,
+                    cuts: self.edit.parts.list().len(),
+                }
+            }
+            Err(message) => SilenceState::Failed(message),
+        };
+    }
+
+    /// Open the Cuts card, at Cut Silences when `silences`; close it when it
+    /// shows that already.
+    fn toggle_cuts(&mut self, silences: bool, sender: &ComponentSender<Self>) {
+        if self
+            .edit
+            .cuts
+            .as_ref()
+            .is_some_and(|(_, shown)| *shown == silences)
+        {
+            self.close_cuts();
+            return;
+        }
+        if self.edit.tool.is_some() {
+            self.close_tool();
+        }
+        self.close_panel(sender);
+        let page = match self.edit.cuts.take() {
+            Some((page, _)) => page,
+            None => CutsPage::new(&self.edit.act),
+        };
+        page.show(&self.cuts_view(silences));
+        self.edit.card.open(
+            &i18n("Cuts"),
+            page.root.upcast_ref(),
+            page.note(),
+            self.card_place(),
+        );
+        self.edit.cuts = Some((page, silences));
+        self.relayout_edit();
+    }
+
+    fn close_cuts(&mut self) {
+        if self.edit.cuts.take().is_some() {
+            self.edit.card.close();
+            self.edit.bar.fold(false);
+        }
+    }
+
+    /// What the Cuts card shows now.
+    fn cuts_view(&self, silences: bool) -> CutsView<'_> {
+        let parts = &self.edit.parts;
+        let silence = match &self.edit.silence {
+            SilenceState::Searching {
+                fraction, started, ..
+            } => Some(SilenceView::Searching {
+                fraction: *fraction,
+                elapsed: started.elapsed(),
+            }),
+            SilenceState::Found { silences, cuts } => Some(SilenceView::Found {
+                silences: *silences,
+                cuts: *cuts,
+            }),
+            SilenceState::Failed(message) => Some(SilenceView::Failed(message.clone())),
+            SilenceState::Ready if !silences => None,
+            SilenceState::Ready if !super::silences::denoiser_installed() => {
+                Some(SilenceView::Unavailable)
+            }
+            SilenceState::Ready => Some(SilenceView::Ready {
+                replaces: !parts.list().is_empty(),
+            }),
+        };
+        CutsView {
+            cuts: parts.list(),
+            selected: parts.selected().map(|cut| cut.id),
+            mode: self.edit.mode,
+            duration: parts.duration(),
+            silence,
+            min_pause: self.edit.pause_length,
+        }
+    }
+
     fn present_save(
         &mut self,
         root: Option<&adw::ApplicationWindow>,
@@ -474,13 +659,14 @@ impl VideoShell {
             return;
         };
         self.close_tool();
+        self.close_cuts();
         let request = SaveRequest {
             parts: self.edit.parts.ranges(),
             mode: self.edit.mode,
             duration: self.edit.parts.duration(),
             recolor: self.video_transform.source_colors() != "auto",
             player_changes: self.player_changes(),
-            tools: self.edit.choices.get(),
+            stabilize: self.edit.stabilize.get(),
         };
         let input = sender.input_sender().clone();
         present_save_dialog(root, request, move |plan| {

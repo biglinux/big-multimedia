@@ -110,8 +110,6 @@ pub struct JobAdjust {
     pub audio_delay: Option<f64>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub stabilize: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub remove_pauses: Option<JobPauses>,
 }
 
 /// mpv's video equalizer, each from -100 to 100.
@@ -139,14 +137,6 @@ pub struct JobEffect {
     pub id: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub level: Option<f64>,
-}
-
-/// Which pauses to remove: those longer than `min_pause` seconds, heard as
-/// `sensitivity` (1 to 5) tells the converter's voice detector.
-#[derive(Debug, Serialize)]
-pub struct JobPauses {
-    pub min_pause: f64,
-    pub sensitivity: u8,
 }
 
 /// Hand `job` to Big Video Converter: written where it reads jobs, then
@@ -272,8 +262,8 @@ fn converter_args(cuts: &[(f64, f64)], source_hdr: Option<&str>) -> Vec<OsString
 #[cfg(test)]
 mod tests {
     use super::{
-        JobAdjust, JobCrop, JobEffect, JobPauses, JobPicture, JobRange, JobSource, VideoJob,
-        converter_args, launch,
+        JobAdjust, JobCrop, JobEffect, JobPicture, JobRange, JobSource, VideoJob, converter_args,
+        launch,
     };
     use std::os::unix::fs::PermissionsExt;
     use std::time::{Duration, Instant};
@@ -367,10 +357,6 @@ mod tests {
                 },
             ],
             stabilize: true,
-            remove_pauses: Some(JobPauses {
-                min_pause: 1.0,
-                sensitivity: 3,
-            }),
             ..JobAdjust::default()
         };
         let expected = serde_json::json!({
@@ -384,8 +370,7 @@ mod tests {
                 "rotation": 90,
                 "flip_v": true,
                 "effects": [{"id": "blur", "level": 5.0}, {"id": "monochrome"}],
-                "stabilize": true,
-                "remove_pauses": {"min_pause": 1.0, "sensitivity": 3}
+                "stabilize": true
             }
         });
         assert_eq!(serde_json::to_value(&job).unwrap(), expected);

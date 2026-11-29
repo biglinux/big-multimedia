@@ -1,7 +1,8 @@
 //! Edit mode: the player as the one place to edit a video. The person marks
-//! the parts to keep or remove on the edit bar (I and O, or the handles on
-//! the thumbnail strip), opens the tools on the rail beside the video, and
-//! Save hands the file and the parts to the converter, which does the work.
+//! the cuts to keep or remove on the edit bar (New Cut and End the Cut Here,
+//! a drag over the thumbnail strip, or the silences found in the sound),
+//! adjusts them on the Cuts card, opens the tools on the rail beside the
+//! video, and Save hands the file and the cuts to the converter.
 //! [`shell`] is the shell side: entering and leaving, marking at the live mpv
 //! position, the tools and the hand-off.
 
@@ -10,6 +11,8 @@ use std::rc::Rc;
 
 mod bar;
 mod clock;
+mod cuts_page;
+mod fly_in;
 mod header;
 mod parts;
 mod save_dialog;
@@ -28,41 +31,64 @@ pub(super) use tools::Tool;
 pub enum EditAction {
     /// The controls bar's Edit button or its window action.
     Toggle,
-    /// Close Editor: back to playing; the parts stay for this video.
+    /// Close Editor: back to playing; the cuts stay for this video.
     Leave,
-    /// Escape: close the open tool, else leave.
+    /// Escape: close the open card, else give up the cut begun, else leave.
     Escape,
-    /// I: the selected part starts at the playhead, or a part starts there.
-    MarkStart,
-    /// O: the selected part ends at the playhead, or a part ends there.
-    MarkEnd,
-    /// A new part from the playhead.
-    AddPart,
-    /// Unmark the selected part.
-    RemovePart,
-    /// Play the selected part and pause at its end.
-    PlayPart,
+    /// New Cut (I): a cut starts at the playhead.
+    NewCut,
+    /// End the Cut Here (O): the cut begun ends at the playhead.
+    FinishCut,
+    /// Give up the cut begun.
+    GiveUpCut,
+    /// A drag over the strip's pictures marked a cut from `start` to `end`.
+    DragCut {
+        start: f64,
+        end: f64,
+    },
+    /// Delete cut `id`.
+    RemovePart(u64),
+    /// Play cut `id` and pause at its end.
+    PlayPart(u64),
     Select(u64),
     Seek(f64),
-    /// A handle on the strip moved an end of part `id` to `time`.
+    /// A handle on the strip moved an end of cut `id` to `time`.
     MoveEdge {
         id: u64,
         edge: Edge,
         time: f64,
     },
-    /// A time field's frame buttons.
+    /// A time field's frame buttons on cut `id`.
     StepEdge {
+        id: u64,
         edge: Edge,
         frames: i64,
     },
-    /// A time typed in a time field.
+    /// A time typed in a time field of cut `id`.
     TypeEdge {
+        id: u64,
         edge: Edge,
         time: f64,
     },
     SetMode(PartsMode),
     /// Open a tool's card, or close it.
     Tool(Option<Tool>),
+    /// Open the Cuts card, at Cut Silences when `silences`, or close it when
+    /// it shows that already.
+    Cuts {
+        silences: bool,
+    },
+    /// The card's close button: close whatever it shows.
+    CloseCard,
+    /// The least pause Cut Silences looks for, in seconds.
+    SetPauseLength(f64),
+    DetectSilences,
+    CancelSilences,
+    /// The silence search measured this fraction of the video.
+    SilenceProgress(f64),
+    /// The silence search ended: how many pauses it found and the speech
+    /// between them, or what went wrong.
+    SilencesFound(Result<(usize, Vec<(f64, f64)>), String>),
     /// Open the Save dialog.
     Save,
     /// The window or the controls bar holding the edit bar changed size.
@@ -79,6 +105,8 @@ pub enum EditAction {
 pub(super) struct EditMode {
     /// Shared with the OSD, which stays shown, and the edit keys.
     pub(super) active: Rc<Cell<bool>>,
+    /// How edit mode's widgets report to the shell.
+    act: Rc<dyn Fn(EditAction)>,
     parts: parts::Parts,
     mode: PartsMode,
     bar: bar::EditBar,
@@ -86,12 +114,35 @@ pub(super) struct EditMode {
     card: tools::EditCard,
     header: Option<header::EditHeader>,
     tool: Option<Tool>,
+    /// The Cuts card's page, alive while the card shows it, and whether it
+    /// shows Cut Silences.
+    cuts: Option<(cuts_page::CutsPage, bool)>,
     /// The Effects tool's page, alive while its card shows it.
     effects: Option<relm4::Controller<crate::video::ui::filters::VideoFiltersDialog>>,
     /// Play the part: pause when playback reaches this time.
     play_until: Option<f64>,
-    /// What the Stabilize and Find Pauses tools ask of the saved video.
-    choices: Rc<Cell<save_plan::ToolChoices>>,
+    /// Whether the Stabilize tool asks the saved video for a steadied picture.
+    stabilize: Rc<Cell<bool>>,
+    silence: SilenceState,
+    /// The least pause Cut Silences looks for, in seconds.
+    pause_length: f64,
+}
+
+/// Where Cut Silences stands.
+#[derive(Default)]
+enum SilenceState {
+    #[default]
+    Ready,
+    Searching {
+        search: silences::SilenceSearch,
+        fraction: f64,
+        started: std::time::Instant,
+    },
+    Found {
+        silences: usize,
+        cuts: usize,
+    },
+    Failed(String),
 }
 
 impl EditMode {
@@ -100,6 +151,7 @@ impl EditMode {
     pub(super) fn new(act: Rc<dyn Fn(EditAction)>, card_width: i32) -> Self {
         Self {
             active: Rc::new(Cell::new(false)),
+            act: Rc::clone(&act),
             parts: parts::Parts::default(),
             mode: PartsMode::Keep,
             bar: bar::EditBar::new(&act),
@@ -107,9 +159,12 @@ impl EditMode {
             card: tools::EditCard::new(&act, card_width),
             header: None,
             tool: None,
+            cuts: None,
             effects: None,
             play_until: None,
-            choices: Rc::default(),
+            stabilize: Rc::default(),
+            silence: SilenceState::Ready,
+            pause_length: 1.0,
         }
     }
 

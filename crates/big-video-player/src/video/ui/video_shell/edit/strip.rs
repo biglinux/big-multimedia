@@ -1,7 +1,8 @@
 //! The thumbnail strip of edit mode: frames of a stretch of the video around
-//! the selected part or the playhead, the marked parts over them, and a
-//! handle at each end of a part. Handles are sliders a person drags or moves
-//! with the arrow keys (Shift for a frame).
+//! the selected part or the playhead, the numbered cuts over them, the cut
+//! being marked, and a handle at each end of a cut. Handles are sliders a
+//! person drags or moves with the arrow keys (Shift for a frame); a drag over
+//! the frames outside the cuts marks a new one.
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
@@ -21,6 +22,9 @@ use crate::i18n::i18n;
 
 const STRIP_HEIGHT: i32 = 44;
 const HANDLE_WIDTH: i32 = 12;
+/// How far the pointer moves over the frames before a press becomes a drag
+/// that marks a cut, in pixels.
+const DRAG_CUT_THRESHOLD: f64 = 8.0;
 /// Seconds an arrow key moves a handle; Shift moves a frame.
 const HANDLE_STEP: f64 = 1.0;
 /// Frames kept for the strip of one file, nearest the shown stretch first.
@@ -31,6 +35,8 @@ const MAX_TILES: usize = 240;
 pub(super) struct StripView {
     pub(super) parts: Vec<Cut>,
     pub(super) selected: Option<u64>,
+    /// The start of the cut being marked, which runs to the playhead.
+    pub(super) pending: Option<f64>,
     pub(super) remove: bool,
     pub(super) playhead: f64,
     pub(super) duration: f64,
@@ -54,6 +60,11 @@ mod imp {
         pub(super) frames: RefCell<Option<StripFrames>>,
         pub(super) handles: RefCell<Vec<super::PartHandle>>,
         pub(super) marks: RefCell<Vec<gtk::Widget>>,
+        /// The cut being marked, by New Cut or by a drag over the frames.
+        pub(super) pending_mark: RefCell<Option<gtk::Widget>>,
+        /// A drag over the frames marking a cut: where it started and where
+        /// it is, in seconds.
+        pub(super) drag_cut: Cell<Option<(f64, f64)>>,
         pub(super) dragging: Cell<bool>,
         pub(super) act: RefCell<Option<Rc<dyn Fn(EditAction)>>>,
     }
@@ -76,6 +87,16 @@ mod imp {
             let strip = self.obj();
             strip.set_hexpand(true);
             strip.set_overflow(gtk::Overflow::Hidden);
+            let pending: gtk::Widget = gtk::Box::builder()
+                .css_name("part")
+                .css_classes(["pending"])
+                .can_target(false)
+                .accessible_role(gtk::AccessibleRole::Presentation)
+                .build()
+                .upcast();
+            pending.set_parent(&*strip);
+            pending.set_child_visible(false);
+            self.pending_mark.replace(Some(pending));
             strip.install_pointer();
         }
 
@@ -85,6 +106,9 @@ mod imp {
             }
             for mark in self.marks.take() {
                 mark.unparent();
+            }
+            if let Some(pending) = self.pending_mark.take() {
+                pending.unparent();
             }
         }
     }
@@ -101,6 +125,20 @@ mod imp {
             let strip = self.obj();
             strip.request_tiles(width, height);
             let view = self.view.borrow();
+            if let Some(pending) = self.pending_mark.borrow().as_ref() {
+                let span = self
+                    .drag_cut
+                    .get()
+                    .or_else(|| view.pending.map(|start| (start, view.playhead)));
+                pending.set_child_visible(span.is_some());
+                if let Some((from, to)) = span {
+                    let x0 = strip.x_of(from.min(to), width).round() as i32;
+                    let x1 = strip.x_of(from.max(to), width).round() as i32;
+                    let _ = pending.measure(gtk::Orientation::Horizontal, -1);
+                    pending
+                        .size_allocate(&gtk::Allocation::new(x0, 0, (x1 - x0).max(2), height), -1);
+                }
+            }
             let marks = self.marks.borrow();
             let handles = self.handles.borrow();
             for (index, part) in view.parts.iter().enumerate() {
@@ -159,6 +197,9 @@ mod imp {
             for mark in self.marks.borrow().iter() {
                 strip.snapshot_child(mark, snapshot);
             }
+            if let Some(pending) = self.pending_mark.borrow().as_ref() {
+                strip.snapshot_child(pending, snapshot);
+            }
             let x = strip.x_of(view.playhead, width) as f32;
             if (0.0..=width as f32).contains(&x) {
                 let h = height as f32;
@@ -188,7 +229,7 @@ impl PartStrip {
     /// An empty strip that reports what the person does through `act`.
     pub(super) fn new(act: Rc<dyn Fn(EditAction)>) -> Self {
         let strip: Self = glib::Object::new();
-        strip.update_property(&[gtk::accessible::Property::Label(&i18n("Marked parts"))]);
+        strip.update_property(&[gtk::accessible::Property::Label(&i18n("Cuts"))]);
         strip.imp().act.replace(Some(act));
         strip
     }
@@ -304,6 +345,10 @@ impl PartStrip {
             let view = imp.view.borrow().clone();
             self.set_view(view);
         } else if (self.x_of(playhead, width) - before).abs() >= 0.5 {
+            // The cut being marked runs to the playhead.
+            if imp.view.borrow().pending.is_some() {
+                self.queue_allocate();
+            }
             self.queue_draw();
         }
     }
@@ -325,12 +370,20 @@ impl PartStrip {
             }
         }
         while marks.len() < view.parts.len() {
-            let mark: gtk::Widget = gtk::Box::builder()
+            let mark = gtk::Box::builder()
                 .css_name("part")
                 .can_target(false)
                 .accessible_role(gtk::AccessibleRole::Presentation)
-                .build()
-                .upcast();
+                .build();
+            // The cut's number, as the Cuts card lists it.
+            mark.append(
+                &gtk::Label::builder()
+                    .css_classes(["cut-number", "caption-heading"])
+                    .halign(gtk::Align::Start)
+                    .valign(gtk::Align::Start)
+                    .build(),
+            );
+            let mark: gtk::Widget = mark.upcast();
             mark.insert_before(self, handles.first());
             marks.push(mark);
         }
@@ -348,6 +401,9 @@ impl PartStrip {
             let selected = view.selected == Some(part.id);
             if let Some(mark) = marks.get(index) {
                 set_class(mark, "selected", selected);
+                if let Some(number) = mark.first_child().and_downcast::<gtk::Label>() {
+                    number.set_label(&(index + 1).to_string());
+                }
             }
             for handle in &handles[index * 2..index * 2 + 2] {
                 handle.show_part(part, index + 1, view.duration);
@@ -454,6 +510,8 @@ impl PartStrip {
         }
     }
 
+    /// A press selects the cut under it and seeks there; a drag inside a cut
+    /// scrubs, and one over the frames outside the cuts marks a new cut.
     fn install_pointer(&self) {
         let drag = gtk::GestureDrag::new();
         drag.connect_drag_begin({
@@ -475,6 +533,7 @@ impl PartStrip {
                     if let Some(id) = part {
                         strip.act(EditAction::Select(id));
                     }
+                    strip.imp().drag_cut.set(None);
                     strip.act(EditAction::Seek(time));
                 }
             }
@@ -482,8 +541,36 @@ impl PartStrip {
         drag.connect_drag_update({
             let strip = self.downgrade();
             move |gesture, offset_x, _| {
-                if let (Some(strip), Some((x, _))) = (strip.upgrade(), gesture.start_point()) {
-                    strip.act(EditAction::Seek(strip.time_of(x + offset_x)));
+                let (Some(strip), Some((x, _))) = (strip.upgrade(), gesture.start_point()) else {
+                    return;
+                };
+                let (from, to) = (strip.time_of(x), strip.time_of(x + offset_x));
+                let imp = strip.imp();
+                let outside = !imp
+                    .view
+                    .borrow()
+                    .parts
+                    .iter()
+                    .any(|part| part.start <= from && from < part.end);
+                if imp.drag_cut.get().is_some() || (outside && offset_x.abs() >= DRAG_CUT_THRESHOLD)
+                {
+                    imp.drag_cut.set(Some((from, to)));
+                    strip.queue_allocate();
+                }
+                strip.act(EditAction::Seek(to));
+            }
+        });
+        drag.connect_drag_end({
+            let strip = self.downgrade();
+            move |_, _, _| {
+                if let Some(strip) = strip.upgrade()
+                    && let Some((from, to)) = strip.imp().drag_cut.take()
+                {
+                    strip.queue_allocate();
+                    strip.act(EditAction::DragCut {
+                        start: from.min(to),
+                        end: from.max(to),
+                    });
                 }
             }
         });
@@ -589,8 +676,8 @@ impl PartHandle {
         let imp = self.imp();
         imp.part.set(Some(part.id));
         let (label, time) = match imp.edge.get() {
-            Edge::Start => (i18n("Start of part {number}"), part.start),
-            Edge::End => (i18n("End of part {number}"), part.end),
+            Edge::Start => (i18n("Start of cut {number}"), part.start),
+            Edge::End => (i18n("End of cut {number}"), part.end),
         };
         imp.time.set(time);
         self.update_property(&[

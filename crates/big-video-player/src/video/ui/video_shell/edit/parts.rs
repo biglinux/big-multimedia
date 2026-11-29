@@ -1,7 +1,7 @@
-//! The parts of the video marked in edit mode, which one the start and end
-//! fields edit, and what the marked parts mean when the video is saved.
+//! The parts of the video marked in edit mode (the cuts), the selected one,
+//! the cut being marked, and what the cuts mean when the video is saved.
 //! No GTK: [`CutList`] keeps the parts sorted and merged, this adds the
-//! selection and the I/O marking around it.
+//! selection and the marking flow around it.
 
 use big_player_ui::cut_list::{Cut, CutList, MIN_CUT_MILLISECONDS};
 
@@ -64,13 +64,6 @@ impl Parts {
         self.list().iter().copied().find(|cut| cut.id == id)
     }
 
-    /// The selected part's place, from 1, and how many parts there are.
-    pub(super) fn selected_place(&self) -> Option<(usize, usize)> {
-        let id = self.selected?;
-        let index = self.list().iter().position(|cut| cut.id == id)?;
-        Some((index + 1, self.list().len()))
-    }
-
     pub(super) fn select(&mut self, id: u64) {
         if self.list().iter().any(|cut| cut.id == id) {
             self.selected = Some(id);
@@ -82,59 +75,43 @@ impl Parts {
         self.selected = None;
     }
 
-    /// I: move the selected part's start to `time`, or start a part there
-    /// that runs up to the next part or to the end of the video.
-    pub(super) fn mark_start(&mut self, time: f64) {
-        let time = self.clamp(time);
-        if let Some(part) = self.selected()
-            && time < part.end - MIN_PART
-        {
-            self.set_times(part.id, time, part.end);
-        } else if let Some(part) = self.part_at(time) {
-            self.set_times(part.id, time, part.end);
-        } else {
-            let end = self
-                .list()
-                .iter()
-                .map(|cut| cut.start)
-                .find(|start| *start > time)
-                .map_or(self.duration, |start| start - MIN_PART);
-            self.add(time, end);
-        }
+    /// Where the cut being marked starts, while its end is not marked yet.
+    pub(super) fn pending(&self) -> Option<f64> {
+        self.cuts.pending()
     }
 
-    /// O: move the selected part's end to `time`, or end a part there that
-    /// starts just after the previous part or at the start of the video.
-    pub(super) fn mark_end(&mut self, time: f64) {
-        let time = self.clamp(time);
-        if let Some(part) = self.selected()
-            && time > part.start + MIN_PART
-        {
-            self.set_times(part.id, part.start, time);
-        } else if let Some(part) = self
-            .list()
-            .iter()
-            .copied()
-            .find(|cut| cut.start < time && time <= cut.end)
-        {
-            self.set_times(part.id, part.start, time);
-        } else {
-            let start = self
-                .list()
-                .iter()
-                .rev()
-                .map(|cut| cut.end)
-                .find(|end| *end < time)
-                .map_or(0.0, |end| end + MIN_PART);
-            self.add(start, time);
-        }
-    }
-
-    /// "Mark another part": a new part from `time` up to the next part or to
-    /// the end of the video, or the part already there.
-    pub(super) fn add_at(&mut self, time: f64) {
+    /// New Cut: a cut starts at `time`, replacing a start not ended yet.
+    pub(super) fn begin(&mut self, time: f64) {
+        self.cuts.cancel_pending();
+        self.cuts.mark(self.clamp(time));
         self.selected = None;
-        self.mark_start(time);
+    }
+
+    /// End the cut begun with [`Self::begin`] at `time`, before or after its
+    /// start, and select it. Closer than the shortest part to the start, the
+    /// start keeps waiting.
+    pub(super) fn finish(&mut self, time: f64) {
+        let Some(start) = self.pending() else {
+            return;
+        };
+        let time = self.clamp(time);
+        if self.cuts.mark(time) {
+            self.select_containing(f64::midpoint(start, time));
+        }
+    }
+
+    /// Give up the cut begun and not ended.
+    pub(super) fn give_up(&mut self) {
+        self.cuts.cancel_pending();
+    }
+
+    /// Replace every part with `ranges`, as a silence search found them.
+    pub(super) fn replace_all(&mut self, ranges: &[(f64, f64)]) {
+        self.clear();
+        for &(start, end) in ranges {
+            self.add(start, end);
+        }
+        self.selected = None;
     }
 
     /// Move one edge of part `id` to `time`, short of the other edge.
@@ -156,24 +133,16 @@ impl Parts {
         }
     }
 
-    /// Unmark the selected part; its neighbor before, else after, is
-    /// selected next.
-    pub(super) fn remove_selected(&mut self) {
-        let Some(id) = self.selected else {
-            return;
-        };
+    /// Delete part `id`; when it was the selected one, its neighbor before,
+    /// else after, is selected next.
+    pub(super) fn remove(&mut self, id: u64) {
         let index = self.list().iter().position(|cut| cut.id == id);
-        self.cuts.delete(id);
+        if !self.cuts.delete(id) || self.selected != Some(id) {
+            return;
+        }
         self.selected = index
             .and_then(|index| self.list().get(index.saturating_sub(1)))
             .map(|cut| cut.id);
-    }
-
-    fn part_at(&self, time: f64) -> Option<Cut> {
-        self.list()
-            .iter()
-            .copied()
-            .find(|cut| cut.start <= time && time < cut.end)
     }
 
     fn add(&mut self, start: f64, end: f64) {
@@ -253,116 +222,75 @@ mod tests {
         parts.selected().map(|cut| (cut.start, cut.end))
     }
 
-    #[test]
-    fn first_marks_open_to_ends() {
-        let mut start_first = parts(100.0);
-        start_first.mark_start(10.0);
-        assert_eq!(spans(&start_first), [(10.0, 100.0)]);
-        start_first.mark_end(25.0);
-        assert_eq!(spans(&start_first), [(10.0, 25.0)]);
-        assert_eq!(selected_span(&start_first), Some((10.0, 25.0)));
-
-        let mut end_first = parts(100.0);
-        end_first.mark_end(40.0);
-        assert_eq!(spans(&end_first), [(0.0, 40.0)]);
-        end_first.mark_start(12.5);
-        assert_eq!(spans(&end_first), [(12.5, 40.0)]);
+    fn cut(parts: &mut Parts, start: f64, end: f64) {
+        parts.begin(start);
+        parts.finish(end);
     }
 
     #[test]
-    fn start_past_end_adds_part() {
+    fn begin_then_finish_makes_cut() {
         let mut parts = parts(100.0);
-        parts.mark_start(10.0);
-        parts.mark_end(20.0);
-        parts.mark_start(50.0);
-        assert_eq!(spans(&parts), [(10.0, 20.0), (50.0, 100.0)]);
-        assert_eq!(parts.selected_place(), Some((2, 2)));
-        parts.mark_end(60.0);
-        assert_eq!(spans(&parts), [(10.0, 20.0), (50.0, 60.0)]);
+        parts.begin(10.0);
+        assert_eq!(parts.pending(), Some(10.0));
+        assert_eq!(spans(&parts), Vec::<(f64, f64)>::new());
+        parts.finish(25.0);
+        assert_eq!(parts.pending(), None);
+        assert_eq!(spans(&parts), [(10.0, 25.0)]);
+        assert_eq!(selected_span(&parts), Some((10.0, 25.0)));
+        // Ended before its start: the cut runs between the two.
+        cut(&mut parts, 60.0, 40.0);
+        assert_eq!(spans(&parts), [(10.0, 25.0), (40.0, 60.0)]);
+        assert_eq!(selected_span(&parts), Some((40.0, 60.0)));
     }
 
-    /// An end before the selected part's start ends a new part instead of
-    /// stretching the selected one over the video.
     #[test]
-    fn end_before_start_adds_part() {
-        let mut parts = parts(30.0);
-        parts.mark_start(15.0);
-        parts.mark_end(25.0);
-        parts.mark_end(5.0);
-        assert_eq!(spans(&parts), [(0.0, 5.0), (15.0, 25.0)]);
-        assert_eq!(selected_span(&parts), Some((0.0, 5.0)));
-    }
-
-    /// A new part reaches only to its neighbor: it never swallows one.
-    #[test]
-    fn new_part_stops_at_neighbor() {
+    fn short_finish_keeps_start() {
         let mut parts = parts(100.0);
-        parts.mark_start(50.0);
-        parts.mark_end(60.0);
-        parts.add_at(10.0);
-        assert_eq!(spans(&parts), [(10.0, 49.9), (50.0, 60.0)]);
-        assert_eq!(selected_span(&parts), Some((10.0, 49.9)));
-        parts.mark_end(20.0);
-        assert_eq!(spans(&parts), [(10.0, 20.0), (50.0, 60.0)]);
-
-        let mut ends = self::parts(100.0);
-        ends.mark_start(10.0);
-        ends.mark_end(20.0);
-        ends.add_at(70.0);
-        ends.mark_end(80.0);
-        ends.selected = None;
-        ends.mark_end(40.0);
-        assert_eq!(spans(&ends), [(10.0, 20.0), (20.1, 40.0), (70.0, 80.0)]);
+        parts.begin(10.0);
+        parts.finish(10.05);
+        assert_eq!(spans(&parts), Vec::<(f64, f64)>::new());
+        assert_eq!(parts.pending(), Some(10.0));
+        parts.finish(10.1);
+        assert_eq!(spans(&parts), [(10.0, 10.1)]);
     }
 
     #[test]
-    fn mark_inside_part_moves_its_edge() {
+    fn begin_again_moves_start() {
         let mut parts = parts(100.0);
-        parts.mark_start(10.0);
-        parts.mark_end(30.0);
-        parts.add_at(60.0);
-        parts.mark_end(80.0);
-        parts.selected = None;
-        parts.mark_start(15.0);
-        assert_eq!(spans(&parts), [(15.0, 30.0), (60.0, 80.0)]);
-        assert_eq!(selected_span(&parts), Some((15.0, 30.0)));
-        parts.selected = None;
-        parts.mark_end(70.0);
-        assert_eq!(spans(&parts), [(15.0, 30.0), (60.0, 70.0)]);
+        cut(&mut parts, 10.0, 20.0);
+        parts.begin(50.0);
+        assert_eq!(parts.selected(), None);
+        parts.begin(55.0);
+        parts.finish(70.0);
+        assert_eq!(spans(&parts), [(10.0, 20.0), (55.0, 70.0)]);
+        parts.begin(80.0);
+        parts.give_up();
+        assert_eq!(parts.pending(), None);
+        parts.finish(90.0);
+        assert_eq!(spans(&parts), [(10.0, 20.0), (55.0, 70.0)]);
     }
 
     #[test]
-    fn extending_merges_and_keeps_selection() {
+    fn overlapping_cut_merges() {
         let mut parts = parts(100.0);
-        parts.mark_start(10.0);
-        parts.mark_end(20.0);
-        parts.add_at(30.0);
-        parts.mark_end(40.0);
-        parts.mark_start(15.0);
+        cut(&mut parts, 10.0, 20.0);
+        cut(&mut parts, 30.0, 40.0);
+        cut(&mut parts, 15.0, 35.0);
         assert_eq!(spans(&parts), [(10.0, 40.0)]);
         assert_eq!(selected_span(&parts), Some((10.0, 40.0)));
     }
 
     #[test]
-    fn marks_clamp_and_refuse_slivers() {
+    fn cuts_clamp_to_video() {
         let mut parts = parts(50.0);
-        parts.mark_start(-4.0);
-        parts.mark_end(80.0);
+        cut(&mut parts, -4.0, 80.0);
         assert_eq!(spans(&parts), [(0.0, 50.0)]);
-        let mut at_end = self::parts(50.0);
-        at_end.mark_start(50.0);
-        assert_eq!(spans(&at_end), Vec::<(f64, f64)>::new());
-        at_end.mark_end(0.05);
-        assert_eq!(spans(&at_end), Vec::<(f64, f64)>::new());
-        at_end.mark_end(0.1);
-        assert_eq!(spans(&at_end), [(0.0, 0.1)]);
     }
 
     #[test]
     fn edges_stop_short_of_each_other() {
         let mut parts = parts(100.0);
-        parts.mark_start(10.0);
-        parts.mark_end(20.0);
+        cut(&mut parts, 10.0, 20.0);
         let id = parts.selected().unwrap().id;
         parts.move_edge(id, Edge::Start, 25.0);
         assert_eq!(spans(&parts), [(19.9, 20.0)]);
@@ -375,21 +303,33 @@ mod tests {
     }
 
     #[test]
-    fn unmark_selects_neighbor() {
+    fn remove_selects_neighbor() {
         let mut parts = parts(100.0);
         for (start, end) in [(10.0, 20.0), (30.0, 40.0), (50.0, 60.0)] {
-            parts.add_at(start);
-            parts.mark_end(end);
+            cut(&mut parts, start, end);
         }
-        parts.select(parts.list()[1].id);
-        parts.remove_selected();
+        let ids: Vec<u64> = parts.list().iter().map(|cut| cut.id).collect();
+        parts.select(ids[1]);
+        parts.remove(ids[1]);
         assert_eq!(spans(&parts), [(10.0, 20.0), (50.0, 60.0)]);
         assert_eq!(selected_span(&parts), Some((10.0, 20.0)));
-        parts.remove_selected();
-        assert_eq!(selected_span(&parts), Some((50.0, 60.0)));
-        parts.remove_selected();
+        // Deleting a part that is not selected leaves the selection.
+        parts.remove(ids[2]);
+        assert_eq!(selected_span(&parts), Some((10.0, 20.0)));
+        parts.remove(ids[0]);
         assert_eq!(parts.selected(), None);
         assert_eq!(parts.list(), []);
+    }
+
+    #[test]
+    fn found_ranges_replace_parts() {
+        let mut parts = parts(100.0);
+        cut(&mut parts, 10.0, 20.0);
+        parts.begin(70.0);
+        parts.replace_all(&[(0.4, 41.2), (43.0, 80.6)]);
+        assert_eq!(spans(&parts), [(0.4, 41.2), (43.0, 80.6)]);
+        assert_eq!(parts.pending(), None);
+        assert_eq!(parts.selected(), None);
     }
 
     /// Oracle: hand-computed complements of the parts within the length.

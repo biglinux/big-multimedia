@@ -28,8 +28,8 @@ pub(super) struct SaveRequest {
     pub(super) recolor: bool,
     /// Every change from normal the player shows.
     pub(super) player_changes: Vec<Adjustment>,
-    /// What edit mode's own tools ask of the saved video.
-    pub(super) tools: super::save_plan::ToolChoices,
+    /// Whether the Stabilize tool asks for a steadied picture.
+    pub(super) stabilize: bool,
 }
 
 /// The dialog's page and the rows that change with the choices.
@@ -128,7 +128,7 @@ impl SaveForm {
         };
         let problem = if plan.nothing_left {
             Some(i18n(
-                "Nothing is left to save: the marked parts cover the whole video.",
+                "Nothing is left to save: the cuts cover the whole video.",
             ))
         } else if converter_handoff::is_installed(plan.program) {
             None
@@ -175,7 +175,7 @@ impl SaveChoice {
             sound_from_parts: self.from_parts.get(),
             recolor: self.request.recolor,
             player_changes: &self.request.player_changes,
-            tools: self.request.tools,
+            stabilize: self.request.stabilize,
         })
     }
 }
@@ -279,8 +279,8 @@ fn dialog_page() -> (BigDialogPage, gtk::Button, gtk::Button) {
 /// Where sound only comes from, as `mode` words the marked parts.
 fn source_row(mode: PartsMode) -> (adw::ToggleGroup, adw::ActionRow) {
     let parts_label = match mode {
-        PartsMode::Keep => i18n("Only the marked parts"),
-        PartsMode::Remove => i18n("Without the marked parts"),
+        PartsMode::Keep => i18n("Only the cuts"),
+        PartsMode::Remove => i18n("Without the cuts"),
     };
     let from = toggles(
         &i18n("From"),
