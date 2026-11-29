@@ -192,8 +192,8 @@ fn settings_round_trip() {
     let settings = Settings::memory_only();
     settings.put_bool(keys::DEINTERLACE, true);
     assert!(settings.get_bool(keys::DEINTERLACE));
-    settings.put_int(keys::APPEARANCE_WINDOW_WIDTH, 1234);
-    assert_eq!(settings.get_int(keys::APPEARANCE_WINDOW_WIDTH), 1234);
+    settings.put_int(keys::PREFERENCES_WINDOW_WIDTH, 1234);
+    assert_eq!(settings.get_int(keys::PREFERENCES_WINDOW_WIDTH), 1234);
     settings.put_double(keys::VOLUME, 0.75);
     assert!((settings.get_double(keys::VOLUME) - 0.75).abs() < f64::EPSILON);
     settings.put_string(keys::HWDEC, "vaapi");

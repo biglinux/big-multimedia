@@ -107,8 +107,8 @@ pub fn show_preferences(
         parent,
         settings,
         (
-            keys::APPEARANCE_WINDOW_WIDTH,
-            keys::APPEARANCE_WINDOW_HEIGHT,
+            keys::PREFERENCES_WINDOW_WIDTH,
+            keys::PREFERENCES_WINDOW_HEIGHT,
         ),
         (860, 640),
         categories.into(),

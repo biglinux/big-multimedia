@@ -241,8 +241,8 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `appearance-window-width` | integer | `600` |  |
-| `appearance-window-height` | integer | `700` |  |
+| `preferences-window-width` | integer | `860` |  |
+| `preferences-window-height` | integer | `640` |  |
 | `audio-appearance-window-width` | integer | `500` |  |
 | `audio-appearance-window-height` | integer | `400` |  |
 
