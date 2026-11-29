@@ -17,18 +17,7 @@ pub fn show_appearance_window(
     default_size: (i32, i32),
     pages: &[adw::PreferencesPage],
 ) {
-    let (width_key, height_key) = size_keys;
-    let saved_size = (settings.get_int(width_key), settings.get_int(height_key));
-    let width = if saved_size.0 > 0 {
-        saved_size.0
-    } else {
-        default_size.0
-    };
-    let height = if saved_size.1 > 0 {
-        saved_size.1
-    } else {
-        default_size.1
-    };
+    let (width, height) = crate::preferences_window::saved_size(settings, size_keys, default_size);
 
     let win = adw::PreferencesWindow::builder()
         .title(big_media_data::i18n::i18n("Appearance"))
@@ -43,12 +32,7 @@ pub fn show_appearance_window(
         win.add(page);
     }
 
-    let settings = settings.clone();
-    win.connect_close_request(move |w| {
-        let _ = settings.put_int(width_key, w.width());
-        let _ = settings.put_int(height_key, w.height());
-        gtk::glib::Propagation::Proceed
-    });
+    crate::preferences_window::keep_size_on_close(&win, settings, size_keys);
 
     win.present();
 }

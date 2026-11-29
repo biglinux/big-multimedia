@@ -26,6 +26,8 @@
 //! - `podcast_panel`: podcast subscriptions + RSS search panel.
 //! - [`preference_rows`]: preference rows bound to a typed settings key, shared by both
 //!   players.
+//! - [`preferences_window`]: the Preferences window, a sidebar of each player's
+//!   categories.
 //! - `radio_panel`: radio tab: saved stations + Radio-Browser search/explore.
 //! - `smartphone`: smartphone web-remote pairing dialog.
 //! - [`trim_bar`]: the trim controls both players show in trim mode.
@@ -56,6 +58,7 @@ pub mod playback_bar;
 #[cfg(feature = "audio-panels")]
 pub mod podcast_panel;
 pub mod preference_rows;
+pub mod preferences_window;
 #[cfg(feature = "audio-panels")]
 pub mod radio_panel;
 #[cfg(feature = "audio-panels")]
