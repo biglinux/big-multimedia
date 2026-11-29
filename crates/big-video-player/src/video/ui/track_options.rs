@@ -92,10 +92,6 @@ pub(crate) fn present_audio_options(
         Some(Arc::clone(mpv)),
         Some(Rc::clone(&on_change)),
     );
-    equalizer.set_margin_start(24);
-    equalizer.set_margin_end(24);
-    equalizer.set_margin_top(16);
-    equalizer.set_margin_bottom(24);
     frame
         .stack
         .add_titled(&equalizer, Some("equalizer"), &i18n("Equalizer"));
