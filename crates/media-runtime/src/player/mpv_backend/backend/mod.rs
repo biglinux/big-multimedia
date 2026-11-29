@@ -5,8 +5,8 @@ mod client;
 mod init_options;
 mod volume;
 
-pub use client::MpvError;
 pub(in crate::player::mpv_backend) use client::MpvClient;
+pub use client::MpvError;
 use client::MpvEvent;
 use log::{debug, info};
 use std::collections::HashMap;
