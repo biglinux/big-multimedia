@@ -385,7 +385,9 @@ impl SyncCard {
         let foot = gtk::Box::builder().spacing(12).height_request(34).build();
         foot.append(
             &gtk::Label::builder()
-                .label(i18n("Drag the ruler, scroll, or use the arrow keys"))
+                .label(i18n(
+                    "Drag toward Earlier or Later, scroll, or use the arrow keys",
+                ))
                 .xalign(0.0)
                 .hexpand(true)
                 .wrap(true)

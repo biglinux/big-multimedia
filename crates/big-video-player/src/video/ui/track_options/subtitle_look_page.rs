@@ -535,6 +535,9 @@ impl SliderRow {
         let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, min, max, step);
         scale.set_hexpand(true);
         scale.set_draw_value(false);
+        scale
+            .adjustment()
+            .set_page_increment(page_step(min, max, step));
         scale.update_property(&[gtk::accessible::Property::Label(title)]);
         let track = gtk::Box::builder().spacing(12).build();
         if sized {
@@ -589,6 +592,13 @@ impl SliderRow {
     }
 }
 
+/// What PageUp and PageDown move on a slider from `min` to `max` by `step`:
+/// about a fifth of the range, on the step grid. GTK's ten steps were most
+/// of a short range (Size went 100% to 200% in one press).
+fn page_step(min: f64, max: f64, step: f64) -> f64 {
+    ((max - min) / step / 5.0).round().max(1.0) * step
+}
+
 /// The letter that marks small or large at a size slider's end.
 fn letter(class: &str) -> gtk::Label {
     gtk::Label::builder()
@@ -636,4 +646,18 @@ fn style_tile(name: &str, still: Option<gdk::Paintable>) -> (gtk::ToggleButton, 
         .sync_create()
         .build();
     (tile, preview)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SIZE_PERCENT, page_step};
+
+    #[test]
+    fn page_keys_move_a_fifth() {
+        let (min, max, step) = SIZE_PERCENT;
+        assert_eq!(page_step(min, max, step), 30.0);
+        assert_eq!(page_step(0.0, 6.0, 0.5), 1.0);
+        assert_eq!(page_step(0.0, 120.0, 2.0), 24.0);
+        assert_eq!(page_step(0.0, 1.0, 0.5), 0.5);
+    }
 }
