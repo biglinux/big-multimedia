@@ -40,6 +40,11 @@ impl VideoShell {
                 self.open_in_converter(program, &ranges);
                 self.leave_edit();
             }
+            // Left: the controls bar shrinking back to its own height.
+            EditAction::Relayout if !self.edit.active.get() => {
+                self.subtitle_lift.apply();
+                return;
+            }
             _ if !self.edit.active.get() => {}
             EditAction::Tool(tool) => self.open_tool(tool, sender),
             EditAction::Save => self.present_save(root, sender),
@@ -192,7 +197,6 @@ impl VideoShell {
         }
         self.edit.bar.strip.set_file(None);
         apply_video_inset(&self.main_overlay, 0, 0);
-        self.subtitle_lift.apply();
         self.osd.show_and_schedule_hide();
     }
 

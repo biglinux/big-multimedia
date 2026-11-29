@@ -143,10 +143,9 @@ impl EditMode {
         self.follow_sizes(overlay, act);
     }
 
-    /// Ask for [`EditAction::Relayout`] while editing whenever `overlay` or
-    /// the controls bar holding the edit bar changes size. Neither has a
-    /// signal for it, and the bar grows over several frames as the edit bar
-    /// slides in, but the overlay places its children after every change.
+    /// Ask for [`EditAction::Relayout`] as `overlay` or the controls bar holding
+    /// the edit bar changes size while editing, and once the bar is back to its
+    /// own height after leaving: the overlay places its children on every change.
     fn follow_sizes(&self, overlay: &gtk::Overlay, act: &Rc<dyn Fn(EditAction)>) {
         use gtk::prelude::*;
         let (active, bar, act) = (
@@ -156,11 +155,13 @@ impl EditMode {
         );
         let placed = Cell::new(None);
         overlay.connect_get_child_position(move |overlay, child| {
-            if !active.get() {
-                placed.set(None);
+            let bar = bar.upgrade()?;
+            if !bar.is_ancestor(child) || (!active.get() && placed.get().is_none()) {
                 return None;
             }
-            if !bar.upgrade()?.is_ancestor(child) {
+            if !active.get() && !shows_edit_bar(&bar) {
+                placed.set(None);
+                act(EditAction::Relayout);
                 return None;
             }
             let (_, height, _, _) = child.measure(gtk::Orientation::Vertical, overlay.width());
@@ -171,4 +172,16 @@ impl EditMode {
             None
         });
     }
+}
+
+/// Whether the controls bar's stack holding `bar` still shows it, fully or
+/// fading out to the seek row.
+fn shows_edit_bar(bar: &gtk::Box) -> bool {
+    use gtk::prelude::*;
+    bar.parent()
+        .and_downcast::<gtk::Stack>()
+        .is_some_and(|stack| {
+            stack.is_transition_running()
+                || stack.visible_child().as_ref() == Some(bar.upcast_ref())
+        })
 }
