@@ -50,6 +50,8 @@ crates/big-video-player/src/video/ui/iptv/channel_list.rs
 crates/big-video-player/src/video/ui/iptv/mod.rs
 crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 crates/big-video-player/src/video/ui/media_adjust.rs
+crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+crates/big-video-player/src/video/ui/media_adjust/picture.rs
 crates/big-video-player/src/video/ui/media_details_dialog.rs
 crates/big-video-player/src/video/ui/menu_dialogs.rs
 crates/big-video-player/src/video/ui/preferences/advanced.rs
