@@ -23,8 +23,8 @@ const SPEED_MIN: f64 = 0.25;
 const SPEED_MAX: f64 = 4.0;
 const PANSCAN_STEP: f64 = 0.1;
 
-/// Install the keyboard shortcuts and the trim-mode keys (M = mark, Esc =
-/// exit).
+/// Install the keyboard shortcuts and the edit-mode keys (I and O mark the
+/// start and end of a part, Esc leaves edit mode).
 ///
 /// Controllers on the content root see a key only when the focus is inside
 /// it. Clicking the video focuses nothing, and the focus also goes away when
@@ -41,7 +41,7 @@ pub(super) fn wire_keyboard_shortcuts(
     tv: &Rc<big_media_runtime::cast::tv::TvLink>,
     settings: &Settings,
     sender: &ComponentSender<VideoShell>,
-    trim_active: Rc<Cell<bool>>,
+    editing: Rc<Cell<bool>>,
     popovers: &[gtk::Popover],
     osd_areas: &[gtk::Widget],
 ) {
@@ -55,27 +55,28 @@ pub(super) fn wire_keyboard_shortcuts(
         popovers: popovers.iter().map(ObjectExt::downgrade).collect(),
     });
 
-    // Trim keys run before the normal map, and only in trim mode, so outside
-    // it M and Esc keep their usual meaning.
-    let trim = Rc::new(move |keyval: gtk::gdk::Key| {
-        use VideoShellInput as In;
+    // Edit keys run before the normal map, and only in edit mode, so outside
+    // it I, O and Esc keep their usual meaning.
+    let edit = Rc::new(move |keyval: gtk::gdk::Key| {
+        use super::edit::EditAction;
         use gtk::gdk::Key;
-        if !trim_active.get() {
+        if !editing.get() {
             return glib::Propagation::Proceed;
         }
-        let message = match keyval {
-            Key::m | Key::M => In::TrimMark,
-            Key::Escape => In::ExitTrimMode,
+        let action = match keyval {
+            Key::i | Key::I => EditAction::MarkStart,
+            Key::o | Key::O => EditAction::MarkEnd,
+            Key::Escape => EditAction::Escape,
             _ => return glib::Propagation::Proceed,
         };
-        let _ = input.send(message);
+        let _ = input.send(VideoShellInput::Edit(action));
         glib::Propagation::Stop
     });
 
-    let trim_controller = gtk::EventControllerKey::new();
-    trim_controller.set_propagation_phase(gtk::PropagationPhase::Capture);
-    trim_controller.connect_key_pressed({
-        let trim = trim.clone();
+    let edit_controller = gtk::EventControllerKey::new();
+    edit_controller.set_propagation_phase(gtk::PropagationPhase::Capture);
+    edit_controller.connect_key_pressed({
+        let edit = edit.clone();
         move |controller, keyval, _code, _state| {
             if controller
                 .widget()
@@ -83,10 +84,10 @@ pub(super) fn wire_keyboard_shortcuts(
             {
                 return glib::Propagation::Proceed;
             }
-            trim(keyval)
+            edit(keyval)
         }
     });
-    root.add_controller(trim_controller);
+    root.add_controller(edit_controller);
 
     let key_controller = gtk::EventControllerKey::new();
     key_controller.connect_key_pressed({
@@ -122,7 +123,7 @@ pub(super) fn wire_keyboard_shortcuts(
         };
         match gtk::prelude::GtkWindowExt::focus(&window) {
             None => {
-                if trim(keyval) == glib::Propagation::Stop {
+                if edit(keyval) == glib::Propagation::Stop {
                     return glib::Propagation::Stop;
                 }
                 shortcuts.handle(keyval, state, false)

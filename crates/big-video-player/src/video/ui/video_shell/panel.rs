@@ -83,7 +83,7 @@ struct PanelLayout {
 }
 
 /// Width of the card on a page of rows.
-const PAGE_WIDTH: i32 = 420;
+pub(super) const PAGE_WIDTH: i32 = 420;
 
 fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLayout {
     // Just below the header, where the settings button is.
@@ -146,29 +146,9 @@ impl SettingsPanel {
         // again or Esc closes it.
         top.append(&title);
 
-        // The card hugs its content and scrolls only when the room between
-        // the revealer's margins is too short for it.
-        let scroller = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .propagate_natural_height(true)
-            .build();
-        let card = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(6)
-            .css_classes(["settings-panel"])
-            .build();
-        card.append(&top);
-        card.append(&scroller);
+        let (card, scroller, revealer) = side_card(&top, &["settings-panel"]);
         card.update_property(&[gtk::accessible::Property::Label(&i18n("Main Menu"))]);
-
-        let revealer = gtk::Revealer::builder()
-            .halign(gtk::Align::End)
-            .valign(gtk::Align::Fill)
-            .transition_type(gtk::RevealerTransitionType::SlideLeft)
-            .transition_duration(150)
-            .margin_end(8)
-            .child(&card)
-            .build();
+        revealer.set_margin_end(8);
 
         back.connect_clicked({
             let sender = sender.clone();
@@ -205,6 +185,34 @@ impl SettingsPanel {
     pub(super) fn is_open(&self) -> bool {
         self.revealer.reveals_child()
     }
+}
+
+/// A card over the video at the right edge: `top` over a scroller, in a
+/// revealer that slides it in. The card hugs its content and scrolls only
+/// when the room between the revealer's margins is too short for it.
+pub(super) fn side_card(
+    top: &gtk::Box,
+    classes: &[&str],
+) -> (gtk::Box, gtk::ScrolledWindow, gtk::Revealer) {
+    let scroller = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .build();
+    let card = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(6)
+        .css_classes(classes)
+        .build();
+    card.append(top);
+    card.append(&scroller);
+    let revealer = gtk::Revealer::builder()
+        .halign(gtk::Align::End)
+        .valign(gtk::Align::Fill)
+        .transition_type(gtk::RevealerTransitionType::SlideLeft)
+        .transition_duration(150)
+        .child(&card)
+        .build();
+    (card, scroller, revealer)
 }
 
 /// One home block: what it is, how it is set now, and whether that is a
@@ -244,7 +252,7 @@ fn group(title: &str, description: Option<&str>) -> adw::PreferencesGroup {
     group
 }
 
-fn page_box() -> gtk::Box {
+pub(super) fn page_box() -> gtk::Box {
     gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(18)

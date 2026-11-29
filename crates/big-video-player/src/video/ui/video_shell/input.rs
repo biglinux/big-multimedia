@@ -4,8 +4,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_runtime::app::ShellInputSlot;
 
-use big_player_ui::trim_bar::TrimBarOutput;
-
 #[derive(Debug)]
 pub enum VideoShellInput {
     /// An mpv backend event (position, duration, pause, EOF, …).
@@ -138,19 +136,8 @@ pub enum VideoShellInput {
     CycleRepeat,
     /// Keyboard: play the URL or file path on the clipboard.
     PastePlay,
-    /// Open the current file in the audio converter to keep only its audio.
-    ExtractAudio,
-    /// Open the current file in the video converter.
-    Convert,
-    /// Enter the interactive trim mode (mark cuts, hand them to the converter).
-    EnterTrimMode,
-    /// Leave the interactive trim mode.
-    ExitTrimMode,
-    /// A typed effect emitted by the trim bar (seek preview / export / exit).
-    TrimBar(TrimBarOutput),
-    /// Mark a cut point at the live playback position (keyboard `M`). Two marks
-    /// (in any order) make a cut.
-    TrimMark,
+    /// Something done in edit mode, or the Edit button.
+    Edit(super::edit::EditAction),
     /// A command from the MPRIS2 D-Bus service (media keys, desktop widgets).
     Mpris(big_media_app::mpris::MprisCommand),
 }
