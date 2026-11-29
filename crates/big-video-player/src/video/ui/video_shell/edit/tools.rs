@@ -172,6 +172,11 @@ impl ToolRail {
         self.root.measure(gtk::Orientation::Horizontal, -1).1
     }
 
+    /// The pixels from the window's top edge to the rail's bottom edge.
+    pub(super) fn bottom(&self) -> i32 {
+        self.root.measure(gtk::Orientation::Vertical, -1).1
+    }
+
     /// Show `open` as the pressed tool.
     pub(super) fn show(&self, open: Option<Tool>) {
         self.syncing.set(true);
@@ -262,6 +267,10 @@ impl EditCard {
             close,
             scroller,
         }
+    }
+
+    pub(super) fn width(&self) -> i32 {
+        self.card.width_request()
     }
 
     /// Open the card on `tool`'s `page`, placed at `edges`.

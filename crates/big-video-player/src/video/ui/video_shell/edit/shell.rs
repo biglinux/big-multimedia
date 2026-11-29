@@ -19,6 +19,10 @@ use super::save_plan::{SaveTarget, leaves_out};
 use super::tools::limit_note;
 use super::{EditAction, Tool};
 
+/// Between a tool's card and the rail, and between the card and the
+/// window's edge.
+const CARD_GAP: i32 = 8;
+
 impl VideoShell {
     /// Act on what the person did in edit mode.
     pub(in crate::video::ui::video_shell) fn on_edit(
@@ -132,7 +136,7 @@ impl VideoShell {
     }
 
     /// Fit edit mode between the pinned bars: the video inset so its whole
-    /// frame shows, the rail in the room left, and the open card beside it.
+    /// frame shows, the rail in the room left, and the open card by the rail.
     fn relayout_edit(&self) {
         // The bars themselves, without the fade the gradient look adds.
         let header = self
@@ -154,10 +158,17 @@ impl VideoShell {
         }
     }
 
-    /// Where a tool's card goes: between the bars, beside the rail.
+    /// Where a tool's card goes: between the bars, beside the rail, or under
+    /// it where the window is too narrow for both side by side.
     fn card_edges(&self) -> (i32, i32, i32) {
         let (top, bottom) = self.panel_edges();
-        (top, bottom, self.edit.rail.reach() + 8)
+        let rail = &self.edit.rail;
+        let beside = rail.reach() + CARD_GAP;
+        if beside + self.edit.card.width() + CARD_GAP <= self.main_overlay.width() {
+            (top, bottom, beside)
+        } else {
+            (rail.bottom() + CARD_GAP, bottom, rail.root.margin_end())
+        }
     }
 
     fn leave_edit(&mut self) {
