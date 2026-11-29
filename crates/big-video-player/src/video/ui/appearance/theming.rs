@@ -175,7 +175,8 @@ button.adjustment-reset {{
   padding: 0 14px;
   font-weight: bold;
 }}
-.osd-header headerbar button.header-pill {{
+.osd-header headerbar button.header-pill,
+.osd-header headerbar menubutton.header-pill > button {{
   background: @accent_bg_color;
   color: @accent_fg_color;
   border-radius: 999px;
@@ -183,7 +184,8 @@ button.adjustment-reset {{
   padding: 0 10px;
   margin: 0 4px;
 }}
-.osd-header headerbar button.header-pill:hover {{
+.osd-header headerbar button.header-pill:hover,
+.osd-header headerbar menubutton.header-pill > button:hover {{
   background: @accent_bg_color;
 }}
 ",
