@@ -459,8 +459,13 @@ impl Component for VideoShell {
         }
         wire_osd_autohide(&main_overlay, &osd);
         wire_osd_in_use(&main_overlay, &osd_areas, &osd);
-        let subtitle_lift =
-            SubtitleLift::wire(&main_overlay, chrome.bottom_revealer(), &mpv, &settings);
+        let subtitle_lift = SubtitleLift::wire(
+            &main_overlay,
+            chrome.header_revealer(),
+            chrome.bottom_revealer(),
+            &mpv,
+            &settings,
+        );
         // The settings panel sits over the video, clear of header and controls,
         // which stay shown while it is open.
         // Attached, the TV already plays what the player holds: no swap.
