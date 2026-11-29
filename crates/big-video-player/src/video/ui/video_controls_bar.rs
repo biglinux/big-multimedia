@@ -272,6 +272,9 @@ impl Component for VideoControlsBar {
         let top_stack = gtk::Stack::builder()
             .margin_start(SIDE_INSET)
             .margin_end(SIDE_INSET)
+            // Each row's own width: a homogeneous stack would hold the seek row
+            // to the edit row's, wider than a narrow window.
+            .hhomogeneous(false)
             .vhomogeneous(false)
             .interpolate_size(true)
             .transition_type(gtk::StackTransitionType::Crossfade)

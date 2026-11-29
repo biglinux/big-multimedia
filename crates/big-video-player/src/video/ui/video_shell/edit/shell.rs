@@ -42,6 +42,10 @@ impl VideoShell {
                 self.seek_edit(time);
                 return;
             }
+            EditAction::Relayout => {
+                self.schedule_video_inset(std::time::Duration::ZERO);
+                return;
+            }
             action => self.change_parts(action),
         }
         self.show_edit();
@@ -91,6 +95,7 @@ impl VideoShell {
             | EditAction::Leave
             | EditAction::Escape
             | EditAction::Seek(_)
+            | EditAction::Relayout
             | EditAction::Tool(_)
             | EditAction::Save
             | EditAction::Handoff { .. } => {}
@@ -122,14 +127,20 @@ impl VideoShell {
             .strip
             .set_file(Some(path.to_string_lossy().into_owned()));
         self.osd.show_and_schedule_hide();
-        // Inset the video once the edit bar has slid in, so the whole frame
-        // shows between the pinned bars; only while still editing.
+        // Inset the video once the edit bar has slid in.
+        self.schedule_video_inset(std::time::Duration::from_millis(350));
+        self.show_edit();
+    }
+
+    /// After `delay`, inset the video by the pinned bars, so the whole frame
+    /// shows between them; only while still editing.
+    fn schedule_video_inset(&self, delay: std::time::Duration) {
         let main_overlay = self.main_overlay.downgrade();
         let controls = self.osd.controls_revealer.downgrade();
         let header = self.osd.header_revealer.downgrade();
         let active = self.edit.active.clone();
         let settings = self.settings.clone();
-        glib::timeout_add_local_once(std::time::Duration::from_millis(350), move || {
+        glib::timeout_add_local_once(delay, move || {
             if !active.get() {
                 return;
             }
@@ -145,7 +156,6 @@ impl VideoShell {
                 apply_video_inset(&main_overlay, header, controls);
             }
         });
-        self.show_edit();
     }
 
     fn leave_edit(&mut self) {

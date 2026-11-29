@@ -69,6 +69,8 @@ pub enum EditAction {
     Tool(Option<Tool>),
     /// Open the Save dialog.
     Save,
+    /// The edit bar changed height with the window's width.
+    Relayout,
     /// The Save dialog's main button: open `program` keeping `ranges` (all
     /// when empty).
     Handoff {
