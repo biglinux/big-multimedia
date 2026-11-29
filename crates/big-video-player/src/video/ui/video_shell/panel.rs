@@ -82,6 +82,9 @@ struct PanelLayout {
     compact: bool,
 }
 
+/// Width of the card on a page of rows.
+const PAGE_WIDTH: i32 = 420;
+
 fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLayout {
     // Just below the header, where the settings button is.
     let top = header + 4;
@@ -89,9 +92,9 @@ fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLay
     // scrolls instead.
     let bottom = (controls + 6).max(8);
     let room = width - 16;
-    let (columns, card) = if room >= 940 {
-        (3, 620)
-    } else if room >= 620 {
+    // One column wide enough for two blocks: the card stays beside the
+    // video, never over most of it.
+    let (columns, card) = if room >= 620 {
         (2, 440)
     } else if room >= 380 {
         (2, room)
@@ -312,13 +315,6 @@ impl VideoShell {
             panel.revealer.set_margin_start(if on_left { 8 } else { 0 });
             panel.revealer.set_margin_end(if on_left { 0 } else { 8 });
             panel.card.set_valign(valign);
-            // The TV page is one list: the home page's width would only
-            // stretch it.
-            panel.card.set_width_request(if page == PanelPage::Tv {
-                layout.width.min(440)
-            } else {
-                layout.width
-            });
             panel.revealer.set_transition_type(match page {
                 PanelPage::Tv => gtk::RevealerTransitionType::SlideUp,
                 PanelPage::Recent => gtk::RevealerTransitionType::SlideRight,
@@ -330,12 +326,20 @@ impl VideoShell {
                 panel.card.remove_css_class("compact");
             }
         }
+        // The blocks and Recent's cards take two columns; every other page is
+        // one column of rows.
+        let width = self.panel_layout_now().width;
+        panel.card.set_width_request(match page {
+            PanelPage::Home | PanelPage::Recent => width,
+            _ => width.min(PAGE_WIDTH),
+        });
         let content = match page {
             PanelPage::Home => self.home_page(&mpv, sender),
             PanelPage::Hdr => media_adjust::build_hdr_section(&mpv, &self.video_transform),
-            PanelPage::Picture => {
-                media_adjust::build_picture_section(&mpv, panel.columns.get() >= 3)
-            }
+            PanelPage::Picture => media_adjust::build_picture_section(
+                &mpv,
+                self.video_paintable().map(|video| video.current_image()),
+            ),
             PanelPage::Framing => media_adjust::build_framing_section(&mpv, &self.video_transform),
             PanelPage::Effects => self.effects_page(&mpv),
             PanelPage::Chapters => chapters_page(&mpv, sender),
@@ -542,7 +546,7 @@ impl VideoShell {
             .row_spacing(6)
             .column_homogeneous(true)
             .build();
-        let per_row = if self.panel.columns.get() >= 3 { 4 } else { 2 };
+        let per_row = 2;
         for (index, (icon, label, action)) in [
             (
                 "preferences-system-symbolic",
@@ -788,9 +792,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn wide_window_gets_three_columns() {
+    fn wide_window_keeps_card_narrow() {
         let layout = panel_layout(1920, 1080, 46, 110);
-        assert_eq!((layout.columns, layout.width, layout.top), (3, 620, 50));
+        assert_eq!((layout.columns, layout.width, layout.top), (2, 440, 50));
         assert_eq!(layout.bottom, 116);
         assert!(!layout.compact);
     }

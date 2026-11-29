@@ -429,3 +429,25 @@ dialog.track-options.peek .sync-card {
   background-color: var(--popover-bg-color);
   color: var(--popover-fg-color);
 }
+
+/* ── Settings panel pages ── */
+.look-tile {
+  padding: 0;
+  background: none;
+}
+.look-scene {
+  border-radius: var(--r-ctl, 9px);
+}
+.look-tile:checked .look-scene {
+  box-shadow: 0 0 0 2px @window_bg_color, 0 0 0 4px var(--accent-bg-color);
+}
+/* Each tile shows the frame as its look would: close to mpv's equalizer. */
+.look-vivid {
+  filter: saturate(1.35) contrast(1.1);
+}
+.look-cinema {
+  filter: saturate(0.85) contrast(1.15) brightness(0.95);
+}
+.look-brighter {
+  filter: brightness(1.12) saturate(1.05);
+}

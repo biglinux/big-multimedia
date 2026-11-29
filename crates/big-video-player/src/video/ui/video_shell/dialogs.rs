@@ -23,16 +23,7 @@ impl VideoShell {
             return;
         };
         self.close_panel(sender);
-        // The surface mpv draws on: the first video layer shown over the
-        // overlay's background.
-        let video = big_gtk_kit::widget_tree::children(&self.main_overlay)
-            .find(|layer| {
-                layer.is_visible()
-                    && (layer.is::<gtk::GLArea>()
-                        || layer.is::<gtk::GraphicsOffload>()
-                        || layer.is::<gtk::Picture>())
-            })
-            .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast());
+        let video = self.video_paintable();
         crate::video::ui::track_options::present_subtitle_options(
             self.main_overlay.upcast_ref(),
             &mpv,
@@ -41,6 +32,20 @@ impl VideoShell {
             page,
             Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
         );
+    }
+
+    /// The playing video as a paintable that follows each frame, drawn from
+    /// the surface mpv draws on: the first video layer shown over the
+    /// overlay's background.
+    pub(super) fn video_paintable(&self) -> Option<gtk::gdk::Paintable> {
+        big_gtk_kit::widget_tree::children(&self.main_overlay)
+            .find(|layer| {
+                layer.is_visible()
+                    && (layer.is::<gtk::GLArea>()
+                        || layer.is::<gtk::GraphicsOffload>()
+                        || layer.is::<gtk::Picture>())
+            })
+            .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
     }
 
     /// The audio options over the video: equalizer and sound sync.
