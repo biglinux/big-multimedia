@@ -78,7 +78,26 @@ pub struct BigSidebarDialog {
     sidebar_toolbar: adw::ToolbarView,
     sidebar_header: adw::HeaderBar,
     content_toolbar: adw::ToolbarView,
-    content_title: adw::WindowTitle,
+    content_title: ContentTitle,
+}
+
+/// The content pane's title: the header's text and the page's own title,
+/// which screen readers give as the pane's name.
+#[derive(Debug, Clone)]
+pub struct ContentTitle {
+    header: adw::WindowTitle,
+    page: adw::NavigationPage,
+}
+
+impl ContentTitle {
+    /// Show `title` in the header and name the page with it. The page keeps
+    /// its last title when `title` is empty, as a page needs one.
+    pub fn set(&self, title: &str) {
+        self.header.set_title(title);
+        if !title.is_empty() {
+            self.page.set_title(title);
+        }
+    }
 }
 
 impl BigSidebarDialog {
@@ -107,8 +126,8 @@ impl BigSidebarDialog {
         content_toolbar.add_top_bar(&content_header);
         // AdwNavigationPage requires a non-empty title (the collapsed-mode
         // back-button label); fall back to the window title when the caller
-        // leaves `content_title` empty. The live header title is the separate
-        // `content_title` WindowTitle, updated via `set_content_title`. Without
+        // leaves `content_title` empty. `set_content_title` renames it with the
+        // header's WindowTitle. Without
         // this fallback Adwaita logs "AdwNavigationPage … is missing a title".
         let content_page_title = if spec.content_title.is_empty() {
             spec.title.as_str()
@@ -132,7 +151,10 @@ impl BigSidebarDialog {
             sidebar_toolbar,
             sidebar_header,
             content_toolbar,
-            content_title,
+            content_title: ContentTitle {
+                header: content_title,
+                page: content_page,
+            },
         }
     }
 
@@ -168,15 +190,15 @@ impl BigSidebarDialog {
         self.content_toolbar.set_content(Some(child));
     }
 
-    /// Update the content header title (e.g. to append a live count).
+    /// Update the content pane's title (e.g. to append a live count).
     pub fn set_content_title(&self, title: &str) {
-        self.content_title.set_title(title);
+        self.content_title.set(title);
     }
 
-    /// The content header's title widget, for a handler that must not hold the
-    /// split view (an ancestor of the panes) strongly.
+    /// The content pane's title, for a handler that must not hold the split
+    /// view (an ancestor of the panes) strongly.
     #[must_use]
-    pub fn content_title(&self) -> &adw::WindowTitle {
+    pub fn content_title(&self) -> &ContentTitle {
         &self.content_title
     }
 }

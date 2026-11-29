@@ -25,7 +25,7 @@ use std::rc::Rc;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
-use super::zone_layout::{ZoneLayout, ZoneLayoutSpec, ZonePlacement, slot_key};
+use super::zone_layout::{FixedControl, ZoneLayout, ZoneLayoutSpec, ZonePlacement, slot_key};
 use crate::i18n::t;
 
 /// Change sink: invoked with the new [`ZoneLayout`] on every edit.
@@ -49,6 +49,7 @@ const EDITOR_CSS: &str = "
     background: rgba(255,255,255,0.08); color: white; transition: opacity 150ms ease;
 }
 .zle-button:hover { background: rgba(255,255,255,0.20); }
+.zle-fixed { opacity: 0.75; }
 .zle-title { color: alpha(white, 0.45); font-size: 0.75em; font-style: italic; }
 .zle-window-control { color: alpha(white, 0.45); }
 ";
@@ -208,6 +209,29 @@ fn children_before_drop(centers: &[f64], x: f64, right_to_left: bool) -> usize {
         .map_or(0, |last| last + 1)
 }
 
+/// A button the bar always shows: its icon with a lock, not dragged or turned
+/// off.
+fn fixed_button(control: &FixedControl) -> gtk::Overlay {
+    let lock = gtk::Image::builder()
+        .icon_name("changes-prevent-symbolic")
+        .pixel_size(10)
+        .halign(gtk::Align::End)
+        .valign(gtk::Align::End)
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build();
+    let button = gtk::Overlay::builder()
+        .child(&gtk::Image::from_icon_name(&control.icon))
+        .css_classes(["zle-button", "zle-fixed"])
+        .accessible_role(gtk::AccessibleRole::Img)
+        .build();
+    button.add_overlay(&lock);
+    tooltip::name_control(
+        &button,
+        &t("{name}, always in this place").replace("{name}", &control.label),
+    );
+    button
+}
+
 /// The spoken name of a zone: its bar's label and the side it sits on.
 fn zone_label(bar_label: &str, placement: ZonePlacement) -> String {
     let start_is_left = gtk::Widget::default_direction() != gtk::TextDirection::Rtl;
@@ -254,6 +278,12 @@ impl BigZoneLayoutEditor {
                 layout.is_visible(&control.id),
                 &["image-button", "zle-button"],
             );
+            if let Some(companion) = &control.companion_icon {
+                let icons = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+                icons.append(&gtk::Image::from_icon_name(companion));
+                icons.append(&gtk::Image::from_icon_name(&control.icon));
+                button.set_child(Some(&icons));
+            }
             button.set_widget_name(&control.id);
             button.update_property(&[gtk::accessible::Property::KeyShortcuts(
                 "Alt+ArrowLeft Alt+ArrowRight",
@@ -430,12 +460,28 @@ impl BigZoneLayoutEditor {
                 let Some(zone) = slot_boxes_strong.get(&slot_key(&bar.id, placement)) else {
                     continue;
                 };
+                let fixed: Vec<&FixedControl> = bar
+                    .decoration
+                    .fixed
+                    .iter()
+                    .filter(|control| control.placement == placement)
+                    .collect();
+                let slot: gtk::Widget = if fixed.is_empty() {
+                    zone.clone().upcast()
+                } else {
+                    let slot = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+                    for control in fixed {
+                        slot.append(&fixed_button(control));
+                    }
+                    slot.append(zone);
+                    slot.upcast()
+                };
                 match placement {
-                    ZonePlacement::Start => center_box.set_start_widget(Some(zone)),
-                    ZonePlacement::Center => center_box.set_center_widget(Some(zone)),
+                    ZonePlacement::Start => center_box.set_start_widget(Some(&slot)),
+                    ZonePlacement::Center => center_box.set_center_widget(Some(&slot)),
                     ZonePlacement::End if bar.decoration.window_controls => {
                         let end = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-                        end.append(zone);
+                        end.append(&slot);
                         for icon in [
                             "window-minimize-symbolic",
                             "window-maximize-symbolic",
@@ -450,7 +496,7 @@ impl BigZoneLayoutEditor {
                         }
                         center_box.set_end_widget(Some(&end));
                     }
-                    ZonePlacement::End => center_box.set_end_widget(Some(zone)),
+                    ZonePlacement::End => center_box.set_end_widget(Some(&slot)),
                 }
             }
             // A title placeholder fills the center when the bar has no center zone.
