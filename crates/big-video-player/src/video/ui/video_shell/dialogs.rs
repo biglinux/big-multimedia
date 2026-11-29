@@ -1,6 +1,7 @@
 use super::input::shell_input_sender;
 use super::playback::is_remote_uri;
 use super::*;
+use crate::video::ui::preferences::OpenAt;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::{
     dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
@@ -325,18 +326,40 @@ impl VideoShell {
         dialog.present();
     }
 
-    /// Open the categorized preferences window bound to the live settings + mpv
-    /// backend (rows persist + apply mpv properties live).
+    /// Open the preferences window at General.
     pub(super) fn show_preferences(&self, root: &adw::ApplicationWindow) {
+        self.open_preferences(root, OpenAt::General);
+    }
+
+    /// Open the preferences window at Appearance.
+    pub(super) fn show_appearance(&self, root: &adw::ApplicationWindow) {
+        self.open_preferences(root, OpenAt::Appearance);
+    }
+
+    /// Open the preferences window bound to the live settings and mpv backend:
+    /// rows persist and apply mpv properties live, and an appearance change
+    /// re-applies the OSD CSS through the shell's theme slot and the header and
+    /// bottom bar button zones.
+    fn open_preferences(&self, root: &adw::ApplicationWindow, open_at: OpenAt) {
         let mpv = self.mpv.borrow().as_ref().map(Arc::clone);
-        let dialog = crate::video::ui::preferences::show_preferences(
+        let settings = self.settings.clone();
+        let theme = self.theme.clone();
+        let button_layout = self.controls.model().button_layout();
+        let header_buttons = self.header_buttons.clone();
+        let window = crate::video::ui::preferences::show_preferences(
             root,
             &self.settings,
             mpv,
+            open_at,
             || {
                 if let Some(sender) = shell_input_sender() {
                     let _ = sender.send(VideoShellInput::VolumeMaxChanged);
                 }
+            },
+            move || {
+                crate::video::ui::appearance::apply_appearance(&settings, &theme);
+                button_layout.apply_settings(&settings);
+                header_buttons.apply_settings(&settings);
             },
             |preferences| {
                 // The preferences show the old values after a reset, so close them.
@@ -349,25 +372,11 @@ impl VideoShell {
             },
         );
         if let Some(sender) = shell_input_sender() {
-            dialog.connect_closed(move |_| {
+            window.connect_close_request(move |_| {
                 let _ = sender.send(VideoShellInput::PreferencesClosed);
+                glib::Propagation::Proceed
             });
         }
-    }
-
-    /// Open the appearance dialog (palette + OSD layout + button-layout editor).
-    /// `on_changed` re-applies the OSD CSS live through the shell's theme slot
-    /// and reapplies the header and bottom bar button zones.
-    pub(super) fn show_appearance(&self, root: &adw::ApplicationWindow) {
-        let settings = self.settings.clone();
-        let theme = self.theme.clone();
-        let button_layout = self.controls.model().button_layout();
-        let header_buttons = self.header_buttons.clone();
-        crate::video::ui::appearance::show_appearance_dialog(root, &self.settings, move || {
-            crate::video::ui::appearance::apply_appearance(&settings, &theme);
-            button_layout.apply_settings(&settings);
-            header_buttons.apply_settings(&settings);
-        });
     }
 
     /// Reset the preferences and put them on the running player: mpv, the

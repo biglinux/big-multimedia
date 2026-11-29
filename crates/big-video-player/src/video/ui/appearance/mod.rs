@@ -1,9 +1,7 @@
-//! Appearance preferences for the video player window: layout pages and
-//! dialog entry points.
+//! Appearance of the video player window: the rows of the Appearance and Bar
+//! Buttons preferences, and the CSS that applies them.
 
-mod dialogs;
 pub(crate) mod layout;
 mod theming;
 
-pub use dialogs::show_appearance_dialog;
 pub(in crate::video) use theming::{GRADIENT_FADE_PX, apply_appearance};
