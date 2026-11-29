@@ -210,7 +210,11 @@ impl LookPage {
                 &self.font,
                 &style.font,
             )));
-        let percent = f64::from(style.size) * 100.0 / f64::from(NORMAL_SIZE);
+        // The size is a whole font size, so 110% saves as 40 of 36: show the
+        // step it came from.
+        let step = SIZE_PERCENT.2;
+        let percent =
+            (f64::from(style.size) * 100.0 / f64::from(NORMAL_SIZE) / step).round() * step;
         self.size.show(percent, format!("{percent:.0}%"));
         self.text_colors.1.show(&style.look.color);
         self.bold.set_active(style.look.bold);
