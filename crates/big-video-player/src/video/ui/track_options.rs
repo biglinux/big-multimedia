@@ -571,8 +571,14 @@ fn sync_page(
         }
     };
     card.reset.connect_clicked({
-        let (mpv, from_player) = (Arc::clone(mpv), from_player.clone());
+        let (mpv, from_player, ruler) =
+            (Arc::clone(mpv), from_player.clone(), card.ruler.downgrade());
         move |_| {
+            // Reset hides once it has done its work: the keys go to the ruler
+            // first, or they would fall to the page.
+            if let Some(ruler) = ruler.upgrade() {
+                ruler.grab_focus();
+            }
             (kind.write)(&mpv, 0.0);
             from_player();
         }
