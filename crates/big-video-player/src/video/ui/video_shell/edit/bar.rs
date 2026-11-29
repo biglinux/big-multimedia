@@ -60,6 +60,10 @@ pub(super) struct EditBar {
     pub(super) root: gtk::Box,
     overview: Overview,
     pub(super) strip: PartStrip,
+    /// The strip and the times row, which give a tool's card their room in a
+    /// short window.
+    fold: gtk::Revealer,
+    rows: gtk::Box,
     start: TimeField,
     end: TimeField,
     mode: gtk::DropDown,
@@ -95,13 +99,26 @@ impl EditBar {
             .margin_end(ROW_INSET)
             .css_classes(["edit-bar"])
             .build();
+        let rows = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(6)
+            .build();
+        rows.append(&strip);
+        rows.append(&row);
+        let fold = gtk::Revealer::builder()
+            .reveal_child(true)
+            .transition_type(gtk::RevealerTransitionType::SlideDown)
+            .transition_duration(150)
+            .child(&rows)
+            .build();
         root.append(&overview.root);
-        root.append(&strip);
-        root.append(&row);
+        root.append(&fold);
         Self {
             root,
             overview,
             strip,
+            fold,
+            rows,
             start,
             end,
             mode,
@@ -124,6 +141,18 @@ impl EditBar {
         let stacked = f64::from(width) <= one_line;
         self.row
             .set_height_request(row_height(&self.times, &self.choices, stacked));
+    }
+
+    /// Hide the strip and the times row for a tool's card, or show them.
+    pub(super) fn fold(&self, folded: bool) {
+        self.fold.set_reveal_child(!folded);
+    }
+
+    /// The pixels the folded rows leave to the card, fewer while they slide.
+    pub(super) fn folded_height(&self) -> i32 {
+        let (_, rows, _, _) = self.rows.measure(gtk::Orientation::Vertical, -1);
+        let (_, shown, _, _) = self.fold.measure(gtk::Orientation::Vertical, -1);
+        rows - shown
     }
 
     /// Show the parts, the selected one and what saving does with them.

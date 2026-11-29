@@ -194,10 +194,22 @@ impl ToolRail {
     }
 }
 
+/// Where a tool's card goes: `top` and `bottom` pixels from the window's top
+/// and bottom edges, `end` pixels from its right edge, `width` wide.
+#[derive(Clone, Copy)]
+pub(super) struct CardPlace {
+    pub(super) top: i32,
+    pub(super) bottom: i32,
+    pub(super) end: i32,
+    pub(super) width: i32,
+}
+
 /// The card of the open tool: its title, whether the saved video takes its
 /// changes, a close button and its page.
 pub(super) struct EditCard {
     pub(super) revealer: gtk::Revealer,
+    /// The width it takes where the window has room.
+    width: i32,
     card: gtk::Box,
     title: gtk::Label,
     unsaved: gtk::Label,
@@ -275,6 +287,7 @@ impl EditCard {
         });
         Self {
             revealer,
+            width,
             card,
             title,
             unsaved,
@@ -284,19 +297,12 @@ impl EditCard {
     }
 
     pub(super) fn width(&self) -> i32 {
-        self.card.width_request()
+        self.width
     }
 
-    /// Open the card on `tool`'s `page`, described by its `note`, placed at
-    /// `edges`.
-    pub(super) fn open(
-        &self,
-        tool: Tool,
-        page: &gtk::Widget,
-        note: &gtk::Label,
-        edges: (i32, i32, i32),
-    ) {
-        self.place(edges);
+    /// Open the card on `tool`'s `page`, described by its `note`, at `place`.
+    pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, note: &gtk::Label, place: CardPlace) {
+        self.place(place);
         self.title.set_label(&tool.title());
         self.unsaved.set_visible(!tool.saved());
         big_gtk_kit::accessible::relate(
@@ -315,12 +321,16 @@ impl EditCard {
         }
     }
 
-    /// Between `top` and `bottom` pixels from the window's top and bottom
-    /// edges, and `end` pixels from its right edge.
-    pub(super) fn place(&self, (top, bottom, end): (i32, i32, i32)) {
-        self.revealer.set_margin_top(top);
-        self.revealer.set_margin_bottom(bottom);
-        self.revealer.set_margin_end(end);
+    /// The height the card's head and whole page take at `width`.
+    pub(super) fn natural_height(&self, width: i32) -> i32 {
+        self.card.measure(gtk::Orientation::Vertical, width).1
+    }
+
+    pub(super) fn place(&self, place: CardPlace) {
+        self.revealer.set_margin_top(place.top);
+        self.revealer.set_margin_bottom(place.bottom);
+        self.revealer.set_margin_end(place.end);
+        self.card.set_width_request(place.width);
     }
 
     pub(super) fn has_focus_within(&self) -> bool {
