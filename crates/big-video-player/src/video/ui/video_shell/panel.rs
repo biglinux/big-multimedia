@@ -12,7 +12,7 @@
 //! Pages are rebuilt from mpv and `Settings` each time they open, so they
 //! never show a stale value.
 
-use super::adjustments::{Adjustment, changes_summary, detect};
+use super::adjustments::{Adjustment, changes_summary};
 use super::*;
 use big_gtk_kit::tooltip;
 
@@ -84,6 +84,12 @@ struct PanelLayout {
 
 /// Width of the edit mode's tools card.
 pub(super) const PAGE_WIDTH: i32 = 420;
+/// The card's inner margins around its head row and around a page.
+const HEAD_INSET: i32 = 8;
+const PAGE_INSET: i32 = 12;
+/// Longer than the slowest write delay of a section's control (a filter's
+/// 300 ms), so the chip reads what the section wrote.
+const CHANGES_SETTLE: Duration = Duration::from_millis(500);
 
 fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLayout {
     // Just below the header, where the settings button is.
@@ -143,9 +149,9 @@ impl SettingsPanel {
             .spacing(6)
             // As tall as with Back beside the title, on the home page too.
             .height_request(34)
-            .margin_top(8)
-            .margin_start(8)
-            .margin_end(8)
+            .margin_top(HEAD_INSET)
+            .margin_start(HEAD_INSET)
+            .margin_end(HEAD_INSET)
             .build();
         top.append(&back);
         // No close button: a click outside the card, the settings button
@@ -174,33 +180,88 @@ impl SettingsPanel {
             }
         });
         card.add_controller(keys);
-        // Opening, the page's first control takes the keyboard once the card
-        // has slid in.
-        revealer.connect_child_revealed_notify({
-            let scroller = scroller.downgrade();
-            move |revealer| {
-                if revealer.is_child_revealed()
-                    && let Some(page) = scroller.upgrade().and_then(|scroller| scroller.child())
-                {
-                    focus_first(&page);
+        // The sections write a moment after a control moves: the header chip
+        // catches up once the hand rests.
+        let settle = big_gtk_kit::timer::OnceTimer::new();
+        let touched = gtk::EventControllerLegacy::new();
+        touched.set_propagation_phase(gtk::PropagationPhase::Capture);
+        touched.connect_event({
+            let sender = sender.clone();
+            move |_, event| {
+                use gtk::gdk::EventType;
+                if matches!(
+                    event.event_type(),
+                    EventType::ButtonRelease
+                        | EventType::KeyRelease
+                        | EventType::TouchEnd
+                        | EventType::Scroll
+                ) {
+                    let sender = sender.clone();
+                    settle.arm(CHANGES_SETTLE, move || {
+                        let _ = sender
+                            .input_sender()
+                            .send(VideoShellInput::RefreshAdjustments);
+                    });
                 }
+                glib::Propagation::Proceed
             }
         });
+        card.add_controller(touched);
 
-        Rc::new(Self {
-            revealer,
-            card,
-            title,
-            back,
-            scroller,
-            page: Cell::new(PanelPage::Home),
-            columns: Cell::new(2),
-            direct: Cell::new(false),
-            effects: RefCell::new(None),
-            blocks: RefCell::default(),
-            back_from: Cell::new(None),
-            opener: glib::WeakRef::new(),
+        Rc::new_cyclic(|panel: &std::rc::Weak<Self>| {
+            // Opening, the page takes the keyboard once the card has slid in.
+            revealer.connect_child_revealed_notify({
+                let panel = panel.clone();
+                move |revealer| {
+                    if revealer.is_child_revealed()
+                        && let Some(panel) = panel.upgrade()
+                    {
+                        panel.focus_page();
+                    }
+                }
+            });
+            Self {
+                revealer,
+                card,
+                title,
+                back,
+                scroller,
+                page: Cell::new(PanelPage::Home),
+                columns: Cell::new(2),
+                direct: Cell::new(false),
+                effects: RefCell::new(None),
+                blocks: RefCell::default(),
+                back_from: Cell::new(None),
+                opener: glib::WeakRef::new(),
+            }
         })
+    }
+
+    /// Give the keyboard to the page shown: the block of the section Back
+    /// left, the first block at home (not "Back to Normal" above them), or
+    /// else the page's first control.
+    fn focus_page(&self) {
+        let Some(page) = self.scroller.child() else {
+            return;
+        };
+        let left = self.back_from.take();
+        let block = {
+            let blocks = self.blocks.borrow();
+            blocks
+                .iter()
+                .find(|(page, _)| Some(*page) == left)
+                .or_else(|| {
+                    blocks
+                        .first()
+                        .filter(|_| self.page.get() == PanelPage::Home)
+                })
+                .and_then(|(_, block)| block.upgrade())
+        };
+        if let Some(block) = block {
+            block.grab_focus();
+        } else {
+            focus_first(&page);
+        }
     }
 
     pub(super) fn is_open(&self) -> bool {
@@ -290,9 +351,9 @@ pub(super) fn page_box() -> gtk::Box {
     gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(18)
-        .margin_start(12)
-        .margin_end(12)
-        .margin_bottom(12)
+        .margin_start(PAGE_INSET)
+        .margin_end(PAGE_INSET)
+        .margin_bottom(PAGE_INSET)
         .build()
 }
 
@@ -344,6 +405,8 @@ impl VideoShell {
             self.close_panel(sender);
             return;
         }
+        // The chip says what the home page's "Changed" lists.
+        self.refresh_adjustments(sender);
         let (halign, valign) = page.corner();
         if !panel.is_open() || (panel.revealer.halign(), panel.card.valign()) != (halign, valign) {
             let layout = self.panel_layout_now();
@@ -373,10 +436,7 @@ impl VideoShell {
         let content = match page {
             PanelPage::Home => self.home_page(&mpv, sender),
             PanelPage::Hdr => media_adjust::build_hdr_section(&mpv, &self.video_transform),
-            PanelPage::Picture => media_adjust::build_picture_section(
-                &mpv,
-                self.video_paintable().map(|video| video.current_image()),
-            ),
+            PanelPage::Picture => media_adjust::build_picture_section(&mpv, self.video_still()),
             PanelPage::Framing => media_adjust::build_framing_section(&mpv, &self.video_transform),
             PanelPage::Effects => self.effects_page(&mpv),
             PanelPage::Chapters => chapters_page(&mpv, sender),
@@ -398,6 +458,12 @@ impl VideoShell {
             .title
             .set_xalign(if page == PanelPage::Recent { 0.5 } else { 0.0 });
         panel.back.set_visible(page.parent().is_some());
+        // Without Back beside it, the title starts at the content's edge.
+        panel.title.set_margin_start(if page.parent().is_some() {
+            0
+        } else {
+            PAGE_INSET - HEAD_INSET
+        });
         if !panel.is_open() {
             panel.direct.set(direct);
             panel.opener.set(
@@ -410,24 +476,22 @@ impl VideoShell {
             panel.revealer.set_reveal_child(true);
         }
         panel.page.set(page);
+        self.show_menu_expanded();
         panel.scroller.vadjustment().set_value(0.0);
         // A switch inside the open card moves the keyboard into the new page,
-        // shown by now: home after Back, onto the block of the section left.
-        // On opening, the revealer does it once the card is in.
+        // shown by now; on opening, the revealer does it once the card is in.
         if panel.revealer.is_child_revealed() {
-            let block = panel.back_from.take().and_then(|left| {
-                panel
-                    .blocks
-                    .borrow()
-                    .iter()
-                    .find(|(page, _)| *page == left)
-                    .and_then(|(_, block)| block.upgrade())
-            });
-            if let Some(block) = block {
-                block.grab_focus();
-            } else {
-                focus_first(wrapper.upcast_ref());
-            }
+            panel.focus_page();
+        }
+    }
+
+    /// Tell assistive technology whether the main menu button's panel is
+    /// open; the TV and Recent pages open from their own buttons.
+    fn show_menu_expanded(&self) {
+        let open = self.panel.is_open()
+            && !matches!(self.panel.page.get(), PanelPage::Tv | PanelPage::Recent);
+        if let Some(menu) = self.header_buttons.menu() {
+            menu.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
         }
     }
 
@@ -436,6 +500,7 @@ impl VideoShell {
             return;
         }
         self.panel.revealer.set_reveal_child(false);
+        self.show_menu_expanded();
         self.panel.scroller.set_child(None::<&gtk::Widget>);
         self.panel.effects.take();
         self.last_reset = None;
@@ -481,7 +546,8 @@ impl VideoShell {
     }
 
     fn home_page(&self, mpv: &MpvBackend, sender: &ComponentSender<Self>) -> gtk::Widget {
-        let adjustments = detect(mpv, &self.settings, &self.video_transform);
+        // What the chip counts, read by `show_panel` just before.
+        let adjustments = &self.adjustments;
         let block = |icon, name: String, page| {
             let changes: Vec<&Adjustment> = adjustments
                 .iter()
@@ -602,7 +668,7 @@ impl VideoShell {
             .build();
         page.append(&grid);
         if !adjustments.is_empty() {
-            page.prepend(&Self::changes_group(&adjustments, sender));
+            page.prepend(&Self::changes_group(adjustments, sender));
         }
         if let Some(undone) = self.last_reset.clone() {
             let undo = gtk::Button::builder()

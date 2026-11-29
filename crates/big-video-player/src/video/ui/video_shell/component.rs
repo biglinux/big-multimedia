@@ -195,6 +195,8 @@ impl Component for VideoShell {
         let settings_button =
             tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), &["osd-btn"]);
         settings_button.set_action_name(Some("win.settings"));
+        settings_button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
+        settings_button.update_state(&[gtk::accessible::State::Expanded(Some(false))]);
         let header_buttons = HeaderButtons::new(
             &keep_above_toggle_button,
             &open_menu_root,
@@ -784,7 +786,14 @@ impl Component for VideoShell {
                 VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
                 VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
                 VideoShellInput::ShowSubtitleOptions(page) => {
-                    self.show_subtitle_options(page, &sender);
+                    self.show_subtitle_options(page, false, &sender);
+                }
+                VideoShellInput::ShowSubtitleStyleFromPreferences => {
+                    self.show_subtitle_options(
+                        crate::video::ui::track_options::SubtitlePage::Style,
+                        true,
+                        &sender,
+                    );
                 }
                 VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page, &sender),
                 VideoShellInput::ShowYtdlQuality => {
@@ -829,6 +838,11 @@ impl Component for VideoShell {
                 VideoShellInput::ShowPreferences => {
                     if let Some(root) = window_ref {
                         self.show_preferences(root);
+                    }
+                }
+                VideoShellInput::ShowSubtitlePreferences => {
+                    if let Some(root) = window_ref {
+                        self.show_subtitle_preferences(root);
                     }
                 }
                 VideoShellInput::PreferencesClosed => self.sync_screen_inhibit(window_ref),

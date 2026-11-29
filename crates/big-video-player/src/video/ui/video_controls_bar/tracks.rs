@@ -497,6 +497,10 @@ fn open_track_file_dialog(
         let Some(mpv) = mpv.borrow().clone() else {
             return;
         };
+        let name = path
+            .file_name()
+            .unwrap_or(path.as_os_str())
+            .to_string_lossy();
         let path = path.to_string_lossy();
         let added = match kind {
             TrackFile::Subtitle => mpv.add_subtitle_file(&path),
@@ -504,9 +508,14 @@ fn open_track_file_dialog(
         };
         if !added {
             let refusal = match kind {
-                TrackFile::Subtitle => i18n("This file could not be read as a subtitle"),
-                TrackFile::Audio => i18n("This file could not be read as a sound track"),
-            };
+                TrackFile::Subtitle => {
+                    i18n("Could not read “{file}” as a subtitle: choose another file.")
+                }
+                TrackFile::Audio => {
+                    i18n("Could not read “{file}” as a sound track: choose another file.")
+                }
+            }
+            .replace("{file}", &name);
             crate::video::ui::video_shell::send_to_shell(
                 crate::video::ui::video_shell::VideoShellInput::Notify(refusal),
             );

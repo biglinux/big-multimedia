@@ -14,7 +14,7 @@ const TICK_BOTTOM: f32 = 34.0;
 const MAJOR_TOP: f32 = 12.0;
 const MINOR_TOP: f32 = 20.0;
 const LABEL_TOP: f32 = 40.0;
-/// Part of each side that fades out, so labels never end cut in half.
+/// Part of each side over which the ruler fades out.
 const FADE: f32 = 0.15;
 
 mod imp {
@@ -136,6 +136,7 @@ mod imp {
             snapshot.pop();
             ruler.draw_ticks(snapshot, width, color);
             snapshot.pop();
+            ruler.draw_labels(snapshot, width, color);
 
             ruler.snapshot_child(&self.band, snapshot);
             ruler.snapshot_child(&self.needle, snapshot);
@@ -273,10 +274,8 @@ impl SyncRuler {
         let (minor, major) = (faded(0.35), faded(0.65));
         let width_px = width as i32;
         for tick in tick_range(self.value(), imp.span.get(), step) {
-            let seconds = tick as f64 * step;
-            let x = self.x_of(seconds, width_px) as f32;
-            let labeled = tick % imp.every.get() == 0;
-            let (top, thickness, tint) = if labeled {
+            let x = self.x_of(tick as f64 * step, width_px) as f32;
+            let (top, thickness, tint) = if tick % imp.every.get() == 0 {
                 (MAJOR_TOP, 2.0, &major)
             } else {
                 (MINOR_TOP, 1.5, &minor)
@@ -285,17 +284,38 @@ impl SyncRuler {
                 tint,
                 &graphene::Rect::new(x - thickness / 2.0, top, thickness, TICK_BOTTOM - top),
             );
-            if labeled {
-                let layout = self.create_pango_layout(Some(&mark_text(seconds, imp.digits.get())));
-                let (_, logical) = layout.pixel_extents();
-                snapshot.save();
-                snapshot.translate(&graphene::Point::new(
-                    x - logical.width() as f32 / 2.0,
-                    LABEL_TOP,
-                ));
-                snapshot.append_layout(&layout, &color);
-                snapshot.restore();
+        }
+    }
+
+    /// The labeled marks' numbers, each faded as a whole by where it stands,
+    /// so the fade never cuts one in half; a number that would cross an end
+    /// is left out.
+    fn draw_labels(&self, snapshot: &gtk::Snapshot, width: f32, color: gdk::RGBA) {
+        let imp = self.imp();
+        let step = imp.step.get();
+        let width_px = width as i32;
+        for tick in tick_range(self.value(), imp.span.get(), step) {
+            if tick % imp.every.get() != 0 {
+                continue;
             }
+            let seconds = tick as f64 * step;
+            let layout = self.create_pango_layout(Some(&mark_text(seconds, imp.digits.get())));
+            let label_width = layout.pixel_extents().1.width() as f32;
+            let x = self.x_of(seconds, width_px) as f32;
+            let left = x - label_width / 2.0;
+            if left < 0.0 || left + label_width > width {
+                continue;
+            }
+            let tint = gdk::RGBA::new(
+                color.red(),
+                color.green(),
+                color.blue(),
+                color.alpha() * edge_fade(x / width),
+            );
+            snapshot.save();
+            snapshot.translate(&graphene::Point::new(left, LABEL_TOP));
+            snapshot.append_layout(&layout, &tint);
+            snapshot.restore();
         }
     }
 
@@ -391,6 +411,12 @@ impl SyncRuler {
     }
 }
 
+/// The ruler's opacity at `share` of its width: clear at the ends, full
+/// [`FADE`] in from them, as the ticks' mask.
+fn edge_fade(share: f32) -> f32 {
+    (share.min(1.0 - share) / FADE).clamp(0.0, 1.0)
+}
+
 /// `value` on the nearest whole `step`, so repeated steps never drift.
 fn snap(value: f64, step: f64) -> f64 {
     (value / step).round() * step
@@ -416,7 +442,7 @@ fn mark_text(seconds: f64, digits: usize) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{mark_text, snap, tick_range};
+    use super::{FADE, edge_fade, mark_text, snap, tick_range};
 
     #[test]
     fn steps_never_drift_off_grid() {
@@ -433,6 +459,15 @@ mod tests {
         assert_eq!(tick_range(0.0, 2.0, 0.1), -20..=20);
         assert_eq!(tick_range(0.3, 2.0, 0.1), -17..=23);
         assert_eq!(tick_range(0.25, 1.0, 0.05), -15..=25);
+    }
+
+    #[test]
+    fn labels_fade_like_the_ticks() {
+        assert_eq!(edge_fade(0.0), 0.0);
+        assert_eq!(edge_fade(1.0), 0.0);
+        assert_eq!(edge_fade(FADE / 2.0), 0.5);
+        assert_eq!(edge_fade(FADE), 1.0);
+        assert_eq!(edge_fade(0.5), 1.0);
     }
 
     #[test]

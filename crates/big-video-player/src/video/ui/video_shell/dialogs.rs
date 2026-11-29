@@ -14,39 +14,73 @@ use big_relm4_components::layout::{
 
 impl VideoShell {
     /// The subtitle options over the video, its preview drawn on the video
-    /// as it plays.
+    /// as it plays; `from_preferences` when Preferences closed to show them,
+    /// which then come back at Subtitles.
     pub(super) fn show_subtitle_options(
         &mut self,
         page: crate::video::ui::track_options::SubtitlePage,
+        from_preferences: bool,
         sender: &ComponentSender<Self>,
     ) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
         self.close_panel(sender);
-        let video = self.video_paintable();
-        self.speech_steps = crate::video::ui::track_options::present_subtitle_options(
+        let (steps, dialog) = crate::video::ui::track_options::present_subtitle_options(
             self.main_overlay.upcast_ref(),
             &mpv,
             &self.settings,
-            video,
+            self.video_paintable(),
+            self.video_still(),
             page,
             Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
         );
+        self.speech_steps = steps;
+        if from_preferences {
+            // leak-guard: allow(closed-unparent) This is AdwDialog, not GtkPopover.
+            dialog.connect_closed(|_| {
+                super::send_to_shell(VideoShellInput::ShowSubtitlePreferences);
+            });
+        }
     }
 
-    /// The playing video as a paintable that follows each frame, drawn from
-    /// the surface mpv draws on: the first video layer shown over the
-    /// overlay's background.
+    /// The playing video as a paintable that follows each frame: the first
+    /// video layer shown over the overlay's background, or the picture inside
+    /// the offload backend's `GraphicsOffload`, drawn without its subsurface.
     pub(super) fn video_paintable(&self) -> Option<gtk::gdk::Paintable> {
         big_gtk_kit::widget_tree::children(&self.main_overlay)
-            .find(|layer| {
-                layer.is_visible()
-                    && (layer.is::<gtk::GLArea>()
-                        || layer.is::<gtk::GraphicsOffload>()
-                        || layer.is::<gtk::Picture>())
+            .filter(gtk::prelude::WidgetExt::is_visible)
+            .find_map(|layer| {
+                if layer.is::<gtk::GLArea>() || layer.is::<gtk::Picture>() {
+                    return Some(layer);
+                }
+                big_gtk_kit::widget_tree::descendants(&layer)
+                    .find_map(|widget| widget.downcast::<gtk::GraphicsOffload>().ok())
+                    .and_then(|offload| offload.child())
             })
             .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
+    }
+
+    /// A still of the playing video, rendered now into a texture of its own:
+    /// a snapshot that only refers to the offload backend's frame drew black
+    /// when taken while the video played.
+    pub(super) fn video_still(&self) -> Option<gtk::gdk::Paintable> {
+        // Wide enough for the style and look tiles on a scale-2 screen.
+        const STILL_WIDTH: f64 = 480.0;
+        let video = self.video_paintable()?;
+        let (width, height) = (
+            f64::from(video.intrinsic_width()),
+            f64::from(video.intrinsic_height()),
+        );
+        if width <= 0.0 || height <= 0.0 {
+            return None;
+        }
+        let scale = (STILL_WIDTH / width).min(1.0);
+        let snapshot = gtk::Snapshot::new();
+        video.snapshot(&snapshot, width * scale, height * scale);
+        let frame = snapshot.to_node()?;
+        let renderer = self.main_overlay.native()?.renderer()?;
+        Some(renderer.render_texture(frame, None).upcast())
     }
 
     /// The audio options over the video: equalizer and sound sync.
@@ -334,6 +368,11 @@ impl VideoShell {
     /// Open the preferences window at Appearance.
     pub(super) fn show_appearance(&self, root: &adw::ApplicationWindow) {
         self.open_preferences(root, OpenAt::Appearance);
+    }
+
+    /// Open the preferences window at Subtitles.
+    pub(super) fn show_subtitle_preferences(&self, root: &adw::ApplicationWindow) {
+        self.open_preferences(root, OpenAt::Subtitles);
     }
 
     /// Open the preferences window bound to the live settings and mpv backend:

@@ -93,21 +93,19 @@ pub(super) fn wire_keyboard_shortcuts(
     key_controller.connect_key_pressed({
         let shortcuts = shortcuts.clone();
         move |controller, keyval, _code, state| {
-            // A focused switch leaves Space unhandled (GTK 4.24), which would
-            // pause the video instead of turning the switch.
-            if matches!(keyval, gtk::gdk::Key::space | gtk::gdk::Key::KP_Space)
-                && let Some(switch) = controller
-                    .widget()
-                    .and_then(|widget| widget.root())
-                    .and_then(|root| gtk::prelude::RootExt::focus(&root))
-                    .and_downcast::<gtk::Switch>()
-            {
-                switch.activate();
-                return glib::Propagation::Stop;
-            }
             let in_text = controller
                 .widget()
                 .is_some_and(|widget| focus_accepts_text(&widget));
+            if !in_text
+                && matches!(keyval, gtk::gdk::Key::space | gtk::gdk::Key::KP_Space)
+                && controller
+                    .widget()
+                    .and_then(|widget| widget.root())
+                    .and_then(|root| gtk::prelude::RootExt::focus(&root))
+                    .is_some_and(|focus| activate_on_space(&focus))
+            {
+                return glib::Propagation::Stop;
+            }
             shortcuts.handle(keyval, state, in_text)
         }
     });
@@ -139,6 +137,19 @@ pub(super) fn wire_keyboard_shortcuts(
         }
     });
     big_media_app::keybindings::attach_to_window(root, window_controller);
+}
+
+/// Activate `focus` as Space would, `true` when it took the key. GTK gives a
+/// focused list row or switch the key only after this controller, which
+/// would pause the video instead; a widget with nothing to activate (the
+/// video, a slider) leaves Space to play and pause.
+fn activate_on_space(focus: &gtk::Widget) -> bool {
+    if let Some(row) = focus.downcast_ref::<gtk::ListBoxRow>()
+        && !row.is_activatable()
+    {
+        return false;
+    }
+    focus.activate()
 }
 
 /// A button on the header or the control bar, outside any of their menus.
@@ -486,6 +497,30 @@ mod tests {
                 shortcut.action
             );
         }
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn space_turns_focused_switch_row() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        // An animated switch turns on its frame clock, which an unshown one lacks.
+        gtk::Settings::default()
+            .unwrap()
+            .set_gtk_enable_animations(false);
+        let list = gtk::ListBox::new();
+        let switch_row = adw::SwitchRow::new();
+        let plain_row = adw::ActionRow::new();
+        list.append(&switch_row);
+        list.append(&plain_row);
+        let window = gtk::Window::builder().child(&list).build();
+
+        assert!(activate_on_space(switch_row.upcast_ref()));
+        assert!(switch_row.is_active());
+        assert!(!activate_on_space(plain_row.upcast_ref()));
+        let slider = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 0.0, 1.0, 0.1);
+        assert!(!activate_on_space(slider.upcast_ref()));
+        window.destroy();
     }
 
     #[test]

@@ -49,6 +49,9 @@ pub(super) fn install_window_actions(
         ("subtitle-sync", || {
             VideoShellInput::ShowSubtitleOptions(SubtitlePage::Sync)
         }),
+        ("preferences-subtitle-style", || {
+            VideoShellInput::ShowSubtitleStyleFromPreferences
+        }),
         ("ytdl-quality", || VideoShellInput::ShowYtdlQuality),
         ("media-info", || VideoShellInput::ShowMediaInfo),
         ("iptv", || VideoShellInput::ShowIptvBrowser),

@@ -44,19 +44,21 @@ pub enum AudioPage {
     Sync,
 }
 
-/// The subtitle options over `parent`'s window. `video` is the playing
-/// picture the preview draws on; `on_change` hears every change. The
-/// returned steps follow whether the video plays.
+/// The subtitle options over `parent`'s window, the preview on `video` and
+/// the style tiles on `still`; `on_change` hears every change. Returns the
+/// speech steps and the dialog, whose `connect_closed` hears this opening
+/// alone (the dialog is reused).
 pub(crate) fn present_subtitle_options(
     parent: &gtk::Widget,
     mpv: &Arc<MpvBackend>,
     settings: &Settings,
     video: Option<gdk::Paintable>,
+    still: Option<gdk::Paintable>,
     page: SubtitlePage,
     on_change: Rc<dyn Fn()>,
-) -> SpeechSteps {
+) -> (SpeechSteps, big_gtk_kit::dialog::Dialog) {
     let frame = OptionsFrame::new();
-    let style = subtitle_look_page::page(settings, mpv, video, Rc::clone(&on_change));
+    let style = subtitle_look_page::page(settings, mpv, video, still, Rc::clone(&on_change));
     frame
         .stack
         .add_titled(&style, Some("style"), &i18n("Style"));
@@ -83,7 +85,7 @@ pub(crate) fn present_subtitle_options(
     let mpv = Arc::clone(mpv);
     // leak-guard: allow(closed-unparent) This is AdwDialog, not GtkPopover.
     dialog.connect_closed(move |_| mpv.set_sub_visibility(true));
-    steps
+    (steps, dialog)
 }
 
 /// The audio options over `parent`'s window; `on_change` hears every change.
@@ -385,7 +387,9 @@ impl SyncCard {
         let foot = gtk::Box::builder().spacing(12).height_request(34).build();
         foot.append(
             &gtk::Label::builder()
-                .label(i18n("Drag the ruler, scroll, or use the arrow keys"))
+                .label(i18n(
+                    "Drag toward Earlier or Later, scroll, or use the arrow keys",
+                ))
                 .xalign(0.0)
                 .hexpand(true)
                 .wrap(true)

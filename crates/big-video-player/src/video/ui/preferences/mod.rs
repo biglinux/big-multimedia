@@ -30,6 +30,7 @@ mod video;
 #[derive(Clone, Copy)]
 pub enum OpenAt {
     General,
+    Subtitles,
     Appearance,
 }
 
@@ -62,8 +63,10 @@ pub fn show_preferences(
     let appearance_page = create_video_colors_page(settings, &appearance_changed);
     add_layout_groups(&appearance_page, settings, &appearance_changed);
     let general_page = general::page(settings, mpv, on_restore_defaults);
+    let subtitles_page = subtitles::page(settings, mpv);
     let start = match open_at {
         OpenAt::General => general_page.clone(),
+        OpenAt::Subtitles => subtitles_page.clone(),
         OpenAt::Appearance => appearance_page.clone(),
     };
     let categories = [
@@ -77,7 +80,7 @@ pub fn show_preferences(
         (
             i18n("Subtitles"),
             "media-view-subtitles-symbolic",
-            subtitles::page(settings, mpv),
+            subtitles_page,
         ),
         (
             i18n("Appearance"),
