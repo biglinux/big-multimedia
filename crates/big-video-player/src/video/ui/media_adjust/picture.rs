@@ -180,7 +180,12 @@ fn temperature_words(position: f64) -> String {
 /// The looks as tiles over the levels' `adjustments`: picking one sets every
 /// level; moving a level away from every look leaves none picked.
 fn look_tiles(adjustments: &[gtk::Adjustment], still: Option<gdk::Paintable>) -> gtk::Box {
-    let tiles = gtk::Box::builder().spacing(8).homogeneous(true).build();
+    // Room above for the chosen tile's ring, which the scroller would cut.
+    let tiles = gtk::Box::builder()
+        .spacing(8)
+        .homogeneous(true)
+        .margin_top(4)
+        .build();
     tiles.update_property(&[gtk::accessible::Property::Label(&i18n("Look"))]);
     let mut buttons: Vec<gtk::ToggleButton> = Vec::new();
     for look in &LOOKS {

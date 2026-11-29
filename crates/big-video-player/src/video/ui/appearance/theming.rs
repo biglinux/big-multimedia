@@ -345,7 +345,6 @@ const PANEL_CSS: &str = "
   border-radius: 14px;
 }
 .settings-panel button.settings-block,
-.settings-panel button.settings-link,
 .settings-panel button.recent-card,
 .settings-panel list.boxed-list,
 .settings-panel .panel-backed {
@@ -368,14 +367,7 @@ const PANEL_CSS: &str = "
   font-weight: normal;
 }
 .settings-panel button.settings-link {
-  background-image: linear-gradient(alpha(@window_fg_color, 0.05), alpha(@window_fg_color, 0.05));
-  border-radius: 8px;
-  min-height: 30px;
-  padding: 2px 8px;
   font-weight: normal;
-}
-.settings-panel button.settings-link:hover {
-  background-image: linear-gradient(alpha(@window_fg_color, 0.12), alpha(@window_fg_color, 0.12));
 }
 .settings-panel.compact button.settings-block {
   min-height: 40px;
@@ -418,6 +410,9 @@ const PANEL_CSS: &str = "
   background: none;
   border-color: transparent;
   box-shadow: none;
+}
+.settings-panel.peek scrollbar {
+  opacity: 0;
 }
 .settings-panel.peek row.level-row.keep {
   background-color: @window_bg_color;

@@ -82,7 +82,7 @@ struct PanelLayout {
     compact: bool,
 }
 
-/// Width of the card on a page of rows.
+/// Width of the edit mode's tools card.
 pub(super) const PAGE_WIDTH: i32 = 420;
 
 fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLayout {
@@ -368,13 +368,8 @@ impl VideoShell {
                 panel.card.remove_css_class("compact");
             }
         }
-        // The blocks and Recent's cards take two columns; every other page is
-        // one column of rows.
-        let width = self.panel_layout_now().width;
-        panel.card.set_width_request(match page {
-            PanelPage::Home | PanelPage::Recent => width,
-            _ => width.min(PAGE_WIDTH),
-        });
+        // One width for every page, so the card does not jump at Back.
+        panel.card.set_width_request(self.panel_layout_now().width);
         let content = match page {
             PanelPage::Home => self.home_page(&mpv, sender),
             PanelPage::Hdr => media_adjust::build_hdr_section(&mpv, &self.video_transform),
@@ -667,7 +662,7 @@ impl VideoShell {
             );
             let link = gtk::Button::builder()
                 .child(&content)
-                .css_classes(["settings-link"])
+                .css_classes(["flat", "settings-link"])
                 .build();
             big_gtk_kit::tooltip::name_control(&link, &label);
             let sender = sender.clone();
@@ -683,8 +678,9 @@ impl VideoShell {
         page.upcast()
     }
 
-    /// "Changed": every adjustment by name; a row opens its section, its ×
-    /// undoes it, and "Back to Normal" undoes them all.
+    /// "Changed": every adjustment by name; a row opens its section, its
+    /// undo arrow undoes it, and "Back to Normal" in the heading undoes them
+    /// all.
     fn changes_group(adjustments: &[Adjustment], sender: &ComponentSender<Self>) -> gtk::Widget {
         let changes = group(&i18n("Changed"), None);
         for adjustment in adjustments {
@@ -697,7 +693,7 @@ impl VideoShell {
                 });
             }
             let undo = tooltip::icon_button(
-                "window-close-symbolic",
+                "edit-undo-symbolic",
                 &i18n("Back to Normal"),
                 &["flat", "circular"],
             );
@@ -723,9 +719,8 @@ impl VideoShell {
             let reset = gtk::Button::builder()
                 .label(i18n("Back to Normal"))
                 .tooltip_text(i18n("Undo every change to the picture and sound"))
-                .css_classes(["adjustment-reset"])
-                .halign(gtk::Align::Center)
-                .margin_top(8)
+                .css_classes(["flat"])
+                .valign(gtk::Align::Center)
                 .build();
             let sender = sender.clone();
             reset.connect_clicked(move |_| {
@@ -733,7 +728,7 @@ impl VideoShell {
                     .input_sender()
                     .send(VideoShellInput::ResetAllAdjustments);
             });
-            changes.add(&reset);
+            changes.set_header_suffix(Some(&reset));
         }
         changes.upcast()
     }
