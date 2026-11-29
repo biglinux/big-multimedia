@@ -239,6 +239,8 @@ impl EditCard {
             super::super::panel::side_card(&top, &["settings-panel", "edit-card"]);
         card.set_width_request(width);
         card.set_valign(gtk::Align::Start);
+        // A generic box takes no name: a group is announced as focus enters it.
+        card.set_property("accessible-role", gtk::AccessibleRole::Group);
         let keys = gtk::EventControllerKey::new();
         keys.connect_key_pressed({
             let act = Rc::clone(act);
@@ -251,11 +253,23 @@ impl EditCard {
             }
         });
         card.add_controller(keys);
-        card.connect_map({
-            let (scroller, close) = (scroller.downgrade(), close.downgrade());
-            move |_| {
-                if let (Some(scroller), Some(close)) = (scroller.upgrade(), close.upgrade()) {
-                    focus_page(&close, &scroller);
+        revealer.connect_child_revealed_notify({
+            let (card, title, scroller, close) = (
+                card.downgrade(),
+                title.downgrade(),
+                scroller.downgrade(),
+                close.downgrade(),
+            );
+            move |revealer| {
+                if revealer.is_child_revealed()
+                    && let (Some(card), Some(title), Some(scroller), Some(close)) = (
+                        card.upgrade(),
+                        title.upgrade(),
+                        scroller.upgrade(),
+                        close.upgrade(),
+                    )
+                {
+                    present(&card, &title, &close, &scroller);
                 }
             }
         });
@@ -273,21 +287,31 @@ impl EditCard {
         self.card.width_request()
     }
 
-    /// Open the card on `tool`'s `page`, placed at `edges`.
-    pub(super) fn open(&self, tool: Tool, page: &gtk::Widget, edges: (i32, i32, i32)) {
+    /// Open the card on `tool`'s `page`, described by its `note`, placed at
+    /// `edges`.
+    pub(super) fn open(
+        &self,
+        tool: Tool,
+        page: &gtk::Widget,
+        note: &gtk::Label,
+        edges: (i32, i32, i32),
+    ) {
         self.place(edges);
         self.title.set_label(&tool.title());
         self.unsaved.set_visible(!tool.saved());
-        self.card
-            .update_property(&[gtk::accessible::Property::Label(&tool.title())]);
+        big_gtk_kit::accessible::relate(
+            &self.card,
+            gtk::AccessibleRelation::DescribedBy,
+            &[note.upcast_ref()],
+        );
         let wrapper = super::super::panel::page_box();
         wrapper.append(page);
         self.scroller.set_child(Some(&wrapper));
         self.scroller.vadjustment().set_value(0.0);
         self.revealer.set_reveal_child(true);
-        // A card sliding in maps on the next frame, and its map handler focuses it.
-        if self.card.is_mapped() {
-            focus_page(&self.close, &self.scroller);
+        // A card sliding in is presented once it is in.
+        if self.revealer.is_child_revealed() {
+            present(&self.card, &self.title, &self.close, &self.scroller);
         }
     }
 
@@ -309,6 +333,19 @@ impl EditCard {
         self.revealer.set_reveal_child(false);
         self.scroller.set_child(None::<&gtk::Widget>);
     }
+}
+
+/// Name the shown `card` after its `title` and focus its page. Named by text,
+/// not by the title label, whose new text Orca misses, and only once shown:
+/// GTK gives assistive technology an empty name for a widget sliding in.
+fn present(
+    card: &gtk::Box,
+    title: &gtk::Label,
+    close: &gtk::Button,
+    scroller: &gtk::ScrolledWindow,
+) {
+    card.update_property(&[gtk::accessible::Property::Label(&title.label())]);
+    focus_page(close, scroller);
 }
 
 /// Focus the first control of the page in `scroller`, as the settings panel

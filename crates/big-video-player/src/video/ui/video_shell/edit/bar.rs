@@ -487,16 +487,21 @@ fn time_label(
     shown: &Rc<RefCell<String>>,
     act: &Rc<dyn Fn(EditAction)>,
 ) -> gtk::EditableLabel {
+    // Its default generic role takes no name; a text box is read with its time.
     let time = gtk::EditableLabel::builder()
         .text(NO_TIME)
         .css_classes(["numeric"])
         .valign(gtk::Align::Center)
+        .accessible_role(gtk::AccessibleRole::TextBox)
         .build();
     time.set_width_chars(7);
     // GtkText asks for its own wide natural width otherwise.
     time.set_max_width_chars(7);
     time.set_alignment(0.5);
     tooltip::name_control(&time, name);
+    time.update_property(&[gtk::accessible::Property::Description(&i18n(
+        "Press Enter to type a time",
+    ))]);
     let act = Rc::clone(act);
     let shown = Rc::clone(shown);
     time.connect_editing_notify(move |time| {

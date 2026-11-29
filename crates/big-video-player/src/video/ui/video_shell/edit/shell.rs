@@ -325,14 +325,15 @@ impl VideoShell {
             }
             Tool::Sound | Tool::Silences | Tool::Stabilize => None,
         };
-        page.append(&limit_note(tool));
+        let note = limit_note(tool);
+        page.append(&note);
         if let Some(controls) = disabled {
             controls.set_sensitive(false);
             page.append(&controls);
         }
         self.edit
             .card
-            .open(tool, page.upcast_ref(), self.card_edges());
+            .open(tool, page.upcast_ref(), &note, self.card_edges());
         self.edit.rail.show(Some(tool));
         self.edit.tool = Some(tool);
     }
