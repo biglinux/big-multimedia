@@ -28,6 +28,10 @@ const STACKED_MIN_WIDTH: i32 = 440;
 /// Between the times and the choices, side by side or stacked.
 const ROW_SPACING: i32 = 12;
 
+/// The edit rows' inset in the controls bar, which lines their edges up
+/// with the icons of the transport buttons below.
+const ROW_INSET: i32 = 8;
+
 /// The whole-video bar's height: its marks stand a little above and below
 /// the seek trough.
 const OVERVIEW_HEIGHT: i32 = 18;
@@ -38,6 +42,7 @@ const OVERVIEW_HEIGHT: i32 = 18;
 const OVERVIEW_CSS: &str = "
 part-strip.overview { background: none; border-radius: 0; }
 part-strip.overview > scale { padding: 0; }
+part-strip.overview > scale > trough { margin: 0; }
 part-strip.overview > part {
   border: none;
   box-shadow: none;
@@ -86,6 +91,8 @@ impl EditBar {
         let root = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(6)
+            .margin_start(ROW_INSET)
+            .margin_end(ROW_INSET)
             .css_classes(["edit-bar"])
             .build();
         root.append(&overview.root);
@@ -112,7 +119,7 @@ impl EditBar {
     /// once the bar has that width, after it was allocated the one line's
     /// height.
     pub(super) fn fit_row_height(&self) {
-        let width = self.root.parent().map_or(0, |bar| bar.width());
+        let width = self.root.parent().map_or(0, |bar| bar.width()) - 2 * ROW_INSET;
         let one_line = adw::LengthUnit::Sp.to_px(ONE_LINE_WIDTH_SP, Some(&self.root.settings()));
         let stacked = f64::from(width) <= one_line;
         self.row
