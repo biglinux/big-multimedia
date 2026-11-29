@@ -73,6 +73,7 @@ pub(super) fn build_deband_row(mpv: &Arc<MpvBackend>) -> adw::SwitchRow {
         .subtitle(i18n("Removes the steps in skies and dark scenes"))
         .active(mpv.deband())
         .build();
+    super::vf_row::align_with_expanders(&row);
     let mpv = Arc::clone(mpv);
     row.connect_active_notify(move |row| mpv.set_deband(row.is_active()));
     row
