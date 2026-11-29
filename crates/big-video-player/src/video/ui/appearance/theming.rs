@@ -165,9 +165,6 @@ popover > contents {{
 .settings-panel {{
   background: alpha(@window_bg_color, {menu_op:.2});
 }}
-dialog.track-options:not(.peek) floating-sheet > sheet {{
-  background-color: alpha(@dialog_bg_color, {menu_op:.2});
-}}
 popover > arrow {{
   background: alpha(@popover_bg_color, {menu_op:.2});
 }}

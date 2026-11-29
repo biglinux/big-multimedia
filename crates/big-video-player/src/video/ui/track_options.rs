@@ -27,6 +27,10 @@ pub(crate) use subtitle_style::apply_saved as apply_saved_subtitle_style;
 /// How long the dialog stays out of the way after the ruler last moved.
 const PEEK_SETTLE: Duration = Duration::from_millis(900);
 const DIALOG_WIDTH: i32 = 720;
+/// Both dialogs' page switcher, its pages equally wide.
+const SWITCHER_WIDTH: i32 = 280;
+/// The audio options' height; shorter windows scroll its pages.
+const AUDIO_DIALOG_HEIGHT: i32 = 500;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SubtitlePage {
@@ -41,7 +45,8 @@ pub enum AudioPage {
 }
 
 /// The subtitle options over `parent`'s window. `video` is the playing
-/// picture the preview draws on; `on_change` hears every change.
+/// picture the preview draws on; `on_change` hears every change. The
+/// returned steps follow whether the video plays.
 pub(crate) fn present_subtitle_options(
     parent: &gtk::Widget,
     mpv: &Arc<MpvBackend>,
@@ -49,13 +54,14 @@ pub(crate) fn present_subtitle_options(
     video: Option<gdk::Paintable>,
     page: SubtitlePage,
     on_change: Rc<dyn Fn()>,
-) {
+) -> SpeechSteps {
     let frame = OptionsFrame::new();
     let style = subtitle_look_page::page(settings, mpv, video, Rc::clone(&on_change));
     frame
         .stack
         .add_titled(&style, Some("style"), &i18n("Style"));
-    let sync = sync_page(&SUBTITLE_SYNC, mpv, &frame.peek, on_change);
+    let steps = SpeechSteps::default();
+    let sync = sync_page(&SUBTITLE_SYNC, mpv, &frame.peek, Some(&steps), on_change);
     frame.stack.add_titled(&sync, Some("sync"), &i18n("Sync"));
     frame.stack.set_visible_child_name(match page {
         SubtitlePage::Style => "style",
@@ -73,9 +79,11 @@ pub(crate) fn present_subtitle_options(
     show_real(&frame.stack);
     frame.stack.connect_visible_child_name_notify(show_real);
     let dialog = frame.present(parent, &i18n("Subtitle Options"), 600);
+    steps.show_playing(!mpv.is_paused());
     let mpv = Arc::clone(mpv);
     // leak-guard: allow(closed-unparent) This is AdwDialog, not GtkPopover.
     dialog.connect_closed(move |_| mpv.set_sub_visibility(true));
+    steps
 }
 
 /// The audio options over `parent`'s window; `on_change` hears every change.
@@ -92,16 +100,28 @@ pub(crate) fn present_audio_options(
         Some(Arc::clone(mpv)),
         Some(Rc::clone(&on_change)),
     );
-    frame
-        .stack
-        .add_titled(&equalizer, Some("equalizer"), &i18n("Equalizer"));
-    let sync = sync_page(&AUDIO_SYNC, mpv, &frame.peek, on_change);
+    frame.stack.add_titled(
+        &scrolling(&equalizer),
+        Some("equalizer"),
+        &i18n("Equalizer"),
+    );
+    let sync = sync_page(&AUDIO_SYNC, mpv, &frame.peek, None, on_change);
     frame.stack.add_titled(&sync, Some("sync"), &i18n("Sync"));
     frame.stack.set_visible_child_name(match page {
         AudioPage::Equalizer => "equalizer",
         AudioPage::Sync => "sync",
     });
-    frame.present(parent, &i18n("Audio Options"), -1);
+    frame.present(parent, &i18n("Audio Options"), AUDIO_DIALOG_HEIGHT);
+}
+
+/// `page` in a scroller, so a short window scrolls it instead of cutting
+/// the dialog.
+fn scrolling(page: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
+    gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .child(page)
+        .build()
 }
 
 /// A dialog whose header switches between pages, and which steps aside
@@ -136,6 +156,8 @@ impl OptionsFrame {
         height: i32,
     ) -> big_gtk_kit::dialog::Dialog {
         let switcher = big_gtk_kit::view_switcher::toggles_for(&self.stack, false);
+        switcher.set_homogeneous(true);
+        switcher.set_width_request(SWITCHER_WIDTH);
         self.page.header().set_title_widget(Some(&switcher));
         let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
             .title(title)
@@ -235,8 +257,6 @@ struct SyncKind {
     describe: fn(f64) -> String,
     /// The note under the card.
     note: fn() -> String,
-    /// Whether the page offers stepping to the next or previous line.
-    by_speech: bool,
 }
 
 const SUBTITLE_SYNC: SyncKind = SyncKind {
@@ -261,7 +281,6 @@ const SUBTITLE_SYNC: SyncKind = SyncKind {
         }
     },
     note: || i18n("For this video only. While you adjust, the video shows through."),
-    by_speech: true,
 };
 
 const AUDIO_SYNC: SyncKind = SyncKind {
@@ -290,7 +309,6 @@ const AUDIO_SYNC: SyncKind = SyncKind {
             "Watch the lips of whoever speaks while you adjust: the video shows through. For this video only.",
         )
     },
-    by_speech: false,
 };
 
 /// A dialog page's column: the dialog's margins, groups 24 pixels apart.
@@ -416,10 +434,33 @@ impl SyncCard {
     }
 }
 
+/// The rows that step the subtitles by ear, which only works while the
+/// video plays.
+#[derive(Clone, Default)]
+pub(crate) struct SpeechSteps(Rc<std::cell::RefCell<Vec<glib::WeakRef<adw::ActionRow>>>>);
+
+impl SpeechSteps {
+    /// Offer the steps while the video plays; paused, say why they wait.
+    pub(crate) fn show_playing(&self, playing: bool) {
+        let subtitle = if playing {
+            i18n("Click when you hear the line")
+        } else {
+            i18n("Play the video first")
+        };
+        for row in self.0.borrow().iter().filter_map(glib::WeakRef::upgrade) {
+            row.set_subtitle(&subtitle);
+            if let Some(button) = row.activatable_widget() {
+                button.set_sensitive(playing);
+            }
+        }
+    }
+}
+
 /// Stepping the subtitles to the next or previous line, timed by ear;
 /// `stepped` runs after each step.
 fn speech_group(
     mpv: &Arc<MpvBackend>,
+    steps: &SpeechSteps,
     stepped: impl Fn() + Clone + 'static,
 ) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
@@ -443,9 +484,10 @@ fn speech_group(
             .build();
         let row = adw::ActionRow::builder()
             .title(title)
-            .subtitle(i18n("Click when you hear the line"))
+            .activatable_widget(&button)
             .build();
         row.add_suffix(&button);
+        steps.0.borrow_mut().push(row.downgrade());
         let mpv = Arc::clone(mpv);
         let stepped = stepped.clone();
         button.connect_clicked(move |_| {
@@ -460,8 +502,9 @@ fn speech_group(
 /// What sits under the card, hidden while the ruler moves: stepping by
 /// the speech where offered, and the page's note.
 fn sync_help(
-    kind: &SyncKind,
     mpv: &Arc<MpvBackend>,
+    kind: &SyncKind,
+    steps: Option<&SpeechSteps>,
     stepped: impl Fn() + Clone + 'static,
 ) -> gtk::Box {
     let help = gtk::Box::builder()
@@ -469,8 +512,8 @@ fn sync_help(
         .spacing(24)
         .css_classes(["peek-hide"])
         .build();
-    if kind.by_speech {
-        help.append(&speech_group(mpv, stepped));
+    if let Some(steps) = steps {
+        help.append(&speech_group(mpv, steps, stepped));
     }
     help.append(
         &gtk::Label::builder()
@@ -488,6 +531,7 @@ fn sync_page(
     kind: &'static SyncKind,
     mpv: &Arc<MpvBackend>,
     peek: &Rc<Peek>,
+    steps: Option<&SpeechSteps>,
     on_change: Rc<dyn Fn()>,
 ) -> gtk::Widget {
     let card = SyncCard::new(kind, (kind.read)(mpv));
@@ -532,7 +576,7 @@ fn sync_page(
 
     let page = page_box();
     page.append(&card.root);
-    page.append(&sync_help(kind, mpv, from_player));
+    page.append(&sync_help(mpv, kind, steps, from_player));
     // Shown, the page hands the keys to its ruler.
     let ruler = card.ruler.downgrade();
     page.connect_map(move |_| {
@@ -540,7 +584,7 @@ fn sync_page(
             ruler.grab_focus();
         }
     });
-    page.upcast()
+    scrolling(&page).upcast()
 }
 
 #[cfg(test)]

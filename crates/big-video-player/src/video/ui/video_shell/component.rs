@@ -721,6 +721,7 @@ impl Component for VideoShell {
                 sleep_timer: big_media_runtime::sleep_timer::SleepTimer::default(),
                 aspect_snap,
                 subtitle_lift,
+                speech_steps: crate::video::ui::track_options::SpeechSteps::default(),
                 _shell_input: shell_input,
                 edit,
                 mpris,
