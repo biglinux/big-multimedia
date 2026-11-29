@@ -762,6 +762,9 @@ impl VideoShell {
         for adjustment in adjustments {
             let label = adjustment.label();
             let row = adw::ActionRow::builder().title(&label).build();
+            if adjustment.is_kept() {
+                row.set_subtitle(&i18n("Kept for every video"));
+            }
             if let Some(action) = adjustment.section_action() {
                 row.set_activatable(true);
                 row.connect_activated(move |row| {
