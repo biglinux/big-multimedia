@@ -182,9 +182,20 @@ pub(super) fn transparency_row(
     let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 0.0, max, 5.0);
     scale.set_draw_value(false);
     scale.set_round_digits(0);
-    scale.add_mark(0.0, gtk::PositionType::Bottom, Some(&i18n("Opaque")));
-    scale.add_mark(max, gtk::PositionType::Bottom, Some(&i18n("Transparent")));
     scale.update_property(&[gtk::accessible::Property::Label(title)]);
+    // Mark labels would be centered on the ends and overflow the row.
+    let ends = gtk::Box::builder()
+        .spacing(12)
+        .css_classes(["caption", "dimmed"])
+        .build();
+    ends.append(
+        &gtk::Label::builder()
+            .label(i18n("Opaque"))
+            .xalign(0.0)
+            .hexpand(true)
+            .build(),
+    );
+    ends.append(&gtk::Label::new(Some(&i18n("Transparent"))));
     let show = move |scale: &gtk::Scale| {
         let text = percent_text(scale.value());
         scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
@@ -203,6 +214,7 @@ pub(super) fn transparency_row(
         .build();
     content.append(&line);
     content.append(&scale);
+    content.append(&ends);
 
     let settings = settings.clone();
     let on_changed = on_changed.clone();
@@ -211,11 +223,15 @@ pub(super) fn transparency_row(
         let _ = settings.put_double(key, opacity_of_transparency(scale.value()));
         on_changed();
     });
-    adw::PreferencesRow::builder()
+    // Tab goes straight to the slider, which carries the name and value.
+    let row = adw::PreferencesRow::builder()
         .title(title)
         .activatable(false)
+        .focusable(false)
         .child(&content)
-        .build()
+        .build();
+    row.update_property(&[gtk::accessible::Property::Label(title)]);
+    row
 }
 
 /// The transparency in whole percent that `opacity`, a fraction, gives, at
