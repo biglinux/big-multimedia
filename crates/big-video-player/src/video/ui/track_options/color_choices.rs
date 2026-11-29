@@ -204,12 +204,18 @@ fn draw_swatch(
         cairo.set_source_color(&color);
         let _ = cairo.fill_preserve();
     }
-    cairo.set_line_width(1.0);
+    // A filled swatch's rim takes the tone opposite its fill, so a dark one
+    // on a dark card (Graphite) never reads as the empty "Other Color…".
+    let (rim, rim_width, rim_alpha) = match color {
+        Some(color) => (mark_color(color), 1.5, 0.6),
+        None => (foreground, 1.0, 0.3),
+    };
+    cairo.set_line_width(rim_width);
     cairo.set_source_color(&gdk::RGBA::new(
-        foreground.red(),
-        foreground.green(),
-        foreground.blue(),
-        0.3,
+        rim.red(),
+        rim.green(),
+        rim.blue(),
+        rim_alpha,
     ));
     let _ = cairo.stroke();
     let mark = match color {

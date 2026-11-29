@@ -41,6 +41,9 @@ pub enum VideoShellInput {
     ClosePanel,
     /// Open the subtitle options at a page (the Subtitles menu, a chip).
     ShowSubtitleOptions(crate::video::ui::track_options::SubtitlePage),
+    /// "Subtitle Style…" in Preferences, which closed to show the style
+    /// over the video and come back at Subtitles after.
+    ShowSubtitleStyleFromPreferences,
     /// Open the audio options at a page (the Audio menu, a chip, the panel).
     ShowAudioOptions(crate::video::ui::track_options::AudioPage),
     /// Open yt-dlp stream-quality selector (Media menu).
@@ -65,6 +68,8 @@ pub enum VideoShellInput {
     ShowPreferences,
     /// Open the appearance (palette + layout) dialog (Settings menu).
     ShowAppearance,
+    /// Open the preferences window at Subtitles.
+    ShowSubtitlePreferences,
     /// The preferences dialog closed: re-read settings the shell applies
     /// itself (the screen-awake inhibitor).
     PreferencesClosed,

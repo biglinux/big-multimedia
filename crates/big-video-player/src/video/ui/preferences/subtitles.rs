@@ -81,7 +81,8 @@ pub(super) fn page(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::P
 }
 
 /// Opens the subtitle options dialog over the player, where its preview
-/// shows the video; the Preferences window, modal over the player, closes.
+/// shows the video; the Preferences window, modal over the player, closes
+/// and comes back at Subtitles when the dialog does.
 fn style_row() -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(i18n("Subtitle Style…"))
@@ -100,7 +101,7 @@ fn style_row() -> adw::ActionRow {
             .and_then(|window| window.content());
         preferences.close();
         if let Some(player) = player
-            && let Err(error) = player.activate_action("win.subtitle-options", None)
+            && let Err(error) = player.activate_action("win.preferences-subtitle-style", None)
         {
             log::warn!("Subtitle Style could not open the subtitle options: {error}");
         }

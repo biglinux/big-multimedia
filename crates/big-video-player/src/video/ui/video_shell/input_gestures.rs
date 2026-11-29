@@ -1,7 +1,9 @@
 use super::*;
 
-/// Collapse the OSD when the top-level window loses focus. The overlay's root is
-/// only known once mounted, so the `is-active` handler is wired on `root-notify`.
+/// Collapse the OSD when the top-level window loses focus, and show it when
+/// the window is back, so the focus left on a bar button (the file chooser's
+/// opener) never sits on a hidden one. The overlay's root is only known once
+/// mounted, so the `is-active` handler is wired on `root-notify`.
 pub(super) fn wire_osd_focus_out(main_overlay: &gtk::Overlay, osd: &Rc<OsdState>) {
     let osd = Rc::downgrade(osd);
     main_overlay.connect_root_notify(move |overlay| {
@@ -10,9 +12,12 @@ pub(super) fn wire_osd_focus_out(main_overlay: &gtk::Overlay, osd: &Rc<OsdState>
         };
         let osd = osd.clone();
         window.connect_is_active_notify(move |window| {
-            if !window.is_active()
-                && let Some(osd) = osd.upgrade()
-            {
+            let Some(osd) = osd.upgrade() else {
+                return;
+            };
+            if window.is_active() {
+                osd.show_and_schedule_hide();
+            } else {
                 osd.hide_on_focus_out();
             }
         });

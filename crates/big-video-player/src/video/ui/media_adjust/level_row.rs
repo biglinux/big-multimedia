@@ -58,7 +58,7 @@ impl LevelRow {
             .margin_top(10)
             .margin_bottom(6)
             .margin_start(12)
-            .margin_end(6)
+            .margin_end(12)
             .build();
         content.append(&line);
         content.append(&scale);
@@ -106,13 +106,14 @@ impl LevelRow {
     }
 }
 
-/// The row's first line: title and subtitle, the level in words, and the
-/// undo, which keeps its room while hidden so the words never move.
+/// The row's first line: title and subtitle, the undo, and the level in words
+/// at the row's end, where it stays whether the undo shows or not.
 fn heading_line(spec: &LevelSpec) -> (gtk::Box, gtk::Label, gtk::Button) {
     let titles = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(2)
         .hexpand(true)
+        .valign(gtk::Align::Center)
         .build();
     titles.append(&gtk::Label::builder().label(&spec.title).xalign(0.0).build());
     if let Some(subtitle) = &spec.subtitle {
@@ -127,23 +128,19 @@ fn heading_line(spec: &LevelSpec) -> (gtk::Box, gtk::Label, gtk::Button) {
     }
     let value = gtk::Label::builder()
         .css_classes(["dimmed"])
-        .valign(gtk::Align::Start)
+        .valign(gtk::Align::Center)
         .build();
     let undo = big_gtk_kit::tooltip::icon_button(
         "edit-undo-symbolic",
         &i18n("Back to Normal: {setting}").replace("{setting}", &spec.title),
         &["flat", "circular"],
     );
-    let undo_room = gtk::Box::builder()
-        .width_request(34)
-        .height_request(34)
-        .valign(gtk::Align::Start)
-        .build();
-    undo_room.append(&undo);
-    let line = gtk::Box::builder().spacing(8).build();
+    undo.set_valign(gtk::Align::Center);
+    // As tall with the undo as without, so the row does not jump.
+    let line = gtk::Box::builder().spacing(8).height_request(34).build();
     line.append(&titles);
+    line.append(&undo);
     line.append(&value);
-    line.append(&undo_room);
     (line, value, undo)
 }
 

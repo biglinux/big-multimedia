@@ -66,12 +66,17 @@ fn launch(
         commandline.push(glib::shell_quote(arg.replace('%', "%%")));
     }
     commandline.push(" %F");
-    // Without startup notification GLib asks the context for no token.
-    let app = gio::AppInfo::create_from_commandline(
-        commandline,
-        None,
-        gio::AppInfoCreateFlags::SUPPORTS_STARTUP_NOTIFICATION,
-    )?;
+    // The activation token is asked for here rather than by GLib's startup
+    // notification: with it, launching an AppInfo made from a command line
+    // reads a key file that AppInfo lacks (GLib 2.90).
+    if let Some(context) = context
+        && let Some(token) = context.startup_notify_id(None::<&gio::AppInfo>, &[])
+    {
+        context.setenv("XDG_ACTIVATION_TOKEN", &token);
+        context.setenv("DESKTOP_STARTUP_ID", &token);
+    }
+    let app =
+        gio::AppInfo::create_from_commandline(commandline, None, gio::AppInfoCreateFlags::NONE)?;
     let files: Vec<gio::File> = paths.iter().map(gio::File::for_commandline_arg).collect();
     app.launch(&files, context)
 }

@@ -109,6 +109,15 @@ pub fn create_equalizer_dialog(
             .default_width(680)
             .modal(false)
     });
+    // Left to GTK, the first focus passes the profiles and lands on the curve.
+    if let Some(profiles) = main_box.first_child() {
+        let profiles = profiles.downgrade();
+        dialog.connect_map(move |_| {
+            if let Some(profiles) = profiles.upgrade() {
+                profiles.child_focus(gtk::DirectionType::TabForward);
+            }
+        });
+    }
 
     let toolbar_pane = BigToolbarPane::new(BigToolbarPaneSpec::new());
     let header = BigToolbarHeader::new(BigToolbarHeaderSpec::new());

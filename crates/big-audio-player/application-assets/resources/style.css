@@ -385,8 +385,8 @@ paned > separator {
     background-color: alpha(@window_fg_color, 0.06);
 }
 
-/* ─── Queue sidebar rows ─── */
-.navigation-sidebar > row:nth-child(even) {
+/* ─── Main window list rows (Preferences has its own window) ─── */
+.audio-player-window .navigation-sidebar > row:nth-child(even) {
     background: alpha(@window_fg_color, 0.025);
 }
 
