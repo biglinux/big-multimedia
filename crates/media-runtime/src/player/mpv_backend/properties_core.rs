@@ -84,6 +84,7 @@ impl MpvBackend {
     }
 
     /// Load an external sound file for the open video as a new track, and play it.
+    #[cfg(feature = "video")]
     pub fn add_audio_file(&self, path: &str) {
         let added = self.with_mpv(|m| m.command("audio-add", &[path, "select"]).is_ok());
         if added {
