@@ -645,7 +645,47 @@ fn setup_end_menu_popover(button: &gtk::Button, popover: &gtk::Popover) {
     };
     popover.connect_map(pressed(true));
     popover.connect_unmap(pressed(false));
+    // Centered on a button near the window's edge, the menu would hang past
+    // it: shift it back inside, as far from the edge as the side cards keep.
+    popover.connect_show({
+        let button = button.downgrade();
+        move |popover| {
+            let Some(button) = button.upgrade() else {
+                return;
+            };
+            let Some(window) = button.root() else {
+                return;
+            };
+            let window: &gtk::Widget = window.upcast_ref();
+            let Some(bounds) = button.compute_bounds(window) else {
+                return;
+            };
+            // The menu's own width: the popover's also counts its shadow.
+            let Some(menu) = popover.child() else {
+                return;
+            };
+            let width = f64::from(
+                menu.measure(gtk::Orientation::Horizontal, -1)
+                    .1
+                    .max(popover.width_request()),
+            );
+            let center = f64::from(bounds.x() + bounds.width() / 2.0);
+            let right = center + width / 2.0 - (f64::from(window.width()) - MENU_EDGE_MARGIN);
+            let left = MENU_EDGE_MARGIN - (center - width / 2.0);
+            let shift = if right > 0.0 {
+                -right
+            } else if left > 0.0 {
+                left
+            } else {
+                0.0
+            };
+            popover.set_offset(shift.round() as i32, 0);
+        }
+    });
 }
+
+/// How far a bar menu keeps from the window's sides, in pixels.
+const MENU_EDGE_MARGIN: f64 = 8.0;
 
 /// OSD icon button, its name in the tooltip and for screen readers.
 fn osd_button(icon_name: &str, label: &str) -> gtk::Button {
