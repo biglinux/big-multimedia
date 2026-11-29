@@ -436,10 +436,7 @@ impl VideoShell {
         let content = match page {
             PanelPage::Home => self.home_page(&mpv, sender),
             PanelPage::Hdr => media_adjust::build_hdr_section(&mpv, &self.video_transform),
-            PanelPage::Picture => media_adjust::build_picture_section(
-                &mpv,
-                self.video_paintable().map(|video| video.current_image()),
-            ),
+            PanelPage::Picture => media_adjust::build_picture_section(&mpv, self.video_still()),
             PanelPage::Framing => media_adjust::build_framing_section(&mpv, &self.video_transform),
             PanelPage::Effects => self.effects_page(&mpv),
             PanelPage::Chapters => chapters_page(&mpv, sender),

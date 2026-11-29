@@ -72,15 +72,17 @@ struct LookPage {
     reset: adw::PreferencesGroup,
 }
 
-/// The page: preview pinned on top, the rest scrolling under it.
-/// `on_change` hears every change, after it is saved and playing.
+/// The page: preview pinned on top over `video`, the rest scrolling under
+/// it, its style tiles over `still`. `on_change` hears every change, after
+/// it is saved and playing.
 pub(super) fn page(
     settings: &Settings,
     mpv: &Arc<MpvBackend>,
     video: Option<gdk::Paintable>,
+    still: Option<gdk::Paintable>,
     on_change: Rc<dyn Fn()>,
 ) -> gtk::Widget {
-    let page = Rc::new_cyclic(|weak| LookPage::new(weak, settings, mpv, video, on_change));
+    let page = Rc::new_cyclic(|weak| LookPage::new(weak, settings, mpv, video, still, on_change));
     page.refresh();
     let root = page.layout();
     let keep = Rc::clone(&page);
@@ -109,9 +111,9 @@ impl LookPage {
         settings: &Settings,
         mpv: &Arc<MpvBackend>,
         video: Option<gdk::Paintable>,
+        still: Option<gdk::Paintable>,
         on_change: Rc<dyn Fn()>,
     ) -> Self {
-        let still = video.as_ref().map(gdk::Paintable::current_image);
         let preview =
             SubtitlePreview::new(&i18n("Nobody leaves here before sunrise."), video, None);
         preview.set_height_request(136);

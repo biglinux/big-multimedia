@@ -44,20 +44,21 @@ pub enum AudioPage {
     Sync,
 }
 
-/// The subtitle options over `parent`'s window. `video` is the playing
-/// picture the preview draws on; `on_change` hears every change. Returns
-/// the steps, which follow whether the video plays, and the dialog, whose
-/// `connect_closed` hears this opening alone (the dialog is reused).
+/// The subtitle options over `parent`'s window, the preview on `video` and
+/// the style tiles on `still`; `on_change` hears every change. Returns the
+/// speech steps and the dialog, whose `connect_closed` hears this opening
+/// alone (the dialog is reused).
 pub(crate) fn present_subtitle_options(
     parent: &gtk::Widget,
     mpv: &Arc<MpvBackend>,
     settings: &Settings,
     video: Option<gdk::Paintable>,
+    still: Option<gdk::Paintable>,
     page: SubtitlePage,
     on_change: Rc<dyn Fn()>,
 ) -> (SpeechSteps, big_gtk_kit::dialog::Dialog) {
     let frame = OptionsFrame::new();
-    let style = subtitle_look_page::page(settings, mpv, video, Rc::clone(&on_change));
+    let style = subtitle_look_page::page(settings, mpv, video, still, Rc::clone(&on_change));
     frame
         .stack
         .add_titled(&style, Some("style"), &i18n("Style"));
