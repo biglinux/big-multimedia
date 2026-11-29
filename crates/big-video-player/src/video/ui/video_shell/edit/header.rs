@@ -68,6 +68,10 @@ impl EditHeader {
         self.header.set_title_widget(editing.then_some(&self.title));
     }
 
+    pub(super) fn has_focus(&self) -> bool {
+        self.close.has_focus() || self.save.has_focus()
+    }
+
     /// Say under the title that the player shows `changes` (their names)
     /// the saved video will not have.
     pub(super) fn set_left_out(&self, changes: &[String]) {

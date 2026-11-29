@@ -15,6 +15,10 @@ use super::parts::PartsMode;
 use super::save_plan::{SaveCase, SavePlan, SaveTarget, offer};
 use crate::i18n::i18n;
 
+/// Cancel's flat label stands its button's padding in from the header's
+/// edge; the filled button's edge stands as far in.
+const PROCEED_INSET: i32 = 10;
+
 /// The marked parts of the video being saved.
 pub(super) struct SaveRequest {
     pub(super) parts: Vec<(f64, f64)>,
@@ -55,7 +59,6 @@ impl SaveForm {
         let summary = gtk::Label::builder()
             .wrap(true)
             .xalign(0.0)
-            .selectable(true)
             .css_classes(["heading"])
             .build();
         let left_out = gtk::Label::builder().wrap(true).xalign(0.0).build();
@@ -250,16 +253,18 @@ fn close(dialog: &big_gtk_kit::dialog::WeakDialog) {
 }
 
 /// The page with Cancel and the button that continues in the converter in
-/// its header.
+/// its header, and no title between them to read as a third button.
 fn dialog_page() -> (BigDialogPage, gtk::Button, gtk::Button) {
     let page = BigDialogPage::plain();
     page.header().set_show_start_title_buttons(false);
     page.header().set_show_end_title_buttons(false);
+    page.header().set_show_title(false);
     let cancel = gtk::Button::builder()
         .label(i18n("Cancel"))
         .css_classes(["flat"])
         .build();
     let proceed = gtk::Button::builder()
+        .margin_end(PROCEED_INSET)
         .css_classes(["suggested-action"])
         .build();
     page.header().pack_start(&cancel);

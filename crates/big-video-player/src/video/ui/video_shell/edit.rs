@@ -113,6 +113,21 @@ impl EditMode {
         self.bar.root.clone().upcast()
     }
 
+    /// Whether the keyboard focus is in one of edit mode's own widgets,
+    /// which hide when it ends.
+    fn has_focus(&self) -> bool {
+        use gtk::prelude::*;
+        let within =
+            |widget: &gtk::Widget| widget.state_flags().contains(gtk::StateFlags::FOCUS_WITHIN);
+        within(self.bar.root.upcast_ref())
+            || within(self.rail.root.upcast_ref())
+            || self.card.has_focus_within()
+            || self
+                .header
+                .as_ref()
+                .is_some_and(header::EditHeader::has_focus)
+    }
+
     /// Put the rail and the card over the video in `overlay`, and the edit
     /// buttons in `header` in place of `player`'s.
     pub(super) fn install(

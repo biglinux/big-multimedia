@@ -95,7 +95,6 @@ pub(super) fn limit_note(tool: Tool) -> gtk::Label {
         .label(tool.limit())
         .wrap(true)
         .xalign(0.0)
-        .selectable(true)
         .css_classes(["panel-backed"])
         .build()
 }
@@ -204,13 +203,12 @@ pub(super) struct EditCard {
 impl EditCard {
     pub(super) fn new(act: &Rc<dyn Fn(EditAction)>, width: i32) -> Self {
         let title = gtk::Label::builder()
+            .hexpand(true)
             .xalign(0.0)
             .css_classes(["heading"])
             .build();
         let unsaved = gtk::Label::builder()
             .label(i18n("Not saved yet"))
-            .hexpand(true)
-            .xalign(0.0)
             .css_classes(["caption-heading", "warning"])
             .build();
         let close = tooltip::icon_button(
@@ -307,7 +305,7 @@ impl EditCard {
 /// Focus the first control of the page in `scroller`, as the settings panel
 /// does, or the card's `close` button when the page leads with no enabled one.
 /// Asked of the scroller itself, GTK would focus the scroller; a selectable
-/// note taking the focus would show all its text selected.
+/// label taking the focus is no control.
 fn focus_page(close: &gtk::Button, scroller: &gtk::ScrolledWindow) {
     let page = scroller
         .child()

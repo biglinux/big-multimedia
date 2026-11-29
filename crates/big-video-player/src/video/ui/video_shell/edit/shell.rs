@@ -167,6 +167,7 @@ impl VideoShell {
             return;
         }
         self.edit.play_until = None;
+        let refocus = self.edit.has_focus();
         self.close_tool();
         self.edit.rail.root.set_visible(false);
         if let Some(header) = &self.edit.header {
@@ -174,6 +175,9 @@ impl VideoShell {
         }
         self.controls
             .emit(VideoControlsBarInput::SetEditMode(false));
+        if refocus {
+            self.controls.emit(VideoControlsBarInput::FocusEditButton);
+        }
         self.edit.bar.strip.set_file(None);
         apply_video_inset(&self.main_overlay, 0, 0);
         self.osd.show_and_schedule_hide();
