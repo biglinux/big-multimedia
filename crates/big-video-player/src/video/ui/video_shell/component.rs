@@ -195,6 +195,8 @@ impl Component for VideoShell {
         let settings_button =
             tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), &["osd-btn"]);
         settings_button.set_action_name(Some("win.settings"));
+        settings_button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
+        settings_button.update_state(&[gtk::accessible::State::Expanded(Some(false))]);
         let header_buttons = HeaderButtons::new(
             &keep_above_toggle_button,
             &open_menu_root,

@@ -479,6 +479,7 @@ impl VideoShell {
             panel.revealer.set_reveal_child(true);
         }
         panel.page.set(page);
+        self.show_menu_expanded();
         panel.scroller.vadjustment().set_value(0.0);
         // A switch inside the open card moves the keyboard into the new page,
         // shown by now; on opening, the revealer does it once the card is in.
@@ -487,11 +488,22 @@ impl VideoShell {
         }
     }
 
+    /// Tell assistive technology whether the main menu button's panel is
+    /// open; the TV and Recent pages open from their own buttons.
+    fn show_menu_expanded(&self) {
+        let open = self.panel.is_open()
+            && !matches!(self.panel.page.get(), PanelPage::Tv | PanelPage::Recent);
+        if let Some(menu) = self.header_buttons.menu() {
+            menu.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
+        }
+    }
+
     pub(super) fn close_panel(&mut self, sender: &ComponentSender<Self>) {
         if !self.panel.is_open() {
             return;
         }
         self.panel.revealer.set_reveal_child(false);
+        self.show_menu_expanded();
         self.panel.scroller.set_child(None::<&gtk::Widget>);
         self.panel.effects.take();
         self.last_reset = None;
