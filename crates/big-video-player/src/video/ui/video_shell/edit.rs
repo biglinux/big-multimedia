@@ -26,7 +26,7 @@ pub(super) use tools::Tool;
 pub enum EditAction {
     /// The controls bar's Edit button or its window action.
     Toggle,
-    /// Cancel: back to playing; the parts stay for this video.
+    /// Close Editor: back to playing; the parts stay for this video.
     Leave,
     /// Escape: close the open tool, else leave.
     Escape,
@@ -69,7 +69,10 @@ pub enum EditAction {
     Tool(Option<Tool>),
     /// Open the Save dialog.
     Save,
-    /// The Save dialog's Save: open `program` keeping `ranges` (all when empty).
+    /// The edit bar changed height with the window's width.
+    Relayout,
+    /// The Save dialog's main button: open `program` keeping `ranges` (all
+    /// when empty).
     Handoff {
         program: &'static str,
         ranges: Vec<(f64, f64)>,

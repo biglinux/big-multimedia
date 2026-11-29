@@ -19,6 +19,13 @@ use crate::i18n::i18n;
 /// Shown in a time field while no part is selected.
 const NO_TIME: &str = "–:––";
 
+/// The width the times and choices take on one line, in sp; below it the
+/// choices go under the times.
+const ONE_LINE_WIDTH_SP: f64 = 760.0;
+
+/// The width of the times above the choices, the row's narrowest.
+const STACKED_MIN_WIDTH: i32 = 440;
+
 pub(super) struct EditBar {
     pub(super) root: gtk::Box,
     overview: Overview,
@@ -39,11 +46,15 @@ impl EditBar {
         let end = TimeField::new(Edge::End, act);
         let mode = mode_drop_down(act);
         let (ends, play, unmark, count) = part_actions(act);
+        let times = gtk::Box::builder().spacing(12).build();
+        times.append(&start.root);
+        times.append(&end.root);
+        let choices = gtk::Box::builder().spacing(12).hexpand(true).build();
+        choices.append(&mode);
+        choices.append(&ends);
         let row = gtk::Box::builder().spacing(12).build();
-        row.append(&start.root);
-        row.append(&end.root);
-        row.append(&mode);
-        row.append(&ends);
+        row.append(&times);
+        row.append(&choices);
 
         let root = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -52,7 +63,7 @@ impl EditBar {
             .build();
         root.append(&overview.timeline);
         root.append(&strip);
-        root.append(&row);
+        root.append(&stack_when_narrow(&row, act));
         Self {
             root,
             overview,
@@ -170,6 +181,36 @@ impl Overview {
         self.timeline.set_position(playhead, duration);
         self.timeline.queue_draw();
     }
+}
+
+/// `row` in a bin that puts its times above its choices while it is narrower
+/// than the one line needs, reporting each change of height through `act`.
+fn stack_when_narrow(row: &gtk::Box, act: &Rc<dyn Fn(EditAction)>) -> adw::BreakpointBin {
+    let bin = adw::BreakpointBin::builder()
+        .width_request(STACKED_MIN_WIDTH)
+        .height_request(34)
+        .child(row)
+        .build();
+    let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+        adw::BreakpointConditionLengthType::MaxWidth,
+        ONE_LINE_WIDTH_SP,
+        adw::LengthUnit::Sp,
+    ));
+    breakpoint.add_setter(
+        row,
+        "orientation",
+        Some(&gtk::Orientation::Vertical.to_value()),
+    );
+    breakpoint.connect_apply({
+        let act = Rc::clone(act);
+        move |_| act(EditAction::Relayout)
+    });
+    breakpoint.connect_unapply({
+        let act = Rc::clone(act);
+        move |_| act(EditAction::Relayout)
+    });
+    big_gtk_kit::breakpoint::add(&bin, breakpoint);
+    bin
 }
 
 /// What saving does with the marked parts.
@@ -334,6 +375,8 @@ fn time_label(
         .valign(gtk::Align::Center)
         .build();
     time.set_width_chars(7);
+    // GtkText asks for its own wide natural width otherwise.
+    time.set_max_width_chars(7);
     time.set_alignment(0.5);
     tooltip::name_control(&time, name);
     let act = Rc::clone(act);

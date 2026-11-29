@@ -64,6 +64,9 @@ pub struct ZoneControl {
     pub label: String,
     /// Symbolic icon name shown in the miniature.
     pub icon: String,
+    /// An icon shown before `icon`, for a control that is two buttons in the
+    /// bar which move together (Files and Playlist).
+    pub companion_icon: Option<String>,
     /// `"<bar>:<placement>"` slot this control lands in when otherwise unplaced.
     pub default_slot: String,
 }
@@ -82,14 +85,34 @@ impl ZoneControl {
             id: id.into(),
             label: label.into(),
             icon: icon.into(),
+            companion_icon: None,
             default_slot: default_slot.into(),
         }
     }
+
+    /// Show `icon` before the control's own, as its first button.
+    #[must_use]
+    pub fn with_companion_icon(mut self, icon: impl Into<String>) -> Self {
+        self.companion_icon = Some(icon.into());
+        self
+    }
+}
+
+/// A button the bar always shows in one place, drawn locked in the miniature
+/// so it matches the bar; it is not part of the [`ZoneLayout`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FixedControl {
+    /// The zone it leads.
+    pub placement: ZonePlacement,
+    /// Already-translated name (tooltip + accessible name).
+    pub label: String,
+    /// Symbolic icon name.
+    pub icon: String,
 }
 
 /// Miniature-only bar decoration (preview realism): a dim title placeholder, a
-/// non-interactive seek slider and window controls. Has no effect on the
-/// persisted [`ZoneLayout`].
+/// non-interactive seek slider, window controls and the fixed buttons. Has no
+/// effect on the persisted [`ZoneLayout`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BarDecoration {
     /// Optional dim title placeholder (e.g. "Video Title").
@@ -99,6 +122,8 @@ pub struct BarDecoration {
     /// Whether to draw minimize, maximize and close after the end zone, as a
     /// window's own header does.
     pub window_controls: bool,
+    /// The buttons the bar always shows, each before its zone's controls.
+    pub fixed: Vec<FixedControl>,
 }
 
 /// One bar (a `CenterBox` row in the rendered editor) and which of its zones

@@ -1,4 +1,4 @@
-//! The header in edit mode: Cancel, the title and Save in place of the
+//! The header in edit mode: Close Editor, the title and Save in place of the
 //! player's buttons and status pills.
 
 use std::rc::Rc;
@@ -10,7 +10,7 @@ use crate::i18n::i18n;
 
 pub(super) struct EditHeader {
     header: adw::HeaderBar,
-    cancel: gtk::Button,
+    close: gtk::Button,
     save: gtk::Button,
     title: gtk::Label,
     /// The player's own header content, put away while editing.
@@ -24,13 +24,15 @@ impl EditHeader {
         player: Vec<gtk::Widget>,
         act: &Rc<dyn Fn(EditAction)>,
     ) -> Self {
-        let cancel = gtk::Button::builder()
-            .label(i18n("Cancel"))
-            .tooltip_text(i18n("Stop editing; the marked parts stay for this video"))
+        let close = gtk::Button::builder()
+            .label(i18n("Close Editor"))
+            .tooltip_text(i18n(
+                "Back to playing; the marked parts stay for this video",
+            ))
             .css_classes(["flat"])
             .visible(false)
             .build();
-        cancel.connect_clicked({
+        close.connect_clicked({
             let act = Rc::clone(act);
             move |_| act(EditAction::Leave)
         });
@@ -44,7 +46,7 @@ impl EditHeader {
             let act = Rc::clone(act);
             move |_| act(EditAction::Save)
         });
-        header.pack_start(&cancel);
+        header.pack_start(&close);
         header.pack_end(&save);
         let title = gtk::Label::builder()
             .label(i18n("Edit Video"))
@@ -52,7 +54,7 @@ impl EditHeader {
             .build();
         Self {
             header: header.clone(),
-            cancel,
+            close,
             save,
             title,
             player,
@@ -63,7 +65,7 @@ impl EditHeader {
         for widget in &self.player {
             widget.set_visible(!editing);
         }
-        self.cancel.set_visible(editing);
+        self.close.set_visible(editing);
         self.save.set_visible(editing);
         self.header.set_title_widget(editing.then_some(&self.title));
     }
