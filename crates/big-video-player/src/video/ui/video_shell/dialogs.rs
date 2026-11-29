@@ -14,10 +14,12 @@ use big_relm4_components::layout::{
 
 impl VideoShell {
     /// The subtitle options over the video, its preview drawn on the video
-    /// as it plays.
+    /// as it plays; `from_preferences` when Preferences closed to show them,
+    /// which then come back at Subtitles.
     pub(super) fn show_subtitle_options(
         &mut self,
         page: crate::video::ui::track_options::SubtitlePage,
+        from_preferences: bool,
         sender: &ComponentSender<Self>,
     ) {
         let Some(mpv) = self.mpv.borrow().clone() else {
@@ -25,7 +27,7 @@ impl VideoShell {
         };
         self.close_panel(sender);
         let video = self.video_paintable();
-        self.speech_steps = crate::video::ui::track_options::present_subtitle_options(
+        let (steps, dialog) = crate::video::ui::track_options::present_subtitle_options(
             self.main_overlay.upcast_ref(),
             &mpv,
             &self.settings,
@@ -33,6 +35,13 @@ impl VideoShell {
             page,
             Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
         );
+        self.speech_steps = steps;
+        if from_preferences {
+            // leak-guard: allow(closed-unparent) This is AdwDialog, not GtkPopover.
+            dialog.connect_closed(|_| {
+                super::send_to_shell(VideoShellInput::ShowSubtitlePreferences);
+            });
+        }
     }
 
     /// The playing video as a paintable that follows each frame, drawn from
@@ -334,6 +343,11 @@ impl VideoShell {
     /// Open the preferences window at Appearance.
     pub(super) fn show_appearance(&self, root: &adw::ApplicationWindow) {
         self.open_preferences(root, OpenAt::Appearance);
+    }
+
+    /// Open the preferences window at Subtitles.
+    pub(super) fn show_subtitle_preferences(&self, root: &adw::ApplicationWindow) {
+        self.open_preferences(root, OpenAt::Subtitles);
     }
 
     /// Open the preferences window bound to the live settings and mpv backend:

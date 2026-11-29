@@ -45,8 +45,9 @@ pub enum AudioPage {
 }
 
 /// The subtitle options over `parent`'s window. `video` is the playing
-/// picture the preview draws on; `on_change` hears every change. The
-/// returned steps follow whether the video plays.
+/// picture the preview draws on; `on_change` hears every change. Returns
+/// the steps, which follow whether the video plays, and the dialog, whose
+/// `connect_closed` hears this opening alone (the dialog is reused).
 pub(crate) fn present_subtitle_options(
     parent: &gtk::Widget,
     mpv: &Arc<MpvBackend>,
@@ -54,7 +55,7 @@ pub(crate) fn present_subtitle_options(
     video: Option<gdk::Paintable>,
     page: SubtitlePage,
     on_change: Rc<dyn Fn()>,
-) -> SpeechSteps {
+) -> (SpeechSteps, big_gtk_kit::dialog::Dialog) {
     let frame = OptionsFrame::new();
     let style = subtitle_look_page::page(settings, mpv, video, Rc::clone(&on_change));
     frame
@@ -83,7 +84,7 @@ pub(crate) fn present_subtitle_options(
     let mpv = Arc::clone(mpv);
     // leak-guard: allow(closed-unparent) This is AdwDialog, not GtkPopover.
     dialog.connect_closed(move |_| mpv.set_sub_visibility(true));
-    steps
+    (steps, dialog)
 }
 
 /// The audio options over `parent`'s window; `on_change` hears every change.
