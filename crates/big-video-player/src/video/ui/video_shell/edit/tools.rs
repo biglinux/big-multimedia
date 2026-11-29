@@ -59,7 +59,7 @@ impl Tool {
             Self::Picture => i18n("Brightness, colors and ready-made looks."),
             Self::Borders => i18n("Crop, turn and mirror the picture."),
             Self::Effects => i18n("Make the picture cleaner or give it a look."),
-            Self::Sound => i18n("Shape the sound and keep it in step with the picture."),
+            Self::Sound => i18n("Shape the sound with the equalizer."),
             Self::Pauses => i18n("Take the silent pauses between words out of the video."),
             Self::Stabilize => i18n("Steady a shaky picture."),
         }
