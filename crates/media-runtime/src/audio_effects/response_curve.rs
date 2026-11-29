@@ -20,8 +20,8 @@ const GRID: [(f64, &str); 5] = [
     (12.0, "+12"),
     (6.0, "+6"),
     (0.0, "0"),
-    (-6.0, "-6"),
-    (-12.0, "-12"),
+    (-6.0, "−6"),
+    (-12.0, "−12"),
 ];
 /// Range name with the first and last band it spans.
 const RANGES: [(&str, usize, usize); 3] = [
@@ -127,13 +127,14 @@ impl Plot {
     }
 }
 
-/// `gain` as the bubble and a screen reader show it: "+5 dB", "-1,5 dB".
+/// `gain` as the bubble and a screen reader show it: "+5 dB", "−1,5 dB",
+/// with the minus sign the sync ruler writes too.
 fn gain_text(gain: f64) -> String {
     let places = usize::from(gain.fract() != 0.0);
     if gain > 0.0 {
         format!("+{} dB", decimal_text(gain, places))
     } else if gain < 0.0 {
-        format!("{} dB", decimal_text(gain, places))
+        format!("−{} dB", decimal_text(-gain, places))
     } else {
         "0 dB".to_owned()
     }
@@ -277,7 +278,7 @@ mod imp {
         fn size_allocate(&self, width: i32, height: i32, _baseline: i32) {
             let curve = self.obj();
             let line = f64::from(curve.create_pango_layout(Some("16k")).pixel_size().1);
-            let gutter = f64::from(curve.create_pango_layout(Some("-12")).pixel_size().0);
+            let gutter = f64::from(curve.create_pango_layout(Some("−12")).pixel_size().0);
             let left = gutter + GUTTER_GAP;
             let plot = Plot {
                 left,
@@ -688,7 +689,7 @@ mod tests {
     #[test]
     fn gain_text_signs_and_halves() {
         assert_eq!(gain_text(5.0), "+5 dB");
-        assert_eq!(gain_text(-1.5), "-1.5 dB");
+        assert_eq!(gain_text(-1.5), "−1.5 dB");
         assert_eq!(gain_text(0.0), "0 dB");
         assert_eq!(gain_text(-0.0), "0 dB");
     }
