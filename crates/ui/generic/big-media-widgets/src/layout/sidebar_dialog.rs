@@ -172,4 +172,11 @@ impl BigSidebarDialog {
     pub fn set_content_title(&self, title: &str) {
         self.content_title.set_title(title);
     }
+
+    /// The content header's title widget, for a handler that must not hold the
+    /// split view (an ancestor of the panes) strongly.
+    #[must_use]
+    pub fn content_title(&self) -> &adw::WindowTitle {
+        &self.content_title
+    }
 }

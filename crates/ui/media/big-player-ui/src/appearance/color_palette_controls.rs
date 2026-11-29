@@ -108,12 +108,12 @@ pub(super) fn colors_page() -> adw::PreferencesPage {
         .build()
 }
 
-/// Untitled: its first row is named "Color Source" already.
+/// Untitled: its first row is named "Theme" already.
 pub(super) fn color_source_group() -> adw::PreferencesGroup {
     adw::PreferencesGroup::new()
 }
 
-/// Adds to `group` the "Color Source" dropdown naming `values` with `labels`,
+/// Adds to `group` the "Theme" dropdown naming `values` with `labels`,
 /// set to `current`, or to `values[fallback]` when `current` is none of them.
 pub(super) fn color_source_row(
     group: &adw::PreferencesGroup,
@@ -127,7 +127,7 @@ pub(super) fn color_source_row(
         .position(|&value| value == current)
         .unwrap_or(fallback);
     let (row, dropdown) = BigDropdownRow::new(
-        BigDropdownRowSpec::new(i18n("Color Source"), labels)
+        BigDropdownRowSpec::new(i18n("Theme"), labels)
             .selected(u32::try_from(selected).unwrap_or(0)),
     )
     .into_parts();

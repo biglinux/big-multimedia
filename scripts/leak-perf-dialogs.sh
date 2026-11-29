@@ -95,8 +95,8 @@ dialog_specs=(
 	"audio_preferences|audio|$binary_directory/big-audio-player|Big Audio Player|win.show-preferences|Preferences|dialog"
 	"audio_appearance|audio|$binary_directory/big-audio-player|Big Audio Player|win.show-appearance|Appearance|window"
 	"audio_equalizer|audio|$binary_directory/big-audio-player|Big Audio Player|win.show-equalizer|Equalizer|window"
-	"video_preferences|video|$binary_directory/big-video-player|Big Video Player|win.preferences|Preferences|dialog"
-	"video_appearance|video|$binary_directory/big-video-player|Big Video Player|win.appearance|Appearance|window"
+	"video_preferences|video|$binary_directory/big-video-player|Big Video Player|win.preferences|Preferences|window"
+	"video_appearance|video|$binary_directory/big-video-player|Big Video Player|win.appearance|Preferences|window"
 )
 
 write_automation_script() {

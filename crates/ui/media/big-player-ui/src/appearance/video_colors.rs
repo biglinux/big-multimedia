@@ -20,6 +20,8 @@ pub fn create_video_colors_page(
 ) -> adw::PreferencesPage {
     let page = colors_page();
     let source_group = color_source_group();
+    // Shape and button groups follow on the video player's Appearance page.
+    source_group.set_title(&i18n("Colors"));
 
     let source_values: [&str; 5] = [
         theme::COLOR_SOURCE_SYSTEM,
@@ -55,7 +57,7 @@ pub fn create_video_colors_page(
         add_switch_row(
             &source_group,
             &i18n("Icon and Text Shadow"),
-            "",
+            &i18n("Helps read the controls over bright scenes"),
             keys::UI_OSD_SHADOW,
             settings,
             move |_| on_changed(),
