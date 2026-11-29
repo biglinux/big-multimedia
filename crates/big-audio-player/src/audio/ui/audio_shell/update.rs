@@ -185,7 +185,10 @@ impl AudioShell {
                 has_items,
             } => {
                 if self.library_generation.is_current(generation) {
-                    self.library.emit(LibraryPanelInput::SetLibraryTree(data));
+                    self.library.emit(LibraryPanelInput::SetLibraryTree {
+                        tree: data,
+                        has_items,
+                    });
                     self.playlist
                         .emit(PlaylistPanelInput::SetLibraryHasItems(has_items));
                 }
