@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 02:16-0300\n"
+"POT-Creation-Date: 2026-11-28 22:38-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -117,9 +117,9 @@ msgstr "Könyvtár"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Equalizer"
 msgstr "Hangszínszabályzó"
 
@@ -304,6 +304,7 @@ msgstr "Kiegyenlítés alapja"
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
 msgstr "Ki"
@@ -1266,6 +1267,7 @@ msgid "Open Audio Files"
 msgstr "Hangfájlok megnyitása"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "Hangfájlok"
 
@@ -1683,6 +1685,7 @@ msgstr "Hangerő növelése"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Audio"
 msgstr "Hang"
@@ -1707,6 +1710,7 @@ msgstr "Másodlagos feliratok be/ki"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Subtitles"
 msgstr "Feliratok"
 
@@ -1815,6 +1819,7 @@ msgid "Files and Playlist"
 msgstr "Fájlok és lejátszólista"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Hangsáv"
@@ -2098,7 +2103,7 @@ msgid "Software contrast-adaptive sharpening that works at any resolution"
 msgstr "Szoftveres kontrasztadaptív élesítés — bármilyen felbontáson működik"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "Szín"
 
@@ -2451,6 +2456,7 @@ msgid "Name"
 msgstr "Név"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Type"
 msgstr "Típus"
 
@@ -2537,29 +2543,8 @@ msgid "Normal"
 msgstr "Normál"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Subtitles early or late"
-msgstr "Felirat korán vagy későn"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When the text shows before or after the speech. More = later"
-msgstr "Amikor a szöveg a beszéd előtt vagy után jelenik meg. Több = később"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Sound early or late"
-msgstr "Hang korán vagy későn"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When voices do not match the lips. More = later"
-msgstr "Amikor a hangok nem illenek az ajkak mozgásához. Több = később"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset to zero"
-msgstr "Nullázás"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "Visszaállítás"
 
@@ -2747,11 +2732,11 @@ msgid "Subtitle Tracks"
 msgstr "Feliratsávok"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "external"
 msgstr "külső"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle"
 msgstr "Felirat"
 
@@ -3175,92 +3160,6 @@ msgid "All in the folder"
 msgstr "Mind a mappában"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Text"
-msgstr "Szöveg"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Size"
-msgstr "Méret"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Bold"
-msgstr "Félkövér"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Thicker letters are easier to read"
-msgstr "A vastagabb betűk könnyebben olvashatók"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Körvonal és árnyék"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "An outline keeps text readable over bright scenes"
-msgstr "A körvonal olvashatóvá teszi a szöveget a világos jeleneteken"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Style"
-msgstr "Stílus"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Solid box"
-msgstr "Tömör doboz"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Box behind the text"
-msgstr "Doboz a szöveg mögött"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Thickness"
-msgstr "Körvonal vastagsága"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Color"
-msgstr "Körvonal színe"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Distance"
-msgstr "Árnyék távolsága"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Color"
-msgstr "Árnyék színe"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "More transparency makes the shadow softer"
-msgstr "Nagyobb átlátszóság lágyabbá teszi az árnyékot"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Position and Size"
-msgstr "Pozíció és méret"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Distance From the Bottom"
-msgstr "Távolság az aljától"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "In pixels"
-msgstr "Képpontban"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow With the Window"
-msgstr "Növekedés az ablakkal"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Larger windows show larger subtitles"
-msgstr "A nagyobb ablakok nagyobb feliratokat jelenítenek meg"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow Styled Subtitles Too"
-msgstr "A stílusos feliratok is növekedjenek"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Also resize styled ASS/SSA subtitles, common in anime"
-msgstr ""
-"A stílusos ASS/SSA feliratokat is átméretezi, amelyek gyakoriak az animékben"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Sound Descriptions"
 msgstr "Hangleírások"
 
@@ -3307,10 +3206,6 @@ msgstr "Megjelenítés szürkén"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Replaces colored subtitles with gray ones"
 msgstr "A színes feliratokat szürkékre cseréli"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Font"
-msgstr "Betűtípus"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
@@ -3395,6 +3290,295 @@ msgstr "Egyszerű megjelenítés"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Turns off effects and shaders for very old graphics cards"
 msgstr "Kikapcsolja az effekteket és a shadereket nagyon régi videokártyákhoz"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Style"
+msgstr "Stílus"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Sync"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle Options"
+msgstr "Feliratfájlok"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Audio Options"
+msgstr "Hangkimenet"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle delay"
+msgstr "Feliratfolyam"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitles on time"
+msgstr "Feliratfájlok"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s late"
+msgstr "A feliratok {seconds} mp-et késnek"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s early"
+msgstr "A feliratok {seconds} mp-et sietnek"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "For this video only. While you adjust, the video shows through."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound delay"
+msgstr "Hang"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound on time"
+msgstr "Hangrendszer"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s late"
+msgstr "A hang {seconds} mp-et késik"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s early"
+msgstr "A hang {seconds} mp-et siet"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid ""
+"Watch the lips of whoever speaks while you adjust: the video shows through. "
+"For this video only."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, rust-format
+msgid "{delay} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Earlier"
+msgstr "Korábban"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Later"
+msgstr "Később"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Drag the ruler, scroll, or use the arrow keys"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Fix It by the Speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes after the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Show the Next Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes before the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Repeat the Last Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/color_choices.rs
+#, fuzzy
+msgid "Other Color…"
+msgstr "Körvonal színe"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Yellow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Cyan"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Green"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Pink"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Dark Blue"
+msgstr "Sötétebb"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Nobody leaves here before sunrise."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Back to the Classic Style"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Thickness"
+msgstr "Körvonal vastagsága"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Outline Color"
+msgstr "Körvonal színe"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Background Color"
+msgstr "Háttérszín"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background Size"
+msgstr "Háttér átlátszatlansága"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Space around the text"
+msgstr "Doboz a szöveg mögött"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Shadow"
+msgstr "Árnyék színe"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "How far the shadow falls"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "Szöveg"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "Betűtípus"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Border"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Position"
+msgstr "Keresési pozíció"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Grow With the Window"
+msgstr "Növekedés az ablakkal"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Larger windows show larger subtitles"
+msgstr "A nagyobb ablakok nagyobb feliratokat jelenítenek meg"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Custom"
+msgstr "Egyéni"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Size"
+msgstr "Méret"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Height"
+msgstr "Jobb"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Distance from the bottom of the video"
+msgstr "Távolság az aljától"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Bold"
+msgstr "Félkövér"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Thicker letters are easier to read"
+msgstr "A vastagabb betűk könnyebben olvashatók"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Outline"
+msgstr "Körvonal színe"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background"
+msgstr "Háttérszín"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Classic"
+msgstr "Klasszikus"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Dark Background"
+msgstr "Albumborító háttér"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "With Shadow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "High Contrast"
+msgstr "Nagy kontrasztú szöveg"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play Next"
@@ -3613,6 +3797,7 @@ msgid "Showing the first {}. Type more to narrow the search."
 msgstr "Az első {} megjelenítése. Gépeljen többet a keresés szűkítéséhez."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back"
 msgstr "Vissza"
@@ -3689,40 +3874,51 @@ msgid "Seek preview"
 msgstr "Keresési előnézet"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File…"
-msgstr "Feliratfájl betöltése…"
+#, fuzzy
+msgid "Import Subtitle…"
+msgstr "Fájl importálása…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Primary Subtitles"
-msgstr "Elsődleges feliratok"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Subtitles"
-msgstr "Feliratok kikapcsolása"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Secondary Subtitles"
+#, fuzzy
+msgid "Second Subtitle"
 msgstr "Másodlagos feliratok"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Secondary Subtitles"
-msgstr "Másodlagos feliratok kikapcsolása"
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Subtitle Options…"
+msgstr "Feliratfájlok"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File"
-msgstr "Feliratfájl betöltése"
+#, fuzzy
+msgid "Import Audio…"
+msgstr "Fájl importálása…"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Audio Options…"
+msgstr "Hangkimenet"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgctxt "media track"
+msgid "Imported"
+msgstr "Importálva"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Subtitle"
+msgstr "Következő felirat"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "Feliratfájlok"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Earlier"
-msgstr "Korábban"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Later"
-msgstr "Később"
+#, fuzzy
+msgid "Import Audio"
+msgstr "Importálva"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -3795,26 +3991,6 @@ msgstr "Szélek levágva"
 #, rust-format
 msgid "Speed {speed}×"
 msgstr "Sebesség {speed}×"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s late"
-msgstr "A hang {seconds} mp-et késik"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s early"
-msgstr "A hang {seconds} mp-et siet"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s late"
-msgstr "A feliratok {seconds} mp-et késnek"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s early"
-msgstr "A feliratok {seconds} mp-et sietnek"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4213,21 +4389,10 @@ msgid "Profile"
 msgstr "Profil"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-#, rust-format
-msgid "Equalizer, {band}"
-msgstr "Hangszínszabályzó, {band}"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass"
-msgstr "Mély"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Mids"
-msgstr "Közép"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Highs"
-msgstr "Magas"
+msgid ""
+"Choose a profile or drag the points. The arrow keys move the focused point "
+"too."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Join both sides in the filter"
@@ -4286,6 +4451,23 @@ msgstr "Nagyon szigorú"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Voice detection"
 msgstr "Hangérzékelés"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Bass"
+msgstr "Mély"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Mids"
+msgstr "Közép"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Highs"
+msgstr "Magas"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Hangszínszabályzó, {band}"
 
 #: crates/media-runtime/src/cast/daemon.rs
 msgid "BigNetScreen returned an incompatible reply"
@@ -4846,10 +5028,6 @@ msgid "High Contrast Text"
 msgstr "Nagy kontrasztú szöveg"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Custom"
-msgstr "Egyéni"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Light"
 msgstr "Világos"
 
@@ -4872,10 +5050,6 @@ msgstr "Színforrás"
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
 msgstr "Színes előbeállítás"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Background Color"
-msgstr "Háttérszín"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Font Color"
@@ -5376,6 +5550,73 @@ msgstr "Vágási idők szerkesztése"
 msgid "Remove this cut"
 msgstr "Vágás eltávolítása"
 
+#, fuzzy
+#~ msgid "imported"
+#~ msgstr "Importálva"
+
+#, fuzzy
+#~ msgid "Audio files"
+#~ msgstr "Hangfájlok"
+
+#~ msgid "Subtitles early or late"
+#~ msgstr "Felirat korán vagy későn"
+
+#~ msgid "When the text shows before or after the speech. More = later"
+#~ msgstr "Amikor a szöveg a beszéd előtt vagy után jelenik meg. Több = később"
+
+#~ msgid "Sound early or late"
+#~ msgstr "Hang korán vagy későn"
+
+#~ msgid "When voices do not match the lips. More = later"
+#~ msgstr "Amikor a hangok nem illenek az ajkak mozgásához. Több = később"
+
+#~ msgid "Reset to zero"
+#~ msgstr "Nullázás"
+
+#~ msgid "Outline and shadow"
+#~ msgstr "Körvonal és árnyék"
+
+#~ msgid "An outline keeps text readable over bright scenes"
+#~ msgstr "A körvonal olvashatóvá teszi a szöveget a világos jeleneteken"
+
+#~ msgid "Solid box"
+#~ msgstr "Tömör doboz"
+
+#~ msgid "Shadow Distance"
+#~ msgstr "Árnyék távolsága"
+
+#~ msgid "More transparency makes the shadow softer"
+#~ msgstr "Nagyobb átlátszóság lágyabbá teszi az árnyékot"
+
+#~ msgid "Position and Size"
+#~ msgstr "Pozíció és méret"
+
+#~ msgid "In pixels"
+#~ msgstr "Képpontban"
+
+#~ msgid "Grow Styled Subtitles Too"
+#~ msgstr "A stílusos feliratok is növekedjenek"
+
+#~ msgid "Also resize styled ASS/SSA subtitles, common in anime"
+#~ msgstr ""
+#~ "A stílusos ASS/SSA feliratokat is átméretezi, amelyek gyakoriak az "
+#~ "animékben"
+
+#~ msgid "Load Subtitle File…"
+#~ msgstr "Feliratfájl betöltése…"
+
+#~ msgid "Primary Subtitles"
+#~ msgstr "Elsődleges feliratok"
+
+#~ msgid "Disable Subtitles"
+#~ msgstr "Feliratok kikapcsolása"
+
+#~ msgid "Disable Secondary Subtitles"
+#~ msgstr "Másodlagos feliratok kikapcsolása"
+
+#~ msgid "Load Subtitle File"
+#~ msgstr "Feliratfájl betöltése"
+
 #~ msgid "Preferences"
 #~ msgstr "Beállítások"
 
@@ -5446,9 +5687,6 @@ msgstr "Vágás eltávolítása"
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Csökkentse az átlátszatlanságot lágyabb árnyékhoz"
 
-#~ msgid "Background Opacity"
-#~ msgstr "Háttér átlátszatlansága"
-
 #~ msgid "Menu Opacity"
 #~ msgstr "Menü átlátszatlansága"
 
@@ -5496,9 +5734,6 @@ msgstr "Vágás eltávolítása"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "Körvonal és árnyék"
-
-#~ msgid "Seek Position"
-#~ msgstr "Keresési pozíció"
 
 #~ msgid "Preset:"
 #~ msgstr "Előbeállítás:"

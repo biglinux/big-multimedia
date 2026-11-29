@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 02:16-0300\n"
+"POT-Creation-Date: 2026-11-28 22:38-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -118,9 +118,9 @@ msgstr "ライブラリ"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Equalizer"
 msgstr "イコライザー"
 
@@ -305,6 +305,7 @@ msgstr "均一化の基準"
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
 msgstr "オフ"
@@ -1255,6 +1256,7 @@ msgid "Open Audio Files"
 msgstr "オーディオファイルを開く"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "オーディオファイル"
 
@@ -1670,6 +1672,7 @@ msgstr "音量を上げる"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Audio"
 msgstr "オーディオ"
@@ -1694,6 +1697,7 @@ msgstr "副字幕を切り替え"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Subtitles"
 msgstr "字幕"
 
@@ -1802,6 +1806,7 @@ msgid "Files and Playlist"
 msgstr "ファイルとプレイリスト"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "オーディオトラック"
@@ -2084,7 +2089,7 @@ msgstr ""
 "ソフトウェアによるコントラスト適応型シャープ化。どの解像度でも動作します"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "色"
 
@@ -2437,6 +2442,7 @@ msgid "Name"
 msgstr "名前"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Type"
 msgstr "種類"
 
@@ -2523,31 +2529,8 @@ msgid "Normal"
 msgstr "標準"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Subtitles early or late"
-msgstr "字幕が早い/遅い"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When the text shows before or after the speech. More = later"
-msgstr ""
-"字幕が音声より先に、または後に表示されるタイミングです。値が大きいほど遅くな"
-"ります"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Sound early or late"
-msgstr "音が早い/遅い"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When voices do not match the lips. More = later"
-msgstr "声と口の動きが合わないときに調整します。値が大きいほど遅くなります"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset to zero"
-msgstr "ゼロに戻す"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "リセット"
 
@@ -2735,11 +2718,11 @@ msgid "Subtitle Tracks"
 msgstr "字幕トラック"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "external"
 msgstr "外部"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle"
 msgstr "字幕"
 
@@ -3162,91 +3145,6 @@ msgid "All in the folder"
 msgstr "フォルダー内のすべて"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Text"
-msgstr "テキスト"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Size"
-msgstr "サイズ"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Bold"
-msgstr "太字"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Thicker letters are easier to read"
-msgstr "太い文字のほうが読みやすくなります"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "縁取りと影"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "An outline keeps text readable over bright scenes"
-msgstr "縁取りがあると、明るいシーンでも文字が読みやすくなります"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Style"
-msgstr "スタイル"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Solid box"
-msgstr "塗りつぶしボックス"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Box behind the text"
-msgstr "文字の背後にボックスを表示"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Thickness"
-msgstr "縁取りの太さ"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Color"
-msgstr "縁取りの色"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Distance"
-msgstr "影の距離"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Color"
-msgstr "影の色"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "More transparency makes the shadow softer"
-msgstr "透明度を上げると、影がやわらかくなります"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Position and Size"
-msgstr "位置とサイズ"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Distance From the Bottom"
-msgstr "下端からの距離"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "In pixels"
-msgstr "ピクセル単位"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow With the Window"
-msgstr "ウィンドウに合わせて拡大"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Larger windows show larger subtitles"
-msgstr "ウィンドウが大きいほど、字幕も大きく表示されます"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow Styled Subtitles Too"
-msgstr "スタイル付き字幕も拡大"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Also resize styled ASS/SSA subtitles, common in anime"
-msgstr "アニメでよく使われる、スタイル付きの ASS/SSA 字幕のサイズも変更します"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Sound Descriptions"
 msgstr "音の説明"
 
@@ -3292,10 +3190,6 @@ msgstr "グレーで表示"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Replaces colored subtitles with gray ones"
 msgstr "色付きの字幕をグレーの字幕に置き換えます"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Font"
-msgstr "フォント"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
@@ -3380,6 +3274,295 @@ msgstr "シンプルなレンダリング"
 msgid "Turns off effects and shaders for very old graphics cards"
 msgstr ""
 "非常に古いグラフィックスカード向けに、エフェクトとシェーダーを無効にします"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Style"
+msgstr "スタイル"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Sync"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle Options"
+msgstr "字幕ファイル"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Audio Options"
+msgstr "オーディオ出力"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle delay"
+msgstr "字幕ストリーム"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitles on time"
+msgstr "字幕ファイル"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s late"
+msgstr "字幕が {seconds} 秒遅れています"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s early"
+msgstr "字幕が {seconds} 秒早まっています"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "For this video only. While you adjust, the video shows through."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound delay"
+msgstr "サウンド"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound on time"
+msgstr "サウンドシステム"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s late"
+msgstr "音が {seconds} 秒遅れています"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s early"
+msgstr "音が {seconds} 秒早まっています"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid ""
+"Watch the lips of whoever speaks while you adjust: the video shows through. "
+"For this video only."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, rust-format
+msgid "{delay} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Earlier"
+msgstr "早く"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Later"
+msgstr "遅く"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Drag the ruler, scroll, or use the arrow keys"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Fix It by the Speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes after the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Show the Next Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes before the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Repeat the Last Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/color_choices.rs
+#, fuzzy
+msgid "Other Color…"
+msgstr "縁取りの色"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Yellow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Cyan"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Green"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Pink"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Dark Blue"
+msgstr "より暗く"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Nobody leaves here before sunrise."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Back to the Classic Style"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Thickness"
+msgstr "縁取りの太さ"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Outline Color"
+msgstr "縁取りの色"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Background Color"
+msgstr "背景色"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background Size"
+msgstr "背景の不透明度"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Space around the text"
+msgstr "文字の背後にボックスを表示"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Shadow"
+msgstr "影の色"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "How far the shadow falls"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "テキスト"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "フォント"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Border"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Position"
+msgstr "シーク位置"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Grow With the Window"
+msgstr "ウィンドウに合わせて拡大"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Larger windows show larger subtitles"
+msgstr "ウィンドウが大きいほど、字幕も大きく表示されます"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Custom"
+msgstr "カスタム"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Size"
+msgstr "サイズ"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Height"
+msgstr "右"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Distance from the bottom of the video"
+msgstr "下端からの距離"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Bold"
+msgstr "太字"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Thicker letters are easier to read"
+msgstr "太い文字のほうが読みやすくなります"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Outline"
+msgstr "縁取りの色"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background"
+msgstr "背景色"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Classic"
+msgstr "クラシック"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Dark Background"
+msgstr "アルバムアートの背景"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "With Shadow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "High Contrast"
+msgstr "ハイコントラストのテキスト"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play Next"
@@ -3594,6 +3777,7 @@ msgid "Showing the first {}. Type more to narrow the search."
 msgstr "先頭の {} 件を表示しています。さらに入力して検索を絞り込んでください。"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back"
 msgstr "戻る"
@@ -3670,40 +3854,51 @@ msgid "Seek preview"
 msgstr "シークのプレビュー"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File…"
-msgstr "字幕ファイルを読み込み…"
+#, fuzzy
+msgid "Import Subtitle…"
+msgstr "ファイルをインポート…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Primary Subtitles"
-msgstr "主字幕"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Subtitles"
-msgstr "字幕を無効にする"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Secondary Subtitles"
+#, fuzzy
+msgid "Second Subtitle"
 msgstr "副字幕"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Secondary Subtitles"
-msgstr "副字幕を無効にする"
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Subtitle Options…"
+msgstr "字幕ファイル"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File"
-msgstr "字幕ファイルを読み込み"
+#, fuzzy
+msgid "Import Audio…"
+msgstr "ファイルをインポート…"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Audio Options…"
+msgstr "オーディオ出力"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgctxt "media track"
+msgid "Imported"
+msgstr "インポート済み"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Subtitle"
+msgstr "次の字幕"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "字幕ファイル"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Earlier"
-msgstr "早く"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Later"
-msgstr "遅く"
+#, fuzzy
+msgid "Import Audio"
+msgstr "インポート済み"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -3775,26 +3970,6 @@ msgstr "端を切り取りました"
 #, rust-format
 msgid "Speed {speed}×"
 msgstr "速度 {speed}×"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s late"
-msgstr "音が {seconds} 秒遅れています"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s early"
-msgstr "音が {seconds} 秒早まっています"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s late"
-msgstr "字幕が {seconds} 秒遅れています"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s early"
-msgstr "字幕が {seconds} 秒早まっています"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4188,21 +4363,10 @@ msgid "Profile"
 msgstr "プロファイル"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-#, rust-format
-msgid "Equalizer, {band}"
-msgstr "イコライザー、{band}"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass"
-msgstr "低音"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Mids"
-msgstr "中音"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Highs"
-msgstr "高音"
+msgid ""
+"Choose a profile or drag the points. The arrow keys move the focused point "
+"too."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Join both sides in the filter"
@@ -4261,6 +4425,23 @@ msgstr "非常に厳格"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Voice detection"
 msgstr "音声検出"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Bass"
+msgstr "低音"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Mids"
+msgstr "中音"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Highs"
+msgstr "高音"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "イコライザー、{band}"
 
 #: crates/media-runtime/src/cast/daemon.rs
 msgid "BigNetScreen returned an incompatible reply"
@@ -4814,10 +4995,6 @@ msgid "High Contrast Text"
 msgstr "ハイコントラストのテキスト"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Custom"
-msgstr "カスタム"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Light"
 msgstr "ライト"
 
@@ -4840,10 +5017,6 @@ msgstr "カラーソース"
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
 msgstr "カラープリセット"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Background Color"
-msgstr "背景色"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Font Color"
@@ -5344,6 +5517,74 @@ msgstr "カットの時間を編集"
 msgid "Remove this cut"
 msgstr "このカットを削除"
 
+#, fuzzy
+#~ msgid "imported"
+#~ msgstr "インポート済み"
+
+#, fuzzy
+#~ msgid "Audio files"
+#~ msgstr "オーディオファイル"
+
+#~ msgid "Subtitles early or late"
+#~ msgstr "字幕が早い/遅い"
+
+#~ msgid "When the text shows before or after the speech. More = later"
+#~ msgstr ""
+#~ "字幕が音声より先に、または後に表示されるタイミングです。値が大きいほど遅く"
+#~ "なります"
+
+#~ msgid "Sound early or late"
+#~ msgstr "音が早い/遅い"
+
+#~ msgid "When voices do not match the lips. More = later"
+#~ msgstr "声と口の動きが合わないときに調整します。値が大きいほど遅くなります"
+
+#~ msgid "Reset to zero"
+#~ msgstr "ゼロに戻す"
+
+#~ msgid "Outline and shadow"
+#~ msgstr "縁取りと影"
+
+#~ msgid "An outline keeps text readable over bright scenes"
+#~ msgstr "縁取りがあると、明るいシーンでも文字が読みやすくなります"
+
+#~ msgid "Solid box"
+#~ msgstr "塗りつぶしボックス"
+
+#~ msgid "Shadow Distance"
+#~ msgstr "影の距離"
+
+#~ msgid "More transparency makes the shadow softer"
+#~ msgstr "透明度を上げると、影がやわらかくなります"
+
+#~ msgid "Position and Size"
+#~ msgstr "位置とサイズ"
+
+#~ msgid "In pixels"
+#~ msgstr "ピクセル単位"
+
+#~ msgid "Grow Styled Subtitles Too"
+#~ msgstr "スタイル付き字幕も拡大"
+
+#~ msgid "Also resize styled ASS/SSA subtitles, common in anime"
+#~ msgstr ""
+#~ "アニメでよく使われる、スタイル付きの ASS/SSA 字幕のサイズも変更します"
+
+#~ msgid "Load Subtitle File…"
+#~ msgstr "字幕ファイルを読み込み…"
+
+#~ msgid "Primary Subtitles"
+#~ msgstr "主字幕"
+
+#~ msgid "Disable Subtitles"
+#~ msgstr "字幕を無効にする"
+
+#~ msgid "Disable Secondary Subtitles"
+#~ msgstr "副字幕を無効にする"
+
+#~ msgid "Load Subtitle File"
+#~ msgstr "字幕ファイルを読み込み"
+
 #~ msgid "Preferences"
 #~ msgstr "設定"
 
@@ -5413,9 +5654,6 @@ msgstr "このカットを削除"
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "不透明度を下げると、影がやわらかくなります"
 
-#~ msgid "Background Opacity"
-#~ msgstr "背景の不透明度"
-
 #~ msgid "Menu Opacity"
 #~ msgstr "メニューの不透明度"
 
@@ -5463,9 +5701,6 @@ msgstr "このカットを削除"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "縁取りと影"
-
-#~ msgid "Seek Position"
-#~ msgstr "シーク位置"
 
 #~ msgid "Preset:"
 #~ msgstr "プリセット:"

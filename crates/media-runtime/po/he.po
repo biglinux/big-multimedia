@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 02:16-0300\n"
+"POT-Creation-Date: 2026-11-28 22:38-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -117,9 +117,9 @@ msgstr "ספרייה"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Equalizer"
 msgstr "אקולייזר"
 
@@ -304,6 +304,7 @@ msgstr "איזון לפי"
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
 msgstr "כבוי"
@@ -1231,6 +1232,7 @@ msgid "Open Audio Files"
 msgstr "פתיחת קובצי שמע"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "קובצי שמע"
 
@@ -1639,6 +1641,7 @@ msgstr "הגברת עוצמת הקול"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Audio"
 msgstr "שמע"
@@ -1663,6 +1666,7 @@ msgstr "החלפת מצב כתוביות משניות"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Subtitles"
 msgstr "כתוביות"
 
@@ -1771,6 +1775,7 @@ msgid "Files and Playlist"
 msgstr "קבצים ורשימת השמעה"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "רצועת שמע"
@@ -2046,7 +2051,7 @@ msgid "Software contrast-adaptive sharpening that works at any resolution"
 msgstr "חידוד תוכנתי מותאם ניגודיות — פועל בכל רזולוציה"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "צבע"
 
@@ -2395,6 +2400,7 @@ msgid "Name"
 msgstr "שם"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Type"
 msgstr "סוג"
 
@@ -2480,29 +2486,8 @@ msgid "Normal"
 msgstr "רגיל"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Subtitles early or late"
-msgstr "כתוביות מוקדמות או מאוחרות"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When the text shows before or after the speech. More = later"
-msgstr "מתי הטקסט מופיע לפני הדיבור או אחריו. יותר = מאוחר יותר"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Sound early or late"
-msgstr "קול מוקדם או מאוחר"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When voices do not match the lips. More = later"
-msgstr "כשהקולות אינם תואמים לשפתיים. יותר = מאוחר יותר"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset to zero"
-msgstr "איפוס לאפס"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "Reset"
 msgstr "איפוס"
 
@@ -2690,11 +2675,11 @@ msgid "Subtitle Tracks"
 msgstr "רצועות כתוביות"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "external"
 msgstr "חיצונית"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle"
 msgstr "כתובית"
 
@@ -3104,91 +3089,6 @@ msgid "All in the folder"
 msgstr "כולם בתיקייה"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Text"
-msgstr "טקסט"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Size"
-msgstr "גודל"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Bold"
-msgstr "מודגש"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Thicker letters are easier to read"
-msgstr "אותיות עבות קלות יותר לקריאה"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "קו מתאר וצל"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "An outline keeps text readable over bright scenes"
-msgstr "קו מתאר שומר על קריאות הטקסט בסצנות בהירות"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Style"
-msgstr "סגנון"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Solid box"
-msgstr "תיבה אחידה"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Box behind the text"
-msgstr "תיבה מאחורי הטקסט"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Thickness"
-msgstr "עובי קו המתאר"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Color"
-msgstr "צבע קו המתאר"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Distance"
-msgstr "מרחק הצל"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Color"
-msgstr "צבע הצל"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "More transparency makes the shadow softer"
-msgstr "יותר שקיפות מרככת את הצל"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Position and Size"
-msgstr "מיקום וגודל"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Distance From the Bottom"
-msgstr "מרחק מהתחתית"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "In pixels"
-msgstr "בפיקסלים"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow With the Window"
-msgstr "גדילה יחד עם החלון"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Larger windows show larger subtitles"
-msgstr "חלונות גדולים יותר מציגים כתוביות גדולות יותר"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow Styled Subtitles Too"
-msgstr "גם כתוביות מעוצבות יגדלו"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Also resize styled ASS/SSA subtitles, common in anime"
-msgstr "משנה גם את גודל כתוביות ASS/SSA מעוצבות, נפוצות באנימה"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Sound Descriptions"
 msgstr "תיאורי צלילים"
 
@@ -3233,10 +3133,6 @@ msgstr "הצגה באפור"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Replaces colored subtitles with gray ones"
 msgstr "מחליף כתוביות צבעוניות באפורות"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Font"
-msgstr "גופן"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
@@ -3316,6 +3212,295 @@ msgstr "רינדור פשוט"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Turns off effects and shaders for very old graphics cards"
 msgstr "מכבה אפקטים ושיידרים עבור כרטיסי מסך ישנים מאוד"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Style"
+msgstr "סגנון"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Sync"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle Options"
+msgstr "קובצי כתוביות"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Audio Options"
+msgstr "פלט שמע"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle delay"
+msgstr "זרם כתוביות"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitles on time"
+msgstr "קובצי כתוביות"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s late"
+msgstr "הכתוביות מאוחרות ב-{seconds} שנ׳"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s early"
+msgstr "הכתוביות מוקדמות ב-{seconds} שנ׳"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "For this video only. While you adjust, the video shows through."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound delay"
+msgstr "צליל"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound on time"
+msgstr "מערכת שמע"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s late"
+msgstr "הקול מאוחר ב-{seconds} שנ׳"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s early"
+msgstr "הקול מוקדם ב-{seconds} שנ׳"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid ""
+"Watch the lips of whoever speaks while you adjust: the video shows through. "
+"For this video only."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, rust-format
+msgid "{delay} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Earlier"
+msgstr "מוקדם יותר"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Later"
+msgstr "מאוחר יותר"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Drag the ruler, scroll, or use the arrow keys"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Fix It by the Speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes after the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Show the Next Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes before the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Repeat the Last Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/color_choices.rs
+#, fuzzy
+msgid "Other Color…"
+msgstr "צבע קו המתאר"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Yellow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Cyan"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Green"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Pink"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Dark Blue"
+msgstr "כהה יותר"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Nobody leaves here before sunrise."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Back to the Classic Style"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Thickness"
+msgstr "עובי קו המתאר"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Outline Color"
+msgstr "צבע קו המתאר"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Background Color"
+msgstr "צבע רקע"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background Size"
+msgstr "אטימות הרקע"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Space around the text"
+msgstr "תיבה מאחורי הטקסט"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Shadow"
+msgstr "צבע הצל"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "How far the shadow falls"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "טקסט"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "גופן"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Border"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Position"
+msgstr "מיקום חיפוש"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Grow With the Window"
+msgstr "גדילה יחד עם החלון"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Larger windows show larger subtitles"
+msgstr "חלונות גדולים יותר מציגים כתוביות גדולות יותר"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Custom"
+msgstr "מותאם אישית"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Size"
+msgstr "גודל"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Height"
+msgstr "ימין"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Distance from the bottom of the video"
+msgstr "מרחק מהתחתית"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Bold"
+msgstr "מודגש"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Thicker letters are easier to read"
+msgstr "אותיות עבות קלות יותר לקריאה"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Outline"
+msgstr "צבע קו המתאר"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background"
+msgstr "צבע רקע"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Classic"
+msgstr "קלאסי"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Dark Background"
+msgstr "רקע מעטיפת האלבום"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "With Shadow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "High Contrast"
+msgstr "טקסט בניגודיות גבוהה"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play Next"
@@ -3540,6 +3725,7 @@ msgid "Showing the first {}. Type more to narrow the search."
 msgstr "מוצגים ה-{} הראשונים. הקלידו עוד כדי לצמצם את החיפוש."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back"
 msgstr "חזרה"
@@ -3618,40 +3804,51 @@ msgid "Seek preview"
 msgstr "תצוגה מקדימה של דילוג"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File…"
-msgstr "טעינת קובץ כתוביות…"
+#, fuzzy
+msgid "Import Subtitle…"
+msgstr "ייבוא קובץ…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Primary Subtitles"
-msgstr "כתוביות ראשיות"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Subtitles"
-msgstr "השבתת כתוביות"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Secondary Subtitles"
+#, fuzzy
+msgid "Second Subtitle"
 msgstr "כתוביות משניות"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Secondary Subtitles"
-msgstr "השבתת כתוביות משניות"
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Subtitle Options…"
+msgstr "קובצי כתוביות"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File"
-msgstr "טעינת קובץ כתוביות"
+#, fuzzy
+msgid "Import Audio…"
+msgstr "ייבוא קובץ…"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Audio Options…"
+msgstr "פלט שמע"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgctxt "media track"
+msgid "Imported"
+msgstr "יובאו"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Subtitle"
+msgstr "הכתובית הבאה"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "קובצי כתוביות"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Earlier"
-msgstr "מוקדם יותר"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Later"
-msgstr "מאוחר יותר"
+#, fuzzy
+msgid "Import Audio"
+msgstr "יובאו"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -3726,26 +3923,6 @@ msgstr "הקצוות נחתכו"
 #, rust-format
 msgid "Speed {speed}×"
 msgstr "מהירות {speed}×"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s late"
-msgstr "הקול מאוחר ב-{seconds} שנ׳"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s early"
-msgstr "הקול מוקדם ב-{seconds} שנ׳"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s late"
-msgstr "הכתוביות מאוחרות ב-{seconds} שנ׳"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s early"
-msgstr "הכתוביות מוקדמות ב-{seconds} שנ׳"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4137,21 +4314,10 @@ msgid "Profile"
 msgstr "פרופיל"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-#, rust-format
-msgid "Equalizer, {band}"
-msgstr "אקולייזר, {band}"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass"
-msgstr "בס"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Mids"
-msgstr "אמצעיים"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Highs"
-msgstr "גבהים"
+msgid ""
+"Choose a profile or drag the points. The arrow keys move the focused point "
+"too."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Join both sides in the filter"
@@ -4210,6 +4376,23 @@ msgstr "מחמיר מאוד"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Voice detection"
 msgstr "זיהוי קול"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Bass"
+msgstr "בס"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Mids"
+msgstr "אמצעיים"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Highs"
+msgstr "גבהים"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "אקולייזר, {band}"
 
 #: crates/media-runtime/src/cast/daemon.rs
 msgid "BigNetScreen returned an incompatible reply"
@@ -4762,10 +4945,6 @@ msgid "High Contrast Text"
 msgstr "טקסט בניגודיות גבוהה"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Custom"
-msgstr "מותאם אישית"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Light"
 msgstr "בהיר"
 
@@ -4788,10 +4967,6 @@ msgstr "מקור הצבעים"
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
 msgstr "ערכת צבעים מוכנה"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Background Color"
-msgstr "צבע רקע"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Font Color"
@@ -5280,6 +5455,71 @@ msgstr "עריכת זמני החיתוך"
 msgid "Remove this cut"
 msgstr "הסרת חיתוך זה"
 
+#, fuzzy
+#~ msgid "imported"
+#~ msgstr "יובאו"
+
+#, fuzzy
+#~ msgid "Audio files"
+#~ msgstr "קובצי שמע"
+
+#~ msgid "Subtitles early or late"
+#~ msgstr "כתוביות מוקדמות או מאוחרות"
+
+#~ msgid "When the text shows before or after the speech. More = later"
+#~ msgstr "מתי הטקסט מופיע לפני הדיבור או אחריו. יותר = מאוחר יותר"
+
+#~ msgid "Sound early or late"
+#~ msgstr "קול מוקדם או מאוחר"
+
+#~ msgid "When voices do not match the lips. More = later"
+#~ msgstr "כשהקולות אינם תואמים לשפתיים. יותר = מאוחר יותר"
+
+#~ msgid "Reset to zero"
+#~ msgstr "איפוס לאפס"
+
+#~ msgid "Outline and shadow"
+#~ msgstr "קו מתאר וצל"
+
+#~ msgid "An outline keeps text readable over bright scenes"
+#~ msgstr "קו מתאר שומר על קריאות הטקסט בסצנות בהירות"
+
+#~ msgid "Solid box"
+#~ msgstr "תיבה אחידה"
+
+#~ msgid "Shadow Distance"
+#~ msgstr "מרחק הצל"
+
+#~ msgid "More transparency makes the shadow softer"
+#~ msgstr "יותר שקיפות מרככת את הצל"
+
+#~ msgid "Position and Size"
+#~ msgstr "מיקום וגודל"
+
+#~ msgid "In pixels"
+#~ msgstr "בפיקסלים"
+
+#~ msgid "Grow Styled Subtitles Too"
+#~ msgstr "גם כתוביות מעוצבות יגדלו"
+
+#~ msgid "Also resize styled ASS/SSA subtitles, common in anime"
+#~ msgstr "משנה גם את גודל כתוביות ASS/SSA מעוצבות, נפוצות באנימה"
+
+#~ msgid "Load Subtitle File…"
+#~ msgstr "טעינת קובץ כתוביות…"
+
+#~ msgid "Primary Subtitles"
+#~ msgstr "כתוביות ראשיות"
+
+#~ msgid "Disable Subtitles"
+#~ msgstr "השבתת כתוביות"
+
+#~ msgid "Disable Secondary Subtitles"
+#~ msgstr "השבתת כתוביות משניות"
+
+#~ msgid "Load Subtitle File"
+#~ msgstr "טעינת קובץ כתוביות"
+
 #~ msgid "Preferences"
 #~ msgstr "העדפות"
 
@@ -5343,9 +5583,6 @@ msgstr "הסרת חיתוך זה"
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "הפחיתו את האטימות לצל רך יותר"
 
-#~ msgid "Background Opacity"
-#~ msgstr "אטימות הרקע"
-
 #~ msgid "Menu Opacity"
 #~ msgstr "אטימות התפריט"
 
@@ -5393,9 +5630,6 @@ msgstr "הסרת חיתוך זה"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "קו מתאר וצל"
-
-#~ msgid "Seek Position"
-#~ msgstr "מיקום חיפוש"
 
 #~ msgid "Preset:"
 #~ msgstr "הגדרה מוכנה:"

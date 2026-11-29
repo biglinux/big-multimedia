@@ -57,6 +57,10 @@ crates/big-video-player/src/video/ui/preferences/general.rs
 crates/big-video-player/src/video/ui/preferences/mod.rs
 crates/big-video-player/src/video/ui/preferences/subtitles.rs
 crates/big-video-player/src/video/ui/preferences/video.rs
+crates/big-video-player/src/video/ui/track_options.rs
+crates/big-video-player/src/video/ui/track_options/color_choices.rs
+crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -88,6 +92,7 @@ crates/big-video-player/src/video/ui/video_shell/trim/run.rs
 crates/big-video-player/src/video/ui/video_shell/tv.rs
 crates/media-runtime/src/audio_effects/equalizer.rs
 crates/media-runtime/src/audio_effects/mod.rs
+crates/media-runtime/src/audio_effects/response_curve.rs
 crates/media-runtime/src/cast/daemon.rs
 crates/media-runtime/src/cast/tv.rs
 crates/media-runtime/src/cast/tv/card.rs
