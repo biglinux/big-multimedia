@@ -230,7 +230,8 @@ impl Component for VideoShell {
         // normal and offer HDR for a grey picture, without covering video.
         let adjustments_pill = gtk::Button::builder()
             .action_name("win.settings")
-            .css_classes(["header-pill"])
+            .css_classes(["header-pill", "caption-heading"])
+            .valign(gtk::Align::Center)
             .visible(false)
             .build();
         let hdr_hint = gtk::Button::builder()
@@ -238,7 +239,8 @@ impl Component for VideoShell {
             .tooltip_text(i18n(
                 "Does the picture look grey and washed out? Click to use HDR colors",
             ))
-            .css_classes(["header-pill", "hdr-hint"])
+            .css_classes(["header-pill", "caption-heading", "hdr-hint"])
+            .valign(gtk::Align::Center)
             .visible(false)
             .build();
         hdr_hint.connect_clicked({
@@ -267,7 +269,8 @@ impl Component for VideoShell {
         let tv_pill = gtk::MenuButton::builder()
             .label(i18n("On the TV"))
             .tooltip_text(i18n("The TV is still playing"))
-            .css_classes(["header-pill"])
+            .css_classes(["header-pill", "caption-heading"])
+            .valign(gtk::Align::Center)
             .popover(&gtk::Popover::builder().child(&tv_menu.root).build())
             .visible(false)
             .build();

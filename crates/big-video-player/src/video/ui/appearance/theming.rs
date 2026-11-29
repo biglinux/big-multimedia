@@ -179,10 +179,9 @@ button.adjustment-reset {{
   background: @accent_bg_color;
   color: @accent_fg_color;
   border-radius: 999px;
-  min-height: 24px;
+  min-height: 22px;
   padding: 0 10px;
   margin: 0 4px;
-  font-weight: bold;
 }}
 .osd-header headerbar button.header-pill:hover {{
   background: @accent_bg_color;

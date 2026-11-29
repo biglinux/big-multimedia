@@ -336,9 +336,17 @@ impl VideoShell {
         }
         let names: Vec<String> = found.iter().map(Adjustment::label).collect();
         let text = changes_summary(&found.iter().collect::<Vec<_>>()).unwrap_or_default();
-        let tooltip = format!("{}\n{}", names.join("\n"), i18n("Click to see or undo"));
+        let hint = i18n("Click to see or undo");
         self.adjustments_pill.set_label(&format!("● {text}"));
-        big_gtk_kit::tooltip::name_control(&self.adjustments_pill, &tooltip);
+        self.adjustments_pill
+            .set_tooltip_text(Some(&format!("{}\n{hint}", names.join("\n"))));
+        // The label's dot would be read out; the name says the changes alone.
+        self.adjustments_pill
+            .reset_relation(gtk::AccessibleRelation::LabelledBy);
+        self.adjustments_pill.update_property(&[
+            gtk::accessible::Property::Label(&text),
+            gtk::accessible::Property::Description(&hint),
+        ]);
         self.adjustments_pill.set_visible(!found.is_empty());
         if self.video_transform.source_colors_index() != 0 {
             self.hdr_hint.set_visible(false);
