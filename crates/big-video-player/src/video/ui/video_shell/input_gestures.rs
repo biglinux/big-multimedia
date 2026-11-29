@@ -166,10 +166,7 @@ pub(super) fn wire_video_input(
             let on_panel = gesture
                 .widget()
                 .and_then(|overlay| overlay.pick(x, y, gtk::PickFlags::DEFAULT))
-                .is_some_and(|picked| {
-                    std::iter::successors(Some(picked), gtk::Widget::parent)
-                        .any(|widget| widget.has_css_class("settings-panel"))
-                });
+                .is_some_and(|picked| super::panel::panel_holding(&picked).is_some());
             if n_press == 1 && !on_panel {
                 let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
                 let _ = sender
@@ -249,10 +246,7 @@ pub(super) fn wire_video_input(
             let on_panel = gesture
                 .widget()
                 .and_then(|overlay| overlay.pick(start_x, start_y, gtk::PickFlags::DEFAULT))
-                .is_some_and(|picked| {
-                    std::iter::successors(Some(picked), gtk::Widget::parent)
-                        .any(|widget| widget.has_css_class("settings-panel"))
-                });
+                .is_some_and(|picked| super::panel::panel_holding(&picked).is_some());
             move_started.set(on_panel);
         });
     }

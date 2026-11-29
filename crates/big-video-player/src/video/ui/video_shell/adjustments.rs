@@ -225,6 +225,12 @@ impl Adjustment {
         }
     }
 
+    /// Whether it is a saved setting, kept for every video, rather than a
+    /// change to the one playing.
+    pub(super) fn is_kept(&self) -> bool {
+        matches!(self, Self::Equalizer { .. } | Self::ImageEnhancement(_))
+    }
+
     /// The `win.*` action that opens the section this chip belongs to.
     pub(super) fn section_action(&self) -> Option<&'static str> {
         match self {
@@ -347,7 +353,9 @@ impl VideoShell {
             gtk::accessible::Property::Label(&text),
             gtk::accessible::Property::Description(&hint),
         ]);
-        self.adjustments_pill.set_visible(!found.is_empty());
+        // Without a video there is nothing it changes yet.
+        self.adjustments_pill
+            .set_visible(!found.is_empty() && mpv.get_current_file().is_some());
         if self.video_transform.source_colors_index() != 0 {
             self.hdr_hint.set_visible(false);
         }

@@ -272,6 +272,8 @@ pub struct PlaylistPanel {
     radio_card: playlist_chrome::RadioCard,
     /// The list's page, dimmed under the radio card.
     page: gtk::Box,
+    /// The main menu's queue actions: save, remove duplicates, clear.
+    queue_actions: gio::SimpleActionGroup,
 }
 
 impl PlaylistPanel {
@@ -312,8 +314,17 @@ impl PlaylistPanel {
         self.list
             .header
             .set_visible(!empty && !self.loading_episodes);
-        // Nothing to play from an empty list.
+        // Nothing to play, save, sort out or clear in an empty list.
         self.radio_card.play_list.set_visible(!empty);
+        for name in self.queue_actions.list_actions() {
+            if let Some(action) = self
+                .queue_actions
+                .lookup_action(&name)
+                .and_downcast::<gio::SimpleAction>()
+            {
+                action.set_enabled(!empty);
+            }
+        }
         if self.loading_episodes || (empty && self.restoring) {
             let title = if self.loading_episodes {
                 i18n("Loading episodes…")
@@ -505,7 +516,8 @@ impl Component for PlaylistPanel {
             .build();
         let page = list.page(&scroll);
 
-        let (toolbar, header_label) = playlist_chrome::build_toolbar(&sender, &split_view);
+        let (toolbar, header_label, queue_actions) =
+            playlist_chrome::build_toolbar(&sender, &split_view);
         root.add_top_bar(&toolbar);
         let radio_card = playlist_chrome::build_radio_card(&sender);
         let content = gtk::Overlay::new();
@@ -528,6 +540,7 @@ impl Component for PlaylistPanel {
             loading_episodes: false,
             radio_card,
             page,
+            queue_actions,
         };
         // Empty queue at boot → show loading until the shell pushes the saved
         // queue or reports there is none.

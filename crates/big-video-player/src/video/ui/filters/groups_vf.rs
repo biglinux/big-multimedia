@@ -90,6 +90,7 @@ fn add_vf_switch_row(
         .subtitle(subtitle)
         .active(active_vf_graph(current_vf, label).is_some())
         .build();
+    super::vf_row::align_with_expanders(&row);
     let mpv = Arc::clone(mpv);
     row.connect_active_notify(move |row| {
         if row.is_active() {
