@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 23:29-0300\n"
+"POT-Creation-Date: 2026-12-02 11:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,24 +45,6 @@ msgstr "Перейти до наступної доріжки в запущен�
 #: crates/big-audio-player/src/audio/app.rs
 msgid "Go back to the previous track in the running player"
 msgstr "Повернутися до попередньої доріжки в запущеному програвачі"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Effects"
-msgstr "Ефекти"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Playback Bar"
-msgstr "Панель відтворення"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Album Art Background"
-msgstr "Обкладинка альбому як тло"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid ""
-"Show the current cover as a blurred background behind the audio controls"
-msgstr ""
-"Показувати поточну обкладинку як розмите тло за елементами керування звуком"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
@@ -199,6 +181,7 @@ msgstr "Цього року"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "None"
 msgstr "Немає"
 
@@ -280,32 +263,25 @@ msgid "Various Artists"
 msgstr "Різні виконавці"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Music"
-msgstr "Музика"
-
-#: crates/big-audio-player/src/audio/preferences.rs
 msgid "Same Volume Across Songs"
 msgstr "Однакова гучність пісень"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Uses the loudness stored in the files so you do not have to adjust the "
-"volume between songs"
+msgid "So you do not have to adjust the volume between songs"
 msgstr ""
-"Використовує гучність, збережену у файлах, щоб не потрібно було регулювати "
-"звук між піснями"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Level By"
 msgstr "Вирівнювати за"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Uses the loudness stored in the files"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
@@ -327,6 +303,16 @@ msgstr "Підсилення вирівнювання"
 msgid "In decibels; positive values play louder, negative softer"
 msgstr ""
 "У децибелах; додатні значення роблять звук гучнішим, від’ємні — тихішим"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Even Volume While Playing"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Works without stored loudness, but softens the contrast between loud and "
+"quiet parts"
+msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
@@ -364,11 +350,23 @@ msgstr ""
 "відтворенням"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Music"
+msgstr "Музика"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "Налаштування"
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio"
+msgstr "Звук"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Appearance"
+msgstr "Вигляд"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -474,6 +472,7 @@ msgstr "Зберегти випуск"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Save"
 msgstr "Зберегти"
 
@@ -501,7 +500,6 @@ msgid "Seek position"
 msgstr "Позиція перемотування"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Cut timeline"
 msgstr "Шкала обрізання"
 
@@ -546,7 +544,6 @@ msgid "Shuffle"
 msgstr "Перемішати"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Repeat"
 msgstr "Повтор"
@@ -775,6 +772,7 @@ msgstr "Відкрити теку"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
 #: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
@@ -1004,6 +1002,26 @@ msgstr ""
 "• Використовуйте вкладку «Файли», щоб відтворювати файли з будь-якої теки, "
 "не додаючи їх до бібліотеки"
 
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add Music Folder…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Songs Match"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words in the filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Music Yet"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add the folder where you keep your music."
+msgstr ""
+
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1016,6 +1034,8 @@ msgstr "Відомості про доріжку"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -1184,7 +1204,6 @@ msgid "Manage Playlists"
 msgstr "Керування списками відтворення"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Convert…"
 msgstr "Перетворити…"
 
@@ -1200,9 +1219,9 @@ msgstr "Смартфон"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/appearance/window.rs
-msgid "Appearance"
-msgstr "Вигляд"
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Preferences"
+msgstr "Параметри"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -1643,7 +1662,8 @@ msgstr "Перемкнути повноекранний режим"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Video"
 msgstr "Відео"
 
@@ -1680,12 +1700,6 @@ msgid "Volume Up"
 msgstr "Збільшити гучність"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio"
-msgstr "Звук"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Volume Down"
 msgstr "Зменшити гучність"
 
@@ -1703,7 +1717,7 @@ msgstr "Перемкнути другі субтитри"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
 msgstr "Субтитри"
@@ -1843,6 +1857,12 @@ msgid "Bottom Bar"
 msgstr "Нижня панель"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Edit Video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Buttons"
 msgstr "Кнопки"
@@ -1858,10 +1878,6 @@ msgid ""
 msgstr ""
 "Перетягуйте кнопки між зонами або пересувайте кнопку у фокусі клавішами "
 "Alt+Ліворуч і Alt+Праворуч. Клацніть кнопку, щоб показати або сховати її."
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Layout"
-msgstr "Розташування"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -1894,6 +1910,14 @@ msgstr "Внутрішній відступ ліворуч"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Padding Right"
 msgstr "Внутрішній відступ праворуч"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Customize Bar Shape"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Corner radius, margins and padding"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Custom Button Size"
@@ -2519,6 +2543,7 @@ msgid "Original size"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/ui/media/big-player-ui/src/preference_rows.rs
 #, fuzzy, rust-format
 msgid "{percent}%"
 msgstr "Масштаб {percent}%"
@@ -2575,7 +2600,7 @@ msgid "Contrast"
 msgstr "Контрастність"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Colors"
 msgstr "Кольори"
 
@@ -2647,7 +2672,7 @@ msgid "Copy All"
 msgstr "Копіювати все"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "General"
 msgstr "Загальне"
 
@@ -2788,10 +2813,6 @@ msgid "Screenshot saved; disk synchronization could not be confirmed"
 msgstr "Знімок екрана збережено; синхронізацію з диском підтвердити не вдалося"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Advanced"
-msgstr "Додатково"
-
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
 "Technical options for experienced users. The defaults work well for most "
 "videos and computers."
@@ -2853,20 +2874,33 @@ msgstr "Керування кольором"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
-"Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
-"an .icc or .icm file and press Enter; leave it empty to turn this off."
+"A color profile (ICC) made for your screen shows colors as they were meant "
+"to look"
 msgstr ""
-"Використовує колірний профіль монітора (ICC) для точної передачі кольорів. "
-"Введіть шлях до файлу .icc або .icm і натисніть Enter; залиште поле "
-"порожнім, щоб вимкнути."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Profile File"
-msgstr "Файл профілю"
+msgid "Screen Color Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Choose Profile File"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Stop Using the Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Color profiles"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Rendering Intent"
 msgstr "Метод рендерингу"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Used only with a profile"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Perceptual"
@@ -2931,6 +2965,30 @@ msgstr "Випереджальне читання файлу"
 msgid "Seconds of the file read in advance, also for local files"
 msgstr ""
 "Секунди файлу, що читаються заздалегідь, зокрема й для локальних файлів"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Picture Subtitles"
+msgstr "Графічні субтитри"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "DVD and Blu-ray subtitles are images instead of text"
+msgstr "Субтитри DVD і Blu-ray — це зображення, а не текст"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Smooth Edges"
+msgstr "Згладжування країв"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Blurs pixelated letters slightly; 0 turns it off"
+msgstr "Трохи розмиває пікселізовані літери; 0 вимикає"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Show in Gray"
+msgstr "Показувати сірим"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Replaces colored subtitles with gray ones"
+msgstr "Замінює кольорові субтитри сірими"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Pause on the Final Frame"
@@ -3010,76 +3068,16 @@ msgid "Reopen files at the point where you stopped watching"
 msgstr "Відкривати файли з того місця, де ви зупинили перегляд"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When Playback Ends"
-msgstr "Після завершення відтворення"
+msgid "Preview While Seeking"
+msgstr "Попередній перегляд під час перемотування"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Playlist videos play one after another unless they stop after each"
-msgstr ""
-"Відео зі списку відтворення відтворюються одне за одним, якщо не зупинятися "
-"після кожного"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When a Video Ends"
-msgstr "Після завершення відео"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the last frame"
-msgstr "Залишити останній кадр"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stop after each"
-msgstr "Зупинятися після кожного"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close the video"
-msgstr "Закрити відео"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When the Playlist Finishes"
-msgstr "Після завершення списку відтворення"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Used only when the video closes"
-msgstr "Використовується, лише коли відео закривається"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stay open"
-msgstr "Залишатися відкритим"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/media-runtime/src/sleep_timer.rs
-msgid "Close the player"
-msgstr "Закрити програвач"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close after one playlist"
-msgstr "Закрити після одного списку відтворення"
+msgid "Show a thumbnail of the video when pointing at the progress bar"
+msgstr "Показувати мініатюру відео під час наведення на індикатор поступу"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Window and Screen"
 msgstr "Вікно та екран"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the Screen On"
-msgstr "Не вимикати екран"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stops the screen from dimming or locking"
-msgstr "Не дає екрану тьмяніти чи блокуватися"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "During playback"
-msgstr "Під час відтворення"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Always"
-msgstr "Завжди"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Never"
-msgstr "Ніколи"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Fit Window to Video"
@@ -3090,20 +3088,53 @@ msgid "Keeps the window in the video's proportions, without black bars"
 msgstr "Зберігає у вікні пропорції відео без чорних смуг"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Preview While Seeking"
-msgstr "Попередній перегляд під час перемотування"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Show a thumbnail of the video when pointing at the progress bar"
-msgstr "Показувати мініатюру відео під час наведення на індикатор поступу"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Restore Default Settings…"
 msgstr "Відновити типові параметри…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Play the Next Video Automatically"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When a video ends, the next one in the playlist starts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Each video stops on its last frame"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the last frame"
+msgstr "Залишити останній кадр"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Show the start screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Close the player"
+msgstr "Закрити програвач"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When Playback Ends"
+msgstr "Після завершення відтворення"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the Screen On"
+msgstr "Не вимикати екран"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Stops the screen from dimming or locking"
+msgstr "Не дає екрану тьмяніти чи блокуватися"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Save To"
 msgstr "Зберігати до"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Pictures folder"
+msgstr "Тека «Зображення»"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Choose Folder"
@@ -3114,12 +3145,16 @@ msgid "Use the Pictures Folder"
 msgstr "Використовувати теку «Зображення»"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Pictures folder"
-msgstr "Тека «Зображення»"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Screenshot Folder"
 msgstr "Тека знімків екрана"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Bar Buttons"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Advanced"
+msgstr "Додатково"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -3137,8 +3172,8 @@ msgid "Preferred Languages"
 msgstr "Бажані мови"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Load Subtitle Files"
-msgstr "Завантажувати файли субтитрів"
+msgid "Open Subtitles Next to the Video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle files found in the same folder as the video"
@@ -3157,6 +3192,10 @@ msgid "All in the folder"
 msgstr "Усі в теці"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+msgid "Never"
+msgstr "Ніколи"
+
+#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Sound Descriptions"
 msgstr "Описи звуків"
 
@@ -3173,42 +3212,24 @@ msgid "Hide Sound Descriptions"
 msgstr "Приховувати описи звуків"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Stricter Filtering"
-msgstr "Суворіша фільтрація"
+msgid "Also Hide Speaker Names and Text in Parentheses"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Removes more descriptions, but may also remove some dialogue"
 msgstr "Вилучає більше описів, але може вилучити й частину діалогів"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Picture Subtitles"
-msgstr "Графічні субтитри"
+msgid "Subtitle Style…"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "DVD and Blu-ray subtitles are images instead of text"
-msgstr "Субтитри DVD і Blu-ray — це зображення, а не текст"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Smooth Edges"
-msgstr "Згладжування країв"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Blurs pixelated letters slightly; 0 turns it off"
-msgstr "Трохи розмиває пікселізовані літери; 0 вимикає"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Show in Gray"
-msgstr "Показувати сірим"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Replaces colored subtitles with gray ones"
-msgstr "Замінює кольорові субтитри сірими"
+msgid "Font, size, colors and position, beside a preview"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Picture"
-msgstr "Зображення"
+msgid "Quality and Performance"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Picture Quality"
@@ -3228,18 +3249,6 @@ msgstr "Легка"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "Збалансована"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Hardware Decoding"
-msgstr "Апаратне декодування"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Lets the graphics card decode video, so the processor stays free"
-msgstr "Дозволяє відеокарті декодувати відео, залишаючи процесор вільним"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Any method"
-msgstr "Будь-який спосіб"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Remove Interlacing Lines"
@@ -3262,24 +3271,32 @@ msgstr ""
 "набудуть чинності після повторного відкриття програвача."
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Video Output"
-msgstr "Виведення відео"
+msgid "Lets the graphics card decode video, so the processor stays free"
+msgstr "Дозволяє відеокарті декодувати відео, залишаючи процесор вільним"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility mode works without a graphics card but uses more energy"
-msgstr "Режим сумісності працює без відеокарти, але споживає більше енергії"
+msgid "Not used while Compatibility Mode has no graphics card"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility"
-msgstr "Сумісність"
+msgid "Use the Graphics Card"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Simple Rendering"
-msgstr "Просте відображення"
+msgid "Simple (no effects)"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Turns off effects and shaders for very old graphics cards"
-msgstr "Вимикає ефекти та шейдери для дуже старих відеокарт"
+msgid "No graphics card (slower)"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Compatibility Mode"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "If the video fails, first turn off the graphics card above"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -3373,7 +3390,15 @@ msgid "Reset"
 msgstr "Скинути"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Drag the ruler, scroll, or use the arrow keys"
+msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Press Space to play the video first"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
@@ -3394,10 +3419,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Repeat the Last Line Now"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Click when you hear the line"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
@@ -3890,6 +3911,10 @@ msgid "Subtitle Options…"
 msgstr "Файли субтитрів"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Already the main subtitle"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, fuzzy
 msgid "Import Audio…"
 msgstr "Імпортувати файл…"
@@ -3920,6 +3945,16 @@ msgstr "Файли субтитрів"
 msgid "Import Audio"
 msgstr "Імпортовано"
 
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, rust-format
+msgid "Could not read “{file}” as a subtitle: choose another file."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, rust-format
+msgid "Could not read “{file}” as a sound track: choose another file."
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "Увімкнути звук"
@@ -3927,18 +3962,6 @@ msgstr "Увімкнути звук"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Mute"
 msgstr "Вимкнути звук"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Edit & Export"
-msgstr "Редагування та експорт"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Cut Video…"
-msgstr "Вирізати фрагмент…"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Extract Audio…"
-msgstr "Видобути звук…"
 
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 msgid "Drop a file or open one to start"
@@ -4190,13 +4213,499 @@ msgstr ""
 "еквалайзера збережуться. «Виведення відео», «Виведення звуку» і власні "
 "налаштування mpv наберуть чинності після повторного відкриття програвача."
 
-#: crates/big-video-player/src/video/ui/video_shell/export.rs
-msgid "No file is playing"
-msgstr "Нічого не відтворюється"
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Give Up"
+msgstr ""
 
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Cut Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "End the Cut Here"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "New Cut"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "You can keep watching while the sound is analyzed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Stop the video where the part begins, or drag over the pictures. Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Detecting… {percent}%"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to save"
+msgid_plural "{count} cuts to save"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to remove"
+msgid_plural "{count} cuts to remove"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Position in the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The parts of the video to save, or to take out of it."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Save Only the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Remove the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "What to do with the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}: the cut alone."
+msgid_plural ""
+"The saved video will have {length}: the {count} cuts, one after another."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}, without this cut."
+msgid_plural "The saved video will have {length}, without these {count} cuts."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{seconds} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Pauses Longer Than"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"Чутливе виявлення зберігає тихі чи незвичні голоси й пропускає більше шуму "
+"та музики; суворе прибирає більше музики й може обрізати тихі слова."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analysis of the sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analyzing the video's sound…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Again"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Finds the pauses between words and marks each stretch of speech as a cut. It "
+"can take a while: the sound of the whole video is analyzed, and long videos "
+"take some minutes."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The cuts marked now are replaced by the ones found."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} silence found."
+msgid_plural "{count} silences found."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The speech became {count} cut."
+msgid_plural "The speech became {count} cuts."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed, about {left} left"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Play {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Delete {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Start"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "End"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Press Enter to type a time"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Close Editor"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Back to playing; the cuts stay for this video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Save…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{change}: not in the saved video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{count} player change not in the saved video"
+msgid_plural "{count} player changes not in the saved video"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "What to save"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Sound only"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Not included, only in the player:"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Audio Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Audio Converter opens with the sound to save; convert there. You can "
+"close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Audio Converter to save the sound."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Video Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Video Converter opens with the video and your edits; convert there. You "
+"can close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Video Converter to save the video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Your changes go into the picture, so the video is made again: it takes "
+"longer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Only the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Without the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "From"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, {count} cut joined"
+msgid_plural "New video: {length}, {count} cuts joined"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, {count} cut joined"
+msgid_plural "Sound only: {length}, {count} cuts joined"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {count} cut"
+msgid_plural "New video: {length}, without {count} cuts"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {count} cut"
+msgid_plural "Sound only: {length}, without {count} cuts"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Open a video file on this computer to edit it"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no length to edit"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "Cannot export a network stream"
 msgstr "Неможливо експортувати мережевий потік"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video file could not be read"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "How to read the colors"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Saved with the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Update dpdfnet-native to find pauses."
+msgstr "Оновіть dpdfnet-native, щоб шукати паузи."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "FFmpeg reported a level that is not a number."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "Start of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "End of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Stabilize the Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+msgid "Saving takes about twice as long"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Picture"
+msgstr "Зображення"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop and Rotate"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Effects"
+msgstr "Ефекти"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Sound"
+msgstr "Звук"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Brightness, colors and ready-made looks."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop, turn and mirror the picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Make the picture cleaner or give it a look."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Shape the sound with the equalizer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Steady a shaky picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Edit tools"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/export.rs
+msgid "No file is playing"
+msgstr "Нічого не відтворюється"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4245,6 +4754,10 @@ msgstr "Клавіатурні скорочення"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
 msgstr "Змінено"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Kept for every video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back to Normal"
@@ -4341,18 +4854,6 @@ msgid ""
 msgstr ""
 "Не вдалося показати кадр відео. Спробуйте автоматичне виведення відео в "
 "налаштуваннях."
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "Позначити точку фрагмента в поточній позиції (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Press M (or Mark) at the start and end of a cut"
-msgstr "Натисніть M (або «Позначити») на початку та в кінці фрагмента"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
-msgid "Open a local video to cut it"
-msgstr "Відкрийте локальне відео, щоб вирізати з нього фрагмент"
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4670,6 +5171,10 @@ msgstr ""
 "Елементи керування знову керують телевізором, а програвач призупиняється."
 
 #: crates/media-runtime/src/converter_handoff.rs
+msgid "Could not hand the video to the converter"
+msgstr ""
+
+#: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not launch the converter"
 msgstr "Не вдалося запустити перетворювач"
 
@@ -4907,6 +5412,11 @@ msgstr "{zone}, {position} з {count}"
 
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
+msgid "{name}, always in this place"
+msgstr ""
+
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
+#, rust-format
 msgid "{bar}, center"
 msgstr "{bar}, посередині"
 
@@ -5033,6 +5543,16 @@ msgid "Background Transparency"
 msgstr "Прозорість тла"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid "Album Art Background"
+msgstr "Обкладинка альбому як тло"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid ""
+"Show the current cover as a blurred background behind the audio controls"
+msgstr ""
+"Показувати поточну обкладинку як розмите тло за елементами керування звуком"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
 msgstr "Доступність"
 
@@ -5053,8 +5573,16 @@ msgid "Pink Light"
 msgstr "Світло-рожева"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Color Source"
-msgstr "Джерело кольору"
+msgid "Theme"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Opaque"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Transparent"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
@@ -5084,9 +5612,9 @@ msgstr "Прозорість меню"
 msgid "Icon and Text Shadow"
 msgstr "Тінь піктограм і тексту"
 
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Sound"
-msgstr "Звук"
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Helps read the controls over bright scenes"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
@@ -5316,6 +5844,10 @@ msgstr "Вставте нижче URL RSS-стрічки подкаста."
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "RSS feed URL"
 msgstr "URL RSS-стрічки"
+
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Categories"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -5559,6 +6091,114 @@ msgstr "Змінити час фрагментів"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Вилучити цей фрагмент"
+
+#~ msgid "Playback Bar"
+#~ msgstr "Панель відтворення"
+
+#~ msgid ""
+#~ "Uses the loudness stored in the files so you do not have to adjust the "
+#~ "volume between songs"
+#~ msgstr ""
+#~ "Використовує гучність, збережену у файлах, щоб не потрібно було "
+#~ "регулювати звук між піснями"
+
+#~ msgid "Settings"
+#~ msgstr "Налаштування"
+
+#~ msgid "Layout"
+#~ msgstr "Розташування"
+
+#~ msgid ""
+#~ "Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
+#~ "an .icc or .icm file and press Enter; leave it empty to turn this off."
+#~ msgstr ""
+#~ "Використовує колірний профіль монітора (ICC) для точної передачі "
+#~ "кольорів. Введіть шлях до файлу .icc або .icm і натисніть Enter; залиште "
+#~ "поле порожнім, щоб вимкнути."
+
+#~ msgid "Profile File"
+#~ msgstr "Файл профілю"
+
+#~ msgid "Playlist videos play one after another unless they stop after each"
+#~ msgstr ""
+#~ "Відео зі списку відтворення відтворюються одне за одним, якщо не "
+#~ "зупинятися після кожного"
+
+#~ msgid "When a Video Ends"
+#~ msgstr "Після завершення відео"
+
+#~ msgid "Stop after each"
+#~ msgstr "Зупинятися після кожного"
+
+#~ msgid "Close the video"
+#~ msgstr "Закрити відео"
+
+#~ msgid "When the Playlist Finishes"
+#~ msgstr "Після завершення списку відтворення"
+
+#~ msgid "Used only when the video closes"
+#~ msgstr "Використовується, лише коли відео закривається"
+
+#~ msgid "Stay open"
+#~ msgstr "Залишатися відкритим"
+
+#~ msgid "Close after one playlist"
+#~ msgstr "Закрити після одного списку відтворення"
+
+#~ msgid "During playback"
+#~ msgstr "Під час відтворення"
+
+#~ msgid "Always"
+#~ msgstr "Завжди"
+
+#~ msgid "Load Subtitle Files"
+#~ msgstr "Завантажувати файли субтитрів"
+
+#~ msgid "Stricter Filtering"
+#~ msgstr "Суворіша фільтрація"
+
+#~ msgid "Hardware Decoding"
+#~ msgstr "Апаратне декодування"
+
+#~ msgid "Any method"
+#~ msgstr "Будь-який спосіб"
+
+#~ msgid "Video Output"
+#~ msgstr "Виведення відео"
+
+#~ msgid ""
+#~ "Compatibility mode works without a graphics card but uses more energy"
+#~ msgstr "Режим сумісності працює без відеокарти, але споживає більше енергії"
+
+#~ msgid "Compatibility"
+#~ msgstr "Сумісність"
+
+#~ msgid "Simple Rendering"
+#~ msgstr "Просте відображення"
+
+#~ msgid "Turns off effects and shaders for very old graphics cards"
+#~ msgstr "Вимикає ефекти та шейдери для дуже старих відеокарт"
+
+#~ msgid "Edit & Export"
+#~ msgstr "Редагування та експорт"
+
+#~ msgid "Cut Video…"
+#~ msgstr "Вирізати фрагмент…"
+
+#~ msgid "Extract Audio…"
+#~ msgstr "Видобути звук…"
+
+#~ msgid "Mark a cut point at the current position (M)"
+#~ msgstr "Позначити точку фрагмента в поточній позиції (M)"
+
+#~ msgid "Press M (or Mark) at the start and end of a cut"
+#~ msgstr "Натисніть M (або «Позначити») на початку та в кінці фрагмента"
+
+#~ msgid "Open a local video to cut it"
+#~ msgstr "Відкрийте локальне відео, щоб вирізати з нього фрагмент"
+
+#~ msgid "Color Source"
+#~ msgstr "Джерело кольору"
 
 #~ msgid "GPU Processing"
 #~ msgstr "Обробка на GPU"
@@ -5824,9 +6464,6 @@ msgstr "Вилучити цей фрагмент"
 
 #~ msgid "Load Subtitle File"
 #~ msgstr "Завантаження файла субтитрів"
-
-#~ msgid "Preferences"
-#~ msgstr "Параметри"
 
 #~ msgid ""
 #~ "There is no Pictures or home folder to save screenshots in. Choose a "
