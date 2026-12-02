@@ -82,6 +82,8 @@ pub enum EditAction {
     CloseCard,
     /// The least pause Cut Silences looks for, in seconds.
     SetPauseLength(f64),
+    /// How readily Cut Silences hears a voice, 1 (sensitive) to 5 (strict).
+    SetVoiceSensitivity(u8),
     DetectSilences,
     CancelSilences,
     /// The silence search measured this fraction of the video.
@@ -126,6 +128,8 @@ pub(super) struct EditMode {
     silence: SilenceState,
     /// The least pause Cut Silences looks for, in seconds.
     pause_length: f64,
+    /// How readily Cut Silences hears a voice, 1 (sensitive) to 5 (strict).
+    voice_sensitivity: u8,
 }
 
 /// Where Cut Silences stands.
@@ -165,6 +169,7 @@ impl EditMode {
             stabilize: Rc::default(),
             silence: SilenceState::Ready,
             pause_length: 1.0,
+            voice_sensitivity: silences::DEFAULT_VOICE_SENSITIVITY,
         }
     }
 

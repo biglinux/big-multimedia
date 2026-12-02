@@ -306,6 +306,12 @@ impl MpvBackend {
             let external = mpv
                 .get_property::<String>(&format!("{prefix}/external"))
                 .is_ok_and(|value| value == "yes");
+            let external_filename = if external {
+                mpv.get_property::<String>(&format!("{prefix}/external-filename"))
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            };
             tracks.push(TrackMetadata {
                 id,
                 track_type,
@@ -314,6 +320,7 @@ impl MpvBackend {
                 selected,
                 codec,
                 external,
+                external_filename,
             });
         }
         Ok(tracks)

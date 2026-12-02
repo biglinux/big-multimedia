@@ -1,4 +1,4 @@
-//! Silence search: the pauses in the speech of a video's first audio track,
+//! Silence search: the pauses in the speech of one of a video's audio tracks,
 //! found as Big Video Converter's Find Pauses finds them, and the speech
 //! between them as the parts to keep.
 //!
@@ -100,12 +100,13 @@ pub(super) struct SilenceSearch {
 }
 
 impl SilenceSearch {
-    /// Search the first audio track of `path` for pauses of at least
-    /// `min_pause` seconds at voice `sensitivity`. `on_progress` takes the
-    /// fraction of `duration` (seconds; 0 when unknown, then never called)
-    /// measured, at most ten times a second.
+    /// Search audio stream `stream` of `path` (FFmpeg's `0:a:{stream}`) for
+    /// pauses of at least `min_pause` seconds at voice `sensitivity`.
+    /// `on_progress` takes the fraction of `duration` (seconds; 0 when
+    /// unknown, then never called) measured, at most ten times a second.
     pub(super) fn start(
         path: &Path,
+        stream: usize,
         min_pause: f64,
         sensitivity: u8,
         duration: f64,
@@ -135,6 +136,7 @@ impl SilenceSearch {
         });
         let job = Job {
             path: path.to_owned(),
+            stream,
             min_pause,
             sensitivity,
             duration,
@@ -190,6 +192,7 @@ pub(super) fn speech_ranges(pauses: &[Pause], duration: f64) -> Vec<(f64, f64)> 
 
 struct Job {
     path: PathBuf,
+    stream: usize,
     min_pause: f64,
     sensitivity: u8,
     duration: f64,
@@ -234,6 +237,7 @@ fn search(
             };
             let measured = measure_levels(
                 &job.path,
+                job.stream,
                 &denoiser,
                 job.sensitivity,
                 job.duration,
@@ -251,12 +255,13 @@ fn search(
     deliver(deliveries, Delivery::Done(result));
 }
 
-/// The level of every [`STEP`] of the speech in the first audio track of
+/// The level of every [`STEP`] of the speech in audio stream `stream` of
 /// `path`, heard by `denoiser` at voice `sensitivity`, unless a
 /// [`Control::Cancel`] arrives on `commands`. The reader of the levels
 /// reports on `control`, the sender of `commands`.
 fn measure_levels(
     path: &Path,
+    stream: usize,
     denoiser: &Path,
     sensitivity: u8,
     duration: f64,
@@ -269,6 +274,7 @@ fn measure_levels(
     let mut children = Vec::with_capacity(3);
     let started = spawn_pipeline(
         path,
+        stream,
         denoiser,
         sensitivity,
         &diagnostics_writer,
@@ -328,6 +334,7 @@ fn levels_and_exits(
 /// output is returned. The children started are in `children` even on error.
 fn spawn_pipeline(
     path: &Path,
+    stream: usize,
     denoiser: &Path,
     sensitivity: u8,
     diagnostics: &PipeWriter,
@@ -339,9 +346,9 @@ fn spawn_pipeline(
         .args(LOCAL_INPUT_PROTOCOLS)
         .arg("-i")
         .arg(path)
-        .args([
-            "-map", "0:a:0", "-vn", "-sn", "-dn", "-ac", "1", "-ar", "48000",
-        ])
+        .arg("-map")
+        .arg(format!("0:a:{stream}"))
+        .args(["-vn", "-sn", "-dn", "-ac", "1", "-ar", "48000"])
         .args(["-c:a", "pcm_f32le", "-f", "f32le", "pipe:1"])
         .stdin(Stdio::null());
     let decoded = start(decode, children)?;
@@ -789,7 +796,7 @@ mod tests {
         let (control, commands) = mpsc::channel();
         let measure = thread::spawn({
             let (fifo, denoiser, control) = (fifo.clone(), denoiser.to_owned(), control.clone());
-            move || measure_levels(&fifo, &denoiser, 3, 10.0, &control, &commands, |_| {})
+            move || measure_levels(&fifo, 0, &denoiser, 3, 10.0, &control, &commands, |_| {})
         });
         let deadline = Instant::now() + Duration::from_secs(5);
         let decoders = loop {
@@ -854,6 +861,7 @@ mod tests {
                     let fired = Rc::new(Cell::new(false));
                     let search = SilenceSearch::start(
                         &path,
+                        0,
                         0.5,
                         DEFAULT_VOICE_SENSITIVITY,
                         10.0,
@@ -912,6 +920,7 @@ mod tests {
                 let started = Instant::now();
                 let _search = SilenceSearch::start(
                     &clip,
+                    0,
                     min_pause,
                     DEFAULT_VOICE_SENSITIVITY,
                     duration,

@@ -8,6 +8,7 @@ use adw::prelude::*;
 use relm4::{Component, ComponentController, ComponentSender};
 
 use crate::i18n::i18n;
+use crate::player::mpv_backend::AudioStream;
 use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
@@ -69,6 +70,7 @@ impl VideoShell {
             EditAction::CloseCard if self.edit.tool.is_some() => self.put_tool_away(),
             EditAction::CloseCard => self.close_cuts(),
             EditAction::SetPauseLength(seconds) => self.edit.pause_length = seconds,
+            EditAction::SetVoiceSensitivity(level) => self.edit.voice_sensitivity = level,
             EditAction::DetectSilences => self.detect_silences(),
             EditAction::CancelSilences => self.cancel_silences(),
             EditAction::SilenceProgress(fraction) => {
@@ -147,6 +149,7 @@ impl VideoShell {
             | EditAction::Cuts { .. }
             | EditAction::CloseCard
             | EditAction::SetPauseLength(_)
+            | EditAction::SetVoiceSensitivity(_)
             | EditAction::DetectSilences
             | EditAction::CancelSilences
             | EditAction::SilenceProgress(_)
@@ -521,17 +524,33 @@ impl VideoShell {
         }
     }
 
-    /// Search the sound for silences; the speech found replaces the cuts.
+    /// Search the sound of the audio track playing for silences; the speech
+    /// found replaces the cuts.
     fn detect_silences(&mut self) {
-        let Some(path) = self.current_local_input() else {
+        let tracks = self
+            .mpv
+            .borrow()
+            .as_ref()
+            .map_or_else(Vec::new, |mpv| mpv.get_track_list());
+        // With the sound turned off, the video's first audio track.
+        let stream = AudioStream::selected(&tracks).unwrap_or(AudioStream {
+            file: None,
+            index: 0,
+        });
+        let path = match &stream.file {
+            Some(file) => big_media_engines::url::local_path(file),
+            None => self.current_local_input(),
+        };
+        let Some(path) = path else {
             return;
         };
         let duration = self.edit.parts.duration();
         let (progress, done) = (Rc::clone(&self.edit.act), Rc::clone(&self.edit.act));
         let search = super::silences::SilenceSearch::start(
             &path,
+            stream.index,
             self.edit.pause_length,
-            super::silences::DEFAULT_VOICE_SENSITIVITY,
+            self.edit.voice_sensitivity,
             duration,
             move |fraction| progress(EditAction::SilenceProgress(fraction)),
             move |result| {
@@ -647,6 +666,7 @@ impl VideoShell {
             duration: parts.duration(),
             silence,
             min_pause: self.edit.pause_length,
+            voice_sensitivity: self.edit.voice_sensitivity,
         }
     }
 

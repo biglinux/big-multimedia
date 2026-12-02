@@ -9,6 +9,7 @@ use std::time::Duration;
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
 use big_media_components::time::playback_time;
+use big_media_runtime::audio_effects::{voice_detection_controls, voice_level_names};
 use big_player_ui::cut_list::Cut;
 
 use super::EditAction;
@@ -48,6 +49,8 @@ pub(super) struct CutsView<'a> {
     /// `None` while the card was opened on the list alone.
     pub(super) silence: Option<SilenceView>,
     pub(super) min_pause: f64,
+    /// How readily Cut Silences hears a voice, 1 (sensitive) to 5 (strict).
+    pub(super) voice_sensitivity: u8,
 }
 
 pub(super) struct CutsPage {
@@ -148,7 +151,11 @@ impl CutsPage {
     }
 
     pub(super) fn show(&self, view: &CutsView) {
-        self.silence.show(view.silence.as_ref(), view.min_pause);
+        self.silence.show(
+            view.silence.as_ref(),
+            view.min_pause,
+            view.voice_sensitivity,
+        );
         let any = !view.cuts.is_empty();
         self.empty.set_visible(!any);
         self.mode_box.set_visible(any);
@@ -229,6 +236,9 @@ fn length_text(secs: f64) -> String {
 struct SilenceSection {
     root: adw::PreferencesGroup,
     lengths: adw::ToggleGroup,
+    sensitivity: gtk::Scale,
+    sensitivity_name: gtk::Label,
+    sensitivity_names: [String; 5],
     ready: gtk::Box,
     explain: gtk::Label,
     detect: gtk::Button,
@@ -282,6 +292,50 @@ impl SilenceSection {
             .build();
         length_row.add_suffix(&lengths);
         root.add(&length_row);
+
+        let sensitivity_names = voice_level_names();
+        let default_level = i32::from(super::silences::DEFAULT_VOICE_SENSITIVITY);
+        let (heading, sensitivity_name, sensitivity) =
+            voice_detection_controls(default_level, &sensitivity_names);
+        let help = i18n(
+            "Sensitive keeps quiet or unusual voices and lets more noise and music through; strict removes more music and may cut faint words.",
+        );
+        sensitivity.update_property(&[gtk::accessible::Property::Description(&help)]);
+        sensitivity.connect_value_changed({
+            let act = Rc::clone(act);
+            move |scale| {
+                let level = scale.value().round().clamp(1.0, 5.0) as u8;
+                act(EditAction::SetVoiceSensitivity(level));
+            }
+        });
+        let detection = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(4)
+            .margin_top(10)
+            .margin_bottom(10)
+            .margin_start(12)
+            .margin_end(12)
+            .build();
+        detection.append(&heading);
+        detection.append(&sensitivity);
+        detection.append(
+            &gtk::Label::builder()
+                .label(&help)
+                .wrap(true)
+                .xalign(0.0)
+                .css_classes(["caption", "dimmed"])
+                .build(),
+        );
+        // A row of the pause length's list, not a stop of its own: the
+        // keyboard goes straight to the slider.
+        root.add(
+            &gtk::ListBoxRow::builder()
+                .child(&detection)
+                .activatable(false)
+                .selectable(false)
+                .focusable(false)
+                .build(),
+        );
 
         let explain = gtk::Label::builder()
             .wrap(true)
@@ -368,6 +422,9 @@ impl SilenceSection {
         Self {
             root,
             lengths,
+            sensitivity,
+            sensitivity_name,
+            sensitivity_names,
             ready,
             explain,
             detect,
@@ -380,7 +437,7 @@ impl SilenceSection {
         }
     }
 
-    fn show(&self, view: Option<&SilenceView>, min_pause: f64) {
+    fn show(&self, view: Option<&SilenceView>, min_pause: f64, voice_sensitivity: u8) {
         self.root.set_visible(view.is_some());
         let Some(view) = view else {
             return;
@@ -393,8 +450,18 @@ impl SilenceSection {
         if self.lengths.active_name().as_deref() != Some(length.as_str()) {
             self.lengths.set_active_name(Some(&length));
         }
+        if self.sensitivity.value().round() != f64::from(voice_sensitivity) {
+            self.sensitivity.set_value(f64::from(voice_sensitivity));
+        }
+        if let Some(name) = self
+            .sensitivity_names
+            .get(usize::from(voice_sensitivity).saturating_sub(1))
+        {
+            self.sensitivity_name.set_label(name);
+        }
         let searching = matches!(view, SilenceView::Searching { .. });
         self.lengths.set_sensitive(!searching);
+        self.sensitivity.set_sensitive(!searching);
         self.ready.set_visible(matches!(
             view,
             SilenceView::Ready { .. } | SilenceView::Unavailable
