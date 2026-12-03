@@ -415,9 +415,8 @@ impl VideoShell {
             crate::video::ui::filters::job_shader_effects(&mpv),
             self.edit.stabilize.get(),
         );
-        if let Some(failure) = converter_handoff::hand_job(&job) {
-            self.notify(&failure);
-        }
+        let notice = self.notice.clone();
+        converter_handoff::hand_job(&job, move |failure| notice.show(&failure));
     }
 
     fn open_tool(&mut self, tool: Option<Tool>, sender: &ComponentSender<Self>) {
