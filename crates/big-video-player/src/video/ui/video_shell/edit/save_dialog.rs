@@ -30,6 +30,9 @@ pub(super) struct SaveRequest {
     pub(super) player_changes: Vec<Adjustment>,
     /// Whether the Stabilize tool asks for a steadied picture.
     pub(super) stabilize: bool,
+    /// Whether the GPU effects the converter takes (sharpness, smooth
+    /// gradients) are on.
+    pub(super) shader_effects: bool,
 }
 
 /// The dialog's page and the rows that change with the choices.
@@ -176,6 +179,7 @@ impl SaveChoice {
             recolor: self.request.recolor,
             player_changes: &self.request.player_changes,
             stabilize: self.request.stabilize,
+            shader_effects: self.request.shader_effects,
         })
     }
 }
