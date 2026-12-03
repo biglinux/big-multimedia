@@ -53,6 +53,8 @@ pub(super) struct GroupingControls {
     pub dropdown: gtk::DropDown,
     /// Its `selected` notify signal id (blocked during a programmatic set).
     pub selection_signal_id: glib::SignalHandlerId,
+    /// The age filter, read to say why a filtered library shows nothing.
+    pub age: gtk::DropDown,
 }
 
 /// Set the dropdown to the preset matching `grouping` without firing the
@@ -91,7 +93,7 @@ pub(super) fn build_grouping_bar(
     bar.append(&controls.dropdown);
     bar.append(&build_search_entry(sender));
     bar.append(&build_add_folder_button(sender));
-    bar.append(&build_age_dropdown(sender));
+    bar.append(&controls.age);
 
     (bar.upcast(), controls)
 }
@@ -120,6 +122,7 @@ fn build_grouping_dropdown(sender: &ComponentSender<LibraryPanel>) -> GroupingCo
     GroupingControls {
         dropdown,
         selection_signal_id,
+        age: build_age_dropdown(sender),
     }
 }
 

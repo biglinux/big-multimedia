@@ -11,7 +11,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use crate::audio::library_grouping::LibraryGrouping;
+use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::audio::ui::library_tree::{self, LibraryTreeHandle, LibraryTreeSnapshot};
 use crate::audio::ui::{library_dialogs, library_grouping_ui, library_io, library_tag_editor};
 use crate::db::models::{Track, WatchFolder};
@@ -246,8 +246,16 @@ impl LibraryPanel {
         }
         if has_items {
             self.empty.set_title(&i18n("No Songs Match"));
-            self.empty
-                .set_description(Some(&i18n("Try other words in the filter.")));
+            // The date filter hides songs too, and new words alone would not
+            // bring them back.
+            let hint = if AgeFilter::from_index(self.grouping_controls.age.selected())
+                == AgeFilter::AllTime
+            {
+                i18n("Try other words in the filter.")
+            } else {
+                i18n("Try other words, or a longer period in the date filter.")
+            };
+            self.empty.set_description(Some(&hint));
         } else {
             self.empty.set_title(&i18n("No Music Yet"));
             self.empty
