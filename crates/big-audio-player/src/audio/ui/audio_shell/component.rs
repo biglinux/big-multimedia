@@ -10,7 +10,6 @@ use big_media_widgets::layout::toolbar_pane::{
 };
 use big_media_widgets::theme::CssSlot;
 
-
 const PLAYBACK_SHORTCUT_ACTIONS: &[&str] = &[
     "play-pause",
     "seek-forward",
