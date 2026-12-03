@@ -415,7 +415,7 @@ fn build_volume_control(
     let volume_button = osd_button("audio-volume-high-symbolic", &i18n("Mute"));
     let volume_label = gtk::Label::builder()
         .label("100")
-        .width_chars(3)
+        .width_chars(big_media_components::player_chrome::volume_readout_chars())
         .xalign(0.0)
         .css_classes(["osd-value-label"])
         .build();

@@ -416,6 +416,14 @@ pub fn volume_readout(volume: f64, muted: bool) -> String {
     }
 }
 
+/// Width in characters for a [`volume_readout`] label, so muting does not move
+/// the controls beside it in any language.
+#[must_use]
+pub fn volume_readout_chars() -> i32 {
+    let words = i32::try_from(i18n("No sound").chars().count()).unwrap_or(i32::MAX);
+    words.max(3)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
