@@ -37,7 +37,10 @@ pub fn lookup_metadata(artist: &str, title: &str) -> Option<MbMetadata> {
 
     let body = http_get_with_retry(
         &url,
-        &[("Accept", "application/json"), ("User-Agent", MB_USER_AGENT)],
+        &[
+            ("Accept", "application/json"),
+            ("User-Agent", MB_USER_AGENT),
+        ],
     )?;
     parse_recording_json(&body)
 }
