@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-03 20:55-0300\n"
+"POT-Creation-Date: 2026-12-03 21:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -551,7 +551,7 @@ msgstr "Επανάληψη"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -4012,6 +4012,11 @@ msgstr "Κατάργηση σίγασης"
 msgid "Mute"
 msgstr "Σίγαση"
 
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume level"
+msgstr "Επίπεδο έντασης"
+
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 msgid "Drop a file or open one to start"
 msgstr "Αποθέστε ένα αρχείο ή ανοίξτε ένα για να ξεκινήσετε"
@@ -4644,6 +4649,10 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video changed before saving; nothing was sent"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -5539,10 +5548,6 @@ msgstr "Μονοφωνικό"
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Stereo"
 msgstr "Στερεοφωνικό"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Volume level"
-msgstr "Επίπεδο έντασης"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"

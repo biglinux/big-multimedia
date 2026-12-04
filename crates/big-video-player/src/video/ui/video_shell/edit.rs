@@ -96,10 +96,11 @@ pub enum EditAction {
     /// The window or the controls bar holding the edit bar changed size.
     Relayout,
     /// The Save dialog's main button: open `program` keeping `ranges` (all
-    /// when empty).
+    /// when empty) of `file`, the file playing when the dialog opened.
     Handoff {
         program: &'static str,
         ranges: Vec<(f64, f64)>,
+        file: Option<String>,
     },
 }
 

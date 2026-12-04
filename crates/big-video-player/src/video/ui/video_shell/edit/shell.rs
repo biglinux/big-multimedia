@@ -51,7 +51,14 @@ impl VideoShell {
                 self.edit.parts.give_up();
             }
             EditAction::Leave | EditAction::Escape => self.leave_edit(),
-            EditAction::Handoff { program, ranges } => {
+            // The playlist moved on while the dialog was open: the ranges
+            // belong to the file before.
+            EditAction::Handoff { file, .. } if file != self.current_file() => {
+                self.notify(&i18n("The video changed before saving; nothing was sent"));
+            }
+            EditAction::Handoff {
+                program, ranges, ..
+            } => {
                 if program == converter_handoff::VIDEO_CONVERTER {
                     self.hand_video_job(&ranges, sender);
                 } else {
@@ -699,10 +706,12 @@ impl VideoShell {
             }),
         };
         let input = sender.input_sender().clone();
+        let file = self.current_file();
         present_save_dialog(root, request, move |plan| {
             let _ = input.send(VideoShellInput::Edit(EditAction::Handoff {
                 program: plan.program,
                 ranges: plan.ranges,
+                file: file.clone(),
             }));
         });
     }
