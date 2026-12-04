@@ -127,6 +127,11 @@ pub(super) fn wire_realize(
         let display = WidgetExt::display(realized_widget);
         let selected_video_backend =
             video_surface::install_best_backend(&display, &main_overlay, &gl_area, "Player");
+        // The idle background covers the GL area already; the offload widget
+        // that comes in its place takes the same cover.
+        if let VideoBackend::Offload(renderer) = &selected_video_backend {
+            renderer.widget().set_opacity(gl_area.opacity());
+        }
         let is_offload_backend = selected_video_backend.is_offload();
         video_backend.replace(Some(selected_video_backend));
         // Held by the shell, which the widgets do not own; weak all the same,
