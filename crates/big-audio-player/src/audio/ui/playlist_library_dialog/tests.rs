@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use big_relm4_components::layout::name_prompt::BigNamePromptSpec;
+use big_media_widgets::layout::name_prompt::BigNamePromptSpec;
 
 use super::spec::{
     EmptyPlaylistStateSpec, PlaylistActionKind, PlaylistActionSpec, PlaylistLibraryWindowSpec,
@@ -101,9 +101,9 @@ fn saved_row_formats_counts_and_minutes() {
         SavedPlaylistRowSpec {
             title: "Road Mix".to_string(),
             load_label: "Load",
-            rename_tooltip: "Rename playlist: Road Mix".to_string(),
-            export_tooltip: "Export playlist: Road Mix".to_string(),
-            delete_tooltip: "Delete playlist: Road Mix".to_string(),
+            rename_tooltip: "Rename Playlist: Road Mix".to_string(),
+            export_tooltip: "Export Playlist: Road Mix".to_string(),
+            delete_tooltip: "Delete Playlist: Road Mix".to_string(),
         }
     );
     assert_eq!(
@@ -154,7 +154,7 @@ fn delete_playlist_prompt_spec_keeps_destructive_copy() {
     assert_eq!(prompt_spec.accept_css_class, "destructive-action");
     assert_eq!(
         localized_delete_playlist_description("Road Mix"),
-        "This will permanently delete “Road Mix”?"
+        "This will permanently delete “Road Mix”."
     );
 }
 

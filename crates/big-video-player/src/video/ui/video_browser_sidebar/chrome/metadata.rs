@@ -1,11 +1,11 @@
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
 
 use super::super::{BrowserState, FilterKind, schedule_search};
-use crate::i18n::{i18n, ni18n};
+use crate::i18n::i18n;
 use crate::media::playlist;
 
 /// Kind chips: All / Folders / Videos (session-local; not persisted).
@@ -145,7 +145,7 @@ pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
         .margin_bottom(4)
         .build();
 
-    let count_text = ni18n("{} video", "{} videos", count as u64).replace("{}", &count.to_string());
+    let count_text = super::super::video_count_text(count);
     let count_label = caption_label(&count_text);
     count_label.set_halign(gtk::Align::Start);
     row.append(&count_label);

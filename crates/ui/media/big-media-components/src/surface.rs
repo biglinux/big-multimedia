@@ -7,9 +7,9 @@
 
 use gtk::prelude::*;
 
-pub use big_relm4_components::layout::media_window::{
-    BigMediaChrome, BigMediaChromePlacement, BigMediaImmersionController, BigMediaOverlayStack,
-    MediaNotice, create_media_root, make_banner_title_selectable,
+pub use big_media_widgets::layout::media_window::{
+    BigMediaChrome, BigMediaChromePlacement, BigMediaOverlayStack, MediaNotice, create_media_root,
+    plain_banner,
 };
 
 /// Toggle fullscreen on the toplevel window that owns `widget`.

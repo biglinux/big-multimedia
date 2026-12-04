@@ -1,0 +1,11 @@
+id: context-menu-trigger-owner
+language: rust
+severity: error
+message: Open a context menu with big_media_widgets::feedback::context_popover::open_context_menu_on_pointer
+note: crates/ui/generic/big-media-widgets/src/feedback/context_popover.rs owns the right-click and touch long-press that open a context menu, and which press claims the sequence.
+rule:
+  any:
+    - pattern: $_::BUTTON_SECONDARY
+    - pattern: $_::GestureLongPress::new()
+ignores:
+  - crates/ui/generic/big-media-widgets/src/feedback/context_popover.rs

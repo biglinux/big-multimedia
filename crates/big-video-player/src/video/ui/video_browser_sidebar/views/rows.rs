@@ -4,37 +4,19 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::feedback::context_popover::open_context_menu_on_keys;
+use big_media_widgets::feedback::context_popover::{
+    open_context_menu_on_keys, open_context_menu_on_pointer,
+};
 
 use super::super::{BrowserState, chrome};
+use crate::media::playlist::PlaylistEntry;
 
 /// Open the per-row context menu on a right-click or a touch long-press.
 pub(super) fn attach_context_menu(state: &Rc<BrowserState>, row: &gtk::Box) {
-    let click = gtk::GestureClick::new();
-    click.set_button(gtk::gdk::BUTTON_SECONDARY);
-    click.connect_released({
-        let state = state.clone();
-        move |gesture, _, x, y| {
-            gesture.set_state(gtk::EventSequenceState::Claimed);
-            if let Some(row) = gesture.widget() {
-                open_row_menu(&state, &row, x, y);
-            }
-        }
+    let state = state.clone();
+    open_context_menu_on_pointer(row, move |row, x, y| {
+        open_row_menu(&state, row, x, y);
     });
-    row.add_controller(click);
-
-    let long_press = gtk::GestureLongPress::new();
-    long_press.set_touch_only(true);
-    long_press.connect_pressed({
-        let state = state.clone();
-        move |gesture, x, y| {
-            gesture.set_state(gtk::EventSequenceState::Claimed);
-            if let Some(row) = gesture.widget() {
-                open_row_menu(&state, &row, x, y);
-            }
-        }
-    });
-    row.add_controller(long_press);
 }
 
 /// Open the focused row's context menu on Menu or Shift+F10.
@@ -55,9 +37,41 @@ fn open_row_menu(state: &Rc<BrowserState>, row: &gtk::Widget, x: f64, y: f64) ->
     true
 }
 
-/// The list index in a bound row's widget name: `video:{index}` in Files,
-/// `q:{index}:{path hash}` in the playlist.
-pub(super) fn row_index(name: &str) -> Option<usize> {
+/// Widget name of a recycled row or card bound to no entry.
+pub(super) const UNBOUND_ROW: &str = "unbound";
+
+/// Names each row or card `factory` unbinds [`UNBOUND_ROW`], so a lookup by
+/// name never finds a recycled one.
+pub(super) fn mark_unbound_rows(factory: &gtk::SignalListItemFactory) {
+    factory.connect_unbind(|_, item| {
+        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
+            return;
+        };
+        if let Some(row) = item.child().and_downcast::<gtk::Box>() {
+            row.set_widget_name(UNBOUND_ROW);
+        }
+    });
+}
+
+/// Widget name of a video row or card in Files; [`row_index`] reads it back.
+pub(super) fn video_row_name(index: usize) -> String {
+    format!("video:{index}")
+}
+
+/// Widget name of a folder row or card in Files.
+pub(super) fn folder_row_name(path: &str) -> String {
+    format!("folder:{path}")
+}
+
+/// Widget name of a playlist row; the path's hash tells a row rebound to
+/// another file at the same index from the one it was.
+pub(super) fn queue_row_name(index: usize, path_hash: u64) -> String {
+    format!("q:{index}:{path_hash:x}")
+}
+
+/// The list index in a bound row's widget name: [`video_row_name`] in Files,
+/// [`queue_row_name`] in the playlist.
+pub(in super::super) fn row_index(name: &str) -> Option<usize> {
     let rest = name
         .strip_prefix("video:")
         .or_else(|| name.strip_prefix("q:"))?;
@@ -73,37 +87,92 @@ pub(super) fn centered_icon(name: &str, size: i32) -> gtk::Image {
 }
 
 pub(super) fn set_accent(widget: &impl IsA<gtk::Widget>, on: bool) {
-    if on {
-        widget.add_css_class("accent");
-    } else {
-        widget.remove_css_class("accent");
+    set_class(widget, "accent", on);
+}
+
+/// What a bound row shows of playback and select mode; the default (all off)
+/// is a folder row's.
+#[derive(Clone, Copy, Default)]
+pub(super) struct RowMarks {
+    pub(super) current: bool,
+    pub(super) selecting: bool,
+    pub(super) selected: bool,
+}
+
+impl RowMarks {
+    /// The marks of the video `entry` in the Files views.
+    pub(super) fn of(state: &BrowserState, entry: &PlaylistEntry) -> Self {
+        let selecting = state.select_mode.get();
+        Self {
+            current: Self::playing(state, entry),
+            selecting,
+            selected: selecting && state.is_selected(&entry.path),
+        }
+    }
+
+    /// The playlist has no select mode: only the playing mark.
+    pub(super) fn of_queue(state: &BrowserState, entry: &PlaylistEntry) -> Self {
+        Self {
+            current: Self::playing(state, entry),
+            ..Self::default()
+        }
+    }
+
+    fn playing(state: &BrowserState, entry: &PlaylistEntry) -> bool {
+        entry.index as i64 == state.pos.get()
+    }
+
+    pub(super) fn checkbox_icon(self) -> &'static str {
+        if self.selected {
+            "checkbox-checked-symbolic"
+        } else {
+            "checkbox-symbolic"
+        }
+    }
+
+    /// Marks a list or playlist row.
+    pub(super) fn apply_to_row(self, row: &gtk::Box) {
+        self.apply(row, "playlist-current");
+    }
+
+    /// Marks a grid card, whose current style also lights its frame.
+    pub(super) fn apply_to_card(self, card: &gtk::Box) {
+        self.apply(card, "playlist-card-active");
+    }
+
+    // The "selected" class is only drawn, so the accessible state carries the
+    // choice to screen readers.
+    fn apply(self, widget: &gtk::Box, current_class: &str) {
+        set_class(widget, current_class, self.current);
+        set_class(widget, "selected", self.selected);
+        if self.selecting {
+            widget.update_state(&[gtk::accessible::State::Selected(Some(self.selected))]);
+        } else {
+            widget.reset_state(gtk::AccessibleState::Selected);
+        }
     }
 }
 
-/// Marks a row or card picked in select mode; the CSS class is only drawn, so
-/// the accessible state carries the choice to screen readers.
-pub(super) fn show_selected(widget: &gtk::Box, selecting: bool, selected: bool) {
-    if selected {
-        widget.add_css_class("selected");
+fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
+    if on {
+        widget.add_css_class(class);
     } else {
-        widget.remove_css_class("selected");
-    }
-    if selecting {
-        widget.update_state(&[gtk::accessible::State::Selected(Some(selected))]);
-    } else {
-        widget.reset_state(gtk::AccessibleState::Selected);
+        widget.remove_css_class(class);
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::row_index;
+    use super::{UNBOUND_ROW, folder_row_name, queue_row_name, row_index, video_row_name};
 
     #[test]
     fn row_index_reads_both_row_names() {
-        assert_eq!(row_index("video:4"), Some(4));
-        assert_eq!(row_index("q:2:9f3a0c"), Some(2));
-        assert_eq!(row_index("folder:/home/videos"), None);
-        assert_eq!(row_index("unbound"), None);
+        assert_eq!(row_index(&video_row_name(4)), Some(4));
+        assert_eq!(row_index(&queue_row_name(2, 0x009f_3a0c)), Some(2));
+        assert_eq!(row_index(&folder_row_name("/home/videos")), None);
+        assert_eq!(row_index(UNBOUND_ROW), None);
+        for name in ["video:", "video:-1", "video:1.5", "audio:3", "3"] {
+            assert_eq!(row_index(name), None, "{name}");
+        }
     }
 }

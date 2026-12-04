@@ -1,49 +1,20 @@
 //! Audio-player keybinding table. Core types + helpers live in
-//! `big-app-kit`; this module owns only the `SHORTCUTS` data.
+//! `big-media-app`; this module owns only the `SHORTCUTS` data.
 
-pub use big_app_kit::keybindings::{
+pub use big_media_app::keybindings::{
     ShortcutDef, build_accel_map, display_accel, key_to_accel_string, resolve_accels,
 };
 
 use big_media_runtime::i18n::gettext_noop;
+use big_media_runtime::playback_shortcuts;
 
 pub const SHORTCUTS: &[ShortcutDef] = &[
     // Playback
-    ShortcutDef {
-        action: "play-pause",
-        display_name: gettext_noop("Play / Pause"),
-        category: gettext_noop("Playback"),
-        default_accel: "space",
-        single_key: true,
-    },
-    ShortcutDef {
-        action: "seek-forward",
-        display_name: gettext_noop("Seek forward 5 s"),
-        category: gettext_noop("Playback"),
-        default_accel: "Right",
-        single_key: true,
-    },
-    ShortcutDef {
-        action: "seek-backward",
-        display_name: gettext_noop("Seek backward 5 s"),
-        category: gettext_noop("Playback"),
-        default_accel: "Left",
-        single_key: true,
-    },
-    ShortcutDef {
-        action: "seek-forward-long",
-        display_name: gettext_noop("Seek forward 30 s"),
-        category: gettext_noop("Playback"),
-        default_accel: "<Shift>Right",
-        single_key: true,
-    },
-    ShortcutDef {
-        action: "seek-backward-long",
-        display_name: gettext_noop("Seek backward 30 s"),
-        category: gettext_noop("Playback"),
-        default_accel: "<Shift>Left",
-        single_key: true,
-    },
+    playback_shortcuts::PLAY_PAUSE,
+    playback_shortcuts::SEEK_FORWARD,
+    playback_shortcuts::SEEK_BACKWARD,
+    playback_shortcuts::SEEK_FORWARD_LONG,
+    playback_shortcuts::SEEK_BACKWARD_LONG,
     ShortcutDef {
         action: "next-track",
         display_name: gettext_noop("Next Track"),
@@ -60,14 +31,14 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
     },
     ShortcutDef {
         action: "next-track-key",
-        display_name: gettext_noop("Next Track (single key)"),
+        display_name: gettext_noop("Next Track (Single Key)"),
         category: gettext_noop("Playback"),
         default_accel: "n",
         single_key: true,
     },
     ShortcutDef {
         action: "prev-track-key",
-        display_name: gettext_noop("Previous Track (single key)"),
+        display_name: gettext_noop("Previous Track (Single Key)"),
         category: gettext_noop("Playback"),
         default_accel: "p",
         single_key: true,
@@ -149,3 +120,15 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
 
 /// Display order in the shortcuts dialog.
 pub const CATEGORIES: &[&str] = &["Playback", "Navigation", "Library", "Queue"];
+
+/// The line under a category of the Keyboard Shortcuts dialog.
+pub fn category_description(category: &str) -> String {
+    use big_media_runtime::i18n::i18n;
+    match category {
+        "Playback" => i18n("Play, pause, seek and navigate"),
+        "Navigation" => i18n("Search, select and find the playing track"),
+        "Library" => i18n("Music folders and the equalizer"),
+        "Queue" => i18n("Shuffle, repeat and undo queue changes"),
+        _ => i18n("Miscellaneous shortcuts"),
+    }
+}

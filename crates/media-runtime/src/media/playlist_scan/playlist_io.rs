@@ -2,14 +2,15 @@ use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
 
-use big_os_kit::url::{ListOrigin, accepts_list_entry, file_uri_path, is_stream_uri};
+use big_media_engines::url::{ListOrigin, accepts_list_entry, is_stream_uri};
+use big_os_kit::uri_path::local_path;
 
 use crate::error::Result;
 use crate::media::iptv::{MAX_PLAYLIST_ENTRIES, PlaylistEntries, decode_playlist};
 use crate::media::playlist::display_name;
 
 /// Largest playlist file read.
-const MAX_PLAYLIST_FILE_BYTES: usize = 16 * 1024 * 1024;
+const MAX_PLAYLIST_FILE_BYTES: u64 = 16 * 1024 * 1024;
 
 /// The entries of the M3U or PLS file at `path` (PLS by its extension), in
 /// order, relative ones resolved against its folder. An entry that is not a
@@ -20,7 +21,7 @@ const MAX_PLAYLIST_FILE_BYTES: usize = 16 * 1024 * 1024;
 /// The file is missing, unreadable, larger than 16 MiB or holds a NUL byte;
 /// a PLS file has an invalid or repeated `File` index.
 pub fn parse_playlist_file(path: &Path) -> io::Result<PlaylistEntries<String>> {
-    let bytes = big_os_kit::storage::read_regular_limited(
+    let bytes = big_os_kit::file_io::read_bounded_if_exists(
         &std::fs::canonicalize(path)?,
         MAX_PLAYLIST_FILE_BYTES,
     )?
@@ -32,10 +33,8 @@ pub fn parse_playlist_file(path: &Path) -> io::Result<PlaylistEntries<String>> {
         ));
     }
     let content = decode_playlist(bytes);
-    let is_pls = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| e.eq_ignore_ascii_case("pls"));
+    let is_pls =
+        big_media_components::media::files::extension(path).is_some_and(|ext| ext == "pls");
     let (lines, truncated) = if is_pls {
         pls_lines(&content)?
     } else {
@@ -117,7 +116,7 @@ fn resolve_playlist_entry(base: &Path, entry: &str) -> Option<String> {
     if is_stream_uri(entry) || entry.starts_with('/') {
         return Some(entry.to_owned());
     }
-    file_uri_path(entry)
+    local_path(entry)
         .unwrap_or_else(|| base.join(entry))
         .into_os_string()
         .into_string()
@@ -151,7 +150,7 @@ pub fn write_m3u(path: &Path, items: &[String]) -> Result<()> {
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
     }
-    let stage = big_os_kit::storage::StagedFile::new(path)?;
+    let stage = big_media_data::staging::StagedFile::new(path)?;
     std::fs::write(stage.path(), content)?;
     stage.publish(path)?.into_io_result()?;
     Ok(())

@@ -9,14 +9,15 @@ mod stats;
 mod texture_pool;
 
 use super::egl_dmabuf::{self, DmaBufExport, EglDmaBufFns, FenceError};
-use crate::player::mpv_backend::fast_render::{FastRenderContext, current_gl_driver};
+use super::fast_render::is_proprietary_nvidia;
+use crate::player::mpv_backend::fast_render::{FastRenderContext, GlDriver, current_gl_driver};
 use gtk::glib::translate::{ToGlibPtr, from_glib_full};
 use gtk::{gdk, prelude::*};
 use log::{debug, error, info, warn};
 use std::cell::Cell;
 use std::rc::Rc;
 pub(super) use texture_pool::CurrentContext;
-use texture_pool::{TextureLease, TexturePool};
+use texture_pool::{SLOT_COUNT, TextureLease, TexturePool};
 
 use gl_fns::{
     GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER, GL_FRAMEBUFFER_COMPLETE, GL_LINEAR, GL_RGBA, GL_RGBA8,
@@ -53,8 +54,9 @@ pub struct OffloadRenderer {
 }
 
 impl OffloadRenderer {
-    /// `None` when GL context creation fails or GL fns missing.
-    pub fn try_new(display: &gdk::Display) -> Option<Self> {
+    /// `None` when GL context creation fails, GL fns are missing, or the driver
+    /// is proprietary NVIDIA and offload is not `forced`.
+    pub fn try_new(display: &gdk::Display, forced: bool) -> Option<Self> {
         let gl_context = display
             .create_gl_context()
             .map_err(|e| {
@@ -91,13 +93,7 @@ impl OffloadRenderer {
 
         // SAFETY: `gl_context` was made current above.
         let diagnostics = unsafe { current_gl_driver() };
-        if is_proprietary_nvidia(&diagnostics.vendor, &diagnostics.renderer) {
-            info!(
-                "Offload disabled for GL {} / {} because NVIDIA's proprietary \
-                 GdkGLTexture/GraphicsOffload path grows GPU memory during \
-                 resize; using GtkGLArea fallback",
-                diagnostics.vendor, diagnostics.renderer
-            );
+        if !driver_allows_offload(&diagnostics, forced) {
             return None;
         }
 
@@ -105,6 +101,8 @@ impl OffloadRenderer {
         let egl = egl_dmabuf::probe();
 
         let pool = TexturePool::new(&gl_context, gl);
+        let slots = SlotBuffers::default();
+        slots.watch_monitors(&picture);
         let mut fbo = 0_u32;
         // SAFETY: `gl_context` is current and `fbo` is a valid out pointer.
         unsafe { (gl.gen_framebuffers)(1, &raw mut fbo) };
@@ -140,7 +138,7 @@ impl OffloadRenderer {
             fence_unsupported: Cell::new(false),
             fence_failure_reported: Cell::new(false),
             pool,
-            slots: SlotBuffers::default(),
+            slots,
             fbo,
             frame_count: Cell::new(0),
             skip_count: Cell::new(0),
@@ -220,6 +218,18 @@ impl OffloadRenderer {
         if !new_frame && !force {
             self.skip_count.set(self.skip_count.get() + 1);
             return;
+        }
+        if !self.dmabuf_rejected.get()
+            && self.slots.reread_on_monitor_change(
+                &self.picture,
+                self.egl.as_ref(),
+                (width, height),
+            )
+        {
+            // Each slot is made again in the new layout when it is next leased.
+            for index in 0..SLOT_COUNT {
+                self.pool.set_dimensions(index, 0, 0);
+            }
         }
         let Some((index, lease)) = self.pool.acquire(&self.gl) else {
             self.skip_count.set(self.skip_count.get() + 1);
@@ -494,10 +504,29 @@ fn opaque_fourcc(fourcc: u32) -> u32 {
     }
 }
 
-/// Whether GL runs on NVIDIA's proprietary driver, directly or under zink, from
-/// the context's `GL_VENDOR` and `GL_RENDERER`. An NVIDIA GPU on Mesa (NVK) is not.
-fn is_proprietary_nvidia(vendor: &str, renderer: &str) -> bool {
-    vendor.starts_with("NVIDIA") || renderer.contains("(NVIDIA_PROPRIETARY)")
+/// Whether offload may go on `driver`, logging a refusal or its override.
+fn driver_allows_offload(driver: &GlDriver, forced: bool) -> bool {
+    let proprietary_nvidia = is_proprietary_nvidia(&driver.vendor, &driver.renderer);
+    if proprietary_nvidia && !forced {
+        info!(
+            "Offload disabled for GL {} / {} because NVIDIA's proprietary \
+             GdkGLTexture/GraphicsOffload path grows GPU memory during \
+             resize; using GtkGLArea fallback",
+            driver.vendor, driver.renderer
+        );
+        return false;
+    }
+    if proprietary_nvidia {
+        warn!(
+            "Offload forced by {} on GL {} / {}, where it is refused because \
+             NVIDIA's proprietary GdkGLTexture/GraphicsOffload path grows GPU \
+             memory during resize",
+            backend::FORCE_GRAPHICS_OFFLOAD,
+            driver.vendor,
+            driver.renderer
+        );
+    }
+    true
 }
 
 impl Drop for OffloadRenderer {
@@ -529,6 +558,27 @@ mod tests {
                 super::opaque_fourcc(exported),
                 declared,
                 "exported 0x{exported:08X}"
+            );
+        }
+    }
+
+    #[test]
+    fn force_overrides_nvidia_refusal() {
+        for (vendor, forced, permitted) in [
+            ("Intel", false, true),
+            ("Intel", true, true),
+            ("NVIDIA Corporation", false, false),
+            ("NVIDIA Corporation", true, true),
+        ] {
+            let driver = super::GlDriver {
+                vendor: vendor.to_owned(),
+                renderer: String::new(),
+                version: String::new(),
+            };
+            assert_eq!(
+                super::driver_allows_offload(&driver, forced),
+                permitted,
+                "GL vendor {vendor}, forced {forced}"
             );
         }
     }

@@ -61,6 +61,30 @@ pub fn use_gl_renderer(force: bool) {
     }
 }
 
+/// The window a player's content is mounted in, standalone or in a host. It
+/// carries the player's class, which Big Gnome Center frosts (GNOME 51,
+/// "Windows" under Frosted glass), and drops repeated pointer motion.
+pub fn player_window(
+    app: &impl glib::object::IsA<gtk::Application>,
+    content: &gtk::Box,
+    title: &str,
+    (width, height): (i32, i32),
+    css_class: &str,
+) -> adw::ApplicationWindow {
+    use gtk::prelude::*;
+
+    let window = adw::ApplicationWindow::builder()
+        .application(app)
+        .default_width(width)
+        .default_height(height)
+        .title(title)
+        .content(content)
+        .build();
+    window.add_css_class(css_class);
+    ignore_repeated_pointer_motion(&window);
+    window
+}
+
 /// Drop pointer motion that repeats the last position in `window`.
 ///
 /// After every layout GTK re-delivers the pointer position as a motion event
@@ -90,32 +114,6 @@ pub fn ignore_repeated_pointer_motion(window: &impl glib::object::IsA<gtk::Windo
         glib::Propagation::Proceed
     });
     window.as_ref().add_controller(filter);
-}
-
-/// Log which GSK renderer the display actually chose, once, when `window` maps.
-///
-/// The players pin `GSK_RENDERER` at boot, but GTK silently falls back when the
-/// pinned renderer cannot be created, and the fallback decides whether frames
-/// reach the compositor as a GPU dmabuf (`ngl`/`gl`) or as a per-frame software
-/// upload (`cairo`), which is the dominant per-frame CPU cost on an old GPU.
-/// This is the only place that says which one is really running.
-pub fn log_active_renderer_once(window: &impl glib::object::IsA<gtk::Window>) {
-    use gtk::prelude::*;
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    static LOGGED: AtomicBool = AtomicBool::new(false);
-    window.as_ref().connect_map(move |window| {
-        if LOGGED.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let renderer = window
-            .renderer()
-            .map_or_else(|| "unknown".to_owned(), |r| r.type_().name().to_string());
-        let pinned =
-            std::env::var("GSK_RENDERER").unwrap_or_else(|_| "unset (GTK default)".to_owned());
-        // Once at startup: the renderer every drawing bug report needs.
-        log::info!("GSK renderer in use: {renderer} (GSK_RENDERER={pinned})");
-    });
 }
 
 pub fn init_logging(default_rust_log: &str) {
@@ -189,13 +187,9 @@ pub fn init_process_locale() {
         gtk::disable_setlocale();
     }
     // SAFETY: called from main() before any other thread starts.
-    unsafe {
-        gettextrs::setlocale(gettextrs::LocaleCategory::LcAll, "");
-    }
-    set_bootstrap_env("LC_NUMERIC", "C");
-    // SAFETY: as above.
-    unsafe {
-        libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
+    unsafe { big_os_kit::init_c_numeric_locale() };
+    if let Err(error) = big_os_kit::set_locale_from_environment() {
+        log::warn!("the locale is not set: {error}");
     }
 }
 
@@ -216,12 +210,36 @@ pub fn register_resource_bytes(resource_bytes: &'static [u8]) {
     gio::resources_register(&resource);
 }
 
-pub fn apply_startup_color_scheme(
+/// What a player's `GApplication::startup` does after the parent's: GTK
+/// workarounds, the window controls without the app icon, and the color
+/// scheme its `color_source_key` and `bg_key` settings ask for.
+pub fn player_startup(
     settings: &settings::Settings,
     color_source_key: keys::StringKey,
     bg_key: keys::StringKey,
 ) {
+    big_gtk_kit::install();
+    strip_decoration_icon();
     theming::apply_color_scheme(settings, &settings.get_string(color_source_key), bg_key);
+}
+
+/// Open the player's window on `app`'s first activation; a later one, as from
+/// a second launch, presents that window instead. `open` builds and presents
+/// the window and returns what keeps its content alive.
+pub fn open_window_once<K: 'static>(
+    app: &impl glib::object::IsA<gtk::Application>,
+    open: impl Fn(&gtk::Application) -> K + 'static,
+) {
+    use gtk::prelude::*;
+    let content: RefCell<Option<K>> = RefCell::new(None);
+    app.upcast_ref::<gtk::Application>()
+        .connect_activate(move |app| {
+            if let Some(window) = app.active_window() {
+                window.present();
+                return;
+            }
+            content.replace(Some(open(app)));
+        });
 }
 
 /// Bring the player forward for files opened from outside: present its
@@ -322,6 +340,24 @@ impl<S: Clone + 'static> ShellInputSlot<S> {
     }
 }
 
+/// Run `hook` once, on the first realize of `root` that finds it inside a
+/// window. A realize outside a window leaves the hook for the next one.
+pub fn on_first_window(
+    root: &impl glib::object::IsA<gtk::Widget>,
+    hook: impl FnOnce(&gtk::Window) + 'static,
+) {
+    use gtk::prelude::*;
+    let hook = RefCell::new(Some(hook));
+    root.connect_realize(move |root| {
+        let Some(window) = root.root().and_downcast::<gtk::Window>() else {
+            return;
+        };
+        if let Some(hook) = hook.borrow_mut().take() {
+            hook(&window);
+        }
+    });
+}
+
 /// Removes its shell from a [`ShellInputSlot`] when dropped.
 pub struct ShellInputRegistration<S: 'static> {
     slot: &'static LocalKey<ShellInputSlot<S>>,
@@ -339,7 +375,7 @@ impl<S: 'static> Drop for ShellInputRegistration<S> {
 
 /// KDE Plasma's `icon:minimize,maximize,close` makes AdwHeaderBar render
 /// the app icon, which libadwaita apps never show. Strip the token.
-pub fn strip_decoration_icon() {
+fn strip_decoration_icon() {
     let Some(settings) = gtk::Settings::default() else {
         return;
     };
@@ -357,23 +393,47 @@ pub struct AboutDialogConfig {
     /// Empty `""` to omit the comments line; mark it with `gettext_noop`, the
     /// dialog translates it.
     pub comments: &'static str,
+    /// A credits section: its heading, marked with `gettext_noop`, and its lines.
+    pub credits: Option<(&'static str, &'static [&'static str])>,
 }
 
-/// Returns the dialog **before** presenting so callers can append credits.
-pub fn build_about_dialog(about_dialog_config: &AboutDialogConfig) -> adw::AboutDialog {
+/// Add a player's application actions: `app.about`, which presents `about`
+/// over the active window, and `app.quit`.
+pub fn install_app_actions(
+    app: &impl glib::object::IsA<gtk::Application>,
+    about: AboutDialogConfig,
+) {
+    use adw::prelude::*;
+
+    let app = app.upcast_ref::<gtk::Application>();
+    let entry = gio::ActionEntry::builder("about")
+        .activate(move |app: &gtk::Application, _, _| {
+            if let Some(window) = app.active_window() {
+                build_about_dialog(&about).present(Some(&window));
+            }
+        })
+        .build();
+    big_media_app::desktop::install_quit_action(app);
+    app.add_action_entries([entry]);
+}
+
+fn build_about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
     let mut builder = adw::AboutDialog::builder()
-        .application_name(about_dialog_config.app_name)
-        .application_icon(about_dialog_config.app_icon)
+        .application_name(about.app_name)
+        .application_icon(about.app_icon)
         .developer_name("BigLinux")
         .version(crate::config::APP_VERSION)
         .website("https://biglinux.com.br")
         .license_type(gtk::License::Gpl30);
 
-    if !about_dialog_config.comments.is_empty() {
-        builder = builder.comments(crate::i18n::i18n(about_dialog_config.comments));
+    if !about.comments.is_empty() {
+        builder = builder.comments(crate::i18n::i18n(about.comments));
     }
-
-    builder.build()
+    let dialog = builder.build();
+    if let Some((heading, lines)) = about.credits {
+        dialog.add_credit_section(Some(&crate::i18n::i18n(heading)), lines);
+    }
+    dialog
 }
 
 fn strip_icon_from_layout(raw: &str) -> String {
@@ -441,5 +501,36 @@ mod tests {
             strip_icon_from_layout("icon,minimize,close"),
             "minimize,close"
         );
+    }
+
+    /// The hook runs in a plain window, not only an application window, and
+    /// once: moving the content to a second window does not run it again.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn window_hook_runs_once() {
+        use gtk::prelude::*;
+        gtk::init().expect("isolated GTK session");
+        let settle = || {
+            let context = glib::MainContext::default();
+            while context.iteration(false) {}
+        };
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let hooked = Rc::new(RefCell::new(Vec::new()));
+        on_first_window(&content, {
+            let hooked = hooked.clone();
+            move |window| hooked.borrow_mut().push(window.clone())
+        });
+        let first = gtk::Window::builder().child(&content).build();
+        first.present();
+        settle();
+        assert_eq!(*hooked.borrow(), std::slice::from_ref(&first));
+
+        first.set_child(gtk::Widget::NONE);
+        let second = gtk::Window::builder().child(&content).build();
+        second.present();
+        settle();
+        assert_eq!(*hooked.borrow(), std::slice::from_ref(&first));
+        first.destroy();
+        second.destroy();
     }
 }

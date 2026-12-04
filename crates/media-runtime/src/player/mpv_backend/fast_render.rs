@@ -81,17 +81,8 @@ impl FastRenderContext {
             },
         ];
 
-        let mut render_context: *mut mpv_sys::mpv_render_context = std::ptr::null_mut();
-        // SAFETY: handle is valid; init_params and api_type live for this call.
-        let err = unsafe {
-            mpv_sys::mpv_render_context_create(&raw mut render_context, mpv, params.as_mut_ptr())
-        };
-
-        if err < 0 {
-            return Err(Error::mpv(format!(
-                "mpv_render_context_create failed: {err}"
-            )));
-        }
+        // SAFETY: the caller's contract; params point into this frame.
+        let render_context = unsafe { create_mpv_render_context(mpv, &mut params, "gl") }?;
 
         Ok(Self {
             render_context,
@@ -253,16 +244,8 @@ impl SwRenderContext {
             },
         ];
 
-        let mut render_context: *mut mpv_sys::mpv_render_context = std::ptr::null_mut();
-        // SAFETY: handle valid; api_type lives for this call.
-        let err = unsafe {
-            mpv_sys::mpv_render_context_create(&raw mut render_context, mpv, params.as_mut_ptr())
-        };
-        if err < 0 {
-            return Err(Error::mpv(format!(
-                "mpv_render_context_create (sw) failed: {err}"
-            )));
-        }
+        // SAFETY: the caller's contract; params point into this frame.
+        let render_context = unsafe { create_mpv_render_context(mpv, &mut params, "sw") }?;
         Ok(Self {
             render_context,
             update_callback: None,
@@ -375,6 +358,29 @@ impl Drop for SwRenderContext {
     }
 }
 
+/// Create a render context of the `api` named in `params`.
+///
+/// # Safety
+/// `mpv` must be a valid mpv handle, and every pointer in `params`, which ends
+/// with a zero entry, must stay valid for this call.
+unsafe fn create_mpv_render_context(
+    mpv: *mut mpv_sys::mpv_handle,
+    params: &mut [mpv_sys::mpv_render_param],
+    api: &str,
+) -> Result<*mut mpv_sys::mpv_render_context> {
+    let mut render_context: *mut mpv_sys::mpv_render_context = std::ptr::null_mut();
+    // SAFETY: the caller's contract above.
+    let err = unsafe {
+        mpv_sys::mpv_render_context_create(&raw mut render_context, mpv, params.as_mut_ptr())
+    };
+    if err < 0 {
+        return Err(Error::mpv(format!(
+            "mpv_render_context_create ({api}) failed: {err}"
+        )));
+    }
+    Ok(render_context)
+}
+
 /// SAFETY: userdata points to the sized allocation retained by its context.
 /// The callback is detached before dropping that allocation.
 unsafe extern "C" fn update_wrapper(userdata: *mut c_void) {
@@ -382,6 +388,12 @@ unsafe extern "C" fn update_wrapper(userdata: *mut c_void) {
     // SAFETY: see the function's contract above.
     let callback = unsafe { &*userdata.cast::<UpdateCallback>() };
     (callback.0)();
+}
+
+/// Whether GL runs on NVIDIA's proprietary driver, directly or under zink, from
+/// the context's `GL_VENDOR` and `GL_RENDERER`. An NVIDIA GPU on Mesa (NVK) is not.
+pub(super) fn is_proprietary_nvidia(vendor: &str, renderer: &str) -> bool {
+    vendor.starts_with("NVIDIA") || renderer.contains("(NVIDIA_PROPRIETARY)")
 }
 
 /// The current GL context's driver strings, each empty where the driver

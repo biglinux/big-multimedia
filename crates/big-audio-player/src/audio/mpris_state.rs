@@ -4,7 +4,7 @@
 //! must be `Send + Sync`. The shell mutates these fields from mpv events (on the
 //! main thread) and the D-Bus thread reads them through an `Arc`.
 
-use big_app_kit::mpris::{PlaybackStatus, PlayerState};
+use big_media_app::mpris::{PlaybackStatus, PlayerState};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
@@ -68,8 +68,8 @@ impl SharedMprisState {
 /// Blocking (`create_dir_all` + `write`): run off the GTK main thread (see
 /// `AudioShell::apply_resolved_art`, which offloads it via `spawn_blocking_result`).
 pub(crate) fn save_mpris_art(data: &[u8]) -> Option<String> {
-    let cache_dir = big_os_kit::xdg_dirs::cache_dir()?
-        .join("big-audio-player")
+    let cache_dir = big_os_kit::settings::cache_home_checked()?
+        .join(crate::config::audio::CONFIG_DIR)
         .join("mpris-art-cache");
     write_cached_art(&cache_dir, data)
 }
@@ -85,7 +85,8 @@ fn write_cached_art(cache_dir: &std::path::Path, data: &[u8]) -> Option<String> 
     std::fs::create_dir_all(cache_dir).ok()?;
     // Cooperative workers/processes share one short nonblocking cache lock.
     // This directory contains cache entries only, never original artwork.
-    let _lock = big_app_kit::storage::WriteLock::try_acquire(&cache_dir.join("index")).ok()?;
+    let _lock =
+        big_os_kit::storage::BigStorageFileLock::try_acquire(&cache_dir.join("index")).ok()?;
     let mut entries = Vec::new();
     // Bound the scan, but well above the 32 entries eviction keeps: the lock
     // file and leftovers from interrupted writes also live here, and they must
@@ -99,9 +100,7 @@ fn write_cached_art(cache_dir: &std::path::Path, data: &[u8]) -> Option<String> 
             continue;
         };
         if name.starts_with("mpris-art-")
-            && std::path::Path::new(name)
-                .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("jpg"))
+            && big_media_components::media::files::extension(name).is_some_and(|ext| ext == "jpg")
             && entry.file_type().ok()?.is_file()
         {
             let metadata = entry.metadata().ok()?;
@@ -129,7 +128,7 @@ fn write_cached_art(cache_dir: &std::path::Path, data: &[u8]) -> Option<String> 
         gtk::glib::real_time()
     ));
     // A cache: atomic so a reader never sees half a picture, never synced.
-    big_app_kit::storage::atomic_write(&art_path, data).ok()?;
+    big_os_kit::storage::atomic_write(&art_path, data).ok()?;
     Some(gtk::gio::File::for_path(&art_path).uri().to_string())
 }
 

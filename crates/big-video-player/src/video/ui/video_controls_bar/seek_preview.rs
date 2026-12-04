@@ -208,21 +208,12 @@ pub(super) fn wire_neighbor_preview(button: &gtk::Button, mpv: &MpvSlot, step: i
                     let thumb = thumb.downgrade();
                     let shown = shown.clone();
                     glib::spawn_future_local(async move {
-                        let wanted = path.clone();
-                        let decoded = gtk::gio::spawn_blocking(move || {
-                            crate::media::thumbnail::load_thumbnail(&wanted)
-                        })
-                        .await
-                        .ok()
-                        .flatten();
-                        let (Some((picture, image)), Some(thumb)) = (decoded, thumb.upgrade())
-                        else {
+                        let texture = crate::media::thumbnail::load_texture(path.clone()).await;
+                        let (Some(texture), Some(thumb)) = (texture, thumb.upgrade()) else {
                             return;
                         };
                         // Still the one hovered: the pointer may have moved on.
                         if shown.borrow().as_deref() == Some(path.as_str()) {
-                            let texture =
-                                crate::media::thumbnail::thumbnail_texture(picture, image);
                             thumb.set_paintable(Some(&texture));
                         }
                     });

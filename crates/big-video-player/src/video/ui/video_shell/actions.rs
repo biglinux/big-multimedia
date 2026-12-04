@@ -1,7 +1,8 @@
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 
 use super::panel::PanelPage;
 use super::*;
+use crate::video::ui::track_options::{AudioPage, SubtitlePage};
 
 pub(super) fn install_window_actions(
     // The `win.*` actions are inserted on the content Root so they
@@ -24,7 +25,6 @@ pub(super) fn install_window_actions(
             VideoShellInput::TogglePlaylistSidebar
         }),
         ("preferences", || VideoShellInput::ShowPreferences),
-        ("appearance", || VideoShellInput::ShowAppearance),
         ("restore-defaults", || VideoShellInput::ShowRestoreDefaults),
         ("settings", || VideoShellInput::TogglePanel),
         ("filters", || VideoShellInput::ShowPanel(PanelPage::Effects)),
@@ -36,8 +36,20 @@ pub(super) fn install_window_actions(
         ("show-framing", || {
             VideoShellInput::ShowPanel(PanelPage::Framing)
         }),
-        ("show-sound", || {
-            VideoShellInput::ShowPanel(PanelPage::Sound)
+        ("audio-options", || {
+            VideoShellInput::ShowAudioOptions(AudioPage::Equalizer)
+        }),
+        ("audio-sync", || {
+            VideoShellInput::ShowAudioOptions(AudioPage::Sync)
+        }),
+        ("subtitle-options", || {
+            VideoShellInput::ShowSubtitleOptions(SubtitlePage::Style)
+        }),
+        ("subtitle-sync", || {
+            VideoShellInput::ShowSubtitleOptions(SubtitlePage::Sync)
+        }),
+        ("preferences-subtitle-style", || {
+            VideoShellInput::ShowSubtitleStyleFromPreferences
         }),
         ("ytdl-quality", || VideoShellInput::ShowYtdlQuality),
         ("media-info", || VideoShellInput::ShowMediaInfo),
@@ -53,31 +65,21 @@ pub(super) fn install_window_actions(
         ("sleep-timer", || {
             VideoShellInput::ShowPanel(PanelPage::SleepTimer)
         }),
-        ("trim", || VideoShellInput::EnterTrimMode),
-        ("trim-mark", || VideoShellInput::TrimMark),
-        ("trim-exit", || VideoShellInput::ExitTrimMode),
-        ("extract-audio", || VideoShellInput::ExtractAudio),
-        ("convert", || VideoShellInput::Convert),
+        ("edit", || {
+            VideoShellInput::Edit(super::edit::EditAction::Toggle)
+        }),
     ];
     for (name, message) in pairs {
         let sender = sender.clone();
         let message = *message;
-        big_app_kit::desktop::install_action(&actions, name, move || sender.input(message()));
+        big_media_app::desktop::install_action(&actions, name, move || {
+            let _ = sender.input_sender().send(message());
+        });
     }
     // Stream Quality (yt-dlp format picker) only applies to online/streamed
     // media: start disabled; the shell enables it on a remote `FileLoaded` and
     // disables it again for local files (see playback.rs). Grays the menu entry.
     set_action_enabled(&actions, "ytdl-quality", false);
-    // Cutting and converting happen in the converter GUIs; grey out what they
-    // cannot receive because the GUI is not installed.
-    let video_converter = converter_handoff::is_installed(converter_handoff::VIDEO_CONVERTER);
-    set_action_enabled(&actions, "trim", video_converter);
-    set_action_enabled(&actions, "convert", video_converter);
-    set_action_enabled(
-        &actions,
-        "extract-audio",
-        converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER),
-    );
 
     content.insert_action_group("win", Some(&actions));
     actions
@@ -157,33 +159,107 @@ fn welcome_button(
     );
     button.set_halign(gtk::Align::Center);
     let sender = sender.clone();
-    button.connect_clicked(move |_| sender.input(message()));
+    button.connect_clicked(move |_| {
+        let _ = sender.input_sender().send(message());
+    });
     button
 }
 
-/// Toggle the active window's keep-above state via the compositor, off the GTK
-/// main thread. Tries the KWin global shortcut first, falls back to wmctrl.
-/// Argv arrays only (no shell).
-pub(super) fn toggle_keep_above() {
-    use big_app_kit::subprocess::BigSubprocessSpec;
-    big_media_components::player_chrome::spawn_blocking_task(move || {
-        let kwin = BigSubprocessSpec::builder()
-            .program("qdbus6")
-            .args([
-                "org.kde.kglobalaccel",
-                "/component/kwin",
-                "org.kde.kglobalaccel.Component.invokeShortcut",
-                "Window Above Other Windows",
-            ])
-            .build()
-            .run();
-        if kwin.is_ok_and(|out| out.status.success()) {
-            return;
-        }
-        let _ = BigSubprocessSpec::builder()
-            .program("wmctrl")
-            .args(["-r", ":ACTIVE:", "-b", "toggle,above"])
-            .build()
-            .run();
+/// How this session keeps the active window above the others.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum KeepAbove {
+    /// KWin's global shortcut, which big-compositor answers too.
+    KWinShortcut,
+    /// wmctrl, which reaches only X11 windows.
+    Wmctrl,
+}
+
+const KGLOBALACCEL: &str = "org.kde.kglobalaccel";
+const KWIN_COMPONENT: &str = "/component/kwin";
+const KWIN_COMPONENT_INTERFACE: &str = "org.kde.kglobalaccel.Component";
+const KWIN_KEEP_ABOVE: &str = "Window Above Other Windows";
+
+/// The way this session keeps a window above the others, or `None` where it
+/// has none. Asks the running kglobalaccel only: starting one outside KDE
+/// would offer a shortcut no window manager answers.
+pub(super) async fn keep_above_support(display: &gtk::gdk::Display) -> Option<KeepAbove> {
+    let introspected = match gio::bus_get_future(gio::BusType::Session).await {
+        Ok(bus) => bus
+            .call_future(
+                Some(KGLOBALACCEL),
+                KWIN_COMPONENT,
+                "org.freedesktop.DBus.Introspectable",
+                "Introspect",
+                None,
+                Some(glib::VariantTy::new("(s)").expect("valid type string")),
+                gio::DBusCallFlags::NO_AUTO_START,
+                2000,
+            )
+            .await
+            .ok(),
+        Err(_) => None,
+    };
+    let kwin = introspected.is_some_and(|reply| {
+        reply
+            .child_value(0)
+            .str()
+            .is_some_and(|xml| xml.contains("invokeShortcut"))
     });
+    if kwin {
+        return Some(KeepAbove::KWinShortcut);
+    }
+    let x11 = display.type_().name() == "GdkX11Display";
+    (x11 && glib::find_program_in_path("wmctrl").is_some()).then_some(KeepAbove::Wmctrl)
+}
+
+/// Toggle the active window's keep-above state the way `support` found.
+pub(super) fn toggle_keep_above(support: KeepAbove) {
+    match support {
+        KeepAbove::KWinShortcut => {
+            glib::spawn_future_local(async {
+                let bus = match gio::bus_get_future(gio::BusType::Session).await {
+                    Ok(bus) => bus,
+                    Err(error) => {
+                        log::warn!("keep above: no session bus: {error}");
+                        return;
+                    }
+                };
+                let invoked = bus
+                    .call_future(
+                        Some(KGLOBALACCEL),
+                        KWIN_COMPONENT,
+                        KWIN_COMPONENT_INTERFACE,
+                        "invokeShortcut",
+                        Some(&(KWIN_KEEP_ABOVE,).to_variant()),
+                        None,
+                        gio::DBusCallFlags::NO_AUTO_START,
+                        2000,
+                    )
+                    .await;
+                if let Err(error) = invoked {
+                    log::warn!("keep above was refused: {error}");
+                }
+            });
+        }
+        KeepAbove::Wmctrl => {
+            use big_os_kit::subprocess::BigSubprocessSpec;
+            big_media_components::player_chrome::spawn_blocking_result(
+                move || {
+                    let toggled = BigSubprocessSpec::builder()
+                        .program("wmctrl")
+                        .args(["-r", ":ACTIVE:", "-b", "toggle,above"])
+                        .build()
+                        .run();
+                    match toggled {
+                        Ok(output) if output.status.success() => {}
+                        Ok(output) => {
+                            log::warn!("keep above: wmctrl exited with {:?}", output.status.code());
+                        }
+                        Err(error) => log::warn!("keep above: wmctrl did not run: {error}"),
+                    }
+                },
+                |()| {},
+            );
+        }
+    }
 }

@@ -1,0 +1,13 @@
+id: path-extension-owner
+language: rust
+severity: error
+message: Take a path's extension with big_media_engines::media_files::extension
+note: crates/foundation/big-media-engines/src/media_files.rs returns it as lowercase text, the form every extension list holds.
+rule:
+  any:
+    - pattern: $PATH.extension().and_then($$$)
+    - pattern: $PATH.extension().is_some_and($$$)
+ignores:
+  - crates/foundation/big-media-engines/src/media_files.rs
+  # Keeps the source's own case in the temporary file name next to it.
+  - crates/foundation/big-media-data/src/library/metadata.rs

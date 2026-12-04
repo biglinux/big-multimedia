@@ -1,21 +1,15 @@
 use std::collections::HashMap;
 
 use super::*;
-use crate::settings::keys;
 use crate::video::ui::appearance::layout::{CONTROLS, OsdControl, ZONE_KEYS};
+use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover,
     setup_exclusive_hover_popover_group, volume_icon_name,
 };
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
-use big_relm4_components::layout::hamburger_menu::{
-    BigMenuActionItem, attach_popover_to_button, build_flat_action_popover,
-};
-use big_relm4_components::layout::zone_applier::apply_zone_layout;
-
-#[cfg(all(test, not(miri)))]
-use big_relm4_components::layout::hamburger_menu::{build_flat_menu_model, menu_action_names};
+use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
+use big_media_widgets::layout::action_popover::attach_popover_to_button;
+use big_media_widgets::layout::zone_applier::apply_zone_layout;
 
 #[derive(Clone)]
 pub(crate) struct ButtonLayoutWidgets {
@@ -28,8 +22,7 @@ pub(crate) struct ButtonLayoutWidgets {
     pub(super) previous_button: gtk::Button,
     pub(super) play_button: gtk::Button,
     pub(super) next_button: gtk::Button,
-    pub(super) export_menu_button: gtk::Button,
-    pub(super) export_menu_popover: gtk::Popover,
+    pub(super) edit_button: gtk::ToggleButton,
     pub(super) subtitle_menu_button: gtk::Button,
     pub(super) audio_track_menu_button: gtk::Button,
     pub(super) tv_button: gtk::Button,
@@ -55,7 +48,7 @@ impl ButtonLayoutWidgets {
             ("prev", self.previous_button.clone().upcast()),
             ("play", self.play_button.clone().upcast()),
             ("next", self.next_button.clone().upcast()),
-            (EDIT_EXPORT, self.export_menu_button.clone().upcast()),
+            (EDIT, self.edit_button.clone().upcast()),
             ("subtitle", self.subtitle_menu_button.clone().upcast()),
             ("audio-track", self.audio_track_menu_button.clone().upcast()),
             ("tv", self.tv_button.clone().upcast()),
@@ -71,8 +64,8 @@ impl ButtonLayoutWidgets {
             (end.as_str(), &self.end_zone),
         ];
 
-        // The edit menu leads the end zone.
-        let fallback_slots: Vec<(&str, String)> = [(EDIT_EXPORT, end.clone())]
+        // The Edit button leads the end zone.
+        let fallback_slots: Vec<(&str, String)> = [(EDIT, end.clone())]
             .into_iter()
             .chain(
                 bottom_bar_controls()
@@ -85,7 +78,7 @@ impl ButtonLayoutWidgets {
             .collect();
 
         // Visibility: the `ui-show-*` flags, and for what acts on the open
-        // file, one being open. The edit menu has no flag of its own. Voice is
+        // file, one being open. The Edit button has no flag of its own. Voice is
         // also gated on a real noise-reduction backend.
         let media = self.has_media.get();
         let mut visibility: HashMap<String, bool> = bottom_bar_controls()
@@ -99,15 +92,15 @@ impl ButtonLayoutWidgets {
                 (control.id.to_owned(), shown)
             })
             .collect();
-        visibility.insert(EDIT_EXPORT.to_owned(), media);
+        visibility.insert(EDIT.to_owned(), media);
 
         apply_zone_layout(&layout, &controls, &slots, &fallback, &visibility);
     }
 }
 
-/// The edit and export menu: always in the bottom bar, so the Buttons page
-/// does not list it.
-const EDIT_EXPORT: &str = "edit-export";
+/// The Edit button: always in the bottom bar, so the Buttons page does not
+/// list it.
+const EDIT: &str = "edit";
 
 fn bottom_bar_controls() -> impl Iterator<Item = &'static OsdControl> {
     CONTROLS.iter().filter(|control| control.bar == "bottom")
@@ -117,7 +110,7 @@ fn bottom_bar_controls() -> impl Iterator<Item = &'static OsdControl> {
 fn bottom_control_ids() -> Vec<&'static str> {
     bottom_bar_controls()
         .map(|control| control.id)
-        .chain([EDIT_EXPORT])
+        .chain([EDIT])
         .collect()
 }
 
@@ -181,15 +174,12 @@ impl SoundIndicator {
         self.muted.set(muted);
         self.button.set_icon_name(volume_icon_name(volume, muted));
         let silent = muted || volume <= 0.0;
-        self.label.set_label(&if silent {
-            i18n("No sound")
-        } else {
-            format!("{volume:.0}")
-        });
+        self.label
+            .set_label(&big_media_components::player_chrome::volume_readout(
+                volume, muted,
+            ));
         let action = if muted { i18n("Unmute") } else { i18n("Mute") };
-        self.button.set_tooltip_text(Some(&action));
-        self.button
-            .update_property(&[gtk::accessible::Property::Label(&action)]);
+        tooltip::name_control(&self.button, &action);
         self.button
             .update_state(&[gtk::accessible::State::Pressed(if muted {
                 gtk::AccessibleTristate::True
@@ -258,11 +248,11 @@ pub(super) fn build_start_box(
     let pc_volume = build_volume_control(settings, mpv, None, &i18n("PC"), initial_volume);
     pc_volume.volume_box.set_visible(false);
     if let Some(title) = &pc_volume.title {
-        title.set_label(&i18n("PC volume"));
+        title.set_label(&i18n("PC Volume"));
     }
     pc_volume
         .scale
-        .update_property(&[gtk::accessible::Property::Label(&i18n("PC volume"))]);
+        .update_property(&[gtk::accessible::Property::Label(&i18n("PC Volume"))]);
     let volume_zone = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     volume_zone.append(&volume.volume_box);
     volume_zone.append(&pc_volume.volume_box);
@@ -272,7 +262,7 @@ pub(super) fn build_start_box(
     let speed_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
     let speed_button = osd_button("power-profile-performance-symbolic", &i18n("Speed"));
     let speed_label = gtk::Label::builder()
-        .label("1.00x")
+        .label("1×")
         .width_chars(5)
         .xalign(0.0)
         .css_classes(["osd-value-label"])
@@ -281,12 +271,9 @@ pub(super) fn build_start_box(
     speed_box.append(&speed_label);
     start_box.append(&speed_box);
 
-    // Voice enhancement.
+    // Clearer voice.
     let voice_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let voice_button = osd_button(
-        "audio-input-microphone-symbolic",
-        &i18n("Voice Enhancement"),
-    );
+    let voice_button = osd_button("audio-input-microphone-symbolic", &i18n("Clearer Voice"));
     let voice_label = gtk::Label::builder()
         .label("0")
         .width_chars(6)
@@ -306,7 +293,7 @@ pub(super) fn build_start_box(
         }
     });
 
-    let stored_noise_reduction_strength = settings.get_double(keys::NOISE_STRENGTH).max(0.0);
+    let stored_noise_reduction_strength = settings.noise_strength();
     let initial_noise_reduction_percent =
         (stored_noise_reduction_strength * 100.0).clamp(0.0, 100.0);
     let voice_strength = Rc::new(big_media_runtime::audio_effects::VoiceStrength::new(
@@ -334,7 +321,7 @@ pub(super) fn build_start_box(
             let mpv = mpv.clone();
             move || {
                 if let Some(mpv) = mpv.borrow().as_ref()
-                    && settings.get_double(keys::NOISE_STRENGTH) > 0.0
+                    && settings.noise_strength() > 0.0
                 {
                     big_media_runtime::audio_effects::apply_voice_change(&settings, mpv);
                 }
@@ -392,7 +379,7 @@ pub(super) struct VolumeControl {
     /// Set while mirroring a change from elsewhere onto the slider, so it is
     /// not pushed back.
     pub(super) suppress: Rc<std::cell::Cell<bool>>,
-    /// The popover's heading: "Volume", "TV volume" or "PC volume".
+    /// The popover's heading: "Volume", "TV Volume" or "PC Volume".
     pub(super) title: Option<gtk::Label>,
 }
 
@@ -432,13 +419,19 @@ fn build_volume_control(
         .xalign(0.0)
         .css_classes(["osd-value-label"])
         .build();
+    big_media_components::player_chrome::hold_volume_readout_width(&volume_label);
     volume_box.append(&mark);
     volume_box.append(&volume_button);
     volume_box.append(&volume_label);
 
     let maximum_volume = f64::from(settings.volume_max_percent());
-    let (volume_popover, volume_scale) =
-        build_volume_popover(&volume_box, maximum_volume, initial_volume);
+    let (volume_popover, volume_scale) = build_volume_popover(
+        &volume_box,
+        i18n("Volume"),
+        i18n("Volume level"),
+        maximum_volume,
+        initial_volume,
+    );
     // Mute said in words, for whoever reaches the volume by hovering and does
     // not know that the speaker button itself silences.
     let mute_toggle = gtk::Button::builder()
@@ -557,12 +550,10 @@ pub(super) fn build_center_box() -> (gtk::Box, gtk::Button, gtk::Button, gtk::Bu
     (center, previous_button, play_button, next_button)
 }
 
-/// END box: edit-export popover · subtitle popover · audio-track popover · TV ·
-/// fullscreen.
+/// END box: Edit · subtitle popover · audio-track popover · TV · fullscreen.
 pub(super) struct EndBoxWidgets {
     pub(super) end_box: gtk::Box,
-    pub(super) export_menu_button: gtk::Button,
-    pub(super) export_menu_popover: gtk::Popover,
+    pub(super) edit_button: gtk::ToggleButton,
     pub(super) subtitle_menu_button: gtk::Button,
     pub(super) subtitle_menu_popover: gtk::Popover,
     pub(super) audio_track_menu_button: gtk::Button,
@@ -578,18 +569,13 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
         .valign(gtk::Align::Center)
         .build();
 
-    // Edit & Export: cut / extract audio / convert, a footer button next to the
-    // subtitle control. Items target the
-    // `win.*` window actions, resolved against the player window's action group.
-    // Plain button + popover parented to the button, not
-    // `build_flat_action_popover_button`: that helper wraps the button in a box
-    // and installs a destroy handler on the wrapper that unparents the popover
-    // when the wrapper drops, which orphans this popover so it opens at the
-    // window origin (top-left) and then crashes.
-    let export_menu_button =
-        tooltip::icon_button("edit-cut-symbolic", &i18n("Edit & Export"), &["osd-btn"]);
-    let export_menu_popover = build_flat_action_popover(&export_menu_button, &export_menu_items());
-    setup_end_menu_popover(&export_menu_button, &export_menu_popover);
+    let edit_button = tooltip::icon_toggle_button(
+        "edit-cut-symbolic",
+        &i18n("Edit Video"),
+        false,
+        &["osd-btn"],
+    );
+    edit_button.set_valign(gtk::Align::Center);
 
     let subtitle_menu_button = tooltip::icon_button(
         "media-view-subtitles-symbolic",
@@ -620,15 +606,14 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
 
     let fullscreen_button = osd_button("view-fullscreen-symbolic", &i18n("Fullscreen"));
 
-    end_box.append(&export_menu_button);
+    end_box.append(&edit_button);
     end_box.append(&subtitle_menu_button);
     end_box.append(&audio_track_menu_button);
     end_box.append(&tv_button);
     end_box.append(&fullscreen_button);
     EndBoxWidgets {
         end_box,
-        export_menu_button,
-        export_menu_popover,
+        edit_button,
         subtitle_menu_button,
         subtitle_menu_popover,
         audio_track_menu_button,
@@ -643,36 +628,70 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
 /// popover takes a Wayland grab that anchors to the window origin (top-left)
 /// instead of the button. The button click toggles it and selecting a row pops it
 /// down; the OSD keeps itself shown while it is open (see
-/// `VideoControlsBar::popovers`).
+/// `VideoControlsBar::menu_popovers`). The button looks and reads pressed
+/// while its menu is open.
 fn setup_end_menu_popover(button: &gtk::Button, popover: &gtk::Popover) {
     popover.set_position(gtk::PositionType::Top);
     popover.set_autohide(false);
     attach_popover_to_button(button, popover);
+    button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
+    let pressed = |open: bool| {
+        let button = button.downgrade();
+        move |_: &gtk::Popover| {
+            let Some(button) = button.upgrade() else {
+                return;
+            };
+            if open {
+                button.set_state_flags(gtk::StateFlags::CHECKED, false);
+            } else {
+                button.unset_state_flags(gtk::StateFlags::CHECKED);
+            }
+            button.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
+        }
+    };
+    popover.connect_map(pressed(true));
+    popover.connect_unmap(pressed(false));
+    // Centered on a button near the window's edge, the menu would hang past
+    // it: shift it back inside, as far from the edge as the side cards keep.
+    popover.connect_show({
+        let button = button.downgrade();
+        move |popover| {
+            let Some(button) = button.upgrade() else {
+                return;
+            };
+            let Some(window) = button.root() else {
+                return;
+            };
+            let window: &gtk::Widget = window.upcast_ref();
+            let Some(bounds) = button.compute_bounds(window) else {
+                return;
+            };
+            // The menu's own width: the popover's also counts its shadow.
+            let Some(menu) = popover.child() else {
+                return;
+            };
+            let width = f64::from(
+                menu.measure(gtk::Orientation::Horizontal, -1)
+                    .1
+                    .max(popover.width_request()),
+            );
+            let center = f64::from(bounds.x() + bounds.width() / 2.0);
+            let right = center + width / 2.0 - (f64::from(window.width()) - MENU_EDGE_MARGIN);
+            let left = MENU_EDGE_MARGIN - (center - width / 2.0);
+            let shift = if right > 0.0 {
+                -right
+            } else if left > 0.0 {
+                left
+            } else {
+                0.0
+            };
+            popover.set_offset(shift.round() as i32, 0);
+        }
+    });
 }
 
-/// The Edit & Export menu (cut · extract audio · convert), targeting the
-/// player window's `win.*` actions; each hands the file to a converter GUI. Keep it flat so AT-SPI exposes named rows
-/// instead of nested "category/item" structures.
-fn export_menu_items() -> Vec<BigMenuActionItem> {
-    vec![
-        BigMenuActionItem::new(i18n("Cut Video…"), "win.trim"),
-        BigMenuActionItem::new(i18n("Extract Audio…"), "win.extract-audio"),
-        BigMenuActionItem::new(i18n("Convert…"), "win.convert"),
-    ]
-}
-
-#[cfg(test)]
-fn export_menu_action_names() -> Vec<String> {
-    export_menu_items()
-        .into_iter()
-        .map(|menu_item| menu_item.action)
-        .collect()
-}
-
-#[cfg(all(test, not(miri)))]
-fn build_export_menu_model() -> gio::Menu {
-    build_flat_menu_model(&export_menu_items())
-}
+/// How far a bar menu keeps from the window's sides, in pixels.
+const MENU_EDGE_MARGIN: f64 = 8.0;
 
 /// OSD icon button, its name in the tooltip and for screen readers.
 fn osd_button(icon_name: &str, label: &str) -> gtk::Button {
@@ -687,18 +706,7 @@ const UNMUTE_MINIMUM_VOLUME: f64 = 20.0;
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn edit_export_items_are_window_actions() {
-        assert_eq!(
-            export_menu_action_names(),
-            [
-                "win.trim".to_string(),
-                "win.extract-audio".to_string(),
-                "win.convert".to_string(),
-            ]
-        );
-    }
+    use crate::settings::keys;
 
     #[test]
     fn bottom_zones_drop_unknown_ids() {
@@ -707,7 +715,7 @@ mod tests {
         settings.set_string(keys::UI_ZONE_BOTTOM_CENTER.0, "prev,play,next,export");
         settings.set_string(
             keys::UI_ZONE_BOTTOM_RIGHT.0,
-            "edit-export,subtitles,subtitle,audio,audio-track,tv,fullscreen,unknown",
+            "edit,subtitles,subtitle,audio,audio-track,tv,fullscreen,unknown",
         );
         let start = slot_key("bottom", ZonePlacement::Start);
         let center = slot_key("bottom", ZonePlacement::Center);
@@ -719,19 +727,7 @@ mod tests {
         assert_eq!(layout.slots[&center], ["prev", "play", "next"]);
         assert_eq!(
             layout.slots[&end],
-            ["edit-export", "subtitle", "audio-track", "tv", "fullscreen"]
+            ["edit", "subtitle", "audio-track", "tv", "fullscreen"]
         );
-    }
-
-    #[cfg(not(miri))]
-    #[test]
-    fn edit_export_menu_is_flat_gio_menu() {
-        let menu = build_export_menu_model();
-
-        assert_eq!(menu_action_names(&menu), export_menu_action_names());
-        for index in 0..menu.n_items() {
-            assert!(menu.item_link(index, "section").is_none());
-            assert!(menu.item_link(index, "submenu").is_none());
-        }
     }
 }

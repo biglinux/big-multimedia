@@ -10,8 +10,8 @@ mod types;
 
 pub use backend::{MpvBackend, MpvError};
 pub use types::{
-    AudioCacheProfile, AudioEffects, AudioMetadata, EndReason, PlayerEvent, TargetSource,
-    TrackMetadata,
+    AudioCacheProfile, AudioEffects, AudioMetadata, AudioStream, EndReason, PlayerEvent,
+    TargetSource, TrackMetadata,
 };
 
 #[cfg(feature = "video")]
@@ -26,8 +26,7 @@ pub mod frame_layout;
 #[cfg(feature = "video")]
 pub mod gl_proc_address;
 /// GPU-offloaded video renderer: DMA-BUF export (MESA) or GdkGLTexture
-/// fallback → `GtkGraphicsOffload` → Wayland subsurface. Used by both the
-/// video player and the video converter's edit page.
+/// fallback → `GtkGraphicsOffload` → Wayland subsurface.
 #[cfg(feature = "video")]
 pub mod offload_renderer;
 mod playback;

@@ -1,6 +1,6 @@
 //! App settings adapter for shared libadwaita theme helpers.
 
-pub use big_relm4_components::theme::{
+pub use big_media_widgets::theme::{
     ColorPalette, HIGH_CONTRAST_CSS, build_adwaita_color_overrides, parse_hex_color,
     parse_hex_to_rgba,
 };
@@ -54,7 +54,7 @@ pub fn apply_color_scheme(
     color_source: &str,
     bg_key: crate::settings::keys::StringKey,
 ) {
-    big_relm4_components::theme::apply_color_scheme(
+    big_media_widgets::theme::apply_color_scheme(
         color_source,
         parse_hex_color(&settings.get_string(bg_key)),
     );
@@ -71,8 +71,11 @@ pub fn build_palette_css(
     icon_key: crate::settings::keys::StringKey,
     dialog_key: crate::settings::keys::StringKey,
 ) -> Option<String> {
+    use big_media_widgets::theme::{
+        COLOR_SOURCE_CUSTOM, COLOR_SOURCE_DARK, COLOR_SOURCE_GRADIENT, COLOR_SOURCE_LIGHT,
+    };
     match color_source {
-        "custom" => Some(
+        COLOR_SOURCE_CUSTOM => Some(
             SCHEME_PALETTE_CSS.to_owned()
                 + &build_adwaita_color_overrides(&ColorPalette {
                     bg: parse_hex_color(&settings.get_string(bg_key)),
@@ -81,7 +84,9 @@ pub fn build_palette_css(
                     dialog: parse_hex_color(&settings.get_string(dialog_key)),
                 }),
         ),
-        "gtk-light" | "gtk-dark" | "gradient" => Some(SCHEME_PALETTE_CSS.to_owned()),
+        COLOR_SOURCE_LIGHT | COLOR_SOURCE_DARK | COLOR_SOURCE_GRADIENT => {
+            Some(SCHEME_PALETTE_CSS.to_owned())
+        }
         _ => None,
     }
 }

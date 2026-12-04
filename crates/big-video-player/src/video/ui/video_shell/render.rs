@@ -78,10 +78,10 @@ pub(super) fn wire_realize(
             Err(e) => {
                 error!("video: failed to init mpv: {e}");
                 let message = i18n(
-                    "The playback engine could not start: {error}. Check Preferences → Advanced → mpv Options, then reopen the player.",
+                    "The playback engine could not start: {error}. Check Settings → Advanced → mpv Options, then reopen the player.",
                 )
                 .replace("{error}", &e.to_string());
-                sender.input(VideoShellInput::EngineFailed(message));
+                let _ = sender.input_sender().send(VideoShellInput::EngineFailed(message));
                 return;
             }
         };
@@ -337,7 +337,7 @@ fn wire_software_fallback(
         Err(error) => {
             error!("video: software render context failed: {error}");
             notice.show(&i18n(
-                "Video could not start. Try Automatic video output in Preferences, or check that mpv is installed.",
+                "Video could not start. Try Automatic video output in Settings, or check that mpv is installed.",
             ));
             return;
         }
@@ -424,7 +424,7 @@ fn render_software_frame(
     }
     let message = || {
         i18n(
-            "The video area is too large for compatibility mode. Reduce the window size or select Automatic video output in Preferences.",
+            "The video area is too large for compatibility mode. Reduce the window size or select Automatic video output in Settings.",
         )
     };
     let (stride, length) = aligned_layout(width, height).ok_or_else(message)?;
@@ -433,7 +433,7 @@ fn render_software_frame(
     };
     if context.render_into(frame.pixels_mut(), width, height, stride) < 0 {
         return Err(i18n(
-            "The video frame could not be displayed. Try Automatic video output in Preferences.",
+            "The video frame could not be displayed. Try Automatic video output in Settings.",
         ));
     }
     let bytes = glib::Bytes::from_owned(frame);
@@ -469,15 +469,12 @@ fn render_glarea_frame(fast_render_context_slot: &FastRenderContextSlot, gl_area
     );
 }
 
-/// How long the volume stays put before it is saved.
-pub(super) const VOLUME_SAVE_DELAY: std::time::Duration = std::time::Duration::from_millis(500);
-
 /// On close, save the resume position and a volume still inside
-/// [`VOLUME_SAVE_DELAY`], flush settings and shut mpv's audio output down
+/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`], flush settings and shut mpv's audio output down
 /// cleanly. Connected on first realize, before the map that binds the close
 /// check for unsaved settings.
 pub(super) fn wire_close(
-    window: &adw::ApplicationWindow,
+    window: &gtk::Window,
     mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
     settings: &Settings,
 ) {

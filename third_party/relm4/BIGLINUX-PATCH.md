@@ -11,7 +11,7 @@ The 5/25-cycle heaptrack comparison is the regression workload. Pruning occurs
 at the next component launch; this bounds retention rather than promising an
 empty registry immediately after the final component closes.
 
-`Cargo.toml` declares `rust-version = "1.98.1"`, the workspace MSRV, in place
+`Cargo.toml` declares `rust-version = "1.100.0"`, the workspace MSRV, in place
 of upstream's 1.93, so the whole build states one minimum toolchain.
 
 Remove this directory and the `[patch.crates-io]` entry in the workspace

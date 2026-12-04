@@ -160,15 +160,15 @@ pub(super) fn musicbrainz_fill_plan(
         })
         .flatten();
 
-    let mut filled_field_names: Vec<&str> = Vec::new();
+    let mut filled_field_names: Vec<String> = Vec::new();
     if genre.is_some() {
-        filled_field_names.push("Genre");
+        filled_field_names.push(i18n("Genre"));
     }
     if year.is_some() {
-        filled_field_names.push("Year");
+        filled_field_names.push(i18n("Year"));
     }
     if track_number.is_some() {
-        filled_field_names.push("Track #");
+        filled_field_names.push(i18n("Track #"));
     }
 
     let lookup_button_label = if filled_field_names.is_empty() {

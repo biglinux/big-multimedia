@@ -23,7 +23,7 @@ use crate::video::redaction::redact_path;
 /// The cache directory, cleared of files named the old way on first use.
 fn cache_dir() -> Option<PathBuf> {
     static REMOVE_LEGACY: Once = Once::new();
-    let dir = big_os_kit::xdg_dirs::cache_dir()?
+    let dir = big_os_kit::settings::cache_home_checked()?
         .join(config::video::CONFIG_DIR)
         .join("iptv");
     REMOVE_LEGACY.call_once(|| remove_legacy_files(&dir));
@@ -51,8 +51,7 @@ fn remove_legacy_files(dir: &Path) {
     };
     for entry in entries.flatten() {
         let name = entry.file_name();
-        let legacy = Path::new(&name)
-            .extension()
+        let legacy = big_media_components::media::files::extension(&name)
             .is_some_and(|extension| extension == "m3u")
             && !is_cache_file_name(&name);
         // The legacy name can hold the credentials: it stays out of the log.

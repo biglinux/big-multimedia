@@ -1,11 +1,13 @@
 //! The header buttons the Appearance > Buttons page places: which show, and on
 //! which side in which order, from the `ui-zone-top-*` / `ui-show-*` settings.
 
+use std::cell::Cell;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
-use big_relm4_components::layout::zone_applier::apply_zone_layout;
+use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key};
+use big_media_widgets::layout::zone_applier::apply_zone_layout;
 
 use crate::settings::Settings;
 use crate::video::ui::appearance::layout::{CONTROLS, OsdControl};
@@ -23,6 +25,9 @@ pub(super) struct HeaderButtons {
     pub(super) start_zone: gtk::Box,
     pub(super) end_zone: gtk::Box,
     controls: HashMap<String, gtk::Widget>,
+    /// Whether this session can keep the window above the others; the pin
+    /// stays hidden until it is known.
+    pin_available: Rc<Cell<bool>>,
 }
 
 impl HeaderButtons {
@@ -47,7 +52,13 @@ impl HeaderButtons {
             start_zone: zone(),
             end_zone: zone(),
             controls,
+            pin_available: Rc::new(Cell::new(false)),
         }
+    }
+
+    /// The main menu button, which opens the settings panel.
+    pub(super) fn menu(&self) -> Option<&gtk::Widget> {
+        self.controls.get("menu")
     }
 
     /// Place and show the buttons as the settings say; a hidden button's
@@ -62,8 +73,12 @@ impl HeaderButtons {
             .iter()
             .map(|(id, slot)| (*id, slot.as_str()))
             .collect();
+        let mut layout = read_header_layout(settings);
+        if !self.pin_available.get() {
+            layout.set_visible("pin", false);
+        }
         apply_zone_layout(
-            &read_header_layout(settings),
+            &layout,
             &self.controls,
             &[
                 (start.as_str(), &self.start_zone),
@@ -72,6 +87,13 @@ impl HeaderButtons {
             &fallback,
             &HashMap::new(),
         );
+    }
+
+    /// Show the pin, where the settings place it, once the session is known
+    /// to keep a window above the others.
+    pub(super) fn set_pin_available(&self, available: bool, settings: &Settings) {
+        self.pin_available.set(available);
+        self.apply_settings(settings);
     }
 }
 
@@ -131,7 +153,7 @@ mod tests {
     }
 
     fn children(zone: &gtk::Box) -> Vec<gtk::Widget> {
-        std::iter::successors(zone.first_child(), gtk::Widget::next_sibling).collect()
+        big_gtk_kit::widget_tree::children(zone).collect()
     }
 
     fn widgets(buttons: &[&gtk::Button]) -> Vec<gtk::Widget> {
@@ -153,6 +175,11 @@ mod tests {
         settings.set_boolean(keys::UI_SHOW_OPEN.0, false);
 
         header.apply_settings(&settings);
+        assert!(
+            !pin.is_visible(),
+            "hidden until the session can keep it above"
+        );
+        header.set_pin_available(true, &settings);
 
         // A repeat keeps its first place; `open`, named nowhere, goes to its
         // default side.

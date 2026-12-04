@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_app_kit::desktop::install_action;
-use big_app_kit::file_dialogs::FilePicker;
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_app::desktop::install_action;
 use big_media_components::media::files::PLAYLIST_EXTENSIONS;
 use gtk::{gio, glib};
 
@@ -11,7 +11,7 @@ use crate::i18n::i18n;
 use crate::media::playlist;
 use crate::settings::keys;
 use big_media_runtime::media::playlist_export::{
-    playlist_export_message, playlist_save_picker, show_playlist_export_result,
+    playlist_export_message, playlist_save_request, show_playlist_export_result,
 };
 
 /// Register the stateful + plain actions backing the overflow menu.
@@ -20,27 +20,20 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
 
     // Shuffle: boolean toggle. mpv plays in random order; the listing keeps
     // its folder order.
-    let shuffle = gio::SimpleAction::new_stateful(
+    install_toggle(
+        group,
         "shuffle",
-        None,
-        &state.settings.get_bool(keys::PLAYLIST_SHUFFLE).to_variant(),
+        state.settings.get_bool(keys::PLAYLIST_SHUFFLE),
+        {
+            let state = state.clone();
+            move |on| {
+                state
+                    .sender
+                    .output(VideoBrowserSidebarOutput::SetShuffle(on))
+                    .ok();
+            }
+        },
     );
-    shuffle.connect_activate({
-        let state = state.clone();
-        move |action, _| {
-            let on = !action
-                .state()
-                .and_then(|s| s.get::<bool>())
-                .unwrap_or(false);
-            action.set_state(&on.to_variant());
-            state.settings.put_bool(keys::PLAYLIST_SHUFFLE, on);
-            state
-                .sender
-                .output(VideoBrowserSidebarOutput::SetShuffle(on))
-                .ok();
-        }
-    });
-    group.add_action(&shuffle);
 
     // Repeat: radio (no / file / playlist).
     let repeat = gio::SimpleAction::new_stateful(
@@ -53,7 +46,6 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
         move |action, target| {
             if let Some(mode) = target.and_then(glib::Variant::get::<String>) {
                 action.set_state(&mode.to_variant());
-                state.settings.put_string(keys::LOOP_MODE, &mode);
                 state
                     .sender
                     .output(VideoBrowserSidebarOutput::SetLoopMode(mode))
@@ -64,32 +56,23 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
     group.add_action(&repeat);
 
     // Include subfolders: boolean toggle; re-scans the current folder.
-    let recursive = gio::SimpleAction::new_stateful(
+    install_toggle(
+        group,
         "recursive",
-        None,
-        &state
-            .settings
-            .get_bool(keys::PLAYLIST_FOLDER_RECURSIVE)
-            .to_variant(),
-    );
-    recursive.connect_activate({
-        let state = state.clone();
-        move |action, _| {
-            let on = !action
-                .state()
-                .and_then(|s| s.get::<bool>())
-                .unwrap_or(false);
-            action.set_state(&on.to_variant());
-            state.settings.put_bool(keys::PLAYLIST_FOLDER_RECURSIVE, on);
-            let folder = state.folder.borrow().clone();
-            if let Some(folder) = folder {
-                state.navigate_to_folder(&folder);
-            } else {
-                state.rebuild();
+        state.settings.get_bool(keys::PLAYLIST_FOLDER_RECURSIVE),
+        {
+            let state = state.clone();
+            move |on| {
+                state.settings.put_bool(keys::PLAYLIST_FOLDER_RECURSIVE, on);
+                let folder = state.folder.borrow().clone();
+                if let Some(folder) = folder {
+                    state.navigate_to_folder(&folder);
+                } else {
+                    state.rebuild();
+                }
             }
-        }
-    });
-    group.add_action(&recursive);
+        },
+    );
 
     // Sort key: radio (name / date / size).
     let sort = gio::SimpleAction::new_stateful(
@@ -110,27 +93,18 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
     group.add_action(&sort);
 
     // Reverse order: boolean toggle; re-applies the sort descending.
-    let reverse = gio::SimpleAction::new_stateful(
+    install_toggle(
+        group,
         "reverse",
-        None,
-        &state
-            .settings
-            .get_bool(keys::PLAYLIST_SORT_DESC)
-            .to_variant(),
+        state.settings.get_bool(keys::PLAYLIST_SORT_DESC),
+        {
+            let state = state.clone();
+            move |on| {
+                state.settings.put_bool(keys::PLAYLIST_SORT_DESC, on);
+                apply_sort(&state);
+            }
+        },
     );
-    reverse.connect_activate({
-        let state = state.clone();
-        move |action, _| {
-            let on = !action
-                .state()
-                .and_then(|s| s.get::<bool>())
-                .unwrap_or(false);
-            action.set_state(&on.to_variant());
-            state.settings.put_bool(keys::PLAYLIST_SORT_DESC, on);
-            apply_sort(&state);
-        }
-    });
-    group.add_action(&reverse);
 
     install_action(group, "save", {
         let state = state.clone();
@@ -144,6 +118,24 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
         let state = state.clone();
         move || clear_playlist(&state)
     });
+}
+
+/// A check item of the menu. Without an `activate` handler GIO flips a boolean
+/// action through `change-state`, which stores the new value here.
+fn install_toggle(
+    group: &gio::SimpleActionGroup,
+    name: &str,
+    initial: bool,
+    on_change: impl Fn(bool) + 'static,
+) {
+    let action = gio::SimpleAction::new_stateful(name, None, &initial.to_variant());
+    action.connect_change_state(move |action, value| {
+        if let Some(on) = value.and_then(glib::Variant::get::<bool>) {
+            action.set_state(&on.to_variant());
+            on_change(on);
+        }
+    });
+    group.add_action(&action);
 }
 
 /// Re-sort the listing per the persisted key + direction, keeping the current
@@ -189,7 +181,11 @@ fn save_playlist(state: &Rc<BrowserState>) {
         return;
     };
     let state = state.clone();
-    playlist_save_picker(i18n("Save Playlist")).save(&window, move |path| {
+    let request = playlist_save_request(i18n("Save Playlist"));
+    file_dialog::present(Some(window.upcast_ref()), request, move |answer| {
+        let Some(path) = file_dialog::local_path(answer) else {
+            return;
+        };
         let items = state.queue.borrow().clone();
         let parent = state.window().map(|w| w.downgrade());
         crate::settings::saving::acknowledged_task(
@@ -210,13 +206,44 @@ fn load_playlist_file(state: &Rc<BrowserState>) {
         return;
     };
     let sender = state.sender.clone();
-    FilePicker::new(i18n("Load Playlist"))
-        .filter(&i18n("Playlists"), PLAYLIST_EXTENSIONS)
-        .open(&window, move |path| {
+    file_dialog::present(
+        Some(window.upcast_ref::<gtk::Window>()),
+        FileRequest::open_file()
+            .titled(i18n("Load Playlist"))
+            .offering_suffixes(i18n("Playlists"), PLAYLIST_EXTENSIONS),
+        move |answer| {
+            let Some(path) = file_dialog::local_path(answer) else {
+                return;
+            };
             sender
                 .output(VideoBrowserSidebarOutput::OpenPlaylist(
                     path.to_string_lossy().into_owned(),
                 ))
                 .ok();
+        },
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::RefCell;
+
+    use super::*;
+
+    #[test]
+    fn toggle_flips_on_activate() {
+        let group = gio::SimpleActionGroup::new();
+        let seen = Rc::new(RefCell::new(Vec::new()));
+        install_toggle(&group, "shuffle", false, {
+            let seen = seen.clone();
+            move |on| seen.borrow_mut().push(on)
         });
+        group.activate_action("shuffle", None);
+        group.activate_action("shuffle", None);
+        assert_eq!(*seen.borrow(), [true, false]);
+        assert_eq!(
+            group.action_state("shuffle").and_then(|s| s.get::<bool>()),
+            Some(false)
+        );
+    }
 }

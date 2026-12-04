@@ -160,11 +160,10 @@ pub(crate) fn try_build_library_tree_snapshot(
                 label: album.clone(),
                 key: album.clone(),
                 count: *count as i32,
-                secondary: "Various Artists".to_string(),
+                secondary: i18n("Various Artists"),
                 children: by_album
                     .get(album.as_str())
-                    .map(|tracks| tracks.iter().copied().map(file_node).collect())
-                    .unwrap_or_default(),
+                    .map_or_default(|tracks| tracks.iter().copied().map(file_node).collect()),
                 track: None,
             })
             .collect();
@@ -190,7 +189,7 @@ pub(crate) fn try_build_library_tree_snapshot(
 /// `COALESCE(column, '')`, with the integer columns cast to text.
 fn group_value(track: &Track, group_by: GroupBy) -> String {
     let text = |value: &Option<String>| value.clone().unwrap_or_default();
-    let number = |value: Option<i32>| value.map(|n| n.to_string()).unwrap_or_default();
+    let number = |value: Option<i32>| value.map_or_default(|n| n.to_string());
     match group_by {
         GroupBy::None => String::new(),
         GroupBy::Artist => text(&track.artist),
@@ -438,7 +437,7 @@ mod tests {
             None,
             &artist_grouping(),
         )?;
-        assert!(missing.is_empty());
+        assert_eq!(missing, Vec::<Track>::new());
         Ok(())
     }
 
@@ -495,7 +494,7 @@ mod tests {
         let year = query_tracks_for_node(&conn, BrowserNodeKind::Year, "2020", "", "", None, &g)?;
         assert_eq!(year.len(), 2);
         let none = query_tracks_for_node(&conn, BrowserNodeKind::Year, "1999", "", "", None, &g)?;
-        assert!(none.is_empty());
+        assert_eq!(none, Vec::<Track>::new());
         Ok(())
     }
 
@@ -524,7 +523,7 @@ mod tests {
             None,
             &artist_grouping(),
         )?;
-        assert!(va.is_empty());
+        assert_eq!(va, Vec::<Track>::new());
         Ok(())
     }
 
@@ -716,8 +715,7 @@ mod tests {
         assert_eq!(various_artists_node.map(|node| node.count), Some(2));
         let comp_files: Vec<_> = various_artists_node
             .and_then(|node| node.children.first())
-            .map(|comp| comp.children.iter().map(|file| file.key.as_str()).collect())
-            .unwrap_or_default();
+            .map_or_default(|comp| comp.children.iter().map(|file| file.key.as_str()).collect());
         assert_eq!(comp_files, ["/m/c1.mp3", "/m/c2.mp3"]);
 
         // Artist groups: Alice, Bob, Carol, Dave, each a leaf level (depth 1)

@@ -7,7 +7,7 @@
 # One catalog translates the whole suite: apps set `big-media-runtime` as the
 # process default domain (big_media_runtime::app::boot_player), so `i18n()`/`ni18n()`
 # and the components' `text()` translator resolve through it, and
-# big-relm4-components' `t()` binds the same domain explicitly.
+# big-media-widgets' `t()` binds the same domain explicitly.
 #
 # Usage: ./po/regen-pot.sh   (run from anywhere; paths resolve to the workspace)
 set -euo pipefail
@@ -22,7 +22,7 @@ SOURCES=(
   crates/media-runtime/src
   crates/big-video-player/src
   crates/big-audio-player/src
-  crates/ui/generic/big-relm4-components/src
+  crates/ui/generic/big-media-widgets/src
   crates/ui/media/big-media-components/src
   crates/ui/media/big-player-ui/src
 )
@@ -40,12 +40,16 @@ candidates="$(mktemp)"
 trap 'rm -f "$candidates"' EXIT
 find "${SOURCES[@]}" -name '*.rs' -not -path '*/target/*' | LC_ALL=C sort > "$candidates"
 
+# File names without lines: a line reference moves on every edit of its file
+# and rewrites all the catalogs.
 xgettext \
+  --add-location=file \
   --language=Rust \
   --keyword=i18n \
   --keyword=ni18n:1,2 \
   --keyword=pi18n:1c,2 \
   --keyword=text \
+  --keyword=ptext:1c,2 \
   --keyword=t \
   --keyword=gettext_noop \
   --from-code=UTF-8 \
@@ -57,7 +61,7 @@ xgettext \
   --directory="$ROOT" \
   --files-from="$candidates"
 
-awk '/^#: / { for (i = 2; i <= NF; i++) { sub(/:[0-9]+$/, "", $i); print $i } }' \
+awk '/^#: / { for (i = 2; i <= NF; i++) print $i }' \
   "$HERE/big-media-runtime.pot" | LC_ALL=C sort -u > "$HERE/POTFILES.in"
 
 echo "POT regenerated: $HERE/big-media-runtime.pot"

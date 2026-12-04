@@ -61,6 +61,17 @@ fn shared_handles_share_one_store() {
     let b = Settings::from_path(path.clone());
     a.put_double(keys::VOLUME, 0.0);
     assert_eq!(b.get_double(keys::VOLUME), 0.0);
+    // The edit queued a save on a background thread; it writes the file and
+    // its lock again unless it ends before they are removed.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while a.save_status().phase != SavePhase::Saved {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "{:?}",
+            a.save_status()
+        );
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_file(
         path.with_file_name(format!("settings-shared-{}.conf.lock", std::process::id())),
@@ -104,6 +115,8 @@ fn saves_keep_another_process_keys() {
     settings.put_double(keys::VOLUME, 50.0);
     assert!(settings.try_flush().is_err());
     assert_eq!(std::fs::read(&path).unwrap(), b"not a settings line\n");
+    // Dropped first: its last save would write the file back after the removal.
+    drop(settings);
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_file(path.with_file_name(format!("{name}.lock")));
 }
@@ -181,8 +194,8 @@ fn settings_round_trip() {
     let settings = Settings::memory_only();
     settings.put_bool(keys::DEINTERLACE, true);
     assert!(settings.get_bool(keys::DEINTERLACE));
-    settings.put_int(keys::APPEARANCE_WINDOW_WIDTH, 1234);
-    assert_eq!(settings.get_int(keys::APPEARANCE_WINDOW_WIDTH), 1234);
+    settings.put_int(keys::PREFERENCES_WINDOW_WIDTH, 1234);
+    assert_eq!(settings.get_int(keys::PREFERENCES_WINDOW_WIDTH), 1234);
     settings.put_double(keys::VOLUME, 0.75);
     assert!((settings.get_double(keys::VOLUME) - 0.75).abs() < f64::EPSILON);
     settings.put_string(keys::HWDEC, "vaapi");
@@ -316,8 +329,6 @@ fn restore_defaults_keeps_user_data() {
         ("render-mode", "sw", "auto"),
         ("tray-icon", "true", "false"),
         ("audio-album-art-bg", "false", "true"),
-        ("shader-fsr-sharpness", "0.5", "0"),
-        ("shader-cas-sharpening", "0.5", "0"),
         ("hwdec", "vaapi", "auto-safe"),
         ("ui-show-volume", "false", "true"),
         ("volume-max", "200", "150"),
@@ -405,6 +416,16 @@ fn noise_voice_only_follows_switch() {
     assert!(!settings.put_int(keys::NOISE_VOICE_SENSITIVITY, 9));
     settings.put_int(keys::NOISE_VOICE_SENSITIVITY, 2);
     assert_eq!(settings.noise_voice_only(), Some(2));
+}
+
+#[test]
+fn negative_noise_strength_reads_off() {
+    let settings = Settings::memory_only();
+    assert_eq!(settings.noise_strength(), 0.0);
+    settings.put_double(keys::NOISE_STRENGTH, 0.6);
+    assert_eq!(settings.noise_strength(), 0.6);
+    settings.put_double(keys::NOISE_STRENGTH, -0.4);
+    assert_eq!(settings.noise_strength(), 0.0);
 }
 
 /// The file cap is 1 MiB; one text value is at most 64 KiB.

@@ -6,11 +6,11 @@ use std::rc::Rc;
 use std::sync::{Arc, atomic::AtomicBool};
 
 use adw::prelude::*;
-use big_app_kit::remote_control::{self, RemoteHandlers, RemoteLabels, ServerHandle};
+use big_media_app::remote_control::{self, RemoteHandlers, RemoteLabels, ServerHandle};
 use big_media_data::i18n::{i18n, pi18n};
-use big_relm4_components::{
-    layout::{dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec},
-    list::navigation_row::{BigNavigationRow, BigNavigationRowSpec},
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_relm4_components::layout::{
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
 use super::qr::build_qr_widget;
@@ -20,7 +20,7 @@ pub fn present<F>(parent: &impl IsA<gtk::Widget>, build_remote: F)
 where
     F: Fn(Arc<AtomicBool>) -> RemoteHandlers + 'static,
 {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Smartphone"))
         .content_width(460)
         .content_height(640)
@@ -39,12 +39,12 @@ where
         .build();
 
     let enable_row = adw::SwitchRow::builder()
-        .title(i18n("Enable web remote"))
+        .title(i18n("Enable Web Remote"))
         .build();
     remote_group.add(&enable_row);
 
     let qr_row = adw::PreferencesRow::builder()
-        .title(i18n("QR code"))
+        .title(i18n("QR Code"))
         .activatable(false)
         .focusable(false)
         .build();
@@ -84,18 +84,26 @@ where
         .build();
 
     let kde_connect_row = BigNavigationRow::new(
-        BigNavigationRowSpec::new(i18n("Install KDE Connect on your phone"))
+        BigNavigationRowSpec::new(i18n("Install KDE Connect on Your Phone"))
             .subtitle(i18n(
                 "Open the link on the phone's app store. Pair once - then media keys, \
                  notifications and file sharing work both ways.",
             ))
             .trailing_icon_name("adw-external-link-symbolic")
-            .action_label(i18n("Open KDE Connect download page")),
+            .action_label(i18n("Open KDE Connect Download Page")),
     )
     .into_root();
 
-    kde_connect_row.connect_activated(|_| {
-        big_app_kit::desktop::open_uri("https://kdeconnect.kde.org/download.html");
+    let parent_weak = parent.downgrade();
+    kde_connect_row.connect_activated(move |_| {
+        if let Some(parent) = parent_weak.upgrade() {
+            let launcher = gtk::UriLauncher::new("https://kdeconnect.kde.org/download.html");
+            launcher.launch(
+                parent.root().and_downcast_ref::<gtk::Window>(),
+                gtk::gio::Cancellable::NONE,
+                |_| {},
+            );
+        }
     });
     kde_connect_group.add(&kde_connect_row);
 
@@ -187,7 +195,7 @@ where
         server_for_close.borrow_mut().take();
     });
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 fn replace_qr(parent: &gtk::Box, qr_payload: &str) {
@@ -197,13 +205,10 @@ fn replace_qr(parent: &gtk::Box, qr_payload: &str) {
 }
 
 fn clear_qr(parent: &gtk::Box) {
-    let mut child = parent.first_child();
-    while let Some(widget) = child {
-        let next = widget.next_sibling();
+    for widget in big_gtk_kit::widget_tree::children(parent) {
         if widget.is::<gtk::DrawingArea>() {
             parent.remove(&widget);
         }
-        child = next;
     }
 }
 
@@ -211,7 +216,7 @@ fn clear_qr(parent: &gtk::Box) {
 fn remote_labels() -> RemoteLabels {
     RemoteLabels {
         language: pi18n("BCP 47 language tag of this translation", "en"),
-        heading: i18n("Remote control"),
+        heading: i18n("Remote Control"),
         media: i18n("Media"),
         progress: i18n("Playback progress"),
         previous: i18n("Previous"),

@@ -4,9 +4,10 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::BrowserState;
-use super::model::{build_filter, build_store, finish_view};
+use super::model::{build_selection, child_factory, finish_view};
 use super::rows::{
-    attach_context_menu, attach_context_menu_keys, centered_icon, set_accent, show_selected,
+    RowMarks, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
+    mark_unbound_rows, set_accent, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -15,32 +16,13 @@ use big_media_components::time::duration_hms as format_duration_hms;
 /// GridView factory: thumbnail cards with duration badge + play overlay.
 pub(crate) fn build_grid_view(
     state: &Rc<BrowserState>,
-    items: &[String],
-    recursive_on: bool,
-    folder: Option<&String>,
+    store: gio::ListStore,
+    folder_count: u32,
 ) -> gtk::ScrolledWindow {
-    let (store, folder_count) =
-        build_store(items, recursive_on, folder, &state.subfolders.borrow());
-    let filter = build_filter(state);
-    let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-    let selection = gtk::SingleSelection::builder()
-        .model(&model)
-        .autoselect(false)
-        .can_unselect(true)
-        .build();
+    let (selection, filter) = build_selection(state, &store);
 
-    let factory = gtk::SignalListItemFactory::new();
+    let factory = child_factory(state, build_card);
     let generation = state.scan_generation.get();
-
-    factory.connect_setup({
-        let state = state.clone();
-        move |_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-                return;
-            };
-            item.set_child(Some(&build_card(&state)));
-        }
-    });
     factory.connect_bind({
         let state = state.clone();
         move |_, item| {
@@ -50,14 +32,7 @@ pub(crate) fn build_grid_view(
             bind_card(&state, item, generation);
         }
     });
-    factory.connect_unbind(|_, item| {
-        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-            return;
-        };
-        if let Some(card) = item.child().and_downcast::<gtk::Box>() {
-            card.set_widget_name("unbound");
-        }
-    });
+    mark_unbound_rows(&factory);
 
     let grid = gtk::GridView::new(Some(selection.clone()), Some(factory));
     grid.set_min_columns(2);
@@ -197,8 +172,7 @@ fn extract_card(grid_cell: &gtk::ListItem) -> Option<CardWidgets> {
     let mut play_icon = None;
     let mut folder_icon = None;
     let mut select_check = None;
-    let mut child = overlay.first_child();
-    while let Some(w) = child {
+    for w in big_gtk_kit::widget_tree::children(&overlay) {
         match w.widget_name().as_str() {
             "placeholder-icon" => placeholder = w.clone().downcast::<gtk::Image>().ok(),
             "badge" => badge = w.clone().downcast::<gtk::Label>().ok(),
@@ -207,7 +181,6 @@ fn extract_card(grid_cell: &gtk::ListItem) -> Option<CardWidgets> {
             "select-check" => select_check = w.clone().downcast::<gtk::Image>().ok(),
             _ => {}
         }
-        child = w.next_sibling();
     }
     let name = overlay.next_sibling().and_downcast::<gtk::Label>()?;
 
@@ -253,9 +226,8 @@ fn bind_folder_card(w: &CardWidgets, entry: &PlaylistEntry, icon: &str) {
     w.select_check.set_visible(false);
     w.name.set_label(&entry.display_name);
     w.name.remove_css_class("accent");
-    w.card.remove_css_class("playlist-card-active");
-    show_selected(&w.card, false, false);
-    w.card.set_widget_name(&format!("folder:{}", entry.path));
+    RowMarks::default().apply_to_card(&w.card);
+    w.card.set_widget_name(&folder_row_name(&entry.path));
     w.card
         .update_property(&[gtk::accessible::Property::Label(&entry.display_name)]);
 }
@@ -266,37 +238,25 @@ fn bind_video_card(
     entry: &PlaylistEntry,
     generation: u64,
 ) {
-    let is_current = entry.index as i64 == state.pos.get();
+    let marks = RowMarks::of(state, entry);
     w.picture.set_paintable(gdk::Paintable::NONE);
     w.picture.set_visible(true);
     w.frame.set_visible(true);
     w.placeholder.set_visible(true);
     w.folder_icon.set_visible(false);
-    w.play_icon.set_visible(is_current);
-    set_accent(&w.play_icon, is_current);
-    set_accent(&w.frame, is_current);
-    set_accent(&w.name, is_current);
-    if is_current {
-        w.card.add_css_class("playlist-card-active");
-    } else {
-        w.card.remove_css_class("playlist-card-active");
-    }
+    w.play_icon.set_visible(marks.current);
+    set_accent(&w.play_icon, marks.current);
+    set_accent(&w.frame, marks.current);
+    set_accent(&w.name, marks.current);
     w.badge.set_visible(false);
     w.badge.set_label("");
     w.name.set_label(&entry.display_name);
 
-    // Triage select indicator (Files select mode only).
-    let selecting = state.select_mode.get();
-    let selected = selecting && state.is_selected(&entry.path);
-    w.select_check.set_icon_name(Some(if selected {
-        "checkbox-checked-symbolic"
-    } else {
-        "checkbox-symbolic"
-    }));
-    w.select_check.set_visible(selecting);
-    show_selected(&w.card, selecting, selected);
+    w.select_check.set_icon_name(Some(marks.checkbox_icon()));
+    w.select_check.set_visible(marks.selecting);
+    marks.apply_to_card(&w.card);
 
-    let token = format!("video:{}", entry.index);
+    let token = video_row_name(entry.index);
     w.card.set_widget_name(&token);
     w.card
         .update_property(&[gtk::accessible::Property::Label(&entry.display_name)]);
@@ -330,16 +290,12 @@ fn spawn_thumbnail_load(
     let token_quark: glib::GString = token.into();
     let path_meta = path.clone();
     glib::spawn_future_local(async move {
-        let decoded = gio::spawn_blocking(move || thumbnail::load_thumbnail(&path))
-            .await
-            .ok()
-            .flatten();
+        let texture = thumbnail::load_texture(path).await;
 
         if card_weak.upgrade().map(|c| c.widget_name()) != Some(token_quark.clone()) {
             return;
         }
-        if let (Some((thumb, image)), Some(picture)) = (decoded, pic_weak.upgrade()) {
-            let texture = thumbnail::thumbnail_texture(thumb, image);
+        if let (Some(texture), Some(picture)) = (texture, pic_weak.upgrade()) {
             picture.set_paintable(Some(&texture));
             if let Some(ph) = placeholder_weak.upgrade() {
                 ph.set_visible(false);

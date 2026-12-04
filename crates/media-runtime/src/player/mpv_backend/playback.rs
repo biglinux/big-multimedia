@@ -11,22 +11,15 @@ use super::types::{AudioCacheProfile, TargetSource};
 /// Fallback audio policy only. Panels with known intent override this heuristic.
 #[must_use]
 pub(super) fn profile_for_uri(target: &str) -> Option<AudioCacheProfile> {
-    if !big_os_kit::url::is_stream_uri(target) {
+    if !big_media_engines::url::is_stream_uri(target) {
         return None;
     }
-    let path = big_os_kit::url::uri_path(target);
-    let extension = path
-        .rsplit('/')
-        .next()
-        .unwrap_or("")
-        .rsplit_once('.')
-        .map(|(_, e)| e);
+    let extension =
+        big_media_components::media::files::extension(big_media_engines::url::uri_path(target));
     Some(
-        if extension.is_some_and(|e| {
-            ["mp3", "m4a", "ogg", "opus", "flac"]
-                .iter()
-                .any(|v| e.eq_ignore_ascii_case(v))
-        }) {
+        if extension
+            .is_some_and(|ext| ["mp3", "m4a", "ogg", "opus", "flac"].contains(&ext.as_str()))
+        {
             AudioCacheProfile::Podcast
         } else {
             AudioCacheProfile::Radio
@@ -39,11 +32,11 @@ fn admits(source: TargetSource, target: &str) -> bool {
     let TargetSource::List(origin) = source else {
         return true;
     };
-    let admitted = big_os_kit::url::is_list_target(target, origin);
+    let admitted = big_media_engines::url::is_list_target(target, origin);
     if !admitted {
         log::warn!(
             "Refused a list entry: {}",
-            big_os_kit::url::MediaLogTarget(target)
+            big_media_engines::url::MediaLogTarget(target)
         );
     }
     admitted
@@ -128,7 +121,7 @@ impl MpvBackend {
             self.loading.store(false, Ordering::Relaxed);
             error!(
                 "Failed to load {}: {error}",
-                big_os_kit::url::MediaLogTarget(path)
+                big_media_engines::url::MediaLogTarget(path)
             );
         }
     }
@@ -153,7 +146,7 @@ impl MpvBackend {
         if let Err(e) = self.queue_command("loadfile", &[path, "append-play"]) {
             error!(
                 "Failed to append {}: {e}",
-                big_os_kit::url::MediaLogTarget(path)
+                big_media_engines::url::MediaLogTarget(path)
             );
         }
     }
@@ -202,7 +195,7 @@ impl MpvBackend {
                 {
                     error!(
                         "Failed to queue {}: {e}",
-                        big_os_kit::url::MediaLogTarget(path)
+                        big_media_engines::url::MediaLogTarget(path)
                     );
                 }
             }
@@ -249,8 +242,8 @@ impl MpvBackend {
         alive: std::sync::Arc<std::sync::atomic::AtomicBool>,
     ) -> Result<u64, super::ScreenshotRequestError> {
         use super::ScreenshotRequestError;
-        let stage =
-            big_os_kit::storage::StagedFile::new(target).map_err(ScreenshotRequestError::Folder)?;
+        let stage = big_media_data::staging::StagedFile::new(target)
+            .map_err(ScreenshotRequestError::Folder)?;
         let command = CString::new("screenshot-to-file").expect("literal");
         let path = stage
             .path()

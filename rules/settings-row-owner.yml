@@ -1,0 +1,23 @@
+id: settings-row-owner
+language: rust
+severity: error
+message: Bind a preference row to its setting with big_player_ui::preference_rows (add_switch_row, add_spin_int_row, add_spin_double_row, add_combo_row)
+note: crates/ui/media/big-player-ui/src/preference_rows.rs shows the stored value and writes each change back before calling on_change, with the platform's page step on spin rows.
+rule:
+  any:
+    - pattern: $ROW.connect_active_notify($$$)
+    - pattern: $ROW.connect_value_notify($$$)
+    - pattern: $ROW.connect_value_changed($$$)
+    - pattern: $ROW.connect_selected_notify($$$)
+  has:
+    stopBy: end
+    pattern: $SETTINGS.$PUT($$$)
+constraints:
+  PUT:
+    regex: ^put_(bool|int|double|string)$
+ignores:
+  - crates/ui/media/big-player-ui/src/preference_rows.rs
+  # Owns opacity rows, which show a stored fraction as a percentage.
+  - crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+  # gtk::Switch lines in the noise panel, not preference rows.
+  - crates/media-runtime/src/audio_effects/mod.rs

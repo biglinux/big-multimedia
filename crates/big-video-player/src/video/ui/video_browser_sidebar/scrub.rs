@@ -8,13 +8,11 @@
 //! thumbnail. All generation runs off the main thread.
 
 use std::cell::RefCell;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::display::texture::{pixbuf_to_rgba, rgba_to_texture};
+use big_image::{pixbuf_to_rgba, rgba_to_texture};
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 
 use super::BrowserState;
@@ -75,13 +73,8 @@ pub(super) fn wire_card_hover(state: &Rc<BrowserState>, card: &gtk::Box, picture
 
 /// The bound video path for a card, via its `video:{index}` widget name.
 fn video_path_of(state: &Rc<BrowserState>, card: &gtk::Box) -> Option<String> {
-    let card_index = parse_card_index(&card.widget_name())?;
+    let card_index = super::views::rows::row_index(&card.widget_name())?;
     state.item_at(card_index)
-}
-
-/// Card index encoded in a grid card's `video:{index}` widget name.
-fn parse_card_index(name: &str) -> Option<usize> {
-    name.strip_prefix("video:")?.parse::<usize>().ok()
 }
 
 /// On first hover for a path, snapshot the original thumbnail and kick off the
@@ -120,7 +113,7 @@ fn ensure_started(
         if scrub_state.borrow().path != path_owned {
             return;
         }
-        let textures: Vec<gdk::Texture> = frames.into_iter().map(rgba_to_texture).collect();
+        let textures: Vec<gdk::Texture> = frames.iter().filter_map(rgba_to_texture).collect();
         let mut scrub_state_borrow = scrub_state.borrow_mut();
         if scrub_state_borrow.path == path_owned {
             scrub_state_borrow.textures = textures;
@@ -164,7 +157,8 @@ fn frame_index_for_x(pointer_x: f64, width: f64, frame_count: usize) -> Option<u
 
 /// Cache directory for scrub frames (`~/.cache/big-video-player/scrub`).
 fn cache_root() -> Option<PathBuf> {
-    let cache_directory = big_os_kit::xdg_dirs::cache_dir()?.join("big-video-player/scrub");
+    let cache_directory =
+        big_os_kit::settings::cache_home_checked()?.join("big-video-player/scrub");
     std::fs::create_dir_all(&cache_directory).ok()?;
     Some(cache_directory)
 }
@@ -172,12 +166,8 @@ fn cache_root() -> Option<PathBuf> {
 /// Per-clip frame directory key, salted with the file's mtime so edits
 /// invalidate stale frames.
 fn clip_key(path: &str) -> u64 {
-    let mut hasher = DefaultHasher::new();
-    path.hash(&mut hasher);
-    if let Some(modified) = big_os_kit::storage::modified_secs(path) {
-        modified.hash(&mut hasher);
-    }
-    hasher.finish()
+    let modified = big_os_kit::file_io::modified_secs(std::path::Path::new(path)).unwrap_or(0);
+    big_os_kit::stable_hash::hash(&[path.as_bytes(), &modified.to_le_bytes()])
 }
 
 /// Generate (or reuse cached) scrub frames for `path`, returning the existing
@@ -221,17 +211,6 @@ fn sample_time_secs(frame_index: usize, duration: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn parse_card_index_accepts_prefixed_number_only() {
-        assert_eq!(parse_card_index("video:0"), Some(0));
-        assert_eq!(parse_card_index("video:42"), Some(42));
-        assert_eq!(parse_card_index("video:"), None);
-        assert_eq!(parse_card_index("video:-1"), None);
-        assert_eq!(parse_card_index("video:1.5"), None);
-        assert_eq!(parse_card_index("audio:3"), None);
-        assert_eq!(parse_card_index("3"), None);
-    }
 
     #[test]
     fn frame_index_none_without_width_or_frames() {

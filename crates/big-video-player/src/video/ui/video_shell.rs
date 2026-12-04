@@ -27,7 +27,6 @@ use crate::settings::{Settings, keys};
 use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::gl_framebuffer::{GL_FRAMEBUFFER_BINDING, get_gl_get_integerv};
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserOutput};
-use crate::video::ui::keyboard_shortcuts_dialog::show_video_keyboard_shortcuts_dialog;
 use crate::video::ui::media_adjust;
 use crate::video::ui::media_details_dialog::show_video_media_details_dialog;
 use crate::video::ui::video_browser_sidebar::{
@@ -36,11 +35,10 @@ use crate::video::ui::video_browser_sidebar::{
 use crate::video::ui::video_controls_bar::{
     VideoControlsBar, VideoControlsBarInit, VideoControlsBarInput, VideoControlsBarOutput,
 };
-use big_app_kit::file_dialogs::FilePicker;
 use big_media_components::media::files::{PLAYLIST_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_components::time::playback_time;
 use big_media_runtime::converter_handoff;
-use big_relm4_components::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 
 /// OSD auto-hide delay after the last pointer activity.
 const OSD_HIDE_DELAY_MS: u64 = 2500;
@@ -49,14 +47,11 @@ const OSD_HIDE_DELAY_MS: u64 = 2500;
 /// move.
 const DRAG_THRESHOLD: f64 = 8.0;
 
-/// OSD reveal/auto-hide state machine, shared (interior-mutable) between the
-/// motion controllers and `update()`. Reveals the header + controls on pointer
-/// motion over the video, hides them after [`OSD_HIDE_DELAY_MS`] of inactivity
-/// or on pointer-leave.
 mod actions;
 mod adjustments;
 mod component;
 mod dialogs;
+mod edit;
 mod export;
 mod header_buttons;
 mod idle_wallpaper;
@@ -67,13 +62,13 @@ mod menus;
 mod mpris;
 mod osd;
 mod panel;
+pub(crate) use panel::panel_holding;
 mod playback;
 pub(crate) use playback::is_remote_uri;
 mod playlist_panel;
 mod render;
 mod state_access;
 mod stored_urls;
-mod trim;
 mod tv;
 
 pub use input::{VideoShellInput, mark_opening_files, send_to_shell};
@@ -103,10 +98,10 @@ pub struct VideoShell {
     /// IPTV browser (providers / channels / favorites). Presented in a dialog
     /// from the header button; emits play intents routed to mpv.
     iptv: Controller<VideoIptvBrowser>,
-    /// Main video overlay; owns the welcome screen child (added/removed).
+    /// Main video overlay; owns the welcome screen child.
     main_overlay: gtk::Overlay,
-    /// Centered welcome screen shown when nothing is loaded; `None` once hidden.
-    welcome_overlay: RefCell<Option<gtk::Box>>,
+    /// Centered welcome screen, shown while nothing plays.
+    welcome_overlay: gtk::Box,
     /// Paths of the mpv playlist, in load order. Kept to detect when a sidebar
     /// `PlayFromList` reuses the already-loaded list (jump in place) versus a new
     /// folder (reload), and to resolve a `RemoveEntry` path to its mpv index.
@@ -124,7 +119,7 @@ pub struct VideoShell {
     adjustments_pill: gtk::Button,
     /// Header pill offering HDR for a picture that plays grey (this file).
     hdr_hint: gtk::Button,
-    /// What "Back to normal" just undid, for the panel's "Undo".
+    /// What "Back to Normal" just undid, for the panel's "Undo".
     last_reset: Option<Vec<adjustments::Adjustment>>,
     /// The settings panel (right-hand card over the video).
     panel: Rc<panel::SettingsPanel>,
@@ -137,19 +132,7 @@ pub struct VideoShell {
     tv_pill: gtk::MenuButton,
     /// What the TV plays and the ways back, under `tv_pill`.
     tv_menu: big_media_runtime::cast::tv::TvCard,
-    /// "Play the TV's here": seek to the TV's point once its file loads.
-    tv_catch_up: bool,
-    /// The session's last state: where it was when it ended.
-    tv_last: Option<crate::cast::daemon::State>,
-    /// Whether the session was released at the last change: a released
-    /// session ending leaves the player where it is.
-    tv_was_released: bool,
-    /// Next/Previous or the end of a file: the TV that the next file to load
-    /// goes to.
-    tv_follow: Option<String>,
-    /// "Watch here too": the player plays in step with the TV, muted; holds
-    /// the mute to give back.
-    tv_here: Option<bool>,
+    tv_session: big_media_runtime::cast::tv::TvSession,
     /// The last whole second told to the playlist (its end time).
     playlist_second: i64,
     /// Video playback backend (system libmpv). `None` until the surface
@@ -164,9 +147,9 @@ pub struct VideoShell {
     /// Player settings (passed to the on-demand filters/shortcuts dialogs).
     settings: Settings,
     /// Saves the volume once it stays put, not on every slider step.
-    volume_save: big_relm4_components::input::debounce::BigDebouncedAction,
+    volume_save: big_gtk_kit::timer::OnceTimer,
     /// OSD palette and layout CSS, re-applied by the Appearance dialog.
-    theme: big_relm4_components::theme::CssSlot,
+    theme: big_media_widgets::theme::CssSlot,
     /// Live transform state for values mpv does not expose back directly
     /// (currently flip/crop), shared with cast snapshot construction.
     video_transform: media_adjust::VideoTransformState,
@@ -187,22 +170,17 @@ pub struct VideoShell {
     aspect_snap: Rc<AspectSnap>,
     /// Subtitles kept above the controls while they show.
     subtitle_lift: Rc<SubtitleLift>,
+    /// The subtitle options' steps by ear, offered while the video plays.
+    speech_steps: crate::video::ui::track_options::SpeechSteps,
     /// Leaves the shell input slot on drop, so a closed host module does not
     /// keep the Relm4 component alive.
     _shell_input: big_media_runtime::app::ShellInputRegistration<relm4::Sender<VideoShellInput>>,
-    /// Interactive trim bar (bottom overlay), shown only in trim mode.
-    trim: Controller<trim::VideoTrimBar>,
-    /// "Play only the marked cuts" toggle state.
-    trim_play_selection: Rc<Cell<bool>>,
-    /// Sorted `(start, end)` cut ranges; drives play-selection looping.
-    trim_ranges: Rc<RefCell<Vec<(f64, f64)>>>,
-    /// True while interactive trim mode is active. Shared (`Rc`) with the OSD pin
-    /// and the trim key controller.
-    trim_active: Rc<Cell<bool>>,
+    /// Edit mode: the marked parts, the edit bar, tools and header.
+    edit: edit::EditMode,
     /// MPRIS2 service, inactive without a session bus.
-    mpris: big_app_kit::mpris::Mpris,
+    mpris: big_media_app::mpris::Mpris,
     /// Snapshot the MPRIS service polls, mirrored from mpv events.
-    mpris_state: Arc<std::sync::Mutex<big_app_kit::mpris::PlayerState>>,
+    mpris_state: Arc<std::sync::Mutex<big_media_app::mpris::PlayerState>>,
     /// Counter behind each loaded file's MPRIS track id.
     mpris_track_seq: u64,
     /// True between an unpause and the next pause or end of file.

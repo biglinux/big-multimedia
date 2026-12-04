@@ -4,8 +4,11 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::{BrowserState, chrome};
-use super::model::{build_filter, build_store, finish_view};
-use super::rows::{attach_context_menu, attach_context_menu_keys, row_index, set_accent};
+use super::model::{build_selection, child_factory, finish_list_view};
+use super::rows::{
+    RowMarks, attach_context_menu, attach_context_menu_keys, mark_unbound_rows, queue_row_name,
+    row_index, set_accent,
+};
 use crate::i18n::i18n;
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -15,28 +18,14 @@ use big_media_components::time::duration_hms as format_duration_hms;
 /// browser: position number, small thumbnail, title + duration, and an
 /// always-visible remove button; the playing entry is marked with a ▶ and an
 /// accent. No folders, chips, or select mode.
-pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gtk::ScrolledWindow {
-    let (store, folder_count) = build_store(items, false, None, &[]);
-    let filter = build_filter(state);
-    let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-    let selection = gtk::SingleSelection::builder()
-        .model(&model)
-        .autoselect(false)
-        .can_unselect(true)
-        .build();
+pub(crate) fn build_queue_view(
+    state: &Rc<BrowserState>,
+    store: gio::ListStore,
+) -> gtk::ScrolledWindow {
+    let (selection, filter) = build_selection(state, &store);
 
-    let factory = gtk::SignalListItemFactory::new();
+    let factory = child_factory(state, build_queue_row);
     let generation = state.scan_generation.get();
-
-    factory.connect_setup({
-        let state = state.clone();
-        move |_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-                return;
-            };
-            item.set_child(Some(&build_queue_row(&state)));
-        }
-    });
     factory.connect_bind({
         let state = state.clone();
         move |_, item| {
@@ -46,20 +35,21 @@ pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gt
             bind_queue_row(&state, item, generation);
         }
     });
-    factory.connect_unbind(|_, item| {
-        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-            return;
-        };
-        if let Some(row) = item.child().and_downcast::<gtk::Box>() {
-            row.set_widget_name("unbound");
-        }
-    });
+    mark_unbound_rows(&factory);
 
     let list = gtk::ListView::new(Some(selection.clone()), Some(factory));
     attach_context_menu_keys(state, &list);
     list.set_single_click_activate(true);
-    // Alt+Up / Alt+Down move the focused row one place. Capture phase: the
-    // list's own row keeps plain arrow keys, and took these too.
+    attach_reorder_keys(state, &list);
+    list.add_css_class("navigation-sidebar");
+    list.add_css_class("queue-list");
+    // The queue lists videos only, no folder rows ahead of them.
+    finish_list_view(state, &list, &selection, store, filter, 0)
+}
+
+/// Alt+Up and Alt+Down move the focused row one place. Capture phase: the
+/// list's own row keeps plain arrow keys, and took these too.
+fn attach_reorder_keys(state: &Rc<BrowserState>, list: &gtk::ListView) {
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     {
@@ -96,31 +86,6 @@ pub(crate) fn build_queue_view(state: &Rc<BrowserState>, items: &[String]) -> gt
         });
     }
     list.add_controller(keys);
-    list.add_css_class("navigation-sidebar");
-    list.add_css_class("queue-list");
-    list.connect_activate({
-        let state = state.clone();
-        move |lv, pos| {
-            if let Some(model) = lv.model() {
-                state.activate(&model, pos);
-            }
-        }
-    });
-
-    let list_weak = list.downgrade();
-    finish_view(
-        state,
-        &list,
-        &selection,
-        store,
-        filter,
-        folder_count,
-        move |target| {
-            if let Some(lv) = list_weak.upgrade() {
-                lv.scroll_to(target, gtk::ListScrollFlags::FOCUS, None);
-            }
-        },
-    )
 }
 
 /// Build an empty queue row: position, thumbnail, title+duration, remove button.
@@ -207,9 +172,9 @@ fn build_queue_row(state: &Rc<BrowserState>) -> gtk::Box {
     text.append(&detail);
     row.append(&text);
 
-    let remove = big_relm4_components::feedback::tooltip::icon_button(
+    let remove = big_gtk_kit::tooltip::icon_button(
         "window-close-symbolic",
-        &crate::i18n::i18n("Remove from playlist"),
+        &crate::i18n::i18n("Remove From Playlist"),
         &["flat", "circular", "queue-remove"],
     );
     remove.set_valign(gtk::Align::Center);
@@ -307,17 +272,16 @@ fn bind_queue_row(state: &Rc<BrowserState>, queue_cell: &gtk::ListItem, generati
         return;
     };
 
-    let is_current = entry.index as i64 == state.pos.get();
-    if is_current {
+    let marks = RowMarks::of_queue(state, &entry);
+    if marks.current {
         pos.set_label("▶");
         pos.update_property(&[gtk::accessible::Property::Label(&i18n("Playing"))]);
-        row.add_css_class("playlist-current");
     } else {
         pos.set_label(&(entry.index + 1).to_string());
         pos.reset_property(gtk::AccessibleProperty::Label);
-        row.remove_css_class("playlist-current");
     }
-    set_accent(&pos, is_current);
+    marks.apply_to_row(&row);
+    set_accent(&pos, marks.current);
     title.set_label(&entry.display_name);
     length.set_visible(false);
     watched.set_visible(false);
@@ -326,12 +290,10 @@ fn bind_queue_row(state: &Rc<BrowserState>, queue_cell: &gtk::ListItem, generati
 
     // The path too: a drag rebinds rows to other files at the same index, and
     // a thumbnail still loading for the old one must not land on the new.
-    let token = {
-        use std::hash::{Hash, Hasher};
-        let mut hasher = std::collections::hash_map::DefaultHasher::new();
-        entry.path.hash(&mut hasher);
-        format!("q:{}:{:x}", entry.index, hasher.finish())
-    };
+    let token = queue_row_name(
+        entry.index,
+        big_os_kit::stable_hash::hash(&[entry.path.as_bytes()]),
+    );
     row.set_widget_name(&token);
     if state.scan_generation.get() != generation {
         return;
@@ -389,7 +351,7 @@ impl QueueRow {
 fn resume_seconds(path: &str) -> Option<f64> {
     let name =
         glib::compute_checksum_for_string(glib::ChecksumType::Md5, path)?.to_ascii_uppercase();
-    let file = big_os_kit::xdg_dirs::data_dir()?
+    let file = big_os_kit::settings::data_home_checked()?
         .join(crate::config::video::WATCH_LATER_RELATIVE)
         .join(name);
     std::fs::read_to_string(file)
@@ -411,15 +373,11 @@ fn spawn_queue_media(
     let path_meta = path.clone();
     let parts = Rc::new(parts);
     glib::spawn_future_local(async move {
-        let decoded = gio::spawn_blocking(move || thumbnail::load_thumbnail(&path))
-            .await
-            .ok()
-            .flatten();
+        let texture = thumbnail::load_texture(path).await;
         if row_weak.upgrade().map(|r| r.widget_name()) != Some(token.clone()) {
             return;
         }
-        if let Some((thumb, image)) = decoded {
-            let texture = thumbnail::thumbnail_texture(thumb, image);
+        if let Some(texture) = texture {
             parts.picture.set_paintable(Some(&texture));
         }
         let (meta, resume) = gio::spawn_blocking(move || {

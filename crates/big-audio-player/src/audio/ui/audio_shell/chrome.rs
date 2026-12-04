@@ -128,14 +128,8 @@ impl AudioShell {
                     .unwrap_or_default(),
                 audio: true,
                 start: current
-                    .as_ref()
-                    .map_or_else(PlaybackStart::default, |mpv| PlaybackStart {
-                        seconds: mpv.get_position(),
-                        paused: false,
-                        volume: (mpv.get_volume() / 100.0).clamp(0.0, 1.0),
-                        muted: mpv.get_mute(),
-                        height: 0,
-                    }),
+                    .as_deref()
+                    .map_or_else(PlaybackStart::default, PlaybackStart::from_player),
             })
         };
         present_tv_dialog(&win, &self.tv, &self.settings, media, move || {
@@ -148,10 +142,6 @@ impl AudioShell {
     /// Present the sleep-timer dialog: the active countdown (with cancel) when a
     /// timer is armed, otherwise the setup page (duration + on-expiry action).
     pub(super) fn show_sleep_timer(&self, sender: &ComponentSender<Self>) {
-        use big_relm4_components::display::sleep_timer::{
-            BigSleepTimerActiveLabels, BigSleepTimerActivePage, BigSleepTimerActiveSpec,
-            BigSleepTimerSetupPage, BigSleepTimerSetupSpec, connect_sleep_timer_start_with_close,
-        };
         use big_relm4_components::layout::dialog_page::BigDialogPage;
 
         let Some(win) = self.window() else {
@@ -159,79 +149,45 @@ impl AudioShell {
         };
         let active = self.sleep_timer.is_armed();
 
-        let dialog = big_gtk_kit::dialog::Dialog::builder()
+        let dialog = big_gtk_kit::dialog::Dialog::builder(Some(&win))
             .title(i18n("Sleep Timer"))
             .content_width(600)
             .content_height(if active { 420 } else { 560 })
             .build();
 
-        let page = if active {
-            let remaining = self.sleep_timer.remaining_secs();
-            let active_page = BigSleepTimerActivePage::new(
-                BigSleepTimerActiveSpec {
-                    labels: BigSleepTimerActiveLabels {
-                        title: i18n("Timer Active"),
-                        cancel_button: i18n("Cancel Timer"),
-                    },
-                    remaining_seconds: remaining,
-                    icon_size: 80,
-                },
-                Some(Self::illustration("sleep_timer.svg").upcast()),
-            );
-            active_page.start_preview_countdown(remaining);
-
-            let input = sender.input_sender().clone();
-            let dialog_ref = dialog.downgrade();
-            active_page.cancel_button().connect_clicked(move |_| {
-                let _ = input.send(AudioShellInput::SleepTimerCancel);
-                if let Some(d) = dialog_ref.upgrade() {
-                    d.close();
+        let cancel = sender.input_sender().clone();
+        let start = sender.input_sender().clone();
+        let dialog_ref = dialog.downgrade();
+        let page = big_media_runtime::sleep_timer::sleep_timer_page(
+            &self.sleep_timer,
+            &self.settings,
+            big_media_runtime::sleep_timer::SleepTimerArt {
+                active: Some(Self::illustration("sleep_timer.svg").upcast()),
+                setup: [
+                    Some(Self::illustration("sleep_timer.svg").upcast()),
+                    Some(Self::illustration("timer_clock.svg").upcast()),
+                    Some(Self::illustration("sleep_action.svg").upcast()),
+                ],
+                icon_sizes: (80, 72),
+            },
+            &win,
+            move || {
+                let _ = cancel.send(AudioShellInput::SleepTimerCancel);
+            },
+            move |minutes, action| {
+                let _ = start.send(AudioShellInput::SleepTimerStart { minutes, action });
+            },
+            move || {
+                if let Some(dialog) = dialog_ref.upgrade() {
+                    dialog.close();
                 }
-            });
-            active_page.into_page()
-        } else {
-            let (saved_mins, saved_action) =
-                big_media_runtime::sleep_timer::load_sleep_timer_preferences(Some(&self.settings));
-            let setup_page = BigSleepTimerSetupPage::new(
-                BigSleepTimerSetupSpec {
-                    labels: big_media_runtime::sleep_timer::sleep_timer_setup_labels(),
-                    actions: big_media_runtime::sleep_timer::sleep_timer_actions(),
-                    saved_minutes: saved_mins,
-                    saved_action_id: saved_action,
-                    icon_size: 72,
-                },
-                Some(Self::illustration("sleep_timer.svg").upcast()),
-                Some(Self::illustration("timer_clock.svg").upcast()),
-                Some(Self::illustration("sleep_action.svg").upcast()),
-            );
-
-            let input = sender.input_sender().clone();
-            let settings = self.settings.clone();
-            let dialog_ref = dialog.downgrade();
-            connect_sleep_timer_start_with_close(
-                &setup_page,
-                &win,
-                move |_, minutes, action| {
-                    big_media_runtime::sleep_timer::save_sleep_timer_preferences(
-                        Some(&settings),
-                        minutes,
-                        &action,
-                    );
-                    let _ = input.send(AudioShellInput::SleepTimerStart { minutes, action });
-                },
-                move || {
-                    if let Some(dialog) = dialog_ref.upgrade() {
-                        dialog.close();
-                    }
-                },
-            );
-            setup_page.into_page()
-        };
+            },
+        );
 
         let dialog_page = BigDialogPage::scrolled_clamped(560, 480);
         dialog_page.content().append(&page);
         dialog.set_child(Some(&dialog_page.into_root()));
-        dialog.present(Some(&win));
+        dialog.present();
     }
 
     /// Show the read-only track metadata dialog (reuses the shared media dialog).

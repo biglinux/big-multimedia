@@ -6,7 +6,7 @@ use crate::i18n::i18n;
 use super::super::track_count_duration_text;
 use super::PlaylistLibraryDialogOutput;
 use big_media_runtime::i18n::gettext_noop;
-use big_relm4_components::layout::name_prompt::BigNamePromptSpec;
+use big_media_widgets::layout::name_prompt::BigNamePromptSpec;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct PlaylistLibraryWindowSpec {
@@ -160,9 +160,9 @@ pub(super) fn saved_playlist_row_spec(name: &str) -> SavedPlaylistRowSpec {
     SavedPlaylistRowSpec {
         title: name.to_string(),
         load_label: gettext_noop("Load"),
-        rename_tooltip: format!("{}: {name}", i18n("Rename playlist")),
-        export_tooltip: format!("{}: {name}", i18n("Export playlist")),
-        delete_tooltip: format!("{}: {name}", i18n("Delete playlist")),
+        rename_tooltip: format!("{}: {name}", i18n("Rename Playlist")),
+        export_tooltip: format!("{}: {name}", i18n("Export Playlist")),
+        delete_tooltip: format!("{}: {name}", i18n("Delete Playlist")),
     }
 }
 
@@ -198,15 +198,12 @@ pub(super) fn delete_playlist_prompt_spec(name: &str) -> DeletePromptSpec {
     DeletePromptSpec {
         heading: gettext_noop("Delete Playlist?"),
         playlist_name: name.to_string(),
-        accept_label: "Delete",
+        accept_label: gettext_noop("Delete"),
         cancel_label: gettext_noop("Cancel"),
         accept_css_class: "destructive-action",
     }
 }
 
 pub(super) fn localized_delete_playlist_description(name: &str) -> String {
-    format!(
-        "{} \u{201C}{name}\u{201D}?",
-        i18n("This will permanently delete")
-    )
+    i18n("This will permanently delete “{name}”.").replace("{name}", name)
 }

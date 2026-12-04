@@ -38,8 +38,7 @@ impl VideoShell {
                             .emit(VideoControlsBarInput::SetPaused(mpv.is_paused()));
                     }
                 }
-                self.feed_trim_playhead(pos);
-                self.apply_play_selection(pos);
+                self.feed_edit_position(pos);
                 self.shuffle_when_listed();
                 // The playlist's end time moves with the minutes, not frames.
                 let second = pos as i64;
@@ -57,10 +56,11 @@ impl VideoShell {
                 }
                 self.controls
                     .emit(VideoControlsBarInput::SetDurationSecs(dur));
-                self.feed_trim_duration(dur);
+                self.feed_edit_duration(dur);
             }
             PlayerEvent::PauseChanged(paused) => {
                 self.playing = !paused;
+                self.speech_steps.show_playing(!paused);
                 self.sync_screen_inhibit(root);
                 if !tv {
                     self.controls
@@ -69,14 +69,10 @@ impl VideoShell {
                 // The controls stay shown while paused; resuming re-arms the
                 // auto-hide.
                 self.osd.is_paused.set(paused);
-                if paused {
-                    self.osd.show();
-                } else {
-                    self.osd.show_and_schedule_hide();
-                }
+                self.osd.show_and_schedule_hide();
             }
             PlayerEvent::FileLoaded(_title) => {
-                self.drop_trim_for_new_file();
+                self.drop_edit_for_new_file();
                 // Idle mode ("close player" / "close after first file") is only
                 // safe with a file loaded: on an empty playlist `idle=no` would
                 // make mpv quit at startup.
@@ -105,8 +101,8 @@ impl VideoShell {
                     }
                     self.controls
                         .emit(VideoControlsBarInput::SetDurationSecs(duration));
-                    self.feed_trim_duration(duration);
                 }
+                self.feed_edit_duration(self.duration_secs);
                 self.hdr_hint.set_visible(false);
                 super::send_to_shell(VideoShellInput::RefreshAdjustments);
                 self.sync_screen_inhibit(root);
@@ -166,9 +162,10 @@ impl VideoShell {
             PlayerEvent::VolumeChanged(volume) if !tv => {
                 self.controls.emit(VideoControlsBarInput::SetVolume(volume));
                 let settings = self.settings.clone();
-                self.volume_save.run(move || {
-                    settings.put_video_volume_percent(volume);
-                });
+                self.volume_save
+                    .arm(big_media_runtime::settings::VOLUME_SAVE_DELAY, move || {
+                        settings.put_video_volume_percent(volume);
+                    });
             }
             PlayerEvent::MuteChanged(muted) if !tv => {
                 self.controls.emit(VideoControlsBarInput::SetMuted(muted));
@@ -204,6 +201,13 @@ impl VideoShell {
             }
             // Only an error gets a notice, so the user gets feedback instead
             // of a silent blank screen; every other reason is a normal end.
+            // The TV plays on its own while the local player idles.
+            PlayerEvent::Idle if !tv => {
+                if self.edit.active.get() {
+                    self.leave_edit();
+                }
+                self.reveal_pending_welcome();
+            }
             PlayerEvent::EndFile(reason) => {
                 self.playing = false;
                 self.sync_screen_inhibit(root);
@@ -318,10 +322,12 @@ impl VideoShell {
             .flatten();
             // Nothing playable still answers, so a launch that skipped the
             // welcome screen can bring it back.
-            sender.input(VideoShellInput::PlaylistResolved {
-                list: resolved.unwrap_or_default(),
-                generation,
-            });
+            let _ = sender
+                .input_sender()
+                .send(VideoShellInput::PlaylistResolved {
+                    list: resolved.unwrap_or_default(),
+                    generation,
+                });
         });
     }
 
@@ -403,6 +409,22 @@ impl VideoShell {
         ));
     }
 
+    /// Store the repeat mode (`no`, `file` or `playlist`) and hand it to mpv.
+    pub(super) fn set_loop_mode(&self, mode: &str) {
+        let _ = self.settings.put_string(keys::LOOP_MODE, mode);
+        if let Some(mpv) = self.mpv.borrow().as_ref() {
+            mpv.set_loop_mode(mode);
+        }
+    }
+
+    /// Store shuffle and hand it to mpv.
+    pub(super) fn set_shuffle(&self, shuffle: bool) {
+        let _ = self.settings.put_bool(keys::PLAYLIST_SHUFFLE, shuffle);
+        if let Some(mpv) = self.mpv.borrow().as_ref() {
+            mpv.playlist_shuffle(shuffle);
+        }
+    }
+
     /// Seek to `secs`: on the TV while it has the controls, else locally.
     pub(super) fn seek_to(&self, secs: f64) {
         if self.tv.attached().is_some() {
@@ -435,21 +457,21 @@ impl VideoShell {
         }
     }
 
-    /// Hide + drop the welcome overlay (called on the first `FileLoaded`).
+    /// Hide the welcome screen while a file plays; it comes back when mpv has
+    /// nothing left to play.
     fn hide_welcome_screen(&self) {
-        if let Some(overlay) = self.welcome_overlay.borrow_mut().take() {
-            self.main_overlay.remove_overlay(&overlay);
-        }
+        self.welcome_overlay.set_visible(false);
     }
 
-    /// Show the welcome screen a launch with files started without, when no
-    /// file came to play: a black window with nothing to do would be left.
+    /// Show the welcome screen when no file plays: after a launch with files
+    /// none of which played, or once the playlist ended with "Show the start
+    /// screen". A black window with nothing to do would be left otherwise.
     fn reveal_pending_welcome(&self) {
-        let pending = self.welcome_overlay.borrow();
-        let Some(welcome) = pending.as_ref().filter(|welcome| !welcome.is_visible()) else {
+        // A list that fails to open while a video plays leaves that video on.
+        if self.welcome_overlay.is_visible() || self.current_file().is_some() {
             return;
-        };
-        welcome.set_visible(true);
+        }
+        self.welcome_overlay.set_visible(true);
         self.idle_bg.show();
         self.controls
             .emit(VideoControlsBarInput::SetHasMedia(false));
@@ -497,16 +519,8 @@ impl VideoShell {
             VideoBrowserSidebarOutput::TrashFiles(paths) => self.trash_files(paths, sender),
             VideoBrowserSidebarOutput::Renamed(renames) => self.rename_entries(&renames),
             VideoBrowserSidebarOutput::Notify(msg) => self.notify(&msg),
-            VideoBrowserSidebarOutput::SetLoopMode(mode) => {
-                if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    mpv.set_loop_mode(&mode);
-                }
-            }
-            VideoBrowserSidebarOutput::SetShuffle(shuffle) => {
-                if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    mpv.playlist_shuffle(shuffle);
-                }
-            }
+            VideoBrowserSidebarOutput::SetLoopMode(mode) => self.set_loop_mode(&mode),
+            VideoBrowserSidebarOutput::SetShuffle(shuffle) => self.set_shuffle(shuffle),
         }
     }
 
@@ -606,7 +620,7 @@ impl VideoShell {
     /// is loaded yet, start them. Pushes the updated queue back to the sidebar
     /// (which reveals Playlist mode).
     fn enqueue_paths(&mut self, paths: &[String]) {
-        // The queue holds each file once, as "Play next" keeps it: a second
+        // The queue holds each file once, as "Play Next" keeps it: a second
         // copy would make remove and play act on the first one.
         let mut seen: std::collections::HashSet<&str> =
             self.playlist_paths.iter().map(String::as_str).collect();
@@ -840,10 +854,6 @@ impl VideoShell {
             }
             return;
         }
-        if let VideoControlsBarOutput::SegmentEdgeAdjusted { id, start, end } = out {
-            self.adjust_trim_segment(id, start, end);
-            return;
-        }
         if let Some(state) = self.tv.attached() {
             match out {
                 VideoControlsBarOutput::TogglePlay => self.tv.toggle_pause(),
@@ -874,9 +884,7 @@ impl VideoShell {
                 }
             }
             // Handled before the mpv borrow above (early return).
-            VideoControlsBarOutput::ToggleFullscreen
-            | VideoControlsBarOutput::GotoTimeClicked
-            | VideoControlsBarOutput::SegmentEdgeAdjusted { .. } => {}
+            VideoControlsBarOutput::ToggleFullscreen | VideoControlsBarOutput::GotoTimeClicked => {}
         }
     }
 }

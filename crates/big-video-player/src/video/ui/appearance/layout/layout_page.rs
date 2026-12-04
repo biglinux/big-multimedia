@@ -1,30 +1,25 @@
-//! Appearance → Layout preferences page: controls bar (radius/margin/padding),
-//! buttons (custom size + radius gated by switch), and window corner radius +
-//! window-button sizing. Each switch toggles visibility of its dependent rows.
+//! The bar and window shape rows of the Appearance preferences: controls bar
+//! (radius, margins, padding, folded in one expander row), button size and
+//! radius gated by a switch, and the window corner radius and window-button
+//! sizing.
 
 use adw::prelude::*;
-use big_relm4_components::input::spin_row::accessible_spin_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use std::rc::Rc;
 
 use crate::i18n::{gettext_noop, i18n};
 use crate::settings::{Settings, keys};
-use big_player_ui::preference_rows::add_spin_int_row;
+use big_player_ui::preference_rows::{add_spin_int_row, add_switch_row};
 
-pub(in crate::video) fn create_layout_page(
+/// Add the shape groups to `page`, after its color rows.
+pub(in crate::video) fn add_layout_groups(
+    page: &adw::PreferencesPage,
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
-) -> adw::PreferencesPage {
-    let page = adw::PreferencesPage::builder()
-        .title(i18n("Layout"))
-        .icon_name("view-grid-symbolic")
-        .build();
-
-    page.add(&build_controls_bar_group(settings, on_changed));
+) {
     page.add(&build_buttons_group(settings, on_changed));
     page.add(&build_window_group(settings, on_changed));
-
-    page
+    page.add(&build_controls_bar_group(settings, on_changed));
 }
 
 fn build_controls_bar_group(
@@ -77,9 +72,14 @@ fn build_controls_bar_group(
             48.0,
         ),
     ];
+    let shape = adw::ExpanderRow::builder()
+        .title(i18n("Customize Bar Shape"))
+        .subtitle(i18n("Corner radius, margins and padding"))
+        .build();
+    bar_group.add(&shape);
     for (label, key, min, max) in spin_items {
         let on_changed = on_changed.clone();
-        add_spin_int_row(
+        let row = add_spin_int_row(
             &bar_group,
             &i18n(label),
             "",
@@ -90,145 +90,93 @@ fn build_controls_bar_group(
             settings,
             move |_| on_changed(),
         );
+        // The shared row builder appends to a group; these rows live in the expander.
+        bar_group.remove(&row);
+        shape.add_row(&row);
     }
     bar_group
 }
 
 fn build_buttons_group(settings: &Settings, on_changed: &Rc<dyn Fn()>) -> adw::PreferencesGroup {
     let button_group = BigPreferencesGroupSpec::new(i18n("Buttons")).build();
-
-    let custom_button_size_row = adw::SwitchRow::builder()
-        .title(i18n("Custom Button Size"))
-        .active(settings.get_bool(keys::UI_BUTTON_CUSTOM))
-        .build();
-    button_group.add(&custom_button_size_row);
-
-    let button_size_row = accessible_spin_row()
-        .title(i18n("Button Size"))
-        .adjustment(&gtk::Adjustment::new(
-            f64::from(settings.get_int(keys::UI_BUTTON_SIZE)),
-            24.0,
-            64.0,
-            2.0,
-            8.0,
-            0.0,
-        ))
-        .digits(0)
-        .build();
-    button_size_row.set_visible(settings.get_bool(keys::UI_BUTTON_CUSTOM));
-    button_group.add(&button_size_row);
-
-    let button_radius_row = accessible_spin_row()
-        .title(i18n("Button Border Radius"))
-        .adjustment(&gtk::Adjustment::new(
-            f64::from(settings.get_int(keys::UI_BUTTON_RADIUS)),
-            0.0,
-            32.0,
-            1.0,
-            4.0,
-            0.0,
-        ))
-        .digits(0)
-        .build();
-    button_radius_row.set_visible(settings.get_bool(keys::UI_BUTTON_CUSTOM));
-    button_group.add(&button_radius_row);
-
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        let button_size_row = button_size_row.clone();
-        let button_radius_row = button_radius_row.clone();
-        custom_button_size_row.connect_active_notify(move |row| {
-            let active = row.is_active();
-            let _ = settings.put_bool(keys::UI_BUTTON_CUSTOM, active);
-            button_size_row.set_visible(active);
-            button_radius_row.set_visible(active);
-            on_changed();
-        });
-    }
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        button_size_row
-            .adjustment()
-            .connect_value_changed(move |adjustment| {
-                let _ = settings.put_int(keys::UI_BUTTON_SIZE, adjustment.value() as i32);
-                on_changed();
-            });
-    }
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        button_radius_row
-            .adjustment()
-            .connect_value_changed(move |adjustment| {
-                let _ = settings.put_int(keys::UI_BUTTON_RADIUS, adjustment.value() as i32);
-                on_changed();
-            });
+    let custom_size = add_switch_row(
+        &button_group,
+        &i18n("Custom Button Size"),
+        "",
+        keys::UI_BUTTON_CUSTOM,
+        settings,
+        notify(on_changed),
+    );
+    let button_size_row = add_spin_int_row(
+        &button_group,
+        &i18n("Button Size"),
+        "",
+        keys::UI_BUTTON_SIZE,
+        24.0,
+        64.0,
+        2.0,
+        settings,
+        notify(on_changed),
+    );
+    let button_radius_row = add_spin_int_row(
+        &button_group,
+        &i18n("Button Border Radius"),
+        "",
+        keys::UI_BUTTON_RADIUS,
+        0.0,
+        32.0,
+        1.0,
+        settings,
+        notify(on_changed),
+    );
+    // The size rows apply only to a custom size.
+    for row in [&button_size_row, &button_radius_row] {
+        custom_size
+            .bind_property("active", row, "visible")
+            .sync_create()
+            .build();
     }
     button_group
 }
 
 fn build_window_group(settings: &Settings, on_changed: &Rc<dyn Fn()>) -> adw::PreferencesGroup {
     let window_group = BigPreferencesGroupSpec::new(i18n("Window")).build();
-
-    let custom_window_radius_row = adw::SwitchRow::builder()
-        .title(i18n("Custom Window Corner Radius"))
-        .active(settings.get_bool(keys::UI_WINDOW_RADIUS_CUSTOM))
+    let custom_radius = add_switch_row(
+        &window_group,
+        &i18n("Custom Window Corner Radius"),
+        "",
+        keys::UI_WINDOW_RADIUS_CUSTOM,
+        settings,
+        notify(on_changed),
+    );
+    let window_radius_row = add_spin_int_row(
+        &window_group,
+        &i18n("Window Corner Radius"),
+        "",
+        keys::UI_WINDOW_RADIUS,
+        0.0,
+        48.0,
+        1.0,
+        settings,
+        notify(on_changed),
+    );
+    custom_radius
+        .bind_property("active", &window_radius_row, "visible")
+        .sync_create()
         .build();
-    window_group.add(&custom_window_radius_row);
-
-    let window_radius_row = accessible_spin_row()
-        .title(i18n("Window Corner Radius"))
-        .adjustment(&gtk::Adjustment::new(
-            f64::from(settings.get_int(keys::UI_WINDOW_RADIUS)),
-            0.0,
-            48.0,
-            1.0,
-            4.0,
-            0.0,
-        ))
-        .digits(0)
-        .build();
-    window_radius_row.set_visible(settings.get_bool(keys::UI_WINDOW_RADIUS_CUSTOM));
-    window_group.add(&window_radius_row);
-
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        let window_radius_row = window_radius_row.clone();
-        custom_window_radius_row.connect_active_notify(move |row| {
-            let active = row.is_active();
-            let _ = settings.put_bool(keys::UI_WINDOW_RADIUS_CUSTOM, active);
-            window_radius_row.set_visible(active);
-            on_changed();
-        });
-    }
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        window_radius_row
-            .adjustment()
-            .connect_value_changed(move |adjustment| {
-                let _ = settings.put_int(keys::UI_WINDOW_RADIUS, adjustment.value() as i32);
-                on_changed();
-            });
-    }
-
-    let custom_window_button_size_row = adw::SwitchRow::builder()
-        .title(i18n("Window Buttons Follow Custom Size"))
-        .subtitle(i18n("Also resize the minimize, maximize and close buttons"))
-        .active(settings.get_bool(keys::UI_WINDOW_BUTTON_CUSTOM_SIZE))
-        .build();
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        custom_window_button_size_row.connect_active_notify(move |row| {
-            let _ = settings.put_bool(keys::UI_WINDOW_BUTTON_CUSTOM_SIZE, row.is_active());
-            on_changed();
-        });
-    }
-    window_group.add(&custom_window_button_size_row);
-
+    add_switch_row(
+        &window_group,
+        &i18n("Window Buttons Follow Custom Size"),
+        &i18n("Also resize the minimize, maximize and close buttons"),
+        keys::UI_WINDOW_BUTTON_CUSTOM_SIZE,
+        settings,
+        notify(on_changed),
+    );
     window_group
+}
+
+/// A row change handler that only reapplies the layout.
+fn notify<T>(on_changed: &Rc<dyn Fn()>) -> impl Fn(T) + 'static {
+    let on_changed = on_changed.clone();
+    move |_| on_changed()
 }

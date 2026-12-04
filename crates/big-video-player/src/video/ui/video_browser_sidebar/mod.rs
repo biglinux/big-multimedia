@@ -44,6 +44,11 @@ use relm4::{Component, ComponentParts, ComponentSender};
 use crate::i18n::{i18n, ni18n};
 use crate::settings::{Settings, keys};
 
+/// "N video" or "N videos", in the person's language.
+fn video_count_text(count: usize) -> String {
+    ni18n("{} video", "{} videos", count as u64).replace("{}", &count.to_string())
+}
+
 /// Search-filter debounce.
 const SEARCH_DEBOUNCE: Duration = Duration::from_millis(150);
 
@@ -105,9 +110,9 @@ pub enum VideoBrowserSidebarOutput {
     /// (Files "add to playlist" / the header add button).
     Enqueue(Vec<String>),
     /// Put `path` right after the playing entry (adding it if absent), and
-    /// start it when `now`: "Play next", or a video found elsewhere.
+    /// start it when `now`: "Play Next", or a video found elsewhere.
     PlayNext { path: String, now: bool },
-    /// Show the other tab ("Choose from a folder" on an empty playlist): the
+    /// Show the other tab ("Choose From a Folder" on an empty playlist): the
     /// shell keeps its header buttons in step.
     ShowTab(SidebarMode),
     /// The playlist row for `path` was moved to position `to` (dragged, or
@@ -216,7 +221,7 @@ impl BrowserState {
         self.container.upgrade()
     }
 
-    /// Toplevel window (FilePicker parent); `None` before the sidebar is mapped.
+    /// Toplevel window (file dialog parent); `None` before the sidebar is mapped.
     fn window(&self) -> Option<gtk::Window> {
         self.container()?.root().and_downcast::<gtk::Window>()
     }
@@ -309,8 +314,7 @@ impl BrowserState {
             return;
         };
         let queue = self.queue.borrow();
-        let count = ni18n("{} video", "{} videos", queue.len() as u64)
-            .replace("{}", &queue.len().to_string());
+        let count = video_count_text(queue.len());
         let lengths = self.lengths.borrow();
         let known: Option<Vec<f64>> = queue
             .iter()
@@ -445,10 +449,16 @@ impl BrowserState {
 
         chrome::build_count_summary(self, items.len());
 
+        let (store, folder_count) = views::build_store(
+            &items,
+            recursive_on,
+            folder_opt.as_ref(),
+            &self.subfolders.borrow(),
+        );
         let scroll = if is_grid {
-            views::build_grid_view(self, &items, recursive_on, folder_opt.as_ref())
+            views::build_grid_view(self, store, folder_count)
         } else {
-            views::build_list_view(self, &items, recursive_on, folder_opt.as_ref())
+            views::build_list_view(self, store, folder_count)
         };
         self.prev_pos.set(self.pos.get());
         if let Some(container) = self.container() {
@@ -482,7 +492,8 @@ impl BrowserState {
             chrome::build_reorder_hint(self);
         }
 
-        let scroll = views::build_queue_view(self, &items);
+        let (store, _) = views::build_store(&items, false, None, &[]);
+        let scroll = views::build_queue_view(self, store);
         self.prev_pos.set(self.pos.get());
         if let Some(container) = self.container() {
             container.append(&scroll);

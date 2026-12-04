@@ -5,6 +5,9 @@
 //! [`run`]; multicall hosts (big-host, big-modules) embed the player through
 //! [`open_in_application`] and [`open_paths`].
 
+// Linked for the C allocation functions it defines; nothing calls it by name.
+use big_media_allocator as _;
+
 pub use big_media_runtime::{cast, config, db, i18n, library, media, player, recent, settings};
 
 pub mod audio;
@@ -14,22 +17,22 @@ static EMBED_BOOT: std::sync::Once = std::sync::Once::new();
 
 /// Wrap the player content (the shell's window-agnostic `gtk::Box` Root)
 /// in an application window with the standard player geometry + title. Each mount point supplies its own window.
+// kept: the video player's differs in title, geometry and class, and has a
+// minimum size where this one hides on close while the tray icon is on.
 fn build_player_window(
     app: &impl gtk::prelude::IsA<gtk::Application>,
     content: &gtk::Box,
 ) -> adw::ApplicationWindow {
     use gtk::prelude::*;
-    let window = adw::ApplicationWindow::builder()
-        .application(app)
-        .default_width(1200)
-        .default_height(720)
-        .title(i18n::i18n("Big Audio Player"))
-        .content(content)
-        .build();
-    // Big Gnome Center frosts the windows that carry their app's class
-    // (GNOME 51, "Windows" under Frosted glass). It shows through the
-    // theme's window colors; custom colors and the album art paint over it.
-    window.add_css_class("big-audio-player");
+    // The frosted glass shows through the theme's window colors; custom
+    // colors and the album art paint over it.
+    let window = big_media_runtime::app::player_window(
+        app,
+        content,
+        &i18n::i18n("Big Audio Player"),
+        (1200, 720),
+        "big-audio-player",
+    );
     // With the tray icon on, closing hides the window and playback goes on;
     // the icon brings it back, and its Quit (or Ctrl+Q) ends the player.
     // Connected here, before any other close handler, so it decides first.
@@ -40,7 +43,6 @@ fn build_player_window(
         }
         gtk::glib::Propagation::Proceed
     });
-    big_media_runtime::app::ignore_repeated_pointer_motion(&window);
     window
 }
 
@@ -132,22 +134,12 @@ pub fn run() -> gtk::glib::ExitCode {
     use relm4::{Component, ComponentController};
 
     let app = audio::app::Application::new();
-    let shell: std::rc::Rc<
-        std::cell::RefCell<Option<relm4::Controller<audio::ui::audio_shell::AudioShell>>>,
-    > = std::rc::Rc::new(std::cell::RefCell::new(None));
-    let shell_for_activate = shell.clone();
-    app.connect_activate(move |app| {
-        // Single-instance: a second launch re-presents the existing window.
-        if let Some(window) = app.active_window() {
-            window.present();
-            return;
-        }
+    big_media_runtime::app::open_window_once(&app, |app| {
         let controller = audio::ui::audio_shell::AudioShell::builder()
             .launch(())
             .detach();
-        let window = build_player_window(app, controller.widget());
-        window.present();
-        *shell_for_activate.borrow_mut() = Some(controller);
+        build_player_window(app, controller.widget()).present();
+        controller
     });
     app.run()
 }

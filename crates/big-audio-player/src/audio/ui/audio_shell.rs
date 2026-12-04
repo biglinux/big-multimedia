@@ -61,8 +61,8 @@ use crate::player::mpv_backend::{
 };
 use crate::player::queue::{PlayQueue, RepeatMode};
 use crate::settings::{Settings, keys};
-use big_app_kit::file_dialogs::FilePicker;
-use big_app_kit::mpris::{
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_app::mpris::{
     CommandCallback, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
 use big_media_components::media::file_metadata_dialog::{
@@ -75,12 +75,9 @@ use big_media_components::playback::audio_transport::{
 };
 use big_media_components::player_chrome::{spawn_blocking_result, volume_icon_name};
 use big_media_components::time;
+use big_media_engines::url::ListOrigin;
 use big_media_runtime::converter_handoff;
 use big_media_runtime::db_query::spawn_db_query;
-use big_os_kit::url::ListOrigin;
-use big_player_ui::audio_trim_bar::{
-    AudioTrimBar, AudioTrimBarInput, AudioTrimBarOutput, BigAudioTrimBarLabels,
-};
 use big_player_ui::download::filename_from_url;
 use big_player_ui::download_panel::{DownloadQueueInput, DownloadQueuePanel};
 use big_player_ui::file_browser::{FileBrowser, FileBrowserConfig, FileBrowserOutput};
@@ -90,6 +87,7 @@ use big_player_ui::playback_bar::{
 };
 use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
+use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
 
 /// Relm4 root component: the audio window + its child component tree + the
 /// shell-owned play queue.
@@ -104,16 +102,9 @@ pub struct AudioShell {
     tv: std::rc::Rc<big_media_runtime::cast::tv::TvLink>,
     /// Above the transport while a TV plays this player's session.
     tv_card: big_media_runtime::cast::tv::TvCard,
-    /// The session's last state: where it was when it ended.
-    tv_last: Option<crate::cast::daemon::State>,
-    /// Whether the session was released at the last change.
-    tv_was_released: bool,
-    /// Next/Previous or the end of a track: the TV the next track goes to.
-    tv_follow: Option<String>,
-    /// "Play the TV's here": seek to the TV's point once its track loads.
-    tv_catch_up: bool,
+    tv_session: big_media_runtime::cast::tv::TvSession,
     /// Visual trim controls shown above the bottom transport in trim mode.
-    trim: Controller<AudioTrimBar>,
+    trim: Controller<TrimBar>,
     /// Files browser tab, held for its lifetime (Output forwarding); the shell
     /// sends it no inputs, so it is never read after construction.
     _files: Controller<FileBrowser>,
@@ -175,7 +166,7 @@ pub struct AudioShell {
     /// Playback-state snapshot read by the MPRIS `StateCallback` (D-Bus thread).
     mpris_state: Arc<SharedMprisState>,
     /// System tray icon (None while the setting is off).
-    tray: Option<big_app_kit::tray::Tray>,
+    tray: Option<big_media_app::tray::Tray>,
     /// Duration of the loaded track (seek-percent → seconds conversion).
     duration_secs: f64,
     /// Whether visual trim mode is active.
@@ -200,7 +191,7 @@ pub struct AudioShell {
     /// Persisted settings (audio config, column widths).
     settings: Settings,
     /// Saves the volume once it stays put, not on every slider step.
-    volume_save: big_relm4_components::input::debounce::BigDebouncedAction,
+    volume_save: big_gtk_kit::timer::OnceTimer,
     sleep_timer: big_media_runtime::sleep_timer::SleepTimer,
     /// Current library grouping preset (drives tree + node resolution).
     library_grouping: LibraryGrouping,
@@ -218,6 +209,9 @@ pub struct AudioShell {
     /// The current cover decoded at 16 px, kept so the blurred background can be
     /// toggled on/off (Appearance setting) without re-resolving the art.
     last_blur_art: Option<gtk::gdk::Texture>,
+    /// The palette and the high-contrast sheet the Appearance preferences write.
+    theme_slot: big_media_widgets::theme::CssSlot,
+    high_contrast_slot: big_media_widgets::theme::CssSlot,
     /// Whether playback is active (drives play-if-idle on enqueue).
     is_playing: bool,
     /// Whether the current playback is a radio stream (suppresses queue

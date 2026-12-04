@@ -50,23 +50,20 @@ impl Default for FaviconLruCache {
 /// directory.
 fn favicon_cache_dir() -> Option<std::path::PathBuf> {
     Some(
-        big_os_kit::xdg_dirs::cache_dir()?
+        big_os_kit::settings::cache_home_checked()?
             .join(cache_namespace())
             .join("favicons"),
     )
 }
 
 fn favicon_cache_key(url: &str) -> String {
-    use std::hash::{Hash, Hasher};
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    url.hash(&mut hasher);
-    format!("{:016x}", hasher.finish())
+    format!("{:016x}", big_os_kit::stable_hash::hash(&[url.as_bytes()]))
 }
 
 /// Disk-cached favicon fetch; silent on bad URLs since many Radio Browser
 /// entries have broken/missing links.
 pub fn fetch_favicon_bytes(url: &str) -> Option<Vec<u8>> {
-    if !big_os_kit::url::is_http_url(url) {
+    if !big_media_engines::url::is_http_url(url) {
         return None;
     }
 
@@ -97,7 +94,7 @@ pub fn fetch_favicon_bytes(url: &str) -> Option<Vec<u8>> {
         log::debug!(
             "[radio] favicon HTTP {}: {}",
             favicon_response.status,
-            big_os_kit::url::MediaLogTarget(url)
+            big_media_engines::url::MediaLogTarget(url)
         );
         return None;
     }
@@ -113,7 +110,7 @@ pub fn fetch_favicon_bytes(url: &str) -> Option<Vec<u8>> {
 #[cfg(feature = "audio-panels")]
 fn explore_cache_path() -> Option<std::path::PathBuf> {
     Some(
-        big_os_kit::xdg_dirs::cache_dir()?
+        big_os_kit::settings::cache_home_checked()?
             .join(cache_namespace())
             .join("radio_explore.json"),
     )

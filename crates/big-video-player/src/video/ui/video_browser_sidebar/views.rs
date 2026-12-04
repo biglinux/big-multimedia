@@ -7,8 +7,9 @@ mod grid_view;
 mod list_view;
 mod model;
 mod queue_view;
-mod rows;
+pub(super) mod rows;
 
 pub(super) use grid_view::build_grid_view;
 pub(super) use list_view::build_list_view;
+pub(super) use model::build_store;
 pub(super) use queue_view::build_queue_view;

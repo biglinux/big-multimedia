@@ -1,0 +1,11 @@
+id: noise-settings-owner
+language: rust
+severity: error
+message: Read the noise reduction strength and voice sensitivity through Settings::noise_strength and Settings::noise_voice_sensitivity
+note: crates/foundation/big-media-data/src/settings/store.rs keeps a hand-edited value in range.
+rule:
+  any:
+    - pattern: $S.get_double(keys::NOISE_STRENGTH)
+    - pattern: $S.get_int(keys::NOISE_VOICE_SENSITIVITY)
+ignores:
+  - crates/foundation/big-media-data/src/settings/store.rs

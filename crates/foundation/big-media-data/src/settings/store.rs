@@ -109,7 +109,7 @@ impl Settings {
     /// Stores at `~/.config/<app_name>/settings.conf`.
     #[must_use]
     pub fn new(app_name: &str) -> Self {
-        let Some(config_dir) = big_os_kit::xdg_dirs::config_dir() else {
+        let Some(config_dir) = big_os_kit::settings::config_home_checked() else {
             return Self::memory_only();
         };
         Self::from_path(config_dir.join(app_name).join("settings.conf"))
@@ -151,7 +151,7 @@ impl Settings {
         if let Some(inner) = stores.get(&path).and_then(Weak::upgrade) {
             return Self { inner };
         }
-        let loaded = storage::read_regular_limited(&path, LIMIT);
+        let loaded = big_os_kit::file_io::read_bounded_if_exists(&path, LIMIT as u64);
         let mut values = keys::defaults();
         let load_error = match loaded.and_then(|bytes| bytes.map(|bytes| parse(&bytes)).transpose())
         {
@@ -300,12 +300,23 @@ impl Settings {
         self.boolean(key.0)
     }
 
+    /// The noise reduction strength; a hand-edited negative value reads as off.
+    #[must_use]
+    pub fn noise_strength(&self) -> f64 {
+        self.get_double(keys::NOISE_STRENGTH).max(0.0)
+    }
+
+    /// The voice detector's sensitivity, 1 (sensitive) to 5 (strict).
+    #[must_use]
+    pub fn noise_voice_sensitivity(&self) -> u8 {
+        u8::try_from(self.get_int(keys::NOISE_VOICE_SENSITIVITY).clamp(1, 5)).unwrap_or(3)
+    }
+
     /// The voice sensitivity when the noise reduction keeps only speech.
     #[must_use]
     pub fn noise_voice_only(&self) -> Option<u8> {
-        self.get_bool(keys::NOISE_VOICE_ONLY).then(|| {
-            u8::try_from(self.get_int(keys::NOISE_VOICE_SENSITIVITY).clamp(1, 5)).unwrap_or(3)
-        })
+        self.get_bool(keys::NOISE_VOICE_ONLY)
+            .then(|| self.noise_voice_sensitivity())
     }
 
     /// Range of the Maximum Volume preference, in percent.
@@ -428,7 +439,7 @@ impl Settings {
             inner.phase = SavePhase::Pending;
         }
         let settings = self.clone();
-        let result = big_os_kit::background::submit(move || {
+        let result = crate::background::submit(move || {
             let result =
                 std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| settings.try_flush()))
                     .unwrap_or_else(|_| {
@@ -462,7 +473,7 @@ impl Settings {
                 inner.phase = SavePhase::Failed;
                 inner.save_error = Some(error.to_string());
             }
-            big_os_kit::background::changed();
+            crate::background::changed();
         }
         result
     }
@@ -510,9 +521,9 @@ impl Settings {
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent)?;
             }
-            let _file_lock = storage::WriteLock::try_acquire(&path)?;
+            let _file_lock = storage::BigStorageFileLock::try_acquire(&path)?;
             let mut merged = keys::defaults();
-            if let Some(bytes) = storage::read_regular_limited(&path, LIMIT)? {
+            if let Some(bytes) = big_os_kit::file_io::read_bounded_if_exists(&path, LIMIT as u64)? {
                 merged.extend(parse(&bytes)?);
             }
             for key in &changed {
@@ -569,7 +580,7 @@ impl Settings {
     /// Keys [`Self::reset_to_defaults`] leaves as they are: what the person
     /// collected, where they left off, how they laid out the library, and the
     /// live levels of the player's own controls, none of them a preference.
-    pub const KEPT_ON_RESTORE: [&'static str; 21] = [
+    pub const KEPT_ON_RESTORE: [&'static str; 19] = [
         keys::VIDEO_LIBRARY_FOLDERS.0,
         keys::CUSTOM_KEYBINDINGS.0,
         keys::VOLUME.0,
@@ -585,10 +596,8 @@ impl Settings {
         keys::NOISE_VOICE_SENSITIVITY.0,
         keys::EQ_BANDS.0,
         keys::EQ_PRESET.0,
-        keys::APPEARANCE_WINDOW_WIDTH.0,
-        keys::APPEARANCE_WINDOW_HEIGHT.0,
-        keys::AUDIO_APPEARANCE_WINDOW_WIDTH.0,
-        keys::AUDIO_APPEARANCE_WINDOW_HEIGHT.0,
+        keys::PREFERENCES_WINDOW_WIDTH.0,
+        keys::PREFERENCES_WINDOW_HEIGHT.0,
         keys::LIBRARY_GROUPING.0,
         keys::PLAYLIST_COLUMN_WIDTHS.0,
     ];

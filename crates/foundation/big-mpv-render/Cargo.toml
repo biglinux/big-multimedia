@@ -7,7 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 description = "mpv render-quality profiles for BigLinux media players"
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 readme = "README.md"
 keywords = ["mpv", "render", "video", "biglinux", "gtk4"]

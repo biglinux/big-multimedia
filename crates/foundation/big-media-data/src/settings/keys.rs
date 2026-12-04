@@ -69,10 +69,8 @@ macro_rules! catalog {
 
 catalog! {
     // Dialog sizes
-    APPEARANCE_WINDOW_WIDTH: IntKey("appearance-window-width") = "600";
-    APPEARANCE_WINDOW_HEIGHT: IntKey("appearance-window-height") = "700";
-    AUDIO_APPEARANCE_WINDOW_WIDTH: IntKey("audio-appearance-window-width") = "500";
-    AUDIO_APPEARANCE_WINDOW_HEIGHT: IntKey("audio-appearance-window-height") = "400";
+    PREFERENCES_WINDOW_WIDTH: IntKey("preferences-window-width") = "860";
+    PREFERENCES_WINDOW_HEIGHT: IntKey("preferences-window-height") = "640";
 
     VOLUME: DoubleKey("volume") = "1";
 
@@ -138,11 +136,6 @@ catalog! {
     GAMUT_MAPPING_MODE: StringKey("gamut-mapping-mode") = "auto";
 
     BUILTIN_UPSCALER: StringKey("builtin-upscaler") = "";
-    // FSR reads 0 as its 0.2 sharpness.
-    SHADER_FSR_SHARPNESS: DoubleKey("shader-fsr-sharpness") = "0";
-    SHADER_CAS_SHARPENING: DoubleKey("shader-cas-sharpening") = "0";
-    ANIME4K_PRESET: StringKey("anime4k-preset") = "";
-    NEURAL_UPSCALER: StringKey("neural-upscaler") = "";
 
     // GPU / advanced
     CUSTOM_MPV_OPTIONS: StringKey("custom-mpv-options") = "";
@@ -190,7 +183,7 @@ catalog! {
     UI_BG_COLOR: StringKey("ui-bg-color") = "#2A2A30";
     UI_BG_OPACITY: DoubleKey("ui-bg-opacity") = "0.90";
     UI_MENU_OPACITY: DoubleKey("ui-menu-opacity") = "0.95";
-    UI_OSD_SHADOW: BoolKey("ui-osd-shadow") = "false";
+    UI_OSD_SHADOW: BoolKey("ui-osd-shadow") = "true";
     UI_FONT_COLOR: StringKey("ui-font-color") = "#FFFFFF";
     UI_ICON_COLOR: StringKey("ui-icon-color") = "#FFFFFF";
     UI_DIALOG_COLOR: StringKey("ui-dialog-color") = "#2A2A30";

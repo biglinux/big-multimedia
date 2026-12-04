@@ -26,7 +26,7 @@ pub struct PlaylistEntries<T> {
     /// The playlist listed more entries than were kept.
     pub truncated: bool,
     /// Entries left out because the list may not name them, see
-    /// [`big_os_kit::url::accepts_list_entry`].
+    /// [`big_media_engines::url::accepts_list_entry`].
     pub skipped: usize,
 }
 
@@ -70,13 +70,13 @@ pub fn left_out_notice(truncated: bool, skipped: usize) -> Option<String> {
 #[must_use]
 pub fn parse_channel_list(
     content: &str,
-    origin: big_os_kit::url::ListOrigin,
+    origin: big_media_engines::url::ListOrigin,
 ) -> PlaylistEntries<IptvChannel> {
     let mut channels = parse_m3u_content(content);
     let listed = channels.entries.len();
     channels
         .entries
-        .retain(|channel| big_os_kit::url::accepts_list_entry(&channel.url, origin));
+        .retain(|channel| big_media_engines::url::accepts_list_entry(&channel.url, origin));
     channels.skipped = listed - channels.entries.len();
     channels
 }
@@ -138,21 +138,19 @@ pub fn decode_playlist(bytes: Vec<u8>) -> String {
         .unwrap_or_else(|error| error.into_bytes().into_iter().map(char::from).collect())
 }
 
-/// Read a playlist file, refusing files over [`MAX_PLAYLIST_BYTES`].
+/// Read a playlist file, refusing files over [`MAX_PLAYLIST_BYTES`] and
+/// anything that is not a regular file once links are resolved.
 #[must_use]
 pub fn read_playlist_text(path: &Path) -> Option<String> {
-    use std::io::Read;
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)
-        .ok()?
-        .take(MAX_PLAYLIST_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .ok()?;
-    if bytes.len() as u64 > MAX_PLAYLIST_BYTES {
-        log::warn!("playlist over {MAX_PLAYLIST_BYTES} bytes ignored");
-        return None;
+    match std::fs::canonicalize(path)
+        .and_then(|real| big_os_kit::file_io::read_bounded_if_exists(&real, MAX_PLAYLIST_BYTES))
+    {
+        Ok(bytes) => bytes.map(decode_playlist),
+        Err(error) => {
+            log::warn!("playlist not read: {error}");
+            None
+        }
     }
-    Some(decode_playlist(bytes))
 }
 
 /// The quoted value of `attr`, matched by its whole name among the attributes
@@ -237,7 +235,7 @@ mod tests {
 
     #[test]
     fn channel_lists_name_only_streams() {
-        use big_os_kit::url::ListOrigin;
+        use big_media_engines::url::ListOrigin;
         let dir = tempfile::tempdir().unwrap();
         let recording = dir.path().join("recording.ts");
         std::fs::write(&recording, b"").unwrap();
@@ -286,6 +284,37 @@ mod tests {
     }
 
     #[test]
+    fn playlist_reader_refuses_pipes_and_oversize() {
+        let dir = tempfile::tempdir().unwrap();
+        let list = dir.path().join("list.m3u");
+        std::fs::write(&list, "#EXTINF:-1,One\nhttp://a/1\n").unwrap();
+        let link = dir.path().join("link.m3u");
+        std::os::unix::fs::symlink(&list, &link).unwrap();
+        assert!(read_playlist_text(&link).is_some_and(|text| text.contains("One")));
+
+        let oversize = dir.path().join("big.m3u");
+        std::fs::File::create(&oversize)
+            .unwrap()
+            .set_len(MAX_PLAYLIST_BYTES + 1)
+            .unwrap();
+        assert_eq!(read_playlist_text(&oversize), None);
+
+        let pipe = dir.path().join("pipe.m3u");
+        assert!(
+            std::process::Command::new("mkfifo")
+                .arg(&pipe)
+                .status()
+                .unwrap()
+                .success()
+        );
+        let (done, finished) = std::sync::mpsc::channel();
+        std::thread::spawn(move || done.send(read_playlist_text(&pipe)).unwrap());
+        // A plain open waits for a writer that never comes.
+        let read = finished.recv_timeout(std::time::Duration::from_secs(5));
+        assert_eq!(read, Ok(None));
+    }
+
+    #[test]
     fn parses_basic_channels() {
         let input = "\
 #EXTM3U
@@ -325,12 +354,15 @@ http://cnn.example.com
 
     #[test]
     fn empty_input_yields_empty() {
-        assert!(parse_m3u_content("").entries.is_empty());
+        assert_eq!(parse_m3u_content("").entries, Vec::<IptvChannel>::new());
     }
 
     #[test]
     fn header_only_yields_empty() {
-        assert!(parse_m3u_content("#EXTM3U\n").entries.is_empty());
+        assert_eq!(
+            parse_m3u_content("#EXTM3U\n").entries,
+            Vec::<IptvChannel>::new()
+        );
     }
 
     #[test]
