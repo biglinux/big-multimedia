@@ -5,6 +5,7 @@ use super::queue_state::{
 use super::*;
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
+use std::time::{Duration, Instant};
 
 impl AudioShell {
     pub(super) fn handle_files(&mut self, out: FileBrowserOutput, sender: &ComponentSender<Self>) {
@@ -173,6 +174,7 @@ impl AudioShell {
                 if self.report_missing_engine() {
                     return;
                 }
+                self.radio_retry.reset();
                 self.mpris_state.invalidate();
                 self.is_playing = true;
                 self.is_stream = true;
@@ -186,6 +188,10 @@ impl AudioShell {
                         AudioCacheProfile::Radio,
                     );
                     mpv.play();
+                }
+                // Tuning in reads as playing, also while a first try fails.
+                if self.tv.attached().is_none() {
+                    self.show_paused(false);
                 }
                 self.current_file.clone_from(&url);
                 // A stream is not a queue/library track; clear those indicators.
@@ -201,6 +207,47 @@ impl AudioShell {
             }
             RadioPanelOutput::RecordStream => self.record_radio_stream(sender),
             RadioPanelOutput::StopRecording => self.stop_radio_recording(sender),
+        }
+    }
+
+    /// A stream that ends or fails is tried again after each delay of
+    /// [`RADIO_RETRY_DELAYS`]; when they run out, playback stops. mpv tells
+    /// no live stream from a file: both report a length once data arrives.
+    pub(super) fn radio_dropped(&mut self, sender: &ComponentSender<Self>) {
+        // An end queued before the person's Stop is no drop.
+        if self.radio_retry.is_stopped() {
+            return;
+        }
+        // Tuning in again would write over the file from its start.
+        if self.recording_path.is_some() {
+            self.stop_radio_recording(sender);
+        }
+        let Some((delay, generation)) = self.radio_retry.schedule(Instant::now()) else {
+            self.handle_mpris_command(MprisCommand::Stop, sender);
+            self.notify(&i18n(
+                "The station stopped playing. Press Play to try again.",
+            ));
+            return;
+        };
+        let input = sender.input_sender().clone();
+        glib::timeout_add_local_once(delay, move || {
+            let _ = input.send(AudioShellInput::RadioReconnect { generation });
+        });
+    }
+
+    pub(super) fn radio_reconnect(&mut self, generation: u64) {
+        // A pause meanwhile (also the TV taking over) holds the try back.
+        if !self.radio_retry.is_current(generation) || !self.is_stream {
+            return;
+        }
+        if let Some(mpv) = &self.mpv
+            && !mpv.is_paused()
+        {
+            mpv.load_file_with_audio_profile(
+                &self.current_file,
+                TargetSource::List(ListOrigin::Network),
+                AudioCacheProfile::Radio,
+            );
         }
     }
 
@@ -560,6 +607,90 @@ fn recording_saved_field(label: &str, value: &str) -> gtk::Box {
     row
 }
 
+/// The waits before each new try at a station whose stream dropped.
+const RADIO_RETRY_DELAYS: [Duration; 3] = [
+    Duration::from_secs(2),
+    Duration::from_secs(5),
+    Duration::from_secs(15),
+];
+/// A stream that played this long was working: its next drop starts the tries
+/// over.
+const RADIO_STABLE_AFTER: Duration = Duration::from_secs(60);
+
+/// New tries at a radio station whose stream dropped.
+#[derive(Default)]
+pub(super) struct RadioRetry {
+    /// Tries made since the stream last played for [`RADIO_STABLE_AFTER`].
+    attempts: usize,
+    /// Changes with every scheduled try and when the round ends, so only the
+    /// newest timer acts.
+    generation: u64,
+    /// When the stream last opened.
+    connected_at: Option<Instant>,
+    /// The stream dropped and a try is due.
+    waiting: bool,
+    /// The person stopped playback; nothing plays until they start it.
+    stopped: bool,
+}
+
+impl RadioRetry {
+    /// Another station, a stop or the person's Play: no try is due and none
+    /// was made.
+    pub(super) fn reset(&mut self) {
+        self.attempts = 0;
+        self.generation = self.generation.wrapping_add(1);
+        self.connected_at = None;
+        self.waiting = false;
+        self.stopped = false;
+    }
+
+    /// The person's Stop: also an end already on its way is no drop.
+    pub(super) fn stop(&mut self) {
+        self.reset();
+        self.stopped = true;
+    }
+
+    fn is_stopped(&self) -> bool {
+        self.stopped
+    }
+
+    /// The stream plays again.
+    pub(super) fn connected(&mut self, now: Instant) {
+        self.generation = self.generation.wrapping_add(1);
+        self.connected_at = Some(now);
+        self.waiting = false;
+    }
+
+    /// Whether the stream dropped and a try is due.
+    pub(super) fn is_waiting(&self) -> bool {
+        self.waiting
+    }
+
+    fn is_current(&self, generation: u64) -> bool {
+        self.waiting && generation == self.generation
+    }
+
+    /// The wait before the next try and its generation, or `None` when the
+    /// tries ran out.
+    fn schedule(&mut self, now: Instant) -> Option<(Duration, u64)> {
+        if self
+            .connected_at
+            .take()
+            .is_some_and(|at| now.duration_since(at) >= RADIO_STABLE_AFTER)
+        {
+            self.attempts = 0;
+        }
+        let Some(delay) = RADIO_RETRY_DELAYS.get(self.attempts).copied() else {
+            self.reset();
+            return None;
+        };
+        self.attempts += 1;
+        self.generation = self.generation.wrapping_add(1);
+        self.waiting = true;
+        Some((delay, self.generation))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[cfg(not(miri))]
@@ -645,5 +776,33 @@ mod tests {
             loaded_stations_message(queries::get_all_radio_stations(&conn)),
             AudioShellInput::Notify(_)
         ));
+    }
+
+    #[test]
+    fn tries_run_out_then_restart_after_playing() {
+        use super::{RADIO_RETRY_DELAYS, RADIO_STABLE_AFTER, RadioRetry};
+        use std::time::Instant;
+
+        let start = Instant::now();
+        let mut retry = RadioRetry::default();
+        let (_, first) = retry.schedule(start).unwrap();
+        let (_, second) = retry.schedule(start).unwrap();
+        assert!(!retry.is_current(first), "only the newest try acts");
+        assert!(retry.is_current(second) && retry.is_waiting());
+        assert_eq!(retry.schedule(start).unwrap().0, RADIO_RETRY_DELAYS[2]);
+        assert_eq!(retry.schedule(start), None, "no fourth try");
+        assert!(!retry.is_waiting(), "the round ended");
+        // A drop soon after connecting counts on; a minute of play starts over.
+        for _ in 0..RADIO_RETRY_DELAYS.len() {
+            retry.connected(start);
+            retry.schedule(start).unwrap();
+        }
+        retry.connected(start);
+        assert_eq!(retry.schedule(start), None);
+        retry.connected(start);
+        let later = start + RADIO_STABLE_AFTER;
+        assert_eq!(retry.schedule(later).unwrap().0, RADIO_RETRY_DELAYS[0]);
+        retry.connected(later);
+        assert!(!retry.is_waiting());
     }
 }

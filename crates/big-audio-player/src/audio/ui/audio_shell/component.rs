@@ -468,7 +468,7 @@ impl Component for AudioShell {
         save_volume_on_close(&root, mpv.as_ref(), &settings);
         let mpris_state = Arc::new(SharedMprisState::default());
         let mpris = build_mpris_service(&sender, &mpris_state, &settings);
-        let tray = super::tray::build_tray(&sender, settings.get_bool(keys::TRAY_ICON));
+        let tray = super::tray::build_tray(&sender, settings.get_bool(keys::TRAY_ICON), false);
 
         // Files opened from the desktop, the command line or a host reach this
         // shell while its content is realized.
@@ -534,6 +534,7 @@ impl Component for AudioShell {
                 radio_station_name: String::new(),
                 recording_path: None,
                 recording_generation: 0,
+                radio_retry: super::sources::RadioRetry::default(),
                 mpris,
                 mpris_state,
                 tray,
@@ -561,6 +562,7 @@ impl Component for AudioShell {
                 theme_slot,
                 high_contrast_slot,
                 is_playing: false,
+                transport_paused: std::cell::Cell::new(true),
                 is_stream: false,
                 failed_loads: 0,
                 current_playlist_name: String::new(),

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! The `com.canonical.dbusmenu` layout of a fixed tray menu. Item `n` of the
+//! The `com.canonical.dbusmenu` layout of a flat tray menu. Item `n` of the
 //! spec has menu id `n + 1`; id 0 is the root that holds them all.
 
 use glib::Variant;
@@ -11,7 +11,8 @@ use std::collections::HashMap;
 
 use super::TrayMenuItem;
 
-/// The layout never changes, so every reply carries the same revision.
+/// Entries change only their properties, never the layout, so every reply
+/// carries the same revision.
 pub(super) const REVISION: u32 = 1;
 
 type Properties = HashMap<String, Variant>;
@@ -26,14 +27,15 @@ pub(super) fn item(items: &[TrayMenuItem], id: i32) -> Option<&TrayMenuItem> {
         .and_then(|index| items.get(index))
 }
 
-/// Every property of a menu id; `None` for an id the menu does not have.
-fn all_properties(items: &[TrayMenuItem], id: i32) -> Option<Properties> {
+/// The menu id of spec item `index`, the inverse of [`item`].
+pub(super) fn id(index: usize) -> i32 {
+    i32::try_from(index + 1).expect("a tray menu has far fewer entries than i32::MAX")
+}
+
+/// Every property of one entry.
+pub(super) fn item_properties(item: &TrayMenuItem) -> Properties {
     let mut properties = Properties::new();
-    if id == 0 {
-        properties.insert("children-display".into(), "submenu".to_variant());
-        return Some(properties);
-    }
-    match item(items, id)? {
+    match item {
         TrayMenuItem::Separator => {
             properties.insert("type".into(), "separator".to_variant());
         }
@@ -46,7 +48,17 @@ fn all_properties(items: &[TrayMenuItem], id: i32) -> Option<Properties> {
             }
         }
     }
-    Some(properties)
+    properties
+}
+
+/// Every property of a menu id; `None` for an id the menu does not have.
+fn all_properties(items: &[TrayMenuItem], id: i32) -> Option<Properties> {
+    if id == 0 {
+        let mut properties = Properties::new();
+        properties.insert("children-display".into(), "submenu".to_variant());
+        return Some(properties);
+    }
+    Some(item_properties(item(items, id)?))
 }
 
 /// The properties of `id` a host asked for; an empty list asks for all.

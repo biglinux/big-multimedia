@@ -13,13 +13,14 @@ mod menu;
 use glib::variant::{ObjectPath, ToVariant};
 use gtk::{gio, glib};
 use log::{debug, info, warn};
-use std::cell::OnceCell;
+use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
 
 const ITEM_PATH: &str = "/StatusNotifierItem";
 const MENU_PATH: &str = "/MenuBar";
 const WATCHER_NAME: &str = "org.kde.StatusNotifierWatcher";
 const WATCHER_PATH: &str = "/StatusNotifierWatcher";
+const MENU_INTERFACE: &str = "com.canonical.dbusmenu";
 
 const ITEM_XML: &str = include_str!("item.xml");
 const MENU_XML: &str = include_str!("menu.xml");
@@ -170,11 +171,13 @@ fn menu_property(property: &str) -> glib::Variant {
     }
 }
 
+/// Answer one dbusmenu call; the actions of clicked entries go to `clicked`,
+/// sent once the menu is no longer borrowed.
 fn handle_menu_method(
     items: &[TrayMenuItem],
     method: &str,
     params: &glib::Variant,
-    command: &TrayCallback,
+    clicked: &mut Vec<String>,
 ) -> Result<Option<glib::Variant>, &'static str> {
     let invalid = "Invalid arguments";
     match method {
@@ -202,7 +205,7 @@ fn handle_menu_method(
             let (id, event, _, _) = params
                 .get::<(i32, String, glib::Variant, u32)>()
                 .ok_or(invalid)?;
-            menu_event(items, id, &event, command);
+            menu_event(items, id, &event, clicked);
             Ok(None)
         }
         "EventGroup" => {
@@ -215,40 +218,45 @@ fn handle_menu_method(
                 if menu::item(items, id).is_none() {
                     errors.push(id);
                 }
-                menu_event(items, id, &event, command);
+                menu_event(items, id, &event, clicked);
             }
             Ok(Some((errors,).to_variant()))
         }
-        // The menu is fixed: nothing to refresh before it opens.
+        // Changes reach the host as ItemsPropertiesUpdated: nothing to
+        // refresh before the menu opens.
         "AboutToShow" => Ok(Some((false,).to_variant())),
         "AboutToShowGroup" => Ok(Some((Vec::<i32>::new(), Vec::<i32>::new()).to_variant())),
         _ => Err("Unknown dbusmenu method"),
     }
 }
 
-fn menu_event(items: &[TrayMenuItem], id: i32, event: &str, command: &TrayCallback) {
+fn menu_event(items: &[TrayMenuItem], id: i32, event: &str, clicked: &mut Vec<String>) {
     if event != "clicked" {
         return;
     }
     if let Some(TrayMenuItem::Action { action, .. }) = menu::item(items, id) {
-        command(TrayCommand::Menu(action.clone()));
+        clicked.push(action.clone());
     }
 }
 
 fn export_menu(
     connection: &gio::DBusConnection,
-    spec: &Rc<TraySpec>,
+    items: &Rc<RefCell<Vec<TrayMenuItem>>>,
     command: &TrayCallback,
 ) -> Result<(), String> {
-    let (spec, command) = (spec.clone(), command.clone());
+    let (items, command) = (items.clone(), command.clone());
     connection
         .register_object(MENU_PATH, &interface(MENU_XML)?)
         .method_call(move |_, _, _, _, method, params, invocation| {
-            match handle_menu_method(&spec.items, method, &params, &command) {
+            let mut clicked = Vec::new();
+            match handle_menu_method(&items.borrow(), method, &params, &mut clicked) {
                 Ok(reply) => invocation.return_value(reply.as_ref()),
                 Err(message) => {
                     invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", message)
                 }
+            }
+            for action in clicked {
+                command(TrayCommand::Menu(action));
             }
         })
         .property(|_, _, _, _, property| menu_property(property))
@@ -282,11 +290,13 @@ fn register_with_watcher(connection: &gio::DBusConnection, shown: Rc<std::cell::
 
 /// A tray icon; dropping it removes the icon.
 pub struct Tray {
-    /// Set once the connection is up and the icon is exported; kept for its
-    /// Drop, which removes the icon.
-    _service: Rc<OnceCell<TrayService>>,
+    /// Set once the connection is up and the icon is exported; its Drop
+    /// removes the icon.
+    service: Rc<OnceCell<TrayService>>,
     /// Whether a tray host took the icon and still runs.
     shown: Rc<std::cell::Cell<bool>>,
+    /// The menu as the host reads it; [`Self::replace_item`] changes entries.
+    items: Rc<RefCell<Vec<TrayMenuItem>>>,
     /// Aborted in Drop, which cancels a connection still being made.
     connecting: glib::JoinHandle<()>,
 }
@@ -305,6 +315,8 @@ impl Tray {
     pub fn new(spec: TraySpec, command: TrayCallback) -> Self {
         let service = Rc::new(OnceCell::new());
         let shown = Rc::new(std::cell::Cell::new(false));
+        let items = Rc::new(RefCell::new(spec.items.clone()));
+        let menu_items = items.clone();
         let slot = Rc::downgrade(&service);
         let watched = shown.clone();
         let connecting = glib::spawn_future_local(async move {
@@ -320,7 +332,7 @@ impl Tray {
             };
             let spec = Rc::new(spec);
             let exported = export_item(&connection, &spec, &command)
-                .and_then(|()| export_menu(&connection, &spec, &command));
+                .and_then(|()| export_menu(&connection, &menu_items, &command));
             if let Err(e) = exported {
                 warn!("tray: failed to export {e}");
                 connection.close(gio::Cancellable::NONE, |_| {});
@@ -348,9 +360,62 @@ impl Tray {
             });
         });
         Self {
-            _service: service,
+            service,
             shown,
+            items,
             connecting,
+        }
+    }
+
+    /// Put `item` in place of the entry with the same action; the host hears
+    /// only of a real change. A separator, or an action the menu lacks,
+    /// changes nothing.
+    pub fn replace_item(&self, item: TrayMenuItem) {
+        let TrayMenuItem::Action {
+            action, icon_name, ..
+        } = &item
+        else {
+            return;
+        };
+        let mut items = self.items.borrow_mut();
+        let Some((index, slot)) = items.iter_mut().enumerate().find(
+            |(_, old)| matches!(old, TrayMenuItem::Action { action: name, .. } if name == action),
+        ) else {
+            return;
+        };
+        if *slot == item {
+            return;
+        }
+        let lost_icon = icon_name.is_none()
+            && matches!(
+                slot,
+                TrayMenuItem::Action {
+                    icon_name: Some(_),
+                    ..
+                }
+            );
+        let changed = menu::item_properties(&item);
+        *slot = item;
+        drop(items);
+        // Before the icon is exported there is no host to tell: it reads the
+        // new entry when it asks.
+        let Some(service) = self.service.get() else {
+            return;
+        };
+        let id = menu::id(index);
+        let removed: Vec<(i32, Vec<String>)> = if lost_icon {
+            vec![(id, vec!["icon-name".to_owned()])]
+        } else {
+            Vec::new()
+        };
+        if let Err(e) = service.connection.emit_signal(
+            None,
+            MENU_PATH,
+            MENU_INTERFACE,
+            "ItemsPropertiesUpdated",
+            Some(&(vec![(id, changed)], removed).to_variant()),
+        ) {
+            warn!("tray: failed to announce the changed menu entry: {e}");
         }
     }
 
@@ -389,7 +454,7 @@ impl Drop for TrayService {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use std::cell::RefCell;
+    use std::collections::HashMap;
 
     fn spec() -> TraySpec {
         TraySpec {
@@ -451,26 +516,21 @@ pub(crate) mod tests {
 
     #[test]
     fn clicking_an_entry_sends_its_action() {
-        let sent = Rc::new(RefCell::new(Vec::new()));
-        let command: TrayCallback = {
-            let sent = sent.clone();
-            Rc::new(move |command| sent.borrow_mut().push(command))
-        };
+        let mut clicked = Vec::new();
         let items = spec().items;
-        let click = |id: i32, event: &str| {
+        let mut click = |id: i32, event: &str| {
             let params = (id, event, "".to_variant(), 0_u32).to_variant();
-            handle_menu_method(&items, "Event", &params, &command).unwrap();
+            handle_menu_method(&items, "Event", &params, &mut clicked).unwrap();
         };
         click(3, "clicked");
         click(1, "hovered");
         click(2, "clicked");
         click(9, "clicked");
-        assert_eq!(*sent.borrow(), [TrayCommand::Menu("quit".into())]);
+        assert_eq!(clicked, ["quit"]);
     }
 
     #[test]
     fn menu_replies_match_the_declared_signatures() {
-        let command: TrayCallback = Rc::new(|_| {});
         let items = spec().items;
         let menu_interface = interface(MENU_XML).unwrap();
         // The out arguments of menu.xml.
@@ -499,7 +559,7 @@ pub(crate) mod tests {
                 menu_interface.lookup_method(method).is_some(),
                 "{method} is not declared"
             );
-            let reply = handle_menu_method(&items, method, &params, &command)
+            let reply = handle_menu_method(&items, method, &params, &mut Vec::new())
                 .unwrap()
                 .unwrap();
             assert_eq!(reply.type_().as_str(), reply_type, "{method}");
@@ -583,6 +643,8 @@ pub(crate) mod tests {
         // Dropped while still connecting: it never reaches the host.
         drop(Tray::new(spec(), Rc::new(|_| {})));
         let tray = Tray::new(spec(), command);
+        // Changed before the icon is exported: the host reads it when it asks.
+        tray.replace_item(TrayMenuItem::action("show", "Open"));
         iterate_until(|| !registered.borrow().is_empty());
         let (item, path) = registered.borrow()[0].clone();
         assert_eq!(path, ITEM_PATH);
@@ -604,7 +666,7 @@ pub(crate) mod tests {
             &host,
             &item,
             MENU_PATH,
-            "com.canonical.dbusmenu",
+            MENU_INTERFACE,
             "GetLayout",
             (0_i32, -1_i32, Vec::<String>::new()).to_variant(),
         );
@@ -613,7 +675,7 @@ pub(crate) mod tests {
             &host,
             &item,
             MENU_PATH,
-            "com.canonical.dbusmenu",
+            MENU_INTERFACE,
             "Event",
             (3_i32, "clicked", "".to_variant(), 0_u32).to_variant(),
         );
@@ -632,6 +694,79 @@ pub(crate) mod tests {
         // Every registration is kept, so a cancelled tray that still reached
         // the host shows up here.
         assert_eq!(registered.borrow().len(), 1);
+
+        let updates = Rc::new(RefCell::new(Vec::new()));
+        let subscription = {
+            let updates = updates.clone();
+            host.subscribe_to_signal(
+                Some(&item),
+                Some(MENU_INTERFACE),
+                Some("ItemsPropertiesUpdated"),
+                Some(MENU_PATH),
+                None,
+                gio::DBusSignalFlags::NONE,
+                move |signal| updates.borrow_mut().push(signal.parameters.clone()),
+            )
+        };
+        // The bus has the match rule once a later call on the same
+        // connection returns.
+        call(
+            &host,
+            "org.freedesktop.DBus",
+            "/org/freedesktop/DBus",
+            "org.freedesktop.DBus",
+            "GetId",
+            ().to_variant(),
+        );
+        let quit = |label: &str, icon: Option<&str>| {
+            let item = TrayMenuItem::action("quit", label);
+            match icon {
+                Some(icon) => item.with_icon(icon),
+                None => item,
+            }
+        };
+        let update = |n: usize| {
+            iterate_until(|| updates.borrow().len() > n);
+            updates.borrow()[n]
+                .get::<(
+                    Vec<(i32, HashMap<String, glib::Variant>)>,
+                    Vec<(i32, Vec<String>)>,
+                )>()
+                .unwrap()
+        };
+        tray.replace_item(quit("Leave", Some("application-exit-symbolic")));
+        let (changed, removed) = update(0);
+        assert_eq!(changed.len(), 1);
+        assert_eq!(changed[0].0, 3);
+        assert_eq!(
+            changed[0].1.get("label").and_then(glib::Variant::str),
+            Some("Leave")
+        );
+        assert!(removed.is_empty());
+        tray.replace_item(quit("Leave", None));
+        let (_, removed) = update(1);
+        assert_eq!(removed, [(3, vec!["icon-name".to_owned()])]);
+        // An unchanged entry, a separator and an unknown action send nothing.
+        tray.replace_item(quit("Leave", None));
+        tray.replace_item(TrayMenuItem::Separator);
+        tray.replace_item(TrayMenuItem::action("missing", "Missing"));
+        let labels = call(
+            &host,
+            &item,
+            MENU_PATH,
+            MENU_INTERFACE,
+            "GetGroupProperties",
+            (vec![1_i32, 3], vec!["label".to_owned()]).to_variant(),
+        );
+        let labels: Vec<(i32, HashMap<String, glib::Variant>)> =
+            labels.child_value(0).get().unwrap();
+        let labels: Vec<_> = labels
+            .iter()
+            .map(|(id, properties)| (*id, properties["label"].str().unwrap().to_owned()))
+            .collect();
+        assert_eq!(labels, [(1, "Open".to_owned()), (3, "Leave".to_owned())]);
+        assert_eq!(updates.borrow().len(), 2);
+        drop(subscription);
 
         drop(tray);
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);

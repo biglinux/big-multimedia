@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-03 21:55-0300\n"
+"POT-Creation-Date: 2026-12-04 17:09-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -508,6 +508,7 @@ msgid "Cut timeline"
 msgstr "Шкала обрезки"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -520,6 +521,7 @@ msgid "Play"
 msgstr "Воспроизвести"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -728,6 +730,10 @@ msgid "The station could not be removed."
 msgstr "Не удалось удалить станцию."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "The station stopped playing. Press Play to try again."
+msgstr "Станция перестала играть. Нажмите «Воспроизвести», чтобы попробовать снова."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "There is no Music or home folder to save recordings in."
 msgstr "Нет ни папки «Музыка», ни домашней папки для сохранения записей."
 
@@ -794,13 +800,6 @@ msgstr "Не удалось прочитать сохранённые радио
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 msgid "Show Big Audio Player"
 msgstr "Показать Big Audio Player"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/media-runtime/src/playback_shortcuts.rs
-msgid "Play / Pause"
-msgstr "Воспроизведение / пауза"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/tv.rs
 msgid "The TV's track is no longer in the queue."
@@ -1833,6 +1832,12 @@ msgstr "Открыть"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Files and Playlist"
 msgstr "Файлы и плейлист"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Play / Pause"
+msgstr "Воспроизведение / пауза"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs

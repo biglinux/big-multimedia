@@ -66,8 +66,7 @@ impl AudioShell {
                 self.is_playing = *status == PlaybackStatus::Playing;
                 drop(status);
                 if !tv {
-                    self.playback_bar
-                        .emit(AudioPlaybackBarInput::SetPaused(!self.is_playing));
+                    self.show_paused(!self.is_playing);
                 }
                 self.sync_now_playing();
             }
@@ -143,12 +142,14 @@ impl AudioShell {
             }
             PlayerEvent::FileLoaded(_) => {
                 self.failed_loads = 0;
+                if self.is_stream {
+                    self.radio_retry.connected(std::time::Instant::now());
+                }
                 self.mpris_state.selected();
                 let paused = self.mpv.as_ref().is_none_or(|mpv| mpv.is_paused());
                 self.is_playing = !paused;
                 if !tv {
-                    self.playback_bar
-                        .emit(AudioPlaybackBarInput::SetPaused(paused));
+                    self.show_paused(paused);
                 }
                 *self
                     .mpris_state
@@ -193,6 +194,9 @@ impl AudioShell {
                     .rate
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = rate;
+            }
+            PlayerEvent::EndFile(EndReason::Eof | EndReason::Error) if self.is_stream => {
+                self.radio_dropped(sender);
             }
             PlayerEvent::Shutdown => {
                 self.mpris_state.invalidate();

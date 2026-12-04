@@ -9,7 +9,16 @@ const NEXT: &str = "next";
 const PREVIOUS: &str = "previous";
 const QUIT: &str = "quit";
 
-fn tray_spec() -> TraySpec {
+/// The transport entry names what a click does now: Pause while playing.
+fn play_pause_item(playing: bool) -> TrayMenuItem {
+    if playing {
+        TrayMenuItem::action(PLAY_PAUSE, i18n("Pause")).with_icon("media-playback-pause-symbolic")
+    } else {
+        TrayMenuItem::action(PLAY_PAUSE, i18n("Play")).with_icon("media-playback-start-symbolic")
+    }
+}
+
+fn tray_spec(playing: bool) -> TraySpec {
     TraySpec {
         id: crate::config::audio::CONFIG_DIR.to_owned(),
         title: crate::config::audio::APP_NAME.to_owned(),
@@ -17,8 +26,7 @@ fn tray_spec() -> TraySpec {
         items: vec![
             TrayMenuItem::action(SHOW, i18n("Show Big Audio Player")),
             TrayMenuItem::Separator,
-            TrayMenuItem::action(PLAY_PAUSE, i18n("Play / Pause"))
-                .with_icon("media-playback-start-symbolic"),
+            play_pause_item(playing),
             TrayMenuItem::action(NEXT, i18n("Next Track")).with_icon("media-skip-forward-symbolic"),
             TrayMenuItem::action(PREVIOUS, i18n("Previous Track"))
                 .with_icon("media-skip-backward-symbolic"),
@@ -49,14 +57,19 @@ pub(super) fn mark_quitting() {
     QUITTING.set(true);
 }
 
-/// The tray icon, when the setting is on.
-pub(super) fn build_tray(sender: &ComponentSender<AudioShell>, enabled: bool) -> Option<Tray> {
+/// The tray icon, when the setting is on; its menu offers Pause while
+/// `playing`.
+pub(super) fn build_tray(
+    sender: &ComponentSender<AudioShell>,
+    enabled: bool,
+    playing: bool,
+) -> Option<Tray> {
     let tray = enabled.then(|| {
         let input = sender.input_sender().clone();
         let command: TrayCallback = std::rc::Rc::new(move |command| {
             let _ = input.send(AudioShellInput::Tray(command));
         });
-        Tray::new(tray_spec(), command)
+        Tray::new(tray_spec(playing), command)
     });
     TRAY_SHOWN.set(tray.as_ref().map(Tray::shown_flag));
     tray
@@ -108,12 +121,22 @@ impl AudioShell {
         }
     }
 
+    /// Show the transport paused or playing, on the bar and in the tray menu.
+    pub(super) fn show_paused(&self, paused: bool) {
+        self.playback_bar
+            .emit(AudioPlaybackBarInput::SetPaused(paused));
+        self.transport_paused.set(paused);
+        if let Some(tray) = &self.tray {
+            tray.replace_item(play_pause_item(!paused));
+        }
+    }
+
     /// Apply the tray switch of Preferences without a restart.
     pub(super) fn set_tray_icon(&mut self, enabled: bool, sender: &ComponentSender<Self>) {
         if enabled == self.tray.is_some() {
             return;
         }
-        self.tray = build_tray(sender, enabled);
+        self.tray = build_tray(sender, enabled, !self.transport_paused.get());
         // Without the icon, a window hidden from it could not come back.
         if !enabled
             && let Some(window) = self.window()
@@ -145,7 +168,7 @@ mod tests {
 
     #[test]
     fn every_menu_entry_does_something() {
-        for item in tray_spec().items {
+        for item in tray_spec(false).items {
             if let TrayMenuItem::Action { action, .. } = item {
                 assert!(
                     [SHOW, QUIT].contains(&action.as_str()) || playback_command(&action).is_some(),

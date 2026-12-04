@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-03 21:55-0300\n"
+"POT-Creation-Date: 2026-12-04 17:09-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -510,6 +510,7 @@ msgid "Cut timeline"
 msgstr "Chronologie de coupe"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -522,6 +523,7 @@ msgid "Play"
 msgstr "Lire"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -732,6 +734,10 @@ msgid "The station could not be removed."
 msgstr "La station n’a pas pu être supprimée."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "The station stopped playing. Press Play to try again."
+msgstr "La station s’est arrêtée. Appuyez sur Lire pour réessayer."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "There is no Music or home folder to save recordings in."
 msgstr ""
 "Il n’y a ni dossier Musique ni dossier personnel où sauvegarder les "
@@ -800,13 +806,6 @@ msgstr "Les stations de radio enregistrées n’ont pas pu être lues."
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 msgid "Show Big Audio Player"
 msgstr "Afficher Big Audio Player"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/media-runtime/src/playback_shortcuts.rs
-msgid "Play / Pause"
-msgstr "Lecture / Pause"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/tv.rs
 msgid "The TV's track is no longer in the queue."
@@ -1852,6 +1851,12 @@ msgstr "Ouvrir"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Files and Playlist"
 msgstr "Fichiers et liste de lecture"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Play / Pause"
+msgstr "Lecture / Pause"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
