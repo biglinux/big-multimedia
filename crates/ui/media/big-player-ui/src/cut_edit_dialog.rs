@@ -3,11 +3,12 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
+use big_media_components::text::{decimal_text, parse_decimal_text};
 use big_media_data::i18n::i18n;
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::input::preference_cards::BigSpinRange;
-use big_relm4_components::input::spin_row::{BigSpinRow, BigSpinRowSpec};
-use big_relm4_components::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_media_widgets::input::preference_cards::BigSpinRange;
+use big_media_widgets::input::spin_button::{BigSpinRow, BigSpinRowSpec};
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use gtk::glib;
@@ -38,8 +39,8 @@ pub fn present_cut_edit_dialog(
         .css_classes(["error"])
         .build();
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Edit cut"))
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
+        .title(i18n("Edit Cut"))
         .content_width(440)
         .content_height(360)
         .build();
@@ -51,12 +52,7 @@ pub fn present_cut_edit_dialog(
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(&page.into_root()));
 
-    let dialog_ref = dialog.downgrade();
-    footer.cancel_button().connect_clicked(move |_| {
-        if let Some(dialog) = dialog_ref.upgrade() {
-            dialog.close();
-        }
-    });
+    footer.close_on_cancel(&dialog);
 
     let dialog_ref = dialog.downgrade();
     footer.accept_button().connect_clicked(glib::clone!(
@@ -79,7 +75,7 @@ pub fn present_cut_edit_dialog(
         }
     ));
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// The start and end rows, with their spin buttons for Apply to read.
@@ -88,7 +84,7 @@ fn cut_range_group(
     duration: f64,
     playhead: Rc<dyn Fn() -> f64>,
 ) -> (adw::PreferencesGroup, gtk::SpinButton, gtk::SpinButton) {
-    let group = BigPreferencesGroupSpec::new(i18n("Cut range"))
+    let group = BigPreferencesGroupSpec::new(i18n("Cut Range"))
         .description(i18n(
             "Use the clock buttons to copy the current playback position",
         ))
@@ -100,6 +96,13 @@ fn cut_range_group(
                 .digits(2)
                 .width_chars(7),
         );
+        // GTK writes decimals in the C numeric locale the players run with.
+        row.spin().connect_output(|spin| {
+            spin.set_text(&decimal_text(spin.value(), spin.digits() as usize));
+            glib::Propagation::Stop
+        });
+        row.spin()
+            .connect_input(|spin| Some(parse_decimal_text(&spin.text()).ok_or(())));
         row.row()
             .add_suffix(&playhead_button(&playhead, row.spin()));
         group.add(row.row());

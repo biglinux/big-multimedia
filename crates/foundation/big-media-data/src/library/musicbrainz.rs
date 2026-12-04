@@ -2,10 +2,17 @@
 //! Free API, no key needed; it allows one request per second per client, and
 //! lookups here run only on an explicit user action.
 
-use big_os_kit::http_client::http_get_json;
-use big_os_kit::url::encode_query_value as url_encode;
+use big_media_engines::url::encode_query_value as url_encode;
+use big_os_kit::http_client::http_get_with_retry;
 
 const MB_API: &str = "https://musicbrainz.org/ws/2";
+/// MusicBrainz throttles clients that do not name themselves, a version and a
+/// contact, so its requests and the Cover Art lookup send this.
+pub(crate) const MB_USER_AGENT: &str = concat!(
+    "BigLinuxMultimedia/",
+    env!("CARGO_PKG_VERSION"),
+    " ( https://github.com/biglinux/big-multimedia )"
+);
 const MIN_MATCH_SCORE: i64 = 80;
 
 #[derive(Debug, Default)]
@@ -28,7 +35,13 @@ pub fn lookup_metadata(artist: &str, title: &str) -> Option<MbMetadata> {
         url_encode(&query),
     );
 
-    let body = http_get_json(&url)?;
+    let body = http_get_with_retry(
+        &url,
+        &[
+            ("Accept", "application/json"),
+            ("User-Agent", MB_USER_AGENT),
+        ],
+    )?;
     parse_recording_json(&body)
 }
 

@@ -1,0 +1,4 @@
+# Every test has a deadline: a test still running after `slow-timeout` is reported
+# as slow, and one still running at `terminate-after` periods is killed and fails.
+[profile.default]
+slow-timeout = { period = "60s", terminate-after = 2 }

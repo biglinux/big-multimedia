@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 20:17-0300\n"
+"POT-Creation-Date: 2026-12-03 21:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,63 +45,18 @@ msgstr "Přejít na další skladbu ve spuštěném přehrávači"
 msgid "Go back to the previous track in the running player"
 msgstr "Vrátit se na předchozí skladbu ve spuštěném přehrávači"
 
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Effects"
-msgstr "Efekty"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Playback Bar"
-msgstr "Panel přehrávání"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Album Art Background"
-msgstr "Pozadí z obalu alba"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid ""
-"Show the current cover as a blurred background behind the audio controls"
-msgstr "Zobrazí aktuální obal jako rozmazané pozadí za ovládacími prvky zvuku"
-
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-msgid "Play / Pause"
-msgstr "Přehrát / Pozastavit"
+msgid "Next Track"
+msgstr "Další skladba"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "Přehrávání"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 5 s"
-msgstr "Přetočit vpřed o 5 s"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 5 s"
-msgstr "Přetočit zpět o 5 s"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 30 s"
-msgstr "Přetočit vpřed o 30 s"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 30 s"
-msgstr "Přetočit zpět o 30 s"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-msgid "Next Track"
-msgstr "Další skladba"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
@@ -109,11 +64,11 @@ msgid "Previous Track"
 msgstr "Předchozí skladba"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Next Track (single key)"
+msgid "Next Track (Single Key)"
 msgstr "Další skladba (jedna klávesa)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Previous Track (single key)"
+msgid "Previous Track (Single Key)"
 msgstr "Předchozí skladba (jedna klávesa)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -143,15 +98,15 @@ msgstr "Knihovna"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Equalizer"
 msgstr "Ekvalizér"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
+msgid "Toggle Shuffle"
 msgstr "Přepnout náhodné pořadí"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -224,7 +179,8 @@ msgid "This Year"
 msgstr "Tento rok"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "None"
 msgstr "Žádné"
 
@@ -306,30 +262,26 @@ msgid "Various Artists"
 msgstr "Různí interpreti"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Music"
-msgstr "Hudba"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-msgid "Same volume across songs"
+msgid "Same Volume Across Songs"
 msgstr "Stejná hlasitost mezi skladbami"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Uses the loudness stored in the files so you do not have to adjust the "
-"volume between songs"
+msgid "So you do not have to adjust the volume between songs"
 msgstr ""
-"Používá hlasitost uloženou v souborech, takže nemusíte upravovat hlasitost "
-"mezi skladbami"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Level By"
 msgstr "Vyrovnávat podle"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Uses the loudness stored in the files"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
 msgstr "Vypnuto"
@@ -349,6 +301,16 @@ msgstr "Zesílení vyrovnávání"
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "In decibels; positive values play louder, negative softer"
 msgstr "V decibelech; kladné hodnoty přehrávají hlasitěji, záporné tišeji"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Even Volume While Playing"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Works without stored loudness, but softens the contrast between loud and "
+"quiet parts"
+msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
@@ -384,11 +346,23 @@ msgid "A one-color icon that follows the panel theme, with playback controls"
 msgstr "Jednobarevná ikona, která sleduje motiv panelu, s ovládáním přehrávání"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Music"
+msgstr "Hudba"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "Předvolby"
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio"
+msgstr "Zvuk"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Appearance"
+msgstr "Vzhled"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -410,11 +384,11 @@ msgid "Press Mark at the start and end of each cut"
 msgstr "Stiskněte Označit na začátku a na konci každého výstřihu"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Add Current Folder to Music Library"
 msgstr "Přidat aktuální složku do hudební knihovny"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "Přidat tuto složku do hudební knihovny"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -492,6 +466,7 @@ msgstr "Uložit epizodu"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Save"
 msgstr "Uložit"
 
@@ -518,7 +493,6 @@ msgid "Seek position"
 msgstr "Pozice přetáčení"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Cut timeline"
 msgstr "Časová osa výstřihů"
 
@@ -563,7 +537,6 @@ msgid "Shuffle"
 msgstr "Náhodně"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Repeat"
 msgstr "Opakovat"
@@ -571,12 +544,28 @@ msgstr "Opakovat"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Hlasitost"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "Hlasitost počítače"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "TV"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -589,7 +578,7 @@ msgstr "Rychlost"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer voice"
+msgid "Clearer Voice"
 msgstr "Zřetelnější hlas"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -640,7 +629,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
+msgid "Export Playlist"
 msgstr "Exportovat seznam skladeb"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -749,7 +738,7 @@ msgid "This podcast has no episodes to play."
 msgstr "Tento podcast nemá žádné epizody k přehrání."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "Nahrávka uložena"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -775,15 +764,16 @@ msgstr "Otevřít složku"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
-#: crates/ui/generic/big-relm4-components/src/layout/media_window.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
 msgstr "Zavřít"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
-msgid "Open file"
+msgid "Open File"
 msgstr "Otevřít soubor"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -793,6 +783,13 @@ msgstr "Uložené rozhlasové stanice se nepodařilo přečíst."
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 msgid "Show Big Audio Player"
 msgstr "Zobrazit Big Audio Player"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Play / Pause"
+msgstr "Přehrát / Pozastavit"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/tv.rs
 msgid "The TV's track is no longer in the queue."
@@ -862,7 +859,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
+msgid "Add to Playlist"
 msgstr "Přidat do seznamu skladeb"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -906,12 +903,12 @@ msgstr "Hledat v knihovně"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Music folders"
+msgid "Music Folders"
 msgstr "Složky s hudbou"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "Zkontrolovat nedostupné soubory"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -929,7 +926,7 @@ msgstr ""
 "nezkontrolujete nedostupné soubory."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "Zatím nebyly přidány žádné složky"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -998,6 +995,30 @@ msgstr ""
 "• Pomocí karty Soubory přehrajete soubory z libovolné složky, aniž byste je "
 "přidávali do knihovny"
 
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add Music Folder…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Songs Match"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words in the filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words, or a longer period in the date filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Music Yet"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add the folder where you keep your music."
+msgstr ""
+
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1010,7 +1031,9 @@ msgstr "Informace o skladbě"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/ui/generic/big-relm4-components/src/layout/name_prompt.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Cancel"
@@ -1148,6 +1171,9 @@ msgid "Playlist"
 msgstr "Seznam skladeb"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
 msgstr "Hlavní nabídka"
 
@@ -1175,17 +1201,13 @@ msgid "Manage Playlists"
 msgstr "Spravovat seznamy skladeb"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Convert…"
 msgstr "Převést…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Play on a TV"
-msgstr "Přehrát na televizi"
+msgid "Listen on a TV"
+msgstr "Poslouchat na televizi"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -1194,9 +1216,9 @@ msgstr "Chytrý telefon"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/appearance/window.rs
-msgid "Appearance"
-msgstr "Vzhled"
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Preferences"
+msgstr "Předvolby"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -1209,7 +1231,7 @@ msgid "About"
 msgstr "O aplikaci"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "Ve frontě nejsou žádné epizody"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1217,7 +1239,7 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Vyberte vlevo podcast a jeho epizody se zařadí do fronty."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "Sem přetáhněte skladby"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1235,7 +1257,7 @@ msgid "The list is not playing."
 msgstr "Seznam se nepřehrává."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "Přehrát seznam"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1253,7 +1275,7 @@ msgstr ""
 "Podporované formáty: MP3, FLAC, OGG, M4A, OPUS, WAV a další."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
+msgid "Open Files"
 msgstr "Otevřít soubory"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1261,11 +1283,12 @@ msgid "Open Audio Files"
 msgstr "Otevřít zvukové soubory"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "Zvukové soubory"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "Rychlé tipy"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1297,7 +1320,7 @@ msgid "Edit / Convert…"
 msgstr "Upravit / Převést…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "Trvale odstranit"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1381,11 +1404,11 @@ msgid "Load"
 msgstr "Načíst"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "Přejmenovat seznam skladeb"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "Odstranit seznam skladeb"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -1416,7 +1439,7 @@ msgid "Loading…"
 msgstr "Načítání…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "Prohledávání knihovny"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1440,7 +1463,7 @@ msgstr ""
 "a mediální soubory se nikdy neodstraní."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "Zrušit prohledávání"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1492,19 +1515,19 @@ msgid "Checking the library…"
 msgstr "Kontrola knihovny…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "Zahájit kontrolu znovu"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "Zkontrolovat znovu"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "Pokračovat v kontrole"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "Odebrat vybrané záznamy"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1550,14 +1573,6 @@ msgstr ""
 "zruší celý výběr."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "Odebrat vybrané záznamy knihovny?"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
-msgstr "Odebrat záznamy"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "Opětovná kontrola výběru a aktualizace knihovny…"
 
@@ -1568,6 +1583,14 @@ msgid ""
 msgstr ""
 "Odebrání nebylo potvrzeno. Soubor mohl být znovu dostupný nebo se záznam "
 "změnil. Před výběrem záznamů proveďte novou kontrolu."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "Odebrat vybrané záznamy knihovny?"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "Odebrat záznamy"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -1591,122 +1614,117 @@ msgid "Open the player window maximized"
 msgstr "Otevřít okno přehrávače maximalizované"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase speed"
+msgid "Increase Speed"
 msgstr "Zvýšit rychlost"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease speed"
+msgid "Decrease Speed"
 msgstr "Snížit rychlost"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Reset speed to 1×"
+msgid "Reset Speed to 1×"
 msgstr "Obnovit rychlost 1×"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next chapter"
+msgid "Next Chapter"
 msgstr "Další kapitola"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous chapter"
+msgid "Previous Chapter"
 msgstr "Předchozí kapitola"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next in playlist"
+msgid "Next in Playlist"
 msgstr "Další v seznamu skladeb"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous in playlist"
+msgid "Previous in Playlist"
 msgstr "Předchozí v seznamu skladeb"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next frame"
+msgid "Next Frame"
 msgstr "Další snímek"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous frame"
+msgid "Previous Frame"
 msgstr "Předchozí snímek"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Undo last seek"
+msgid "Undo Last Seek"
 msgstr "Vrátit poslední přetočení"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen"
+msgid "Toggle Fullscreen"
 msgstr "Přepnout celou obrazovku"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Video"
 msgstr "Video"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen (F11)"
+msgid "Toggle Fullscreen (F11)"
 msgstr "Přepnout celou obrazovku (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Exit fullscreen"
+msgid "Exit Fullscreen"
 msgstr "Ukončit celou obrazovku"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle deinterlace"
+msgid "Toggle Deinterlace"
 msgstr "Přepnout odstranění prokládání"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle hardware decoding"
+msgid "Toggle Hardware Decoding"
 msgstr "Přepnout hardwarové dekódování"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase panscan"
+msgid "Increase Panscan"
 msgstr "Zvýšit panscan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease panscan"
+msgid "Decrease Panscan"
 msgstr "Snížit panscan"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Crop video"
+msgid "Crop Video"
 msgstr "Oříznout video"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume up"
+msgid "Volume Up"
 msgstr "Zvýšit hlasitost"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio"
-msgstr "Zvuk"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume down"
+msgid "Volume Down"
 msgstr "Snížit hlasitost"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle mute"
+msgid "Toggle Mute"
 msgstr "Přepnout ztlumení"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle audio passthrough"
+msgid "Toggle Audio Passthrough"
 msgstr "Přepnout průchod zvuku (passthrough)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle secondary subtitles"
+msgid "Toggle Secondary Subtitles"
 msgstr "Přepnout sekundární titulky"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
 msgstr "Titulky"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next subtitle"
+msgid "Next Subtitle"
 msgstr "Další titulky"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous subtitle"
+msgid "Previous Subtitle"
 msgstr "Předchozí titulky"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1724,7 +1742,7 @@ msgid "Screenshots"
 msgstr "Snímky obrazovky"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle repeat mode"
+msgid "Cycle Repeat Mode"
 msgstr "Procházet režimy opakování"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1739,30 +1757,30 @@ msgid "Open URL"
 msgstr "Otevřít URL"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Paste and play"
+msgid "Paste and Play"
 msgstr "Vložit a přehrát"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "Přejít na čas"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle edition"
+msgid "Cycle Edition"
 msgstr "Procházet edice"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle files sidebar"
+msgid "Toggle Files Sidebar"
 msgstr "Přepnout postranní panel souborů"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle playlist sidebar"
+msgid "Toggle Playlist Sidebar"
 msgstr "Přepnout postranní panel seznamu skladeb"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media information"
+msgid "Media Information"
 msgstr "Informace o médiu"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1806,15 +1824,16 @@ msgid "Files and Playlist"
 msgstr "Soubory a seznam skladeb"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "Nastavení"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Zvuková stopa"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
+msgstr "Přehrát na televizi"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1823,7 +1842,7 @@ msgid "Fullscreen"
 msgstr "Celá obrazovka"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "Horní lišta"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1831,8 +1850,14 @@ msgid "Video Title"
 msgstr "Název videa"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "Dolní lišta"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Edit Video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -1851,10 +1876,6 @@ msgstr ""
 "Přetahujte tlačítka mezi zónami, nebo přesuňte zaměřené tlačítko pomocí "
 "Alt+Šipka vlevo a Alt+Šipka vpravo. Kliknutím na tlačítko jej zobrazíte nebo "
 "skryjete."
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Layout"
-msgstr "Rozvržení"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -1889,6 +1910,14 @@ msgid "Padding Right"
 msgstr "Pravé odsazení"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Customize Bar Shape"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Corner radius, margins and padding"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Custom Button Size"
 msgstr "Vlastní velikost tlačítek"
 
@@ -1921,247 +1950,121 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "Změní také velikost tlačítek minimalizace, maximalizace a zavření"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Processing"
-msgstr "Zpracování na GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Deband"
-msgstr "Odstranění pruhování"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Remove color banding artifacts"
-msgstr "Odstraní artefakty barevného pruhování"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sigmoid Upscaling"
-msgstr "Sigmoidní zvětšování"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Reduces ringing when scaling video up"
-msgstr "Snižuje zvonění při zvětšování videa"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Correct Downscaling"
-msgstr "Správné zmenšování"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher quality when scaling video down"
-msgstr "Vyšší kvalita při zmenšování videa"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpen"
+#, fuzzy
+msgid "Sharpness"
 msgstr "Doostření"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU sharpening (unsharp mask)"
-msgstr "Doostření na GPU (unsharp mask)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Amount"
-msgstr "Míra"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Upscaling Shaders"
-msgstr "Shadery pro zvětšování na GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Upscaling Shader"
-msgstr "Shader pro zvětšování"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "FidelityFX Super Resolution (FSR)"
-msgstr "FidelityFX Super Resolution (FSR)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "CAS Upscaling"
-msgstr "Zvětšování CAS"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Enhances image quality when the video resolution is lower than your display"
+msgid "Crisper edges and fine detail"
 msgstr ""
-"Zlepšuje kvalitu obrazu, když je rozlišení videa nižší než rozlišení displeje"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpening Intensity"
-msgstr "Intenzita doostření"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher values produce a more visible sharpening effect"
-msgstr "Vyšší hodnoty vytvářejí viditelnější efekt doostření"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Network Upscaling"
-msgstr "Zvětšování neuronovou sítí"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "RAVU Neural Upscaler"
-msgstr "Neuronový zvětšovač RAVU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Reconstructs detail lost during video compression, using RAVU r4, the best "
-"fragment-shader neural upscaler available"
-msgstr ""
-"Rekonstruuje detaily ztracené při kompresi videa — používá RAVU r4, nejlepší "
-"dostupný neuronový zvětšovač založený na fragment shaderech"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime / Cartoon Enhancement"
-msgstr "Vylepšení anime / kreslených filmů"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Preset"
-msgstr "Předvolba Anime4K"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Disabled"
-msgstr "Zakázáno"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality A: Best (1080p sources)"
-msgstr "Kvalita A — nejlepší (zdroje 1080p)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality B: Soft Restore (720p sources)"
-msgstr "Kvalita B — jemná obnova (zdroje 720p)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality C: Fast (low-end GPU)"
-msgstr "Kvalita C — rychlá (slabší GPU)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Select a quality preset; higher quality uses more GPU power"
-msgstr "Vyberte předvolbu kvality — vyšší kvalita využívá více výkonu GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
-msgstr "Shadery nejsou nainstalovány"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get built-in shaders"
-msgstr "Pro získání vestavěných shaderů nainstalujte balíček big-media-runtime"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
-msgstr "Shadery neuronového zvětšování nejsou nainstalovány"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get neural upscaling shaders"
-msgstr ""
-"Pro získání shaderů neuronového zvětšování nainstalujte balíček big-media-"
-"runtime"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
-msgstr "Shadery Anime4K nejsou nainstalovány"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get Anime4K shaders"
-msgstr "Pro získání shaderů Anime4K nainstalujte balíček big-media-runtime"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise and Sharpen"
-msgstr "Odšumění a doostření"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise (hqdn3d)"
-msgstr "Odšumění (hqdn3d)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Reduces visual noise and grain from old or low-light footage"
-msgstr "Snižuje šum a zrno u starých záběrů nebo záběrů za špatného osvětlení"
-
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "Síla"
 
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sharpen (CAS)"
-msgstr "Doostření (CAS)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Software contrast-adaptive sharpening that works at any resolution"
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Too much draws bright outlines around edges"
 msgstr ""
-"Softwarové kontrastně adaptivní doostření — funguje v libovolném rozlišení"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Smooth Gradients"
+msgstr "Vyhladit hrany"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Removes the steps in skies and dark scenes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Fast"
+msgstr "Rychlejší"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Detailed"
+msgstr "Podrobná"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Cartoon and Anime"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Acts when the video is smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Not available: its files are not installed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "Acting now: {height}p enlarged {factor}×"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "No effect now: the video is not smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "No effect now: it needs the video enlarged {least}× or more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Small Video"
+msgstr "Video"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Enlarge With"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Light"
+msgstr "Světlá"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Medium"
+msgstr "Média"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Improve the Picture"
+msgstr "Použít složku Obrázky"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Reduce Grain"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "For old videos or ones filmed in low light"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Uses more processing power while on"
+msgstr "Méně zatěžuje procesor"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "These effects use more processing power while on"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "Barva"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Temperature"
-msgstr "Teplota barev"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Warm or cool tone (Kelvin)"
-msgstr "Teplý nebo studený odstín (kelviny)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Temperature"
-msgstr "Teplota"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Vibrance"
-msgstr "Živost"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Boost color saturation intelligently"
-msgstr "Inteligentně zvýší sytost barev"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Intensity"
-msgstr "Intenzita"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Colorize"
-msgstr "Kolorování"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Apply a color tint overlay"
-msgstr "Použije barevný odstín jako překryv"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Hue"
-msgstr "Odstín"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Saturation"
-msgstr "Sytost"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mix"
-msgstr "Mísení"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Monochrome"
-msgstr "Monochromatický"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Cinematic black and white"
-msgstr "Filmová černobílá"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Style Presets"
-msgstr "Předvolby stylu"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Curves"
-msgstr "Barevné křivky"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Predefined color grading looks"
-msgstr "Předdefinované vzhledy barevných korekcí"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset"
-msgstr "Předvolba"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -2172,68 +2075,98 @@ msgid "Cross Process"
 msgstr "Cross Process"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darker"
-msgstr "Tmavší"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Lighter"
-msgstr "Světlejší"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "More Contrast"
-msgstr "Větší kontrast"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Strong Contrast"
-msgstr "Silný kontrast"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Color Negative"
 msgstr "Barevný negativ"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Color Style"
+msgstr "Zdroj barev"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Black and White"
+msgstr "Filmová černobílá"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Artistic Effects"
+msgstr "Efekty"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "Vinětace"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darken edges of the image"
+#, fuzzy
+msgid "Darkens the edges"
 msgstr "Ztmaví okraje obrazu"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Pixelize"
-msgstr "Pixelizace"
+msgid "Mosaic"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mosaic / pixel art effect"
-msgstr "Efekt mozaiky / pixel artu"
+msgid "The picture in blocks"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
 msgstr "Velikost bloku"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Gaussian Blur"
-msgstr "Gaussovo rozostření"
+msgctxt "size"
+msgid "Small"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Smooth blur effect"
-msgstr "Efekt jemného rozostření"
+#, fuzzy
+msgctxt "size"
+msgid "Medium"
+msgstr "Média"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sigma"
-msgstr "Sigma"
+msgctxt "size"
+msgid "Large"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Blur"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "A soft picture, out of focus"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
 msgstr "Stopa pohybu"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Slowly fading visual trail effect"
-msgstr "Efekt pomalu mizející vizuální stopy"
+msgid "A trail that fades little by little"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Decay"
-msgstr "Útlum"
+#, fuzzy
+msgid "Length"
+msgstr "Síla"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Short"
+msgstr "Zkratky"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Medium"
+msgstr "Média"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "length"
+msgid "Long"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2248,7 +2181,7 @@ msgstr ""
 "oblíbených."
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "Žádné kanály"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2395,7 +2328,7 @@ msgstr ""
 "klíčenky."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "Zatím žádní poskytovatelé"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2441,6 +2374,7 @@ msgid "Name"
 msgstr "Název"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Type"
 msgstr "Typ"
 
@@ -2489,7 +2423,7 @@ msgstr ""
 "Heslo je uloženo v klíčence. Ponechte pole Heslo prázdné a zůstane zachováno."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "Hlavičky HTTP (volitelné)"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2519,37 +2453,13 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normální"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Subtitles early or late"
-msgstr "Titulky dříve nebo později"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When the text shows before or after the speech. More = later"
-msgstr "Kdy se text zobrazí před řečí nebo po ní. Více = později"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Sound early or late"
-msgstr "Zvuk dříve nebo později"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When voices do not match the lips. More = later"
-msgstr "Když hlasy neodpovídají pohybu rtů. Více = později"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset to zero"
-msgstr "Obnovit na nulu"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset"
-msgstr "Obnovit"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Uses what the file says"
@@ -2568,8 +2478,8 @@ msgid "Plain colors (SDR)"
 msgstr "Běžné barvy (SDR)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Transform"
-msgstr "Transformace"
+msgid "Rotate and Mirror"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotation"
@@ -2620,28 +2530,136 @@ msgid "Bottom"
 msgstr "Dole"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "Obnovit oříznutí"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Contrast"
-msgstr "Kontrast"
+#, fuzzy
+msgid "No rotation"
+msgstr "Žádné rozhlasové stanice"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Brightness"
-msgstr "Jas"
+msgid "Original size"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Gamma"
-msgstr "Gama"
+#: crates/ui/media/big-player-ui/src/preference_rows.rs
+#, fuzzy, rust-format
+msgid "{percent}%"
+msgstr "Zvětšení {percent} %"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "Zvětšení"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Fill the window"
+#, fuzzy
+msgid "Fill the Window"
 msgstr "Vyplnit okno"
+
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Crops the black bars around the picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#, fuzzy, rust-format
+msgid "Back to Normal: {setting}"
+msgstr "Zpět na normál"
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "A little more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#, fuzzy
+msgid "More"
+msgstr "Více basů"
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Much more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "A little less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Much less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Brightness"
+msgstr "Jas"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Colors"
+msgstr "Barvy"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "How strong the colors are"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Gamma"
+msgstr "Gama"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Lightens or darkens the shadows"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Hue"
+msgstr "Odstín"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Turns every color around the wheel"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Vivid"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cinema"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Brighter"
+msgstr "Světlejší"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Color Temperature"
+msgstr "Teplota barev"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Look"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -2654,7 +2672,7 @@ msgid "Copy All"
 msgstr "Kopírovat vše"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "General"
 msgstr "Obecné"
 
@@ -2735,11 +2753,11 @@ msgid "Subtitle Tracks"
 msgstr "Stopy titulků"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "external"
 msgstr "externí"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle"
 msgstr "Titulky"
 
@@ -2772,16 +2790,15 @@ msgstr "Pro pořízení snímku obrazovky otevřete video"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "Neexistuje složka Obrázky ani domovská složka, kam by se daly ukládat snímky "
-"obrazovky. Vyberte složku v Předvolbách."
+"obrazovky. Vyberte složku v Nastavení."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
-msgstr ""
-"Do {folder} nelze ukládat: {error}. Vyberte jinou složku v Předvolbách."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
+msgstr "Do {folder} nelze ukládat: {error}. Vyberte jinou složku v Nastavení."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -2794,10 +2811,6 @@ msgstr "Snímek obrazovky uložen"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Screenshot saved; disk synchronization could not be confirmed"
 msgstr "Snímek obrazovky uložen; synchronizaci s diskem se nepodařilo potvrdit"
-
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Advanced"
-msgstr "Pokročilé"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
@@ -2861,20 +2874,33 @@ msgstr "Správa barev"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
-"Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
-"an .icc or .icm file and press Enter; leave it empty to turn this off."
+"A color profile (ICC) made for your screen shows colors as they were meant "
+"to look"
 msgstr ""
-"Používá barevný profil monitoru (ICC) pro přesné barvy. Zadejte cestu k "
-"souboru .icc nebo .icm a stiskněte Enter; ponecháním prázdného pole to "
-"vypnete."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Profile File"
-msgstr "Soubor profilu"
+msgid "Screen Color Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Choose Profile File"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Stop Using the Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Color profiles"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Rendering Intent"
 msgstr "Záměr vykreslení"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Used only with a profile"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Perceptual"
@@ -2883,6 +2909,10 @@ msgstr "Percepční"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Relative"
 msgstr "Relativní"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Saturation"
+msgstr "Sytost"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Absolute"
@@ -2932,6 +2962,30 @@ msgstr "Čtení souboru dopředu"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Seconds of the file read in advance, also for local files"
 msgstr "Počet sekund souboru čtených předem, i u místních souborů"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Picture Subtitles"
+msgstr "Obrazové titulky"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "DVD and Blu-ray subtitles are images instead of text"
+msgstr "Titulky z DVD a Blu-ray jsou obrázky, nikoli text"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Smooth Edges"
+msgstr "Vyhladit hrany"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Blurs pixelated letters slightly; 0 turns it off"
+msgstr "Mírně rozostří pixelovaná písmena; 0 to vypne"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Show in Gray"
+msgstr "Zobrazit šedě"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Replaces colored subtitles with gray ones"
+msgstr "Nahradí barevné titulky šedými"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Pause on the Final Frame"
@@ -3012,75 +3066,16 @@ msgid "Reopen files at the point where you stopped watching"
 msgstr "Znovu otevře soubory v místě, kde jste přestali sledovat"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When Playback Ends"
-msgstr "Po skončení přehrávání"
+msgid "Preview While Seeking"
+msgstr "Náhled při přetáčení"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Playlist videos play one after another unless they stop after each"
-msgstr ""
-"Videa v seznamu se přehrávají jedno po druhém, pokud se po každém nezastaví"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When a Video Ends"
-msgstr "Po skončení videa"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the last frame"
-msgstr "Ponechat poslední snímek"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stop after each"
-msgstr "Zastavit po každém"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close the video"
-msgstr "Zavřít video"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When the Playlist Finishes"
-msgstr "Po skončení seznamu skladeb"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Used only when the video closes"
-msgstr "Používá se, jen když se video zavře"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stay open"
-msgstr "Ponechat otevřené"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/media-runtime/src/sleep_timer.rs
-msgid "Close the player"
-msgstr "Zavřít přehrávač"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close after one playlist"
-msgstr "Zavřít po jednom seznamu skladeb"
+msgid "Show a thumbnail of the video when pointing at the progress bar"
+msgstr "Zobrazí miniaturu videa při ukázání na ukazatel průběhu"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Window and Screen"
 msgstr "Okno a obrazovka"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the Screen On"
-msgstr "Ponechat obrazovku zapnutou"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stops the screen from dimming or locking"
-msgstr "Zabrání ztlumení nebo uzamčení obrazovky"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "During playback"
-msgstr "Během přehrávání"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Always"
-msgstr "Vždy"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Never"
-msgstr "Nikdy"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Fit Window to Video"
@@ -3091,20 +3086,53 @@ msgid "Keeps the window in the video's proportions, without black bars"
 msgstr "Zachovává okno v poměru stran videa, bez černých pruhů"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Preview While Seeking"
-msgstr "Náhled při přetáčení"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Show a thumbnail of the video when pointing at the progress bar"
-msgstr "Zobrazí miniaturu videa při ukázání na ukazatel průběhu"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Restore Default Settings…"
 msgstr "Obnovit výchozí nastavení…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Play the Next Video Automatically"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When a video ends, the next one in the playlist starts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Each video stops on its last frame"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the last frame"
+msgstr "Ponechat poslední snímek"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Show the start screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Close the player"
+msgstr "Zavřít přehrávač"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When Playback Ends"
+msgstr "Po skončení přehrávání"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the Screen On"
+msgstr "Ponechat obrazovku zapnutou"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Stops the screen from dimming or locking"
+msgstr "Zabrání ztlumení nebo uzamčení obrazovky"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Save To"
 msgstr "Ukládat do"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Pictures folder"
+msgstr "Složka Obrázky"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Choose Folder"
@@ -3115,12 +3143,16 @@ msgid "Use the Pictures Folder"
 msgstr "Použít složku Obrázky"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Pictures folder"
-msgstr "Složka Obrázky"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Screenshot Folder"
 msgstr "Složka snímků obrazovky"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Bar Buttons"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Advanced"
+msgstr "Pokročilé"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -3138,8 +3170,8 @@ msgid "Preferred Languages"
 msgstr "Preferované jazyky"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Load Subtitle Files"
-msgstr "Načítat soubory titulků"
+msgid "Open Subtitles Next to the Video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle files found in the same folder as the video"
@@ -3158,89 +3190,8 @@ msgid "All in the folder"
 msgstr "Všechny ve složce"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Text"
-msgstr "Text"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Size"
-msgstr "Velikost"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Bold"
-msgstr "Tučné"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Thicker letters are easier to read"
-msgstr "Tlustší písmo se lépe čte"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Obrys a stín"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "An outline keeps text readable over bright scenes"
-msgstr "Obrys zajišťuje čitelnost textu na světlých scénách"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Style"
-msgstr "Styl"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Solid box"
-msgstr "Plné pozadí"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Box behind the text"
-msgstr "Pole za textem"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Thickness"
-msgstr "Tloušťka obrysu"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Color"
-msgstr "Barva obrysu"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Distance"
-msgstr "Vzdálenost stínu"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Color"
-msgstr "Barva stínu"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Lower the opacity for a softer shadow"
-msgstr "Snižte krytí pro jemnější stín"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Position and Size"
-msgstr "Poloha a velikost"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Distance From the Bottom"
-msgstr "Vzdálenost od spodního okraje"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "In pixels"
-msgstr "V pixelech"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow With the Window"
-msgstr "Zvětšovat s oknem"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Larger windows show larger subtitles"
-msgstr "Větší okna zobrazují větší titulky"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow Styled Subtitles Too"
-msgstr "Zvětšovat i stylizované titulky"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Also resize styled ASS/SSA subtitles, common in anime"
-msgstr "Změní také velikost stylizovaných titulků ASS/SSA, běžných u anime"
+msgid "Never"
+msgstr "Nikdy"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Sound Descriptions"
@@ -3257,46 +3208,24 @@ msgid "Hide Sound Descriptions"
 msgstr "Skrýt popisy zvuků"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Stricter Filtering"
-msgstr "Přísnější filtrování"
+msgid "Also Hide Speaker Names and Text in Parentheses"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Removes more descriptions, but may also remove some dialogue"
 msgstr "Odstraní více popisů, ale může odstranit i část dialogů"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Picture Subtitles"
-msgstr "Obrazové titulky"
+msgid "Subtitle Style…"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "DVD and Blu-ray subtitles are images instead of text"
-msgstr "Titulky z DVD a Blu-ray jsou obrázky, nikoli text"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Smooth Edges"
-msgstr "Vyhladit hrany"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Blurs pixelated letters slightly; 0 turns it off"
-msgstr "Mírně rozostří pixelovaná písmena; 0 to vypne"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Show in Gray"
-msgstr "Zobrazit šedě"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Replaces colored subtitles with gray ones"
-msgstr "Nahradí barevné titulky šedými"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Font"
-msgstr "Písmo"
+msgid "Font, size, colors and position, beside a preview"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Picture"
-msgstr "Obraz"
+msgid "Quality and Performance"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Picture Quality"
@@ -3316,22 +3245,6 @@ msgstr "Lehká"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "Vyvážená"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Detailed"
-msgstr "Podrobná"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Hardware Decoding"
-msgstr "Hardwarové dekódování"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Lets the graphics card decode video, so the processor stays free"
-msgstr "Umožní grafické kartě dekódovat video, takže procesor zůstane volný"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Any method"
-msgstr "Libovolná metoda"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Remove Interlacing Lines"
@@ -3354,28 +3267,333 @@ msgstr ""
 "se po opětovném otevření přehrávače."
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Video Output"
-msgstr "Výstup videa"
+msgid "Lets the graphics card decode video, so the processor stays free"
+msgstr "Umožní grafické kartě dekódovat video, takže procesor zůstane volný"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility mode works without a graphics card but uses more energy"
+msgid "Not used while Compatibility Mode has no graphics card"
 msgstr ""
-"Režim kompatibility funguje i bez grafické karty, ale spotřebuje více energie"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility"
-msgstr "Kompatibilita"
+msgid "Use the Graphics Card"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Simple Rendering"
-msgstr "Jednoduché vykreslování"
+msgid "Simple (no effects)"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Turns off effects and shaders for very old graphics cards"
-msgstr "Vypne efekty a shadery pro velmi staré grafické karty"
+msgid "No graphics card (slower)"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Compatibility Mode"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "If the video fails, first turn off the graphics card above"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Style"
+msgstr "Styl"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Sync"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle Options"
+msgstr "Soubory titulků"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Audio Options"
+msgstr "Zvukový výstup"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle delay"
+msgstr "Proud titulků"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitles on time"
+msgstr "Soubory titulků"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s late"
+msgstr "Titulky se zpožděním {seconds} s"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s early"
+msgstr "Titulky s předstihem {seconds} s"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "For this video only. While you adjust, the video shows through."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound delay"
+msgstr "Zvuk"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound on time"
+msgstr "Zvukový systém"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s late"
+msgstr "Zvuk se zpožděním {seconds} s"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s early"
+msgstr "Zvuk s předstihem {seconds} s"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid ""
+"Watch the lips of whoever speaks while you adjust: the video shows through. "
+"For this video only."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, rust-format
+msgid "{delay} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Earlier"
+msgstr "Dříve"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Later"
+msgstr "Později"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Reset"
+msgstr "Obnovit"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Press Space to play the video first"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Fix It by the Speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes after the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Show the Next Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes before the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Repeat the Last Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/color_choices.rs
+#, fuzzy
+msgid "Other Color…"
+msgstr "Barva obrysu"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Yellow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Cyan"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Green"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Pink"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Dark Blue"
+msgstr "Tmavší"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Nobody leaves here before sunrise."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Back to the Classic Style"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Thickness"
+msgstr "Tloušťka obrysu"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Outline Color"
+msgstr "Barva obrysu"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Background Color"
+msgstr "Barva pozadí"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background Size"
+msgstr "Průhlednost pozadí"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Space around the text"
+msgstr "Pole za textem"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Shadow"
+msgstr "Barva stínu"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "How far the shadow falls"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "Text"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "Písmo"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Border"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Position"
+msgstr "Pozice přetáčení"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Grow With the Window"
+msgstr "Zvětšovat s oknem"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Larger windows show larger subtitles"
+msgstr "Větší okna zobrazují větší titulky"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Custom"
+msgstr "Vlastní"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Size"
+msgstr "Velikost"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Height"
+msgstr "Vpravo"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Distance from the bottom of the video"
+msgstr "Vzdálenost od spodního okraje"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Bold"
+msgstr "Tučné"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Thicker letters are easier to read"
+msgstr "Tlustší písmo se lépe čte"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Outline"
+msgstr "Barva obrysu"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background"
+msgstr "Barva pozadí"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Classic"
+msgstr "Klasika"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Dark Background"
+msgstr "Pozadí z obalu alba"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "With Shadow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "High Contrast"
+msgstr "Text s vysokým kontrastem"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "Přehrát jako další"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3384,16 +3602,16 @@ msgstr "Přejmenovat…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "Přesunout do koše"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "Odebrat ze seznamu skladeb"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "Otevřít nadřazenou složku"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3401,11 +3619,11 @@ msgid "Add Files"
 msgstr "Přidat soubory"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "Vybrat ze složky"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "Váš seznam skladeb je prázdný"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3452,11 +3670,11 @@ msgid "Video files"
 msgstr "Videosoubory"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "Obrátit pořadí"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "Zahrnout podsložky"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3464,15 +3682,15 @@ msgid "Sort by"
 msgstr "Řadit podle"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "Uložit seznam skladeb…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "Načíst seznam skladeb…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "Vyprázdnit seznam skladeb"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3565,7 +3783,7 @@ msgid "Home folder"
 msgstr "Domovská složka"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "Vybrat složky…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3594,12 +3812,13 @@ msgid "Showing the first {}. Type more to narrow the search."
 msgstr "Zobrazuje se prvních {}. Zadejte více znaků pro zúžení hledání."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back"
 msgstr "Zpět"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "Složky s videi"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3616,7 +3835,7 @@ msgid "Remove {}"
 msgstr "Odebrat {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "Přidat složku…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3624,7 +3843,7 @@ msgid "Add a Video Folder"
 msgstr "Přidat složku s videi"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "Použít standardní složky"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3663,7 +3882,7 @@ msgstr "Zastaveno v {}"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "Hlasitost televize"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3671,40 +3890,65 @@ msgid "Seek preview"
 msgstr "Náhled přetáčení"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File…"
-msgstr "Načíst soubor titulků…"
+#, fuzzy
+msgid "Import Subtitle…"
+msgstr "Importovat soubor…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Primary Subtitles"
-msgstr "Hlavní titulky"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Subtitles"
-msgstr "Zakázat titulky"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Secondary Subtitles"
+#, fuzzy
+msgid "Second Subtitle"
 msgstr "Sekundární titulky"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Secondary Subtitles"
-msgstr "Zakázat sekundární titulky"
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Subtitle Options…"
+msgstr "Soubory titulků"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File"
-msgstr "Načíst soubor titulků"
+msgid "Already the main subtitle"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Audio…"
+msgstr "Importovat soubor…"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Audio Options…"
+msgstr "Zvukový výstup"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgctxt "media track"
+msgid "Imported"
+msgstr "Importováno"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Subtitle"
+msgstr "Další titulky"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "Soubory titulků"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Earlier"
-msgstr "Dříve"
+#, fuzzy
+msgid "Import Audio"
+msgstr "Importováno"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Later"
-msgstr "Později"
+#, rust-format
+msgid "Could not read “{file}” as a subtitle: choose another file."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, rust-format
+msgid "Could not read “{file}” as a sound track: choose another file."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -3715,28 +3959,9 @@ msgid "Mute"
 msgstr "Ztlumit"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "TV"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "PC"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
-msgstr "Hlasitost počítače"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Edit & Export"
-msgstr "Upravit a exportovat"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Cut Video…"
-msgstr "Vystřihnout video…"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Extract Audio…"
-msgstr "Extrahovat zvuk…"
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume level"
+msgstr "Úroveň hlasitosti"
 
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 msgid "Drop a file or open one to start"
@@ -3765,6 +3990,15 @@ msgid "Picture adjusted"
 msgstr "Obraz upraven"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Warmer picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+msgid "Cooler picture"
+msgstr "Teplota barev"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
 msgid "Zoom {percent}%"
 msgstr "Zvětšení {percent} %"
@@ -3790,26 +4024,6 @@ msgstr "Okraje oříznuty"
 #, rust-format
 msgid "Speed {speed}×"
 msgstr "Rychlost {speed}×"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s late"
-msgstr "Zvuk se zpožděním {seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s early"
-msgstr "Zvuk s předstihem {seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s late"
-msgstr "Titulky se zpožděním {seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s early"
-msgstr "Titulky s předstihem {seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -3846,7 +4060,6 @@ msgid "Maximize"
 msgstr "Maximalizovat"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Restore"
 msgstr "Obnovit"
 
@@ -3931,7 +4144,7 @@ msgid "Online Video Quality"
 msgstr "Kvalita online videa"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "Použít tuto kvalitu"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -3988,41 +4201,531 @@ msgstr "Obnovit výchozí nastavení?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"Předvolby a vzhled se vrátí na výchozí hodnoty. Složky knihovny, klávesové "
+"Nastavení a vzhled se vrátí na výchozí hodnoty. Složky knihovny, klávesové "
 "zkratky, hlasitost, náhodné přehrávání a úrovně hlasu a ekvalizéru zůstanou "
 "zachovány. Výstup videa, Zvukový výstup a vlastní volby mpv se projeví po "
 "opětovném otevření přehrávače."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Give Up"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Cut Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "End the Cut Here"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "New Cut"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "You can keep watching while the sound is analyzed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Stop the video where the part begins, or drag over the pictures. Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Detecting… {percent}%"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to save"
+msgid_plural "{count} cuts to save"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to remove"
+msgid_plural "{count} cuts to remove"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Position in the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The parts of the video to save, or to take out of it."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Save Only the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Remove the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "What to do with the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}: the cut alone."
+msgid_plural ""
+"The saved video will have {length}: the {count} cuts, one after another."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}, without this cut."
+msgid_plural "The saved video will have {length}, without these {count} cuts."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{seconds} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Pauses Longer Than"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"Citlivá detekce zachová tiché nebo neobvyklé hlasy a propustí více šumu a "
+"hudby; přísná odstraní více hudby a může useknout tichá slova."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analysis of the sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analyzing the video's sound…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Again"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Finds the pauses between words and marks each stretch of speech as a cut. It "
+"can take a while: the sound of the whole video is analyzed, and long videos "
+"take some minutes."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The cuts marked now are replaced by the ones found."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} silence found."
+msgid_plural "{count} silences found."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The speech became {count} cut."
+msgid_plural "The speech became {count} cuts."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed, about {left} left"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Play {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Delete {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Start"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "End"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Press Enter to type a time"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Close Editor"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Back to playing; the cuts stay for this video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Save…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{change}: not in the saved video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{count} player change not in the saved video"
+msgid_plural "{count} player changes not in the saved video"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "What to save"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Sound only"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Not included, only in the player:"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Audio Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Audio Converter opens with the sound to save; convert there. You can "
+"close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Audio Converter to save the sound."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Video Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Video Converter opens with the video and your edits; convert there. You "
+"can close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Video Converter to save the video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Your changes go into the picture, so the video is made again: it takes "
+"longer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Only the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Without the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "From"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, {count} cut joined"
+msgid_plural "New video: {length}, {count} cuts joined"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, {count} cut joined"
+msgid_plural "Sound only: {length}, {count} cuts joined"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {count} cut"
+msgid_plural "New video: {length}, without {count} cuts"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {count} cut"
+msgid_plural "Sound only: {length}, without {count} cuts"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video changed before saving; nothing was sent"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Open a video file on this computer to edit it"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no length to edit"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/export.rs
+msgid "Cannot export a network stream"
+msgstr "Síťový proud nelze exportovat"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video file could not be read"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "How to read the colors"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Saved with the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Update dpdfnet-native to find pauses."
+msgstr "Aktualizujte dpdfnet-native, aby bylo možné hledat pauzy."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "FFmpeg reported a level that is not a number."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "Start of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "End of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Stabilize the Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+msgid "Saving takes about twice as long"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Picture"
+msgstr "Obraz"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop and Rotate"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Effects"
+msgstr "Efekty"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Sound"
+msgstr "Zvuk"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Brightness, colors and ready-made looks."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop, turn and mirror the picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Make the picture cleaner or give it a look."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Shape the sound with the equalizer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Steady a shaky picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Edit tools"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
 msgstr "Nepřehrává se žádný soubor"
 
-#: crates/big-video-player/src/video/ui/video_shell/export.rs
-msgid "Cannot export a network stream"
-msgstr "Síťový proud nelze exportovat"
-
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "Zvětšení a poloha"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "Efekty a filtry"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "O tomto videu"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "Zastavit po…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4035,7 +4738,7 @@ msgid "{current} of {total}"
 msgstr "{current} z {total}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "Kvalita online"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4055,7 +4758,11 @@ msgid "Changed"
 msgstr "Změněno"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Kept for every video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Back to Normal"
 msgstr "Zpět na normál"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4068,7 +4775,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "Vrátit zpět každou změnu obrazu a zvuku"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "Přejít na kapitolu"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4118,47 +4825,35 @@ msgstr[2] "{} souborů nelze obnovit. Obnovte je z koše."
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"Modul přehrávání se nepodařilo spustit: {error}. Zkontrolujte Předvolby → "
+"Modul přehrávání se nepodařilo spustit: {error}. Zkontrolujte Nastavení → "
 "Pokročilé → Volby mpv a poté přehrávač znovu otevřete."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
-"Video se nepodařilo spustit. Zkuste v Předvolbách automatický výstup videa "
+"Video se nepodařilo spustit. Zkuste v Nastavení automatický výstup videa "
 "nebo zkontrolujte, zda je nainstalován mpv."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "Oblast videa je pro režim kompatibility příliš velká. Zmenšete okno nebo v "
-"Předvolbách vyberte automatický výstup videa."
+"Nastavení vyberte automatický výstup videa."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
-"Snímek videa se nepodařilo zobrazit. Zkuste v Předvolbách automatický výstup "
+"Snímek videa se nepodařilo zobrazit. Zkuste v Nastavení automatický výstup "
 "videa."
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "Označit bod výstřihu na aktuální pozici (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Press M (or Mark) at the start and end of a cut"
-msgstr "Stiskněte M (nebo Označit) na začátku a na konci výstřihu"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
-msgid "Open a local video to cut it"
-msgstr "Otevřete místní video, abyste je mohli vystřihnout"
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4198,21 +4893,14 @@ msgid "Electronic"
 msgstr "Elektronika"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-#, rust-format
-msgid "Equalizer, {band}"
-msgstr "Ekvalizér, {band}"
+msgid "Profile"
+msgstr "Profil"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass"
-msgstr "Basy"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Mids"
-msgstr "Středy"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Highs"
-msgstr "Výšky"
+msgid ""
+"Choose a profile or drag the points. The arrow keys move the focused point "
+"too."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Join both sides in the filter"
@@ -4245,7 +4933,7 @@ msgid "Cleans the voice better"
 msgstr "Lépe vyčistí hlas"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only voices"
+msgid "Only Voices"
 msgstr "Jen hlasy"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4271,6 +4959,23 @@ msgstr "Velmi přísné"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Voice detection"
 msgstr "Detekce hlasu"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Bass"
+msgstr "Basy"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Mids"
+msgstr "Středy"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Highs"
+msgstr "Výšky"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Ekvalizér, {band}"
 
 #: crates/media-runtime/src/cast/daemon.rs
 msgid "BigNetScreen returned an incompatible reply"
@@ -4341,7 +5046,7 @@ msgid "Search again"
 msgstr "Vyhledat znovu"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "Televize v této síti"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4387,39 +5092,7 @@ msgstr ""
 "Zkontrolujte, zda je televize zapnutá a ve stejné síti jako tento počítač."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Playing on the TV"
-msgstr "Přehrává se na televizi"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
-msgstr "Přestat odesílat"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
-msgstr "Použít přehrávač"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "The TV keeps playing, and the player is free for this or another video."
-msgstr "Televize dál přehrává a přehrávač je volný pro toto nebo jiné video."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
-msgstr "Zobrazit toto na televizi"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "The TV plays what is in the player now, from where it is."
-msgstr "Televize přehraje to, co je nyní v přehrávači, od místa, kde právě je."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
-msgstr "Přehrát zde to z televize"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "The player opens what the TV plays, at the same point."
-msgstr "Přehrávač otevře to, co televize přehrává, ve stejném místě."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
+msgid "Watch Here Too"
 msgstr "Sledovat i zde"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4429,6 +5102,49 @@ msgid ""
 msgstr ""
 "Přehrávač přehrává video také, synchronizovaně s televizí, s vlastní "
 "hlasitostí, která začíná ztlumená."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "Poslouchat i zde"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr ""
+"Přehrávač přehrává skladbu také, synchronizovaně s televizí, s vlastní "
+"hlasitostí."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Playing on the TV"
+msgstr "Přehrává se na televizi"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Stop Sending"
+msgstr "Přestat odesílat"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Use the Player"
+msgstr "Použít přehrávač"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "The TV keeps playing, and the player is free for this or another video."
+msgstr "Televize dál přehrává a přehrávač je volný pro toto nebo jiné video."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Show This One on the TV"
+msgstr "Zobrazit toto na televizi"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "The TV plays what is in the player now, from where it is."
+msgstr "Televize přehraje to, co je nyní v přehrávači, od místa, kde právě je."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Play the TV's Here"
+msgstr "Přehrát zde to z televize"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "The player opens what the TV plays, at the same point."
+msgstr "Přehrávač otevře to, co televize přehrává, ve stejném místě."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
@@ -4451,8 +5167,18 @@ msgid "The controls drive the TV again, and the player pauses."
 msgstr "Ovládací prvky opět ovládají televizi a přehrávač se pozastaví."
 
 #: crates/media-runtime/src/converter_handoff.rs
+msgid "Could not hand the video to the converter"
+msgstr ""
+
+#: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not launch the converter"
 msgstr "Převaděč se nepodařilo spustit"
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter did not take the video: update it to save edits from the "
+"player"
+msgstr ""
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -4504,12 +5230,28 @@ msgstr ""
 "název souboru; stávající soubory nebyly nahrazeny."
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "Export seznamu skladeb"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
 msgid "Home"
 msgstr "Domů"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Forward 5 s"
+msgstr "Přetočit vpřed o 5 s"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Backward 5 s"
+msgstr "Přetočit zpět o 5 s"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Forward 30 s"
+msgstr "Přetočit vpřed o 30 s"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Backward 30 s"
+msgstr "Přetočit zpět o 30 s"
 
 #: crates/media-runtime/src/player/mpv_backend/backend/mod.rs
 msgid "Chapter"
@@ -4518,12 +5260,12 @@ msgstr "Kapitola"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "Zvuk se na zvukovém výstupu nepodařilo spustit. Zkontrolujte, zda jsou "
 "připojeny reproduktory nebo sluchátka, případně vyberte jiný Zvukový výstup "
-"v Předvolbách a přehrávač znovu otevřete."
+"v Nastavení a přehrávač znovu otevřete."
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -4571,12 +5313,16 @@ msgstr ""
 "otevřeného okna tyto operace nezruší."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "Dokončování čekajících operací"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "Ponechat otevřené"
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Některé změny nejsou potvrzeny jako uložené"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -4588,11 +5334,7 @@ msgstr ""
 "neoznačí se jako uložené."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
-msgstr "Některé změny nejsou potvrzeny jako uložené"
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "Pokračovat bez uložených změn"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4663,35 +5405,40 @@ msgstr "Časovač je aktivní"
 msgid "Cancel Timer"
 msgstr "Zrušit časovač"
 
-#: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
+#: crates/ui/generic/big-media-widgets/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
 msgstr "Stisknutím Alt+Down upravíte. Stisknutím Escape zavřete."
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{zone}, {position} of {count}"
 msgstr "{zone}, {position} z {count}"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
+#, rust-format
+msgid "{name}, always in this place"
+msgstr ""
+
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, center"
 msgstr "{bar}, uprostřed"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, left"
 msgstr "{bar}, vlevo"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, right"
 msgstr "{bar}, vpravo"
 
-#: crates/ui/generic/big-relm4-components/src/layout/media_window/sidebar.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
 msgid "Resize sidebar"
 msgstr "Změnit velikost postranního panelu"
 
-#: crates/ui/generic/big-relm4-components/src/layout/media_window/sidebar.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
 msgid ""
 "Use Left and Right arrow keys to resize the media sidebar. Use Home and End "
 "for minimum and maximum width."
@@ -4743,21 +5490,21 @@ msgid "Stereo"
 msgstr "Stereo"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Volume level"
-msgstr "Úroveň hlasitosti"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
 msgstr "Rychlost přehrávání"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Intensity"
+msgstr "Intenzita"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Bez zvuku"
 
-#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
-#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Color Source"
-msgstr "Zdroj barev"
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -4791,8 +5538,17 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Background Opacity"
+msgid "Background Transparency"
 msgstr "Průhlednost pozadí"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid "Album Art Background"
+msgstr "Pozadí z obalu alba"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid ""
+"Show the current cover as a blurred background behind the audio controls"
+msgstr "Zobrazí aktuální obal jako rozmazané pozadí za ovládacími prvky zvuku"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
@@ -4801,10 +5557,6 @@ msgstr "Přístupnost"
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "High Contrast Text"
 msgstr "Text s vysokým kontrastem"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Custom"
-msgstr "Vlastní"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Light"
@@ -4819,16 +5571,20 @@ msgid "Pink Light"
 msgstr "Světle růžová"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Colors"
-msgstr "Barvy"
+msgid "Theme"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Opaque"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Transparent"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
 msgstr "Předvolba barev"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Background Color"
-msgstr "Barva pozadí"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Font Color"
@@ -4847,19 +5603,19 @@ msgid "Video Colors"
 msgstr "Barvy videa"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Menu Opacity"
+msgid "Menu Transparency"
 msgstr "Průhlednost nabídky"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Icon and Text Shadow"
 msgstr "Stín ikon a textu"
 
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Sound"
-msgstr "Zvuk"
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Helps read the controls over bright scenes"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even volume"
+msgid "Even Volume"
 msgstr "Vyrovnaná hlasitost"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -4920,7 +5676,7 @@ msgstr "Začátek a konec musí být od sebe vzdáleny alespoň 0,1 sekundy"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
-msgid "Edit cut"
+msgid "Edit Cut"
 msgstr "Upravit výstřih"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -4928,7 +5684,7 @@ msgid "Apply"
 msgstr "Použít"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "Rozsah výstřihu"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5004,7 +5760,7 @@ msgid "Search podcasts"
 msgstr "Hledat podcasty"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "Přidat kanál RSS"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5079,6 +5835,10 @@ msgstr "Níže vložte URL kanálu RSS podcastu."
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "RSS feed URL"
 msgstr "URL kanálu RSS"
+
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Categories"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -5185,11 +5945,11 @@ msgstr ""
 "Naskenujte QR kód fotoaparátem telefonu a otevřete dálkový ovladač."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "Povolit webové dálkové ovládání"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "QR kód"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5212,7 +5972,7 @@ msgstr ""
 "další nastavení."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "Nainstalujte si KDE Connect do telefonu"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5224,7 +5984,7 @@ msgstr ""
 "fungují multimediální klávesy, oznámení a sdílení souborů oběma směry."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "Otevřít stránku stahování KDE Connect"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5251,7 +6011,7 @@ msgid "en"
 msgstr "cs"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "Dálkové ovládání"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5321,6 +6081,446 @@ msgstr "Upravit časy výstřihu"
 msgid "Remove this cut"
 msgstr "Odebrat tento výstřih"
 
+#~ msgid "Playback Bar"
+#~ msgstr "Panel přehrávání"
+
+#~ msgid ""
+#~ "Uses the loudness stored in the files so you do not have to adjust the "
+#~ "volume between songs"
+#~ msgstr ""
+#~ "Používá hlasitost uloženou v souborech, takže nemusíte upravovat "
+#~ "hlasitost mezi skladbami"
+
+#~ msgid "Settings"
+#~ msgstr "Nastavení"
+
+#~ msgid "Layout"
+#~ msgstr "Rozvržení"
+
+#~ msgid ""
+#~ "Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
+#~ "an .icc or .icm file and press Enter; leave it empty to turn this off."
+#~ msgstr ""
+#~ "Používá barevný profil monitoru (ICC) pro přesné barvy. Zadejte cestu k "
+#~ "souboru .icc nebo .icm a stiskněte Enter; ponecháním prázdného pole to "
+#~ "vypnete."
+
+#~ msgid "Profile File"
+#~ msgstr "Soubor profilu"
+
+#~ msgid "Playlist videos play one after another unless they stop after each"
+#~ msgstr ""
+#~ "Videa v seznamu se přehrávají jedno po druhém, pokud se po každém "
+#~ "nezastaví"
+
+#~ msgid "When a Video Ends"
+#~ msgstr "Po skončení videa"
+
+#~ msgid "Stop after each"
+#~ msgstr "Zastavit po každém"
+
+#~ msgid "Close the video"
+#~ msgstr "Zavřít video"
+
+#~ msgid "When the Playlist Finishes"
+#~ msgstr "Po skončení seznamu skladeb"
+
+#~ msgid "Used only when the video closes"
+#~ msgstr "Používá se, jen když se video zavře"
+
+#~ msgid "Stay open"
+#~ msgstr "Ponechat otevřené"
+
+#~ msgid "Close after one playlist"
+#~ msgstr "Zavřít po jednom seznamu skladeb"
+
+#~ msgid "During playback"
+#~ msgstr "Během přehrávání"
+
+#~ msgid "Always"
+#~ msgstr "Vždy"
+
+#~ msgid "Load Subtitle Files"
+#~ msgstr "Načítat soubory titulků"
+
+#~ msgid "Stricter Filtering"
+#~ msgstr "Přísnější filtrování"
+
+#~ msgid "Hardware Decoding"
+#~ msgstr "Hardwarové dekódování"
+
+#~ msgid "Any method"
+#~ msgstr "Libovolná metoda"
+
+#~ msgid "Video Output"
+#~ msgstr "Výstup videa"
+
+#~ msgid ""
+#~ "Compatibility mode works without a graphics card but uses more energy"
+#~ msgstr ""
+#~ "Režim kompatibility funguje i bez grafické karty, ale spotřebuje více "
+#~ "energie"
+
+#~ msgid "Compatibility"
+#~ msgstr "Kompatibilita"
+
+#~ msgid "Simple Rendering"
+#~ msgstr "Jednoduché vykreslování"
+
+#~ msgid "Turns off effects and shaders for very old graphics cards"
+#~ msgstr "Vypne efekty a shadery pro velmi staré grafické karty"
+
+#~ msgid "Edit & Export"
+#~ msgstr "Upravit a exportovat"
+
+#~ msgid "Cut Video…"
+#~ msgstr "Vystřihnout video…"
+
+#~ msgid "Extract Audio…"
+#~ msgstr "Extrahovat zvuk…"
+
+#~ msgid "Mark a cut point at the current position (M)"
+#~ msgstr "Označit bod výstřihu na aktuální pozici (M)"
+
+#~ msgid "Press M (or Mark) at the start and end of a cut"
+#~ msgstr "Stiskněte M (nebo Označit) na začátku a na konci výstřihu"
+
+#~ msgid "Open a local video to cut it"
+#~ msgstr "Otevřete místní video, abyste je mohli vystřihnout"
+
+#~ msgid "Color Source"
+#~ msgstr "Zdroj barev"
+
+#~ msgid "GPU Processing"
+#~ msgstr "Zpracování na GPU"
+
+#~ msgid "Deband"
+#~ msgstr "Odstranění pruhování"
+
+#~ msgid "Remove color banding artifacts"
+#~ msgstr "Odstraní artefakty barevného pruhování"
+
+#~ msgid "Sigmoid Upscaling"
+#~ msgstr "Sigmoidní zvětšování"
+
+#~ msgid "Reduces ringing when scaling video up"
+#~ msgstr "Snižuje zvonění při zvětšování videa"
+
+#~ msgid "Correct Downscaling"
+#~ msgstr "Správné zmenšování"
+
+#~ msgid "Higher quality when scaling video down"
+#~ msgstr "Vyšší kvalita při zmenšování videa"
+
+#~ msgid "GPU sharpening (unsharp mask)"
+#~ msgstr "Doostření na GPU (unsharp mask)"
+
+#~ msgid "Amount"
+#~ msgstr "Míra"
+
+#~ msgid "GPU Upscaling Shaders"
+#~ msgstr "Shadery pro zvětšování na GPU"
+
+#~ msgid "Upscaling Shader"
+#~ msgstr "Shader pro zvětšování"
+
+#~ msgid "FidelityFX Super Resolution (FSR)"
+#~ msgstr "FidelityFX Super Resolution (FSR)"
+
+#~ msgid "CAS Upscaling"
+#~ msgstr "Zvětšování CAS"
+
+#~ msgid ""
+#~ "Enhances image quality when the video resolution is lower than your "
+#~ "display"
+#~ msgstr ""
+#~ "Zlepšuje kvalitu obrazu, když je rozlišení videa nižší než rozlišení "
+#~ "displeje"
+
+#~ msgid "Sharpening Intensity"
+#~ msgstr "Intenzita doostření"
+
+#~ msgid "Higher values produce a more visible sharpening effect"
+#~ msgstr "Vyšší hodnoty vytvářejí viditelnější efekt doostření"
+
+#~ msgid "Neural Network Upscaling"
+#~ msgstr "Zvětšování neuronovou sítí"
+
+#~ msgid "RAVU Neural Upscaler"
+#~ msgstr "Neuronový zvětšovač RAVU"
+
+#~ msgid ""
+#~ "Reconstructs detail lost during video compression, using RAVU r4, the "
+#~ "best fragment-shader neural upscaler available"
+#~ msgstr ""
+#~ "Rekonstruuje detaily ztracené při kompresi videa — používá RAVU r4, "
+#~ "nejlepší dostupný neuronový zvětšovač založený na fragment shaderech"
+
+#~ msgid "Anime / Cartoon Enhancement"
+#~ msgstr "Vylepšení anime / kreslených filmů"
+
+#~ msgid "Anime4K Preset"
+#~ msgstr "Předvolba Anime4K"
+
+#~ msgid "Disabled"
+#~ msgstr "Vypnuto"
+
+#~ msgid "Quality A: Best (1080p sources)"
+#~ msgstr "Kvalita A — nejlepší (zdroje 1080p)"
+
+#~ msgid "Quality B: Soft Restore (720p sources)"
+#~ msgstr "Kvalita B — jemná obnova (zdroje 720p)"
+
+#~ msgid "Quality C: Fast (low-end GPU)"
+#~ msgstr "Kvalita C — rychlá (slabší GPU)"
+
+#~ msgid "Select a quality preset; higher quality uses more GPU power"
+#~ msgstr "Vyberte předvolbu kvality — vyšší kvalita využívá více výkonu GPU"
+
+#~ msgid "Shaders Not Installed"
+#~ msgstr "Shadery nejsou nainstalovány"
+
+#~ msgid "Install the big-media-runtime package to get built-in shaders"
+#~ msgstr ""
+#~ "Pro získání vestavěných shaderů nainstalujte balíček big-media-runtime"
+
+#~ msgid "Neural Upscaler Shaders Not Installed"
+#~ msgstr "Shadery neuronového zvětšování nejsou nainstalovány"
+
+#~ msgid ""
+#~ "Install the big-media-runtime package to get neural upscaling shaders"
+#~ msgstr ""
+#~ "Pro získání shaderů neuronového zvětšování nainstalujte balíček big-media-"
+#~ "runtime"
+
+#~ msgid "Anime4K Shaders Not Installed"
+#~ msgstr "Shadery Anime4K nejsou nainstalovány"
+
+#~ msgid "Install the big-media-runtime package to get Anime4K shaders"
+#~ msgstr "Pro získání shaderů Anime4K nainstalujte balíček big-media-runtime"
+
+#~ msgid "Denoise and Sharpen"
+#~ msgstr "Odšumění a doostření"
+
+#~ msgid "Denoise (hqdn3d)"
+#~ msgstr "Odšumění (hqdn3d)"
+
+#~ msgid "Reduces visual noise and grain from old or low-light footage"
+#~ msgstr ""
+#~ "Snižuje šum a zrno u starých záběrů nebo záběrů za špatného osvětlení"
+
+#~ msgid "Sharpen (CAS)"
+#~ msgstr "Doostření (CAS)"
+
+#~ msgid "Software contrast-adaptive sharpening that works at any resolution"
+#~ msgstr ""
+#~ "Softwarové kontrastně adaptivní doostření — funguje v libovolném rozlišení"
+
+#~ msgid "Warm or cool tone (Kelvin)"
+#~ msgstr "Teplý nebo studený odstín (kelviny)"
+
+#~ msgid "Temperature"
+#~ msgstr "Teplota"
+
+#~ msgid "Vibrance"
+#~ msgstr "Živost"
+
+#~ msgid "Boost color saturation intelligently"
+#~ msgstr "Inteligentně zvýší sytost barev"
+
+#~ msgid "Colorize"
+#~ msgstr "Kolorování"
+
+#~ msgid "Apply a color tint overlay"
+#~ msgstr "Použije barevný odstín jako překryv"
+
+#~ msgid "Mix"
+#~ msgstr "Mísení"
+
+#~ msgid "Monochrome"
+#~ msgstr "Monochromatický"
+
+#~ msgid "Style Presets"
+#~ msgstr "Předvolby stylu"
+
+#~ msgid "Color Curves"
+#~ msgstr "Barevné křivky"
+
+#~ msgid "Predefined color grading looks"
+#~ msgstr "Předdefinované vzhledy barevných korekcí"
+
+#~ msgid "Preset"
+#~ msgstr "Předvolba"
+
+#~ msgid "Darker"
+#~ msgstr "Tmavší"
+
+#~ msgid "Lighter"
+#~ msgstr "Světlejší"
+
+#~ msgid "More Contrast"
+#~ msgstr "Větší kontrast"
+
+#~ msgid "Strong Contrast"
+#~ msgstr "Silný kontrast"
+
+#~ msgid "Pixelize"
+#~ msgstr "Pixelizace"
+
+#~ msgid "Mosaic / pixel art effect"
+#~ msgstr "Efekt mozaiky / pixel artu"
+
+#~ msgid "Gaussian Blur"
+#~ msgstr "Gaussovo rozostření"
+
+#~ msgid "Smooth blur effect"
+#~ msgstr "Efekt jemného rozostření"
+
+#~ msgid "Sigma"
+#~ msgstr "Sigma"
+
+#~ msgid "Slowly fading visual trail effect"
+#~ msgstr "Efekt pomalu mizející vizuální stopy"
+
+#~ msgid "Decay"
+#~ msgstr "Útlum"
+
+#~ msgid "Transform"
+#~ msgstr "Transformace"
+
+#, fuzzy
+#~ msgid "imported"
+#~ msgstr "Importováno"
+
+#, fuzzy
+#~ msgid "Audio files"
+#~ msgstr "Zvukové soubory"
+
+#~ msgid "Subtitles early or late"
+#~ msgstr "Titulky dříve nebo později"
+
+#~ msgid "When the text shows before or after the speech. More = later"
+#~ msgstr "Kdy se text zobrazí před řečí nebo po ní. Více = později"
+
+#~ msgid "Sound early or late"
+#~ msgstr "Zvuk dříve nebo později"
+
+#~ msgid "When voices do not match the lips. More = later"
+#~ msgstr "Když hlasy neodpovídají pohybu rtů. Více = později"
+
+#~ msgid "Reset to zero"
+#~ msgstr "Obnovit na nulu"
+
+#~ msgid "Outline and shadow"
+#~ msgstr "Obrys a stín"
+
+#~ msgid "An outline keeps text readable over bright scenes"
+#~ msgstr "Obrys zajišťuje čitelnost textu na světlých scénách"
+
+#~ msgid "Solid box"
+#~ msgstr "Plné pozadí"
+
+#~ msgid "Shadow Distance"
+#~ msgstr "Vzdálenost stínu"
+
+#~ msgid "More transparency makes the shadow softer"
+#~ msgstr "Větší průhlednost změkčí stín"
+
+#~ msgid "Position and Size"
+#~ msgstr "Poloha a velikost"
+
+#~ msgid "In pixels"
+#~ msgstr "V pixelech"
+
+#~ msgid "Grow Styled Subtitles Too"
+#~ msgstr "Zvětšovat i stylizované titulky"
+
+#~ msgid "Also resize styled ASS/SSA subtitles, common in anime"
+#~ msgstr "Změní také velikost stylizovaných titulků ASS/SSA, běžných u anime"
+
+#~ msgid "Load Subtitle File…"
+#~ msgstr "Načíst soubor titulků…"
+
+#~ msgid "Primary Subtitles"
+#~ msgstr "Hlavní titulky"
+
+#~ msgid "Disable Subtitles"
+#~ msgstr "Zakázat titulky"
+
+#~ msgid "Disable Secondary Subtitles"
+#~ msgstr "Zakázat sekundární titulky"
+
+#~ msgid "Load Subtitle File"
+#~ msgstr "Načíst soubor titulků"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "Neexistuje složka Obrázky ani domovská složka, kam by se daly ukládat "
+#~ "snímky obrazovky. Vyberte složku v Předvolbách."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "Do {folder} nelze ukládat: {error}. Vyberte jinou složku v Předvolbách."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Předvolby a vzhled se vrátí na výchozí hodnoty. Složky knihovny, "
+#~ "klávesové zkratky, hlasitost, náhodné přehrávání a úrovně hlasu a "
+#~ "ekvalizéru zůstanou zachovány. Výstup videa, Zvukový výstup a vlastní "
+#~ "volby mpv se projeví po opětovném otevření přehrávače."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Modul přehrávání se nepodařilo spustit: {error}. Zkontrolujte Předvolby → "
+#~ "Pokročilé → Volby mpv a poté přehrávač znovu otevřete."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "Video se nepodařilo spustit. Zkuste v Předvolbách automatický výstup "
+#~ "videa nebo zkontrolujte, zda je nainstalován mpv."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "Oblast videa je pro režim kompatibility příliš velká. Zmenšete okno nebo "
+#~ "v Předvolbách vyberte automatický výstup videa."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Snímek videa se nepodařilo zobrazit. Zkuste v Předvolbách automatický "
+#~ "výstup videa."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "Zvuk se na zvukovém výstupu nepodařilo spustit. Zkontrolujte, zda jsou "
+#~ "připojeny reproduktory nebo sluchátka, případně vyberte jiný Zvukový "
+#~ "výstup v Předvolbách a přehrávač znovu otevřete."
+
+#~ msgid "Lower the opacity for a softer shadow"
+#~ msgstr "Snižte krytí pro jemnější stín"
+
+#~ msgid "Menu Opacity"
+#~ msgstr "Průhlednost nabídky"
+
 #~ msgid "Volume Leveling"
 #~ msgstr "Vyrovnávání hlasitosti"
 
@@ -5335,9 +6535,6 @@ msgstr "Odebrat tento výstřih"
 
 #~ msgid "Cleaning quality"
 #~ msgstr "Kvalita čištění"
-
-#~ msgid "Faster"
-#~ msgstr "Rychlejší"
 
 #~ msgid "Better, slower"
 #~ msgstr "Lepší, pomalejší"
@@ -5354,59 +6551,23 @@ msgstr "Odebrat tento výstřih"
 #~ msgid "Quiet and loud media play at a similar volume"
 #~ msgstr "Tichá i hlasitá média se přehrávají s podobnou hlasitostí"
 
-#~ msgid "Toggle Shuffle"
-#~ msgstr "Přepnout náhodné pořadí"
-
 #~ msgid "Voice Enhancement"
 #~ msgstr "Vylepšení hlasu"
-
-#~ msgid "Export Playlist"
-#~ msgstr "Exportovat seznam skladeb"
-
-#~ msgid "Open File"
-#~ msgstr "Otevřít soubor"
-
-#~ msgid "Add to Playlist"
-#~ msgstr "Přidat do seznamu skladeb"
 
 #~ msgid "Add Music Folder"
 #~ msgstr "Přidat složku s hudbou"
 
-#~ msgid "Music Folders"
-#~ msgstr "Složky s hudbou"
-
-#~ msgid "Open Files"
-#~ msgstr "Otevřít soubory"
-
-#~ msgid "Rename Playlist"
-#~ msgstr "Přejmenovat seznam skladeb"
-
 #~ msgid "Play/Pause"
 #~ msgstr "Přehrát/Pozastavit"
-
-#~ msgid "Media Information"
-#~ msgstr "Informace o médiu"
-
-#~ msgid "Go to Time"
-#~ msgstr "Přejít na čas"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "Obrys a stín"
 
-#~ msgid "Seek Position"
-#~ msgstr "Pozice přetáčení"
-
 #~ msgid "Preset:"
 #~ msgstr "Předvolba:"
 
-#~ msgid "Add RSS Feed"
-#~ msgstr "Přidat kanál RSS"
-
 #~ msgid "This will permanently delete"
 #~ msgstr "Tímto trvale odstraníte"
-
-#~ msgid "Edit Cut"
-#~ msgstr "Upravit výstřih"
 
 #~ msgid "Clear cuts"
 #~ msgstr "Vymazat výstřihy"
@@ -5531,9 +6692,6 @@ msgstr "Odebrat tento výstřih"
 
 #~ msgid "Use current position"
 #~ msgstr "Použít aktuální pozici"
-
-#~ msgid "Play Next"
-#~ msgstr "Přehrát jako další"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "Upravit značky…"

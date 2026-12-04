@@ -1,4 +1,4 @@
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -15,7 +15,7 @@ pub(crate) fn build_playlist_empty_state(state: &Rc<BrowserState>) {
         let state = state.clone();
         move || add_files(&state)
     });
-    let folder = pill_button(&i18n("Choose from a folder"), &["pill"], {
+    let folder = pill_button(&i18n("Choose From a Folder"), &["pill"], {
         let state = state.clone();
         move || {
             state
@@ -27,7 +27,7 @@ pub(crate) fn build_playlist_empty_state(state: &Rc<BrowserState>) {
     build_status_page(
         state,
         "view-list-symbolic",
-        &i18n("Your playlist is empty"),
+        &i18n("Your Playlist Is Empty"),
         &i18n("Drop videos here, or pick them in a folder"),
         &[add, folder],
     );

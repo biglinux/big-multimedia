@@ -6,9 +6,9 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_widgets::layout::secondary_window::secondary_window;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
-use big_relm4_components::layout::secondary_window::secondary_window;
 use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
@@ -158,7 +158,7 @@ fn copyable_metadata_row(
 ) -> adw::ActionRow {
     BigCopyableDetailRow::new(
         // Values come from the file and its tags: "Tom & Jerry" is text.
-        BigCopyableDetailRowSpec::new(title, value, &labels.copy).selectable_subtitle(false),
+        BigCopyableDetailRowSpec::new(title, value, &labels.copy),
         Some(copyable_metadata_lines),
     )
     .into_row()
@@ -174,7 +174,7 @@ fn append_basic_group(
         .file_name()
         .map(|name| name.to_string_lossy().to_string())
         .unwrap_or_default();
-    copyable_metadata_lines.push(filename.clone());
+    copyable_metadata_lines.push_line(filename.clone());
 
     let group = BigPreferencesGroupSpec::new(&filename).build();
     if spec.file_path.parent().is_some() {
@@ -397,8 +397,8 @@ fn append_audio_stream_rows(
 }
 
 fn push_section_header(copyable_metadata_lines: &CopyableMetadataLines, title: &str) {
-    copyable_metadata_lines.push(String::new());
-    copyable_metadata_lines.push(format!("[{title}]"));
+    copyable_metadata_lines.push_line("");
+    copyable_metadata_lines.push_line(format!("[{title}]"));
 }
 
 /// Classify `height` into the marketing labels `SD`/`HD`/`FHD`/`4K`/`8K`.
@@ -435,7 +435,7 @@ pub fn format_fps(raw: &str) -> String {
         return format!("{raw} fps");
     };
     if d > 0.0 {
-        format!("{:.2} fps", n / d)
+        format!("{} fps", crate::text::decimal_text(n / d, 2))
     } else {
         format!("{raw} fps")
     }

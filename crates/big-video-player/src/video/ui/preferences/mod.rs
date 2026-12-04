@@ -1,18 +1,24 @@
-//! Video player preferences: a native `adw::PreferencesDialog` with General,
-//! Video, Audio, Subtitles and Advanced pages. Rows persist to
+//! Video player preferences: one window with a sidebar of General, Video,
+//! Audio, Subtitles, Appearance, Bar Buttons and Advanced. Rows persist to
 //! `crate::settings` and, when a player is running, apply to mpv at once.
 //! Technical options live on the Advanced page instead of behind a mode switch.
 
 use adw::prelude::*;
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_gtk_kit::tooltip;
+use big_player_ui::appearance::create_video_colors_page;
 use big_player_ui::audio_preferences::create_player_audio_page;
+use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
+use crate::video::ui::appearance::layout::{add_layout_groups, create_buttons_page};
 use big_player_ui::preference_rows::{
-    add_combo_row, add_entry_row, add_index_combo_row, add_mpv_color_row, add_spin_double_row,
-    add_spin_int_row, add_switch_row,
+    add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row, add_spin_int_row,
+    add_switch_row,
 };
 
 mod advanced;
@@ -20,34 +26,29 @@ pub(crate) mod general;
 mod subtitles;
 mod video;
 
-/// Present the preferences over `parent`. `mpv` is `None` before playback
-/// starts; rows then only store their value. `volume_max_changed` fires after
-/// mpv took a new Maximum Volume. `on_restore_defaults` receives the dialog so
-/// the confirmation can stack on it and close it afterwards.
-/// Returns the presented dialog, for callers that react to it closing.
+/// The category the window opens at.
+#[derive(Clone, Copy)]
+pub enum OpenAt {
+    General,
+    Subtitles,
+}
+
+/// Present the preferences over `parent`, at `open_at`. `mpv` is `None` before
+/// playback starts; rows then only store their value. `volume_max_changed`
+/// fires after mpv took a new Maximum Volume, `appearance_changed` after a
+/// color, shape or bar button row changed. `on_restore_defaults` receives the
+/// window so the confirmation can stack on it and close it afterwards.
+/// Returns the presented window, for callers that react to it closing.
 pub fn show_preferences(
-    parent: &impl IsA<gtk::Widget>,
+    parent: &adw::ApplicationWindow,
     settings: &Settings,
     mpv: Option<Arc<MpvBackend>>,
+    open_at: OpenAt,
     volume_max_changed: impl Fn() + 'static,
-    on_restore_defaults: impl Fn(&adw::PreferencesDialog) + 'static,
-) -> adw::PreferencesDialog {
+    appearance_changed: impl Fn() + 'static,
+    on_restore_defaults: impl Fn(&gtk::Window) + 'static,
+) -> adw::Window {
     let mpv = mpv.as_ref();
-    let dialog = adw::PreferencesDialog::builder()
-        .title(i18n("Preferences"))
-        .search_enabled(true)
-        .content_width(720)
-        .content_height(760)
-        .build();
-
-    let restore = {
-        let dialog = dialog.downgrade();
-        move || {
-            if let Some(dialog) = dialog.upgrade() {
-                on_restore_defaults(&dialog);
-            }
-        }
-    };
     let (advanced_page, refresh_preset_rows) = advanced::page(settings, mpv);
     let audio_page = create_player_audio_page(
         settings,
@@ -57,23 +58,67 @@ pub fn show_preferences(
             volume_max_changed,
         ),
     );
-    let pages = [
-        general::page(settings, mpv, restore),
-        video::page(settings, mpv, refresh_preset_rows),
-        audio_page,
-        subtitles::page(settings, mpv),
-        advanced_page,
-    ];
-    for page in &pages {
-        crate::settings::attach_save_status_banner(page, settings);
-        dialog.add(page);
-    }
-    dialog.present(Some(parent));
-    dialog
+    let appearance_changed: Rc<dyn Fn()> = Rc::new(appearance_changed);
+    let appearance_page = create_video_colors_page(settings, &appearance_changed);
+    add_layout_groups(&appearance_page, settings, &appearance_changed);
+    let general_page = general::page(settings, mpv, on_restore_defaults);
+    let subtitles_page = subtitles::page(settings, mpv);
+    let start = match open_at {
+        OpenAt::General => general_page.clone(),
+        OpenAt::Subtitles => subtitles_page.clone(),
+    };
+    let categories = [
+        (i18n("General"), "preferences-system-symbolic", general_page),
+        (
+            i18n("Video"),
+            "video-display-symbolic",
+            video::page(settings, mpv, refresh_preset_rows),
+        ),
+        (i18n("Audio"), "audio-speakers-symbolic", audio_page),
+        (
+            i18n("Subtitles"),
+            "media-view-subtitles-symbolic",
+            subtitles_page,
+        ),
+        (
+            i18n("Appearance"),
+            "preferences-desktop-appearance-symbolic",
+            appearance_page,
+        ),
+        (
+            i18n("Bar Buttons"),
+            "view-more-horizontal-symbolic",
+            create_buttons_page(settings, &appearance_changed),
+        ),
+        (
+            i18n("Advanced"),
+            "applications-utilities-symbolic",
+            advanced_page,
+        ),
+    ]
+    .map(|(title, icon_name, page)| {
+        crate::settings::attach_save_status_banner(&page, settings);
+        PreferencesCategory {
+            title,
+            icon_name,
+            page,
+        }
+    });
+    show_preferences_window(
+        parent,
+        settings,
+        (
+            keys::PREFERENCES_WINDOW_WIDTH,
+            keys::PREFERENCES_WINDOW_HEIGHT,
+        ),
+        (860, 640),
+        categories.into(),
+        &start,
+    )
 }
 
 /// Hand every stored preference to a freshly started player. The rows only
-/// push values while the dialog is open, so without this a restart silently
+/// push values while the window is open, so without this a restart silently
 /// fell back to mpv's defaults. Keep this list in step with the pages.
 pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     // The preset first: the individual rows below may refine what it set.
@@ -99,24 +144,16 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     // Subtitles
     mpv.set_preferred_sub_lang(&s.get_string(keys::PREFERRED_SUB_LANG));
     mpv.set_sub_auto(&s.get_string(keys::SUB_AUTO));
-    mpv.set_sub_font(&s.get_string(keys::SUB_FONT));
-    mpv.set_sub_font_size(i64::from(s.get_int(keys::SUBTITLE_FONT_SIZE)));
-    mpv.set_sub_bold(s.get_bool(keys::SUB_BOLD));
-    mpv.set_sub_color(&s.get_string(keys::SUB_COLOR));
-    mpv.set_sub_border_style(&s.get_string(keys::SUB_BORDER_STYLE));
-    mpv.set_sub_border_size(s.get_double(keys::SUB_BORDER_SIZE));
-    mpv.set_sub_border_color(&s.get_string(keys::SUB_BORDER_COLOR));
-    mpv.set_sub_shadow_offset(s.get_double(keys::SUB_SHADOW_OFFSET));
-    mpv.set_sub_shadow_color(&s.get_string(keys::SUB_SHADOW_COLOR));
+    crate::video::ui::track_options::apply_saved_subtitle_style(mpv, s);
     mpv.set_sub_margin_y(i64::from(s.get_int(keys::SUB_MARGIN_Y)));
     mpv.set_sub_scale_with_window(s.get_bool(keys::SUB_SCALE_WITH_WINDOW));
     mpv.set_sub_ass_scale_with_window(s.get_bool(keys::SUB_ASS_SCALE_WITH_WINDOW));
     mpv.set_sub_filter_sdh(s.get_bool(keys::SUB_FILTER_SDH));
     mpv.set_sub_filter_sdh_harder(s.get_bool(keys::SUB_FILTER_SDH_HARDER));
-    mpv.set_sub_gauss(s.get_double(keys::SUB_GAUSS));
-    mpv.set_sub_gray(s.get_bool(keys::SUB_GRAY));
 
     // Advanced
+    mpv.set_sub_gauss(s.get_double(keys::SUB_GAUSS));
+    mpv.set_sub_gray(s.get_bool(keys::SUB_GRAY));
     mpv.set_tone_mapping(&s.get_string(keys::TONE_MAPPING));
     mpv.set_hdr_compute_peak(s.get_bool(keys::HDR_COMPUTE_PEAK));
     mpv.set_target_peak(i64::from(s.get_int(keys::TARGET_PEAK)));
@@ -132,7 +169,7 @@ pub fn apply_saved_preferences(mpv: &MpvBackend, s: &Settings) {
     mpv.set_screenshot_tag_colorspace(s.get_bool(keys::SCREENSHOT_TAG_COLORSPACE));
     mpv.set_screenshot_high_bit_depth(s.get_bool(keys::SCREENSHOT_HIGH_BIT_DEPTH));
     mpv.set_glsl_shaders(&s.get_string(keys::GLSL_SHADERS));
-    crate::video::ui::filters::apply_saved_enhancements(mpv, s);
+    crate::video::ui::filters::apply_saved_enhancement(mpv, s);
 }
 
 /// Forward a row's new value to the running player, if there is one.
@@ -157,6 +194,94 @@ fn live_str(
     move |value| {
         if let Some(mpv) = &mpv {
             apply(mpv, value);
+        }
+    }
+}
+
+/// What a [`path_row`] shows and asks.
+struct PathRowSpec {
+    title: String,
+    /// The subtitle while no path is stored.
+    unset: String,
+    choose_icon: &'static str,
+    choose_tooltip: String,
+    clear_tooltip: String,
+    /// Builds the chooser each time the choose button is pressed.
+    request: fn() -> FileRequest,
+}
+
+/// A row showing the path stored in `key`, with a button that picks another
+/// one and a button, shown while a path is stored, that clears it. `on_change`
+/// gets each stored value, empty when cleared.
+fn path_row(
+    spec: PathRowSpec,
+    key: keys::StringKey,
+    settings: &Settings,
+    on_change: impl Fn(&str) + 'static,
+) -> adw::ActionRow {
+    let row = adw::ActionRow::builder().title(&spec.title).build();
+    let choose = tooltip::icon_button(
+        spec.choose_icon,
+        &spec.choose_tooltip,
+        &["image-button", "flat"],
+    );
+    let clear = tooltip::icon_button(
+        "edit-undo-symbolic",
+        &spec.clear_tooltip,
+        &["image-button", "flat"],
+    );
+    choose.set_valign(gtk::Align::Center);
+    clear.set_valign(gtk::Align::Center);
+    row.add_suffix(&clear);
+    row.add_suffix(&choose);
+    row.set_activatable_widget(Some(&choose));
+
+    let show = path_display(&row, &clear, spec.unset);
+    show(&settings.get_string(key));
+
+    let save = {
+        let settings = settings.clone();
+        Rc::new(move |path: &str| {
+            let _ = settings.put_string(key, path);
+            show(path);
+            on_change(path);
+        })
+    };
+    {
+        let save = save.clone();
+        clear.connect_clicked(move |_| save(""));
+    }
+    let request = spec.request;
+    choose.connect_clicked(move |button| {
+        let parent = button.root().and_downcast::<gtk::Window>();
+        let save = save.clone();
+        file_dialog::present(parent.as_ref(), request(), move |answer| {
+            // The setting holds text; a path that is not UTF-8 cannot be stored.
+            if let Some(path) = file_dialog::local_path(answer)
+                && let Some(path) = path.to_str()
+            {
+                save(path);
+            }
+        });
+    });
+    row
+}
+
+/// Show `path` as `row`'s subtitle, `unset` when empty, with `clear` only
+/// while there is a path to clear.
+fn path_display(row: &adw::ActionRow, clear: &gtk::Button, unset: String) -> impl Fn(&str) + use<> {
+    let row = row.downgrade();
+    let clear = clear.downgrade();
+    move |path: &str| {
+        if let Some(row) = row.upgrade() {
+            row.set_subtitle(&if path.is_empty() {
+                unset.clone()
+            } else {
+                glib::markup_escape_text(path).to_string()
+            });
+        }
+        if let Some(clear) = clear.upgrade() {
+            clear.set_visible(!path.is_empty());
         }
     }
 }

@@ -1,7 +1,8 @@
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 
 use super::panel::PanelPage;
 use super::*;
+use crate::video::ui::track_options::{AudioPage, SubtitlePage};
 
 pub(super) fn install_window_actions(
     // The `win.*` actions are inserted on the content Root so they
@@ -24,7 +25,6 @@ pub(super) fn install_window_actions(
             VideoShellInput::TogglePlaylistSidebar
         }),
         ("preferences", || VideoShellInput::ShowPreferences),
-        ("appearance", || VideoShellInput::ShowAppearance),
         ("restore-defaults", || VideoShellInput::ShowRestoreDefaults),
         ("settings", || VideoShellInput::TogglePanel),
         ("filters", || VideoShellInput::ShowPanel(PanelPage::Effects)),
@@ -36,8 +36,20 @@ pub(super) fn install_window_actions(
         ("show-framing", || {
             VideoShellInput::ShowPanel(PanelPage::Framing)
         }),
-        ("show-sound", || {
-            VideoShellInput::ShowPanel(PanelPage::Sound)
+        ("audio-options", || {
+            VideoShellInput::ShowAudioOptions(AudioPage::Equalizer)
+        }),
+        ("audio-sync", || {
+            VideoShellInput::ShowAudioOptions(AudioPage::Sync)
+        }),
+        ("subtitle-options", || {
+            VideoShellInput::ShowSubtitleOptions(SubtitlePage::Style)
+        }),
+        ("subtitle-sync", || {
+            VideoShellInput::ShowSubtitleOptions(SubtitlePage::Sync)
+        }),
+        ("preferences-subtitle-style", || {
+            VideoShellInput::ShowSubtitleStyleFromPreferences
         }),
         ("ytdl-quality", || VideoShellInput::ShowYtdlQuality),
         ("media-info", || VideoShellInput::ShowMediaInfo),
@@ -53,31 +65,21 @@ pub(super) fn install_window_actions(
         ("sleep-timer", || {
             VideoShellInput::ShowPanel(PanelPage::SleepTimer)
         }),
-        ("trim", || VideoShellInput::EnterTrimMode),
-        ("trim-mark", || VideoShellInput::TrimMark),
-        ("trim-exit", || VideoShellInput::ExitTrimMode),
-        ("extract-audio", || VideoShellInput::ExtractAudio),
-        ("convert", || VideoShellInput::Convert),
+        ("edit", || {
+            VideoShellInput::Edit(super::edit::EditAction::Toggle)
+        }),
     ];
     for (name, message) in pairs {
         let sender = sender.clone();
         let message = *message;
-        big_app_kit::desktop::install_action(&actions, name, move || sender.input(message()));
+        big_media_app::desktop::install_action(&actions, name, move || {
+            let _ = sender.input_sender().send(message());
+        });
     }
     // Stream Quality (yt-dlp format picker) only applies to online/streamed
     // media: start disabled; the shell enables it on a remote `FileLoaded` and
     // disables it again for local files (see playback.rs). Grays the menu entry.
     set_action_enabled(&actions, "ytdl-quality", false);
-    // Cutting and converting happen in the converter GUIs; grey out what they
-    // cannot receive because the GUI is not installed.
-    let video_converter = converter_handoff::is_installed(converter_handoff::VIDEO_CONVERTER);
-    set_action_enabled(&actions, "trim", video_converter);
-    set_action_enabled(&actions, "convert", video_converter);
-    set_action_enabled(
-        &actions,
-        "extract-audio",
-        converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER),
-    );
 
     content.insert_action_group("win", Some(&actions));
     actions
@@ -123,7 +125,7 @@ pub(super) fn build_welcome_screen(sender: &ComponentSender<VideoShell>) -> gtk:
         .spacing(10)
         .margin_top(24)
         .build();
-    let open_file = welcome_button("folder-open-symbolic", &i18n("Open file"), sender, || {
+    let open_file = welcome_button("folder-open-symbolic", &i18n("Open File"), sender, || {
         VideoShellInput::ShowOpenFile
     });
     welcome_button_row.append(&open_file);
@@ -157,7 +159,9 @@ fn welcome_button(
     );
     button.set_halign(gtk::Align::Center);
     let sender = sender.clone();
-    button.connect_clicked(move |_| sender.input(message()));
+    button.connect_clicked(move |_| {
+        let _ = sender.input_sender().send(message());
+    });
     button
 }
 
@@ -238,19 +242,24 @@ pub(super) fn toggle_keep_above(support: KeepAbove) {
             });
         }
         KeepAbove::Wmctrl => {
-            use big_app_kit::subprocess::BigSubprocessSpec;
-            big_media_components::player_chrome::spawn_blocking_task(move || {
-                let toggled = BigSubprocessSpec::builder()
-                    .program("wmctrl")
-                    .args(["-r", ":ACTIVE:", "-b", "toggle,above"])
-                    .build()
-                    .run();
-                match toggled {
-                    Ok(output) if output.status.success() => {}
-                    Ok(output) => log::warn!("keep above: wmctrl exited with {}", output.status),
-                    Err(error) => log::warn!("keep above: wmctrl did not run: {error}"),
-                }
-            });
+            use big_os_kit::subprocess::BigSubprocessSpec;
+            big_media_components::player_chrome::spawn_blocking_result(
+                move || {
+                    let toggled = BigSubprocessSpec::builder()
+                        .program("wmctrl")
+                        .args(["-r", ":ACTIVE:", "-b", "toggle,above"])
+                        .build()
+                        .run();
+                    match toggled {
+                        Ok(output) if output.status.success() => {}
+                        Ok(output) => {
+                            log::warn!("keep above: wmctrl exited with {:?}", output.status.code());
+                        }
+                        Err(error) => log::warn!("keep above: wmctrl did not run: {error}"),
+                    }
+                },
+                |()| {},
+            );
         }
     }
 }

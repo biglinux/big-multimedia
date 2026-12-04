@@ -1,5 +1,5 @@
 use super::*;
-use big_app_kit::mpris::LoopStatus;
+use big_media_app::mpris::LoopStatus;
 
 impl AudioShell {
     pub(super) fn handle_mpris_command(

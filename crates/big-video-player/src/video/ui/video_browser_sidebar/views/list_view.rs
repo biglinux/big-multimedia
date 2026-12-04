@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use super::super::BrowserState;
-use super::model::{build_filter, build_store, finish_view};
+use super::model::{build_selection, child_factory, finish_list_view};
 use super::rows::{
     RowMarks, attach_context_menu, attach_context_menu_keys, folder_row_name, mark_unbound_rows,
     set_accent, video_row_name,
@@ -14,64 +14,13 @@ use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 /// ListView factory: icon + name + a metadata caption line per row.
 pub(crate) fn build_list_view(
     state: &Rc<BrowserState>,
-    items: &[String],
-    recursive_on: bool,
-    folder: Option<&String>,
+    store: gio::ListStore,
+    folder_count: u32,
 ) -> gtk::ScrolledWindow {
-    let (store, folder_count) =
-        build_store(items, recursive_on, folder, &state.subfolders.borrow());
-    let filter = build_filter(state);
-    let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-    let selection = gtk::SingleSelection::builder()
-        .model(&model)
-        .autoselect(false)
-        .can_unselect(true)
-        .build();
+    let (selection, filter) = build_selection(state, &store);
 
-    let factory = gtk::SignalListItemFactory::new();
+    let factory = child_factory(state, build_list_row);
     let generation = state.scan_generation.get();
-
-    factory.connect_setup({
-        let state = state.clone();
-        move |_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-                return;
-            };
-            let row = gtk::Box::new(gtk::Orientation::Vertical, 0);
-
-            let hbox = gtk::Box::builder()
-                .spacing(8)
-                .margin_start(8)
-                .margin_end(8)
-                .margin_top(6)
-                .margin_bottom(2)
-                .build();
-            let icon = gtk::Image::builder()
-                .icon_name("video-x-generic-symbolic")
-                .pixel_size(16)
-                .build();
-            hbox.append(&icon);
-            let label = gtk::Label::builder()
-                .halign(gtk::Align::Start)
-                .hexpand(true)
-                .ellipsize(gtk::pango::EllipsizeMode::End)
-                .build();
-            hbox.append(&label);
-            row.append(&hbox);
-
-            let meta = gtk::Label::builder()
-                .halign(gtk::Align::Start)
-                .margin_start(32)
-                .margin_end(8)
-                .margin_bottom(4)
-                .css_classes(["dim-label", "caption"])
-                .build();
-            row.append(&meta);
-
-            attach_context_menu(&state, &row);
-            item.set_child(Some(&row));
-        }
-    });
 
     factory.connect_bind({
         let state = state.clone();
@@ -150,29 +99,7 @@ pub(crate) fn build_list_view(
     attach_context_menu_keys(state, &list);
     list.set_single_click_activate(true);
     list.add_css_class("navigation-sidebar");
-    list.connect_activate({
-        let state = state.clone();
-        move |lv, pos| {
-            if let Some(model) = lv.model() {
-                state.activate(&model, pos);
-            }
-        }
-    });
-
-    let list_weak = list.downgrade();
-    finish_view(
-        state,
-        &list,
-        &selection,
-        store,
-        filter,
-        folder_count,
-        move |target| {
-            if let Some(lv) = list_weak.upgrade() {
-                lv.scroll_to(target, gtk::ListScrollFlags::FOCUS, None);
-            }
-        },
-    )
+    finish_list_view(state, &list, &selection, store, filter, folder_count)
 }
 
 /// Probe a video's metadata off-thread; paint the caption only if the row still
@@ -198,4 +125,41 @@ fn spawn_meta_probe(
             }
         }
     });
+}
+
+/// A row: icon and name, with a metadata caption line below.
+fn build_list_row(state: &Rc<BrowserState>) -> gtk::Box {
+    let row = gtk::Box::new(gtk::Orientation::Vertical, 0);
+
+    let hbox = gtk::Box::builder()
+        .spacing(8)
+        .margin_start(8)
+        .margin_end(8)
+        .margin_top(6)
+        .margin_bottom(2)
+        .build();
+    let icon = gtk::Image::builder()
+        .icon_name("video-x-generic-symbolic")
+        .pixel_size(16)
+        .build();
+    hbox.append(&icon);
+    let label = gtk::Label::builder()
+        .halign(gtk::Align::Start)
+        .hexpand(true)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .build();
+    hbox.append(&label);
+    row.append(&hbox);
+
+    let meta = gtk::Label::builder()
+        .halign(gtk::Align::Start)
+        .margin_start(32)
+        .margin_end(8)
+        .margin_bottom(4)
+        .css_classes(["dim-label", "caption"])
+        .build();
+    row.append(&meta);
+
+    attach_context_menu(state, &row);
+    row
 }

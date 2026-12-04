@@ -14,7 +14,7 @@ use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 /// by the video rows. Returns the store and the leading folder-row count. The
 /// `subfolders` come from `BrowserState` (enumerated off the main thread by the
 /// folder scan) so this never does a blocking `read_dir` on the GTK loop.
-pub(super) fn build_store(
+pub(crate) fn build_store(
     items: &[String],
     recursive_on: bool,
     folder: Option<&String>,
@@ -38,8 +38,7 @@ pub(super) fn build_store(
         for sub in subfolders {
             let name = Path::new(sub)
                 .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|n| n.to_string_lossy().into_owned());
             store.append(&glib::BoxedAnyObject::new(PlaylistEntry {
                 path: sub.clone(),
                 kind: EntryKind::Folder,
@@ -61,9 +60,41 @@ pub(super) fn build_store(
     (store, folder_count)
 }
 
+/// The views' selection over `store` through the browser's filter, returned
+/// with it: nothing is chosen until the person chooses, and a chosen row can
+/// be let go.
+pub(super) fn build_selection(
+    state: &Rc<BrowserState>,
+    store: &gio::ListStore,
+) -> (gtk::SingleSelection, gtk::CustomFilter) {
+    let filter = build_filter(state);
+    let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
+    let selection = gtk::SingleSelection::builder()
+        .model(&model)
+        .autoselect(false)
+        .can_unselect(true)
+        .build();
+    (selection, filter)
+}
+
+/// A factory that gives each list item the child `build_child` makes.
+pub(super) fn child_factory<W: IsA<gtk::Widget>>(
+    state: &Rc<BrowserState>,
+    build_child: fn(&Rc<BrowserState>) -> W,
+) -> gtk::SignalListItemFactory {
+    let factory = gtk::SignalListItemFactory::new();
+    let state = state.clone();
+    factory.connect_setup(move |_, item| {
+        if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
+            item.set_child(Some(&build_child(&state)));
+        }
+    });
+    factory
+}
+
 /// Custom filter combining the kind chip and the fuzzy search query. The
 /// state keeps this filter, so the filter holds the state weakly.
-pub(super) fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
+fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
     let state = Rc::downgrade(state);
     gtk::CustomFilter::new(move |obj| {
         let (Some(state), Some(entry_object)) =
@@ -88,6 +119,40 @@ pub(super) fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
             }
         }
     })
+}
+
+/// [`finish_view`] for a list: a click plays the row, and the current entry
+/// is scrolled into view.
+pub(super) fn finish_list_view(
+    state: &Rc<BrowserState>,
+    list: &gtk::ListView,
+    selection: &gtk::SingleSelection,
+    store: gio::ListStore,
+    filter: gtk::CustomFilter,
+    folder_count: u32,
+) -> gtk::ScrolledWindow {
+    list.connect_activate({
+        let state = state.clone();
+        move |list, pos| {
+            if let Some(model) = list.model() {
+                state.activate(&model, pos);
+            }
+        }
+    });
+    let list_weak = list.downgrade();
+    finish_view(
+        state,
+        list,
+        selection,
+        store,
+        filter,
+        folder_count,
+        move |target| {
+            if let Some(list) = list_weak.upgrade() {
+                list.scroll_to(target, gtk::ListScrollFlags::FOCUS, None);
+            }
+        },
+    )
 }
 
 /// Wire a selection model + scroll-to-current onto a freshly built view, and

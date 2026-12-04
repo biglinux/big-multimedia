@@ -13,6 +13,7 @@ use crate::settings::keys;
 use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
 
 mod equalizer;
+mod response_curve;
 mod voice_strength;
 
 pub use equalizer::{
@@ -228,7 +229,7 @@ fn append_voice_only(
     // The denoiser mutes what its voice detector does not take for a voice:
     // music, noise and the silence between words.
     let voice_only = switch_line(
-        &i18n("Only voices"),
+        &i18n("Only Voices"),
         settings.get_bool(keys::NOISE_VOICE_ONLY),
     );
     panel.append(&voice_only.0);
@@ -241,15 +242,9 @@ fn append_voice_only(
             .build(),
     );
 
-    let names = [
-        i18n("Very sensitive"),
-        i18n("Sensitive"),
-        i18n("Normal"),
-        i18n("Strict"),
-        i18n("Very strict"),
-    ];
+    let names = voice_level_names();
     let level = i32::from(settings.noise_voice_sensitivity());
-    let (heading, level_name, scale) = detection_controls(level, &names);
+    let (heading, level_name, scale) = voice_detection_controls(level, &names);
     let detection = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .sensitive(voice_only.1.is_active())
@@ -287,8 +282,26 @@ fn append_voice_only(
     }
 }
 
-/// The detection heading, which names `level`, and its five-step scale.
-fn detection_controls(level: i32, names: &[String; 5]) -> (gtk::Box, gtk::Label, gtk::Scale) {
+/// The voice detector's sensitivity levels by name, from 1, very sensitive,
+/// to 5, very strict.
+#[must_use]
+pub fn voice_level_names() -> [String; 5] {
+    [
+        i18n("Very sensitive"),
+        i18n("Sensitive"),
+        i18n("Normal"),
+        i18n("Strict"),
+        i18n("Very strict"),
+    ]
+}
+
+/// The "Voice detection" heading, which names `level` (1 to 5) from `names`,
+/// and its five-step scale.
+#[must_use]
+pub fn voice_detection_controls(
+    level: i32,
+    names: &[String; 5],
+) -> (gtk::Box, gtk::Label, gtk::Scale) {
     let level_name = gtk::Label::builder()
         .label(names[(level - 1) as usize].as_str())
         .css_classes(["dim-label"])
@@ -302,7 +315,7 @@ fn detection_controls(level: i32, names: &[String; 5]) -> (gtk::Box, gtk::Label,
             .build(),
     );
     heading.append(&level_name);
-    let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 1.0, 5.0, 1.0);
+    let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 1.0, 5.0, 1.0);
     scale.set_round_digits(0);
     scale.set_draw_value(false);
     scale.set_value(f64::from(level));
@@ -325,11 +338,7 @@ fn switch_line(label: &str, active: bool) -> (gtk::Box, gtk::Switch) {
             .hexpand(true)
             .build(),
     );
-    let switch = gtk::Switch::builder()
-        .active(active)
-        .valign(gtk::Align::Center)
-        .build();
-    switch.update_property(&[gtk::accessible::Property::Label(label)]);
+    let switch = big_relm4_components::input::switch::named_switch(active, label);
     line.append(&switch);
     (line, switch)
 }

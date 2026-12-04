@@ -17,8 +17,8 @@ use relm4::{Component, ComponentParts, ComponentSender};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use big_app_kit::mpris::PlaybackStatus;
-use big_relm4_components::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
+use big_media_app::mpris::PlaybackStatus;
+use big_media_widgets::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
 
 use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, track_of};
 use crate::audio::ui::{
@@ -233,7 +233,7 @@ pub enum PlaylistPanelOutput {
         /// Dropped filesystem paths.
         paths: Vec<String>,
     },
-    /// First-run "Open files" picker chose audio files; shell imports + plays.
+    /// First-run "Open Files" picker chose audio files; shell imports + plays.
     OpenFiles(Vec<String>),
     /// Persist the queue column widths (`key=width,…`); the shell writes the
     /// settings key. Debounced to one emission per resize gesture.
@@ -272,6 +272,8 @@ pub struct PlaylistPanel {
     radio_card: playlist_chrome::RadioCard,
     /// The list's page, dimmed under the radio card.
     page: gtk::Box,
+    /// The main menu's queue actions: save, remove duplicates, clear.
+    queue_actions: gio::SimpleActionGroup,
 }
 
 impl PlaylistPanel {
@@ -312,8 +314,17 @@ impl PlaylistPanel {
         self.list
             .header
             .set_visible(!empty && !self.loading_episodes);
-        // Nothing to play from an empty list.
+        // Nothing to play, save, sort out or clear in an empty list.
         self.radio_card.play_list.set_visible(!empty);
+        for name in self.queue_actions.list_actions() {
+            if let Some(action) = self
+                .queue_actions
+                .lookup_action(&name)
+                .and_downcast::<gio::SimpleAction>()
+            {
+                action.set_enabled(!empty);
+            }
+        }
         if self.loading_episodes || (empty && self.restoring) {
             let title = if self.loading_episodes {
                 i18n("Loading episodes…")
@@ -397,13 +408,9 @@ fn queue_behavior(
                 let _ = out.output(PlaylistPanelOutput::ReorderTrack { from, to });
                 return true;
             }
-            let paths: Vec<String> = big_app_kit::widgets::drop_paths_from_value(value)
-                .into_iter()
-                .map(|path| path.to_string_lossy().into_owned())
-                .collect();
-            if paths.is_empty() {
+            let Some(paths) = big_media_app::widgets::drop_text_paths(value) else {
                 return false;
-            }
+            };
             let insert_pos = target.map_or(count, |at| at as usize);
             let _ = out.output(PlaylistPanelOutput::DropPaths { insert_pos, paths });
             true
@@ -505,7 +512,8 @@ impl Component for PlaylistPanel {
             .build();
         let page = list.page(&scroll);
 
-        let (toolbar, header_label) = playlist_chrome::build_toolbar(&sender, &split_view);
+        let (toolbar, header_label, queue_actions) =
+            playlist_chrome::build_toolbar(&sender, &split_view);
         root.add_top_bar(&toolbar);
         let radio_card = playlist_chrome::build_radio_card(&sender);
         let content = gtk::Overlay::new();
@@ -528,6 +536,7 @@ impl Component for PlaylistPanel {
             loading_episodes: false,
             radio_card,
             page,
+            queue_actions,
         };
         // Empty queue at boot → show loading until the shell pushes the saved
         // queue or reports there is none.

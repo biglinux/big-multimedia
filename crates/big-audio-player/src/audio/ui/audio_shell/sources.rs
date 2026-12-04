@@ -3,10 +3,8 @@ use super::queue_state::{
     swap_queue_for_tab,
 };
 use super::*;
-use big_relm4_components::layout::{
-    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
-};
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_relm4_components::layout::dialog_page::BigDialogPage;
 
 impl AudioShell {
     pub(super) fn handle_files(&mut self, out: FileBrowserOutput, sender: &ComponentSender<Self>) {
@@ -225,16 +223,14 @@ impl AudioShell {
         if self.report_missing_engine() {
             return;
         }
-        let Some(music_dir) = big_os_kit::xdg_dirs::user_dir(big_os_kit::xdg_dirs::UserDir::Music)
-            .or_else(|| big_os_kit::xdg_dirs::home_dir().map(|home| home.join("Music")))
-        else {
+        let Some(music_dir) = music_dir() else {
             self.notify(&i18n(
                 "There is no Music or home folder to save recordings in.",
             ));
             return;
         };
         let rec_dir = music_dir.join("Radio Recordings");
-        let safe_name = big_app_kit::files::sanitize_filename_stem_preserve_unicode(
+        let safe_name = big_media_app::files::sanitize_filename_stem_preserve_unicode(
             &self.radio_station_name,
             "radio",
         );
@@ -436,16 +432,20 @@ struct RecordingSavedPaths {
     folder_name: String,
 }
 
+/// The person's Music folder, or `Music` in their home when XDG names none.
+pub(super) fn music_dir() -> Option<PathBuf> {
+    big_os_kit::settings::user_dir(big_os_kit::settings::UserDir::Music)
+        .or_else(|| big_os_kit::settings::home_dir().map(|home| home.join("Music")))
+}
+
 fn recording_saved_paths(path: &Path) -> RecordingSavedPaths {
     RecordingSavedPaths {
         file_name: path
             .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+            .map_or_default(|name| name.to_string_lossy().into_owned()),
         folder_name: path
             .parent()
-            .map(|folder| folder.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+            .map_or_default(|folder| folder.to_string_lossy().into_owned()),
     }
 }
 
@@ -460,8 +460,8 @@ fn recording_metadata_has_content(is_file: bool, byte_len: u64) -> bool {
 
 fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf) {
     let saved_paths = recording_saved_paths(&path);
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Recording saved"))
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
+        .title(i18n("Recording Saved"))
         .content_width(460)
         .content_height(340)
         .build();
@@ -486,14 +486,14 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
         .build();
     page.content().append(&open_folder_button);
 
-    let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Close"), i18n("Open file")));
+    let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Close"), i18n("Open File")));
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
 
     let folder_path = path.clone();
     let dialog_weak = dialog.downgrade();
     open_folder_button.connect_clicked(move |_| {
-        big_app_kit::desktop::open_containing_folder(&folder_path);
+        big_media_app::desktop::open_containing_folder(&folder_path);
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }
@@ -502,20 +502,15 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
     let file_path = path;
     let dialog_weak = dialog.downgrade();
     footer.accept_button().connect_clicked(move |_| {
-        big_app_kit::desktop::open_file(&file_path);
+        big_media_app::desktop::open_file(&file_path);
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }
     });
 
-    let dialog_weak = dialog.downgrade();
-    footer.cancel_button().connect_clicked(move |_| {
-        if let Some(dialog) = dialog_weak.upgrade() {
-            dialog.close();
-        }
-    });
+    footer.close_on_cancel(&dialog);
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// A failed station write keeps the shown list and says so; a successful one rereads it.

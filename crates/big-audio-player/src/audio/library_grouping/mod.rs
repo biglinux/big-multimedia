@@ -157,7 +157,7 @@ mod tests {
         let all = AgeFilter::all();
         assert_eq!(all.len(), 6);
         for a in all {
-            assert!(!a.display_name_msgid().is_empty());
+            assert_ne!(a.display_name_msgid(), "");
         }
     }
 

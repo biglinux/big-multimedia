@@ -8,6 +8,8 @@
 //! `decimal_compact` for queue rows, `decimal_detailed` for metadata
 //! panels, and `binary_transfer` for download progress.
 
+use crate::text::decimal_text;
+
 const KIB: u64 = 1024;
 const MIB: u64 = KIB * 1024;
 const GIB: u64 = MIB * 1024;
@@ -30,9 +32,9 @@ const GIB: u64 = MIB * 1024;
 #[must_use]
 pub fn decimal_compact(bytes: u64) -> String {
     if bytes >= GIB {
-        format!("{:.1} GB", bytes as f64 / GIB as f64)
+        format!("{} GB", decimal_text(bytes as f64 / GIB as f64, 1))
     } else if bytes >= MIB {
-        format!("{:.1} MB", bytes as f64 / MIB as f64)
+        format!("{} MB", decimal_text(bytes as f64 / MIB as f64, 1))
     } else if bytes >= KIB {
         format!("{:.0} KB", bytes as f64 / KIB as f64)
     } else {
@@ -48,11 +50,11 @@ pub fn decimal_compact(bytes: u64) -> String {
 #[must_use]
 pub fn decimal_detailed(bytes: u64) -> String {
     if bytes >= GIB {
-        format!("{:.2} GB", bytes as f64 / GIB as f64)
+        format!("{} GB", decimal_text(bytes as f64 / GIB as f64, 2))
     } else if bytes >= MIB {
-        format!("{:.2} MB", bytes as f64 / MIB as f64)
+        format!("{} MB", decimal_text(bytes as f64 / MIB as f64, 2))
     } else if bytes >= KIB {
-        format!("{:.1} KB", bytes as f64 / KIB as f64)
+        format!("{} KB", decimal_text(bytes as f64 / KIB as f64, 1))
     } else {
         format!("{bytes} B")
     }
@@ -66,9 +68,9 @@ pub fn decimal_detailed(bytes: u64) -> String {
 #[must_use]
 pub fn binary_transfer(bytes: u64) -> String {
     if bytes >= GIB {
-        format!("{:.1} GiB", bytes as f64 / GIB as f64)
+        format!("{} GiB", decimal_text(bytes as f64 / GIB as f64, 1))
     } else if bytes >= MIB {
-        format!("{:.1} MiB", bytes as f64 / MIB as f64)
+        format!("{} MiB", decimal_text(bytes as f64 / MIB as f64, 1))
     } else if bytes >= KIB {
         format!("{:.0} KiB", bytes as f64 / KIB as f64)
     } else {

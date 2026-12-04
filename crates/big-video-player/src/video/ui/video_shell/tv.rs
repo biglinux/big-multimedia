@@ -1,12 +1,15 @@
 //! The player while a TV plays what it sent: the card over the video, the
-//! controls bar showing and driving the TV, and "Use the player", which leaves
+//! controls bar showing and driving the TV, and "Use the Player", which leaves
 //! the TV playing and gives the controls back to mpv.
+
+// kept: the rules both players share are `TvSession`'s; the audio player's
+// copies of what stays here move its queue and its transport bar.
 
 use super::playback::seek_fraction;
 use super::*;
-use crate::cast::daemon::{PlaybackStart, State};
+use crate::cast::daemon::State;
 use crate::video::ui::iptv::fetcher::ChannelUrls;
-use big_media_runtime::cast::tv::{TvCardAction, TvMedia, saved_height};
+use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
 
 impl VideoShell {
     pub(super) fn on_tv_card(&mut self, action: TvCardAction) {
@@ -33,10 +36,10 @@ impl VideoShell {
         if let Some(failure) = self.tv.take_failure() {
             self.notify(&failure);
         }
-        match self.tv.playing() {
-            Some(state) => {
+        match self.tv_session.changed() {
+            TvChange::Playing(state) => {
                 let released = self.tv.released();
-                let here = self.tv_here.is_some();
+                let here = self.tv_session.here();
                 self.tv_pill.set_visible(released || here);
                 self.tv_pill.set_tooltip_text(Some(&if here {
                     i18n("On the TV and here")
@@ -65,38 +68,30 @@ impl VideoShell {
                     self.tv_card.show(Some(&state));
                     self.show_tv_in_controls(&state);
                 }
-                self.tv_last = Some(state);
             }
-            None if self.tv.switching() => self.tv_card.show(None),
-            None => {
+            TvChange::Switching => self.tv_card.show(None),
+            // The file ended on the TV: the next one goes there too.
+            TvChange::Ended(last) if self.tv_skip(true, last.receiver_id.clone()) => {
                 self.tv_pill.set_visible(false);
-                let released = std::mem::take(&mut self.tv_was_released);
-                let Some(last) = self.tv_last.take() else {
-                    self.stop_here();
-                    self.hide_tv_card();
-                    return;
-                };
-                if released {
-                    self.hide_tv_card();
-                    return;
-                }
-                // The file ended on the TV: the next one goes there too.
-                let ended = last.duration > 0.0 && last.position >= last.duration - 3.0;
-                if ended && self.tv_skip(true, last.receiver_id.clone()) {
-                    self.tv_card.show(None);
-                    return;
-                }
-                // Stopped while the controls had it: pick up where it was.
+                self.tv_card.show(None);
+            }
+            // Stopped while the controls had it: pick up where it was.
+            TvChange::Ended(last) | TvChange::Stopped(last) => {
+                self.tv_pill.set_visible(false);
                 self.stop_here();
                 self.hide_tv_card();
                 self.follow_tv_position(&last);
                 self.show_mpv_in_controls();
             }
+            TvChange::Gone => {
+                self.tv_pill.set_visible(false);
+                self.stop_here();
+                self.hide_tv_card();
+            }
         }
-        self.tv_was_released = self.tv.released();
     }
 
-    /// "Use the player": the TV plays on; the player picks up where it is.
+    /// "Use the Player": the TV plays on; the player picks up where it is.
     fn release_tv(&mut self) {
         self.tv_pill.popdown();
         let Some(state) = self.tv.attached() else {
@@ -121,7 +116,7 @@ impl VideoShell {
         self.tv.attach();
     }
 
-    /// "Watch here too" and back: the player plays the TV's file in step
+    /// "Watch Here Too" and back: the player plays the TV's file in step
     /// with it, muted (both at once would echo, a TV being a second or more
     /// behind), or waits paused for the TV again.
     fn toggle_tv_here(&mut self) {
@@ -129,12 +124,11 @@ impl VideoShell {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
-        if self.tv_here.is_some() {
+        if self.tv_session.here() {
             self.stop_here();
             mpv.pause();
         } else {
-            self.tv_here = Some(mpv.get_mute());
-            mpv.set_mute(true);
+            self.tv_session.start_here(&mpv);
             self.controls
                 .emit(VideoControlsBarInput::ShowPcVolume(Some((
                     mpv.get_volume(),
@@ -149,38 +143,23 @@ impl VideoShell {
         self.on_tv_changed();
     }
 
-    /// Leave "Watch here too", giving the player its sound back.
+    /// Leave "Watch Here Too", giving the player its sound back.
     fn stop_here(&mut self) {
-        if let (Some(muted), Some(mpv)) = (self.tv_here.take(), self.mpv.borrow().as_ref()) {
-            mpv.set_mute(muted);
+        let mpv = self.mpv.borrow().clone();
+        if let Some(mpv) = mpv
+            && self.tv_session.stop_here(&mpv)
+        {
             self.controls
                 .emit(VideoControlsBarInput::ShowPcVolume(None));
         }
     }
 
-    /// Keep the player where the TV is: paused with it, and back on its
-    /// point when more than a second and a half apart.
+    /// Keep the player where the TV is, when it holds the TV's file.
     fn keep_up_with_tv(&self, state: &State) {
-        let Some(mpv) = self.mpv.borrow().clone() else {
-            return;
-        };
-        if !self.holds_the_tvs() {
-            return;
-        }
-        let mut position = mpv.get_position();
-        if (position - state.position).abs() > 1.5 {
-            mpv.seek_absolute(state.position);
-            position = state.position;
-        }
-        // Held short of the end: mpv reaching it first would move the
-        // playlist on before the TV is done.
-        let at_end = state.duration > 0.0 && position >= state.duration - 2.0;
-        if state.paused || at_end {
-            if !mpv.is_paused() {
-                mpv.pause();
-            }
-        } else if mpv.is_paused() {
-            mpv.play();
+        if let Some(mpv) = self.mpv.borrow().as_ref()
+            && self.holds_the_tvs()
+        {
+            keep_in_step(mpv, state);
         }
     }
 
@@ -194,7 +173,7 @@ impl VideoShell {
         current.is_some() && current == self.tv.source()
     }
 
-    /// "Show this one on the TV": the TV plays what the player holds, from
+    /// "Show This One on the TV": the TV plays what the player holds, from
     /// where the player is, and the controls drive the TV again.
     fn replace_tv(&mut self) {
         self.tv_pill.popdown();
@@ -204,32 +183,23 @@ impl VideoShell {
         let Some(source) = mpv.get_current_file() else {
             return;
         };
-        mpv.pause();
-        self.tv.switch_to(
+        self.tv_session.send(
             state.receiver_id.clone(),
-            TvMedia {
-                source,
-                title: mpv.get_media_title().unwrap_or_default(),
-                audio: false,
-                start: PlaybackStart {
-                    seconds: mpv.get_position(),
-                    paused: false,
-                    volume: state.volume.unwrap_or(1.0),
-                    muted: state.muted.unwrap_or(false),
-                    height: saved_height(&self.settings),
-                },
-            },
+            &mpv,
+            source,
+            mpv.get_position(),
+            Some(&state),
         );
     }
 
-    /// "Play the TV's here": open in the player what the TV plays, at the
+    /// "Play the TV's Here": open in the player what the TV plays, at the
     /// TV's point. The TV plays on; the player stays free.
     fn follow_tv(&mut self) {
         self.tv_pill.popdown();
         let (Some(mpv), Some(source)) = (self.mpv.borrow().clone(), self.tv.source()) else {
             return;
         };
-        self.tv_catch_up = true;
+        self.tv_session.start_catch_up();
         // Within the playlist, jump to it and keep the list; otherwise open it.
         // By mpv's own order, which shuffle changes.
         match mpv
@@ -255,9 +225,9 @@ impl VideoShell {
         }
     }
 
-    /// The TV's file loaded after "Play the TV's here": catch up with the TV.
+    /// The TV's file loaded after "Play the TV's Here": catch up with the TV.
     pub(super) fn tv_catch_up_loaded(&mut self) {
-        if !std::mem::take(&mut self.tv_catch_up) || !self.holds_the_tvs() {
+        if !self.tv_session.take_catch_up() || !self.holds_the_tvs() {
             return;
         }
         let (Some(mpv), Some(state)) = (self.mpv.borrow().clone(), self.tv.playing()) else {
@@ -283,7 +253,7 @@ impl VideoShell {
         if target < 0 || target >= count {
             return false;
         }
-        self.tv_follow = Some(receiver);
+        self.tv_session.follow_next(receiver);
         mpv.pause();
         if forward {
             mpv.playlist_next();
@@ -295,32 +265,10 @@ impl VideoShell {
 
     /// A file loaded after Next/Previous: the TV follows, from its start.
     pub(super) fn tv_follow_loaded(&mut self) {
-        let Some(receiver) = self.tv_follow.take() else {
-            return;
-        };
-        let Some(mpv) = self.mpv.borrow().clone() else {
-            return;
-        };
-        mpv.pause();
-        let Some(source) = mpv.get_current_file() else {
-            return;
-        };
-        let last = self.tv_last.as_ref();
-        self.tv.switch_to(
-            receiver,
-            TvMedia {
-                source,
-                title: mpv.get_media_title().unwrap_or_default(),
-                audio: false,
-                start: PlaybackStart {
-                    seconds: 0.0,
-                    paused: false,
-                    volume: last.and_then(|s| s.volume).unwrap_or(1.0),
-                    muted: last.and_then(|s| s.muted).unwrap_or(false),
-                    height: saved_height(&self.settings),
-                },
-            },
-        );
+        let mpv = self.mpv.borrow().clone();
+        if let Some(mpv) = mpv {
+            self.tv_session.send_loaded(&mpv, mpv.get_current_file());
+        }
     }
 
     /// Seek the player to where the TV is, if it plays the same file.

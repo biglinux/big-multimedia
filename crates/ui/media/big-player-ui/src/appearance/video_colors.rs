@@ -3,24 +3,25 @@
 use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_relm4_components::theme;
+use big_media_widgets::theme;
 
 use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
-    CustomColorKeys, add_custom_color_group, color_source_group, colors_page, opacity_row,
-    save_color_source,
+    CustomColorKeys, add_custom_color_group, color_source_group, color_source_row,
+    save_color_source, transparency_row,
 };
 
-/// Build the video-player Appearance → Colors page.
+/// Build the video player's Appearance page with its color groups.
 pub fn create_video_colors_page(
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
 ) -> adw::PreferencesPage {
-    let page = colors_page();
+    let page = adw::PreferencesPage::new();
     let source_group = color_source_group();
+    // Shape and button groups follow on the video player's Appearance page.
+    source_group.set_title(&i18n("Colors"));
 
     let source_values: [&str; 5] = [
         theme::COLOR_SOURCE_SYSTEM,
@@ -30,31 +31,25 @@ pub fn create_video_colors_page(
         theme::COLOR_SOURCE_CUSTOM,
     ];
     let current_source = settings.get_string(keys::UI_COLOR_SOURCE);
-    let idx = source_values
-        .iter()
-        .position(|&value| value == current_source)
-        .unwrap_or(3) as u32;
-    let source_dropdown_row = BigDropdownRow::new(
-        BigDropdownRowSpec::new(
-            i18n("Color Source"),
-            [
-                i18n("Follow System"),
-                i18n("Light Theme"),
-                i18n("Dark Theme"),
-                i18n("Video Colors"),
-                i18n("Custom Colors"),
-            ],
-        )
-        .selected(idx),
+    let source_dropdown = color_source_row(
+        &source_group,
+        &source_values,
+        [
+            i18n("Follow System"),
+            i18n("Light Theme"),
+            i18n("Dark Theme"),
+            i18n("Video Colors"),
+            i18n("Custom Colors"),
+        ],
+        &current_source,
+        3,
     );
-    let (source_row, source_dropdown) = source_dropdown_row.into_parts();
-    source_group.add(&source_row);
 
     for (title, key) in [
-        (i18n("Background Opacity"), keys::UI_BG_OPACITY),
-        (i18n("Menu Opacity"), keys::UI_MENU_OPACITY),
+        (i18n("Background Transparency"), keys::UI_BG_OPACITY),
+        (i18n("Menu Transparency"), keys::UI_MENU_OPACITY),
     ] {
-        source_group.add(&opacity_row(&title, 0.0, key, settings, on_changed));
+        source_group.add(&transparency_row(&title, 100.0, key, settings, on_changed));
     }
 
     {
@@ -62,7 +57,7 @@ pub fn create_video_colors_page(
         add_switch_row(
             &source_group,
             &i18n("Icon and Text Shadow"),
-            "",
+            &i18n("Helps read the controls over bright scenes"),
             keys::UI_OSD_SHADOW,
             settings,
             move |_| on_changed(),

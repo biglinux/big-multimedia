@@ -1,7 +1,9 @@
 use super::*;
 
-/// Collapse the OSD when the top-level window loses focus. The overlay's root is
-/// only known once mounted, so the `is-active` handler is wired on `root-notify`.
+/// Collapse the OSD when the top-level window loses focus, and show it when
+/// the window is back, so the focus left on a bar button (the file chooser's
+/// opener) never sits on a hidden one. The overlay's root is only known once
+/// mounted, so the `is-active` handler is wired on `root-notify`.
 pub(super) fn wire_osd_focus_out(main_overlay: &gtk::Overlay, osd: &Rc<OsdState>) {
     let osd = Rc::downgrade(osd);
     main_overlay.connect_root_notify(move |overlay| {
@@ -10,9 +12,12 @@ pub(super) fn wire_osd_focus_out(main_overlay: &gtk::Overlay, osd: &Rc<OsdState>
         };
         let osd = osd.clone();
         window.connect_is_active_notify(move |window| {
-            if !window.is_active()
-                && let Some(osd) = osd.upgrade()
-            {
+            let Some(osd) = osd.upgrade() else {
+                return;
+            };
+            if window.is_active() {
+                osd.show_and_schedule_hide();
+            } else {
                 osd.hide_on_focus_out();
             }
         });
@@ -124,16 +129,19 @@ fn button_held_after(
     state: gtk::gdk::ModifierType,
 ) -> bool {
     use gtk::gdk::{EventType, ModifierType};
+    let buttons = state
+        & (ModifierType::BUTTON1_MASK
+            | ModifierType::BUTTON2_MASK
+            | ModifierType::BUTTON3_MASK
+            | ModifierType::BUTTON4_MASK
+            | ModifierType::BUTTON5_MASK);
     match event {
         EventType::ButtonPress | EventType::TouchBegin => true,
-        EventType::ButtonRelease | EventType::TouchEnd | EventType::TouchCancel => false,
-        EventType::MotionNotify => state.intersects(
-            ModifierType::BUTTON1_MASK
-                | ModifierType::BUTTON2_MASK
-                | ModifierType::BUTTON3_MASK
-                | ModifierType::BUTTON4_MASK
-                | ModifierType::BUTTON5_MASK,
-        ),
+        // An event's state is the one before it, so the released button is
+        // still in it: another button is down when two are.
+        EventType::ButtonRelease => buttons.bits().count_ones() > 1,
+        EventType::TouchEnd | EventType::TouchCancel => false,
+        EventType::MotionNotify => !buttons.is_empty(),
         _ => held,
     }
 }
@@ -161,17 +169,18 @@ pub(super) fn wire_video_input(
             let on_panel = gesture
                 .widget()
                 .and_then(|overlay| overlay.pick(x, y, gtk::PickFlags::DEFAULT))
-                .is_some_and(|picked| {
-                    std::iter::successors(Some(picked), gtk::Widget::parent)
-                        .any(|widget| widget.has_css_class("settings-panel"))
-                });
+                .is_some_and(|picked| super::panel::panel_holding(&picked).is_some());
             if n_press == 1 && !on_panel {
-                sender.input(VideoShellInput::ClosePanel);
-                sender.input(VideoShellInput::HidePlaylistPanel);
+                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::HidePlaylistPanel);
             }
             if n_press == 2 {
                 gesture.set_state(gtk::EventSequenceState::Claimed);
-                sender.input(VideoShellInput::ToggleFullscreen);
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::ToggleFullscreen);
             }
         });
     }
@@ -191,27 +200,32 @@ pub(super) fn wire_video_input(
         let av = gio::Menu::new();
         av.append(Some(&i18n("HDR")), Some("win.show-hdr"));
         av.append(Some(&i18n("Picture")), Some("win.show-image-adjust"));
-        av.append(Some(&i18n("Zoom and position")), Some("win.show-framing"));
-        av.append(Some(&i18n("Effects and filters")), Some("win.filters"));
-        av.append(Some(&i18n("Equalizer")), Some("win.show-sound"));
+        av.append(Some(&i18n("Zoom and Position")), Some("win.show-framing"));
+        av.append(Some(&i18n("Effects and Filters")), Some("win.filters"));
+        av.append(Some(&i18n("Audio Options…")), Some("win.audio-options"));
+        av.append(
+            Some(&i18n("Subtitle Options…")),
+            Some("win.subtitle-options"),
+        );
         av
     });
     big_gtk_kit::menu::append_shared_section(&context_menu, None, "video-context-nav", || {
         let nav = gio::Menu::new();
         nav.append(Some(&i18n("Open File…")), Some("win.open-file"));
         nav.append(Some(&i18n("Open URL…")), Some("win.open-url"));
-        nav.append(Some(&i18n("About this video")), Some("win.media-info"));
+        nav.append(Some(&i18n("About This Video")), Some("win.media-info"));
         nav
     });
 
-    let popover = big_relm4_components::feedback::popover_menu::from_model(&context_menu);
+    let popover =
+        big_relm4_components::layout::hamburger_menu::popover_menu(Some(context_menu.upcast_ref()));
     popover.set_parent(main_overlay);
     popover.set_has_arrow(false);
     big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
         main_overlay.upcast_ref(),
         &popover,
     );
-    big_relm4_components::feedback::context_popover::open_context_menu_on_pointer(
+    big_media_widgets::feedback::context_popover::open_context_menu_on_pointer(
         main_overlay,
         move |_, x, y| {
             popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
@@ -235,10 +249,7 @@ pub(super) fn wire_video_input(
             let on_panel = gesture
                 .widget()
                 .and_then(|overlay| overlay.pick(start_x, start_y, gtk::PickFlags::DEFAULT))
-                .is_some_and(|picked| {
-                    std::iter::successors(Some(picked), gtk::Widget::parent)
-                        .any(|widget| widget.has_css_class("settings-panel"))
-                });
+                .is_some_and(|picked| super::panel::panel_holding(&picked).is_some());
             move_started.set(on_panel);
         });
     }
@@ -323,6 +334,12 @@ mod tests {
             EventType::ButtonRelease,
             ModifierType::BUTTON1_MASK
         ));
+    }
+
+    #[test]
+    fn release_keeps_other_button_held() {
+        let both = ModifierType::BUTTON1_MASK | ModifierType::BUTTON3_MASK;
+        assert!(button_held_after(true, EventType::ButtonRelease, both));
     }
 
     #[test]

@@ -28,6 +28,11 @@ struct State {
     /// created reports 0 before it applies ours, and mpv opens a new stream on
     /// every output rate change (an effect chain that resamples).
     new_stream_until: Instant,
+    /// A new PipeWire stream may take the server's stored level and mute after
+    /// accepting ours: its first set reading, when different, is the server's
+    /// and is undone; later ones are the person's, made in a mixer.
+    volume_override_expected: bool,
+    mute_override_expected: bool,
 }
 
 /// How long a new stream's reported 0 volume is not taken as the user's.
@@ -138,6 +143,8 @@ impl VolumeControl {
             native_mute: false,
             last_sync: Instant::now(),
             new_stream_until: Instant::now(),
+            volume_override_expected: false,
+            mute_override_expected: false,
         })))
     }
 
@@ -178,7 +185,8 @@ impl VolumeControl {
         let shared = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         let refresh = refresh_mixer
             && (shared.native_volume || shared.native_mute)
-            && shared.last_sync.elapsed() >= Duration::from_millis(500);
+            && (shared.last_sync.elapsed() >= Duration::from_millis(500)
+                || Instant::now() < shared.new_stream_until);
         if !changed && !refresh && shared.pending_volume.is_none() && shared.pending_mute.is_none()
         {
             return None;
@@ -216,21 +224,36 @@ impl VolumeControl {
         let mute_applied = write_mute(mpv, mute, native_mute, mute_transition);
         if native_volume && volume_transition {
             state.new_stream_until = Instant::now() + NEW_STREAM;
+            state.volume_override_expected = pipewire;
+            state.mute_override_expected = pipewire;
         }
+        let settling = Instant::now() < state.new_stream_until;
+        let read_level = read_volume(mpv, native_volume, pipewire);
+        // Neither reading of a stream the server has not set up yet, which
+        // reports 0 and unmuted, is the person's.
+        let unset_stream = settling && read_level == Some(0.0);
         // What we just wrote is the value; reading it back in the same pass
         // returns what the server had before applying it.
         if let Some(requested) = volume.filter(|_| volume_applied) {
             let limit = mpv.get_property::<f64>("volume-max").unwrap_or(150.0);
             state.volume = requested.min(limit);
-        } else if let Some(read) = read_volume(mpv, native_volume, pipewire)
-            && (read > 0.0 || Instant::now() >= state.new_stream_until)
-        {
-            state.volume = read;
+        } else if let Some(read) = read_level.filter(|_| !unset_stream) {
+            let first_reading = settling && std::mem::take(&mut state.volume_override_expected);
+            if first_reading && (read - state.volume).abs() > 0.5 {
+                write_volume(mpv, Some(state.volume), native_volume, pipewire, false);
+            } else {
+                state.volume = read;
+            }
         }
         if let Some(requested) = mute.filter(|_| mute_applied) {
             state.mute = requested;
-        } else if let Some(read) = read_mute(mpv, native_mute) {
-            state.mute = read;
+        } else if let Some(read) = read_mute(mpv, native_mute).filter(|_| !unset_stream) {
+            let first_reading = settling && std::mem::take(&mut state.mute_override_expected);
+            if first_reading && read != state.mute {
+                write_mute(mpv, Some(state.mute), native_mute, false);
+            } else {
+                state.mute = read;
+            }
         }
         let mut shared = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         shared.volume = state.volume;
@@ -247,6 +270,8 @@ impl VolumeControl {
         shared.had_output |= !driver.is_empty();
         shared.last_sync = Instant::now();
         shared.new_stream_until = state.new_stream_until;
+        shared.volume_override_expected = state.volume_override_expected;
+        shared.mute_override_expected = state.mute_override_expected;
         Some((state.volume, state.mute))
     }
 }

@@ -81,17 +81,8 @@ impl FastRenderContext {
             },
         ];
 
-        let mut render_context: *mut mpv_sys::mpv_render_context = std::ptr::null_mut();
-        // SAFETY: handle is valid; init_params and api_type live for this call.
-        let err = unsafe {
-            mpv_sys::mpv_render_context_create(&raw mut render_context, mpv, params.as_mut_ptr())
-        };
-
-        if err < 0 {
-            return Err(Error::mpv(format!(
-                "mpv_render_context_create failed: {err}"
-            )));
-        }
+        // SAFETY: the caller's contract; params point into this frame.
+        let render_context = unsafe { create_mpv_render_context(mpv, &mut params, "gl") }?;
 
         Ok(Self {
             render_context,
@@ -253,16 +244,8 @@ impl SwRenderContext {
             },
         ];
 
-        let mut render_context: *mut mpv_sys::mpv_render_context = std::ptr::null_mut();
-        // SAFETY: handle valid; api_type lives for this call.
-        let err = unsafe {
-            mpv_sys::mpv_render_context_create(&raw mut render_context, mpv, params.as_mut_ptr())
-        };
-        if err < 0 {
-            return Err(Error::mpv(format!(
-                "mpv_render_context_create (sw) failed: {err}"
-            )));
-        }
+        // SAFETY: the caller's contract; params point into this frame.
+        let render_context = unsafe { create_mpv_render_context(mpv, &mut params, "sw") }?;
         Ok(Self {
             render_context,
             update_callback: None,
@@ -373,6 +356,29 @@ impl Drop for SwRenderContext {
             mpv_sys::mpv_render_context_free(self.render_context);
         }
     }
+}
+
+/// Create a render context of the `api` named in `params`.
+///
+/// # Safety
+/// `mpv` must be a valid mpv handle, and every pointer in `params`, which ends
+/// with a zero entry, must stay valid for this call.
+unsafe fn create_mpv_render_context(
+    mpv: *mut mpv_sys::mpv_handle,
+    params: &mut [mpv_sys::mpv_render_param],
+    api: &str,
+) -> Result<*mut mpv_sys::mpv_render_context> {
+    let mut render_context: *mut mpv_sys::mpv_render_context = std::ptr::null_mut();
+    // SAFETY: the caller's contract above.
+    let err = unsafe {
+        mpv_sys::mpv_render_context_create(&raw mut render_context, mpv, params.as_mut_ptr())
+    };
+    if err < 0 {
+        return Err(Error::mpv(format!(
+            "mpv_render_context_create ({api}) failed: {err}"
+        )));
+    }
+    Ok(render_context)
 }
 
 /// SAFETY: userdata points to the sized allocation retained by its context.

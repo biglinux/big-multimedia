@@ -10,7 +10,10 @@ use std::path::{Path, PathBuf};
 
 /// Where generated shaders are written. `None` without an XDG config directory.
 pub fn user_shaders_dir() -> Option<PathBuf> {
-    Some(big_os_kit::xdg_dirs::config_dir()?.join(crate::config::video::USER_SHADERS_RELATIVE))
+    Some(
+        big_os_kit::settings::config_home_checked()?
+            .join(crate::config::video::USER_SHADERS_RELATIVE),
+    )
 }
 
 /// Preserves trailing `//` comments on the line.

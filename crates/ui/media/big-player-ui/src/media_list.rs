@@ -482,10 +482,8 @@ fn collect_rows(widget: &gtk::Widget, rows: &mut Vec<gtk::Box>) {
         rows.push(row.clone());
         return;
     }
-    let mut child = widget.first_child();
-    while let Some(current) = child {
+    for current in big_gtk_kit::widget_tree::children(widget) {
         collect_rows(&current, rows);
-        child = current.next_sibling();
     }
 }
 

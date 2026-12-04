@@ -1,7 +1,7 @@
 //! Screenshot resources belong to the backend, never to a notice timer.
 //! Timeout withdraws publication and requests cancellation. Resources stay owned
 //! until COMMAND_REPLY or until mpv_terminate_destroy has joined native writers.
-use big_os_kit::storage::{CommitOutcome, StagedFile};
+use big_media_data::staging::{CommitOutcome, StagedFile};
 use std::collections::HashMap;
 use std::io::{self, Read};
 use std::path::PathBuf;
@@ -170,7 +170,7 @@ impl Screenshots {
     }
 }
 fn validate_png(path: &std::path::Path) -> io::Result<()> {
-    let mut file = big_os_kit::storage::open_regular_read(path)?;
+    let mut file = big_os_kit::file_io::open_regular_no_follow(path)?;
     let mut signature = [0_u8; 8];
     file.read_exact(&mut signature)?;
     if &signature != b"\x89PNG\r\n\x1a\n" {
