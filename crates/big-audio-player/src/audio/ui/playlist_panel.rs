@@ -408,13 +408,9 @@ fn queue_behavior(
                 let _ = out.output(PlaylistPanelOutput::ReorderTrack { from, to });
                 return true;
             }
-            let paths: Vec<String> = big_media_app::widgets::drop_paths_from_value(value)
-                .into_iter()
-                .map(|path| path.to_string_lossy().into_owned())
-                .collect();
-            if paths.is_empty() {
+            let Some(paths) = big_media_app::widgets::drop_text_paths(value) else {
                 return false;
-            }
+            };
             let insert_pos = target.map_or(count, |at| at as usize);
             let _ = out.output(PlaylistPanelOutput::DropPaths { insert_pos, paths });
             true

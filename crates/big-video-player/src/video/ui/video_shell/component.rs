@@ -355,13 +355,6 @@ impl Component for VideoShell {
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&main_overlay, move |paths| {
-                let paths: Vec<String> = paths
-                    .iter()
-                    .map(|path| path.to_string_lossy().into_owned())
-                    .collect();
-                if paths.is_empty() {
-                    return false;
-                }
                 let _ = sender
                     .input_sender()
                     .send(VideoShellInput::OpenFiles(paths));
@@ -377,13 +370,6 @@ impl Component for VideoShell {
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&playlist_panel.revealer, move |paths| {
-                let paths: Vec<String> = paths
-                    .iter()
-                    .map(|path| path.to_string_lossy().into_owned())
-                    .collect();
-                if paths.is_empty() {
-                    return false;
-                }
                 let _ = sender
                     .input_sender()
                     .send(VideoShellInput::EnqueueFiles(paths));
