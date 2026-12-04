@@ -44,8 +44,8 @@ pub fn show_video_media_details_dialog(
     mpv: &Arc<MpvBackend>,
     file_path: &str,
 ) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Media information"))
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
+        .title(i18n("Media Information"))
         .content_width(500)
         .content_height(500)
         .build();
@@ -76,7 +76,7 @@ pub fn show_video_media_details_dialog(
 
     let root = page.into_root();
     dialog.set_child(Some(&root));
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 fn build_general_group(

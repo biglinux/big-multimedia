@@ -3,14 +3,14 @@ use std::path::Path;
 use crate::i18n::i18n;
 
 pub fn folder_display_name(path: &str) -> String {
-    big_app_kit::files::folder_display_name(path)
+    big_media_app::files::folder_display_name(path)
 }
 
 /// Returns `(display_name, full_path)` per ancestor up to `~` or `/`; up to
 /// `/` when no absolute home folder is known.
 pub fn breadcrumb_segments(folder: &str) -> Vec<(String, String)> {
     let path = Path::new(folder);
-    let home = big_os_kit::xdg_dirs::home_dir();
+    let home = big_os_kit::settings::home_dir();
     let mut segments = Vec::new();
     let mut current = path.to_path_buf();
 

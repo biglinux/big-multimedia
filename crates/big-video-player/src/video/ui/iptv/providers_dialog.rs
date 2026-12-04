@@ -13,22 +13,21 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
 
+use crate::media::iptv::keyring::{SecretService, Vault};
 use adw::prelude::*;
-use big_os_kit::keyring::{SecretService, Vault};
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_relm4_components::input::entry_row;
-use big_relm4_components::layout::{
-    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
-    preferences::BigPreferencesGroupSpec,
-};
-use big_relm4_components::list::bounded_list_box::{
+use big_gtk_kit::tooltip;
+use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_media_widgets::list::bounded_list_box::{
     BigBoundedListBox, BigBoundedListBoxSpec, clear_list_box_rows,
 };
-use big_relm4_components::list::detail_row::{BigDetailRow, BigDetailRowSpec};
-use big_relm4_components::list::editable_action_row::{
+use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
+use big_media_widgets::list::editable_action_row::{
     BigEditableActionRow, BigEditableActionRowSpec,
+};
+use big_relm4_components::input::entry_row;
+use big_relm4_components::layout::{
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 use gtk::glib;
 use relm4::ComponentSender;
@@ -62,7 +61,7 @@ pub(super) fn present_providers_dialog(
             move || retry_store.borrow().retry_save(),
         ));
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("IPTV Providers"))
         .content_width(600)
         .content_height(480)
@@ -92,9 +91,11 @@ pub(super) fn present_providers_dialog(
 
     let sender = sender.clone();
     dialog.connect_closed(move |_| {
-        sender.input(VideoIptvBrowserInput::ProvidersChanged);
+        let _ = sender
+            .input_sender()
+            .send(VideoIptvBrowserInput::ProvidersChanged);
     });
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// Hidden until a password the keyring kept could not be deleted.
@@ -117,7 +118,7 @@ fn rebuild_list(list: &gtk::ListBox, store: &Rc<RefCell<IptvProviderStore>>, not
     let providers = store.borrow().providers.clone();
     if providers.is_empty() {
         let row = BigDetailRow::new(
-            BigDetailRowSpec::new(i18n("No providers yet"))
+            BigDetailRowSpec::new(i18n("No Providers Yet"))
                 .subtitle(i18n("Add an IPTV provider to get started")),
         )
         .into_root();
@@ -229,7 +230,7 @@ fn forget_secret(
     }
     let store = Rc::clone(store);
     let (wake, changes) = async_channel::bounded(1);
-    let watch = big_os_kit::background::watch(move || {
+    let watch = big_media_data::background::watch(move || {
         let _ = wake.try_send(());
     });
     glib::spawn_future_local(async move {
@@ -282,7 +283,7 @@ fn show_provider_form<F>(parent: Option<&adw::Dialog>, initial: IptvProvider, on
 where
     F: Fn(IptvProvider) + 'static,
 {
-    let form = big_gtk_kit::dialog::Dialog::builder()
+    let form = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(i18n("IPTV Provider"))
         .content_width(540)
         .content_height(520)
@@ -368,11 +369,7 @@ where
         );
     });
 
-    if let Some(parent) = parent {
-        form.present(Some(parent));
-    } else {
-        form.present(None::<&adw::Dialog>);
-    }
+    form.present();
 }
 
 /// Field widgets of the provider form, kept together so the save handler can
@@ -431,10 +428,8 @@ impl ProviderFormInputs {
         let xtream_group = BigPreferencesGroupSpec::untitled().build();
         let server_row = entry_row::build(adw::EntryRow::builder().title(i18n("Server URL")));
         let username_row = entry_row::build(adw::EntryRow::builder().title(i18n("Username")));
-        let password_row = big_gtk_kit::password::password_row(
-            adw::PasswordEntryRow::builder().title(i18n("Password")),
-        );
-        entry_row::name_by_title(&password_row);
+        let password_row =
+            entry_row::password(adw::PasswordEntryRow::builder().title(i18n("Password")));
         xtream_group.add(&server_row);
         xtream_group.add(&username_row);
         xtream_group.add(&password_row);
@@ -465,7 +460,7 @@ impl ProviderFormInputs {
         content.append(&path_group);
         content.append(&xtream_group);
 
-        let headers_group = BigPreferencesGroupSpec::new(i18n("HTTP headers (optional)")).build();
+        let headers_group = BigPreferencesGroupSpec::new(i18n("HTTP Headers (Optional)")).build();
         let ua_row = entry_row::build(adw::EntryRow::builder().title(i18n("User-Agent")));
         ua_row.set_text(&initial.user_agent);
         let referer_row = entry_row::build(adw::EntryRow::builder().title(i18n("Referer")));

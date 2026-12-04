@@ -2,9 +2,9 @@
 
 use crate::i18n::i18n;
 
-fn shortcut_capture_labels()
--> big_relm4_components::input::shortcut_capture::BigShortcutCaptureLabels {
-    big_relm4_components::input::shortcut_capture::BigShortcutCaptureLabels::new(
+fn shortcut_capture_labels() -> big_media_widgets::input::shortcut_capture::BigShortcutCaptureLabels
+{
+    big_media_widgets::input::shortcut_capture::BigShortcutCaptureLabels::new(
         i18n("Set Shortcut"),
         i18n("Press the desired key combination…"),
         i18n("Waiting…"),
@@ -18,12 +18,12 @@ fn shortcut_capture_labels()
 pub fn present_shortcuts_dialog(
     parent: &impl gtk::prelude::IsA<gtk::Window>,
     settings: &crate::settings::Settings,
-    shortcuts: &[big_app_kit::keybindings::ShortcutDef],
+    shortcuts: &[big_media_app::keybindings::ShortcutDef],
     categories: &[&str],
     describe: fn(&str) -> String,
 ) {
-    use big_app_kit::keybindings::{display_accel, key_to_accel_string, resolve_accels};
-    use big_relm4_components::input::shortcut_dialog::{
+    use big_media_app::keybindings::{display_accel, key_to_accel_string, resolve_accels};
+    use big_media_widgets::input::shortcut_dialog::{
         BigShortcutCategory, BigShortcutDialog, BigShortcutDialogSpec,
         connect_shortcut_dialog_rebinds,
     };
@@ -72,17 +72,17 @@ pub fn present_shortcuts_dialog(
 
 /// Each shortcut's row: its translated name and the key it is bound to now.
 fn shortcut_entries(
-    resolved: &[(&big_app_kit::keybindings::ShortcutDef, String)],
-) -> Vec<big_relm4_components::input::shortcut_dialog::BigShortcutEntry> {
+    resolved: &[(&big_media_app::keybindings::ShortcutDef, String)],
+) -> Vec<big_media_widgets::input::shortcut_dialog::BigShortcutEntry> {
     resolved
         .iter()
         .map(|(shortcut, accel)| {
-            big_relm4_components::input::shortcut_dialog::BigShortcutEntry::new(
+            big_media_widgets::input::shortcut_dialog::BigShortcutEntry::new(
                 shortcut.category,
                 i18n(shortcut.display_name),
                 shortcut.action,
                 shortcut.default_accel,
-                big_app_kit::keybindings::display_accel(accel),
+                big_media_app::keybindings::display_accel(accel),
             )
         })
         .collect()

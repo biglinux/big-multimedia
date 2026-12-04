@@ -17,8 +17,8 @@ does not remove what the libraries themselves still construct.
 | libadwaita-rs 0.9 `AlertDialog::choose` and `choose_future` keep the dialog | one dialog per question | `big_gtk_kit::alert::choose` |
 | GTK 4.22 `Switch::set_active` cancels a click's slide even when the value does not change | a refresh that sets the same value swallows the person's click | `big_gtk_kit::switch::set_active` |
 | libadwaita 1.9 `EntryRow` exposes its title twice | a screen reader reads the field's name twice | `big_relm4_components::input::entry_row::build` |
-| GTK 4.24 `PopoverMenu` built from a menu model leaves its items unnamed | a screen reader announces menu items without their labels | `popover_menu::from_model` and `popover_menu::set_menu_model` in `big-relm4-components` |
-| libadwaita 1.10 `SpinRow` under GTK 4.24 hides the row and its spin button from the accessibility tree | a screen reader cannot reach the value | `spin_row::accessible_spin_row` in `big-relm4-components` |
+| GTK 4.24 `PopoverMenu` built from a menu model leaves its items unnamed | a screen reader announces menu items without their labels | `hamburger_menu::popover_menu` in big-gtk-kit's `big-relm4-components` |
+| libadwaita 1.10 `SpinRow` under GTK 4.24 hides the row and its spin button from the accessibility tree | a screen reader cannot reach the value | `spin_row::builder` in big-gtk-kit's `big-relm4-components`, which makes the row a list item |
 
 A plain GTK window with no player also retains a small libwayland-client
 allocation (`wl_display_read_events`) per open/close cycle. Compare a growth

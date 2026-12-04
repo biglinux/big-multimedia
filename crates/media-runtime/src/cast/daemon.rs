@@ -4,6 +4,8 @@
 use gio::prelude::*;
 use glib::variant::StaticVariantType;
 
+use crate::player::mpv_backend::MpvBackend;
+
 const SERVICE: &str = "br.com.biglinux.BigNetScreen.Service";
 const PATH: &str = "/br/com/biglinux/BigNetScreen";
 const INTERFACE: &str = "br.com.biglinux.BigNetScreen1";
@@ -60,6 +62,28 @@ impl Default for PlaybackStart {
 }
 
 impl PlaybackStart {
+    /// Plays from where `player` is, at its volume; a TV stops at full.
+    pub fn from_player(player: &MpvBackend) -> Self {
+        Self {
+            seconds: player.get_position(),
+            volume: (player.get_volume() / 100.0).clamp(0.0, 1.0),
+            muted: player.get_mute(),
+            ..Self::default()
+        }
+    }
+
+    /// Plays from `seconds` with the sound the TV last reported, full and
+    /// unmuted when it reported none.
+    pub fn with_tv_sound(seconds: f64, tv: Option<&State>, height: u32) -> Self {
+        Self {
+            seconds,
+            volume: tv.and_then(|state| state.volume).unwrap_or(1.0),
+            muted: tv.and_then(|state| state.muted).unwrap_or(false),
+            height,
+            ..Self::default()
+        }
+    }
+
     fn wire(self) -> (f64, bool, f64, bool, u32) {
         (
             self.seconds,
@@ -96,6 +120,14 @@ pub struct State {
     pub can_seek: bool,
     pub volume: Option<f64>,
     pub muted: Option<bool>,
+}
+
+impl State {
+    /// The last report before the session closed was within the item's last
+    /// 3 seconds: it played to its end rather than being stopped.
+    pub fn reached_end(&self) -> bool {
+        self.duration > 0.0 && self.position >= self.duration - 3.0
+    }
 }
 
 #[derive(Clone)]
@@ -363,6 +395,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn end_is_last_three_seconds() {
+        for (position, duration, expected) in [
+            (97.0, 100.0, true),
+            (100.0, 100.0, true),
+            (96.9, 100.0, false),
+            (0.0, 0.0, false),
+            (5.0, 0.0, false),
+        ] {
+            let state = State {
+                position,
+                duration,
+                ..State::default()
+            };
+            assert_eq!(state.reached_end(), expected, "{position} of {duration}");
+        }
+    }
+
+    #[test]
     #[ignore = "requires BIG_MEDIA_TEST_BNS_DAEMON and an isolated activation bus"]
     fn daemon_exposes_player_contract() {
         let executable = std::env::var("BIG_MEDIA_TEST_BNS_DAEMON").unwrap();
@@ -414,8 +464,8 @@ mod tests {
                     );
                     let state = client.state().unwrap();
                     assert!(!state.active && !state.owned);
-                    assert!(state.receivers.is_empty());
-                    assert!(state.session_id.is_empty());
+                    assert_eq!(state.receivers, []);
+                    assert_eq!(state.session_id, "");
                     assert!(
                         client
                             .start("missing", &[], PlaybackStart::default())
@@ -429,7 +479,7 @@ mod tests {
                             .await
                             .is_err()
                     );
-                    assert!(client.state().unwrap().session_id.is_empty());
+                    assert_eq!(client.state().unwrap().session_id, "");
                 });
             })
             .unwrap();

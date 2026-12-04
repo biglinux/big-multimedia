@@ -21,7 +21,7 @@ fn meta_summary_full() {
 #[test]
 fn meta_summary_empty() {
     let meta = VideoMeta::default();
-    assert!(meta_summary(&meta).is_empty());
+    assert_eq!(meta_summary(&meta), "");
 }
 
 #[test]
@@ -41,7 +41,7 @@ fn meta_summary_zero_duration_hidden() {
         duration_secs: Some(0.0),
         ..Default::default()
     };
-    assert!(meta_summary(&meta).is_empty());
+    assert_eq!(meta_summary(&meta), "");
 }
 
 #[test]

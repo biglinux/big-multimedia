@@ -1,6 +1,6 @@
 use super::*;
 use big_media_runtime::media::playlist_export::{
-    playlist_export_message, playlist_save_picker, show_playlist_export_result,
+    playlist_export_message, playlist_save_request, show_playlist_export_result,
 };
 
 impl AudioShell {
@@ -111,9 +111,13 @@ impl AudioShell {
     /// playlist named after its file. Reports the total tracks matched.
     pub(super) fn import_playlist_folder(&self, sender: &ComponentSender<Self>) {
         let input = sender.input_sender().clone();
-        FilePicker::open_folder(i18n("Import Playlists Folder")).select_folder_optional(
+        file_dialog::present(
             self.window().as_ref(),
-            move |folder| {
+            FileRequest::select_folder().titled(i18n("Import Playlists Folder")),
+            move |answer| {
+                let Some(folder) = file_dialog::local_path(answer) else {
+                    return;
+                };
                 let _ = input.send(AudioShellInput::ImportPlaylistFolder(folder));
             },
         );
@@ -186,9 +190,13 @@ impl AudioShell {
         };
         let parent = self.playlist_library_parent();
         let weak_parent = parent.as_ref().map(glib::object::ObjectExt::downgrade);
-        FilePicker::open_folder(i18n("Export All Playlists")).select_folder_optional(
+        file_dialog::present(
             parent.as_ref(),
-            move |folder| {
+            FileRequest::select_folder().titled(i18n("Export All Playlists")),
+            move |answer| {
+                let Some(folder) = file_dialog::local_path(answer) else {
+                    return;
+                };
                 crate::settings::acknowledged_task(
                     false,
                     move || export_playlists(&db, &folder),
@@ -231,7 +239,12 @@ impl AudioShell {
         };
         let parent = self.playlist_library_parent();
         let weak_parent = parent.as_ref().map(glib::object::ObjectExt::downgrade);
-        playlist_save_picker(i18n("Export playlist")).save_optional(parent.as_ref(), move |path| {
+        let request = playlist_save_request(i18n("Export Playlist"));
+        let window = parent.as_ref();
+        file_dialog::present(window, request, move |answer| {
+            let Some(path) = file_dialog::local_path(answer) else {
+                return;
+            };
             crate::settings::acknowledged_task(
                 false,
                 move || {
@@ -250,12 +263,19 @@ impl AudioShell {
     /// Import a playlist file → resolve its paths → save as a new playlist.
     pub(super) fn import_playlist(&self, sender: &ComponentSender<Self>) {
         let input = sender.input_sender().clone();
-        FilePicker::new(i18n("Import Playlist"))
-            .filter(&i18n("Playlists"), PLAYLIST_EXTENSIONS)
-            .open_optional(self.window().as_ref(), move |path| {
+        file_dialog::present(
+            self.window().as_ref(),
+            FileRequest::open_file()
+                .titled(i18n("Import Playlist"))
+                .offering_suffixes(i18n("Playlists"), PLAYLIST_EXTENSIONS),
+            move |answer| {
+                let Some(path) = file_dialog::local_path(answer) else {
+                    return;
+                };
                 let name = imported_playlist_name(&path);
                 let _ = input.send(AudioShellInput::ImportPlaylistFile { path, name });
-            });
+            },
+        );
     }
 
     /// Parse outside the database lock; report only an acknowledged transaction.
@@ -359,7 +379,7 @@ fn export_playlists(db: &DbHandle, folder: &Path) -> std::io::Result<usize> {
     }
     let mut published = 0;
     for (id, name) in playlists {
-        let name = big_app_kit::files::sanitize_filename_stem_preserve_unicode(&name, "playlist");
+        let name = big_media_app::files::sanitize_filename_stem_preserve_unicode(&name, "playlist");
         // The id keeps equal or equally sanitized names from colliding.
         let target = folder.join(format!("{name}-{id}.m3u8"));
         let written = playlist_paths(db, id).and_then(|items| {

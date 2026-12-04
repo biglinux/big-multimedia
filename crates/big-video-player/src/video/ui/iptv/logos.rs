@@ -15,31 +15,26 @@ use std::fs;
 use std::path::PathBuf;
 
 use crate::config;
-use big_os_kit::http_client::{RequestHeaders, http_get_bytes_with_headers};
+use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 
 /// Logo cache directory, created on demand. `None` without an XDG cache
 /// directory.
 #[must_use]
 pub(super) fn cache_dir() -> Option<PathBuf> {
-    let dir = big_os_kit::xdg_dirs::cache_dir()?
+    let dir = big_os_kit::settings::cache_home_checked()?
         .join(config::video::CONFIG_DIR)
         .join("iptv-logos");
     let _ = fs::create_dir_all(&dir);
     Some(dir)
 }
 
-// FNV-1a 64-bit; deterministic without pulling in a crypto dep.
 #[must_use]
 fn cache_file_for_url(url: &str) -> Option<PathBuf> {
     Some(cache_file_for_url_in_dir(cache_dir()?, url))
 }
 
 fn cache_file_for_url_in_dir(cache_dir: PathBuf, url: &str) -> PathBuf {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in url.as_bytes() {
-        hash ^= u64::from(*b);
-        hash = hash.wrapping_mul(0x0100_0000_01b3);
-    }
+    let hash = big_os_kit::stable_hash::hash(&[url.as_bytes()]);
     let ext = extension_from_url(url).unwrap_or("img");
     cache_dir.join(format!("{hash:016x}.{ext}"))
 }
@@ -78,7 +73,15 @@ pub(super) fn fetch_bytes(url: &str, user_agent: &str, referer: &str) -> Option<
         user_agent,
         referer,
     };
-    let bytes = http_get_bytes_with_headers(url, &headers)?;
+    let response = http_get_bytes_capped(
+        url,
+        &headers,
+        1024 * 1024,
+        std::time::Duration::from_secs(15),
+    )
+    .ok()
+    .filter(|response| response.status == 200)?;
+    let bytes = response.bytes;
     // Atomic: a cut-off write would otherwise be served from cache forever.
     if let Some(path) = path
         && let Err(error) = big_os_kit::storage::atomic_write(&path, &bytes)

@@ -1,0 +1,30 @@
+[package]
+name = "big-media-app-core"
+version = "0.1.0"
+publish = false  # consumed by big-media-app via path dep, not crates.io
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The GTK-free half of big-media-app: recent files, shortcut specs, the zone layout and the LAN remote"
+repository.workspace = true
+authors.workspace = true
+keywords = ["desktop", "biglinux", "app", "contracts"]
+categories = ["config"]
+
+[dependencies]
+serde_json.workspace = true
+big-os-kit.workspace = true
+# Remote-control logging is opt-in. The endpoint itself uses bounded std sockets.
+log = { workspace = true, optional = true }
+libc = { workspace = true, optional = true }
+# Waiting on the listener and the wake pipe together.
+rustix = { workspace = true, optional = true, features = ["event"] }
+
+# The control server is opt-in. Default is empty.
+[features]
+default = []
+remote-control = ["dep:log", "dep:libc", "dep:rustix"]
+
+[lints.rust]
+# cargo-fuzz sets cfg(fuzzing) for the entry points the fuzz targets call.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }

@@ -1,35 +1,30 @@
-//! App-local picture and equalizer builders for the settings panel: the
-//! "Video color" choice up front and, under "More options", debounced
-//! `BigSliderRow`s plus rotate/flip/crop that drive the live
-//! `Arc<MpvBackend>` directly.
+//! The settings panel's picture pages: how to read the video's colors
+//! (HDR), the picture's looks and levels, and zoom, rotation, mirroring and
+//! crop, each driving the live `Arc<MpvBackend>` directly.
 //!
-//! The equalizer reuses the shared
-//! `big_media_runtime::audio_effects::create_equalizer_dialog`
-//! verbatim (the audio player drives the same dialog); only the
-//! transient/size/present wiring is app-local.
-//!
-//! mpv is the source of truth for these live values (the equalizer persists
-//! its bands through `Settings`).
-//!
-//! The pure slider-spec → range/default mapping is exercised by the unit tests
-//! at the bottom (range monotonicity + default-in-range invariants).
+//! mpv is the source of truth for these live values.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_relm4_components::input::debounce::connect_debounced_adjustment;
-use big_relm4_components::input::preference_cards::BigSpinRange;
-use big_relm4_components::input::slider_row::{BigSliderRow, BigSliderRowSpec};
-use big_relm4_components::input::spin_row::accessible_spin_button;
+use big_media_widgets::input::debounce::connect_debounced_adjustment;
+use big_media_widgets::input::preference_cards::BigSpinRange;
+use big_media_widgets::input::spin_button::accessible_spin_button;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
-use big_media_runtime::i18n::gettext_noop;
+
+pub(crate) mod level_row;
+mod picture;
+
+use level_row::{LevelRow, LevelSpec, level_list};
+
+pub(super) use picture::build_picture_section;
 
 /// Debounce window for live slider→mpv updates.
 const SLIDER_DEBOUNCE: Duration = Duration::from_millis(200);
@@ -120,14 +115,6 @@ pub(crate) fn source_color_names() -> [String; 4] {
     ]
 }
 
-/// Seed value for a slider from a raw mpv property reading: clamp into the
-/// slider's `[lower, upper]` so an out-of-range/uninitialised mpv value can
-/// never push the adjustment past its bounds (which would silently re-apply a
-/// clamped value to mpv on the first `value-changed`).
-fn clamp_initial(raw: f64, lower: f64, upper: f64) -> f64 {
-    raw.clamp(lower, upper)
-}
-
 fn normalize_rotation(degrees: i64) -> i64 {
     match degrees.rem_euclid(360) {
         1..=134 => 90,
@@ -157,190 +144,50 @@ fn crop_filter_from_margins(width: i64, height: i64, margins: CropMargins) -> Op
     ))
 }
 
-/// One image slider: its name, the integer-percent range mpv uses for the
-/// built-in video equalizer (-100..=100), the current value, and the setter.
-struct ImageSliderSpec {
-    title: &'static str,
-    lower: f64,
-    upper: f64,
-    default: f64,
-    initial: f64,
-    step: f64,
-    digits: i32,
-    apply: fn(&MpvBackend, f64),
-}
-
-/// A timing slider for the sound (`subtitles == false`) or the subtitles,
-/// named for the symptom it fixes.
-pub(super) fn build_delay_row(mpv: &Arc<MpvBackend>, subtitles: bool) -> gtk::Widget {
-    let (title, subtitle, initial, limit, apply): (_, _, _, _, fn(&MpvBackend, f64)) = if subtitles
-    {
-        (
-            i18n("Subtitles early or late"),
-            i18n("When the text shows before or after the speech. More = later"),
-            mpv.sub_delay(),
-            MpvBackend::SUB_DELAY_LIMIT_SECONDS,
-            |mpv, value| mpv.set_sub_delay(value),
-        )
-    } else {
-        (
-            i18n("Sound early or late"),
-            i18n("When voices do not match the lips. More = later"),
-            mpv.audio_delay(),
-            10.0,
-            |mpv, value| mpv.set_audio_delay(value),
-        )
-    };
-    let row = BigSliderRow::new(
-        BigSliderRowSpec::new(
-            title,
-            -limit,
-            limit,
-            0.0,
-            clamp_initial(initial, -limit, limit),
-            0.1,
-            i18n("Reset to zero"),
-        )
-        .subtitle(subtitle)
-        .digits(1)
-        .value_suffix(" s")
-        .value_width_chars(7)
-        .scale_width_request(80)
-        .title_heading(true)
-        .mark_label(Some("0")),
-    );
-    let (outer_box, adj, _, _, _) = row.into_parts();
-    let mpv = Arc::clone(mpv);
-    connect_debounced_adjustment(&adj, SLIDER_DEBOUNCE, move |value| apply(&mpv, value));
-    outer_box.add_css_class("panel-backed");
-    outer_box.upcast()
-}
-
-/// Append image sliders to `content`, each debounced onto its mpv setter.
-/// Named only: the page's title says what they are about.
-fn add_image_group(
-    content: &gtk::Box,
-    rows: &[ImageSliderSpec],
-    mpv: &Arc<MpvBackend>,
-    wide: bool,
-) {
-    let group = adw::PreferencesGroup::new();
-    // Side by side when the panel is wide, stacked when it is narrow.
-    let flow = reflowing_box(if wide { 2 } else { 1 });
-    flow.set_min_children_per_line(if wide { 2 } else { 1 });
-    for spec in rows {
-        let row = BigSliderRow::new(
-            BigSliderRowSpec::new(
-                i18n(spec.title),
-                spec.lower,
-                spec.upper,
-                spec.default,
-                clamp_initial(spec.initial, spec.lower, spec.upper),
-                spec.step,
-                i18n("Reset"),
-            )
-            .digits(spec.digits)
-            .scale_width_request(80),
-        );
-        let mpv = Arc::clone(mpv);
-        let apply = spec.apply;
-        connect_debounced_adjustment(row.adjustment(), SLIDER_DEBOUNCE, move |value| {
-            apply(&mpv, value);
-        });
-        row.root().add_css_class("panel-backed");
-        flow.append(row.root());
-    }
-    unfocusable_children(&flow);
-    group.add(&flow);
-    content.append(&group);
-}
-
-/// A box that puts up to `per_line` children side by side as width allows.
-fn reflowing_box(per_line: u32) -> gtk::FlowBox {
-    gtk::FlowBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
-        .homogeneous(true)
-        .max_children_per_line(per_line)
-        .column_spacing(12)
-        .row_spacing(12)
-        .build()
-}
-
-/// Tab moves between the controls, not the flow box's own cells.
-fn unfocusable_children(flow: &gtk::FlowBox) {
-    let mut child = flow.first_child();
-    while let Some(cell) = child {
-        cell.set_focusable(false);
-        child = cell.next_sibling();
-    }
-}
-
-/// "Video color": how to read the picture's colors, as four plain
-/// choices. A grey, washed-out picture is fixed here and by no slider.
+/// "Video color": how to read the picture's colors, as four choices in a
+/// list, each with a line on when it helps. A grey, washed-out picture is
+/// fixed here and by no slider.
 fn build_source_colors_group(
     content: &gtk::Box,
     mpv: &Arc<MpvBackend>,
     transform_state: &VideoTransformState,
 ) {
-    let group = adw::PreferencesGroup::new();
     let hints = [
         i18n("Uses what the file says"),
         i18n("For a picture that looks grey and washed out"),
         i18n("For some TV broadcasts (HLG)"),
         i18n("Plain colors (SDR)"),
     ];
-    // Side-by-side choices: the picked one is highlighted.
-    let flow = reflowing_box(4);
-    flow.set_min_children_per_line(2);
-    let mut first: Option<gtk::ToggleButton> = None;
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    let mut first: Option<gtk::CheckButton> = None;
     for (index, (name, hint)) in source_color_names().into_iter().zip(hints).enumerate() {
-        let choice = gtk::ToggleButton::builder()
-            .child(&source_color_texts(&name, &hint))
+        let check = gtk::CheckButton::builder()
             .active(transform_state.source_colors_index() == index)
-            .width_request(130)
-            .css_classes(["color-choice"])
+            .valign(gtk::Align::Center)
             .build();
-        choice.update_property(&[gtk::accessible::Property::Label(&format!("{name}: {hint}"))]);
-        choice.set_group(first.as_ref());
-        first.get_or_insert_with(|| choice.clone());
-        choice.connect_toggled({
+        check.set_group(first.as_ref());
+        first.get_or_insert_with(|| check.clone());
+        check.connect_toggled({
             let mpv = Arc::clone(mpv);
             let transform_state = transform_state.clone();
-            move |choice| {
-                if choice.is_active() {
+            move |check| {
+                if check.is_active() {
                     transform_state.select_source_colors(&mpv, index);
                 }
             }
         });
-        flow.append(&choice);
+        let row = adw::ActionRow::builder()
+            .title(name)
+            .subtitle(hint)
+            .activatable_widget(&check)
+            .build();
+        row.add_prefix(&check);
+        list.append(&row);
     }
-    unfocusable_children(&flow);
-    group.add(&flow);
-    content.append(&group);
-}
-
-fn source_color_texts(name: &str, hint: &str) -> gtk::Box {
-    let texts = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(2)
-        .build();
-    texts.append(
-        &gtk::Label::builder()
-            .label(name)
-            .xalign(0.0)
-            .css_classes(["heading"])
-            .build(),
-    );
-    texts.append(
-        &gtk::Label::builder()
-            .label(hint)
-            .xalign(0.0)
-            .wrap(true)
-            .lines(3)
-            .css_classes(["caption"])
-            .build(),
-    );
-    texts
+    content.append(&list);
 }
 
 fn build_transform_group(
@@ -348,7 +195,7 @@ fn build_transform_group(
     mpv: &Arc<MpvBackend>,
     transform_state: &VideoTransformState,
 ) {
-    let group = BigPreferencesGroupSpec::new(i18n("Transform")).build();
+    let group = BigPreferencesGroupSpec::new(i18n("Rotate and Mirror")).build();
 
     let rotation = Rc::new(Cell::new(normalize_rotation(mpv.get_video_rotate())));
     let rotation_row = adw::ActionRow::new();
@@ -359,7 +206,7 @@ fn build_transform_group(
         .valign(gtk::Align::Center)
         .build();
     let rotation_label = gtk::Label::builder()
-        .label(format!("{}°", rotation.get()))
+        .label(rotation_words(rotation.get()))
         .width_chars(4)
         .xalign(1.0)
         .build();
@@ -390,7 +237,7 @@ fn build_transform_group(
             let normalized = normalize_rotation(degrees);
             rotation.set(normalized);
             if let Some(label) = rotation_label.upgrade() {
-                label.set_label(&format!("{normalized}°"));
+                label.set_label(&rotation_words(normalized));
             }
             mpv.set_video_rotate(normalized);
         })
@@ -481,7 +328,7 @@ fn build_crop_group(
     }
 
     let reset = gtk::Button::builder()
-        .label(i18n("Reset crop"))
+        .label(i18n("Reset Crop"))
         .halign(gtk::Align::End)
         .css_classes(["flat"])
         .build();
@@ -553,10 +400,6 @@ fn crop_spin(label: &str, upper: i64, initial: i64) -> gtk::SpinButton {
     )
 }
 
-/// Build the "Image and Video" dialog content: brightness/contrast/gamma/
-/// saturation/hue (mpv built-in video equalizer, -100..=100) plus zoom & pan.
-/// Each slider is seeded from the current mpv value and applies live. Returns
-/// the scrolling content widget to mount in an `adw::Dialog`.
 /// The settings panel's "HDR" section: how to read the video's colors.
 pub(super) fn build_hdr_section(
     mpv: &Arc<MpvBackend>,
@@ -567,71 +410,34 @@ pub(super) fn build_hdr_section(
     section.upcast()
 }
 
-/// The settings panel's "Picture" section: brightness and color sliders,
-/// two side by side on a `wide` panel.
-pub(super) fn build_picture_section(mpv: &Arc<MpvBackend>, wide: bool) -> gtk::Widget {
-    let section = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(18)
-        .build();
-
-    let image_rows = [
-        ImageSliderSpec {
-            title: gettext_noop("Contrast"),
-            lower: -100.0,
-            upper: 100.0,
-            default: 0.0,
-            initial: mpv.get_contrast() as f64,
-            step: 1.0,
-            digits: 0,
-            apply: |mpv, value| mpv.set_contrast(value as i64),
-        },
-        ImageSliderSpec {
-            title: gettext_noop("Brightness"),
-            lower: -100.0,
-            upper: 100.0,
-            default: 0.0,
-            initial: mpv.get_brightness() as f64,
-            step: 1.0,
-            digits: 0,
-            apply: |mpv, value| mpv.set_brightness(value as i64),
-        },
-        ImageSliderSpec {
-            title: gettext_noop("Gamma"),
-            lower: -100.0,
-            upper: 100.0,
-            default: 0.0,
-            initial: mpv.get_gamma() as f64,
-            step: 1.0,
-            digits: 0,
-            apply: |mpv, value| mpv.set_gamma(value as i64),
-        },
-        ImageSliderSpec {
-            title: gettext_noop("Saturation"),
-            lower: -100.0,
-            upper: 100.0,
-            default: 0.0,
-            initial: mpv.get_saturation() as f64,
-            step: 1.0,
-            digits: 0,
-            apply: |mpv, value| mpv.set_saturation(value as i64),
-        },
-        ImageSliderSpec {
-            title: gettext_noop("Hue"),
-            lower: -100.0,
-            upper: 100.0,
-            default: 0.0,
-            initial: mpv.get_hue() as f64,
-            step: 1.0,
-            digits: 0,
-            apply: |mpv, value| mpv.set_hue(value as i64),
-        },
-    ];
-    add_image_group(&section, &image_rows, mpv, wide);
-    section.upcast()
+/// A quarter turn in words: "No rotation", "90°".
+fn rotation_words(degrees: i64) -> String {
+    if degrees == 0 {
+        i18n("No rotation")
+    } else {
+        format!("{degrees}°")
+    }
 }
 
-/// The settings panel's "Zoom and position" section: zoom, fill, rotate,
+/// mpv's zoom (a power of two) as a size: "Original size", "141%".
+fn zoom_words(zoom: f64) -> String {
+    if zoom.abs() < 0.05 {
+        i18n("Original size")
+    } else {
+        i18n("{percent}%").replace("{percent}", &format!("{:.0}", 2_f64.powf(zoom) * 100.0))
+    }
+}
+
+/// How much of the picture "Fill the Window" crops away to fill it.
+fn fill_words(fill: f64) -> String {
+    if fill.abs() < 0.05 {
+        i18n("Off")
+    } else {
+        i18n("{percent}%").replace("{percent}", &format!("{:.0}", fill * 100.0))
+    }
+}
+
+/// The settings panel's "Zoom and Position" section: zoom, fill, rotate,
 /// mirror and crop.
 pub(super) fn build_framing_section(
     mpv: &Arc<MpvBackend>,
@@ -641,29 +447,31 @@ pub(super) fn build_framing_section(
         .orientation(gtk::Orientation::Vertical)
         .spacing(18)
         .build();
-    let zoom_rows = [
-        ImageSliderSpec {
-            title: gettext_noop("Zoom"),
-            lower: 0.0,
-            upper: 2.0,
-            default: 0.0,
-            initial: mpv.get_video_zoom(),
-            step: 0.1,
-            digits: 2,
-            apply: |mpv, value| mpv.set_video_zoom(value),
-        },
-        ImageSliderSpec {
-            title: gettext_noop("Fill the window"),
-            lower: 0.0,
-            upper: 1.0,
-            default: 0.0,
-            initial: mpv.get_panscan(),
-            step: 0.1,
-            digits: 2,
-            apply: |mpv, value| mpv.set_panscan(value),
-        },
-    ];
-    add_image_group(&content, &zoom_rows, mpv, false);
+    let zoom = LevelRow::new(LevelSpec {
+        title: i18n("Zoom"),
+        subtitle: None,
+        range: (0.0, 2.0, 0.1),
+        normal: 0.0,
+        initial: mpv.get_video_zoom(),
+        words: zoom_words,
+    });
+    let fill = LevelRow::new(LevelSpec {
+        title: i18n("Fill the Window"),
+        subtitle: Some(i18n("Crops the black bars around the picture")),
+        range: (0.0, 1.0, 0.1),
+        normal: 0.0,
+        initial: mpv.get_panscan(),
+        words: fill_words,
+    });
+    let zoom_mpv = Arc::clone(mpv);
+    connect_debounced_adjustment(&zoom.adjustment, SLIDER_DEBOUNCE, move |value| {
+        zoom_mpv.set_video_zoom(value);
+    });
+    let fill_mpv = Arc::clone(mpv);
+    connect_debounced_adjustment(&fill.adjustment, SLIDER_DEBOUNCE, move |value| {
+        fill_mpv.set_panscan(value);
+    });
+    content.append(&level_list([&zoom, &fill]));
     build_transform_group(&content, mpv, transform_state);
     build_crop_group(&content, mpv, transform_state);
 
@@ -672,25 +480,7 @@ pub(super) fn build_framing_section(
 
 #[cfg(test)]
 mod tests {
-    use super::{CropMargins, clamp_initial, crop_filter_from_margins, normalize_rotation};
-
-    #[test]
-    fn in_range_value_passes_through() {
-        assert_eq!(clamp_initial(0.0, -100.0, 100.0), 0.0);
-        assert_eq!(clamp_initial(42.0, -100.0, 100.0), 42.0);
-        assert_eq!(clamp_initial(-100.0, -100.0, 100.0), -100.0);
-        assert_eq!(clamp_initial(100.0, -100.0, 100.0), 100.0);
-    }
-
-    #[test]
-    fn out_of_range_value_clamps() {
-        // mpv image equalizer props are -100..=100; a stray reading must clamp.
-        assert_eq!(clamp_initial(250.0, -100.0, 100.0), 100.0);
-        assert_eq!(clamp_initial(-250.0, -100.0, 100.0), -100.0);
-        // zoom slider is 0..=2.
-        assert_eq!(clamp_initial(5.0, 0.0, 2.0), 2.0);
-        assert_eq!(clamp_initial(-1.0, 0.0, 2.0), 0.0);
-    }
+    use super::{CropMargins, crop_filter_from_margins, normalize_rotation};
 
     #[test]
     fn rotation_normalizes_to_quarter_turns() {

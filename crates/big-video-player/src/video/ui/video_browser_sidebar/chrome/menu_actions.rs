@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_app_kit::desktop::install_action;
-use big_app_kit::file_dialogs::FilePicker;
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_app::desktop::install_action;
 use big_media_components::media::files::PLAYLIST_EXTENSIONS;
 use gtk::{gio, glib};
 
@@ -11,7 +11,7 @@ use crate::i18n::i18n;
 use crate::media::playlist;
 use crate::settings::keys;
 use big_media_runtime::media::playlist_export::{
-    playlist_export_message, playlist_save_picker, show_playlist_export_result,
+    playlist_export_message, playlist_save_request, show_playlist_export_result,
 };
 
 /// Register the stateful + plain actions backing the overflow menu.
@@ -181,7 +181,11 @@ fn save_playlist(state: &Rc<BrowserState>) {
         return;
     };
     let state = state.clone();
-    playlist_save_picker(i18n("Save Playlist")).save(&window, move |path| {
+    let request = playlist_save_request(i18n("Save Playlist"));
+    file_dialog::present(Some(window.upcast_ref()), request, move |answer| {
+        let Some(path) = file_dialog::local_path(answer) else {
+            return;
+        };
         let items = state.queue.borrow().clone();
         let parent = state.window().map(|w| w.downgrade());
         crate::settings::saving::acknowledged_task(
@@ -202,15 +206,22 @@ fn load_playlist_file(state: &Rc<BrowserState>) {
         return;
     };
     let sender = state.sender.clone();
-    FilePicker::new(i18n("Load Playlist"))
-        .filter(&i18n("Playlists"), PLAYLIST_EXTENSIONS)
-        .open(&window, move |path| {
+    file_dialog::present(
+        Some(window.upcast_ref::<gtk::Window>()),
+        FileRequest::open_file()
+            .titled(i18n("Load Playlist"))
+            .offering_suffixes(i18n("Playlists"), PLAYLIST_EXTENSIONS),
+        move |answer| {
+            let Some(path) = file_dialog::local_path(answer) else {
+                return;
+            };
             sender
                 .output(VideoBrowserSidebarOutput::OpenPlaylist(
                     path.to_string_lossy().into_owned(),
                 ))
                 .ok();
-        });
+        },
+    );
 }
 
 #[cfg(test)]

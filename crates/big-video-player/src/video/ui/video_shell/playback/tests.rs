@@ -188,8 +188,8 @@ mod resolve_open_files_tests {
     #[cfg(not(miri))]
     #[test]
     fn playlist_entries_load_as_its_list() {
+        use big_media_engines::url::ListOrigin;
         use big_media_runtime::player::mpv_backend::TargetSource;
-        use big_os_kit::url::ListOrigin;
         let dir = tempfile::tempdir().unwrap();
         let a = touch(dir.path(), "a.mp4");
         let playlist = dir.path().join("list.m3u");

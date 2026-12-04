@@ -1,5 +1,5 @@
-//! The trim controls both players show in trim mode: Mark, Clear, Play only
-//! the cuts, the cut chips (or the hint), Export and Exit.
+//! The audio player's trim controls: Mark, Clear, Play only the cuts, the
+//! cut chips (or the hint), Export and Exit.
 //!
 //! The component owns only trim UI state: mark pairs, selected cut ranges,
 //! and small edit/delete chips. Playback, seeking, mpv, and export stay in the
@@ -8,10 +8,10 @@
 use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
+use big_gtk_kit::tooltip;
 use big_media_components::time;
 use big_media_data::i18n::i18n;
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 
 use crate::cut_list::{Cut, CutList};
 
@@ -51,7 +51,7 @@ impl TrimBarLabels {
             export_tooltip: i18n("Export the marked cuts"),
             exit_trim_mode: i18n("Exit trim mode"),
             edit_cut_times: i18n("Edit cut times"),
-            edit_cut: i18n("Edit cut"),
+            edit_cut: i18n("Edit Cut"),
             remove_this_cut: i18n("Remove this cut"),
         }
     }
@@ -73,8 +73,6 @@ pub enum TrimBarInput {
     SetDuration(f64),
     /// Set live playhead time.
     SetPlayhead(f64),
-    /// Mark at this exact time (a key that reads the position from the player).
-    Mark(f64),
     /// Mark the current playhead.
     MarkHere,
     /// Delete one segment.
@@ -188,7 +186,6 @@ impl Component for TrimBar {
         root
     }
 
-    // shape: declares a view
     fn init(
         TrimBarInit { labels, css_class }: Self::Init,
         root: Self::Root,
@@ -205,7 +202,9 @@ impl Component for TrimBar {
         mark_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(TrimBarInput::MarkHere)
+            move |_| {
+                let _ = sender.input_sender().send(TrimBarInput::MarkHere);
+            }
         ));
 
         let clear_button = tooltip::icon_button(
@@ -216,7 +215,9 @@ impl Component for TrimBar {
         clear_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(TrimBarInput::ClearSegments)
+            move |_| {
+                let _ = sender.input_sender().send(TrimBarInput::ClearSegments);
+            }
         ));
 
         let play_selection_button = tooltip::icon_toggle_button(
@@ -269,7 +270,9 @@ impl Component for TrimBar {
         export_button.connect_clicked(gtk::glib::clone!(
             #[strong]
             sender,
-            move |_| sender.input(TrimBarInput::RequestExport)
+            move |_| {
+                let _ = sender.input_sender().send(TrimBarInput::RequestExport);
+            }
         ));
 
         let exit_button = tooltip::icon_button(
@@ -317,9 +320,6 @@ impl Component for TrimBar {
             TrimBarInput::SetPlayhead(playhead) => {
                 self.playhead = playhead;
                 return;
-            }
-            TrimBarInput::Mark(time) => {
-                self.cuts.mark(time);
             }
             TrimBarInput::MarkHere => {
                 self.cuts.mark(self.playhead);
@@ -393,7 +393,9 @@ fn build_segment_chip(
     {
         let sender = sender.clone();
         let id = segment.id;
-        delete_button.connect_clicked(move |_| sender.input(TrimBarInput::DeleteSegment(id)));
+        delete_button.connect_clicked(move |_| {
+            let _ = sender.input_sender().send(TrimBarInput::DeleteSegment(id));
+        });
     }
 
     chip.append(&edit_button);

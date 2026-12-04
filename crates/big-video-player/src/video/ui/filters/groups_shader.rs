@@ -1,462 +1,409 @@
-//! GPU-property and shader filter groups for the filters dialog: GPU
-//! processing (mpv render properties), GPU upscaling shaders (FSR/CAS), neural
-//! upscaling (RAVU), and Anime4K presets, driving an `Arc<MpvBackend>` +
-//! `Settings`. Shader percentage
-//! math lives in [`super::filter_specs`].
-//!
+//! GPU picture controls for the filters dialog: the sharpening and gradient
+//! smoothing mpv renders, and the one shader set that enlarges a video smaller
+//! than its window (FSR, RAVU or Anime4K), with whether it acts at the size
+//! the picture has now.
+
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_relm4_components::input::spin_row::accessible_spin_row;
+use big_player_ui::preference_rows::add_combo_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
-use big_relm4_components::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 
-use super::filter_specs::{
-    cas_shader_to_ui_pct, cas_ui_pct_to_shader, fsr_shader_to_ui_pct, fsr_ui_pct_to_shader,
-};
-use super::vf_row::wire_filter_expander;
+use super::filter_specs::SHARPNESS;
+use super::vf_row::{filter_expander, level_row, wire_filter_expander};
 use crate::config;
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::player::mpv_backend::shader_gen::{self, ShaderParam};
 use crate::settings::{Settings, keys};
-use big_relm4_components::input::debounce::BigDebouncedAction as DebouncedAction;
+use big_media_runtime::converter_handoff::JobEffect;
 
-/// GPU processing: sharpen (debounced), deband, sigmoid-upscaling,
-/// correct-downscaling: all live mpv render properties.
-pub(super) fn build_gpu_group(mpv: &Arc<MpvBackend>) -> adw::PreferencesGroup {
-    let group = BigPreferencesGroupSpec::new(i18n("GPU Processing")).build();
+/// mpv's `sharpen` at 100% strength; 50% is 2.2, the amount that reads as
+/// crisp without halos on most video.
+const SHARPEN_AT_FULL: f64 = 4.4;
 
-    group.add(&build_gpu_sharpen_row(mpv));
-    group.add(&build_gpu_bool_row(
-        mpv,
-        i18n("Deband"),
-        i18n("Remove color banding artifacts"),
-        MpvBackend::deband,
-        MpvBackend::set_deband,
-    ));
-    group.add(&build_gpu_bool_row(
-        mpv,
-        i18n("Sigmoid Upscaling"),
-        i18n("Reduces ringing when scaling video up"),
-        MpvBackend::sigmoid_upscaling,
-        MpvBackend::set_sigmoid_upscaling,
-    ));
-    group.add(&build_gpu_bool_row(
-        mpv,
-        i18n("Correct Downscaling"),
-        i18n("Higher quality when scaling video down"),
-        MpvBackend::correct_downscaling,
-        MpvBackend::set_correct_downscaling,
-    ));
-    group
-}
-
-/// GPU sharpen expander (0..5, debounced 100 ms).
-fn build_gpu_sharpen_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
+/// Sharpness: mpv's GPU unsharp mask, after scaling, so it works at any size
+/// and with any enlargement.
+pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
     let current = mpv.sharpen();
-    let is_active = current.abs() > 0.001;
-    let expander = adw::ExpanderRow::builder()
-        .title(i18n("Sharpen"))
-        .subtitle(i18n("GPU sharpening (unsharp mask)"))
-        .show_enable_switch(true)
-        .enable_expansion(is_active)
-        .build();
+    let is_active = current > 0.001;
+    let expander = filter_expander(
+        &i18n("Sharpness"),
+        &i18n("Crisper edges and fine detail"),
+        is_active,
+    );
 
-    let adjustment = gtk::Adjustment::new(
-        if is_active { current } else { 0.5 },
-        0.0,
-        5.0,
-        0.1,
-        0.5,
-        0.0,
+    let percent = if is_active {
+        current / SHARPEN_AT_FULL * 100.0
+    } else {
+        SHARPNESS.default
+    };
+    let row = level_row(
+        i18n("Strength"),
+        Some(i18n("Too much draws bright outlines around edges")),
+        &SHARPNESS,
+        percent,
+        |value| super::groups_vf::strength_text(SHARPNESS.level(value)),
     );
-    expander.add_row(
-        &accessible_spin_row()
-            .title(i18n("Amount"))
-            .adjustment(&adjustment)
-            .digits(1)
-            .build(),
-    );
+    expander.add_row(&row.root);
 
     let apply = {
         let mpv = Arc::clone(mpv);
-        let adjustment = adjustment.downgrade();
+        let adjustment = row.adjustment.downgrade();
         move || {
             if let Some(adjustment) = adjustment.upgrade() {
-                mpv.set_sharpen(adjustment.value());
+                mpv.set_sharpen(adjustment.value() / 100.0 * SHARPEN_AT_FULL);
             }
         }
     };
     let mpv = Arc::clone(mpv);
-    let changed = wire_filter_expander(
-        &expander,
-        Some(Duration::from_millis(100)),
-        apply,
-        move || mpv.set_sharpen(0.0),
-    );
-    adjustment.connect_value_changed(move |_| changed());
+    let changed = wire_filter_expander(&expander, Duration::from_millis(100), apply, move || {
+        mpv.set_sharpen(0.0);
+    });
+    row.adjustment.connect_value_changed(move |_| changed());
 
     expander
 }
 
-/// A GPU boolean property toggle row seeded from the live mpv property.
-fn build_gpu_bool_row(
-    mpv: &Arc<MpvBackend>,
-    title: String,
-    subtitle: String,
-    getter: fn(&MpvBackend) -> bool,
-    setter: fn(&MpvBackend, bool),
-) -> adw::SwitchRow {
+/// The page's GPU effects that are on, as Big Video Converter names them in
+/// a job: smooth gradients first, as mpv debands the source, and sharpness
+/// last, as mpv sharpens after scaling.
+pub(crate) fn job_shader_effects(mpv: &MpvBackend) -> (Option<JobEffect>, Option<JobEffect>) {
+    let deband = mpv.deband().then_some(JobEffect {
+        id: "smooth_gradients",
+        level: None,
+    });
+    let sharpen = mpv.sharpen();
+    let sharpness = (sharpen > 0.001).then(|| JobEffect {
+        id: "sharpness",
+        level: Some(
+            (sharpen / SHARPEN_AT_FULL * 100.0)
+                .round()
+                .clamp(10.0, 100.0),
+        ),
+    });
+    (deband, sharpness)
+}
+
+/// Smooth gradients: mpv's GPU deband.
+pub(super) fn build_deband_row(mpv: &Arc<MpvBackend>) -> adw::SwitchRow {
     let row = adw::SwitchRow::builder()
-        .title(title)
-        .subtitle(subtitle)
-        .active(getter(mpv))
+        .title(i18n("Smooth Gradients"))
+        .subtitle(i18n("Removes the steps in skies and dark scenes"))
+        .active(mpv.deband())
         .build();
+    super::vf_row::align_with_expanders(&row);
     let mpv = Arc::clone(mpv);
-    row.connect_active_notify(move |row| setter(&mpv, row.is_active()));
+    row.connect_active_notify(move |row| mpv.set_deband(row.is_active()));
     row
 }
 
-/// GPU upscaling shaders: None / FSR / CAS with a sharpening-intensity spin.
-pub(super) fn build_shaders_group(
-    mpv: &Arc<MpvBackend>,
-    settings: &Settings,
-) -> adw::PreferencesGroup {
-    let group = BigPreferencesGroupSpec::new(i18n("GPU Upscaling Shaders")).build();
+/// How a video smaller than its window is enlarged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Upscaler {
+    Off,
+    /// AMD FidelityFX Super Resolution: edge-aware, light on the GPU.
+    Fsr,
+    /// RAVU-Lite r4: rebuilds lines and edges when doubling, heavier.
+    Ravu,
+    /// Anime4K preset A: for cartoons and anime only.
+    Anime,
+}
 
-    if !std::path::Path::new(config::SHADERS_DIR).is_dir() {
-        group.add(&not_installed_row());
-        return group;
+impl Upscaler {
+    /// In the order the dropdown lists them.
+    const ALL: [Self; 4] = [Self::Off, Self::Fsr, Self::Ravu, Self::Anime];
+
+    /// The value saved under [`keys::BUILTIN_UPSCALER`].
+    fn id(self) -> &'static str {
+        match self {
+            Self::Off => "",
+            Self::Fsr => "fsr",
+            Self::Ravu => "ravu",
+            Self::Anime => "anime",
+        }
     }
 
-    let current = settings.get_string(keys::BUILTIN_UPSCALER);
-    let fsr_value = settings.get_double(keys::SHADER_FSR_SHARPNESS);
-    let cas_value = settings.get_double(keys::SHADER_CAS_SHARPENING);
+    /// The upscaler saved as `id`, off when unknown or not installed.
+    fn from_id(id: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|upscaler| upscaler.id() == id && upscaler.installed())
+            .unwrap_or(Self::Off)
+    }
 
-    let ids = ["", "fsr", "cas"];
-    let (upscaling_shader_row, combo) = BigDropdownRow::new(
-        BigDropdownRowSpec::new(
-            i18n("Upscaling Shader"),
-            [
-                i18n("None"),
-                i18n("FidelityFX Super Resolution (FSR)"),
-                i18n("CAS Upscaling"),
-            ],
-        )
-        .subtitle(i18n(
-            "Enhances image quality when the video resolution is lower than your display",
-        )),
-    )
-    .into_parts();
-    combo.set_selected(ids.iter().position(|id| *id == current).unwrap_or(0) as u32);
-    group.add(&upscaling_shader_row);
+    fn saved(settings: &Settings) -> Self {
+        Self::from_id(&settings.get_string(keys::BUILTIN_UPSCALER))
+    }
 
-    let fsr_default = if fsr_value == 0.0 { 0.2 } else { fsr_value };
-    let intensity = gtk::Adjustment::new(
-        match current.as_str() {
-            "fsr" => fsr_shader_to_ui_pct(fsr_default),
-            "cas" => cas_shader_to_ui_pct(cas_value),
-            _ => 50.0,
-        },
-        0.0,
-        100.0,
-        1.0,
-        10.0,
-        0.0,
-    );
-    let intensity_row = accessible_spin_row()
-        .title(i18n("Sharpening Intensity"))
-        .subtitle(i18n(
-            "Higher values produce a more visible sharpening effect",
-        ))
-        .adjustment(&intensity)
-        .numeric(true)
-        .build();
-    intensity_row.set_visible(!current.is_empty());
-    group.add(&intensity_row);
+    fn label(self) -> String {
+        match self {
+            Self::Off => i18n("Off"),
+            Self::Fsr => i18n("Fast"),
+            Self::Ravu => i18n("Detailed"),
+            Self::Anime => i18n("Cartoon and Anime"),
+        }
+    }
 
-    let mpv_combo = Arc::clone(mpv);
-    let settings_combo = settings.clone();
-    let intensity_for_combo = intensity.clone();
-    combo.connect_selected_notify(move |combo| {
-        let idx = combo.selected() as usize;
-        let key = ids.get(idx).copied().unwrap_or("");
-        intensity_row.set_visible(!key.is_empty());
+    fn installed(self) -> bool {
+        match self {
+            Self::Off => true,
+            Self::Fsr => Path::new(config::SHADERS_DIR).is_dir(),
+            Self::Ravu => shader_gen::neural_shaders_available(),
+            Self::Anime => shader_gen::anime4k_dir().is_dir(),
+        }
+    }
 
-        intensity_for_combo.set_value(saved_upscaler_percent(&settings_combo, key));
-        apply_builtin_upscaler(&mpv_combo, key, intensity_for_combo.value());
-        settings_combo.put_string(keys::BUILTIN_UPSCALER, key);
-    });
+    /// Whether its shaders run at an enlargement of `x` by `y`: the `WHEN`
+    /// line each one carries.
+    fn acts_at(self, x: f64, y: f64) -> bool {
+        match self {
+            Self::Off => false,
+            Self::Fsr => x * y > 1.0,
+            Self::Ravu => x > std::f64::consts::SQRT_2 && y > std::f64::consts::SQRT_2,
+            Self::Anime => x > 1.2 && y > 1.2,
+        }
+    }
 
-    let debounce = DebouncedAction::new(Duration::from_millis(300));
-    let settings_spin = settings.clone();
-    // Weak back-ref: `combo`'s own handler strong-holds this intensity row, so a
-    // strong capture here would form a mutual reference cycle (both leak).
-    let combo_weak = combo.downgrade();
-    let mpv_spin = Arc::clone(mpv);
-    intensity.connect_value_changed(move |intensity| {
-        let Some(combo_for_spin) = combo_weak.upgrade() else {
-            return;
-        };
-        let idx = combo_for_spin.selected() as usize;
-        let key = ids.get(idx).copied().unwrap_or("").to_string();
-        let pct = intensity.value();
-        match key.as_str() {
-            "fsr" => {
-                settings_spin.put_double(keys::SHADER_FSR_SHARPNESS, fsr_ui_pct_to_shader(pct));
+    /// The least enlargement per side it acts at, for telling the person.
+    fn least_enlargement(self) -> f64 {
+        match self {
+            Self::Off | Self::Fsr => 1.0,
+            Self::Ravu => std::f64::consts::SQRT_2,
+            Self::Anime => 1.2,
+        }
+    }
+
+    /// The shaders it puts on the picture, in order.
+    fn shaders(self) -> Vec<String> {
+        match self {
+            Self::Off => Vec::new(),
+            // At full sharpening, the strength asked for these upscalers.
+            Self::Fsr => vec![shader_gen::shader_path(
+                "FSR.glsl",
+                &[ShaderParam {
+                    define_name: "SHARPNESS",
+                    value: 0.0,
+                    precision: 2,
+                }],
+            )],
+            Self::Ravu => shader_gen::neural_upscaler_path("ravu-r4")
+                .into_iter()
+                .collect(),
+            Self::Anime => {
+                let dir = shader_gen::anime4k_dir();
+                shader_gen::anime4k_preset_shaders("a")
+                    .iter()
+                    .filter_map(|name| dir.join(name).to_str().map(str::to_owned))
+                    .collect()
             }
-            "cas" => {
-                settings_spin.put_double(keys::SHADER_CAS_SHARPENING, cas_ui_pct_to_shader(pct));
-            }
-            _ => {}
-        }
-        let mpv = Arc::clone(&mpv_spin);
-        debounce.run(move || {
-            apply_builtin_upscaler(&mpv, &key, pct);
-        });
-    });
-
-    group
-}
-
-/// The intensity (UI percent) saved for upscaler `key`.
-fn saved_upscaler_percent(settings: &Settings, key: &str) -> f64 {
-    match key {
-        "fsr" => {
-            let v = settings.get_double(keys::SHADER_FSR_SHARPNESS);
-            fsr_shader_to_ui_pct(if v == 0.0 { 0.2 } else { v })
-        }
-        "cas" => cas_shader_to_ui_pct(settings.get_double(keys::SHADER_CAS_SHARPENING)),
-        _ => 50.0,
-    }
-}
-
-/// The FSR and CAS templates, used as they are when no tuned copy can be
-/// written.
-const BUILTIN_UPSCALER_TEMPLATES: [&str; 2] = ["FSR.glsl", "CAS-scaled.glsl"];
-
-/// Swap the FSR/CAS upscaler for `key` at `pct` ("" removes it): clears
-/// prior built-in/user shaders by prefix, then appends the chosen one.
-fn apply_builtin_upscaler(mpv: &MpvBackend, key: &str, pct: f64) {
-    // Only the system templates themselves: a prefix of the whole shaders
-    // directory would also take RAVU and Anime4K out of its subfolders.
-    for template in BUILTIN_UPSCALER_TEMPLATES {
-        if let Some(path) = std::path::Path::new(config::SHADERS_DIR)
-            .join(template)
-            .to_str()
-        {
-            mpv.glsl_shader_remove_prefix(path);
-        }
-    }
-    if let Some(user_dir) = shader_gen::user_shaders_dir()
-        && let Some(user_dir) = user_dir.to_str()
-    {
-        mpv.glsl_shader_remove_prefix(user_dir);
-    }
-    let path = match key {
-        "fsr" => shader_gen::shader_path(
-            BUILTIN_UPSCALER_TEMPLATES[0],
-            &[ShaderParam {
-                define_name: "SHARPNESS",
-                value: fsr_ui_pct_to_shader(pct),
-                precision: 2,
-            }],
-        ),
-        "cas" => shader_gen::shader_path(
-            BUILTIN_UPSCALER_TEMPLATES[1],
-            &[ShaderParam {
-                define_name: "SHARPENING",
-                value: cas_ui_pct_to_shader(pct),
-                precision: 2,
-            }],
-        ),
-        _ => return,
-    };
-    mpv.glsl_shader_append(&path);
-}
-
-fn apply_neural_upscaler(mpv: &MpvBackend, variant: &str) {
-    if let Some(dir) = shader_gen::ravu_dir().to_str() {
-        mpv.glsl_shader_remove_prefix(dir);
-    }
-    if let Some(path) = shader_gen::neural_upscaler_path(variant) {
-        mpv.glsl_shader_append(&path);
-    }
-}
-
-fn apply_anime4k(mpv: &MpvBackend, preset: &str) {
-    let dir = shader_gen::anime4k_dir();
-    if let Some(dir_str) = dir.to_str() {
-        mpv.glsl_shader_remove_prefix(dir_str);
-    }
-    for filename in shader_gen::anime4k_preset_shaders(preset) {
-        let path = dir.join(filename);
-        if let Some(path) = path.exists().then(|| path.to_str()).flatten() {
-            mpv.glsl_shader_append(path);
         }
     }
 }
 
-/// The upscaler, neural upscaler and Anime4K preset, in the order every
-/// enhancement array uses.
-const ENHANCEMENT_KEYS: [keys::StringKey; 3] = [
-    keys::BUILTIN_UPSCALER,
-    keys::NEURAL_UPSCALER,
-    keys::ANIME4K_PRESET,
-];
-
-/// The upscaler, neural upscaler and Anime4K preset the dialog saved, each
-/// empty when off or when its shaders are not installed.
-pub(crate) fn saved_enhancements(settings: &Settings) -> [String; 3] {
-    let available = [
-        std::path::Path::new(config::SHADERS_DIR).is_dir(),
-        shader_gen::neural_shaders_available(),
-        shader_gen::anime4k_dir().is_dir(),
+/// Take every enlargement shader off the picture and put `upscaler`'s on.
+fn apply_upscaler(mpv: &MpvBackend, upscaler: Upscaler) {
+    let anime4k = shader_gen::anime4k_dir();
+    let ravu = shader_gen::ravu_dir();
+    // Only these files of the system directory: a prefix of the whole
+    // directory would also take a person's own shaders kept beside them.
+    let template = Path::new(config::SHADERS_DIR).join("FSR.glsl");
+    let generated = shader_gen::user_shaders_dir();
+    let prefixes = [
+        Some(anime4k.as_path()),
+        Some(ravu.as_path()),
+        Some(template.as_path()),
+        generated.as_deref(),
     ];
-    std::array::from_fn(|i| {
-        if available[i] {
-            settings.get_string(ENHANCEMENT_KEYS[i])
-        } else {
-            String::new()
+    for prefix in prefixes.into_iter().flatten().filter_map(Path::to_str) {
+        mpv.glsl_shader_remove_prefix(prefix);
+    }
+    for shader in upscaler.shaders() {
+        mpv.glsl_shader_append(&shader);
+    }
+}
+
+/// Whether an enlargement acts on the picture as it is drawn now.
+#[derive(Debug, PartialEq)]
+enum UpscalerState {
+    /// Off, or no picture drawn yet to say it for.
+    Unknown,
+    NotInstalled,
+    /// Acting, at this enlargement per side.
+    Acting(f64),
+    NotSmaller,
+    /// Too little enlarged: it needs at least this much per side.
+    TooLittle(f64),
+}
+
+/// What `upscaler` does to a picture whose source and drawn sizes, width and
+/// height in pixels, are `sizes`.
+fn upscaler_state(
+    upscaler: Upscaler,
+    installed: bool,
+    sizes: Option<((f64, f64), (f64, f64))>,
+) -> UpscalerState {
+    if upscaler == Upscaler::Off {
+        return UpscalerState::Unknown;
+    }
+    if !installed {
+        return UpscalerState::NotInstalled;
+    }
+    let Some(((source_w, source_h), (shown_w, shown_h))) = sizes else {
+        return UpscalerState::Unknown;
+    };
+    let (x, y) = (shown_w / source_w, shown_h / source_h);
+    if upscaler.acts_at(x, y) {
+        UpscalerState::Acting(x.min(y))
+    } else if x.min(y) <= 1.0 {
+        UpscalerState::NotSmaller
+    } else {
+        UpscalerState::TooLittle(upscaler.least_enlargement())
+    }
+}
+
+/// What the enlargement row says about the picture as it is drawn now.
+fn upscaler_status(mpv: &MpvBackend, upscaler: Upscaler) -> String {
+    let source = mpv.get_video_dimensions();
+    let sizes = source
+        .zip(mpv.video_display_size())
+        .map(|((width, height), shown)| ((width as f64, height as f64), shown));
+    match upscaler_state(upscaler, upscaler.installed(), sizes) {
+        UpscalerState::Unknown => i18n("Acts when the video is smaller than the window"),
+        UpscalerState::NotInstalled => i18n("Not available: its files are not installed"),
+        UpscalerState::Acting(factor) => i18n("Acting now: {height}p enlarged {factor}×")
+            .replace(
+                "{height}",
+                &source.map_or(0, |(_, height)| height).to_string(),
+            )
+            .replace(
+                "{factor}",
+                &big_media_components::text::decimal_text(factor, 1),
+            ),
+        UpscalerState::NotSmaller => {
+            i18n("No effect now: the video is not smaller than the window")
         }
-    })
-}
-
-/// Save the upscaler, neural upscaler and Anime4K preset, in the order
-/// [`saved_enhancements`] returns them.
-pub(crate) fn put_enhancements(settings: &Settings, choices: [&str; 3]) {
-    for (key, choice) in ENHANCEMENT_KEYS.into_iter().zip(choices) {
-        let _ = settings.put_string(key, choice);
+        UpscalerState::TooLittle(least) => {
+            i18n("No effect now: it needs the video enlarged {least}× or more").replace(
+                "{least}",
+                &big_media_components::text::decimal_text(least, 1),
+            )
+        }
     }
 }
 
-/// Put the saved choices on the picture: they outlive the session, so the
-/// shaders must too (the dialog shows them as on).
-pub(crate) fn apply_saved_enhancements(mpv: &MpvBackend, settings: &Settings) {
-    let [upscaler, neural, anime4k] = saved_enhancements(settings);
-    apply_builtin_upscaler(mpv, &upscaler, saved_upscaler_percent(settings, &upscaler));
-    apply_neural_upscaler(mpv, &neural);
-    apply_anime4k(mpv, &anime4k);
-}
-
-/// Neural upscaling: single RAVU-r4 toggle.
-pub(super) fn build_neural_group(
+/// Enlarging a video smaller than its window: one choice, and whether it acts
+/// at the size the picture has now.
+pub(super) fn build_upscaler_group(
     mpv: &Arc<MpvBackend>,
     settings: &Settings,
 ) -> adw::PreferencesGroup {
-    let group = BigPreferencesGroupSpec::new(i18n("Neural Network Upscaling")).build();
-
-    if !shader_gen::neural_shaders_available() {
-        group.add(&neural_not_installed_row());
-        return group;
+    const IDS: &[&str] = &["", "fsr", "ravu", "anime"];
+    let group = BigPreferencesGroupSpec::new(i18n("Small Video")).build();
+    let labels = Upscaler::ALL.map(Upscaler::label);
+    let row = add_combo_row(
+        &group,
+        &i18n("Enlarge With"),
+        &upscaler_status(mpv, Upscaler::saved(settings)),
+        &labels.each_ref().map(String::as_str),
+        IDS,
+        keys::BUILTIN_UPSCALER,
+        settings,
+        {
+            let mpv = Arc::clone(mpv);
+            move |id| apply_upscaler(&mpv, Upscaler::from_id(id))
+        },
+    );
+    let chosen = |row: &adw::ComboRow| {
+        Upscaler::ALL
+            .get(row.selected() as usize)
+            .copied()
+            .unwrap_or(Upscaler::Off)
+    };
+    {
+        let mpv = Arc::clone(mpv);
+        row.connect_selected_notify(move |row| {
+            row.set_subtitle(&upscaler_status(&mpv, chosen(row)));
+        });
     }
-
-    let is_active = settings.get_string(keys::NEURAL_UPSCALER) == "ravu-r4";
-    let row = adw::SwitchRow::builder()
-        .title(i18n("RAVU Neural Upscaler"))
-        .subtitle(i18n(
-            "Reconstructs detail lost during video compression, \
-             using RAVU r4, the best fragment-shader neural upscaler available",
-        ))
-        .active(is_active)
-        .build();
-
+    // The picture's size changes with the window, so the status is read again
+    // each time the row shows.
     let mpv = Arc::clone(mpv);
-    let settings = settings.clone();
-    row.connect_active_notify(move |row| {
-        let variant = if row.is_active() { "ravu-r4" } else { "" };
-        apply_neural_upscaler(&mpv, variant);
-        settings.put_string(keys::NEURAL_UPSCALER, variant);
-    });
-
-    group.add(&row);
+    row.connect_map(move |row| row.set_subtitle(&upscaler_status(&mpv, chosen(row))));
     group
 }
 
-/// Anime4K preset selector.
-pub(super) fn build_anime4k_group(
-    mpv: &Arc<MpvBackend>,
-    settings: &Settings,
-) -> adw::PreferencesGroup {
-    let group = BigPreferencesGroupSpec::new(i18n("Anime / Cartoon Enhancement")).build();
-
-    if !shader_gen::anime4k_dir().is_dir() {
-        group.add(&anime4k_not_installed_row());
-        return group;
-    }
-
-    let current = settings.get_string(keys::ANIME4K_PRESET);
-    let ids = ["", "a", "b", "c"];
-    let (anime4k_preset_row, combo) = BigDropdownRow::new(
-        BigDropdownRowSpec::new(
-            i18n("Anime4K Preset"),
-            [
-                i18n("Disabled"),
-                i18n("Quality A: Best (1080p sources)"),
-                i18n("Quality B: Soft Restore (720p sources)"),
-                i18n("Quality C: Fast (low-end GPU)"),
-            ],
-        )
-        .subtitle(i18n(
-            "Select a quality preset; higher quality uses more GPU power",
-        )),
-    )
-    .into_parts();
-    combo.set_selected(ids.iter().position(|id| *id == current).unwrap_or(0) as u32);
-
-    let mpv = Arc::clone(mpv);
-    let settings = settings.clone();
-    combo.connect_selected_notify(move |combo| {
-        let idx = combo.selected() as usize;
-        let preset = ids.get(idx).copied().unwrap_or("");
-        apply_anime4k(&mpv, preset);
-        settings.put_string(keys::ANIME4K_PRESET, preset);
-    });
-
-    group.add(&anime4k_preset_row);
-    group
+/// The enlargement the dialog saved, empty when off or not installed.
+pub(crate) fn saved_enhancement(settings: &Settings) -> String {
+    Upscaler::saved(settings).id().to_owned()
 }
 
-fn not_installed_row() -> adw::ActionRow {
-    BigDetailRow::new(
-        BigDetailRowSpec::new(i18n("Shaders not installed")).subtitle(i18n(
-            "Install the big-media-runtime package to get built-in shaders",
-        )),
-    )
-    .into_root()
+/// Save `id` as the enlargement, as [`saved_enhancement`] returns it.
+pub(crate) fn put_enhancement(settings: &Settings, id: &str) {
+    let _ = settings.put_string(keys::BUILTIN_UPSCALER, id);
 }
 
-fn neural_not_installed_row() -> adw::ActionRow {
-    BigDetailRow::new(
-        BigDetailRowSpec::new(i18n("Neural upscaler shaders not installed")).subtitle(i18n(
-            "Install the big-media-runtime package to get neural upscaling shaders",
-        )),
-    )
-    .into_root()
-}
-
-fn anime4k_not_installed_row() -> adw::ActionRow {
-    BigDetailRow::new(
-        BigDetailRowSpec::new(i18n("Anime4K shaders not installed")).subtitle(i18n(
-            "Install the big-media-runtime package to get Anime4K shaders",
-        )),
-    )
-    .into_root()
+/// Put the saved enlargement on the picture: it outlives the session, so the
+/// shaders must too (the dialog shows it as on).
+pub(crate) fn apply_saved_enhancement(mpv: &MpvBackend, settings: &Settings) {
+    apply_upscaler(mpv, Upscaler::saved(settings));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Factors from each shader's `WHEN` line: FSR acts above 1× in area,
+    /// RAVU above √2 per side, Anime4K above 1.2 per side.
     #[test]
-    fn enhancements_are_saved_under_their_own_keys() {
+    fn enlargement_acts_by_video_size() {
+        let shown = (1920.0, 1080.0);
+        let at = |upscaler, source| upscaler_state(upscaler, true, Some((source, shown)));
+        assert_eq!(
+            at(Upscaler::Fsr, (1280.0, 720.0)),
+            UpscalerState::Acting(1.5)
+        );
+        assert_eq!(
+            at(Upscaler::Ravu, (1280.0, 720.0)),
+            UpscalerState::Acting(1.5)
+        );
+        assert_eq!(
+            at(Upscaler::Ravu, (1600.0, 900.0)),
+            UpscalerState::TooLittle(std::f64::consts::SQRT_2)
+        );
+        assert_eq!(
+            at(Upscaler::Anime, (1600.0, 900.0)),
+            UpscalerState::TooLittle(1.2)
+        );
+        assert_eq!(
+            at(Upscaler::Anime, (1440.0, 810.0)),
+            UpscalerState::Acting(1920.0 / 1440.0)
+        );
+        assert_eq!(
+            at(Upscaler::Fsr, (1920.0, 1080.0)),
+            UpscalerState::NotSmaller
+        );
+        assert_eq!(
+            at(Upscaler::Fsr, (3840.0, 2160.0)),
+            UpscalerState::NotSmaller
+        );
+        assert_eq!(at(Upscaler::Off, (640.0, 360.0)), UpscalerState::Unknown);
+        assert_eq!(
+            upscaler_state(Upscaler::Fsr, true, None),
+            UpscalerState::Unknown
+        );
+        assert_eq!(
+            upscaler_state(Upscaler::Ravu, false, Some(((640.0, 360.0), shown))),
+            UpscalerState::NotInstalled
+        );
+    }
+
+    #[test]
+    fn unknown_enlargement_reads_as_off() {
         let settings = Settings::memory_only();
-        put_enhancements(&settings, ["fsr", "ravu-r4", "mode-a"]);
-        assert_eq!(settings.get_string(keys::BUILTIN_UPSCALER), "fsr");
-        assert_eq!(settings.get_string(keys::NEURAL_UPSCALER), "ravu-r4");
-        assert_eq!(settings.get_string(keys::ANIME4K_PRESET), "mode-a");
+        put_enhancement(&settings, "cas");
+        assert_eq!(Upscaler::saved(&settings), Upscaler::Off);
     }
 }

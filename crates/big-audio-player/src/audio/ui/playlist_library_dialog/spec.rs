@@ -6,7 +6,7 @@ use crate::i18n::i18n;
 use super::super::track_count_duration_text;
 use super::PlaylistLibraryDialogOutput;
 use big_media_runtime::i18n::gettext_noop;
-use big_relm4_components::layout::name_prompt::BigNamePromptSpec;
+use big_media_widgets::layout::name_prompt::BigNamePromptSpec;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct PlaylistLibraryWindowSpec {
@@ -160,9 +160,9 @@ pub(super) fn saved_playlist_row_spec(name: &str) -> SavedPlaylistRowSpec {
     SavedPlaylistRowSpec {
         title: name.to_string(),
         load_label: gettext_noop("Load"),
-        rename_tooltip: format!("{}: {name}", i18n("Rename playlist")),
-        export_tooltip: format!("{}: {name}", i18n("Export playlist")),
-        delete_tooltip: format!("{}: {name}", i18n("Delete playlist")),
+        rename_tooltip: format!("{}: {name}", i18n("Rename Playlist")),
+        export_tooltip: format!("{}: {name}", i18n("Export Playlist")),
+        delete_tooltip: format!("{}: {name}", i18n("Delete Playlist")),
     }
 }
 
@@ -184,7 +184,7 @@ pub(in crate::audio::ui) fn save_queue_prompt_spec() -> BigNamePromptSpec {
 
 pub(super) fn rename_playlist_prompt_spec(current_name: &str) -> BigNamePromptSpec {
     BigNamePromptSpec {
-        title: i18n("Rename playlist"),
+        title: i18n("Rename Playlist"),
         description: Some(i18n("New name")),
         entry_title: i18n("Playlist name"),
         prefill: current_name.to_string(),

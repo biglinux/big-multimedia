@@ -13,8 +13,8 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use big_app_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use big_media_runtime::media_probe::LOCAL_INPUT_PROTOCOLS;
+use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use big_relm4_components::task::spawn_blocking_result;
 
 use super::osd::IdleBackground;
@@ -71,7 +71,7 @@ fn detect_wallpaper() -> Option<PathBuf> {
 /// `shell.json` is absent (not a BigShell session) so the Plasma/GNOME
 /// detectors still run there.
 fn detect_bigshell_wallpaper() -> Option<PathBuf> {
-    let config = big_os_kit::xdg_dirs::config_dir()?
+    let config = big_os_kit::settings::config_home_checked()?
         .join("big-shell")
         .join("shell.json");
     // shell.json absent → not a BigShell session → let the other detectors run.
@@ -138,8 +138,8 @@ fn collect_images_recursive(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
 /// (KConfig INI): the first `Image=` under a `[…][Wallpaper][org.kde.image][General]`
 /// group that resolves to an existing image file.
 fn detect_plasma_wallpaper() -> Option<PathBuf> {
-    let config =
-        big_os_kit::xdg_dirs::config_dir()?.join("plasma-org.kde.plasma.desktop-appletsrc");
+    let config = big_os_kit::settings::config_home_checked()?
+        .join("plasma-org.kde.plasma.desktop-appletsrc");
     let text = std::fs::read_to_string(&config).ok()?;
 
     let mut in_wallpaper_image = false;
@@ -166,7 +166,7 @@ fn detect_plasma_wallpaper() -> Option<PathBuf> {
 /// `file://` URI / path, or a KPackage wallpaper directory whose actual images
 /// live under `contents/images/`.
 fn resolve_plasma_image(value: &str) -> Option<PathBuf> {
-    let path = big_os_kit::url::local_path(value)?;
+    let path = big_media_engines::url::local_path(value)?;
     if path.is_file() {
         return Some(path);
     }
@@ -194,7 +194,7 @@ fn detect_gnome_wallpaper() -> Option<PathBuf> {
         return None;
     }
     let value = output.stdout_lossy();
-    let path = big_os_kit::url::local_path(value.trim().trim_matches(['\'', '"']))?;
+    let path = big_media_engines::url::local_path(value.trim().trim_matches(['\'', '"']))?;
     path.is_file().then_some(path)
 }
 
@@ -219,10 +219,11 @@ fn is_image_path(path: &Path) -> bool {
 /// cache miss. The cache key folds in the source path and mtime so a changed
 /// wallpaper (re)blurs. `None` if ffmpeg is unavailable or fails.
 fn ensure_blurred(source: &Path) -> Option<PathBuf> {
-    let cache_dir = big_os_kit::xdg_dirs::cache_dir()?.join(crate::config::video::CONFIG_DIR);
+    let cache_dir =
+        big_os_kit::settings::cache_home_checked()?.join(crate::config::video::CONFIG_DIR);
     std::fs::create_dir_all(&cache_dir).ok()?;
 
-    let mtime = big_os_kit::storage::modified_secs(source).unwrap_or(0);
+    let mtime = big_os_kit::file_io::modified_secs(source).unwrap_or(0);
     let key = big_os_kit::stable_hash::hash(&[
         source.as_os_str().as_encoded_bytes(),
         &mtime.to_le_bytes(),
@@ -257,7 +258,8 @@ pub(super) fn tv_backdrop(video: &str, seconds: f64) -> Option<PathBuf> {
     if !Path::new(video).is_absolute() {
         return None;
     }
-    let cache_dir = big_os_kit::xdg_dirs::cache_dir()?.join(crate::config::video::CONFIG_DIR);
+    let cache_dir =
+        big_os_kit::settings::cache_home_checked()?.join(crate::config::video::CONFIG_DIR);
     std::fs::create_dir_all(&cache_dir).ok()?;
     let key = big_os_kit::stable_hash::hash(&[video.as_bytes()]);
     let name = format!("tv-backdrop-{key:016x}.jpg");

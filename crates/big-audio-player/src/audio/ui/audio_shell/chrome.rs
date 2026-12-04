@@ -128,14 +128,8 @@ impl AudioShell {
                     .unwrap_or_default(),
                 audio: true,
                 start: current
-                    .as_ref()
-                    .map_or_else(PlaybackStart::default, |mpv| PlaybackStart {
-                        seconds: mpv.get_position(),
-                        paused: false,
-                        volume: (mpv.get_volume() / 100.0).clamp(0.0, 1.0),
-                        muted: mpv.get_mute(),
-                        height: 0,
-                    }),
+                    .as_deref()
+                    .map_or_else(PlaybackStart::default, PlaybackStart::from_player),
             })
         };
         present_tv_dialog(&win, &self.tv, &self.settings, media, move || {
@@ -155,7 +149,7 @@ impl AudioShell {
         };
         let active = self.sleep_timer.is_armed();
 
-        let dialog = big_gtk_kit::dialog::Dialog::builder()
+        let dialog = big_gtk_kit::dialog::Dialog::builder(Some(&win))
             .title(i18n("Sleep Timer"))
             .content_width(600)
             .content_height(if active { 420 } else { 560 })
@@ -193,7 +187,7 @@ impl AudioShell {
         let dialog_page = BigDialogPage::scrolled_clamped(560, 480);
         dialog_page.content().append(&page);
         dialog.set_child(Some(&dialog_page.into_root()));
-        dialog.present(Some(&win));
+        dialog.present();
     }
 
     /// Show the read-only track metadata dialog (reuses the shared media dialog).

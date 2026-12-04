@@ -38,8 +38,7 @@ pub(crate) fn build_store(
         for sub in subfolders {
             let name = Path::new(sub)
                 .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|n| n.to_string_lossy().into_owned());
             store.append(&glib::BoxedAnyObject::new(PlaylistEntry {
                 path: sub.clone(),
                 kind: EntryKind::Folder,

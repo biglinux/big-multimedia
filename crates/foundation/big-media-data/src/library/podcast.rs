@@ -1,9 +1,9 @@
 //! RSS 2.0 podcast feed parser (`<enclosure>` audio items).
 
+use crate::deferred::Document;
 use crate::error::Result;
-use big_os_kit::deferred::Document;
+use big_media_engines::url::ListOrigin;
 use big_os_kit::http_client::http_get_with_retry;
-use big_os_kit::url::ListOrigin;
 use roxmltree::Node;
 use std::path::PathBuf;
 
@@ -28,7 +28,7 @@ pub struct PodcastEpisode {
 
 /// Blocking; call from a background thread.
 pub fn fetch_feed(feed_url: &str) -> Option<PodcastFeed> {
-    let body = http_get_with_retry(feed_url)?;
+    let body = http_get_with_retry(feed_url, &[])?;
     parse_feed(&body)
 }
 
@@ -76,7 +76,7 @@ pub fn parse_feed(xml: &str) -> Option<PodcastFeed> {
                     None
                 }
             })?;
-            if !big_os_kit::url::accepts_list_entry(&audio_url, ListOrigin::Network) {
+            if !big_media_engines::url::accepts_list_entry(&audio_url, ListOrigin::Network) {
                 skipped += 1;
                 return None;
             }
@@ -129,13 +129,14 @@ fn child_text_ns(parent: &Node, local_name: &str) -> Option<String> {
 const MAX_STATE_BYTES: usize = 1024 * 1024;
 
 fn state_path(name: &str) -> Option<PathBuf> {
-    big_os_kit::xdg_dirs::config_dir()
+    big_os_kit::settings::config_home_checked()
         .map(|dir| dir.join(crate::config::audio::CONFIG_DIR).join(name))
 }
 
 fn read_state(name: &str) -> Option<String> {
     let bytes =
-        big_os_kit::storage::read_regular_limited(&state_path(name)?, MAX_STATE_BYTES).ok()??;
+        big_os_kit::file_io::read_bounded_if_exists(&state_path(name)?, MAX_STATE_BYTES as u64)
+            .ok()??;
     String::from_utf8(bytes).ok()
 }
 
@@ -154,7 +155,7 @@ impl Subscriptions {
     /// latest list wins.
     ///
     /// # Errors
-    /// Returns the refusal of [`big_os_kit::deferred::Document::replace`]: an
+    /// Returns the refusal of [`crate::deferred::Document::replace`]: an
     /// earlier failed save or a full background lane.
     pub fn save(&self) -> Result<()> {
         self.document.replace(self.urls.join("\n").into_bytes())?;
@@ -178,7 +179,7 @@ pub fn load_subscriptions() -> Result<Subscriptions> {
 }
 
 fn load_subscriptions_from(path: PathBuf) -> Result<Subscriptions> {
-    let bytes = big_os_kit::storage::read_regular_limited(&path, MAX_STATE_BYTES)?;
+    let bytes = big_os_kit::file_io::read_bounded_if_exists(&path, MAX_STATE_BYTES as u64)?;
     let urls = match &bytes {
         Some(bytes) => std::str::from_utf8(bytes)?
             .lines()
@@ -258,9 +259,9 @@ pub fn search_podcasts(query: &str) -> Option<Vec<PodcastSearchResult>> {
         return Some(Vec::new());
     }
 
-    let encoded = big_os_kit::url::encode_query_value(query);
+    let encoded = big_media_engines::url::encode_query_value(query);
     let url = format!("https://api.podcastindex.org/search?term={encoded}");
-    let body = http_get_with_retry(&url)?;
+    let body = http_get_with_retry(&url, &[])?;
     parse_search_results(&body)
 }
 

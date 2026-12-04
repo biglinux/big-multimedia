@@ -23,7 +23,7 @@ use crate::video::redaction::redact_path;
 /// The cache directory, cleared of files named the old way on first use.
 fn cache_dir() -> Option<PathBuf> {
     static REMOVE_LEGACY: Once = Once::new();
-    let dir = big_os_kit::xdg_dirs::cache_dir()?
+    let dir = big_os_kit::settings::cache_home_checked()?
         .join(config::video::CONFIG_DIR)
         .join("iptv");
     REMOVE_LEGACY.call_once(|| remove_legacy_files(&dir));

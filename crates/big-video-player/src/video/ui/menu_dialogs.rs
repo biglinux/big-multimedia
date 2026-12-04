@@ -13,7 +13,7 @@ use super::video_shell::{VideoShell, VideoShellInput};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::ScreenshotRequestError;
 use big_media_components::time::playback_time;
-use big_relm4_components::layout::name_prompt::{BigNamePromptSpec, prompt_name};
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 
 /// mpv took the request but did not save the picture; `error` says why.
 pub(crate) fn screenshot_not_saved_message(error: &str) -> String {
@@ -28,7 +28,7 @@ struct ScreenshotPreparation;
 impl ScreenshotPreparation {
     fn acquire() -> Option<Self> {
         SCREENSHOT_PREPARATIONS
-            .fetch_update(
+            .try_update(
                 std::sync::atomic::Ordering::AcqRel,
                 std::sync::atomic::Ordering::Acquire,
                 |count| (count < 8).then_some(count + 1),
@@ -49,7 +49,7 @@ impl VideoShell {
     /// there, on the TV when one plays.
     pub(super) fn show_goto_time_dialog(&self, root: &adw::ApplicationWindow) {
         let spec = BigNamePromptSpec {
-            title: i18n("Go to time"),
+            title: i18n("Go to Time"),
             description: Some(i18n("Use H:MM:SS, M:SS, or seconds.")),
             entry_title: i18n("Playback time"),
             prefill: playback_time(self.playback_position()),
@@ -95,8 +95,8 @@ impl VideoShell {
         let Some(directory) = chosen
             .is_absolute()
             .then_some(chosen)
-            .or_else(|| big_os_kit::xdg_dirs::user_dir(big_os_kit::xdg_dirs::UserDir::Pictures))
-            .or_else(big_os_kit::xdg_dirs::home_dir)
+            .or_else(|| big_os_kit::settings::user_dir(big_os_kit::settings::UserDir::Pictures))
+            .or_else(big_os_kit::settings::home_dir)
         else {
             self.notify(&i18n(
                 "There is no Pictures or home folder to save screenshots in. Choose a folder in Settings.",
@@ -136,7 +136,7 @@ impl VideoShell {
                 }
                 Err(_) => i18n("The screenshot was not saved because of an unexpected error"),
             };
-            let _ = input.send(VideoShellInput::ScreenshotFailed(message));
+            let _ = input.send(VideoShellInput::Notify(message));
         });
     }
 
@@ -176,6 +176,6 @@ pub(super) fn show_screenshot_result(
         i18n("Screenshot saved; disk synchronization could not be confirmed")
     };
     notice.show_action(&message, &i18n("Open"), move || {
-        big_app_kit::desktop::open_file(&path);
+        big_media_app::desktop::open_file(&path);
     });
 }

@@ -3,19 +3,19 @@
 //! Free functions the panel calls when the user opens the watch-folder
 //! manager. The panel never touches the DB or the scanner:
 //! every action emits an `Output` intent and the shell runs the query/scan.
-//! `parent` is the toplevel window; it satisfies both `FilePicker`
-//! (`IsA<gtk::Window>`) and `AlertDialog::present`.
+//! `parent` is the toplevel window, which both the file dialog and the alerts
+//! take.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::path::Path;
 
 use adw::prelude::*;
 
-use big_app_kit::file_dialogs::FilePicker;
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
-use big_relm4_components::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use relm4::ComponentSender;
 
 use crate::db::models::WatchFolder;
@@ -54,27 +54,27 @@ pub(super) fn show_manage_folders(
         MUSIC_FOLDERS_TIGHTENING_WIDTH,
     );
     page.root()
-        .update_property(&[gtk::accessible::Property::Label(&i18n("Music folders"))]);
+        .update_property(&[gtk::accessible::Property::Label(&i18n("Music Folders"))]);
 
     let content = page.content();
     content.set_spacing(14);
     content.append(&build_intro_label());
     content.append(&build_folders_card(parent, folders, sender));
     content.append(&build_tips_card());
-    let review = gtk::Button::with_label(&i18n("Review unavailable files"));
+    let review = gtk::Button::with_label(&i18n("Review Unavailable Files"));
     let out = sender.clone();
     review.connect_clicked(move |_| {
         let _ = out.output(LibraryPanelOutput::ReviewUnavailable);
     });
     content.append(&review);
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Music folders"))
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
+        .title(i18n("Music Folders"))
         .content_width(MUSIC_FOLDERS_DIALOG_WIDTH)
         .content_height(MUSIC_FOLDERS_DIALOG_HEIGHT)
         .build();
     dialog.set_child(Some(&page.into_root()));
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// A framed card with an icon and heading on top; returns the card and the
@@ -149,11 +149,11 @@ fn build_folders_list(
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list".to_string()])
         .build();
-    list.update_property(&[gtk::accessible::Property::Label(&i18n("Music folders"))]);
+    list.update_property(&[gtk::accessible::Property::Label(&i18n("Music Folders"))]);
 
     if folders.is_empty() {
         let empty = BigDetailRow::new(
-            BigDetailRowSpec::new(i18n("No folders added yet"))
+            BigDetailRowSpec::new(i18n("No Folders Added Yet"))
                 .subtitle(i18n(
                     "Click the button below to add your first music folder",
                 ))
@@ -208,12 +208,19 @@ fn build_folder_buttons(parent: &gtk::Window, sender: &ComponentSender<LibraryPa
         };
         let out = out_add.clone();
         let button = button.downgrade();
-        FilePicker::open_folder(i18n("Select Music Folder")).select_folder(&window, move |path| {
-            if let Some(button) = button.upgrade() {
-                close_enclosing_dialog(&button);
-            }
-            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
-        });
+        file_dialog::present(
+            Some(window.upcast_ref::<gtk::Window>()),
+            FileRequest::select_folder().titled(i18n("Select Music Folder")),
+            move |answer| {
+                let Some(path) = file_dialog::local_path(answer) else {
+                    return;
+                };
+                if let Some(button) = button.upgrade() {
+                    close_enclosing_dialog(&button);
+                }
+                let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+            },
+        );
     });
     buttons.append(&add_folder_button);
 
@@ -233,7 +240,7 @@ fn build_folder_buttons(parent: &gtk::Window, sender: &ComponentSender<LibraryPa
 
 /// Rewrite a path inside the home folder to a `~`-abbreviated display form.
 fn abbreviate_home(path: &str) -> String {
-    let Some(home) = big_os_kit::xdg_dirs::home_dir() else {
+    let Some(home) = big_os_kit::settings::home_dir() else {
         return path.to_string();
     };
     match Path::new(path).strip_prefix(&home) {
@@ -305,7 +312,7 @@ mod tests {
     #[cfg(not(miri))]
     #[test]
     fn abbreviate_home_rewrites_prefix() {
-        let home = big_os_kit::xdg_dirs::home_dir().expect("an absolute home folder");
+        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
         let input = home.join("Music/Albums");
         assert_eq!(
             abbreviate_home(&input.to_string_lossy()),
@@ -320,7 +327,7 @@ mod tests {
             abbreviate_home("/mnt/media/lib"),
             "/mnt/media/lib".to_string()
         );
-        let home = big_os_kit::xdg_dirs::home_dir().expect("an absolute home folder");
+        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
         let sibling = format!("{}2/Music", home.display());
         assert_eq!(abbreviate_home(&sibling), sibling);
     }
