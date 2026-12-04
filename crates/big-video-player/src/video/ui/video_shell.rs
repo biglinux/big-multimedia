@@ -98,10 +98,10 @@ pub struct VideoShell {
     /// IPTV browser (providers / channels / favorites). Presented in a dialog
     /// from the header button; emits play intents routed to mpv.
     iptv: Controller<VideoIptvBrowser>,
-    /// Main video overlay; owns the welcome screen child (added/removed).
+    /// Main video overlay; owns the welcome screen child.
     main_overlay: gtk::Overlay,
-    /// Centered welcome screen shown when nothing is loaded; `None` once hidden.
-    welcome_overlay: RefCell<Option<gtk::Box>>,
+    /// Centered welcome screen, shown while nothing plays.
+    welcome_overlay: gtk::Box,
     /// Paths of the mpv playlist, in load order. Kept to detect when a sidebar
     /// `PlayFromList` reuses the already-loaded list (jump in place) versus a new
     /// folder (reload), and to resolve a `RemoveEntry` path to its mpv index.

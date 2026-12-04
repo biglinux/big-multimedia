@@ -51,6 +51,8 @@ struct PollState {
 
 impl PollState {
     fn reset_on_load(&mut self) {
+        // A clip that ends before the next sample still left idle in between.
+        self.idle = false;
         self.last_pos = -1.0;
         self.last_dur = -1.0;
         self.last_eof = false;
@@ -404,6 +406,8 @@ impl EventLoop {
         let mut poll = PollState {
             volume_changed: true,
             state_changed: true,
+            // mpv starts with nothing to play: only a later return to idle is news.
+            idle: true,
             ..PollState::default()
         };
         let mut events = Vec::with_capacity(80);
@@ -622,7 +626,11 @@ fn poll_properties(
     if !std::mem::take(&mut poll.state_changed) {
         return;
     }
-    poll.idle = mpv.get_property::<bool>("idle-active").unwrap_or(false);
+    let idle = mpv.get_property::<bool>("idle-active").unwrap_or(false);
+    if idle && !poll.idle {
+        events.push(PlayerEvent::Idle);
+    }
+    poll.idle = idle;
     if let Ok(dur) = mpv.get_property::<f64>("duration")
         && (dur - poll.last_dur).abs() > 0.1
     {

@@ -201,6 +201,13 @@ impl VideoShell {
             }
             // Only an error gets a notice, so the user gets feedback instead
             // of a silent blank screen; every other reason is a normal end.
+            // The TV plays on its own while the local player idles.
+            PlayerEvent::Idle if !tv => {
+                if self.edit.active.get() {
+                    self.leave_edit();
+                }
+                self.reveal_pending_welcome();
+            }
             PlayerEvent::EndFile(reason) => {
                 self.playing = false;
                 self.sync_screen_inhibit(root);
@@ -450,21 +457,21 @@ impl VideoShell {
         }
     }
 
-    /// Hide + drop the welcome overlay (called on the first `FileLoaded`).
+    /// Hide the welcome screen while a file plays; it comes back when mpv has
+    /// nothing left to play.
     fn hide_welcome_screen(&self) {
-        if let Some(overlay) = self.welcome_overlay.borrow_mut().take() {
-            self.main_overlay.remove_overlay(&overlay);
-        }
+        self.welcome_overlay.set_visible(false);
     }
 
-    /// Show the welcome screen a launch with files started without, when no
-    /// file came to play: a black window with nothing to do would be left.
+    /// Show the welcome screen when no file plays: after a launch with files
+    /// none of which played, or once the playlist ended with "Show the start
+    /// screen". A black window with nothing to do would be left otherwise.
     fn reveal_pending_welcome(&self) {
-        let pending = self.welcome_overlay.borrow();
-        let Some(welcome) = pending.as_ref().filter(|welcome| !welcome.is_visible()) else {
+        // A list that fails to open while a video plays leaves that video on.
+        if self.welcome_overlay.is_visible() || self.current_file().is_some() {
             return;
-        };
-        welcome.set_visible(true);
+        }
+        self.welcome_overlay.set_visible(true);
         self.idle_bg.show();
         self.controls
             .emit(VideoControlsBarInput::SetHasMedia(false));

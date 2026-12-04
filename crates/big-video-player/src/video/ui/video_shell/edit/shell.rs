@@ -259,7 +259,7 @@ impl VideoShell {
         }
     }
 
-    fn leave_edit(&mut self) {
+    pub(in crate::video::ui::video_shell) fn leave_edit(&mut self) {
         if !self.edit.active.replace(false) {
             self.controls
                 .emit(VideoControlsBarInput::SetEditMode(false));

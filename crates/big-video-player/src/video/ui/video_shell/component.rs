@@ -690,7 +690,7 @@ impl Component for VideoShell {
                 header_buttons,
                 iptv,
                 main_overlay,
-                welcome_overlay: RefCell::new(Some(welcome)),
+                welcome_overlay: welcome,
                 playlist_paths: Vec::new(),
                 stored_urls: super::stored_urls::StoredUrls::default(),
                 shuffle_on_load: None,
