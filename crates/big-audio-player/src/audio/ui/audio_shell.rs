@@ -209,6 +209,9 @@ pub struct AudioShell {
     /// The current cover decoded at 16 px, kept so the blurred background can be
     /// toggled on/off (Appearance setting) without re-resolving the art.
     last_blur_art: Option<gtk::gdk::Texture>,
+    /// The palette and the high-contrast sheet the Appearance preferences write.
+    theme_slot: big_media_widgets::theme::CssSlot,
+    high_contrast_slot: big_media_widgets::theme::CssSlot,
     /// Whether playback is active (drives play-if-idle on enqueue).
     is_playing: bool,
     /// Whether the current playback is a radio stream (suppresses queue

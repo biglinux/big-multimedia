@@ -9,10 +9,12 @@
 use super::*;
 use crate::video::ui::media_adjust::{CropMargins, source_color_names};
 
-/// `vf` labels the chips track elsewhere (flip, source colors).
-const OWNED_VF_LABELS: [&str; 3] = [
+/// `vf` labels that are no effect of their own: flip, source colors and
+/// temperature have their own chips, and the YUV filter follows the effects.
+const OWNED_VF_LABELS: [&str; 4] = [
     MpvBackend::FLIP_VF_LABEL,
     MpvBackend::SOURCE_COLORS_VF_LABEL,
+    MpvBackend::YUV_OUT_VF_LABEL,
     crate::video::ui::filters::TEMPERATURE_VF_LABEL,
 ];
 
@@ -225,6 +227,12 @@ impl Adjustment {
         }
     }
 
+    /// Whether it is a saved setting, kept for every video, rather than a
+    /// change to the one playing.
+    pub(super) fn is_kept(&self) -> bool {
+        matches!(self, Self::Equalizer { .. } | Self::ImageEnhancement(_))
+    }
+
     /// The `win.*` action that opens the section this chip belongs to.
     pub(super) fn section_action(&self) -> Option<&'static str> {
         match self {
@@ -336,10 +344,20 @@ impl VideoShell {
         }
         let names: Vec<String> = found.iter().map(Adjustment::label).collect();
         let text = changes_summary(&found.iter().collect::<Vec<_>>()).unwrap_or_default();
-        let tooltip = format!("{}\n{}", names.join("\n"), i18n("Click to see or undo"));
+        let hint = i18n("Click to see or undo");
         self.adjustments_pill.set_label(&format!("● {text}"));
-        big_gtk_kit::tooltip::name_control(&self.adjustments_pill, &tooltip);
-        self.adjustments_pill.set_visible(!found.is_empty());
+        self.adjustments_pill
+            .set_tooltip_text(Some(&format!("{}\n{hint}", names.join("\n"))));
+        // The label's dot would be read out; the name says the changes alone.
+        self.adjustments_pill
+            .reset_relation(gtk::AccessibleRelation::LabelledBy);
+        self.adjustments_pill.update_property(&[
+            gtk::accessible::Property::Label(&text),
+            gtk::accessible::Property::Description(&hint),
+        ]);
+        // Without a video there is nothing it changes yet.
+        self.adjustments_pill
+            .set_visible(!found.is_empty() && mpv.get_current_file().is_some());
         if self.video_transform.source_colors_index() != 0 {
             self.hdr_hint.set_visible(false);
         }

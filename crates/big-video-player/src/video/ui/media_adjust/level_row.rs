@@ -2,7 +2,6 @@
 //! away from normal. While its slider moves, the settings panel steps aside
 //! so the video shows: every widget but the row goes see-through.
 
-use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -10,11 +9,10 @@ use adw::prelude::*;
 use gtk::glib;
 
 use crate::i18n::i18n;
+use crate::video::ui::video_shell::panel_holding;
 
 /// How long the panel stays aside after the slider last moved.
 const SETTLE: Duration = Duration::from_millis(900);
-/// The style class of the settings panel's card.
-const PANEL_CLASS: &str = "settings-panel";
 
 /// One level row: its root goes in a boxed list.
 pub(crate) struct LevelRow {
@@ -59,7 +57,7 @@ impl LevelRow {
             .margin_top(10)
             .margin_bottom(6)
             .margin_start(12)
-            .margin_end(6)
+            .margin_end(12)
             .build();
         content.append(&line);
         content.append(&scale);
@@ -70,6 +68,7 @@ impl LevelRow {
             .child(&content)
             .css_classes(["level-row"])
             .build();
+        root.update_property(&[gtk::accessible::Property::Label(&spec.title)]);
 
         let (normal, words) = (spec.normal, spec.words);
         // Held by the adjustment, which the slider holds: weak, or a cycle.
@@ -85,7 +84,13 @@ impl LevelRow {
                 let text = words(level);
                 value.set_label(&text);
                 scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
-                undo.set_visible((level - normal).abs() > adjustment.step_increment() / 2.0);
+                let changed = (level - normal).abs() > adjustment.step_increment() / 2.0;
+                // A hidden focus would fall to the list, which the panel then
+                // scrolls into view: the page jumped after an undo click.
+                if !changed && undo.has_focus() {
+                    scale.grab_focus();
+                }
+                undo.set_visible(changed);
             }
         );
         show(&adjustment);
@@ -100,13 +105,14 @@ impl LevelRow {
     }
 }
 
-/// The row's first line: title and subtitle, the level in words, and the
-/// undo, which keeps its room while hidden so the words never move.
+/// The row's first line: title and subtitle, the undo, and the level in words
+/// at the row's end, where it stays whether the undo shows or not.
 fn heading_line(spec: &LevelSpec) -> (gtk::Box, gtk::Label, gtk::Button) {
     let titles = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(2)
         .hexpand(true)
+        .valign(gtk::Align::Center)
         .build();
     titles.append(&gtk::Label::builder().label(&spec.title).xalign(0.0).build());
     if let Some(subtitle) = &spec.subtitle {
@@ -115,29 +121,26 @@ fn heading_line(spec: &LevelSpec) -> (gtk::Box, gtk::Label, gtk::Button) {
                 .label(subtitle)
                 .xalign(0.0)
                 .wrap(true)
-                .css_classes(["caption", "dimmed"])
+                // The theme's row subtitle, the size every other row's has.
+                .css_classes(["subtitle"])
                 .build(),
         );
     }
     let value = gtk::Label::builder()
         .css_classes(["dimmed"])
-        .valign(gtk::Align::Start)
+        .valign(gtk::Align::Center)
         .build();
     let undo = big_gtk_kit::tooltip::icon_button(
         "edit-undo-symbolic",
         &i18n("Back to Normal: {setting}").replace("{setting}", &spec.title),
         &["flat", "circular"],
     );
-    let undo_room = gtk::Box::builder()
-        .width_request(34)
-        .height_request(34)
-        .valign(gtk::Align::Start)
-        .build();
-    undo_room.append(&undo);
-    let line = gtk::Box::builder().spacing(8).build();
+    undo.set_valign(gtk::Align::Center);
+    // As tall with the undo as without, so the row does not jump.
+    let line = gtk::Box::builder().spacing(8).height_request(34).build();
     line.append(&titles);
+    line.append(&undo);
     line.append(&value);
-    line.append(&undo_room);
     (line, value, undo)
 }
 
@@ -169,43 +172,16 @@ pub(crate) fn level_words(level: f64) -> String {
 /// While the person moves `row`'s slider, by pointer or keys, the settings
 /// panel shows only that row; it comes back once the slider rests.
 fn step_aside_while_moving(row: &gtk::ListBoxRow, adjustment: &gtk::Adjustment) {
+    // Every step re-arms the timer, so a drag keeps the panel aside while it
+    // moves. Press and release are not watched: the slider claims the
+    // pointer, and a release never reaches another controller.
     let settle = Rc::new(big_gtk_kit::timer::OnceTimer::new());
-    let pressed = Rc::new(Cell::new(false));
-    let press = gtk::GestureClick::builder()
-        .propagation_phase(gtk::PropagationPhase::Capture)
-        .build();
-    press.connect_pressed(glib::clone!(
-        #[weak]
-        row,
-        #[strong]
-        pressed,
-        #[strong]
-        settle,
-        move |_, _, _, _| {
-            pressed.set(true);
-            settle.cancel();
-            set_aside(&row, true);
-        }
-    ));
-    press.connect_released(glib::clone!(
-        #[weak]
-        row,
-        #[strong]
-        pressed,
-        #[strong]
-        settle,
-        move |_, _, _, _| {
-            pressed.set(false);
-            come_back_later(&row, &settle);
-        }
-    ));
-    row.add_controller(press);
     adjustment.connect_value_changed(glib::clone!(
         #[weak]
         row,
         move |_| {
-            // Keys, not a look or a reset chosen elsewhere: the focus is in the row.
-            if !pressed.get() && row.focus_child().is_some() {
+            // Moved from the row, not by a look or a reset chosen elsewhere.
+            if row.focus_child().is_some() {
                 set_aside(&row, true);
                 come_back_later(&row, &settle);
             }
@@ -224,7 +200,7 @@ fn come_back_later(row: &gtk::ListBoxRow, settle: &big_gtk_kit::timer::OnceTimer
 
 /// Make everything in the panel but `row` see-through, or show it all again.
 fn set_aside(row: &gtk::ListBoxRow, aside: bool) {
-    let Some(card) = panel_card(row) else {
+    let Some(card) = row.parent().as_ref().and_then(panel_holding) else {
         return;
     };
     let opacity = if aside { 0.0 } else { 1.0 };
@@ -247,18 +223,6 @@ fn set_aside(row: &gtk::ListBoxRow, aside: bool) {
         card.remove_css_class("peek");
         row.remove_css_class("keep");
     }
-}
-
-/// The settings panel's card holding `widget`.
-fn panel_card(widget: &impl IsA<gtk::Widget>) -> Option<gtk::Widget> {
-    let mut current = widget.as_ref().parent();
-    while let Some(widget) = current {
-        if widget.has_css_class(PANEL_CLASS) {
-            return Some(widget);
-        }
-        current = widget.parent();
-    }
-    None
 }
 
 #[cfg(test)]

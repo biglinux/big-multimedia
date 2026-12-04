@@ -18,6 +18,7 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::player::mpv_backend::shader_gen::{self, ShaderParam};
 use crate::settings::{Settings, keys};
+use big_media_runtime::converter_handoff::JobEffect;
 
 /// mpv's `sharpen` at 100% strength; 50% is 2.2, the amount that reads as
 /// crisp without halos on most video.
@@ -66,6 +67,26 @@ pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
     expander
 }
 
+/// The page's GPU effects that are on, as Big Video Converter names them in
+/// a job: smooth gradients first, as mpv debands the source, and sharpness
+/// last, as mpv sharpens after scaling.
+pub(crate) fn job_shader_effects(mpv: &MpvBackend) -> (Option<JobEffect>, Option<JobEffect>) {
+    let deband = mpv.deband().then_some(JobEffect {
+        id: "smooth_gradients",
+        level: None,
+    });
+    let sharpen = mpv.sharpen();
+    let sharpness = (sharpen > 0.001).then(|| JobEffect {
+        id: "sharpness",
+        level: Some(
+            (sharpen / SHARPEN_AT_FULL * 100.0)
+                .round()
+                .clamp(10.0, 100.0),
+        ),
+    });
+    (deband, sharpness)
+}
+
 /// Smooth gradients: mpv's GPU deband.
 pub(super) fn build_deband_row(mpv: &Arc<MpvBackend>) -> adw::SwitchRow {
     let row = adw::SwitchRow::builder()
@@ -73,6 +94,7 @@ pub(super) fn build_deband_row(mpv: &Arc<MpvBackend>) -> adw::SwitchRow {
         .subtitle(i18n("Removes the steps in skies and dark scenes"))
         .active(mpv.deband())
         .build();
+    super::vf_row::align_with_expanders(&row);
     let mpv = Arc::clone(mpv);
     row.connect_active_notify(move |row| mpv.set_deband(row.is_active()));
     row

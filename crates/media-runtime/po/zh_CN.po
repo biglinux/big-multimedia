@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-28 23:29-0300\n"
+"POT-Creation-Date: 2026-12-03 21:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,23 +45,6 @@ msgstr "在正在运行的播放器中跳到下一首曲目"
 #: crates/big-audio-player/src/audio/app.rs
 msgid "Go back to the previous track in the running player"
 msgstr "在正在运行的播放器中返回上一首曲目"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Effects"
-msgstr "效果"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Playback Bar"
-msgstr "播放栏"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Album Art Background"
-msgstr "专辑封面背景"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid ""
-"Show the current cover as a blurred background behind the audio controls"
-msgstr "将当前封面显示为音频控件后方的模糊背景"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
@@ -198,6 +181,7 @@ msgstr "今年"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "None"
 msgstr "无"
 
@@ -279,30 +263,25 @@ msgid "Various Artists"
 msgstr "群星"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Music"
-msgstr "音乐"
-
-#: crates/big-audio-player/src/audio/preferences.rs
 msgid "Same Volume Across Songs"
 msgstr "歌曲间音量一致"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Uses the loudness stored in the files so you do not have to adjust the "
-"volume between songs"
-msgstr "使用文件中存储的响度信息，无需在歌曲之间手动调节音量"
+msgid "So you do not have to adjust the volume between songs"
+msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Level By"
 msgstr "均衡依据"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Uses the loudness stored in the files"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
@@ -323,6 +302,16 @@ msgstr "均衡增益"
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "In decibels; positive values play louder, negative softer"
 msgstr "单位为分贝；正值播放更响，负值更轻"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Even Volume While Playing"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Works without stored loudness, but softens the contrast between loud and "
+"quiet parts"
+msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
@@ -358,11 +347,23 @@ msgid "A one-color icon that follows the panel theme, with playback controls"
 msgstr "单色图标，跟随面板主题，并带有播放控制"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Music"
+msgstr "音乐"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "设置"
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio"
+msgstr "音频"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Appearance"
+msgstr "外观"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -463,6 +464,7 @@ msgstr "保存单集"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Save"
 msgstr "保存"
 
@@ -486,7 +488,6 @@ msgid "Seek position"
 msgstr "定位位置"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Cut timeline"
 msgstr "剪切时间线"
 
@@ -531,7 +532,6 @@ msgid "Shuffle"
 msgstr "随机播放"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Repeat"
 msgstr "重复播放"
@@ -539,7 +539,7 @@ msgstr "重复播放"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -748,6 +748,7 @@ msgstr "打开文件夹"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
 #: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
@@ -960,6 +961,30 @@ msgid ""
 "library"
 msgstr "• 使用“文件”标签页可播放任意文件夹中的文件，无需将其添加到资料库"
 
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add Music Folder…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Songs Match"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words in the filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words, or a longer period in the date filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Music Yet"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add the folder where you keep your music."
+msgstr ""
+
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -972,6 +997,8 @@ msgstr "曲目信息"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -1136,7 +1163,6 @@ msgid "Manage Playlists"
 msgstr "管理播放列表"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Convert…"
 msgstr "转换…"
 
@@ -1152,9 +1178,9 @@ msgstr "智能手机"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/appearance/window.rs
-msgid "Appearance"
-msgstr "外观"
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Preferences"
+msgstr "首选项"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -1582,7 +1608,8 @@ msgstr "切换全屏"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Video"
 msgstr "视频"
 
@@ -1619,12 +1646,6 @@ msgid "Volume Up"
 msgstr "增大音量"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio"
-msgstr "音频"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Volume Down"
 msgstr "减小音量"
 
@@ -1642,7 +1663,7 @@ msgstr "切换第二字幕"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
 msgstr "字幕"
@@ -1782,6 +1803,12 @@ msgid "Bottom Bar"
 msgstr "底栏"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Edit Video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Buttons"
 msgstr "按钮"
@@ -1797,10 +1824,6 @@ msgid ""
 msgstr ""
 "在区域之间拖动按钮，或使用 Alt+左方向键和 Alt+右方向键移动获得焦点的按钮。点"
 "击按钮可显示或隐藏它。"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Layout"
-msgstr "布局"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -1833,6 +1856,14 @@ msgstr "左内边距"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Padding Right"
 msgstr "右内边距"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Customize Bar Shape"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Corner radius, margins and padding"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Custom Button Size"
@@ -2440,6 +2471,7 @@ msgid "Original size"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/ui/media/big-player-ui/src/preference_rows.rs
 #, fuzzy, rust-format
 msgid "{percent}%"
 msgstr "缩放 {percent}%"
@@ -2496,7 +2528,7 @@ msgid "Contrast"
 msgstr "对比度"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Colors"
 msgstr "颜色"
 
@@ -2568,7 +2600,7 @@ msgid "Copy All"
 msgstr "全部复制"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "General"
 msgstr "常规"
 
@@ -2706,10 +2738,6 @@ msgid "Screenshot saved; disk synchronization could not be confirmed"
 msgstr "截图已保存；无法确认磁盘同步完成"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Advanced"
-msgstr "高级"
-
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
 "Technical options for experienced users. The defaults work well for most "
 "videos and computers."
@@ -2769,19 +2797,33 @@ msgstr "色彩管理"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
-"Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
-"an .icc or .icm file and press Enter; leave it empty to turn this off."
+"A color profile (ICC) made for your screen shows colors as they were meant "
+"to look"
 msgstr ""
-"使用显示器色彩配置文件 (ICC) 获得准确的色彩。输入 .icc 或 .icm 文件的路径并按"
-"回车；留空则关闭此功能。"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Profile File"
-msgstr "配置文件"
+msgid "Screen Color Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Choose Profile File"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Stop Using the Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Color profiles"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Rendering Intent"
 msgstr "渲染意图"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Used only with a profile"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Perceptual"
@@ -2842,6 +2884,30 @@ msgstr "文件预读"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Seconds of the file read in advance, also for local files"
 msgstr "提前读取的文件秒数，本地文件同样适用"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Picture Subtitles"
+msgstr "图像字幕"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "DVD and Blu-ray subtitles are images instead of text"
+msgstr "DVD 和蓝光字幕是图像而非文字"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Smooth Edges"
+msgstr "平滑边缘"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Blurs pixelated letters slightly; 0 turns it off"
+msgstr "轻微模糊带像素锯齿的字符；0 表示关闭"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Show in Gray"
+msgstr "以灰色显示"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Replaces colored subtitles with gray ones"
+msgstr "用灰色字幕替换彩色字幕"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Pause on the Final Frame"
@@ -2917,74 +2983,16 @@ msgid "Reopen files at the point where you stopped watching"
 msgstr "从您上次停止观看的位置重新打开文件"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When Playback Ends"
-msgstr "播放结束时"
+msgid "Preview While Seeking"
+msgstr "跳转时预览"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Playlist videos play one after another unless they stop after each"
-msgstr "播放列表中的视频会依次播放，除非设置为每个播放后停止"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When a Video Ends"
-msgstr "视频结束时"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the last frame"
-msgstr "保留最后一帧"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stop after each"
-msgstr "每个播放后停止"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close the video"
-msgstr "关闭视频"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When the Playlist Finishes"
-msgstr "播放列表结束时"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Used only when the video closes"
-msgstr "仅在视频关闭时使用"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stay open"
-msgstr "保持打开"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/media-runtime/src/sleep_timer.rs
-msgid "Close the player"
-msgstr "关闭播放器"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close after one playlist"
-msgstr "播放完一个播放列表后关闭"
+msgid "Show a thumbnail of the video when pointing at the progress bar"
+msgstr "将指针移到进度条上时显示视频缩略图"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Window and Screen"
 msgstr "窗口和屏幕"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the Screen On"
-msgstr "保持屏幕常亮"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stops the screen from dimming or locking"
-msgstr "防止屏幕变暗或锁定"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "During playback"
-msgstr "播放期间"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Always"
-msgstr "始终"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Never"
-msgstr "从不"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Fit Window to Video"
@@ -2995,20 +3003,53 @@ msgid "Keeps the window in the video's proportions, without black bars"
 msgstr "使窗口保持视频的比例，不出现黑边"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Preview While Seeking"
-msgstr "跳转时预览"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Show a thumbnail of the video when pointing at the progress bar"
-msgstr "将指针移到进度条上时显示视频缩略图"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Restore Default Settings…"
 msgstr "恢复默认设置…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Play the Next Video Automatically"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When a video ends, the next one in the playlist starts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Each video stops on its last frame"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the last frame"
+msgstr "保留最后一帧"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Show the start screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Close the player"
+msgstr "关闭播放器"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When Playback Ends"
+msgstr "播放结束时"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the Screen On"
+msgstr "保持屏幕常亮"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Stops the screen from dimming or locking"
+msgstr "防止屏幕变暗或锁定"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Save To"
 msgstr "保存到"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Pictures folder"
+msgstr "“图片”文件夹"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Choose Folder"
@@ -3019,12 +3060,16 @@ msgid "Use the Pictures Folder"
 msgstr "使用“图片”文件夹"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Pictures folder"
-msgstr "“图片”文件夹"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Screenshot Folder"
 msgstr "截图文件夹"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Bar Buttons"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Advanced"
+msgstr "高级"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -3041,8 +3086,8 @@ msgid "Preferred Languages"
 msgstr "首选语言"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Load Subtitle Files"
-msgstr "加载字幕文件"
+msgid "Open Subtitles Next to the Video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle files found in the same folder as the video"
@@ -3061,6 +3106,10 @@ msgid "All in the folder"
 msgstr "文件夹中的全部"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+msgid "Never"
+msgstr "从不"
+
+#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Sound Descriptions"
 msgstr "声音描述"
 
@@ -3075,42 +3124,24 @@ msgid "Hide Sound Descriptions"
 msgstr "隐藏声音描述"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Stricter Filtering"
-msgstr "更严格的过滤"
+msgid "Also Hide Speaker Names and Text in Parentheses"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Removes more descriptions, but may also remove some dialogue"
 msgstr "会移除更多描述，但也可能移除部分对白"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Picture Subtitles"
-msgstr "图像字幕"
+msgid "Subtitle Style…"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "DVD and Blu-ray subtitles are images instead of text"
-msgstr "DVD 和蓝光字幕是图像而非文字"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Smooth Edges"
-msgstr "平滑边缘"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Blurs pixelated letters slightly; 0 turns it off"
-msgstr "轻微模糊带像素锯齿的字符；0 表示关闭"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Show in Gray"
-msgstr "以灰色显示"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Replaces colored subtitles with gray ones"
-msgstr "用灰色字幕替换彩色字幕"
+msgid "Font, size, colors and position, beside a preview"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Picture"
-msgstr "画面"
+msgid "Quality and Performance"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Picture Quality"
@@ -3128,18 +3159,6 @@ msgstr "轻量"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "均衡"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Hardware Decoding"
-msgstr "硬件解码"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Lets the graphics card decode video, so the processor stays free"
-msgstr "让显卡解码视频，使处理器保持空闲"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Any method"
-msgstr "任意方式"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Remove Interlacing Lines"
@@ -3160,24 +3179,32 @@ msgid ""
 msgstr "仅当视频为黑屏、损坏或非常卡顿时才更改这些设置。重新打开播放器后生效。"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Video Output"
-msgstr "视频输出"
+msgid "Lets the graphics card decode video, so the processor stays free"
+msgstr "让显卡解码视频，使处理器保持空闲"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility mode works without a graphics card but uses more energy"
-msgstr "兼容模式无需显卡即可工作，但耗电更多"
+msgid "Not used while Compatibility Mode has no graphics card"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility"
-msgstr "兼容"
+msgid "Use the Graphics Card"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Simple Rendering"
-msgstr "简单渲染"
+msgid "Simple (no effects)"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Turns off effects and shaders for very old graphics cards"
-msgstr "为非常老旧的显卡关闭效果和着色器"
+msgid "No graphics card (slower)"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Compatibility Mode"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "If the video fails, first turn off the graphics card above"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -3271,7 +3298,15 @@ msgid "Reset"
 msgstr "重置"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Drag the ruler, scroll, or use the arrow keys"
+msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Press Space to play the video first"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
@@ -3292,10 +3327,6 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Repeat the Last Line Now"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Click when you hear the line"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
@@ -3774,6 +3805,10 @@ msgid "Subtitle Options…"
 msgstr "字幕文件"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Already the main subtitle"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, fuzzy
 msgid "Import Audio…"
 msgstr "导入文件…"
@@ -3804,6 +3839,16 @@ msgstr "字幕文件"
 msgid "Import Audio"
 msgstr "已导入"
 
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, rust-format
+msgid "Could not read “{file}” as a subtitle: choose another file."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, rust-format
+msgid "Could not read “{file}” as a sound track: choose another file."
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
 msgstr "取消静音"
@@ -3813,16 +3858,9 @@ msgid "Mute"
 msgstr "静音"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Edit & Export"
-msgstr "编辑并导出"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Cut Video…"
-msgstr "剪切视频…"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Extract Audio…"
-msgstr "提取音频…"
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume level"
+msgstr "音量级别"
 
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 msgid "Drop a file or open one to start"
@@ -4069,13 +4107,479 @@ msgstr ""
 "声和均衡器级别将被保留。视频输出、音频输出和自定义 mpv 选项将在重新打开播放器"
 "后生效。"
 
-#: crates/big-video-player/src/video/ui/video_shell/export.rs
-msgid "No file is playing"
-msgstr "没有正在播放的文件"
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Give Up"
+msgstr ""
 
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Cut Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "End the Cut Here"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "New Cut"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "You can keep watching while the sound is analyzed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Stop the video where the part begins, or drag over the pictures. Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Detecting… {percent}%"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to save"
+msgid_plural "{count} cuts to save"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to remove"
+msgid_plural "{count} cuts to remove"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Position in the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The parts of the video to save, or to take out of it."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Save Only the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Remove the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "What to do with the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}: the cut alone."
+msgid_plural ""
+"The saved video will have {length}: the {count} cuts, one after another."
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}, without this cut."
+msgid_plural "The saved video will have {length}, without these {count} cuts."
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{seconds} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Pauses Longer Than"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"设为灵敏时会保留轻柔或特殊的人声，但也会让更多噪音和音乐通过；设为严格时会去"
+"除更多音乐，但可能截断轻声说出的字词。"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analysis of the sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analyzing the video's sound…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Again"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Finds the pauses between words and marks each stretch of speech as a cut. It "
+"can take a while: the sound of the whole video is analyzed, and long videos "
+"take some minutes."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The cuts marked now are replaced by the ones found."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} silence found."
+msgid_plural "{count} silences found."
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The speech became {count} cut."
+msgid_plural "The speech became {count} cuts."
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed, about {left} left"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Play {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Delete {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Start"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "End"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Press Enter to type a time"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Close Editor"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Back to playing; the cuts stay for this video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Save…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{change}: not in the saved video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{count} player change not in the saved video"
+msgid_plural "{count} player changes not in the saved video"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "What to save"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Sound only"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Not included, only in the player:"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Audio Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Audio Converter opens with the sound to save; convert there. You can "
+"close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Audio Converter to save the sound."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Video Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Video Converter opens with the video and your edits; convert there. You "
+"can close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Video Converter to save the video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Your changes go into the picture, so the video is made again: it takes "
+"longer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Only the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Without the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "From"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, {count} cut joined"
+msgid_plural "New video: {length}, {count} cuts joined"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, {count} cut joined"
+msgid_plural "Sound only: {length}, {count} cuts joined"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {count} cut"
+msgid_plural "New video: {length}, without {count} cuts"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {count} cut"
+msgid_plural "Sound only: {length}, without {count} cuts"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video changed before saving; nothing was sent"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Open a video file on this computer to edit it"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no length to edit"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "Cannot export a network stream"
 msgstr "无法导出网络流"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video file could not be read"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "How to read the colors"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Saved with the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Update dpdfnet-native to find pauses."
+msgstr "请更新 dpdfnet-native 以查找停顿。"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "FFmpeg reported a level that is not a number."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "Start of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "End of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Stabilize the Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+msgid "Saving takes about twice as long"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Picture"
+msgstr "画面"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop and Rotate"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Effects"
+msgstr "效果"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Sound"
+msgstr "声音"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Brightness, colors and ready-made looks."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop, turn and mirror the picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Make the picture cleaner or give it a look."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Shape the sound with the equalizer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Steady a shaky picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Edit tools"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/export.rs
+msgid "No file is playing"
+msgstr "没有正在播放的文件"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4124,6 +4628,10 @@ msgstr "快捷键"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
 msgstr "已更改"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Kept for every video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back to Normal"
@@ -4209,18 +4717,6 @@ msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
 "Settings."
 msgstr "无法显示视频画面。请在“设置”中尝试“自动”视频输出。"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "在当前位置标记剪切点 (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Press M (or Mark) at the start and end of a cut"
-msgstr "在剪切的起点和终点按 M（或“标记”）"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
-msgid "Open a local video to cut it"
-msgstr "打开本地视频以进行剪切"
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4529,8 +5025,18 @@ msgid "The controls drive the TV again, and the player pauses."
 msgstr "控制按钮重新作用于电视，播放器暂停。"
 
 #: crates/media-runtime/src/converter_handoff.rs
+msgid "Could not hand the video to the converter"
+msgstr ""
+
+#: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not launch the converter"
 msgstr "无法启动转换器"
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter did not take the video: update it to save edits from the "
+"player"
+msgstr ""
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -4750,6 +5256,11 @@ msgstr "{zone}，第 {position} 个，共 {count} 个"
 
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
+msgid "{name}, always in this place"
+msgstr ""
+
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
+#, rust-format
 msgid "{bar}, center"
 msgstr "{bar}，中间"
 
@@ -4819,10 +5330,6 @@ msgid "Stereo"
 msgstr "立体声"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Volume level"
-msgstr "音量级别"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
 msgstr "播放速度"
 
@@ -4874,6 +5381,15 @@ msgid "Background Transparency"
 msgstr "背景透明度"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid "Album Art Background"
+msgstr "专辑封面背景"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid ""
+"Show the current cover as a blurred background behind the audio controls"
+msgstr "将当前封面显示为音频控件后方的模糊背景"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
 msgstr "辅助功能"
 
@@ -4894,8 +5410,16 @@ msgid "Pink Light"
 msgstr "浅粉色"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Color Source"
-msgstr "颜色来源"
+msgid "Theme"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Opaque"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Transparent"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
@@ -4925,9 +5449,9 @@ msgstr "菜单透明度"
 msgid "Icon and Text Shadow"
 msgstr "图标和文字阴影"
 
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Sound"
-msgstr "声音"
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Helps read the controls over bright scenes"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
@@ -5150,6 +5674,10 @@ msgstr "请在下方粘贴播客的 RSS 订阅源 URL。"
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "RSS feed URL"
 msgstr "RSS 订阅源 URL"
+
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Categories"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -5386,6 +5914,109 @@ msgstr "编辑剪切时间"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "移除此剪切"
+
+#~ msgid "Playback Bar"
+#~ msgstr "播放栏"
+
+#~ msgid ""
+#~ "Uses the loudness stored in the files so you do not have to adjust the "
+#~ "volume between songs"
+#~ msgstr "使用文件中存储的响度信息，无需在歌曲之间手动调节音量"
+
+#~ msgid "Settings"
+#~ msgstr "设置"
+
+#~ msgid "Layout"
+#~ msgstr "布局"
+
+#~ msgid ""
+#~ "Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
+#~ "an .icc or .icm file and press Enter; leave it empty to turn this off."
+#~ msgstr ""
+#~ "使用显示器色彩配置文件 (ICC) 获得准确的色彩。输入 .icc 或 .icm 文件的路径"
+#~ "并按回车；留空则关闭此功能。"
+
+#~ msgid "Profile File"
+#~ msgstr "配置文件"
+
+#~ msgid "Playlist videos play one after another unless they stop after each"
+#~ msgstr "播放列表中的视频会依次播放，除非设置为每个播放后停止"
+
+#~ msgid "When a Video Ends"
+#~ msgstr "视频结束时"
+
+#~ msgid "Stop after each"
+#~ msgstr "每个播放后停止"
+
+#~ msgid "Close the video"
+#~ msgstr "关闭视频"
+
+#~ msgid "When the Playlist Finishes"
+#~ msgstr "播放列表结束时"
+
+#~ msgid "Used only when the video closes"
+#~ msgstr "仅在视频关闭时使用"
+
+#~ msgid "Stay open"
+#~ msgstr "保持打开"
+
+#~ msgid "Close after one playlist"
+#~ msgstr "播放完一个播放列表后关闭"
+
+#~ msgid "During playback"
+#~ msgstr "播放期间"
+
+#~ msgid "Always"
+#~ msgstr "始终"
+
+#~ msgid "Load Subtitle Files"
+#~ msgstr "加载字幕文件"
+
+#~ msgid "Stricter Filtering"
+#~ msgstr "更严格的过滤"
+
+#~ msgid "Hardware Decoding"
+#~ msgstr "硬件解码"
+
+#~ msgid "Any method"
+#~ msgstr "任意方式"
+
+#~ msgid "Video Output"
+#~ msgstr "视频输出"
+
+#~ msgid ""
+#~ "Compatibility mode works without a graphics card but uses more energy"
+#~ msgstr "兼容模式无需显卡即可工作，但耗电更多"
+
+#~ msgid "Compatibility"
+#~ msgstr "兼容"
+
+#~ msgid "Simple Rendering"
+#~ msgstr "简单渲染"
+
+#~ msgid "Turns off effects and shaders for very old graphics cards"
+#~ msgstr "为非常老旧的显卡关闭效果和着色器"
+
+#~ msgid "Edit & Export"
+#~ msgstr "编辑并导出"
+
+#~ msgid "Cut Video…"
+#~ msgstr "剪切视频…"
+
+#~ msgid "Extract Audio…"
+#~ msgstr "提取音频…"
+
+#~ msgid "Mark a cut point at the current position (M)"
+#~ msgstr "在当前位置标记剪切点 (M)"
+
+#~ msgid "Press M (or Mark) at the start and end of a cut"
+#~ msgstr "在剪切的起点和终点按 M（或“标记”）"
+
+#~ msgid "Open a local video to cut it"
+#~ msgstr "打开本地视频以进行剪切"
+
+#~ msgid "Color Source"
+#~ msgstr "颜色来源"
 
 #~ msgid "GPU Processing"
 #~ msgstr "GPU 处理"
@@ -5641,9 +6272,6 @@ msgstr "移除此剪切"
 
 #~ msgid "Load Subtitle File"
 #~ msgstr "加载字幕文件"
-
-#~ msgid "Preferences"
-#~ msgstr "首选项"
 
 #~ msgid ""
 #~ "There is no Pictures or home folder to save screenshots in. Choose a "

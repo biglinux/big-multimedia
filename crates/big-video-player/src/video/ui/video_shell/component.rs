@@ -64,18 +64,16 @@ impl Component for VideoShell {
         let mpv: Rc<RefCell<Option<Arc<MpvBackend>>>> = Rc::new(RefCell::new(None));
         let video_transform = media_adjust::VideoTransformState::default();
 
-        // Interactive trim bar, built first so its widget can be mounted inside
-        // the controls bar (shown in place of the transport row in trim mode, not
-        // a separate bar). Its typed outputs route back into the shell.
-        let trim = big_player_ui::trim_bar::TrimBar::builder()
-            .launch(big_player_ui::trim_bar::TrimBarInit {
-                labels: trim::trim_labels(),
-                css_class: "video-trim-bar",
+        // Edit mode, built first so its bar can ride in the controls bar.
+        let edit_act: Rc<dyn Fn(super::edit::EditAction)> = {
+            let input = sender.input_sender().clone();
+            Rc::new(move |action| {
+                let _ = input.send(VideoShellInput::Edit(action));
             })
-            .forward(sender.input_sender(), VideoShellInput::TrimBar);
+        };
+        let mut edit = super::edit::EditMode::new(Rc::clone(&edit_act), super::panel::PAGE_WIDTH);
 
-        // OSD controls bar (app-local). The trim
-        // bar rides inside it (transport ↔ trim stack).
+        // OSD controls bar (app-local).
         // Connected on first use (the TV page), never merely by starting.
         let tv = big_media_runtime::cast::tv::TvLink::new();
         tv.subscribe(|| super::send_to_shell(VideoShellInput::TvChanged));
@@ -84,7 +82,7 @@ impl Component for VideoShell {
                 settings: settings.clone(),
                 mpv: mpv.clone(),
                 tv: tv.clone(),
-                trim_content: trim.widget().clone().upcast::<gtk::Widget>(),
+                edit_content: edit.bar_widget(),
             })
             .forward(sender.input_sender(), VideoShellInput::Controls);
         controls.emit(VideoControlsBarInput::SetHasMedia(false));
@@ -197,6 +195,8 @@ impl Component for VideoShell {
         let settings_button =
             tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), &["osd-btn"]);
         settings_button.set_action_name(Some("win.settings"));
+        settings_button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
+        settings_button.update_state(&[gtk::accessible::State::Expanded(Some(false))]);
         let header_buttons = HeaderButtons::new(
             &keep_above_toggle_button,
             &open_menu_root,
@@ -232,7 +232,8 @@ impl Component for VideoShell {
         // normal and offer HDR for a grey picture, without covering video.
         let adjustments_pill = gtk::Button::builder()
             .action_name("win.settings")
-            .css_classes(["header-pill"])
+            .css_classes(["header-pill", "caption-heading"])
+            .valign(gtk::Align::Center)
             .visible(false)
             .build();
         let hdr_hint = gtk::Button::builder()
@@ -240,7 +241,8 @@ impl Component for VideoShell {
             .tooltip_text(i18n(
                 "Does the picture look grey and washed out? Click to use HDR colors",
             ))
-            .css_classes(["header-pill", "hdr-hint"])
+            .css_classes(["header-pill", "caption-heading", "hdr-hint"])
+            .valign(gtk::Align::Center)
             .visible(false)
             .build();
         hdr_hint.connect_clicked({
@@ -269,13 +271,16 @@ impl Component for VideoShell {
         let tv_pill = gtk::MenuButton::builder()
             .label(i18n("On the TV"))
             .tooltip_text(i18n("The TV is still playing"))
-            .css_classes(["header-pill"])
+            .css_classes(["header-pill", "caption-heading"])
+            .valign(gtk::Align::Center)
             .popover(&gtk::Popover::builder().child(&tv_menu.root).build())
             .visible(false)
             .build();
-        chrome.header().pack_end(&adjustments_pill);
-        chrome.header().pack_end(&hdr_hint);
-        chrome.header().pack_end(&tv_pill);
+        let pills = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        pills.append(&tv_pill);
+        pills.append(&hdr_hint);
+        pills.append(&adjustments_pill);
+        chrome.header().pack_end(&pills);
         chrome.set_bottom_child(controls.widget());
         chrome.bottom_revealer().connect_css_classes_notify({
             let sender = sender.clone();
@@ -350,13 +355,6 @@ impl Component for VideoShell {
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&main_overlay, move |paths| {
-                let paths: Vec<String> = paths
-                    .iter()
-                    .map(|path| path.to_string_lossy().into_owned())
-                    .collect();
-                if paths.is_empty() {
-                    return false;
-                }
                 let _ = sender
                     .input_sender()
                     .send(VideoShellInput::OpenFiles(paths));
@@ -372,13 +370,6 @@ impl Component for VideoShell {
         {
             let sender = sender.clone();
             big_media_app::widgets::add_file_drop_target(&playlist_panel.revealer, move |paths| {
-                let paths: Vec<String> = paths
-                    .iter()
-                    .map(|path| path.to_string_lossy().into_owned())
-                    .collect();
-                if paths.is_empty() {
-                    return false;
-                }
                 let _ = sender
                     .input_sender()
                     .send(VideoShellInput::EnqueueFiles(paths));
@@ -428,7 +419,7 @@ impl Component for VideoShell {
         // `OSD_HIDE_DELAY_MS` without it, wherever the pointer rests. The welcome
         // screen is up at init, so the OSD never auto-hides until the first file
         // loads.
-        let trim_active = Rc::new(Cell::new(false));
+        let editing = edit.active.clone();
         // The TV menu too: its popover taking the focus is not the window
         // losing it, and the header must not fold away from under it.
         let header_popovers: Vec<gtk::Popover> = vec![open_menu_popover]
@@ -447,7 +438,7 @@ impl Component for VideoShell {
             header_popovers,
             controls.model().menu_popovers().into(),
             !opening_files,
-            trim_active.clone(),
+            editing.clone(),
         );
         super::menus::wire_menu_dismissal(&root, &menu_popovers);
         let osd_areas: [gtk::Widget; 2] = [
@@ -459,8 +450,14 @@ impl Component for VideoShell {
         }
         wire_osd_autohide(&main_overlay, &osd);
         wire_osd_in_use(&main_overlay, &osd_areas, &osd);
-        let subtitle_lift =
-            SubtitleLift::wire(&main_overlay, chrome.bottom_revealer(), &mpv, &settings);
+        let subtitle_lift = SubtitleLift::wire(
+            &main_overlay,
+            chrome.header_revealer(),
+            chrome.bottom_revealer(),
+            &mpv,
+            &settings,
+            &editing,
+        );
         // The settings panel sits over the video, clear of header and controls,
         // which stay shown while it is open.
         // Attached, the TV already plays what the player holds: no swap.
@@ -480,6 +477,16 @@ impl Component for VideoShell {
         let panel = super::panel::SettingsPanel::new(&sender);
         main_overlay.add_overlay(&panel.revealer);
         main_overlay.add_overlay(&playlist_panel.revealer);
+        edit.install(
+            &main_overlay,
+            chrome.header(),
+            vec![
+                header_buttons.start_zone.clone().upcast(),
+                header_buttons.end_zone.clone().upcast(),
+                pills.upcast(),
+            ],
+            &edit_act,
+        );
         for revealer in [&panel.revealer, &playlist_panel.revealer] {
             // The fade starts from a panel's closing, as from a menu's.
             revealer.connect_reveal_child_notify({
@@ -529,15 +536,15 @@ impl Component for VideoShell {
         // the window (when not fullscreen).
         wire_video_input(&root, &main_overlay, &sender);
         // Window-level keyboard shortcuts (space/seek/volume/fullscreen/…).
-        // Trim-mode keys (M / Esc) ride along: they act only while trim mode
-        // is active, so they never shadow the normal bindings outside it.
+        // Edit-mode keys (I, O, Esc) ride along: they act only in edit mode,
+        // so they never shadow the normal bindings outside it.
         super::keyboard::wire_keyboard_shortcuts(
             &root,
             &mpv,
             &tv,
             &settings,
             &sender,
-            trim_active.clone(),
+            editing,
             &menu_popovers,
             &osd_areas,
         );
@@ -669,7 +676,7 @@ impl Component for VideoShell {
                 header_buttons,
                 iptv,
                 main_overlay,
-                welcome_overlay: RefCell::new(Some(welcome)),
+                welcome_overlay: welcome,
                 playlist_paths: Vec::new(),
                 stored_urls: super::stored_urls::StoredUrls::default(),
                 shuffle_on_load: None,
@@ -706,11 +713,9 @@ impl Component for VideoShell {
                 sleep_timer: big_media_runtime::sleep_timer::SleepTimer::default(),
                 aspect_snap,
                 subtitle_lift,
+                speech_steps: crate::video::ui::track_options::SpeechSteps::default(),
                 _shell_input: shell_input,
-                trim,
-                trim_play_selection: Rc::new(Cell::new(false)),
-                trim_ranges: Rc::new(RefCell::new(Vec::new())),
-                trim_active,
+                edit,
                 mpris,
                 mpris_state,
                 mpris_track_seq: 0,
@@ -752,16 +757,7 @@ impl Component for VideoShell {
                 }
                 VideoShellInput::Controls(out) => self.on_controls(out, window_ref),
                 VideoShellInput::Playlist(out) => self.on_playlist(out, &sender),
-                VideoShellInput::EnterTrimMode => self.enter_trim_mode(),
-                VideoShellInput::ExitTrimMode => self.exit_trim_mode(),
-                VideoShellInput::TrimBar(out) => self.on_trim_bar(out, window_ref),
-                VideoShellInput::TrimMark => self.trim_mark(),
-                VideoShellInput::ExtractAudio => {
-                    self.open_in_converter(converter_handoff::AUDIO_CONVERTER, &[]);
-                }
-                VideoShellInput::Convert => {
-                    self.open_in_converter(converter_handoff::VIDEO_CONVERTER, &[]);
-                }
+                VideoShellInput::Edit(action) => self.on_edit(action, window_ref, &sender),
                 VideoShellInput::Iptv(out) => self.on_iptv(out),
                 VideoShellInput::ShowIptvBrowser => {
                     if let Some(root) = window_ref {
@@ -777,7 +773,14 @@ impl Component for VideoShell {
                 VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
                 VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
                 VideoShellInput::ShowSubtitleOptions(page) => {
-                    self.show_subtitle_options(page, &sender);
+                    self.show_subtitle_options(page, false, &sender);
+                }
+                VideoShellInput::ShowSubtitleStyleFromPreferences => {
+                    self.show_subtitle_options(
+                        crate::video::ui::track_options::SubtitlePage::Style,
+                        true,
+                        &sender,
+                    );
                 }
                 VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page, &sender),
                 VideoShellInput::ShowYtdlQuality => {
@@ -824,16 +827,16 @@ impl Component for VideoShell {
                         self.show_preferences(root);
                     }
                 }
+                VideoShellInput::ShowSubtitlePreferences => {
+                    if let Some(root) = window_ref {
+                        self.show_subtitle_preferences(root);
+                    }
+                }
                 VideoShellInput::PreferencesClosed => self.sync_screen_inhibit(window_ref),
                 VideoShellInput::VolumeMaxChanged => {
                     let maximum = f64::from(self.settings.volume_max_percent());
                     self.controls
                         .emit(VideoControlsBarInput::SetMaxVolume(maximum));
-                }
-                VideoShellInput::ShowAppearance => {
-                    if let Some(root) = window_ref {
-                        self.show_appearance(root);
-                    }
                 }
                 VideoShellInput::ShowRestoreDefaults => {
                     if let Some(root) = window_ref {
@@ -853,7 +856,7 @@ impl Component for VideoShell {
                     }
                 }
                 VideoShellInput::Screenshot => self.take_screenshot(&sender),
-                VideoShellInput::ScreenshotFailed(message) => self.notify(&message),
+                VideoShellInput::Notify(message) => self.notify(&message),
                 VideoShellInput::SetChapter(idx) => self.set_chapter(idx),
                 VideoShellInput::SleepTimerStart { minutes, action } => {
                     let input = sender.input_sender().clone();

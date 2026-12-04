@@ -11,11 +11,12 @@ use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use super::filter_specs::{
     BLOCK_SIZE, BLUR, GRAIN_STRENGTH, Level, TRAIL, active_vf_graph, hqdn3d_vf, pixelize_vf,
-    vf_graph_param,
+    vf_graph_number, vf_graph_param,
 };
 use super::vf_row::{VfFilterSpec, build_vf_expander_row};
 use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::MpvBackend;
+use big_media_runtime::converter_handoff::JobEffect;
 
 /// The `vf` label of the color style.
 const COLOR_STYLE_LABEL: &str = "curves_preset";
@@ -26,6 +27,30 @@ const VIGNETTE_LABEL: &str = "vignette";
 const MOSAIC_LABEL: &str = "pixelize";
 const BLUR_LABEL: &str = "gblur";
 const TRAIL_LABEL: &str = "lagfun";
+const GRAIN_LABEL: &str = "hqdn3d";
+
+/// The effect of one entry of mpv's `vf` as Big Video Converter names it in a
+/// job, with its level; `None` for an entry this page does not make.
+pub(crate) fn job_effect(entry: &str) -> Option<JobEffect> {
+    let label = entry.strip_prefix('@')?.split(':').next()?;
+    let graph = active_vf_graph(entry, label)?;
+    let level = |key| vf_graph_number(&graph, key);
+    let effect = |id, level| Some(JobEffect { id, level });
+    match label {
+        MONOCHROME_LABEL => effect("monochrome", None),
+        VIGNETTE_LABEL => effect("vignette", None),
+        COLOR_STYLE_LABEL => {
+            let preset = vf_graph_param(&graph, "preset")?;
+            let id = COLOR_STYLES.into_iter().find(|known| *known == preset)?;
+            effect(id, None)
+        }
+        MOSAIC_LABEL => effect("mosaic", Some(level("width")?)),
+        BLUR_LABEL => effect("blur", Some(level("sigma")?)),
+        TRAIL_LABEL => effect("motion_trail", Some(level("decay")?)),
+        GRAIN_LABEL => effect("reduce_grain", Some(level("luma_spatial")?)),
+        _ => None,
+    }
+}
 
 /// The word for a strength.
 pub(super) fn strength_text(level: Level) -> String {
@@ -60,7 +85,7 @@ pub(super) fn build_improve_group(
         mpv,
         current_vf,
         VfFilterSpec {
-            label: "hqdn3d",
+            label: GRAIN_LABEL,
             param: "luma_spatial",
             title: i18n("Reduce Grain"),
             subtitle: i18n("For old videos or ones filmed in low light"),
@@ -90,6 +115,7 @@ fn add_vf_switch_row(
         .subtitle(subtitle)
         .active(active_vf_graph(current_vf, label).is_some())
         .build();
+    super::vf_row::align_with_expanders(&row);
     let mpv = Arc::clone(mpv);
     row.connect_active_notify(move |row| {
         if row.is_active() {

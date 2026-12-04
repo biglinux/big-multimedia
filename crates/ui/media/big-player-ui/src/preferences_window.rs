@@ -114,7 +114,8 @@ fn install_categories(
 
     // The handlers hold only widgets outside the list's ancestors: the split
     // view owns the list, so it is held weakly.
-    let header_title = layout.content_title().clone();
+    let content_title = layout.content_title().clone();
+    let stack_ref = stack.downgrade();
     list.connect_row_selected(move |_, row| {
         let entry = row.and_then(|row| {
             usize::try_from(row.index())
@@ -123,13 +124,24 @@ fn install_categories(
         });
         if let Some((page, title)) = entry {
             stack.set_visible_child(page);
-            header_title.set_title(title);
+            content_title.set(title);
         }
     });
     let split_ref = layout.root().downgrade();
     list.connect_row_activated(move |_, _| {
-        if let Some(split) = split_ref.upgrade() {
-            split.set_show_content(true);
+        let Some(split) = split_ref.upgrade() else {
+            return;
+        };
+        let folded = split.is_collapsed();
+        split.set_show_content(true);
+        // Folded, the page replaces the list: the focus goes along with it.
+        if folded {
+            let stack_ref = stack_ref.clone();
+            gtk::glib::idle_add_local_once(move || {
+                if let Some(page) = stack_ref.upgrade().and_then(|stack| stack.visible_child()) {
+                    page.child_focus(gtk::DirectionType::TabForward);
+                }
+            });
         }
     });
     list
@@ -148,7 +160,7 @@ fn fold_when_narrow(window: &adw::Window, split: &adw::NavigationSplitView) {
 }
 
 /// The size saved under `size_keys`, each dimension `<= 0` taking `default_size`.
-pub(crate) fn saved_size(
+fn saved_size(
     settings: &Settings,
     (width_key, height_key): (IntKey, IntKey),
     default_size: (i32, i32),
@@ -161,7 +173,7 @@ pub(crate) fn saved_size(
 }
 
 /// Save `window`'s size under `size_keys` (width, height) when it closes.
-pub(crate) fn keep_size_on_close(
+fn keep_size_on_close(
     window: &impl IsA<gtk::Window>,
     settings: &Settings,
     (width_key, height_key): (IntKey, IntKey),

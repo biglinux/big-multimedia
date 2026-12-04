@@ -380,39 +380,12 @@ impl Component for AudioShell {
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
         super::keyboard::wire_keyboard_shortcuts(&root, &settings, &sender);
 
-        // Appearance: apply the saved palette + high-contrast now, and let the dialog re-apply live through the
-        // same two slots, which leave the display with this content.
+        // Appearance: apply the saved palette + high-contrast now; Preferences
+        // re-applies them live through the same two slots, which leave the
+        // display with this content.
         let theme_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        let hc_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        crate::audio::ui::theming::apply_appearance(&settings, &theme_slot, &hc_slot);
-        {
-            // Weak: these actions live in the window's action map, so a strong
-            // window capture is a window⇄action cycle that pins the whole
-            // window after close (invisible standalone, where close exits).
-            let root_weak = root.downgrade();
-            let s = settings.clone();
-            let tp = theme_slot.clone();
-            let hp = hc_slot.clone();
-            let blur_sender = sender.input_sender().clone();
-            big_media_app::desktop::install_action(&win_actions, "show-appearance", move || {
-                let s_apply = s.clone();
-                let tp = tp.clone();
-                let hp = hp.clone();
-                let blur_sender = blur_sender.clone();
-                let Some(win) = root_weak
-                    .upgrade()
-                    .and_then(|content| content.root())
-                    .and_downcast::<gtk::Window>()
-                else {
-                    return;
-                };
-                crate::audio::appearance::show_audio_appearance_dialog(&win, &s, move || {
-                    crate::audio::ui::theming::apply_appearance(&s_apply, &tp, &hp);
-                    // The Effects toggle lives in this dialog; re-evaluate the bar.
-                    let _ = blur_sender.send(AudioShellInput::RefreshBlurArt);
-                });
-            });
-        }
+        let high_contrast_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
+        crate::audio::ui::theming::apply_appearance(&settings, &theme_slot, &high_contrast_slot);
 
         {
             let root_weak = root.downgrade();
@@ -585,6 +558,8 @@ impl Component for AudioShell {
                 library_queries: library_generation::LatestMailbox::default(),
                 current_file: String::new(),
                 last_blur_art: None,
+                theme_slot,
+                high_contrast_slot,
                 is_playing: false,
                 is_stream: false,
                 failed_loads: 0,

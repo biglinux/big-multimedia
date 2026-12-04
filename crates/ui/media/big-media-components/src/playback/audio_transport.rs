@@ -181,11 +181,13 @@ impl BigAudioTransport {
         // start: volume / speed / voice
         let (volume_hover_box, volume_button, volume_label) =
             build_hover_control("audio-volume-high-symbolic", &labels.volume, "100", 3);
+        crate::player_chrome::hold_volume_readout_width(&volume_label);
         let volume_mark = sound_mark(&labels.tv_mark);
         volume_mark.set_visible(false);
         volume_hover_box.prepend(&volume_mark);
         let (pc_volume_hover_box, pc_volume_button, pc_volume_label) =
             build_hover_control("audio-volume-high-symbolic", &labels.pc_volume, "100", 3);
+        crate::player_chrome::hold_volume_readout_width(&pc_volume_label);
         pc_volume_hover_box.prepend(&sound_mark(&labels.pc_mark));
         pc_volume_hover_box.set_visible(false);
         let (speed_hover_box, speed_button, speed_label) =

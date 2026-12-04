@@ -52,6 +52,19 @@ pub(super) fn filter_expander(title: &str, subtitle: &str, enabled: bool) -> adw
     expander
 }
 
+/// Room after a switch row's switch for the arrow an expander row draws
+/// there, so the switches of a list mixing both stand in one column.
+pub(super) fn align_with_expanders(row: &adw::SwitchRow) {
+    row.add_suffix(
+        &gtk::Box::builder()
+            .width_request(EXPANDER_ARROW_ROOM)
+            .build(),
+    );
+}
+
+/// The width of an expander row's arrow beyond the switch, in pixels.
+const EXPANDER_ARROW_ROOM: i32 = 19;
+
 /// The level row of `slider` at `value`, for the inside of an expander.
 pub(super) fn level_row(
     title: String,

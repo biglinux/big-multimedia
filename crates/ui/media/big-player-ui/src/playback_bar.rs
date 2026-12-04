@@ -481,8 +481,13 @@ fn build_hover_popovers(
     sender: &ComponentSender<AudioPlaybackBar>,
     updating: &Rc<Cell<bool>>,
 ) -> (gtk::Scale, gtk::Scale, Vec<gtk::Popover>) {
-    let (vol_popover, volume_scale) =
-        build_volume_popover(transport.volume_hover_box(), max_volume, initial_volume);
+    let (vol_popover, volume_scale) = build_volume_popover(
+        transport.volume_hover_box(),
+        big_media_components::text::text("Volume"),
+        big_media_components::text::text("Volume level"),
+        max_volume,
+        initial_volume,
+    );
     let s = sender.clone();
     let guard = updating.clone();
     volume_scale.connect_value_changed(move |scale| {
@@ -499,17 +504,14 @@ fn build_hover_popovers(
         let _ = s.output(AudioPlaybackBarOutput::VolumeMuteToggled);
     });
 
-    let (pc_volume_popover, pc_volume_scale) =
-        build_volume_popover(transport.pc_volume_hover_box(), max_volume, initial_volume);
     let pc_volume_title = big_media_components::text::text("PC Volume");
-    if let Some(title) = pc_volume_popover
-        .child()
-        .and_then(|content| content.first_child())
-        .and_downcast::<gtk::Label>()
-    {
-        title.set_label(&pc_volume_title);
-    }
-    pc_volume_scale.update_property(&[gtk::accessible::Property::Label(&pc_volume_title)]);
+    let (pc_volume_popover, pc_volume_scale) = build_volume_popover(
+        transport.pc_volume_hover_box(),
+        pc_volume_title.clone(),
+        pc_volume_title,
+        max_volume,
+        initial_volume,
+    );
     let s = sender.clone();
     let guard = updating.clone();
     pc_volume_scale.connect_value_changed(move |scale| {

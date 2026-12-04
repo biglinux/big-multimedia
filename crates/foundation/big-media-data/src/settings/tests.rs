@@ -115,6 +115,8 @@ fn saves_keep_another_process_keys() {
     settings.put_double(keys::VOLUME, 50.0);
     assert!(settings.try_flush().is_err());
     assert_eq!(std::fs::read(&path).unwrap(), b"not a settings line\n");
+    // Dropped first: its last save would write the file back after the removal.
+    drop(settings);
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_file(path.with_file_name(format!("{name}.lock")));
 }

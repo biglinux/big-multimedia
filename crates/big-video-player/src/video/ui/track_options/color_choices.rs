@@ -10,6 +10,7 @@ use gtk::{gdk, glib};
 
 use crate::i18n::i18n;
 use big_media_components::mpv_color::{mpv_to_rgba, rgba_to_mpv};
+use big_media_widgets::input::radio_group::make_radio_group;
 
 /// A swatch: its color in mpv's form and its name (a msgid).
 pub(super) type Swatch = (&'static str, &'static str);
@@ -43,17 +44,22 @@ impl ColorChoices {
             .build();
         root.update_property(&[gtk::accessible::Property::Label(label)]);
         let mut buttons = Vec::with_capacity(swatches.len());
+        let mut radios = Vec::with_capacity(swatches.len());
         let mut first: Option<gtk::ToggleButton> = None;
         for (color, name) in swatches {
             let rgba = mpv_to_rgba(color);
-            let button = swatch_button(&i18n(name), move || Some(rgba));
+            let button = swatch_button(&i18n(name), gtk::AccessibleRole::Radio, move || Some(rgba));
             button.set_group(first.as_ref());
             first.get_or_insert_with(|| button.clone());
             root.append(&button);
             buttons.push((button.downgrade(), *color));
+            radios.push(button);
         }
+        // "Other Color…" opens a dialog, so the arrows leave it out: it is
+        // a Tab stop of its own.
+        make_radio_group(&radios);
         let other_color = Rc::new(Cell::new(None));
-        let other = swatch_button(&i18n("Other Color…"), {
+        let other = swatch_button(&i18n("Other Color…"), gtk::AccessibleRole::ToggleButton, {
             let other_color = Rc::clone(&other_color);
             move || other_color.get()
         });
@@ -147,7 +153,11 @@ fn choose_other(button: &gtk::ToggleButton, inner: &Rc<Inner>) {
 }
 
 /// A round toggle filled with `color` (none draws a plus), checked when on.
-fn swatch_button(name: &str, color: impl Fn() -> Option<gdk::RGBA> + 'static) -> gtk::ToggleButton {
+fn swatch_button(
+    name: &str,
+    role: gtk::AccessibleRole,
+    color: impl Fn() -> Option<gdk::RGBA> + 'static,
+) -> gtk::ToggleButton {
     let area = gtk::DrawingArea::builder()
         .content_width(SWATCH_SIZE)
         .content_height(SWATCH_SIZE)
@@ -155,6 +165,7 @@ fn swatch_button(name: &str, color: impl Fn() -> Option<gdk::RGBA> + 'static) ->
     let button = gtk::ToggleButton::builder()
         .child(&area)
         .css_classes(["swatch-choice"])
+        .accessible_role(role)
         .build();
     big_gtk_kit::tooltip::name_control(&button, name);
     area.set_draw_func(move |area, cairo, width, height| {
@@ -193,12 +204,18 @@ fn draw_swatch(
         cairo.set_source_color(&color);
         let _ = cairo.fill_preserve();
     }
-    cairo.set_line_width(1.0);
+    // A filled swatch's rim takes the tone opposite its fill, so a dark one
+    // on a dark card (Graphite) never reads as the empty "Other Color…".
+    let (rim, rim_width, rim_alpha) = match color {
+        Some(color) => (mark_color(color), 1.5, 0.6),
+        None => (foreground, 1.0, 0.3),
+    };
+    cairo.set_line_width(rim_width);
     cairo.set_source_color(&gdk::RGBA::new(
-        foreground.red(),
-        foreground.green(),
-        foreground.blue(),
-        0.3,
+        rim.red(),
+        rim.green(),
+        rim.blue(),
+        rim_alpha,
     ));
     let _ = cairo.stroke();
     let mark = match color {

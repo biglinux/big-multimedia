@@ -30,7 +30,7 @@ mod video;
 #[derive(Clone, Copy)]
 pub enum OpenAt {
     General,
-    Appearance,
+    Subtitles,
 }
 
 /// Present the preferences over `parent`, at `open_at`. `mpv` is `None` before
@@ -62,9 +62,10 @@ pub fn show_preferences(
     let appearance_page = create_video_colors_page(settings, &appearance_changed);
     add_layout_groups(&appearance_page, settings, &appearance_changed);
     let general_page = general::page(settings, mpv, on_restore_defaults);
+    let subtitles_page = subtitles::page(settings, mpv);
     let start = match open_at {
         OpenAt::General => general_page.clone(),
-        OpenAt::Appearance => appearance_page.clone(),
+        OpenAt::Subtitles => subtitles_page.clone(),
     };
     let categories = [
         (i18n("General"), "preferences-system-symbolic", general_page),
@@ -77,7 +78,7 @@ pub fn show_preferences(
         (
             i18n("Subtitles"),
             "media-view-subtitles-symbolic",
-            subtitles::page(settings, mpv),
+            subtitles_page,
         ),
         (
             i18n("Appearance"),
@@ -218,10 +219,7 @@ fn path_row(
     settings: &Settings,
     on_change: impl Fn(&str) + 'static,
 ) -> adw::ActionRow {
-    let row = adw::ActionRow::builder()
-        .title(&spec.title)
-        .subtitle_selectable(true)
-        .build();
+    let row = adw::ActionRow::builder().title(&spec.title).build();
     let choose = tooltip::icon_button(
         spec.choose_icon,
         &spec.choose_tooltip,

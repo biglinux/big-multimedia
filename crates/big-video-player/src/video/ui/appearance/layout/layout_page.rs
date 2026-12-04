@@ -1,6 +1,7 @@
 //! The bar and window shape rows of the Appearance preferences: controls bar
-//! (radius, margins, padding), button size and radius gated by a switch, and the
-//! window corner radius and window-button sizing.
+//! (radius, margins, padding, folded in one expander row), button size and
+//! radius gated by a switch, and the window corner radius and window-button
+//! sizing.
 
 use adw::prelude::*;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
@@ -71,9 +72,14 @@ fn build_controls_bar_group(
             48.0,
         ),
     ];
+    let shape = adw::ExpanderRow::builder()
+        .title(i18n("Customize Bar Shape"))
+        .subtitle(i18n("Corner radius, margins and padding"))
+        .build();
+    bar_group.add(&shape);
     for (label, key, min, max) in spin_items {
         let on_changed = on_changed.clone();
-        add_spin_int_row(
+        let row = add_spin_int_row(
             &bar_group,
             &i18n(label),
             "",
@@ -84,6 +90,9 @@ fn build_controls_bar_group(
             settings,
             move |_| on_changed(),
         );
+        // The shared row builder appends to a group; these rows live in the expander.
+        bar_group.remove(&row);
+        shape.add_row(&row);
     }
     bar_group
 }

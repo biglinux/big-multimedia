@@ -71,8 +71,6 @@ catalog! {
     // Dialog sizes
     PREFERENCES_WINDOW_WIDTH: IntKey("preferences-window-width") = "860";
     PREFERENCES_WINDOW_HEIGHT: IntKey("preferences-window-height") = "640";
-    AUDIO_APPEARANCE_WINDOW_WIDTH: IntKey("audio-appearance-window-width") = "500";
-    AUDIO_APPEARANCE_WINDOW_HEIGHT: IntKey("audio-appearance-window-height") = "400";
 
     VOLUME: DoubleKey("volume") = "1";
 
@@ -185,7 +183,7 @@ catalog! {
     UI_BG_COLOR: StringKey("ui-bg-color") = "#2A2A30";
     UI_BG_OPACITY: DoubleKey("ui-bg-opacity") = "0.90";
     UI_MENU_OPACITY: DoubleKey("ui-menu-opacity") = "0.95";
-    UI_OSD_SHADOW: BoolKey("ui-osd-shadow") = "false";
+    UI_OSD_SHADOW: BoolKey("ui-osd-shadow") = "true";
     UI_FONT_COLOR: StringKey("ui-font-color") = "#FFFFFF";
     UI_ICON_COLOR: StringKey("ui-icon-color") = "#FFFFFF";
     UI_DIALOG_COLOR: StringKey("ui-dialog-color") = "#2A2A30";

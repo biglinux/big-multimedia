@@ -1,7 +1,9 @@
 use super::*;
 
-/// Collapse the OSD when the top-level window loses focus. The overlay's root is
-/// only known once mounted, so the `is-active` handler is wired on `root-notify`.
+/// Collapse the OSD when the top-level window loses focus, and show it when
+/// the window is back, so the focus left on a bar button (the file chooser's
+/// opener) never sits on a hidden one. The overlay's root is only known once
+/// mounted, so the `is-active` handler is wired on `root-notify`.
 pub(super) fn wire_osd_focus_out(main_overlay: &gtk::Overlay, osd: &Rc<OsdState>) {
     let osd = Rc::downgrade(osd);
     main_overlay.connect_root_notify(move |overlay| {
@@ -10,9 +12,12 @@ pub(super) fn wire_osd_focus_out(main_overlay: &gtk::Overlay, osd: &Rc<OsdState>
         };
         let osd = osd.clone();
         window.connect_is_active_notify(move |window| {
-            if !window.is_active()
-                && let Some(osd) = osd.upgrade()
-            {
+            let Some(osd) = osd.upgrade() else {
+                return;
+            };
+            if window.is_active() {
+                osd.show_and_schedule_hide();
+            } else {
                 osd.hide_on_focus_out();
             }
         });
@@ -124,16 +129,19 @@ fn button_held_after(
     state: gtk::gdk::ModifierType,
 ) -> bool {
     use gtk::gdk::{EventType, ModifierType};
+    let buttons = state
+        & (ModifierType::BUTTON1_MASK
+            | ModifierType::BUTTON2_MASK
+            | ModifierType::BUTTON3_MASK
+            | ModifierType::BUTTON4_MASK
+            | ModifierType::BUTTON5_MASK);
     match event {
         EventType::ButtonPress | EventType::TouchBegin => true,
-        EventType::ButtonRelease | EventType::TouchEnd | EventType::TouchCancel => false,
-        EventType::MotionNotify => state.intersects(
-            ModifierType::BUTTON1_MASK
-                | ModifierType::BUTTON2_MASK
-                | ModifierType::BUTTON3_MASK
-                | ModifierType::BUTTON4_MASK
-                | ModifierType::BUTTON5_MASK,
-        ),
+        // An event's state is the one before it, so the released button is
+        // still in it: another button is down when two are.
+        EventType::ButtonRelease => buttons.bits().count_ones() > 1,
+        EventType::TouchEnd | EventType::TouchCancel => false,
+        EventType::MotionNotify => !buttons.is_empty(),
         _ => held,
     }
 }
@@ -161,10 +169,7 @@ pub(super) fn wire_video_input(
             let on_panel = gesture
                 .widget()
                 .and_then(|overlay| overlay.pick(x, y, gtk::PickFlags::DEFAULT))
-                .is_some_and(|picked| {
-                    std::iter::successors(Some(picked), gtk::Widget::parent)
-                        .any(|widget| widget.has_css_class("settings-panel"))
-                });
+                .is_some_and(|picked| super::panel::panel_holding(&picked).is_some());
             if n_press == 1 && !on_panel {
                 let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
                 let _ = sender
@@ -244,10 +249,7 @@ pub(super) fn wire_video_input(
             let on_panel = gesture
                 .widget()
                 .and_then(|overlay| overlay.pick(start_x, start_y, gtk::PickFlags::DEFAULT))
-                .is_some_and(|picked| {
-                    std::iter::successors(Some(picked), gtk::Widget::parent)
-                        .any(|widget| widget.has_css_class("settings-panel"))
-                });
+                .is_some_and(|picked| super::panel::panel_holding(&picked).is_some());
             move_started.set(on_panel);
         });
     }
@@ -332,6 +334,12 @@ mod tests {
             EventType::ButtonRelease,
             ModifierType::BUTTON1_MASK
         ));
+    }
+
+    #[test]
+    fn release_keeps_other_button_held() {
+        let both = ModifierType::BUTTON1_MASK | ModifierType::BUTTON3_MASK;
+        assert!(button_held_after(true, EventType::ButtonRelease, both));
     }
 
     #[test]

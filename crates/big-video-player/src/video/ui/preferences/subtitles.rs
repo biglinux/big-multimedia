@@ -1,6 +1,6 @@
-//! Subtitles page: which subtitles load and sound descriptions. How the text
-//! looks is set in the subtitle options dialog, beside a preview; picture-based
-//! (DVD/Blu-ray) subtitles are on the Advanced page.
+//! Subtitles page: the way to the subtitle options dialog, where the text's
+//! look is set beside a preview, which subtitles load and sound descriptions;
+//! picture-based (DVD/Blu-ray) subtitles are on the Advanced page.
 
 use adw::prelude::*;
 use std::sync::Arc;
@@ -13,6 +13,10 @@ use super::{add_combo_row, add_entry_row, add_switch_row, live, live_str};
 
 pub(super) fn page(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::new();
+
+    let look = adw::PreferencesGroup::new();
+    look.add(&style_row());
+    page.add(&look);
 
     let loading = adw::PreferencesGroup::builder()
         .title(i18n("Language and Files"))
@@ -74,4 +78,33 @@ pub(super) fn page(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::P
     page.add(&descriptions);
 
     page
+}
+
+/// Opens the subtitle options dialog over the player, where its preview
+/// shows the video; the Preferences window, modal over the player, closes
+/// and comes back at Subtitles when the dialog does.
+fn style_row() -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title(i18n("Subtitle Style…"))
+        .subtitle(i18n("Font, size, colors and position, beside a preview"))
+        .activatable(true)
+        .build();
+    row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    row.connect_activated(|row| {
+        let Some(preferences) = row.root().and_downcast::<gtk::Window>() else {
+            return;
+        };
+        // The `win.*` actions live on the player's content, not its window.
+        let player = preferences
+            .transient_for()
+            .and_downcast::<adw::ApplicationWindow>()
+            .and_then(|window| window.content());
+        preferences.close();
+        if let Some(player) = player
+            && let Err(error) = player.activate_action("win.preferences-subtitle-style", None)
+        {
+            log::warn!("Subtitle Style could not open the subtitle options: {error}");
+        }
+    });
+    row
 }

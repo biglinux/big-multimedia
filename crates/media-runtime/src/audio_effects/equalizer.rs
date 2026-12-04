@@ -109,6 +109,15 @@ pub fn create_equalizer_dialog(
             .default_width(680)
             .modal(false)
     });
+    // Left to GTK, the first focus passes the profiles and lands on the curve.
+    if let Some(profiles) = main_box.first_child() {
+        let profiles = profiles.downgrade();
+        dialog.connect_map(move |_| {
+            if let Some(profiles) = profiles.upgrade() {
+                profiles.child_focus(gtk::DirectionType::TabForward);
+            }
+        });
+    }
 
     let toolbar_pane = BigToolbarPane::new(BigToolbarPaneSpec::new());
     let header = BigToolbarHeader::new(BigToolbarHeaderSpec::new());
@@ -172,6 +181,9 @@ pub fn create_equalizer_content(
         gtk::Adjustment::new(initial_gains[band], -12.0, 12.0, 0.5, 3.0, 0.0)
     }));
     select_pill(&preset_pills, &custom_pill, &bands.syncing, &initial_gains);
+    let pills: Vec<gtk::ToggleButton> =
+        preset_pills.iter().chain([&custom_pill]).cloned().collect();
+    big_media_widgets::input::radio_group::make_radio_group(&pills);
     main_box.append(&ResponseCurve::new(&adjustments));
 
     let caption = gtk::Label::builder()
@@ -239,6 +251,7 @@ fn preset_pill(name: &str) -> gtk::ToggleButton {
     let pill = gtk::ToggleButton::builder()
         .child(&content)
         .css_classes(["eq-preset"])
+        .accessible_role(gtk::AccessibleRole::Radio)
         .build();
     pill.update_property(&[gtk::accessible::Property::Label(name)]);
     pill.bind_property("active", &check, "visible")
