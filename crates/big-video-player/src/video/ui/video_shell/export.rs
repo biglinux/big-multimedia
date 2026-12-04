@@ -28,7 +28,7 @@ impl VideoShell {
         }
     }
 
-    fn current_file(&self) -> Option<String> {
+    pub(in crate::video::ui::video_shell) fn current_file(&self) -> Option<String> {
         self.mpv
             .borrow()
             .as_ref()

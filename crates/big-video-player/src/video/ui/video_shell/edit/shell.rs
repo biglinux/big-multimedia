@@ -51,9 +51,16 @@ impl VideoShell {
                 self.edit.parts.give_up();
             }
             EditAction::Leave | EditAction::Escape => self.leave_edit(),
-            EditAction::Handoff { program, ranges } => {
+            // The playlist moved on while the dialog was open: the ranges
+            // belong to the file before.
+            EditAction::Handoff { file, .. } if file != self.current_file() => {
+                self.notify(&i18n("The video changed before saving; nothing was sent"));
+            }
+            EditAction::Handoff {
+                program, ranges, ..
+            } => {
                 if program == converter_handoff::VIDEO_CONVERTER {
-                    self.hand_video_job(&ranges);
+                    self.hand_video_job(&ranges, sender);
                 } else {
                     self.open_in_converter(program, &ranges);
                 }
@@ -252,13 +259,16 @@ impl VideoShell {
         }
     }
 
-    fn leave_edit(&mut self) {
+    pub(in crate::video::ui::video_shell) fn leave_edit(&mut self) {
         if !self.edit.active.replace(false) {
             self.controls
                 .emit(VideoControlsBarInput::SetEditMode(false));
             return;
         }
         self.edit.play_until = None;
+        // Its answer would arrive while edit mode is closed and be dropped,
+        // leaving Cut Silences searching for good.
+        self.cancel_silences();
         let refocus = self.edit.has_focus();
         self.close_tool();
         self.close_cuts();
@@ -382,7 +392,7 @@ impl VideoShell {
 
     /// Hand the playing file to Big Video Converter as a job keeping `ranges`
     /// (all when empty), with every change the player and the tools made.
-    fn hand_video_job(&self, ranges: &[(f64, f64)]) {
+    fn hand_video_job(&self, ranges: &[(f64, f64)], sender: &ComponentSender<Self>) {
         let Some(path) = self.current_local_input() else {
             self.notify(&i18n("Cannot export a network stream"));
             return;
@@ -415,9 +425,12 @@ impl VideoShell {
             crate::video::ui::filters::job_shader_effects(&mpv),
             self.edit.stabilize.get(),
         );
-        if let Some(failure) = converter_handoff::hand_job(&job) {
-            self.notify(&failure);
-        }
+        // The answer can come when the converter closes, long after this
+        // shell: through the input, nothing of the shell is held until then.
+        let input = sender.input_sender().clone();
+        converter_handoff::hand_job(&job, move |failure| {
+            let _ = input.send(VideoShellInput::Notify(failure));
+        });
     }
 
     fn open_tool(&mut self, tool: Option<Tool>, sender: &ComponentSender<Self>) {
@@ -687,12 +700,18 @@ impl VideoShell {
             recolor: self.video_transform.source_colors() != "auto",
             player_changes: self.player_changes(),
             stabilize: self.edit.stabilize.get(),
+            shader_effects: self.mpv.borrow().as_ref().is_some_and(|mpv| {
+                let (deband, sharpness) = crate::video::ui::filters::job_shader_effects(mpv);
+                deband.is_some() || sharpness.is_some()
+            }),
         };
         let input = sender.input_sender().clone();
+        let file = self.current_file();
         present_save_dialog(root, request, move |plan| {
             let _ = input.send(VideoShellInput::Edit(EditAction::Handoff {
                 program: plan.program,
                 ranges: plan.ranges,
+                file: file.clone(),
             }));
         });
     }

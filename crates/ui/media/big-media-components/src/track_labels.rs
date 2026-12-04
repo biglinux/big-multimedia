@@ -35,11 +35,12 @@ pub struct TrackFacts<'a> {
 /// from its own file, or its format where another track has the same name,
 /// since only then does the format tell them apart.
 ///
-/// With neither language nor title the name is `"<track> <id>"`.
+/// With neither language nor title the name is `"<track> <id>"`, and two
+/// tracks that would still read alike get `"<track> <id>"` in their detail.
 #[must_use]
 pub fn name_tracks(tracks: &[TrackFacts<'_>], text: TrackLabelText<'_>) -> Vec<(String, String)> {
     let names: Vec<String> = tracks.iter().map(|track| track_name(track, text)).collect();
-    tracks
+    let labels: Vec<(String, String)> = tracks
         .iter()
         .zip(&names)
         .map(|(track, name)| {
@@ -51,6 +52,22 @@ pub fn name_tracks(tracks: &[TrackFacts<'_>], text: TrackLabelText<'_>) -> Vec<(
                 String::new()
             };
             (name.clone(), detail)
+        })
+        .collect();
+    tracks
+        .iter()
+        .zip(&labels)
+        .map(|(track, label)| {
+            if labels.iter().filter(|other| *other == label).count() < 2 {
+                return label.clone();
+            }
+            let number = format!("{} {}", text.track, track.id);
+            let detail = if label.1.is_empty() {
+                number
+            } else {
+                format!("{}, {number}", label.1)
+            };
+            (label.0.clone(), detail)
         })
         .collect()
 }
@@ -156,6 +173,28 @@ mod tests {
                 label("English", "AAC"),
                 label("English", "Imported"),
                 label("French", ""),
+            ]
+        );
+    }
+
+    #[test]
+    fn number_tells_identical_tracks_apart() {
+        let mut forced = facts("", Some("English"), "hdmv_pgs_subtitle", false);
+        forced.id = 4;
+        let mut second_import = facts("", Some("English"), "subrip", true);
+        second_import.id = 7;
+        assert_eq!(
+            labels(&[
+                facts("", Some("English"), "hdmv_pgs_subtitle", false),
+                forced,
+                facts("", Some("English"), "subrip", true),
+                second_import,
+            ]),
+            [
+                label("English", "PGS, Track 3"),
+                label("English", "PGS, Track 4"),
+                label("English", "Imported, Track 3"),
+                label("English", "Imported, Track 7"),
             ]
         );
     }

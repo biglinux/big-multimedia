@@ -419,13 +419,19 @@ fn build_volume_control(
         .xalign(0.0)
         .css_classes(["osd-value-label"])
         .build();
+    big_media_components::player_chrome::hold_volume_readout_width(&volume_label);
     volume_box.append(&mark);
     volume_box.append(&volume_button);
     volume_box.append(&volume_label);
 
     let maximum_volume = f64::from(settings.volume_max_percent());
-    let (volume_popover, volume_scale) =
-        build_volume_popover(&volume_box, maximum_volume, initial_volume);
+    let (volume_popover, volume_scale) = build_volume_popover(
+        &volume_box,
+        i18n("Volume"),
+        i18n("Volume level"),
+        maximum_volume,
+        initial_volume,
+    );
     // Mute said in words, for whoever reaches the volume by hovering and does
     // not know that the speaker button itself silences.
     let mute_toggle = gtk::Button::builder()

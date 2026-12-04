@@ -87,6 +87,9 @@ glib::wrapper! {
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
 }
 
+/// Frames to wait for every target to be drawn, about a second.
+const FRAMES_TO_WAIT: u32 = 60;
+
 /// Fly `targets` out of `from` to their places over `overlay`, once all of
 /// them are laid out and drawn.
 pub(super) fn fly_in(overlay: &gtk::Overlay, from: &gtk::Widget, targets: Vec<gtk::Widget>) {
@@ -99,15 +102,36 @@ pub(super) fn fly_in(overlay: &gtk::Overlay, from: &gtk::Widget, targets: Vec<gt
     // A button is drawn once before its image can be taken: wait for the
     // frame that paints all of them.
     let waiting: Rc<RefCell<Option<glib::SignalHandlerId>>> = Rc::default();
+    let targets: Vec<glib::WeakRef<gtk::Widget>> =
+        targets.iter().map(ObjectExt::downgrade).collect();
+    let frames = Cell::new(0_u32);
     let handler = clock.connect_after_paint({
         let (overlay, from, waiting) = (overlay.downgrade(), from.downgrade(), Rc::clone(&waiting));
         move |clock| {
-            let (Some(overlay), Some(from)) = (overlay.upgrade(), from.upgrade()) else {
+            let stop = || {
                 if let Some(handler) = waiting.take() {
                     clock.disconnect(handler);
                 }
+            };
+            let (Some(overlay), Some(from)) = (overlay.upgrade(), from.upgrade()) else {
+                stop();
                 return;
             };
+            let Some(targets) = targets
+                .iter()
+                .map(glib::WeakRef::upgrade)
+                .collect::<Option<Vec<_>>>()
+            else {
+                stop();
+                return;
+            };
+            // A target hidden meanwhile (edit mode left before it painted)
+            // never maps; neither should the redraws go on looking for it.
+            frames.set(frames.get() + 1);
+            if frames.get() > FRAMES_TO_WAIT || targets.iter().any(|target| !target.is_visible()) {
+                stop();
+                return;
+            }
             let drawn = targets
                 .iter()
                 .all(|target| target.is_mapped() && target.width() > 0);
@@ -115,9 +139,7 @@ pub(super) fn fly_in(overlay: &gtk::Overlay, from: &gtk::Widget, targets: Vec<gt
                 overlay.queue_draw();
                 return;
             }
-            if let Some(handler) = waiting.take() {
-                clock.disconnect(handler);
-            }
+            stop();
             start(&overlay, &from, &targets);
         }
     });

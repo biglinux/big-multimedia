@@ -107,7 +107,8 @@ fn keep_yuv_out_last(mpv: &MpvClient) {
     }
 }
 
-#[cfg(all(test, not(miri)))]
+// The flip it adds is the video player's.
+#[cfg(all(test, not(miri), feature = "video"))]
 mod tests {
     use super::MpvBackend;
 

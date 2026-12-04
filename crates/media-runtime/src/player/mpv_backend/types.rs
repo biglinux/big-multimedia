@@ -86,6 +86,9 @@ pub enum PlayerEvent {
     /// Buffering state change: true when mpv is paused waiting for cache data
     /// (radio streams / slow network). Derived from `paused-for-cache` property.
     Buffering(bool),
+    /// mpv has no file left to play (`idle-active` became true): the
+    /// playlist ended, or playback was stopped.
+    Idle,
     /// Internal native receipt, consumed by the backend before UI delivery.
     AsyncCommandReply {
         id: u64,

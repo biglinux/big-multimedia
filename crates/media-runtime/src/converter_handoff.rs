@@ -140,19 +140,72 @@ pub struct JobEffect {
 }
 
 /// Hand `job` to Big Video Converter: written where it reads jobs, then
-/// opened with `--job`. Returns what to tell the person when it failed.
-pub fn hand_job(job: &VideoJob) -> Option<String> {
-    match write_job(job) {
-        Ok(path) => {
-            let mut arg = OsString::from("--job=");
-            arg.push(&path);
-            start(VIDEO_CONVERTER, &[arg], &[])
-        }
+/// opened with `--job`. `on_failure` gets what to tell the person when the job
+/// could not be written or the converter turned it down: one older than the
+/// job format exits at once with an unknown option, and its window never opens.
+pub fn hand_job(job: &VideoJob, on_failure: impl FnOnce(String) + 'static) {
+    let path = match write_job(job) {
+        Ok(path) => path,
         Err(error) => {
             log::warn!("could not write the converter's job: {error}");
-            Some(i18n("Could not hand the video to the converter"))
+            on_failure(i18n("Could not hand the video to the converter"));
+            return;
+        }
+    };
+    let mut arg = OsString::from("--job=");
+    arg.push(&path);
+    let process = match converter_launcher().spawn(&[OsStr::new(VIDEO_CONVERTER), &arg]) {
+        Ok(process) => process,
+        Err(error) => {
+            log::warn!("could not launch {VIDEO_CONVERTER}: {error}");
+            let _ = std::fs::remove_file(&path);
+            on_failure(i18n("Could not launch the converter"));
+            return;
+        }
+    };
+    let waited = process.clone();
+    process.wait_async(None::<&gio::Cancellable>, move |result| {
+        // The converter deletes the job once it is queued. Still there when the
+        // process ends, it was never taken: refused with JOB_REFUSED, after the
+        // converter told the person why itself, or ignored by a converter that
+        // predates jobs, which exits at once without opening a window.
+        if result.is_err() || !path.exists() {
+            return;
+        }
+        let _ = std::fs::remove_file(&path);
+        if waited.has_exited() && waited.exit_status() == JOB_REFUSED {
+            return;
+        }
+        log::warn!("{VIDEO_CONVERTER} did not take the job");
+        on_failure(i18n(
+            "Big Video Converter did not take the video: update it to save edits from the player",
+        ));
+    });
+}
+
+/// The status Big Video Converter exits with when it read a job and turned it
+/// down, as its `docs/player-job.md` describes.
+const JOB_REFUSED: i32 = 2;
+
+/// A launcher for the converter with the person's environment and an
+/// activation token, so the compositor focuses its window.
+fn converter_launcher() -> gio::SubprocessLauncher {
+    let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
+    for (variable, value) in big_os_kit::subprocess::person_environment() {
+        match value {
+            Some(value) => launcher.setenv(variable, value, true),
+            None => launcher.unsetenv(variable),
         }
     }
+    if let Some(display) = gdk::Display::default()
+        && let Some(token) = display
+            .app_launch_context()
+            .startup_notify_id(None::<&gio::AppInfo>, &[])
+    {
+        launcher.setenv("XDG_ACTIVATION_TOKEN", &token, true);
+        launcher.setenv("DESKTOP_STARTUP_ID", &token, true);
+    }
+    launcher
 }
 
 /// Publish `job` under `$XDG_STATE_HOME/big-video-converter/jobs/`, readable

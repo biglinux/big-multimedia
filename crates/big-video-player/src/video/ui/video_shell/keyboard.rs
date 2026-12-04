@@ -57,34 +57,39 @@ pub(super) fn wire_keyboard_shortcuts(
 
     // Edit keys run before the normal map, and only in edit mode, so outside
     // it I, O and Esc keep their usual meaning.
-    let edit = Rc::new(move |keyval: gtk::gdk::Key| {
-        use super::edit::EditAction;
-        use gtk::gdk::Key;
-        if !editing.get() {
-            return glib::Propagation::Proceed;
-        }
-        let action = match keyval {
-            Key::i | Key::I => EditAction::NewCut,
-            Key::o | Key::O => EditAction::FinishCut,
-            Key::Escape => EditAction::Escape,
-            _ => return glib::Propagation::Proceed,
-        };
-        let _ = input.send(VideoShellInput::Edit(action));
-        glib::Propagation::Stop
-    });
+    let edit = Rc::new(
+        move |keyval: gtk::gdk::Key, state: gtk::gdk::ModifierType| {
+            use super::edit::EditAction;
+            use gtk::gdk::{Key, ModifierType};
+            // Ctrl+O, Ctrl+I and the like stay the window's shortcuts.
+            let shortcut =
+                ModifierType::CONTROL_MASK | ModifierType::ALT_MASK | ModifierType::SUPER_MASK;
+            if !editing.get() || state.intersects(shortcut) {
+                return glib::Propagation::Proceed;
+            }
+            let action = match keyval {
+                Key::i | Key::I => EditAction::NewCut,
+                Key::o | Key::O => EditAction::FinishCut,
+                Key::Escape => EditAction::Escape,
+                _ => return glib::Propagation::Proceed,
+            };
+            let _ = input.send(VideoShellInput::Edit(action));
+            glib::Propagation::Stop
+        },
+    );
 
     let edit_controller = gtk::EventControllerKey::new();
     edit_controller.set_propagation_phase(gtk::PropagationPhase::Capture);
     edit_controller.connect_key_pressed({
         let edit = edit.clone();
-        move |controller, keyval, _code, _state| {
+        move |controller, keyval, _code, state| {
             if controller
                 .widget()
                 .is_some_and(|widget| focus_accepts_text(&widget))
             {
                 return glib::Propagation::Proceed;
             }
-            edit(keyval)
+            edit(keyval, state)
         }
     });
     root.add_controller(edit_controller);
@@ -134,7 +139,7 @@ pub(super) fn wire_keyboard_shortcuts(
         };
         match gtk::prelude::GtkWindowExt::focus(&window) {
             None => {
-                if edit(keyval) == glib::Propagation::Stop {
+                if edit(keyval, state) == glib::Propagation::Stop {
                     return glib::Propagation::Stop;
                 }
                 shortcuts.handle(keyval, state, false)

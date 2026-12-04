@@ -35,6 +35,9 @@ pub(super) struct SaveCase<'a> {
     pub(super) player_changes: &'a [Adjustment],
     /// Whether the Stabilize tool asks for a steadied picture.
     pub(super) stabilize: bool,
+    /// Whether the GPU effects the converter takes (sharpness, smooth
+    /// gradients) are on.
+    pub(super) shader_effects: bool,
 }
 
 /// The rows the dialog shows and what Save hands over.
@@ -95,7 +98,10 @@ fn changes_the_file(change: &Adjustment) -> bool {
         | Adjustment::Crop { .. }
         | Adjustment::Equalizer { .. }
         | Adjustment::AudioDelay(_) => true,
-        Adjustment::VideoEffects(_) => !leaves_out(change, SaveTarget::Video),
+        // One effect the converter takes is enough, whatever else it leaves out.
+        Adjustment::VideoEffects(entries) => entries
+            .iter()
+            .any(|entry| crate::video::ui::filters::job_effect(entry).is_some()),
         Adjustment::SourceColors(_)
         | Adjustment::Zoom { .. }
         | Adjustment::Speed(_)
@@ -197,7 +203,10 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
         source_choice: case.target == SaveTarget::Sound && !case.parts.is_empty(),
         summary: summary(case, use_parts.then_some(ranges.as_slice())),
         remade: case.target == SaveTarget::Video
-            && (case.recolor || case.stabilize || case.player_changes.iter().any(changes_the_file)),
+            && (case.recolor
+                || case.stabilize
+                || case.shader_effects
+                || case.player_changes.iter().any(changes_the_file)),
         left_out: case
             .player_changes
             .iter()
@@ -278,6 +287,7 @@ mod tests {
             recolor: false,
             player_changes: &[],
             stabilize: false,
+            shader_effects: false,
         })
     }
 
@@ -443,9 +453,37 @@ mod tests {
             recolor: true,
             player_changes: &[],
             stabilize: false,
+            shader_effects: false,
         };
         assert!(offer(&case(SaveTarget::Video)).remade);
         assert!(!offer(&case(SaveTarget::Sound)).remade);
+    }
+
+    #[test]
+    fn effects_the_converter_takes_remake_the_video() {
+        // One known effect beside one the converter leaves out, or a GPU
+        // effect alone: the picture changes either way.
+        let mixed = [Adjustment::VideoEffects(vec![
+            "@monochrome:lavfi=[monochrome]".into(),
+            "@colorize:lavfi=[colorize=hue=120]".into(),
+        ])];
+        let remade = |changes: &[Adjustment], shader_effects| {
+            offer(&SaveCase {
+                target: SaveTarget::Video,
+                mode: PartsMode::Keep,
+                parts: &TWO,
+                duration: 60.0,
+                sound_from_parts: true,
+                recolor: false,
+                player_changes: changes,
+                stabilize: false,
+                shader_effects,
+            })
+            .remade
+        };
+        assert!(remade(&mixed, false));
+        assert!(remade(&[], true));
+        assert!(!remade(&[], false));
     }
 
     /// Oracle: Big Video Converter's docs/player-job.md lists what a video
@@ -480,6 +518,7 @@ mod tests {
                 recolor: true,
                 player_changes: &changes,
                 stabilize: false,
+                shader_effects: false,
             })
             .left_out
         };
