@@ -105,7 +105,10 @@ impl AudioShell {
                     .duration
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = 0.0;
-                self.show_paused(true);
+                // A TV that has the transport plays on and keeps showing.
+                if self.tv.attached().is_none() {
+                    self.show_paused(true);
+                }
                 self.playback_bar
                     .emit(AudioPlaybackBarInput::SetPosition("0:00".into()));
                 self.playback_bar
