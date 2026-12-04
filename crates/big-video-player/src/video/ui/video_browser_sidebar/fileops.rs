@@ -4,14 +4,15 @@
 //! spawning); move and rename are filesystem ops done here, followed by a
 //! folder re-scan. All act on the current `selection` (batch) or a single path.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_data::staging::StagedFile;
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
-use big_relm4_components::file_dialog::{self, FileRequest};
-use {big_media_data::staging::StagedFile, big_os_kit::file_io::rename_no_replace};
+use big_os_kit::file_io::rename_no_replace;
 
 use super::{BrowserState, VideoBrowserSidebarOutput};
 use crate::i18n::{i18n, ni18n};

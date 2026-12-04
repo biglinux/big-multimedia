@@ -5,18 +5,32 @@ use super::MpvBackend;
 use std::sync::atomic::Ordering;
 
 impl MpvBackend {
+    /// The shown subtitle track's id, -1 for none.
+    pub fn subtitle_track(&self) -> i64 {
+        self.with_mpv(|m| m.get_property::<i64>("sid").unwrap_or(-1))
+    }
+
+    /// The second subtitle track's id, -1 for none.
+    pub fn secondary_subtitle_track(&self) -> i64 {
+        self.with_mpv(|m| m.get_property::<i64>("secondary-sid").unwrap_or(-1))
+    }
+
     pub fn set_subtitle_track(&self, id: i64) {
         self.with_mpv(|m| {
             m.set_property_logged("sid", id);
         });
     }
 
-    pub fn add_subtitle_file(&self, path: &str) {
-        let added = self.with_mpv(|m| m.command("sub-add", &[path, "auto"]).is_ok());
+    /// Load an external subtitle file as a new track, and show it; `false`
+    /// when mpv cannot read it as a subtitle.
+    #[must_use]
+    pub fn add_subtitle_file(&self, path: &str) -> bool {
+        let added = self.with_mpv(|m| m.command("sub-add", &[path, "select"]).is_ok());
         // The subtitle menu lists the new track only when told.
         if added {
             self.republish_tracks();
         }
+        added
     }
 
     /// Largest subtitle delay, earlier or later, in seconds.
@@ -35,6 +49,22 @@ impl MpvBackend {
         );
         self.with_mpv(|m| {
             m.set_property_logged("sub-delay", delay);
+        });
+    }
+
+    /// Shift the subtitle delay so the line `skip` lines away shows now:
+    /// 1 for the next line, -1 for the previous one.
+    pub fn sub_step(&self, skip: i64) {
+        // mpv refuses when there is no line to step to; nothing changes then.
+        let _ = self.with_mpv(|m| m.command("sub-step", &[&skip.to_string()]));
+    }
+
+    /// Draw the selected primary and secondary subtitles, or keep them off
+    /// the picture while their style is previewed elsewhere.
+    pub fn set_sub_visibility(&self, visible: bool) {
+        self.with_mpv(|m| {
+            m.set_property_logged("sub-visibility", visible);
+            m.set_property_logged("secondary-sub-visibility", visible);
         });
     }
 
@@ -88,17 +118,20 @@ impl MpvBackend {
         });
     }
 
-    /// The person's own distance from the bottom; [`Self::set_sub_margin_lift`]
+    /// The person's own distance from the bottom; [`Self::set_chrome_clearance`]
     /// adds to it.
     pub fn set_sub_margin_y(&self, val: i64) {
         self.sub_margin_base.store(val, Ordering::Relaxed);
         self.apply_sub_margin_y();
     }
 
-    /// Raise text subtitles `lift` scaled pixels above the person's margin, clear
-    /// of controls drawn over the bottom of the video; 0 puts them back.
-    pub fn set_sub_margin_lift(&self, lift: i64) {
-        self.sub_margin_lift.store(lift, Ordering::Relaxed);
+    /// Keep text subtitles clear of bars drawn over the video, in scaled
+    /// pixels: the subtitles `bottom` above the person's margin, and the
+    /// second subtitle, drawn at the top, `top` below the top edge. Zeros put
+    /// them back.
+    pub fn set_chrome_clearance(&self, bottom: i64, top: i64) {
+        self.sub_margin_lift.store(bottom, Ordering::Relaxed);
+        self.secondary_sub_clearance.store(top, Ordering::Relaxed);
         self.apply_sub_margin_y();
     }
 
@@ -107,8 +140,15 @@ impl MpvBackend {
             .sub_margin_base
             .load(Ordering::Relaxed)
             .saturating_add(self.sub_margin_lift.load(Ordering::Relaxed));
+        let clearance = self.secondary_sub_clearance.load(Ordering::Relaxed);
         self.with_mpv(|m| {
             m.set_property_logged("sub-margin-y", margin);
+            let font = m.get_property::<f64>("sub-font-size").unwrap_or(0.0)
+                * m.get_property::<f64>("sub-scale").unwrap_or(1.0);
+            m.set_property_logged(
+                "secondary-sub-pos",
+                secondary_sub_pos(clearance, margin, font),
+            );
         });
     }
 
@@ -184,5 +224,33 @@ impl MpvBackend {
         self.with_mpv(|m| {
             m.set_property_logged("secondary-sid", false);
         });
+    }
+}
+
+/// Height of one line of subtitle text, outline included, per unit of font size.
+const SUBTITLE_LINE_HEIGHT: f64 = 1.3;
+
+/// mpv's `secondary-sub-pos` that puts a one-line second subtitle `clearance`
+/// scaled pixels below the top, with `margin` the bottom margin and `font` the
+/// font size. libass ends the line `pos` percent of the way from the top down
+/// to the bottom margin, in a picture 720 scaled pixels tall.
+fn secondary_sub_pos(clearance: i64, margin: i64, font: f64) -> f64 {
+    if clearance <= 0 {
+        return 0.0;
+    }
+    let room = (720 - margin).max(1) as f64;
+    (100.0 * (clearance as f64 + font * SUBTITLE_LINE_HEIGHT) / room).clamp(0.0, 150.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::secondary_sub_pos;
+
+    #[test]
+    fn second_subtitle_clears_header() {
+        assert_eq!(secondary_sub_pos(0, 34, 38.0), 0.0);
+        // (46 + 38 × 1.3) / (720 - 34) of the way down: 13.9 %.
+        assert!((secondary_sub_pos(46, 34, 38.0) - 13.907).abs() < 0.01);
+        assert_eq!(secondary_sub_pos(2000, 34, 38.0), 150.0);
     }
 }

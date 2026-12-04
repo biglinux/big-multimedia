@@ -1,9 +1,9 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_app::desktop::install_action;
 use big_media_components::media::files::PLAYLIST_EXTENSIONS;
-use big_relm4_components::file_dialog::{self, FileRequest};
 use gtk::{gio, glib};
 
 use super::super::{BrowserState, VideoBrowserSidebarOutput};

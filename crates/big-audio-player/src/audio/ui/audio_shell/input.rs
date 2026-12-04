@@ -140,8 +140,9 @@ pub enum AudioShellInput {
     Tv(big_media_runtime::cast::tv::TvCardAction),
     /// Open the smartphone web-remote dialog (main menu).
     ShowSmartphone,
-    /// Re-evaluate the album-art background (Appearance toggle changed).
-    RefreshBlurArt,
+    /// An Appearance preference changed: apply the palette and re-evaluate the
+    /// album-art background.
+    AppearanceChanged,
     /// Open the playlist library dialog (main menu): resolves + presents.
     ShowManagePlaylists,
     /// Custom playlists resolved → push into the playlist library dialog.

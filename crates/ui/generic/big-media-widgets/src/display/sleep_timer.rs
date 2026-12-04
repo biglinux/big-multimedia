@@ -187,10 +187,11 @@ impl BigSleepTimerSetupPage {
             .map(|action| action.label.as_str())
             .collect::<Vec<_>>();
         let action_model = gtk::StringList::new(&action_labels);
-        let action_combo = adw::ComboRow::builder()
-            .title(&spec.labels.action_title)
-            .model(&action_model)
-            .build();
+        let action_combo = big_relm4_components::input::dropdown::build(
+            adw::ComboRow::builder()
+                .title(&spec.labels.action_title)
+                .model(&action_model),
+        );
         if let Some(prefix) = action_prefix {
             action_combo.add_prefix(&prefix);
         }

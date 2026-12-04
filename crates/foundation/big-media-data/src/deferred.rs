@@ -325,7 +325,13 @@ mod tests {
         let doc = Document::reviewed(p.clone(), None);
         for n in 0..100 {
             doc.replace(n.to_string().into_bytes()).unwrap();
-            assert_ne!(doc.status().phase, Phase::Saved);
+            // The saver may already have written this generation; Saved never
+            // stands for an older one.
+            let status = doc.status();
+            assert!(
+                status.phase != Phase::Saved || status.saved_revision == status.revision,
+                "{status:?}"
+            );
         }
         drain(&doc);
         assert_eq!(doc.status().phase, Phase::Saved);

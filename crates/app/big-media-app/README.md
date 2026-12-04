@@ -2,7 +2,7 @@
 
 GTK/libadwaita app helpers shared by `big-audio-player` and `big-video-player`.
 GTK-free pieces live in `big-media-app-core` and are re-exported here; file
-pickers come from big-gtk-kit's `big_relm4_components::file_dialog`.
+pickers come from big-gtk-kit's `big_gtk_kit::file_dialog`.
 
 ## Modules
 

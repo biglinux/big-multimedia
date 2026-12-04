@@ -4,12 +4,12 @@
 //! (save-as, clear, open-files). The list's columns live in `track_list`.
 
 use adw::prelude::*;
+use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::layout::{
     name_prompt::{prompt_name, trimmed_name},
     toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec},
 };
-use big_relm4_components::file_dialog::{self, FileRequest};
 use gtk::gio;
 use relm4::ComponentSender;
 
@@ -50,12 +50,13 @@ fn welcome_tip_specs() -> Vec<WelcomeTipSpec> {
 /// "N tracks · duration" when full) plus save-as / remove-duplicates / clear.
 /// Each button emits an intent (save-as opens an entry dialog first). Saved-
 /// playlist load, smart playlists, and import/export belong to the library
-/// panel, not the queue. Returns the bar and its header label (the panel owns
-/// the label so it can refresh the stats on every queue change).
+/// panel, not the queue. Returns the bar, its header label and the queue's
+/// actions (the panel refreshes the stats and the actions on every queue
+/// change).
 pub(super) fn build_toolbar(
     sender: &ComponentSender<PlaylistPanel>,
     split_view: &adw::OverlaySplitView,
-) -> (adw::HeaderBar, gtk::Label) {
+) -> (adw::HeaderBar, gtk::Label, gio::SimpleActionGroup) {
     // An AdwHeaderBar so the queue info shares the window's title row with the
     // controls. The sidebar header owns the left window buttons; this one owns
     // the right. Only the hamburger is exposed; every queue/settings action
@@ -75,20 +76,17 @@ pub(super) fn build_toolbar(
     );
 
     // A native menu: grouped, with each action's shortcut beside it.
-    let menu_button = big_relm4_components::feedback::tooltip::icon_menu_button(
-        "open-menu-symbolic",
-        &i18n("Main Menu"),
-        &["flat"],
-    );
+    let menu_button =
+        big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main Menu"), &["flat"]);
     menu_button.set_popover(Some(
         &big_relm4_components::layout::hamburger_menu::popover_menu(Some(main_menu().upcast_ref())),
     ));
     menu_button.set_primary(true);
-    install_queue_menu_actions(&menu_button, sender);
+    let queue_actions = install_queue_menu_actions(&menu_button, sender);
     bar.pack_end(&menu_button);
 
     // While the sidebar is folded, this bar is the window's only title row.
-    let sidebar_button = big_relm4_components::feedback::tooltip::icon_toggle_button(
+    let sidebar_button = big_gtk_kit::tooltip::icon_toggle_button(
         "sidebar-show-symbolic",
         &i18n("Show Sidebar"),
         false,
@@ -109,7 +107,7 @@ pub(super) fn build_toolbar(
         .build();
     bar.pack_start(&sidebar_button);
 
-    (bar.into_root(), header_label)
+    (bar.into_root(), header_label, queue_actions)
 }
 
 /// The queue first, then the library, sound and tools, other screens and
@@ -152,8 +150,7 @@ fn main_menu() -> gio::Menu {
         (
             "audio-menu-app",
             vec![
-                (i18n("Appearance"), "win.show-appearance"),
-                (i18n("Settings"), "win.show-preferences"),
+                (i18n("Preferences"), "win.show-preferences"),
                 (i18n("Keyboard Shortcuts"), "win.show-shortcuts"),
                 (i18n("About"), "app.about"),
             ],
@@ -174,7 +171,7 @@ fn main_menu() -> gio::Menu {
 fn install_queue_menu_actions(
     menu_button: &gtk::MenuButton,
     sender: &ComponentSender<PlaylistPanel>,
-) {
+) -> gio::SimpleActionGroup {
     let actions = gio::SimpleActionGroup::new();
 
     {
@@ -205,6 +202,7 @@ fn install_queue_menu_actions(
     }
 
     menu_button.insert_action_group("queue", Some(&actions));
+    actions
 }
 
 fn prompt_queue_playlist_name(
@@ -462,7 +460,6 @@ mod tests {
             "queue.remove-duplicates",
             "queue.clear",
             "win.show-equalizer",
-            "win.show-appearance",
             "win.show-preferences",
             "win.trim-export",
             "win.convert",

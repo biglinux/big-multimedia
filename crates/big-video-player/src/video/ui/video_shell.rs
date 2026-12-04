@@ -51,6 +51,7 @@ mod actions;
 mod adjustments;
 mod component;
 mod dialogs;
+mod edit;
 mod export;
 mod header_buttons;
 mod idle_wallpaper;
@@ -61,13 +62,13 @@ mod menus;
 mod mpris;
 mod osd;
 mod panel;
+pub(crate) use panel::panel_holding;
 mod playback;
 pub(crate) use playback::is_remote_uri;
 mod playlist_panel;
 mod render;
 mod state_access;
 mod stored_urls;
-mod trim;
 mod tv;
 
 pub use input::{VideoShellInput, mark_opening_files, send_to_shell};
@@ -97,10 +98,10 @@ pub struct VideoShell {
     /// IPTV browser (providers / channels / favorites). Presented in a dialog
     /// from the header button; emits play intents routed to mpv.
     iptv: Controller<VideoIptvBrowser>,
-    /// Main video overlay; owns the welcome screen child (added/removed).
+    /// Main video overlay; owns the welcome screen child.
     main_overlay: gtk::Overlay,
-    /// Centered welcome screen shown when nothing is loaded; `None` once hidden.
-    welcome_overlay: RefCell<Option<gtk::Box>>,
+    /// Centered welcome screen, shown while nothing plays.
+    welcome_overlay: gtk::Box,
     /// Paths of the mpv playlist, in load order. Kept to detect when a sidebar
     /// `PlayFromList` reuses the already-loaded list (jump in place) versus a new
     /// folder (reload), and to resolve a `RemoveEntry` path to its mpv index.
@@ -131,19 +132,7 @@ pub struct VideoShell {
     tv_pill: gtk::MenuButton,
     /// What the TV plays and the ways back, under `tv_pill`.
     tv_menu: big_media_runtime::cast::tv::TvCard,
-    /// "Play the TV's Here": seek to the TV's point once its file loads.
-    tv_catch_up: bool,
-    /// The session's last state: where it was when it ended.
-    tv_last: Option<crate::cast::daemon::State>,
-    /// Whether the session was released at the last change: a released
-    /// session ending leaves the player where it is.
-    tv_was_released: bool,
-    /// Next/Previous or the end of a file: the TV that the next file to load
-    /// goes to.
-    tv_follow: Option<String>,
-    /// "Watch Here Too": the player plays in step with the TV, muted; holds
-    /// the mute to give back.
-    tv_here: Option<bool>,
+    tv_session: big_media_runtime::cast::tv::TvSession,
     /// The last whole second told to the playlist (its end time).
     playlist_second: i64,
     /// Video playback backend (system libmpv). `None` until the surface
@@ -158,7 +147,7 @@ pub struct VideoShell {
     /// Player settings (passed to the on-demand filters/shortcuts dialogs).
     settings: Settings,
     /// Saves the volume once it stays put, not on every slider step.
-    volume_save: big_media_widgets::input::debounce::BigDebouncedAction,
+    volume_save: big_gtk_kit::timer::OnceTimer,
     /// OSD palette and layout CSS, re-applied by the Appearance dialog.
     theme: big_media_widgets::theme::CssSlot,
     /// Live transform state for values mpv does not expose back directly
@@ -181,18 +170,13 @@ pub struct VideoShell {
     aspect_snap: Rc<AspectSnap>,
     /// Subtitles kept above the controls while they show.
     subtitle_lift: Rc<SubtitleLift>,
+    /// The subtitle options' steps by ear, offered while the video plays.
+    speech_steps: crate::video::ui::track_options::SpeechSteps,
     /// Leaves the shell input slot on drop, so a closed host module does not
     /// keep the Relm4 component alive.
     _shell_input: big_media_runtime::app::ShellInputRegistration<relm4::Sender<VideoShellInput>>,
-    /// Interactive trim bar (bottom overlay), shown only in trim mode.
-    trim: Controller<big_player_ui::trim_bar::TrimBar>,
-    /// "Play only the marked cuts" toggle state.
-    trim_play_selection: Rc<Cell<bool>>,
-    /// Sorted `(start, end)` cut ranges; drives play-selection looping.
-    trim_ranges: Rc<RefCell<Vec<(f64, f64)>>>,
-    /// True while interactive trim mode is active. Shared (`Rc`) with the OSD pin
-    /// and the trim key controller.
-    trim_active: Rc<Cell<bool>>,
+    /// Edit mode: the marked parts, the edit bar, tools and header.
+    edit: edit::EditMode,
     /// MPRIS2 service, inactive without a session bus.
     mpris: big_media_app::mpris::Mpris,
     /// Snapshot the MPRIS service polls, mirrored from mpv events.

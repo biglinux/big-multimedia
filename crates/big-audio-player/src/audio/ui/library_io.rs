@@ -3,17 +3,17 @@
 //! Free functions the panel calls when the user opens the watch-folder
 //! manager. The panel never touches the DB or the scanner:
 //! every action emits an `Output` intent and the shell runs the query/scan.
-//! `parent` is the toplevel window; it satisfies both `FilePicker`
-//! (`IsA<gtk::Window>`) and `AlertDialog::present`.
+//! `parent` is the toplevel window, which both the file dialog and the alerts
+//! take.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::path::Path;
 
 use adw::prelude::*;
 
+use big_gtk_kit::file_dialog::{self, FileRequest};
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
-use big_relm4_components::file_dialog::{self, FileRequest};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
 use relm4::ComponentSender;

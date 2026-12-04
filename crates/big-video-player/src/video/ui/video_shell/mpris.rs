@@ -164,7 +164,9 @@ impl VideoShell {
                 }
             }
             MprisCommand::OpenUri(target) => {
-                sender.input(VideoShellInput::OpenFiles(vec![target]));
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::OpenFiles(vec![target]));
             }
             command => {
                 let Some(mpv) = self.mpv.borrow().clone() else {

@@ -385,8 +385,7 @@ fn build_playlist_row(
 
 /// Flat, vertically-centered icon button for an `ActionRow` suffix.
 fn suffix_button(icon: &str, tooltip: &str) -> gtk::Button {
-    let suffix_button =
-        big_relm4_components::feedback::tooltip::icon_button(icon, tooltip, &["flat"]);
+    let suffix_button = big_gtk_kit::tooltip::icon_button(icon, tooltip, &["flat"]);
     suffix_button.set_valign(gtk::Align::Center);
     suffix_button
 }

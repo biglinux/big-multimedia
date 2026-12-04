@@ -205,13 +205,10 @@ fn replace_qr(parent: &gtk::Box, qr_payload: &str) {
 }
 
 fn clear_qr(parent: &gtk::Box) {
-    let mut child = parent.first_child();
-    while let Some(widget) = child {
-        let next = widget.next_sibling();
+    for widget in big_gtk_kit::widget_tree::children(parent) {
         if widget.is::<gtk::DrawingArea>() {
             parent.remove(&widget);
         }
-        child = next;
     }
 }
 

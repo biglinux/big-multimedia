@@ -10,10 +10,10 @@ use std::cmp::Ordering;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_media_app::mpris::PlaybackStatus;
 use big_item_view::{
     Column as ViewColumn, ColumnHeader, ColumnShows, Geometry, ItemContent, ItemPresenter, ItemView,
 };
+use big_media_app::mpris::PlaybackStatus;
 use gtk::{gdk, gio, glib};
 
 use crate::db::models::Track;
@@ -395,10 +395,6 @@ impl ItemPresenter for TrackPresenter {
 
     fn title(&self, _position: u32, item: &glib::Object) -> String {
         track_of(item).map_or_default(|track| track.display_title().to_owned())
-    }
-
-    fn tooltip(&self, _position: u32, item: &glib::Object) -> Option<String> {
-        track_of(item).map(|track| track.file_path.clone())
     }
 
     fn drag_content(&self, positions: &[u32]) -> Option<gdk::ContentProvider> {

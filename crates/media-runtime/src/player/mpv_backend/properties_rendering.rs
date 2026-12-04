@@ -92,26 +92,6 @@ impl MpvBackend {
         });
     }
 
-    pub fn sigmoid_upscaling(&self) -> bool {
-        self.get_property_bool("sigmoid-upscaling")
-    }
-
-    pub fn set_sigmoid_upscaling(&self, enable: bool) {
-        self.with_mpv(|m| {
-            m.set_property_logged("sigmoid-upscaling", if enable { "yes" } else { "no" });
-        });
-    }
-
-    pub fn correct_downscaling(&self) -> bool {
-        self.get_property_bool("correct-downscaling")
-    }
-
-    pub fn set_correct_downscaling(&self, enable: bool) {
-        self.with_mpv(|m| {
-            m.set_property_logged("correct-downscaling", if enable { "yes" } else { "no" });
-        });
-    }
-
     pub fn set_icc_profile(&self, path: &str) {
         self.with_mpv(|m| {
             m.set_property_logged("icc-profile", path.to_string());

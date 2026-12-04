@@ -1,5 +1,5 @@
 use super::*;
-use big_media_components::surface::BigMediaImmersionController;
+use big_gtk_kit::immersion::{BIG_MEDIA_CHROME_IDLE_CSS_CLASS, BigMediaImmersionController};
 use big_media_widgets::theme::CssSlot;
 use big_relm4_components::task::spawn_blocking_result;
 
@@ -17,10 +17,9 @@ pub(super) struct OsdState {
     pub(super) is_paused: Cell<bool>,
     /// True while the welcome screen is up (nothing loaded): never auto-hide.
     pub(super) is_welcome_visible: Cell<bool>,
-    /// True while interactive trim mode is active: pin the OSD so the transport
-    /// (scrub / play-pause) stays reachable while marking cuts. Shared (`Rc`)
-    /// with the shell model and the trim key controller (one source of truth).
-    pub(super) trim_active: Rc<Cell<bool>>,
+    /// True in edit mode: the OSD stays shown so the edit bar and the
+    /// transport stay reachable. Shared with the shell and the edit keys.
+    pub(super) editing: Rc<Cell<bool>>,
     /// A pointer button or touch is down over the video or the OSD: a press,
     /// a seek-bar drag.
     pub(super) button_held: Cell<bool>,
@@ -38,7 +37,7 @@ impl OsdState {
         header_popovers: Vec<gtk::Popover>,
         controls_menu_popovers: Vec<gtk::Popover>,
         is_welcome_visible: bool,
-        trim_active: Rc<Cell<bool>>,
+        editing: Rc<Cell<bool>>,
     ) -> Rc<Self> {
         let immersion = BigMediaImmersionController::new(main_overlay);
         immersion.set_idle_timeout(Duration::from_millis(OSD_HIDE_DELAY_MS));
@@ -49,6 +48,9 @@ impl OsdState {
             .into_iter()
             .chain(controls_menu_popovers)
             .collect();
+        for popover in &menu_popovers {
+            immersion.register_popover_hide_guard(popover);
+        }
 
         let state = Rc::new(Self {
             header_revealer: header_revealer.clone(),
@@ -56,7 +58,7 @@ impl OsdState {
             immersion,
             is_paused: Cell::new(false),
             is_welcome_visible: Cell::new(is_welcome_visible),
-            trim_active,
+            editing,
             button_held: Cell::new(false),
             menu_popovers,
         });
@@ -66,16 +68,6 @@ impl OsdState {
                 .upgrade()
                 .is_some_and(|state| state.should_keep_visible())
         });
-        // A menu was just used: the fade starts from its closing, as the
-        // click that picked an item came while the menu still pinned the OSD.
-        for popover in &state.menu_popovers {
-            let state = Rc::downgrade(&state);
-            popover.connect_closed(move |_| {
-                if let Some(state) = state.upgrade() {
-                    state.show_and_schedule_hide();
-                }
-            });
-        }
         state
     }
 
@@ -84,14 +76,9 @@ impl OsdState {
         self.immersion.register_hide_guard(pinned);
     }
 
-    /// Reveal the header + controls and restore the default cursor.
-    pub(super) fn show(&self) {
-        self.immersion.show_now();
-    }
-
     /// Collapse the OSD when the window loses focus (alt-tab away). Bypasses the
     /// paused guard (a paused video still loses its overlay on focus-out, like
-    /// other players) but keeps the welcome screen and trim controls up.
+    /// other players) but keeps the welcome screen and edit mode up.
     pub(super) fn hide_on_focus_out(&self) {
         // Opening a header menu (hamburger / open) grabs input, which the window
         // reports as a focus-out. Don't tear down the OSD then: that would also
@@ -99,13 +86,12 @@ impl OsdState {
         // happens with every menu closed, so this only skips the false positive.
         if !focus_out_should_hide(
             self.is_welcome_visible.get(),
-            self.trim_active.get(),
+            self.editing.get(),
             self.any_menu_open(),
         ) {
             return;
         }
-        self.header_revealer.set_reveal_child(false);
-        self.controls_revealer.set_reveal_child(false);
+        self.immersion.hide_now();
     }
 
     /// Reveal the OSD now and (re)arm the auto-hide timer. Never arms the timer
@@ -124,31 +110,24 @@ impl OsdState {
         should_keep_osd_visible(
             self.is_welcome_visible.get(),
             self.is_paused.get(),
-            self.trim_active.get(),
-            self.any_menu_open(),
+            self.editing.get(),
             self.button_held.get(),
         )
     }
 }
 
 /// Pure: on a window focus-out, collapse the OSD only when nothing pins it: no
-/// welcome screen, not in trim mode, and no header menu open (a menu grab reads
+/// welcome screen, not in edit mode, and no header menu open (a menu grab reads
 /// as a focus-out, and tearing down then would hide the just-opened menu too).
-fn focus_out_should_hide(welcome: bool, trim: bool, any_menu_open: bool) -> bool {
-    !welcome && !trim && !any_menu_open
+fn focus_out_should_hide(welcome: bool, editing: bool, any_menu_open: bool) -> bool {
+    !welcome && !editing && !any_menu_open
 }
 
 /// Pure: keep the OSD shown while the welcome screen is up, playback is paused,
-/// trim mode is active, a menu is open or a button is held (the idle-hide
-/// timer is never armed while true). Where the pointer rests is not an input.
-fn should_keep_osd_visible(
-    welcome: bool,
-    paused: bool,
-    trim: bool,
-    menu_open: bool,
-    button_held: bool,
-) -> bool {
-    welcome || paused || trim || menu_open || button_held
+/// edit mode is on or a button is held (the idle-hide timer is never armed
+/// while true); the immersion controller keeps it for an open menu.
+fn should_keep_osd_visible(welcome: bool, paused: bool, editing: bool, button_held: bool) -> bool {
+    welcome || paused || editing || button_held
 }
 
 /// mpv scales the subtitle margin to the shown video's height: one unit is
@@ -171,29 +150,37 @@ pub(super) fn controls_bar_height(controls_revealer: &gtk::Revealer, settings: &
 }
 
 /// Keeps text subtitles above the controls bar while it shows, on top of the
-/// person's own distance from the bottom.
+/// person's own distance from the bottom, and the second subtitle, drawn at
+/// the top, below the header. Edit mode insets the video clear of the bars,
+/// so there they need no lift.
 pub(super) struct SubtitleLift {
     overlay: glib::WeakRef<gtk::Overlay>,
+    editing: Rc<Cell<bool>>,
+    header_revealer: glib::WeakRef<gtk::Revealer>,
     controls_revealer: glib::WeakRef<gtk::Revealer>,
     mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
     settings: Settings,
 }
 
 impl SubtitleLift {
-    /// Follow the controls showing and hiding and the video area's size.
+    /// Follow the bars showing and hiding and the video area's size.
     pub(super) fn wire(
         main_overlay: &gtk::Overlay,
+        header_revealer: &gtk::Revealer,
         controls_revealer: &gtk::Revealer,
         mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
         settings: &Settings,
+        editing: &Rc<Cell<bool>>,
     ) -> Rc<Self> {
         let lift = Rc::new(Self {
             overlay: main_overlay.downgrade(),
+            editing: Rc::clone(editing),
+            header_revealer: header_revealer.downgrade(),
             controls_revealer: controls_revealer.downgrade(),
             mpv: mpv.clone(),
             settings: settings.clone(),
         });
-        controls_revealer.connect_reveal_child_notify({
+        controls_revealer.connect_css_classes_notify({
             let lift = Rc::downgrade(&lift);
             move |_| {
                 if let Some(lift) = lift.upgrade() {
@@ -224,36 +211,48 @@ impl SubtitleLift {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
-        let (Some(overlay), Some(controls_revealer)) =
-            (self.overlay.upgrade(), self.controls_revealer.upgrade())
-        else {
+        let (Some(overlay), Some(header_revealer), Some(controls_revealer)) = (
+            self.overlay.upgrade(),
+            self.header_revealer.upgrade(),
+            self.controls_revealer.upgrade(),
+        ) else {
             return;
         };
-        let lift = if controls_revealer.reveals_child() {
-            subtitle_lift(
+        // The header and the controls show and hide together.
+        if self.editing.get() || controls_revealer.has_css_class(BIG_MEDIA_CHROME_IDLE_CSS_CLASS) {
+            mpv.set_chrome_clearance(0, 0);
+            return;
+        }
+        let (width, height) = (overlay.width(), overlay.height());
+        let video = mpv.get_video_dimensions();
+        // The header bar itself: in the gradient look its box also holds the fade.
+        let header = header_revealer
+            .child()
+            .and_then(|bar| bar.first_child())
+            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
+        mpv.set_chrome_clearance(
+            edge_clearance(
                 controls_bar_height(&controls_revealer, &self.settings),
-                overlay.width(),
-                overlay.height(),
-                mpv.get_video_dimensions(),
-            )
-        } else {
-            0
-        };
-        mpv.set_sub_margin_lift(lift);
+                width,
+                height,
+                video,
+            ),
+            edge_clearance(header, width, height, video),
+        );
     }
 }
 
-/// The subtitle margin, in mpv's units, that clears `controls` pixels at the
-/// bottom of a `width` × `height` area showing a `video` (width, height)
-/// letterboxed in it; without known video dimensions it fills the area.
-fn subtitle_lift(controls: i32, width: i32, height: i32, video: Option<(i64, i64)>) -> i64 {
-    if controls <= 0 || width <= 0 || height <= 0 {
+/// The scaled pixels, mpv's units, that clear `pixels` at the top or bottom
+/// of a `width` × `height` area showing a `video` (width, height) letterboxed
+/// in it; without known video dimensions it fills the area.
+fn edge_clearance(pixels: i32, width: i32, height: i32, video: Option<(i64, i64)>) -> i64 {
+    if pixels <= 0 || width <= 0 || height <= 0 {
         return 0;
     }
     let shown_height = video.map_or(f64::from(height), |(video_width, video_height)| {
         f64::from(height).min(f64::from(width) * video_height as f64 / video_width as f64)
     });
-    (f64::from(controls) * SUBTITLE_MARGIN_UNITS / shown_height).ceil() as i64
+    (f64::from(pixels) * SUBTITLE_MARGIN_UNITS / shown_height).ceil() as i64
 }
 
 /// Static idle background behind the welcome screen (no video loaded). The gl
@@ -518,32 +517,32 @@ fn aspect_snap_target(w: i32, h: i32, aspect: f64) -> Option<(i32, i32)> {
 #[cfg(test)]
 mod tests {
     use super::{
-        aspect_snap_target, focus_out_should_hide, should_keep_osd_visible, subtitle_lift,
+        aspect_snap_target, edge_clearance, focus_out_should_hide, should_keep_osd_visible,
     };
 
     #[test]
-    fn subtitle_lift_scales_to_the_shown_video() {
+    fn clearance_scales_to_the_shown_video() {
         // Video filling a 720 px tall area: one unit per pixel.
-        assert_eq!(subtitle_lift(100, 1280, 720, Some((1280, 720))), 100);
+        assert_eq!(edge_clearance(100, 1280, 720, Some((1280, 720))), 100);
         // The same 16:9 video letterboxed in a square area is 360 px tall.
-        assert_eq!(subtitle_lift(100, 640, 640, Some((1280, 720))), 200);
+        assert_eq!(edge_clearance(100, 640, 640, Some((1280, 720))), 200);
         // A square video pillarboxed in a wide area keeps the full height.
-        assert_eq!(subtitle_lift(90, 1600, 900, Some((720, 720))), 72);
-        assert_eq!(subtitle_lift(101, 1280, 720, None), 101);
+        assert_eq!(edge_clearance(90, 1600, 900, Some((720, 720))), 72);
+        assert_eq!(edge_clearance(101, 1280, 720, None), 101);
     }
 
     #[test]
-    fn no_subtitle_lift_without_controls_or_area() {
-        assert_eq!(subtitle_lift(0, 1280, 720, None), 0);
-        assert_eq!(subtitle_lift(-80, 1280, 720, None), 0);
-        assert_eq!(subtitle_lift(100, 0, 0, None), 0);
+    fn no_clearance_without_bar_or_area() {
+        assert_eq!(edge_clearance(0, 1280, 720, None), 0);
+        assert_eq!(edge_clearance(-80, 1280, 720, None), 0);
+        assert_eq!(edge_clearance(100, 0, 0, None), 0);
     }
 
     #[test]
     fn focus_out_hides_only_when_unpinned() {
         assert!(focus_out_should_hide(false, false, false));
         assert!(!focus_out_should_hide(true, false, false), "welcome pins");
-        assert!(!focus_out_should_hide(false, true, false), "trim pins");
+        assert!(!focus_out_should_hide(false, true, false), "edit mode pins");
         assert!(
             !focus_out_should_hide(false, false, true),
             "open menu pins (grab reads as focus-out)"
@@ -551,21 +550,16 @@ mod tests {
     }
 
     #[test]
-    fn osd_pinned_by_welcome_pause_trim() {
-        assert!(!should_keep_osd_visible(false, false, false, false, false));
-        assert!(should_keep_osd_visible(true, false, false, false, false));
-        assert!(should_keep_osd_visible(false, true, false, false, false));
-        assert!(should_keep_osd_visible(false, false, true, false, false));
-    }
-
-    #[test]
-    fn open_menu_keeps_osd() {
-        assert!(should_keep_osd_visible(false, false, false, true, false));
+    fn osd_pinned_by_welcome_pause_edit() {
+        assert!(!should_keep_osd_visible(false, false, false, false));
+        assert!(should_keep_osd_visible(true, false, false, false));
+        assert!(should_keep_osd_visible(false, true, false, false));
+        assert!(should_keep_osd_visible(false, false, true, false));
     }
 
     #[test]
     fn held_button_keeps_osd() {
-        assert!(should_keep_osd_visible(false, false, false, false, true));
+        assert!(should_keep_osd_visible(false, false, false, true));
     }
 
     #[test]

@@ -6,13 +6,12 @@
 //! accelerators never reached them: the controllers here dispatch the modified
 //! bindings as well as the bare keys.
 
-use std::cell::RefCell;
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use super::*;
 
-use big_media_app::keybindings::{attach_to_window, focus_accepts_text, lookup_shortcut};
+use big_media_app::keybindings::{attach_to_window, build_accel_map, focus_accepts_text};
+use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
 use crate::audio::keybindings::SHORTCUTS;
 use crate::audio::ui::library_grouping_ui::LIBRARY_FILTER_NAME;
@@ -29,8 +28,9 @@ pub(super) fn wire_keyboard_shortcuts(
     sender: &ComponentSender<AudioShell>,
 ) {
     let shortcuts = Rc::new(Shortcuts {
-        bindings: RefCell::default(),
-        settings: settings.clone(),
+        keys: ShortcutKeys::new(settings.clone(), |custom| {
+            build_accel_map(SHORTCUTS, custom, false)
+        }),
         input: sender.input_sender().clone(),
         root: root.downgrade(),
     });
@@ -47,7 +47,7 @@ pub(super) fn wire_keyboard_shortcuts(
             let Some(widget) = controller.widget() else {
                 return glib::Propagation::Proceed;
             };
-            let Some(action) = shortcuts.action_for(keyval, state) else {
+            let Some(action) = shortcuts.keys.action_for(keyval, state) else {
                 return glib::Propagation::Proceed;
             };
             // Seeking and changing track ride on the arrows (Ctrl+arrow moves
@@ -94,28 +94,14 @@ pub(super) fn wire_keyboard_shortcuts(
 
 /// What the shortcut keys act on.
 struct Shortcuts {
-    /// The saved custom bindings and the key map built from them, rebuilt
-    /// when the shortcuts dialog saves a change.
-    bindings: RefCell<(Option<String>, HashMap<String, String>)>,
-    settings: Settings,
+    keys: ShortcutKeys,
     input: relm4::Sender<AudioShellInput>,
     root: glib::WeakRef<gtk::Box>,
 }
 
 impl Shortcuts {
-    /// The action bound to a key press under the current bindings.
-    fn action_for(&self, keyval: gdk::Key, state: gdk::ModifierType) -> Option<String> {
-        let custom = self.settings.get_string(keys::CUSTOM_KEYBINDINGS);
-        let mut bindings = self.bindings.borrow_mut();
-        if bindings.0.as_deref() != Some(custom.as_str()) {
-            *bindings = (
-                Some(custom.clone()),
-                big_media_app::keybindings::build_accel_map(SHORTCUTS, &custom, false),
-            );
-        }
-        lookup_shortcut(&bindings.1, keyval, state).map(str::to_string)
-    }
-
+    // kept: the video player's handler differs: there a text field keeps every
+    // key, Escape closes the bar's menus first, and Ctrl+Y means nothing.
     fn handle(
         &self,
         keyval: gdk::Key,
@@ -128,7 +114,7 @@ impl Shortcuts {
         }
         let ctrl_y =
             keyval.to_lower() == gdk::Key::y && state.contains(gdk::ModifierType::CONTROL_MASK);
-        match self.action_for(keyval, state) {
+        match self.keys.action_for(keyval, state) {
             // A text field keeps the keys it edits with: typing, Ctrl+Z,
             // Ctrl+A, Ctrl+arrows. Ctrl+F, Ctrl+E and the like mean nothing
             // there and still act.
@@ -222,26 +208,15 @@ fn focus_in_menu(widget: &gtk::Widget) -> bool {
 
 /// The first descendant of `widget` (or itself) with this widget name.
 fn find_named(widget: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
-    if widget.widget_name() == name {
-        return Some(widget.clone());
-    }
-    let mut child = widget.first_child();
-    while let Some(current) = child {
-        if let Some(found) = find_named(&current, name) {
-            return Some(found);
-        }
-        child = current.next_sibling();
-    }
-    None
+    big_gtk_kit::widget_tree::subtree(widget).find(|current| current.widget_name() == name)
 }
 
 fn media_key_action(keyval: gdk::Key) -> Option<&'static str> {
-    match keyval {
-        gdk::Key::AudioPlay | gdk::Key::AudioPause | gdk::Key::AudioMedia => Some("play-pause"),
-        gdk::Key::AudioNext => Some("next-track"),
-        gdk::Key::AudioPrev => Some("prev-track"),
-        _ => None,
-    }
+    Some(match media_key(keyval)? {
+        MediaKey::PlayPause => "play-pause",
+        MediaKey::Next => "next-track",
+        MediaKey::Previous => "prev-track",
+    })
 }
 
 /// Whether the focused widget uses Left/Right itself: text, a slider (the seek
@@ -269,6 +244,7 @@ fn focus_keeps_arrows(widget: &gtk::Widget) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use big_media_app::keybindings::lookup_shortcut;
 
     #[test]
     fn every_listed_shortcut_has_a_target() {
@@ -287,8 +263,11 @@ mod tests {
 
     #[test]
     fn track_rows_keep_separate_keys() {
-        let map =
-            big_media_app::keybindings::build_accel_map(SHORTCUTS, "next-track=<Ctrl><Alt>n", false);
+        let map = big_media_app::keybindings::build_accel_map(
+            SHORTCUTS,
+            "next-track=<Ctrl><Alt>n",
+            false,
+        );
         let lookup = |key, state| lookup_shortcut(&map, key, state);
         assert_eq!(
             lookup(
