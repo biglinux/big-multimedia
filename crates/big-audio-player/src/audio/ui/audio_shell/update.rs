@@ -24,12 +24,13 @@ impl AudioShell {
             }
             AudioShellInput::ShowPreferences => {
                 if let Some(window) = self.notice.widget().root().and_downcast::<gtk::Window>() {
-                    let (taskbar_input, tray_input, volume_input) = (
+                    let (taskbar_input, tray_input, volume_input, appearance_input) = (
+                        sender.input_sender().clone(),
                         sender.input_sender().clone(),
                         sender.input_sender().clone(),
                         sender.input_sender().clone(),
                     );
-                    crate::audio::preferences::show_audio_preferences(
+                    crate::audio::preferences::show_preferences(
                         &window,
                         &self.settings,
                         self.mpv.as_ref(),
@@ -44,6 +45,9 @@ impl AudioShell {
                         },
                         move || {
                             let _ = volume_input.send(AudioShellInput::VolumeMaxChanged);
+                        },
+                        move || {
+                            let _ = appearance_input.send(AudioShellInput::AppearanceChanged);
                         },
                     );
                 }
@@ -66,7 +70,7 @@ impl AudioShell {
             AudioShellInput::Playback(out) => self.handle_playback(out, &sender),
             AudioShellInput::NoiseSettingsChanged => {
                 if let Some(mpv) = &self.mpv
-                    && self.settings.get_double(keys::NOISE_STRENGTH) > 0.0
+                    && self.settings.noise_strength() > 0.0
                 {
                     big_media_runtime::audio_effects::apply_voice_change(&self.settings, mpv);
                 }
@@ -180,7 +184,10 @@ impl AudioShell {
                 has_items,
             } => {
                 if self.library_generation.is_current(generation) {
-                    self.library.emit(LibraryPanelInput::SetLibraryTree(data));
+                    self.library.emit(LibraryPanelInput::SetLibraryTree {
+                        tree: data,
+                        has_items,
+                    });
                     self.playlist
                         .emit(PlaylistPanelInput::SetLibraryHasItems(has_items));
                 }
@@ -268,7 +275,14 @@ impl AudioShell {
                     );
                 }
             }
-            AudioShellInput::RefreshBlurArt => self.refresh_blur_art(),
+            AudioShellInput::AppearanceChanged => {
+                crate::audio::ui::theming::apply_appearance(
+                    &self.settings,
+                    &self.theme_slot,
+                    &self.high_contrast_slot,
+                );
+                self.refresh_blur_art();
+            }
             AudioShellInput::ShowManagePlaylists => {
                 let dialog = self.playlist_library_dialog.widget();
                 dialog.set_transient_for(self.window().as_ref());
@@ -322,7 +336,9 @@ impl AudioShell {
                         )
                     )),
                 }
-                sender.input(AudioShellInput::RefreshPlaylists);
+                let _ = sender
+                    .input_sender()
+                    .send(AudioShellInput::RefreshPlaylists);
             }
             AudioShellInput::ShowSleepTimer => self.show_sleep_timer(&sender),
             AudioShellInput::ConvertTrack => self.open_in_converter(&[]),

@@ -3,7 +3,7 @@
 //! [`CssSlot`]s. Kept app-local because the palette keys are audio-specific (the
 //! video player keeps a separate set).
 
-use big_relm4_components::theme::{CssSlot, HIGH_CONTRAST_CSS};
+use big_media_widgets::theme::{CssSlot, HIGH_CONTRAST_CSS};
 
 use crate::settings::{Settings, keys};
 
@@ -48,6 +48,10 @@ fn palette_css(settings: &Settings, color_source: &str) -> String {
 /// Lowest translucent background opacity; below it text loses its ground.
 const MIN_TRANSLUCENT_OPACITY: f64 = 0.3;
 
+/// The style class of the window the player shows in: translucency is its
+/// alone, not that of the dialogs and windows it opens.
+pub(crate) const PLAYER_WINDOW_CLASS: &str = "audio-player-window";
+
 /// The window's background at `opacity` over what is behind it, blurred by the
 /// compositor: GTK asks for the blur behind a surface whose backdrop filter is
 /// 20 px or more. The panes on it draw no background of their own, so the
@@ -55,7 +59,7 @@ const MIN_TRANSLUCENT_OPACITY: f64 = 0.3;
 fn translucent_css(opacity: f64) -> String {
     let percent = (opacity.clamp(MIN_TRANSLUCENT_OPACITY, 1.0) * 100.0).round();
     format!(
-        ":root {{
+        "window.{PLAYER_WINDOW_CLASS} {{
   --window-bg-color: color-mix(in srgb, @window_bg_color {percent}%, transparent);
   --view-bg-color: transparent;
   --headerbar-bg-color: transparent;
@@ -65,7 +69,7 @@ fn translucent_css(opacity: f64) -> String {
   --secondary-sidebar-bg-color: color-mix(in srgb, @window_fg_color 4%, transparent);
   --secondary-sidebar-backdrop-color: color-mix(in srgb, @window_fg_color 4%, transparent);
 }}
-window.background {{ backdrop-filter: blur(24px); }}
+window.{PLAYER_WINDOW_CLASS}.background {{ backdrop-filter: blur(24px); }}
 "
     )
 }

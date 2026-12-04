@@ -25,7 +25,7 @@ use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
 
-use crate::i18n::i18n;
+use crate::i18n::{gettext_noop, i18n};
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata, VideoParams};
 
 /// Build one copyable detail row and register it for "Copy All".
@@ -44,7 +44,7 @@ pub fn show_video_media_details_dialog(
     mpv: &Arc<MpvBackend>,
     file_path: &str,
 ) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Media Information"))
         .content_width(500)
         .content_height(500)
@@ -76,7 +76,7 @@ pub fn show_video_media_details_dialog(
 
     let root = page.into_root();
     dialog.set_child(Some(&root));
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 fn build_general_group(
@@ -146,11 +146,11 @@ fn build_metadata_group(
     }
     let group = BigPreferencesGroupSpec::new(i18n("Metadata")).build();
     for (key, label) in [
-        ("artist", "Artist"),
-        ("album", "Album"),
-        ("genre", "Genre"),
-        ("date", "Date"),
-        ("track", "Track"),
+        ("artist", gettext_noop("Artist")),
+        ("album", gettext_noop("Album")),
+        ("genre", gettext_noop("Genre")),
+        ("date", gettext_noop("Date")),
+        ("track", gettext_noop("Track")),
     ] {
         if let Some(value) = metadata.get(key).filter(|v| !v.is_empty()) {
             group.add(&media_detail_row(&i18n(label), value, lines));
@@ -180,7 +180,7 @@ fn build_video_group(
     if fps > 0.0 {
         group.add(&media_detail_row(
             &i18n("Frame Rate"),
-            &format!("{fps:.2} fps"),
+            &format!("{} fps", big_media_components::text::decimal_text(fps, 2)),
             lines,
         ));
     }

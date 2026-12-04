@@ -136,7 +136,7 @@ const DEFAULT_APP_ID: &str = "big-audio-player";
 /// Returns an error when neither `XDG_CONFIG_HOME` nor `HOME` is an absolute
 /// path; the library never falls back to the working directory.
 pub fn db_path_for(app_id: &str) -> crate::Result<PathBuf> {
-    library_path(big_os_kit::xdg_dirs::config_dir(), app_id)
+    library_path(big_os_kit::settings::config_home_checked(), app_id)
 }
 
 fn library_path(config_dir: Option<PathBuf>, app_id: &str) -> crate::Result<PathBuf> {

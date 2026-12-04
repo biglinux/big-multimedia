@@ -1,0 +1,14 @@
+id: rounded-rectangle
+language: rust
+severity: error
+message: Draw a rounded rectangle with big_relm4_components::shape::rounded_rectangle, or in big-compositor with crate::rounded_rectangle::rounded_rectangle
+note: The owner holds the radius to half the shorter side, so a small rectangle stays a capsule instead of a path that crosses itself. big-compositor depends on no GTK crate, so it keeps its own copy.
+rule:
+  kind: expression_statement
+  pattern: $C.arc($$$);
+  precedes:
+    pattern: $C.arc($$$);
+    precedes:
+      pattern: $C.arc($$$);
+      precedes:
+        pattern: $C.arc($$$);

@@ -58,7 +58,7 @@ fn build_handlers(
                 return false;
             }
             if pending
-                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
                     (n < 16).then_some(n + 1)
                 })
                 .is_err()
@@ -103,7 +103,7 @@ fn build_handlers(
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         StatusSnapshot {
-            playing: snapshot.status == big_app_kit::mpris::PlaybackStatus::Playing,
+            playing: snapshot.status == big_media_app::mpris::PlaybackStatus::Playing,
             title: snapshot.title.clone(),
             artist: snapshot.artist.clone(),
             position_s: snapshot.position_secs,

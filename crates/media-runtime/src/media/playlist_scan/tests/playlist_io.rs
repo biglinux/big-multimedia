@@ -122,7 +122,10 @@ fn oversize_file_is_refused() {
         .unwrap();
     assert!(parse_playlist_file(&path).is_err());
     std::fs::write(&path, vec![b'#'; 16 * 1024 * 1024]).unwrap();
-    assert!(parse_playlist_file(&path).unwrap().entries.is_empty());
+    assert_eq!(
+        parse_playlist_file(&path).unwrap().entries,
+        Vec::<String>::new()
+    );
 }
 
 #[test]

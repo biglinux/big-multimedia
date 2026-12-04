@@ -106,11 +106,10 @@ impl AudioShell {
         let stashed = |queue: &Option<(Vec<Track>, Option<usize>)>| {
             queue
                 .as_ref()
-                .map(|(tracks, current)| SavedQueue {
+                .map_or_default(|(tracks, current)| SavedQueue {
                     tracks: tracks.clone(),
                     current: *current,
                 })
-                .unwrap_or_default()
         };
         let session = if self.podcast_mode {
             QueueSession {

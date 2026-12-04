@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-21 16:32-0300\n"
+"POT-Creation-Date: 2026-12-03 21:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,64 +45,18 @@ msgstr "Çalışan oynatıcıda sonraki parçaya geç"
 msgid "Go back to the previous track in the running player"
 msgstr "Çalışan oynatıcıda önceki parçaya dön"
 
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Effects"
-msgstr "Efektler"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Playback Bar"
-msgstr "Oynatma Çubuğu"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Album Art Background"
-msgstr "Albüm Kapağı Arka Planı"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid ""
-"Show the current cover as a blurred background behind the audio controls"
-msgstr ""
-"Geçerli kapağı ses denetimlerinin arkasında bulanık bir arka plan olarak "
-"gösterir"
-
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-msgid "Play / Pause"
-msgstr "Oynat / Duraklat"
+msgid "Next Track"
+msgstr "Sonraki parça"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Playback"
 msgstr "Oynatma"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 5 s"
-msgstr "5 sn ileri sar"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 5 s"
-msgstr "5 sn geri sar"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek forward 30 s"
-msgstr "30 sn ileri sar"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Seek backward 30 s"
-msgstr "30 sn geri sar"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-msgid "Next Track"
-msgstr "Sonraki parça"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
@@ -110,11 +64,11 @@ msgid "Previous Track"
 msgstr "Önceki parça"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Next Track (single key)"
+msgid "Next Track (Single Key)"
 msgstr "Sonraki parça (tek tuş)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Previous Track (single key)"
+msgid "Previous Track (Single Key)"
 msgstr "Önceki parça (tek tuş)"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -144,13 +98,14 @@ msgstr "Kütüphane"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Equalizer"
 msgstr "Ekolayzır"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/keybindings.rs
 msgid "Toggle Shuffle"
 msgstr "Karıştırmayı aç/kapat"
 
@@ -224,13 +179,15 @@ msgid "This Year"
 msgstr "Bu yıl"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "None"
 msgstr "Yok"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Artist"
 msgstr "Sanatçı"
 
@@ -243,19 +200,23 @@ msgstr "Albüm sanatçısı"
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Album"
 msgstr "Albüm"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Genre"
 msgstr "Tür"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 msgid "Year"
 msgstr "Yıl"
@@ -301,30 +262,26 @@ msgid "Various Artists"
 msgstr "Çeşitli sanatçılar"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Music"
-msgstr "Müzik"
+msgid "Same Volume Across Songs"
+msgstr "Şarkılar arasında aynı ses düzeyi"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Volume Leveling"
-msgstr "Ses düzeyi dengeleme"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Uses the loudness stored in the files so you do not have to adjust the "
-"volume between songs"
+msgid "So you do not have to adjust the volume between songs"
 msgstr ""
-"Şarkılar arasında ses düzeyini ayarlamanız gerekmesin diye dosyalarda "
-"saklanan ses yüksekliğini kullanır"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Level By"
 msgstr "Dengeleme ölçütü"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Uses the loudness stored in the files"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
 msgstr "Kapalı"
@@ -346,6 +303,16 @@ msgid "In decibels; positive values play louder, negative softer"
 msgstr ""
 "Desibel cinsinden; pozitif değerler daha yüksek, negatif değerler daha kısık "
 "çalar"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Even Volume While Playing"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Works without stored loudness, but softens the contrast between loud and "
+"quiet parts"
+msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
@@ -381,11 +348,23 @@ msgid "A one-color icon that follows the panel theme, with playback controls"
 msgstr "Panel temasını izleyen, oynatma denetimleri olan tek renkli bir simge"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Music"
+msgstr "Müzik"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Preferences"
-msgstr "Tercihler"
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio"
+msgstr "Ses"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Appearance"
+msgstr "Görünüm"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -399,11 +378,19 @@ msgid "Sleep Timer"
 msgstr "Uyku zamanlayıcısı"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add current folder to Music Library"
+msgid "Mark cut point"
+msgstr "Kesim noktasını işaretle"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid "Press Mark at the start and end of each cut"
+msgstr "Her kesimin başında ve sonunda İşaretle'ye basın"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid "Add Current Folder to Music Library"
 msgstr "Geçerli klasörü Müzik Kütüphanesi'ne ekle"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-msgid "Add this folder to Music Library"
+msgid "Add This Folder to Music Library"
 msgstr "Bu klasörü Müzik Kütüphanesi'ne ekle"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -453,67 +440,6 @@ msgstr ""
 msgid "No local track is playing"
 msgstr "Çalan yerel parça yok"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark"
-msgstr "İşaretle"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Mark cut point"
-msgstr "Kesim noktasını işaretle"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Clear cuts"
-msgstr "Kesimleri temizle"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Play only marked cuts"
-msgstr "Yalnızca işaretli kesimleri oynat"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#, rust-format
-msgid "Cut start: {t} - mark the other end"
-msgstr "Kesim başlangıcı: {t} - diğer ucu işaretleyin"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark more cuts or export"
-msgstr "Daha fazla kesim işaretleyin veya dışa aktarın"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-msgid "Press Mark at the start and end of each cut"
-msgstr "Her kesimin başında ve sonunda İşaretle'ye basın"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Export"
-msgstr "Dışa aktar"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Export the marked cuts"
-msgstr "İşaretli kesimleri dışa aktarır"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Exit trim mode"
-msgstr "Kesme kipinden çık"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Edit cut times"
-msgstr "Kesim zamanlarını düzenle"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Edit cut"
-msgstr "Kesimi düzenle"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Remove this cut"
-msgstr "Bu kesimi kaldır"
-
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
 msgstr "Müzik kütüphanesi hâlâ açılıyor. Biraz sonra yeniden deneyin."
@@ -542,6 +468,7 @@ msgstr "Bölümü kaydet"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Save"
 msgstr "Kaydet"
 
@@ -562,11 +489,11 @@ msgid "The library could not be read, so lyrics were not searched online."
 msgstr "Kütüphane okunamadığı için şarkı sözleri çevrim içi aranmadı."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Seek position"
 msgstr "Arama konumu"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Cut timeline"
 msgstr "Kesim zaman çizelgesi"
 
@@ -611,7 +538,6 @@ msgid "Shuffle"
 msgstr "Karıştır"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Repeat"
 msgstr "Tekrarla"
@@ -619,12 +545,28 @@ msgstr "Tekrarla"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Ses"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "PC ses düzeyi"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "TV"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -636,8 +578,9 @@ msgstr "Hız"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Voice Enhancement"
-msgstr "Ses iyileştirme"
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Clearer Voice"
+msgstr "Daha net konuşma"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -686,6 +629,7 @@ msgstr ""
 "hedef seçip yeniden deneyin."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Export Playlist"
 msgstr "Çalma listesini dışa aktar"
 
@@ -792,7 +736,7 @@ msgid "This podcast has no episodes to play."
 msgstr "Bu podcast'te oynatılacak bölüm yok."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording saved"
+msgid "Recording Saved"
 msgstr "Kayıt kaydedildi"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -818,15 +762,17 @@ msgstr "Klasörü aç"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
-#: crates/ui/generic/big-relm4-components/src/layout/media_window.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
 msgstr "Kapat"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 msgid "Open File"
-msgstr "Dosyayı aç"
+msgstr "Dosya aç"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Saved radio stations could not be read."
@@ -835,6 +781,13 @@ msgstr "Kaydedilen radyo istasyonları okunamadı."
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 msgid "Show Big Audio Player"
 msgstr "Big Audio Player'ı göster"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Play / Pause"
+msgstr "Oynat / Duraklat"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/tv.rs
 msgid "The TV's track is no longer in the queue."
@@ -895,6 +848,9 @@ msgstr ""
 "aktarmalar korundu."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Add to Playlist"
 msgstr "Çalma listesine ekle"
 
@@ -905,13 +861,6 @@ msgstr "Henüz çalma listesi yok"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 msgid "New Playlist"
 msgstr "Yeni çalma listesi"
-
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add to playlist"
-msgstr "Çalma listesine ekle"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -936,10 +885,6 @@ msgid "Add music folder"
 msgstr "Müzik klasörü ekle"
 
 #: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
-msgid "Add Music Folder"
-msgstr "Müzik klasörü ekle"
-
-#: crates/big-audio-player/src/audio/ui/library_grouping_ui.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Filter…"
 msgstr "Süz…"
@@ -955,7 +900,7 @@ msgstr "Müzik klasörleri"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Review unavailable files"
+msgid "Review Unavailable Files"
 msgstr "Kullanılamayan dosyaları gözden geçir"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -973,11 +918,7 @@ msgstr ""
 "derecelendirmeler korunur."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Music folders"
-msgstr "Müzik klasörleri"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "No folders added yet"
+msgid "No Folders Added Yet"
 msgstr "Henüz klasör eklenmedi"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
@@ -1047,6 +988,30 @@ msgstr ""
 "• Herhangi bir klasördeki dosyaları kütüphaneye eklemeden çalmak için "
 "Dosyalar sekmesini kullanın"
 
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add Music Folder…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Songs Match"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words in the filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words, or a longer period in the date filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Music Yet"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add the folder where you keep your music."
+msgstr ""
+
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1059,7 +1024,9 @@ msgstr "Parça bilgisi"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/ui/generic/big-relm4-components/src/layout/name_prompt.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Cancel"
@@ -1072,6 +1039,7 @@ msgid "Title"
 msgstr "Başlık"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 msgid "Track #"
 msgstr "Parça no"
 
@@ -1192,6 +1160,9 @@ msgid "Playlist"
 msgstr "Çalma listesi"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Main Menu"
 msgstr "Ana menü"
 
@@ -1219,17 +1190,13 @@ msgid "Manage Playlists"
 msgstr "Çalma listelerini yönet"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Convert…"
 msgstr "Dönüştür…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/cast/tv.rs
-msgid "Play on a TV"
-msgstr "TV'de oynat"
+msgid "Listen on a TV"
+msgstr "TV'de dinle"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -1238,9 +1205,9 @@ msgstr "Akıllı telefon"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/appearance/window.rs
-msgid "Appearance"
-msgstr "Görünüm"
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Preferences"
+msgstr "Tercihler"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -1253,7 +1220,7 @@ msgid "About"
 msgstr "Hakkında"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "No episodes queued"
+msgid "No Episodes Queued"
 msgstr "Kuyrukta bölüm yok"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1261,7 +1228,7 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Bölümlerini kuyruğa eklemek için soldan bir podcast seçin."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop tracks here"
+msgid "Drop Tracks Here"
 msgstr "Parçaları buraya bırakın"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1279,7 +1246,7 @@ msgid "The list is not playing."
 msgstr "Liste çalmıyor."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the list"
+msgid "Play the List"
 msgstr "Listeyi oynat"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -1301,19 +1268,16 @@ msgid "Open Files"
 msgstr "Dosyaları aç"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open files"
-msgstr "Dosyaları aç"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open Audio Files"
 msgstr "Ses dosyalarını aç"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "Ses dosyaları"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick tips"
+msgid "Quick Tips"
 msgstr "Hızlı ipuçları"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1345,7 +1309,7 @@ msgid "Edit / Convert…"
 msgstr "Düzenle / Dönüştür…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete permanently"
+msgid "Delete Permanently"
 msgstr "Kalıcı olarak sil"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1353,6 +1317,7 @@ msgid "Skip trash: cannot be undone"
 msgstr "Çöp kutusunu atla — geri alınamaz"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "Sil"
 
@@ -1428,24 +1393,16 @@ msgid "Load"
 msgstr "Yükle"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename playlist"
+msgid "Rename Playlist"
 msgstr "Çalma listesini yeniden adlandır"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Export playlist"
-msgstr "Çalma listesini dışa aktar"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete playlist"
+msgid "Delete Playlist"
 msgstr "Çalma listesini sil"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Name for the new playlist"
 msgstr "Yeni çalma listesinin adı"
-
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Rename Playlist"
-msgstr "Çalma listesini yeniden adlandır"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
@@ -1457,8 +1414,9 @@ msgid "Delete Playlist?"
 msgstr "Çalma listesi silinsin mi?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "This will permanently delete"
-msgstr "Bu işlem kalıcı olarak silecek:"
+#, rust-format
+msgid "This will permanently delete “{name}”."
+msgstr "“{name}” kalıcı olarak silinecek."
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Loading episodes…"
@@ -1470,7 +1428,7 @@ msgid "Loading…"
 msgstr "Yükleniyor…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Scanning the library"
+msgid "Scanning the Library"
 msgstr "Kütüphane taranıyor"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1494,7 +1452,7 @@ msgstr ""
 "içe aktarmaları korur ve ortam dosyalarını asla silmez."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Cancel scan"
+msgid "Cancel Scan"
 msgstr "Taramayı iptal et"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -1546,19 +1504,19 @@ msgid "Checking the library…"
 msgstr "Kütüphane denetleniyor…"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Restart review"
+msgid "Restart Review"
 msgstr "Gözden geçirmeyi yeniden başlat"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Check again"
+msgid "Check Again"
 msgstr "Yeniden denetle"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Continue checking"
+msgid "Continue Checking"
 msgstr "Denetlemeye devam et"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected records"
+msgid "Remove Selected Records"
 msgstr "Seçili kayıtları kaldır"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1605,14 +1563,6 @@ msgstr ""
 "seçimin tamamını iptal eder."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "Seçili kütüphane kayıtları kaldırılsın mı?"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove records"
-msgstr "Kayıtları kaldır"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "Seçim yeniden denetleniyor ve kütüphane güncelleniyor…"
 
@@ -1623,6 +1573,14 @@ msgid ""
 msgstr ""
 "Kaldırma doğrulanamadı. Bir dosya yeniden erişilebilir olmuş veya bir kayıt "
 "değişmiş olabilir. Kayıtları seçmeden önce yeniden denetleyin."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "Seçili kütüphane kayıtları kaldırılsın mı?"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "Kayıtları kaldır"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -1646,122 +1604,117 @@ msgid "Open the player window maximized"
 msgstr "Oynatıcı penceresini büyütülmüş olarak aç"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase speed"
+msgid "Increase Speed"
 msgstr "Hızı artır"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease speed"
+msgid "Decrease Speed"
 msgstr "Hızı azalt"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Reset speed to 1×"
+msgid "Reset Speed to 1×"
 msgstr "Hızı 1×'e sıfırla"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next chapter"
+msgid "Next Chapter"
 msgstr "Sonraki bölüm"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous chapter"
+msgid "Previous Chapter"
 msgstr "Önceki bölüm"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next in playlist"
+msgid "Next in Playlist"
 msgstr "Listede sonraki"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous in playlist"
+msgid "Previous in Playlist"
 msgstr "Listede önceki"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next frame"
+msgid "Next Frame"
 msgstr "Sonraki kare"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous frame"
+msgid "Previous Frame"
 msgstr "Önceki kare"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Undo last seek"
+msgid "Undo Last Seek"
 msgstr "Son atlamayı geri al"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen"
+msgid "Toggle Fullscreen"
 msgstr "Tam ekranı aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Video"
 msgstr "Video"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle fullscreen (F11)"
+msgid "Toggle Fullscreen (F11)"
 msgstr "Tam ekranı aç/kapat (F11)"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Exit fullscreen"
+msgid "Exit Fullscreen"
 msgstr "Tam ekrandan çık"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle deinterlace"
+msgid "Toggle Deinterlace"
 msgstr "Çapraz taramayı kaldırmayı aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle hardware decoding"
+msgid "Toggle Hardware Decoding"
 msgstr "Donanım çözmeyi aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Increase panscan"
+msgid "Increase Panscan"
 msgstr "Panscan'i artır"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Decrease panscan"
+msgid "Decrease Panscan"
 msgstr "Panscan'i azalt"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Crop video"
+msgid "Crop Video"
 msgstr "Videoyu kırp"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume up"
+msgid "Volume Up"
 msgstr "Sesi artır"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio"
-msgstr "Ses"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Volume down"
+msgid "Volume Down"
 msgstr "Sesi azalt"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle mute"
+msgid "Toggle Mute"
 msgstr "Sessize almayı aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle audio passthrough"
+msgid "Toggle Audio Passthrough"
 msgstr "Ses geçişini aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle secondary subtitles"
+msgid "Toggle Secondary Subtitles"
 msgstr "İkincil altyazıları aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
 msgstr "Altyazılar"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Next subtitle"
+msgid "Next Subtitle"
 msgstr "Sonraki altyazı"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Previous subtitle"
+msgid "Previous Subtitle"
 msgstr "Önceki altyazı"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1779,16 +1732,8 @@ msgid "Screenshots"
 msgstr "Ekran görüntüleri"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle shuffle"
-msgstr "Karıştırmayı aç/kapat"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle repeat mode"
+msgid "Cycle Repeat Mode"
 msgstr "Tekrar kipleri arasında geçiş yap"
-
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Open file"
-msgstr "Dosya aç"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -1802,28 +1747,30 @@ msgid "Open URL"
 msgstr "URL aç"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Paste and play"
+msgid "Paste and Play"
 msgstr "Yapıştır ve oynat"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Go to time"
+msgid "Go to Time"
 msgstr "Zamana git"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Cycle edition"
+msgid "Cycle Edition"
 msgstr "Sürümler arasında geçiş yap"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle files sidebar"
+msgid "Toggle Files Sidebar"
 msgstr "Dosyalar kenar çubuğunu aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Toggle playlist sidebar"
+msgid "Toggle Playlist Sidebar"
 msgstr "Çalma listesi kenar çubuğunu aç/kapat"
 
 #: crates/big-video-player/src/video/keybindings.rs
-msgid "Media information"
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+msgid "Media Information"
 msgstr "Ortam bilgileri"
 
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1867,19 +1814,16 @@ msgid "Files and Playlist"
 msgstr "Dosyalar ve çalma listesi"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "Ayarlar"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Play/Pause"
-msgstr "Oynat/Duraklat"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Ses izi"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
+msgstr "TV'de oynat"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1888,7 +1832,7 @@ msgid "Fullscreen"
 msgstr "Tam ekran"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Top bar"
+msgid "Top Bar"
 msgstr "Üst çubuk"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -1896,8 +1840,14 @@ msgid "Video Title"
 msgstr "Video başlığı"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-msgid "Bottom bar"
+msgid "Bottom Bar"
 msgstr "Alt çubuk"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Edit Video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -1916,10 +1866,6 @@ msgstr ""
 "Düğmeleri bölgeler arasında sürükleyin veya odaktaki düğmeyi Alt+Sol ve "
 "Alt+Sağ ile taşıyın. Bir düğmeyi göstermek veya gizlemek için üzerine "
 "tıklayın."
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Layout"
-msgstr "Düzen"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -1954,6 +1900,14 @@ msgid "Padding Right"
 msgstr "Sağ iç boşluk"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Customize Bar Shape"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Corner radius, margins and padding"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Custom Button Size"
 msgstr "Özel düğme boyutu"
 
@@ -1986,249 +1940,121 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "Küçült, büyüt ve kapat düğmelerini de yeniden boyutlandırır"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Processing"
-msgstr "GPU işleme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Deband"
-msgstr "Bant giderme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Remove color banding artifacts"
-msgstr "Renk bantlanması kusurlarını kaldırır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sigmoid Upscaling"
-msgstr "Sigmoid ölçekleme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Reduces ringing when scaling video up"
-msgstr "Video büyütülürken halka etkisini azaltır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Correct Downscaling"
-msgstr "Doğru küçültme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher quality when scaling video down"
-msgstr "Video küçültülürken daha yüksek kalite"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpen"
+#, fuzzy
+msgid "Sharpness"
 msgstr "Keskinleştir"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU sharpening (unsharp mask)"
-msgstr "GPU keskinleştirme (unsharp mask)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Amount"
-msgstr "Miktar"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Upscaling Shaders"
-msgstr "GPU büyütme gölgelendiricileri"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Upscaling Shader"
-msgstr "Büyütme gölgelendiricisi"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "FidelityFX Super Resolution (FSR)"
-msgstr "FidelityFX Super Resolution (FSR)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "CAS Upscaling"
-msgstr "CAS ile büyütme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Enhances image quality when the video resolution is lower than your display"
+msgid "Crisper edges and fine detail"
 msgstr ""
-"Video çözünürlüğü ekranınızdan düşük olduğunda görüntü kalitesini artırır"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpening Intensity"
-msgstr "Keskinleştirme yoğunluğu"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher values produce a more visible sharpening effect"
-msgstr "Yüksek değerler daha belirgin bir keskinleştirme etkisi üretir"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Network Upscaling"
-msgstr "Sinir ağıyla büyütme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "RAVU Neural Upscaler"
-msgstr "RAVU sinirsel büyütücü"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Reconstructs detail lost during video compression, using RAVU r4, the best "
-"fragment-shader neural upscaler available"
-msgstr ""
-"Video sıkıştırması sırasında kaybolan ayrıntıları yeniden oluşturur — mevcut "
-"en iyi parça gölgelendirici tabanlı sinirsel büyütücü olan RAVU r4'ü kullanır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime / Cartoon Enhancement"
-msgstr "Anime / çizgi film iyileştirme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Preset"
-msgstr "Anime4K ön ayarı"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Disabled"
-msgstr "Devre dışı"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality A: Best (1080p sources)"
-msgstr "Kalite A — En iyi (1080p kaynaklar)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality B: Soft Restore (720p sources)"
-msgstr "Kalite B — Yumuşak onarım (720p kaynaklar)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality C: Fast (low-end GPU)"
-msgstr "Kalite C — Hızlı (düşük seviye GPU)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Select a quality preset; higher quality uses more GPU power"
-msgstr ""
-"Bir kalite ön ayarı seçin — daha yüksek kalite daha fazla GPU gücü kullanır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders not installed"
-msgstr "Gölgelendiriciler kurulu değil"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get built-in shaders"
-msgstr ""
-"Yerleşik gölgelendiricileri almak için big-media-runtime paketini kurun"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural upscaler shaders not installed"
-msgstr "Sinirsel büyütücü gölgelendiricileri kurulu değil"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get neural upscaling shaders"
-msgstr ""
-"Sinirsel büyütme gölgelendiricilerini almak için big-media-runtime paketini "
-"kurun"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K shaders not installed"
-msgstr "Anime4K gölgelendiricileri kurulu değil"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get Anime4K shaders"
-msgstr ""
-"Anime4K gölgelendiricilerini almak için big-media-runtime paketini kurun"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise and Sharpen"
-msgstr "Gürültü azaltma ve keskinleştirme"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise (hqdn3d)"
-msgstr "Gürültü azaltma (hqdn3d)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Reduces visual noise and grain from old or low-light footage"
-msgstr ""
-"Eski veya düşük ışıklı görüntülerdeki görsel gürültüyü ve tanecikleri azaltır"
-
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "Güç"
 
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sharpen (CAS)"
-msgstr "Keskinleştirme (CAS)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Software contrast-adaptive sharpening that works at any resolution"
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Too much draws bright outlines around edges"
 msgstr ""
-"Yazılımsal karşıtlığa uyarlanır keskinleştirme — her çözünürlükte çalışır"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Smooth Gradients"
+msgstr "Kenarları yumuşat"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Removes the steps in skies and dark scenes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Fast"
+msgstr "Daha hızlı"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Detailed"
+msgstr "Ayrıntılı"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Cartoon and Anime"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Acts when the video is smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Not available: its files are not installed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "Acting now: {height}p enlarged {factor}×"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "No effect now: the video is not smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "No effect now: it needs the video enlarged {least}× or more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Small Video"
+msgstr "Video"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Enlarge With"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Light"
+msgstr "Açık"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Medium"
+msgstr "Ortam"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Improve the Picture"
+msgstr "Resimler klasörünü kullan"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Reduce Grain"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "For old videos or ones filmed in low light"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Uses more processing power while on"
+msgstr "Daha az işlemci kullanır"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "These effects use more processing power while on"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "Renk"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Temperature"
-msgstr "Renk sıcaklığı"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Warm or cool tone (Kelvin)"
-msgstr "Sıcak veya soğuk ton (Kelvin)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Temperature"
-msgstr "Sıcaklık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Vibrance"
-msgstr "Canlılık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Boost color saturation intelligently"
-msgstr "Renk doygunluğunu akıllıca artırır"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Intensity"
-msgstr "Yoğunluk"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Colorize"
-msgstr "Renklendir"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Apply a color tint overlay"
-msgstr "Renk tonu bindirmesi uygular"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Hue"
-msgstr "Ton"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Saturation"
-msgstr "Doygunluk"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mix"
-msgstr "Karışım"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Monochrome"
-msgstr "Tek renkli"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Cinematic black and white"
-msgstr "Sinematik siyah beyaz"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Style Presets"
-msgstr "Stil ön ayarları"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Curves"
-msgstr "Renk eğrileri"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Predefined color grading looks"
-msgstr "Önceden tanımlı renk derecelendirme görünümleri"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Preset"
-msgstr "Ön ayar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -2239,68 +2065,98 @@ msgid "Cross Process"
 msgstr "Cross Process"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darker"
-msgstr "Daha koyu"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Lighter"
-msgstr "Daha açık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "More Contrast"
-msgstr "Daha fazla karşıtlık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Strong Contrast"
-msgstr "Güçlü karşıtlık"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Color Negative"
 msgstr "Renk negatifi"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Color Style"
+msgstr "Renk kaynağı"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Black and White"
+msgstr "Sinematik siyah beyaz"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Artistic Effects"
+msgstr "Efektler"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "Vinyet"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darken edges of the image"
+#, fuzzy
+msgid "Darkens the edges"
 msgstr "Görüntünün kenarlarını karartır"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Pixelize"
-msgstr "Pikselleştir"
+msgid "Mosaic"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mosaic / pixel art effect"
-msgstr "Mozaik / piksel sanat efekti"
+msgid "The picture in blocks"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
 msgstr "Blok boyutu"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Gaussian Blur"
-msgstr "Gauss bulanıklığı"
+msgctxt "size"
+msgid "Small"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Smooth blur effect"
-msgstr "Yumuşak bulanıklık efekti"
+#, fuzzy
+msgctxt "size"
+msgid "Medium"
+msgstr "Ortam"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sigma"
-msgstr "Sigma"
+msgctxt "size"
+msgid "Large"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Blur"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "A soft picture, out of focus"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
 msgstr "Hareket izi"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Slowly fading visual trail effect"
-msgstr "Yavaşça solan görsel iz efekti"
+msgid "A trail that fades little by little"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Decay"
-msgstr "Sönümleme"
+#, fuzzy
+msgid "Length"
+msgstr "Güç"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Short"
+msgstr "Kısayollar"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Medium"
+msgstr "Ortam"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "length"
+msgid "Long"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2315,7 +2171,7 @@ msgstr ""
 "eklenemez."
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
-msgid "No channels"
+msgid "No Channels"
 msgstr "Kanal yok"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
@@ -2460,7 +2316,7 @@ msgstr ""
 "silebilirsiniz."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "No providers yet"
+msgid "No Providers Yet"
 msgstr "Henüz sağlayıcı yok"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2506,6 +2362,7 @@ msgid "Name"
 msgstr "Ad"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Type"
 msgstr "Tür"
 
@@ -2553,7 +2410,7 @@ msgstr ""
 "Parola anahtarlığınızda kayıtlı. Korumak için Parola alanını boş bırakın."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-msgid "HTTP headers (optional)"
+msgid "HTTP Headers (Optional)"
 msgstr "HTTP üstbilgileri (isteğe bağlı)"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
@@ -2583,37 +2440,13 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Normal"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Subtitles early or late"
-msgstr "Altyazı erken veya geç"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When the text shows before or after the speech. More = later"
-msgstr "Metnin konuşmadan önce ya da sonra görünmesi. Daha fazla = daha geç"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Sound early or late"
-msgstr "Ses erken veya geç"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When voices do not match the lips. More = later"
-msgstr "Sesler dudaklarla uyuşmadığında. Daha fazla = daha geç"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset to zero"
-msgstr "Sıfıra sıfırla"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset"
-msgstr "Sıfırla"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Uses what the file says"
@@ -2632,8 +2465,8 @@ msgid "Plain colors (SDR)"
 msgstr "Düz renkler (SDR)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Transform"
-msgstr "Dönüştür"
+msgid "Rotate and Mirror"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotation"
@@ -2684,28 +2517,136 @@ msgid "Bottom"
 msgstr "Alt"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset crop"
+msgid "Reset Crop"
 msgstr "Kırpmayı sıfırla"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Contrast"
-msgstr "Karşıtlık"
+#, fuzzy
+msgid "No rotation"
+msgstr "Radyo istasyonu yok"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Brightness"
-msgstr "Parlaklık"
+msgid "Original size"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Gamma"
-msgstr "Gama"
+#: crates/ui/media/big-player-ui/src/preference_rows.rs
+#, fuzzy, rust-format
+msgid "{percent}%"
+msgstr "Yakınlaştırma {percent}%"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "Yakınlaştırma"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Fill the window"
+#, fuzzy
+msgid "Fill the Window"
 msgstr "Pencereyi doldur"
+
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Crops the black bars around the picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#, fuzzy, rust-format
+msgid "Back to Normal: {setting}"
+msgstr "Normale dön"
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "A little more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#, fuzzy
+msgid "More"
+msgstr "Daha fazla bas"
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Much more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "A little less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Much less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Brightness"
+msgstr "Parlaklık"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Contrast"
+msgstr "Karşıtlık"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Colors"
+msgstr "Renkler"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "How strong the colors are"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Gamma"
+msgstr "Gama"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Lightens or darkens the shadows"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Hue"
+msgstr "Ton"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Turns every color around the wheel"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Vivid"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cinema"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Brighter"
+msgstr "Daha açık"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Color Temperature"
+msgstr "Renk sıcaklığı"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Look"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -2713,16 +2654,12 @@ msgid "Copy"
 msgstr "Kopyala"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-msgid "Media Information"
-msgstr "Ortam bilgileri"
-
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Copy All"
 msgstr "Tümünü kopyala"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "General"
 msgstr "Genel"
 
@@ -2730,6 +2667,16 @@ msgstr "Genel"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Chapters"
 msgstr "Bölümler"
+
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Date"
+msgstr "Tarih"
+
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Track"
+msgstr "İz"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -2793,11 +2740,11 @@ msgid "Subtitle Tracks"
 msgstr "Altyazı izleri"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "external"
 msgstr "harici"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle"
 msgstr "Altyazı"
 
@@ -2805,10 +2752,6 @@ msgstr "Altyazı"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "Ekran görüntüsü kaydedilmedi: {error}"
-
-#: crates/big-video-player/src/video/ui/menu_dialogs.rs
-msgid "Go to Time"
-msgstr "Zamana git"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -2834,17 +2777,16 @@ msgstr "Ekran görüntüsü almak için bir video açın"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid ""
 "There is no Pictures or home folder to save screenshots in. Choose a folder "
-"in Preferences."
+"in Settings."
 msgstr ""
 "Ekran görüntülerinin kaydedileceği bir Resimler veya ev klasörü yok. "
-"Tercihler'de bir klasör seçin."
+"Ayarlar'de bir klasör seçin."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
-msgid "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
-"{folder} konumuna kaydedilemiyor: {error}. Tercihler'de başka bir klasör "
-"seçin."
+"{folder} konumuna kaydedilemiyor: {error}. Ayarlar'de başka bir klasör seçin."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -2857,10 +2799,6 @@ msgstr "Ekran görüntüsü kaydedildi"
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Screenshot saved; disk synchronization could not be confirmed"
 msgstr "Ekran görüntüsü kaydedildi; disk eşzamanlaması doğrulanamadı"
-
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Advanced"
-msgstr "Gelişmiş"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
@@ -2924,19 +2862,33 @@ msgstr "Renk yönetimi"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
-"Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
-"an .icc or .icm file and press Enter; leave it empty to turn this off."
+"A color profile (ICC) made for your screen shows colors as they were meant "
+"to look"
 msgstr ""
-"Doğru renkler için bir monitör renk profili (ICC) kullanır. Bir .icc "
-"veya .icm dosyasının yolunu girip Enter'a basın; kapatmak için boş bırakın."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Profile File"
-msgstr "Profil dosyası"
+msgid "Screen Color Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Choose Profile File"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Stop Using the Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Color profiles"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Rendering Intent"
 msgstr "Oluşturma amacı"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Used only with a profile"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Perceptual"
@@ -2945,6 +2897,10 @@ msgstr "Algısal"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Relative"
 msgstr "Göreli"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Saturation"
+msgstr "Doygunluk"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Absolute"
@@ -2993,6 +2949,30 @@ msgstr "Dosyada ileri oku"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Seconds of the file read in advance, also for local files"
 msgstr "Dosyanın önceden okunan saniyeleri; yerel dosyalar için de geçerlidir"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Picture Subtitles"
+msgstr "Resim altyazılar"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "DVD and Blu-ray subtitles are images instead of text"
+msgstr "DVD ve Blu-ray altyazıları metin yerine resimdir"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Smooth Edges"
+msgstr "Kenarları yumuşat"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Blurs pixelated letters slightly; 0 turns it off"
+msgstr "Pikselli harfleri hafifçe bulanıklaştırır; 0 kapatır"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Show in Gray"
+msgstr "Gri göster"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Replaces colored subtitles with gray ones"
+msgstr "Renkli altyazıları gri olanlarla değiştirir"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Pause on the Final Frame"
@@ -3075,75 +3055,17 @@ msgid "Reopen files at the point where you stopped watching"
 msgstr "Dosyaları izlemeyi bıraktığınız yerden yeniden açar"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When Playback Ends"
-msgstr "Oynatma bittiğinde"
+msgid "Preview While Seeking"
+msgstr "Atlarken önizleme"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Playlist videos play one after another unless they stop after each"
+msgid "Show a thumbnail of the video when pointing at the progress bar"
 msgstr ""
-"Çalma listesindeki videolar, her birinden sonra durmadıkça art arda oynatılır"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When a Video Ends"
-msgstr "Bir video bittiğinde"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the last frame"
-msgstr "Son kareyi koru"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stop after each"
-msgstr "Her birinden sonra dur"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close the video"
-msgstr "Videoyu kapat"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When the Playlist Finishes"
-msgstr "Çalma listesi bittiğinde"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Used only when the video closes"
-msgstr "Yalnızca video kapandığında kullanılır"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stay open"
-msgstr "Açık kalsın"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/media-runtime/src/sleep_timer.rs
-msgid "Close the player"
-msgstr "Oynatıcıyı kapat"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close after one playlist"
-msgstr "Bir çalma listesinden sonra kapat"
+"İlerleme çubuğunun üzerine gelindiğinde videonun küçük bir resmini gösterir"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Window and Screen"
 msgstr "Pencere ve ekran"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the Screen On"
-msgstr "Ekranı açık tut"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stops the screen from dimming or locking"
-msgstr "Ekranın kararmasını veya kilitlenmesini engeller"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "During playback"
-msgstr "Oynatma sırasında"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Always"
-msgstr "Her zaman"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Never"
-msgstr "Asla"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Fit Window to Video"
@@ -3154,21 +3076,53 @@ msgid "Keeps the window in the video's proportions, without black bars"
 msgstr "Pencereyi siyah çubuklar olmadan videonun oranlarında tutar"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Preview While Seeking"
-msgstr "Atlarken önizleme"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Show a thumbnail of the video when pointing at the progress bar"
-msgstr ""
-"İlerleme çubuğunun üzerine gelindiğinde videonun küçük bir resmini gösterir"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Restore Default Settings…"
 msgstr "Varsayılan ayarları geri yükle…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Play the Next Video Automatically"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When a video ends, the next one in the playlist starts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Each video stops on its last frame"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the last frame"
+msgstr "Son kareyi koru"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Show the start screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Close the player"
+msgstr "Oynatıcıyı kapat"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When Playback Ends"
+msgstr "Oynatma bittiğinde"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the Screen On"
+msgstr "Ekranı açık tut"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Stops the screen from dimming or locking"
+msgstr "Ekranın kararmasını veya kilitlenmesini engeller"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Save To"
 msgstr "Kaydedilecek yer"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Pictures folder"
+msgstr "Resimler klasörü"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Choose Folder"
@@ -3179,12 +3133,16 @@ msgid "Use the Pictures Folder"
 msgstr "Resimler klasörünü kullan"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Pictures folder"
-msgstr "Resimler klasörü"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Screenshot Folder"
 msgstr "Ekran görüntüsü klasörü"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Bar Buttons"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Advanced"
+msgstr "Gelişmiş"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -3202,8 +3160,8 @@ msgid "Preferred Languages"
 msgstr "Tercih edilen diller"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Load Subtitle Files"
-msgstr "Altyazı dosyalarını yükle"
+msgid "Open Subtitles Next to the Video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle files found in the same folder as the video"
@@ -3222,95 +3180,8 @@ msgid "All in the folder"
 msgstr "Klasördeki tümü"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Text"
-msgstr "Metin"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Size"
-msgstr "Boyut"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Bold"
-msgstr "Kalın"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Thicker letters are easier to read"
-msgstr "Kalın harfler daha kolay okunur"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and Shadow"
-msgstr "Dış çizgi ve gölge"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "An outline keeps text readable over bright scenes"
-msgstr "Dış çizgi, metnin parlak sahnelerde okunabilir kalmasını sağlar"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Style"
-msgstr "Stil"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Dış çizgi ve gölge"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Solid box"
-msgstr "Düz kutu"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Box behind the text"
-msgstr "Metnin arkasında kutu"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Thickness"
-msgstr "Dış çizgi kalınlığı"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Color"
-msgstr "Dış çizgi rengi"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Distance"
-msgstr "Gölge uzaklığı"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Color"
-msgstr "Gölge rengi"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Lower the opacity for a softer shadow"
-msgstr "Daha yumuşak bir gölge için opaklığı azaltın"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Position and Size"
-msgstr "Konum ve boyut"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Distance From the Bottom"
-msgstr "Alttan uzaklık"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "In pixels"
-msgstr "Piksel cinsinden"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow With the Window"
-msgstr "Pencereyle birlikte büyüt"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Larger windows show larger subtitles"
-msgstr "Daha büyük pencereler daha büyük altyazılar gösterir"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow Styled Subtitles Too"
-msgstr "Biçimlendirilmiş altyazılar da büyüsün"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Also resize styled ASS/SSA subtitles, common in anime"
-msgstr ""
-"Animede yaygın olan biçimlendirilmiş ASS/SSA altyazılarını da yeniden "
-"boyutlandırır"
+msgid "Never"
+msgstr "Asla"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Sound Descriptions"
@@ -3328,46 +3199,24 @@ msgid "Hide Sound Descriptions"
 msgstr "Ses açıklamalarını gizle"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Stricter Filtering"
-msgstr "Daha sıkı süzme"
+msgid "Also Hide Speaker Names and Text in Parentheses"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Removes more descriptions, but may also remove some dialogue"
 msgstr "Daha fazla açıklamayı kaldırır ama bazı diyalogları da kaldırabilir"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Picture Subtitles"
-msgstr "Resim altyazılar"
+msgid "Subtitle Style…"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "DVD and Blu-ray subtitles are images instead of text"
-msgstr "DVD ve Blu-ray altyazıları metin yerine resimdir"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Smooth Edges"
-msgstr "Kenarları yumuşat"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Blurs pixelated letters slightly; 0 turns it off"
-msgstr "Pikselli harfleri hafifçe bulanıklaştırır; 0 kapatır"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Show in Gray"
-msgstr "Gri göster"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Replaces colored subtitles with gray ones"
-msgstr "Renkli altyazıları gri olanlarla değiştirir"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Font"
-msgstr "Yazı tipi"
+msgid "Font, size, colors and position, beside a preview"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Picture"
-msgstr "Görüntü"
+msgid "Quality and Performance"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Picture Quality"
@@ -3387,22 +3236,6 @@ msgstr "Hafif"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "Dengeli"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Detailed"
-msgstr "Ayrıntılı"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Hardware Decoding"
-msgstr "Donanımla çözme"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Lets the graphics card decode video, so the processor stays free"
-msgstr "Ekran kartının videoyu çözmesini sağlar, böylece işlemci serbest kalır"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Any method"
-msgstr "Herhangi bir yöntem"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Remove Interlacing Lines"
@@ -3425,28 +3258,333 @@ msgstr ""
 "yeniden açıldıktan sonra etkili olurlar."
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Video Output"
-msgstr "Video çıkışı"
+msgid "Lets the graphics card decode video, so the processor stays free"
+msgstr "Ekran kartının videoyu çözmesini sağlar, böylece işlemci serbest kalır"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility mode works without a graphics card but uses more energy"
+msgid "Not used while Compatibility Mode has no graphics card"
 msgstr ""
-"Uyumluluk kipi ekran kartı olmadan çalışır ama daha fazla enerji kullanır"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility"
-msgstr "Uyumluluk"
+msgid "Use the Graphics Card"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Simple Rendering"
-msgstr "Basit oluşturma"
+msgid "Simple (no effects)"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Turns off effects and shaders for very old graphics cards"
-msgstr "Çok eski ekran kartları için efektleri ve gölgelendiricileri kapatır"
+msgid "No graphics card (slower)"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Compatibility Mode"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "If the video fails, first turn off the graphics card above"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Style"
+msgstr "Stil"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Sync"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle Options"
+msgstr "Altyazı dosyaları"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Audio Options"
+msgstr "Ses çıkışı"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle delay"
+msgstr "Altyazı akışı"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitles on time"
+msgstr "Altyazı dosyaları"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s late"
+msgstr "Altyazılar {seconds} sn geç"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s early"
+msgstr "Altyazılar {seconds} sn erken"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "For this video only. While you adjust, the video shows through."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound delay"
+msgstr "Ses"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound on time"
+msgstr "Ses sistemi"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s late"
+msgstr "Ses {seconds} sn geç"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s early"
+msgstr "Ses {seconds} sn erken"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid ""
+"Watch the lips of whoever speaks while you adjust: the video shows through. "
+"For this video only."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, rust-format
+msgid "{delay} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Earlier"
+msgstr "Daha erken"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Later"
+msgstr "Daha geç"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Reset"
+msgstr "Sıfırla"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Press Space to play the video first"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Fix It by the Speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes after the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Show the Next Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes before the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Repeat the Last Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/color_choices.rs
+#, fuzzy
+msgid "Other Color…"
+msgstr "Dış çizgi rengi"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Yellow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Cyan"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Green"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Pink"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Dark Blue"
+msgstr "Daha koyu"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Nobody leaves here before sunrise."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Back to the Classic Style"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Thickness"
+msgstr "Dış çizgi kalınlığı"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Outline Color"
+msgstr "Dış çizgi rengi"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Background Color"
+msgstr "Arka plan rengi"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background Size"
+msgstr "Arka plan opaklığı"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Space around the text"
+msgstr "Metnin arkasında kutu"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Shadow"
+msgstr "Gölge rengi"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "How far the shadow falls"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "Metin"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "Yazı tipi"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Border"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Position"
+msgstr "Arama konumu"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Grow With the Window"
+msgstr "Pencereyle birlikte büyüt"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Larger windows show larger subtitles"
+msgstr "Daha büyük pencereler daha büyük altyazılar gösterir"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Custom"
+msgstr "Özel"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Size"
+msgstr "Boyut"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Height"
+msgstr "Sağ"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Distance from the bottom of the video"
+msgstr "Alttan uzaklık"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Bold"
+msgstr "Kalın"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Thicker letters are easier to read"
+msgstr "Kalın harfler daha kolay okunur"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Outline"
+msgstr "Dış çizgi rengi"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background"
+msgstr "Arka plan rengi"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Classic"
+msgstr "Klasik"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Dark Background"
+msgstr "Albüm Kapağı Arka Planı"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "With Shadow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "High Contrast"
+msgstr "Yüksek karşıtlıklı metin"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Play next"
+msgid "Play Next"
 msgstr "Sıradaki olarak oynat"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -3455,16 +3593,16 @@ msgstr "Yeniden adlandır…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to trash"
+msgid "Move to Trash"
 msgstr "Çöp kutusuna taşı"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
-msgid "Remove from playlist"
+msgid "Remove From Playlist"
 msgstr "Çalma listesinden kaldır"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open containing folder"
+msgid "Open Containing Folder"
 msgstr "İçeren klasörü aç"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3472,11 +3610,11 @@ msgid "Add Files"
 msgstr "Dosya ekle"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Choose from a folder"
+msgid "Choose From a Folder"
 msgstr "Bir klasörden seç"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Your playlist is empty"
+msgid "Your Playlist Is Empty"
 msgstr "Çalma listeniz boş"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -3524,15 +3662,11 @@ msgid "Video files"
 msgstr "Video dosyaları"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Date"
-msgstr "Tarih"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Reverse order"
+msgid "Reverse Order"
 msgstr "Ters sıra"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Include subfolders"
+msgid "Include Subfolders"
 msgstr "Alt klasörleri dahil et"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -3540,15 +3674,15 @@ msgid "Sort by"
 msgstr "Sıralama ölçütü"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Save playlist…"
+msgid "Save Playlist…"
 msgstr "Çalma listesini kaydet…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Load playlist…"
+msgid "Load Playlist…"
 msgstr "Çalma listesi yükle…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Clear playlist"
+msgid "Clear Playlist"
 msgstr "Çalma listesini temizle"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
@@ -3637,7 +3771,7 @@ msgid "Home folder"
 msgstr "Ev klasörü"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Choose folders…"
+msgid "Choose Folders…"
 msgstr "Klasörleri seç…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3662,12 +3796,13 @@ msgid "Showing the first {}. Type more to narrow the search."
 msgstr "İlk {} gösteriliyor. Aramayı daraltmak için daha fazla yazın."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back"
 msgstr "Geri"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Video folders"
+msgid "Video Folders"
 msgstr "Video klasörleri"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3684,7 +3819,7 @@ msgid "Remove {}"
 msgstr "{} öğesini kaldır"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Add a folder…"
+msgid "Add a Folder…"
 msgstr "Klasör ekle…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3692,7 +3827,7 @@ msgid "Add a Video Folder"
 msgstr "Video klasörü ekle"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Use the standard folders"
+msgid "Use the Standard Folders"
 msgstr "Standart klasörleri kullan"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -3728,12 +3863,8 @@ msgid "Stopped at {}"
 msgstr "{} konumunda durdu"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-msgid "Seek Position"
-msgstr "Arama konumu"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "TV volume"
+msgid "TV Volume"
 msgstr "TV ses düzeyi"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
@@ -3741,44 +3872,65 @@ msgid "Seek preview"
 msgstr "Atlama önizlemesi"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File…"
-msgstr "Altyazı dosyası yükle…"
+#, fuzzy
+msgid "Import Subtitle…"
+msgstr "Dosya içe aktar…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Primary Subtitles"
-msgstr "Birincil altyazılar"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Subtitles"
-msgstr "Altyazıları devre dışı bırak"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Secondary Subtitles"
+#, fuzzy
+msgid "Second Subtitle"
 msgstr "İkincil altyazılar"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Secondary Subtitles"
-msgstr "İkincil altyazıları devre dışı bırak"
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Subtitle Options…"
+msgstr "Altyazı dosyaları"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File"
-msgstr "Altyazı dosyası yükle"
+msgid "Already the main subtitle"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Audio…"
+msgstr "Dosya içe aktar…"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Audio Options…"
+msgstr "Ses çıkışı"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgctxt "media track"
+msgid "Imported"
+msgstr "İçe aktarılan"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Subtitle"
+msgstr "Sonraki altyazı"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "Altyazı dosyaları"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Earlier"
-msgstr "Daha erken"
+#, fuzzy
+msgid "Import Audio"
+msgstr "İçe aktarılan"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Later"
-msgstr "Daha geç"
+#, rust-format
+msgid "Could not read “{file}” as a subtitle: choose another file."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Track"
-msgstr "İz"
+#, rust-format
+msgid "Could not read “{file}” as a sound track: choose another file."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -3789,28 +3941,9 @@ msgid "Mute"
 msgstr "Sessize al"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "TV"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "PC"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC volume"
-msgstr "PC ses düzeyi"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Edit & Export"
-msgstr "Düzenle ve dışa aktar"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Cut Video…"
-msgstr "Videoyu kes…"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Extract Audio…"
-msgstr "Sesi ayıkla…"
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume level"
+msgstr "Ses düzeyi"
 
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 msgid "Drop a file or open one to start"
@@ -3835,6 +3968,15 @@ msgstr "Video rengi: {name}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Picture adjusted"
 msgstr "Görüntü ayarlandı"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Warmer picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+msgid "Cooler picture"
+msgstr "Renk sıcaklığı"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -3862,26 +4004,6 @@ msgstr "Kenarlar kesildi"
 #, rust-format
 msgid "Speed {speed}×"
 msgstr "Hız {speed}×"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s late"
-msgstr "Ses {seconds} sn geç"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s early"
-msgstr "Ses {seconds} sn erken"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s late"
-msgstr "Altyazılar {seconds} sn geç"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s early"
-msgstr "Altyazılar {seconds} sn erken"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -3918,7 +4040,6 @@ msgid "Maximize"
 msgstr "Ekranı kapla"
 
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Restore"
 msgstr "Geri yükle"
 
@@ -4004,7 +4125,7 @@ msgid "Online Video Quality"
 msgstr "Çevrimiçi video kalitesi"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Use this quality"
+msgid "Use This Quality"
 msgstr "Bu kaliteyi kullan"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
@@ -4062,41 +4183,508 @@ msgstr "Varsayılan ayarlar geri yüklensin mi?"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid ""
-"Preferences and appearance go back to their defaults. Your library folders, "
+"Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
 "kept. Video Output, Audio Output and the custom mpv options take effect "
 "after reopening the player."
 msgstr ""
-"Tercihler ve görünüm varsayılan değerlerine döner. Kütüphane klasörleriniz, "
+"Ayarlar ve görünüm varsayılan değerlerine döner. Kütüphane klasörleriniz, "
 "klavye kısayollarınız, ses düzeyi, karıştırma ile insan sesi ve ekolayzır "
 "düzeyleri korunur. Video çıkışı, Ses çıkışı ve özel mpv seçenekleri, "
 "oynatıcı yeniden açıldıktan sonra etkili olur."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Give Up"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Cut Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "End the Cut Here"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "New Cut"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "You can keep watching while the sound is analyzed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Stop the video where the part begins, or drag over the pictures. Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Detecting… {percent}%"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to save"
+msgid_plural "{count} cuts to save"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to remove"
+msgid_plural "{count} cuts to remove"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Position in the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The parts of the video to save, or to take out of it."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Save Only the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Remove the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "What to do with the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}: the cut alone."
+msgid_plural ""
+"The saved video will have {length}: the {count} cuts, one after another."
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}, without this cut."
+msgid_plural "The saved video will have {length}, without these {count} cuts."
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{seconds} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Pauses Longer Than"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"Hassas ayar kısık ya da alışılmadık sesleri korur ve daha fazla gürültü ile "
+"müziğin geçmesine izin verir; sıkı ayar daha fazla müziği kaldırır ve alçak "
+"sesle söylenen sözcükleri kesebilir."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analysis of the sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analyzing the video's sound…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Again"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Finds the pauses between words and marks each stretch of speech as a cut. It "
+"can take a while: the sound of the whole video is analyzed, and long videos "
+"take some minutes."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The cuts marked now are replaced by the ones found."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} silence found."
+msgid_plural "{count} silences found."
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The speech became {count} cut."
+msgid_plural "The speech became {count} cuts."
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed, about {left} left"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Play {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Delete {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Start"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "End"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Press Enter to type a time"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Close Editor"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Back to playing; the cuts stay for this video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Save…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{change}: not in the saved video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{count} player change not in the saved video"
+msgid_plural "{count} player changes not in the saved video"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "What to save"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Sound only"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Not included, only in the player:"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Audio Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Audio Converter opens with the sound to save; convert there. You can "
+"close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Audio Converter to save the sound."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Video Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Video Converter opens with the video and your edits; convert there. You "
+"can close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Video Converter to save the video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Your changes go into the picture, so the video is made again: it takes "
+"longer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Only the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Without the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "From"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, {count} cut joined"
+msgid_plural "New video: {length}, {count} cuts joined"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, {count} cut joined"
+msgid_plural "Sound only: {length}, {count} cuts joined"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {count} cut"
+msgid_plural "New video: {length}, without {count} cuts"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {count} cut"
+msgid_plural "Sound only: {length}, without {count} cuts"
+msgstr[0] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video changed before saving; nothing was sent"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Open a video file on this computer to edit it"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no length to edit"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/export.rs
+msgid "Cannot export a network stream"
+msgstr "Ağ akışı dışa aktarılamaz"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video file could not be read"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "How to read the colors"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Saved with the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Update dpdfnet-native to find pauses."
+msgstr "Duraklamaları bulmak için dpdfnet-native paketini güncelleyin."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "FFmpeg reported a level that is not a number."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "Start of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "End of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Stabilize the Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+msgid "Saving takes about twice as long"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Picture"
+msgstr "Görüntü"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop and Rotate"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Effects"
+msgstr "Efektler"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Sound"
+msgstr "Ses"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Brightness, colors and ready-made looks."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop, turn and mirror the picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Make the picture cleaner or give it a look."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Shape the sound with the equalizer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Steady a shaky picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Edit tools"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
 msgstr "Hiçbir dosya oynatılmıyor"
 
-#: crates/big-video-player/src/video/ui/video_shell/export.rs
-msgid "Cannot export a network stream"
-msgstr "Ağ akışı dışa aktarılamaz"
-
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Zoom and position"
+msgid "Zoom and Position"
 msgstr "Yakınlaştırma ve konum"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Effects and filters"
+msgid "Effects and Filters"
 msgstr "Efektler ve süzgeçler"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About this video"
+msgid "About This Video"
 msgstr "Bu video hakkında"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Stop after…"
+msgid "Stop After…"
 msgstr "Şu süre sonra dur…"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4109,7 +4697,7 @@ msgid "{current} of {total}"
 msgstr "{current} / {total}"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Online quality"
+msgid "Online Quality"
 msgstr "Çevrimiçi kalite"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4129,7 +4717,11 @@ msgid "Changed"
 msgstr "Değiştirildi"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Back to normal"
+msgid "Kept for every video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Back to Normal"
 msgstr "Normale dön"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4142,7 +4734,7 @@ msgid "Undo every change to the picture and sound"
 msgstr "Görüntü ve sesteki tüm değişiklikleri geri al"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Jump to a chapter"
+msgid "Jump to a Chapter"
 msgstr "Bir bölüme atla"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
@@ -4188,59 +4780,34 @@ msgstr[0] "{} dosya geri yüklenemedi. Çöp kutusundan geri yükleyin."
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Preferences → Advanced → "
+"The playback engine could not start: {error}. Check Settings → Advanced → "
 "mpv Options, then reopen the player."
 msgstr ""
-"Oynatma motoru başlatılamadı: {error}. Tercihler → Gelişmiş → mpv "
-"seçenekleri bölümünü denetleyin, ardından oynatıcıyı yeniden açın."
+"Oynatma motoru başlatılamadı: {error}. Ayarlar → Gelişmiş → mpv seçenekleri "
+"bölümünü denetleyin, ardından oynatıcıyı yeniden açın."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Preferences, or check "
-"that mpv is installed."
+"Video could not start. Try Automatic video output in Settings, or check that "
+"mpv is installed."
 msgstr ""
-"Video başlatılamadı. Tercihler'de Otomatik video çıkışını deneyin veya "
-"mpv'nin kurulu olduğunu denetleyin."
+"Video başlatılamadı. Ayarlar'de Otomatik video çıkışını deneyin veya mpv'nin "
+"kurulu olduğunu denetleyin."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Preferences."
+"or select Automatic video output in Settings."
 msgstr ""
 "Video alanı uyumluluk kipi için çok büyük. Pencere boyutunu küçültün veya "
-"Tercihler'de Otomatik video çıkışını seçin."
+"Ayarlar'de Otomatik video çıkışını seçin."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Try Automatic video output in "
-"Preferences."
+"Settings."
 msgstr ""
-"Video karesi görüntülenemedi. Tercihler'de Otomatik video çıkışını deneyin."
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "Geçerli konumda bir kesim noktası işaretle (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Clear all cuts"
-msgstr "Tüm kesimleri temizle"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Play only the marked cuts"
-msgstr "Yalnızca işaretli kesimleri oynat"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-#, rust-format
-msgid "Cut start: {t}. Mark the other end"
-msgstr "Kesim başlangıcı: {t} — diğer ucu işaretleyin"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Press M (or Mark) at the start and end of a cut"
-msgstr "Bir kesimin başında ve sonunda M'ye (veya İşaretle'ye) basın"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
-msgid "Open a local video to cut it"
-msgstr "Kesmek için yerel bir video açın"
+"Video karesi görüntülenemedi. Ayarlar'de Otomatik video çıkışını deneyin."
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4280,32 +4847,22 @@ msgid "Electronic"
 msgstr "Elektronik"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Preset:"
-msgstr "Ön ayar:"
+msgid "Profile"
+msgstr "Profil"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Equalizer band"
-msgstr "Ekolayzır bandı"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass"
-msgstr "Bas"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Mids"
-msgstr "Orta"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Highs"
-msgstr "Tiz"
+msgid ""
+"Choose a profile or drag the points. The arrow keys move the focused point "
+"too."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Convert to mono before filtering"
-msgstr "Süzmeden önce monoya dönüştür"
+msgid "Join both sides in the filter"
+msgstr "Süzgeçte iki kanalı birleştir"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Cleaning quality"
-msgstr "Temizleme kalitesi"
+msgid "Quality"
+msgstr "Kalite"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -4313,16 +4870,29 @@ msgid "Unavailable: install {package}"
 msgstr "Kullanılamıyor: {package} paketini kurun"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Faster"
-msgstr "Daha hızlı"
+msgctxt "noise filter quality"
+msgid "Light"
+msgstr "Hafif"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Better, slower"
-msgstr "Daha iyi, daha yavaş"
+msgid "Uses less processing"
+msgstr "Daha az işlemci kullanır"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Audio only when a voice is detected"
-msgstr "Yalnızca konuşma algılandığında sesi çal"
+msgid "High quality"
+msgstr "Yüksek kalite"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Cleans the voice better"
+msgstr "Konuşmayı daha iyi temizler"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Only Voices"
+msgstr "Yalnızca konuşma"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Mutes music and noise when nobody is speaking"
+msgstr "Kimse konuşmadığında müziği ve gürültüyü susturur"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4343,6 +4913,23 @@ msgstr "Çok sıkı"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Voice detection"
 msgstr "Konuşma algılama"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Bass"
+msgstr "Bas"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Mids"
+msgstr "Orta"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Highs"
+msgstr "Tiz"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Ekolayzır, {band}"
 
 #: crates/media-runtime/src/cast/daemon.rs
 msgid "BigNetScreen returned an incompatible reply"
@@ -4413,7 +5000,7 @@ msgid "Search again"
 msgstr "Yeniden ara"
 
 #: crates/media-runtime/src/cast/tv.rs
-msgid "TVs on this network"
+msgid "TVs on This Network"
 msgstr "Bu ağdaki TV'ler"
 
 #: crates/media-runtime/src/cast/tv.rs
@@ -4459,15 +5046,37 @@ msgstr ""
 "TV'nin açık olduğunu ve bu bilgisayarla aynı ağda bulunduğunu denetleyin."
 
 #: crates/media-runtime/src/cast/tv/card.rs
+msgid "Watch Here Too"
+msgstr "Burada da izle"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the video too, in step with the TV, with its own volume "
+"starting silent."
+msgstr ""
+"Oynatıcı da videoyu TV ile eş zamanlı olarak oynatır; kendi ses düzeyi "
+"sessiz başlar."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "Burada da dinle"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr ""
+"Oynatıcı da parçayı TV ile eş zamanlı olarak kendi ses düzeyiyle oynatır."
+
+#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Playing on the TV"
 msgstr "TV'de oynatılıyor"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Stop sending"
+msgid "Stop Sending"
 msgstr "Göndermeyi durdur"
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Use the player"
+msgid "Use the Player"
 msgstr "Oynatıcıyı kullan"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4476,7 +5085,7 @@ msgstr ""
 "TV oynatmaya devam eder, oynatıcı bu veya başka bir video için boşta kalır."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Show this one on the TV"
+msgid "Show This One on the TV"
 msgstr "Bunu TV'de göster"
 
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -4484,24 +5093,12 @@ msgid "The TV plays what is in the player now, from where it is."
 msgstr "TV, oynatıcıdaki şeyi şu an olduğu yerden oynatır."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Play the TV's here"
+msgid "Play the TV's Here"
 msgstr "TV'dekini burada oynat"
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The player opens what the TV plays, at the same point."
 msgstr "Oynatıcı, TV'nin oynattığını aynı noktada açar."
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch here too"
-msgstr "Burada da izle"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid ""
-"The player plays the video too, in step with the TV, with its own volume "
-"starting silent."
-msgstr ""
-"Oynatıcı videoyu TV ile eş zamanlı olarak oynatır; kendi ses düzeyi sessiz "
-"başlar."
 
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
@@ -4524,8 +5121,18 @@ msgid "The controls drive the TV again, and the player pauses."
 msgstr "Denetimler yeniden TV'yi yönetir ve oynatıcı duraklar."
 
 #: crates/media-runtime/src/converter_handoff.rs
+msgid "Could not hand the video to the converter"
+msgstr ""
+
+#: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not launch the converter"
 msgstr "Dönüştürücü başlatılamadı"
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter did not take the video: update it to save edits from the "
+"player"
+msgstr ""
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -4568,12 +5175,28 @@ msgstr ""
 "adı seçin; var olan dosyaların yerine yazılmadı."
 
 #: crates/media-runtime/src/media/playlist_export.rs
-msgid "Playlist export"
+msgid "Playlist Export"
 msgstr "Çalma listesi dışa aktarma"
 
 #: crates/media-runtime/src/media/playlist_scan/display.rs
 msgid "Home"
 msgstr "Ana sayfa"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Forward 5 s"
+msgstr "5 sn ileri sar"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Backward 5 s"
+msgstr "5 sn geri sar"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Forward 30 s"
+msgstr "30 sn ileri sar"
+
+#: crates/media-runtime/src/playback_shortcuts.rs
+msgid "Seek Backward 30 s"
+msgstr "30 sn geri sar"
 
 #: crates/media-runtime/src/player/mpv_backend/backend/mod.rs
 msgid "Chapter"
@@ -4582,11 +5205,11 @@ msgstr "Bölüm"
 #: crates/media-runtime/src/player/mpv_backend/types.rs
 msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
-"headphones are connected, or choose another Audio Output in Preferences and "
+"headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
 msgstr ""
 "Ses çıkışından ses verilemedi. Hoparlörlerinizin veya kulaklığınızın bağlı "
-"olduğunu denetleyin ya da Tercihler'de başka bir Ses çıkışı seçip oynatıcıyı "
+"olduğunu denetleyin ya da Ayarlar'de başka bir Ses çıkışı seçip oynatıcıyı "
 "yeniden açın."
 
 #: crates/media-runtime/src/settings/messages.rs
@@ -4634,12 +5257,16 @@ msgstr ""
 "kapanacak. Açık tutmak bu işlemleri iptal etmez."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Finishing pending work"
+msgid "Finishing Pending Work"
 msgstr "Bekleyen işler tamamlanıyor"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep open"
+msgid "Keep Open"
 msgstr "Açık tut"
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Bazı değişikliklerin kaydedildiği doğrulanmadı"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -4651,11 +5278,7 @@ msgstr ""
 "kaydedilmiş olarak işaretlemez."
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some changes are not confirmed as saved"
-msgstr "Bazı değişikliklerin kaydedildiği doğrulanmadı"
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Continue without saved changes"
+msgid "Continue Without Saved Changes"
 msgstr "Kaydedilmiş değişiklikler olmadan devam et"
 
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4726,35 +5349,40 @@ msgstr "Zamanlayıcı etkin"
 msgid "Cancel Timer"
 msgstr "Zamanlayıcıyı iptal et"
 
-#: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
+#: crates/ui/generic/big-media-widgets/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
 msgstr "Ayarlamak için Alt+Aşağı'ya basın. Kapatmak için Escape'e basın."
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{zone}, {position} of {count}"
 msgstr "{zone}, {count} öğeden {position}"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
+#, rust-format
+msgid "{name}, always in this place"
+msgstr ""
+
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, center"
 msgstr "{bar}, orta"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, left"
 msgstr "{bar}, sol"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, right"
 msgstr "{bar}, sağ"
 
-#: crates/ui/generic/big-relm4-components/src/layout/media_window/sidebar.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
 msgid "Resize sidebar"
 msgstr "Kenar çubuğunu yeniden boyutlandır"
 
-#: crates/ui/generic/big-relm4-components/src/layout/media_window/sidebar.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
 msgid ""
 "Use Left and Right arrow keys to resize the media sidebar. Use Home and End "
 "for minimum and maximum width."
@@ -4795,30 +5423,32 @@ msgstr "Düşük"
 msgid "Studio"
 msgstr "Stüdyo"
 
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Volume level"
-msgstr "Ses düzeyi"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mono"
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr "Stereo"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
 msgstr "Oynatma hızı"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice"
-msgstr "Ses"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Voice enhancement"
-msgstr "Ses iyileştirme"
+msgid "Intensity"
+msgstr "Yoğunluk"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Ses yok"
 
-#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
-#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Color Source"
-msgstr "Renk kaynağı"
+#: crates/ui/media/big-media-components/src/text.rs
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -4853,8 +5483,19 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Background Opacity"
-msgstr "Arka plan opaklığı"
+msgid "Background Transparency"
+msgstr "Arka plan saydamlığı"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid "Album Art Background"
+msgstr "Albüm Kapağı Arka Planı"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid ""
+"Show the current cover as a blurred background behind the audio controls"
+msgstr ""
+"Geçerli kapağı ses denetimlerinin arkasında bulanık bir arka plan olarak "
+"gösterir"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
@@ -4863,10 +5504,6 @@ msgstr "Erişilebilirlik"
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "High Contrast Text"
 msgstr "Yüksek karşıtlıklı metin"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Custom"
-msgstr "Özel"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Light"
@@ -4881,16 +5518,20 @@ msgid "Pink Light"
 msgstr "Açık Pembe"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Colors"
-msgstr "Renkler"
+msgid "Theme"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Opaque"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Transparent"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
 msgstr "Renk ön ayarı"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Background Color"
-msgstr "Arka plan rengi"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Font Color"
@@ -4909,24 +5550,26 @@ msgid "Video Colors"
 msgstr "Video renkleri"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Menu Opacity"
-msgstr "Menü opaklığı"
+msgid "Menu Transparency"
+msgstr "Menü saydamlığı"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Icon and Text Shadow"
 msgstr "Simge ve metin gölgesi"
 
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Sound"
-msgstr "Ses"
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Helps read the controls over bright scenes"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Even Out Loudness"
-msgstr "Ses yüksekliğini dengele"
+msgid "Even Volume"
+msgstr "Dengeli ses düzeyi"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Quiet and loud media play at a similar volume"
-msgstr "Sessiz ve gürültülü ortamlar benzer ses düzeyinde oynatılır"
+msgid "Brings quiet speech and loud scenes to a similar volume"
+msgstr ""
+"Kısık sesli konuşmaları ve gürültülü sahneleri benzer bir ses düzeyine "
+"getirir"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Keep Voices Natural"
@@ -4977,19 +5620,12 @@ msgstr "Hoparlörler"
 msgid "Mixes surround sound down for stereo speakers or headphones"
 msgstr "Surround sesi stereo hoparlörler veya kulaklıklar için indirger"
 
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr "Stereo"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mono"
-
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start and end must be at least 0.1 seconds apart"
 msgstr "Başlangıç ile bitiş arasında en az 0,1 saniye olmalıdır"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit Cut"
 msgstr "Kesimi düzenle"
 
@@ -4998,7 +5634,7 @@ msgid "Apply"
 msgstr "Uygula"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Cut range"
+msgid "Cut Range"
 msgstr "Kesim aralığı"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -5074,7 +5710,7 @@ msgid "Search podcasts"
 msgstr "Podcast ara"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS feed"
+msgid "Add RSS Feed"
 msgstr "RSS akışı ekle"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5143,16 +5779,16 @@ msgid "episodes"
 msgstr "bölüm"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Add RSS Feed"
-msgstr "RSS akışı ekle"
-
-#: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Paste the podcast RSS feed URL below."
 msgstr "Podcast RSS akışı URL'sini aşağıya yapıştırın."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "RSS feed URL"
 msgstr "RSS akışı URL'si"
+
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Categories"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -5261,11 +5897,11 @@ msgstr ""
 "kumandayı açmak için telefonun kamerasıyla QR kodunu tarayın."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable web remote"
+msgid "Enable Web Remote"
 msgstr "Web uzaktan kumandasını etkinleştir"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR code"
+msgid "QR Code"
 msgstr "QR kodu"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5288,7 +5924,7 @@ msgstr ""
 "gerekmez."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on your phone"
+msgid "Install KDE Connect on Your Phone"
 msgstr "Telefonunuza KDE Connect kurun"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5300,7 +5936,7 @@ msgstr ""
 "ortam tuşları, bildirimler ve dosya paylaşımı iki yönlü çalışır."
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect download page"
+msgid "Open KDE Connect Download Page"
 msgstr "KDE Connect indirme sayfasını aç"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5326,7 +5962,7 @@ msgid "en"
 msgstr "tr"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote control"
+msgid "Remote Control"
 msgstr "Uzaktan kumanda"
 
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
@@ -5355,6 +5991,552 @@ msgid ""
 msgstr ""
 "Yalnızca güvenilir bir yerel ağda kullanın. Bu HTTP bağlantısı "
 "şifrelenmemiştir."
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Mark"
+msgstr "İşaretle"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Clear all cuts"
+msgstr "Tüm kesimleri temizle"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Play only the marked cuts"
+msgstr "Yalnızca işaretli kesimleri oynat"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+#, rust-format
+msgid "Cut start: {t}. Mark the other end"
+msgstr "Kesim başlangıcı: {t} — diğer ucu işaretleyin"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Mark more cuts or export"
+msgstr "Daha fazla kesim işaretleyin veya dışa aktarın"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Export"
+msgstr "Dışa aktar"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Export the marked cuts"
+msgstr "İşaretli kesimleri dışa aktarır"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Exit trim mode"
+msgstr "Kesme kipinden çık"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Edit cut times"
+msgstr "Kesim zamanlarını düzenle"
+
+#: crates/ui/media/big-player-ui/src/trim_bar.rs
+msgid "Remove this cut"
+msgstr "Bu kesimi kaldır"
+
+#~ msgid "Playback Bar"
+#~ msgstr "Oynatma Çubuğu"
+
+#~ msgid ""
+#~ "Uses the loudness stored in the files so you do not have to adjust the "
+#~ "volume between songs"
+#~ msgstr ""
+#~ "Şarkılar arasında ses düzeyini ayarlamanız gerekmesin diye dosyalarda "
+#~ "saklanan ses yüksekliğini kullanır"
+
+#~ msgid "Settings"
+#~ msgstr "Ayarlar"
+
+#~ msgid "Layout"
+#~ msgstr "Düzen"
+
+#~ msgid ""
+#~ "Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
+#~ "an .icc or .icm file and press Enter; leave it empty to turn this off."
+#~ msgstr ""
+#~ "Doğru renkler için bir monitör renk profili (ICC) kullanır. Bir .icc "
+#~ "veya .icm dosyasının yolunu girip Enter'a basın; kapatmak için boş "
+#~ "bırakın."
+
+#~ msgid "Profile File"
+#~ msgstr "Profil dosyası"
+
+#~ msgid "Playlist videos play one after another unless they stop after each"
+#~ msgstr ""
+#~ "Çalma listesindeki videolar, her birinden sonra durmadıkça art arda "
+#~ "oynatılır"
+
+#~ msgid "When a Video Ends"
+#~ msgstr "Bir video bittiğinde"
+
+#~ msgid "Stop after each"
+#~ msgstr "Her birinden sonra dur"
+
+#~ msgid "Close the video"
+#~ msgstr "Videoyu kapat"
+
+#~ msgid "When the Playlist Finishes"
+#~ msgstr "Çalma listesi bittiğinde"
+
+#~ msgid "Used only when the video closes"
+#~ msgstr "Yalnızca video kapandığında kullanılır"
+
+#~ msgid "Stay open"
+#~ msgstr "Açık kalsın"
+
+#~ msgid "Close after one playlist"
+#~ msgstr "Bir çalma listesinden sonra kapat"
+
+#~ msgid "During playback"
+#~ msgstr "Oynatma sırasında"
+
+#~ msgid "Always"
+#~ msgstr "Her zaman"
+
+#~ msgid "Load Subtitle Files"
+#~ msgstr "Altyazı dosyalarını yükle"
+
+#~ msgid "Stricter Filtering"
+#~ msgstr "Daha sıkı süzme"
+
+#~ msgid "Hardware Decoding"
+#~ msgstr "Donanımla çözme"
+
+#~ msgid "Any method"
+#~ msgstr "Herhangi bir yöntem"
+
+#~ msgid "Video Output"
+#~ msgstr "Video çıkışı"
+
+#~ msgid ""
+#~ "Compatibility mode works without a graphics card but uses more energy"
+#~ msgstr ""
+#~ "Uyumluluk kipi ekran kartı olmadan çalışır ama daha fazla enerji kullanır"
+
+#~ msgid "Compatibility"
+#~ msgstr "Uyumluluk"
+
+#~ msgid "Simple Rendering"
+#~ msgstr "Basit oluşturma"
+
+#~ msgid "Turns off effects and shaders for very old graphics cards"
+#~ msgstr ""
+#~ "Çok eski ekran kartları için efektleri ve gölgelendiricileri kapatır"
+
+#~ msgid "Edit & Export"
+#~ msgstr "Düzenle ve dışa aktar"
+
+#~ msgid "Cut Video…"
+#~ msgstr "Videoyu kes…"
+
+#~ msgid "Extract Audio…"
+#~ msgstr "Sesi ayıkla…"
+
+#~ msgid "Mark a cut point at the current position (M)"
+#~ msgstr "Geçerli konumda bir kesim noktası işaretle (M)"
+
+#~ msgid "Press M (or Mark) at the start and end of a cut"
+#~ msgstr "Bir kesimin başında ve sonunda M'ye (veya İşaretle'ye) basın"
+
+#~ msgid "Open a local video to cut it"
+#~ msgstr "Kesmek için yerel bir video açın"
+
+#~ msgid "Color Source"
+#~ msgstr "Renk kaynağı"
+
+#~ msgid "GPU Processing"
+#~ msgstr "GPU işleme"
+
+#~ msgid "Deband"
+#~ msgstr "Bant giderme"
+
+#~ msgid "Remove color banding artifacts"
+#~ msgstr "Renk bantlanması kusurlarını kaldırır"
+
+#~ msgid "Sigmoid Upscaling"
+#~ msgstr "Sigmoid ölçekleme"
+
+#~ msgid "Reduces ringing when scaling video up"
+#~ msgstr "Video büyütülürken halka etkisini azaltır"
+
+#~ msgid "Correct Downscaling"
+#~ msgstr "Doğru küçültme"
+
+#~ msgid "Higher quality when scaling video down"
+#~ msgstr "Video küçültülürken daha yüksek kalite"
+
+#~ msgid "GPU sharpening (unsharp mask)"
+#~ msgstr "GPU keskinleştirme (unsharp mask)"
+
+#~ msgid "Amount"
+#~ msgstr "Miktar"
+
+#~ msgid "GPU Upscaling Shaders"
+#~ msgstr "GPU büyütme gölgelendiricileri"
+
+#~ msgid "Upscaling Shader"
+#~ msgstr "Büyütme gölgelendiricisi"
+
+#~ msgid "FidelityFX Super Resolution (FSR)"
+#~ msgstr "FidelityFX Super Resolution (FSR)"
+
+#~ msgid "CAS Upscaling"
+#~ msgstr "CAS ile büyütme"
+
+#~ msgid ""
+#~ "Enhances image quality when the video resolution is lower than your "
+#~ "display"
+#~ msgstr ""
+#~ "Video çözünürlüğü ekranınızdan düşük olduğunda görüntü kalitesini artırır"
+
+#~ msgid "Sharpening Intensity"
+#~ msgstr "Keskinleştirme yoğunluğu"
+
+#~ msgid "Higher values produce a more visible sharpening effect"
+#~ msgstr "Yüksek değerler daha belirgin bir keskinleştirme etkisi üretir"
+
+#~ msgid "Neural Network Upscaling"
+#~ msgstr "Sinir ağıyla büyütme"
+
+#~ msgid "RAVU Neural Upscaler"
+#~ msgstr "RAVU sinirsel büyütücü"
+
+#~ msgid ""
+#~ "Reconstructs detail lost during video compression, using RAVU r4, the "
+#~ "best fragment-shader neural upscaler available"
+#~ msgstr ""
+#~ "Video sıkıştırması sırasında kaybolan ayrıntıları yeniden oluşturur — "
+#~ "mevcut en iyi parça gölgelendirici tabanlı sinirsel büyütücü olan RAVU "
+#~ "r4'ü kullanır"
+
+#~ msgid "Anime / Cartoon Enhancement"
+#~ msgstr "Anime / çizgi film iyileştirme"
+
+#~ msgid "Anime4K Preset"
+#~ msgstr "Anime4K ön ayarı"
+
+#~ msgid "Disabled"
+#~ msgstr "Kapalı"
+
+#~ msgid "Quality A: Best (1080p sources)"
+#~ msgstr "Kalite A — En iyi (1080p kaynaklar)"
+
+#~ msgid "Quality B: Soft Restore (720p sources)"
+#~ msgstr "Kalite B — Yumuşak onarım (720p kaynaklar)"
+
+#~ msgid "Quality C: Fast (low-end GPU)"
+#~ msgstr "Kalite C — Hızlı (düşük seviye GPU)"
+
+#~ msgid "Select a quality preset; higher quality uses more GPU power"
+#~ msgstr ""
+#~ "Bir kalite ön ayarı seçin — daha yüksek kalite daha fazla GPU gücü "
+#~ "kullanır"
+
+#~ msgid "Shaders Not Installed"
+#~ msgstr "Gölgelendiriciler kurulu değil"
+
+#~ msgid "Install the big-media-runtime package to get built-in shaders"
+#~ msgstr ""
+#~ "Yerleşik gölgelendiricileri almak için big-media-runtime paketini kurun"
+
+#~ msgid "Neural Upscaler Shaders Not Installed"
+#~ msgstr "Sinirsel büyütücü gölgelendiricileri kurulu değil"
+
+#~ msgid ""
+#~ "Install the big-media-runtime package to get neural upscaling shaders"
+#~ msgstr ""
+#~ "Sinirsel büyütme gölgelendiricilerini almak için big-media-runtime "
+#~ "paketini kurun"
+
+#~ msgid "Anime4K Shaders Not Installed"
+#~ msgstr "Anime4K gölgelendiricileri kurulu değil"
+
+#~ msgid "Install the big-media-runtime package to get Anime4K shaders"
+#~ msgstr ""
+#~ "Anime4K gölgelendiricilerini almak için big-media-runtime paketini kurun"
+
+#~ msgid "Denoise and Sharpen"
+#~ msgstr "Gürültü azaltma ve keskinleştirme"
+
+#~ msgid "Denoise (hqdn3d)"
+#~ msgstr "Gürültü azaltma (hqdn3d)"
+
+#~ msgid "Reduces visual noise and grain from old or low-light footage"
+#~ msgstr ""
+#~ "Eski veya düşük ışıklı görüntülerdeki görsel gürültüyü ve tanecikleri "
+#~ "azaltır"
+
+#~ msgid "Sharpen (CAS)"
+#~ msgstr "Keskinleştirme (CAS)"
+
+#~ msgid "Software contrast-adaptive sharpening that works at any resolution"
+#~ msgstr ""
+#~ "Yazılımsal karşıtlığa uyarlanır keskinleştirme — her çözünürlükte çalışır"
+
+#~ msgid "Warm or cool tone (Kelvin)"
+#~ msgstr "Sıcak veya soğuk ton (Kelvin)"
+
+#~ msgid "Temperature"
+#~ msgstr "Sıcaklık"
+
+#~ msgid "Vibrance"
+#~ msgstr "Canlılık"
+
+#~ msgid "Boost color saturation intelligently"
+#~ msgstr "Renk doygunluğunu akıllıca artırır"
+
+#~ msgid "Colorize"
+#~ msgstr "Renklendir"
+
+#~ msgid "Apply a color tint overlay"
+#~ msgstr "Renk tonu bindirmesi uygular"
+
+#~ msgid "Mix"
+#~ msgstr "Karışım"
+
+#~ msgid "Monochrome"
+#~ msgstr "Tek renkli"
+
+#~ msgid "Style Presets"
+#~ msgstr "Stil ön ayarları"
+
+#~ msgid "Color Curves"
+#~ msgstr "Renk eğrileri"
+
+#~ msgid "Predefined color grading looks"
+#~ msgstr "Önceden tanımlı renk derecelendirme görünümleri"
+
+#~ msgid "Preset"
+#~ msgstr "Ön ayar"
+
+#~ msgid "Darker"
+#~ msgstr "Daha koyu"
+
+#~ msgid "Lighter"
+#~ msgstr "Daha açık"
+
+#~ msgid "More Contrast"
+#~ msgstr "Daha fazla karşıtlık"
+
+#~ msgid "Strong Contrast"
+#~ msgstr "Güçlü karşıtlık"
+
+#~ msgid "Pixelize"
+#~ msgstr "Pikselleştir"
+
+#~ msgid "Mosaic / pixel art effect"
+#~ msgstr "Mozaik / piksel sanat efekti"
+
+#~ msgid "Gaussian Blur"
+#~ msgstr "Gauss bulanıklığı"
+
+#~ msgid "Smooth blur effect"
+#~ msgstr "Yumuşak bulanıklık efekti"
+
+#~ msgid "Sigma"
+#~ msgstr "Sigma"
+
+#~ msgid "Slowly fading visual trail effect"
+#~ msgstr "Yavaşça solan görsel iz efekti"
+
+#~ msgid "Decay"
+#~ msgstr "Sönümleme"
+
+#~ msgid "Transform"
+#~ msgstr "Dönüştür"
+
+#, fuzzy
+#~ msgid "imported"
+#~ msgstr "İçe aktarılan"
+
+#, fuzzy
+#~ msgid "Audio files"
+#~ msgstr "Ses dosyaları"
+
+#~ msgid "Subtitles early or late"
+#~ msgstr "Altyazı erken veya geç"
+
+#~ msgid "When the text shows before or after the speech. More = later"
+#~ msgstr "Metnin konuşmadan önce ya da sonra görünmesi. Daha fazla = daha geç"
+
+#~ msgid "Sound early or late"
+#~ msgstr "Ses erken veya geç"
+
+#~ msgid "When voices do not match the lips. More = later"
+#~ msgstr "Sesler dudaklarla uyuşmadığında. Daha fazla = daha geç"
+
+#~ msgid "Reset to zero"
+#~ msgstr "Sıfıra sıfırla"
+
+#~ msgid "Outline and shadow"
+#~ msgstr "Dış çizgi ve gölge"
+
+#~ msgid "An outline keeps text readable over bright scenes"
+#~ msgstr "Dış çizgi, metnin parlak sahnelerde okunabilir kalmasını sağlar"
+
+#~ msgid "Solid box"
+#~ msgstr "Düz kutu"
+
+#~ msgid "Shadow Distance"
+#~ msgstr "Gölge uzaklığı"
+
+#~ msgid "More transparency makes the shadow softer"
+#~ msgstr "Daha fazla saydamlık gölgeyi yumuşatır"
+
+#~ msgid "Position and Size"
+#~ msgstr "Konum ve boyut"
+
+#~ msgid "In pixels"
+#~ msgstr "Piksel cinsinden"
+
+#~ msgid "Grow Styled Subtitles Too"
+#~ msgstr "Biçimlendirilmiş altyazılar da büyüsün"
+
+#~ msgid "Also resize styled ASS/SSA subtitles, common in anime"
+#~ msgstr ""
+#~ "Animede yaygın olan biçimlendirilmiş ASS/SSA altyazılarını da yeniden "
+#~ "boyutlandırır"
+
+#~ msgid "Load Subtitle File…"
+#~ msgstr "Altyazı dosyası yükle…"
+
+#~ msgid "Primary Subtitles"
+#~ msgstr "Birincil altyazılar"
+
+#~ msgid "Disable Subtitles"
+#~ msgstr "Altyazıları devre dışı bırak"
+
+#~ msgid "Disable Secondary Subtitles"
+#~ msgstr "İkincil altyazıları devre dışı bırak"
+
+#~ msgid "Load Subtitle File"
+#~ msgstr "Altyazı dosyası yükle"
+
+#~ msgid ""
+#~ "There is no Pictures or home folder to save screenshots in. Choose a "
+#~ "folder in Preferences."
+#~ msgstr ""
+#~ "Ekran görüntülerinin kaydedileceği bir Resimler veya ev klasörü yok. "
+#~ "Tercihler'de bir klasör seçin."
+
+#, rust-format
+#~ msgid ""
+#~ "Cannot save to {folder}: {error}. Choose another folder in Preferences."
+#~ msgstr ""
+#~ "{folder} konumuna kaydedilemiyor: {error}. Tercihler'de başka bir klasör "
+#~ "seçin."
+
+#~ msgid ""
+#~ "Preferences and appearance go back to their defaults. Your library "
+#~ "folders, keyboard shortcuts, volume, shuffle, and voice and equalizer "
+#~ "levels are kept. Video Output, Audio Output and the custom mpv options "
+#~ "take effect after reopening the player."
+#~ msgstr ""
+#~ "Tercihler ve görünüm varsayılan değerlerine döner. Kütüphane "
+#~ "klasörleriniz, klavye kısayollarınız, ses düzeyi, karıştırma ile insan "
+#~ "sesi ve ekolayzır düzeyleri korunur. Video çıkışı, Ses çıkışı ve özel mpv "
+#~ "seçenekleri, oynatıcı yeniden açıldıktan sonra etkili olur."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Preferences → "
+#~ "Advanced → mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Oynatma motoru başlatılamadı: {error}. Tercihler → Gelişmiş → mpv "
+#~ "seçenekleri bölümünü denetleyin, ardından oynatıcıyı yeniden açın."
+
+#~ msgid ""
+#~ "Video could not start. Try Automatic video output in Preferences, or "
+#~ "check that mpv is installed."
+#~ msgstr ""
+#~ "Video başlatılamadı. Tercihler'de Otomatik video çıkışını deneyin veya "
+#~ "mpv'nin kurulu olduğunu denetleyin."
+
+#~ msgid ""
+#~ "The video area is too large for compatibility mode. Reduce the window "
+#~ "size or select Automatic video output in Preferences."
+#~ msgstr ""
+#~ "Video alanı uyumluluk kipi için çok büyük. Pencere boyutunu küçültün veya "
+#~ "Tercihler'de Otomatik video çıkışını seçin."
+
+#~ msgid ""
+#~ "The video frame could not be displayed. Try Automatic video output in "
+#~ "Preferences."
+#~ msgstr ""
+#~ "Video karesi görüntülenemedi. Tercihler'de Otomatik video çıkışını "
+#~ "deneyin."
+
+#~ msgid ""
+#~ "Sound could not start on the audio output. Check that your speakers or "
+#~ "headphones are connected, or choose another Audio Output in Preferences "
+#~ "and reopen the player."
+#~ msgstr ""
+#~ "Ses çıkışından ses verilemedi. Hoparlörlerinizin veya kulaklığınızın "
+#~ "bağlı olduğunu denetleyin ya da Tercihler'de başka bir Ses çıkışı seçip "
+#~ "oynatıcıyı yeniden açın."
+
+#~ msgid "Lower the opacity for a softer shadow"
+#~ msgstr "Daha yumuşak bir gölge için opaklığı azaltın"
+
+#~ msgid "Menu Opacity"
+#~ msgstr "Menü opaklığı"
+
+#~ msgid "Volume Leveling"
+#~ msgstr "Ses düzeyi dengeleme"
+
+#~ msgid "Voice enhancement"
+#~ msgstr "Ses iyileştirme"
+
+#~ msgid "Equalizer band"
+#~ msgstr "Ekolayzır bandı"
+
+#~ msgid "Convert to mono before filtering"
+#~ msgstr "Süzmeden önce monoya dönüştür"
+
+#~ msgid "Cleaning quality"
+#~ msgstr "Temizleme kalitesi"
+
+#~ msgid "Better, slower"
+#~ msgstr "Daha iyi, daha yavaş"
+
+#~ msgid "Audio only when a voice is detected"
+#~ msgstr "Yalnızca konuşma algılandığında sesi çal"
+
+#~ msgid "Voice"
+#~ msgstr "Ses"
+
+#~ msgid "Even Out Loudness"
+#~ msgstr "Ses yüksekliğini dengele"
+
+#~ msgid "Quiet and loud media play at a similar volume"
+#~ msgstr "Sessiz ve gürültülü ortamlar benzer ses düzeyinde oynatılır"
+
+#~ msgid "Voice Enhancement"
+#~ msgstr "Ses iyileştirme"
+
+#~ msgid "Add Music Folder"
+#~ msgstr "Müzik klasörü ekle"
+
+#~ msgid "Play/Pause"
+#~ msgstr "Oynat/Duraklat"
+
+#~ msgid "Outline and Shadow"
+#~ msgstr "Dış çizgi ve gölge"
+
+#~ msgid "Preset:"
+#~ msgstr "Ön ayar:"
+
+#~ msgid "This will permanently delete"
+#~ msgstr "Bu işlem kalıcı olarak silecek:"
+
+#~ msgid "Clear cuts"
+#~ msgstr "Kesimleri temizle"
+
+#~ msgid "Play only marked cuts"
+#~ msgstr "Yalnızca işaretli kesimleri oynat"
+
+#, rust-format
+#~ msgid "Cut start: {t} - mark the other end"
+#~ msgstr "Kesim başlangıcı: {t} - diğer ucu işaretleyin"
 
 #~ msgid "cuts"
 #~ msgstr "kesim"
@@ -5454,9 +6636,6 @@ msgstr ""
 
 #~ msgid "Use current position"
 #~ msgstr "Geçerli konumu kullan"
-
-#~ msgid "Play Next"
-#~ msgstr "Sıradaki olarak oynat"
 
 #~ msgid "Edit Tags…"
 #~ msgstr "Etiketleri düzenle…"

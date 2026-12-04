@@ -22,10 +22,9 @@ use gtk::glib;
 use relm4::ComponentSender;
 
 use big_media_components::player_chrome::spawn_blocking_result;
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::{
-    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
-    preferences::BigPreferencesGroupSpec,
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
 use crate::db::models::Track;
@@ -136,7 +135,7 @@ pub(super) fn show_tag_editor(
     const CONTENT_W: i32 = 900;
     const CONTENT_H: i32 = 640;
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(i18n("Track Info"))
         .content_width(CONTENT_W)
         .content_height(CONTENT_H)
@@ -144,7 +143,6 @@ pub(super) fn show_tag_editor(
 
     let page = BigDialogPage::plain();
     let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Cancel"), i18n("Save")));
-    let cancel_button = footer.cancel_button().clone();
     let save_button = footer.accept_button().clone();
     save_button.set_sensitive(false);
 
@@ -162,19 +160,10 @@ pub(super) fn show_tag_editor(
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(&page.into_root()));
 
-    {
-        // Weak: the cancel button lives in the dialog; a strong clone is a
-        // dialog ⇄ button ⇄ closure cycle that leaks the dialog after close.
-        let dialog = dialog.downgrade();
-        cancel_button.connect_clicked(move |_| {
-            if let Some(dialog) = dialog.upgrade() {
-                dialog.close();
-            }
-        });
-    }
+    footer.close_on_cancel(&dialog);
     wire_save(&dialog, &save_button, track, &rows, sender);
 
-    dialog.present(parent);
+    dialog.present();
     editor_handle
 }
 

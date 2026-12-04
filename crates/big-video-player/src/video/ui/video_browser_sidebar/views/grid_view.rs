@@ -4,10 +4,10 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::super::BrowserState;
-use super::model::{build_filter, build_store, finish_view};
+use super::model::{build_selection, child_factory, finish_view};
 use super::rows::{
-    RowMarks, UNBOUND_ROW, attach_context_menu, attach_context_menu_keys, centered_icon,
-    folder_row_name, set_accent, video_row_name,
+    RowMarks, attach_context_menu, attach_context_menu_keys, centered_icon, folder_row_name,
+    mark_unbound_rows, set_accent, video_row_name,
 };
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 use crate::media::thumbnail;
@@ -16,32 +16,13 @@ use big_media_components::time::duration_hms as format_duration_hms;
 /// GridView factory: thumbnail cards with duration badge + play overlay.
 pub(crate) fn build_grid_view(
     state: &Rc<BrowserState>,
-    items: &[String],
-    recursive_on: bool,
-    folder: Option<&String>,
+    store: gio::ListStore,
+    folder_count: u32,
 ) -> gtk::ScrolledWindow {
-    let (store, folder_count) =
-        build_store(items, recursive_on, folder, &state.subfolders.borrow());
-    let filter = build_filter(state);
-    let model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-    let selection = gtk::SingleSelection::builder()
-        .model(&model)
-        .autoselect(false)
-        .can_unselect(true)
-        .build();
+    let (selection, filter) = build_selection(state, &store);
 
-    let factory = gtk::SignalListItemFactory::new();
+    let factory = child_factory(state, build_card);
     let generation = state.scan_generation.get();
-
-    factory.connect_setup({
-        let state = state.clone();
-        move |_, item| {
-            let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-                return;
-            };
-            item.set_child(Some(&build_card(&state)));
-        }
-    });
     factory.connect_bind({
         let state = state.clone();
         move |_, item| {
@@ -51,14 +32,7 @@ pub(crate) fn build_grid_view(
             bind_card(&state, item, generation);
         }
     });
-    factory.connect_unbind(|_, item| {
-        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
-            return;
-        };
-        if let Some(card) = item.child().and_downcast::<gtk::Box>() {
-            card.set_widget_name(UNBOUND_ROW);
-        }
-    });
+    mark_unbound_rows(&factory);
 
     let grid = gtk::GridView::new(Some(selection.clone()), Some(factory));
     grid.set_min_columns(2);
@@ -198,8 +172,7 @@ fn extract_card(grid_cell: &gtk::ListItem) -> Option<CardWidgets> {
     let mut play_icon = None;
     let mut folder_icon = None;
     let mut select_check = None;
-    let mut child = overlay.first_child();
-    while let Some(w) = child {
+    for w in big_gtk_kit::widget_tree::children(&overlay) {
         match w.widget_name().as_str() {
             "placeholder-icon" => placeholder = w.clone().downcast::<gtk::Image>().ok(),
             "badge" => badge = w.clone().downcast::<gtk::Label>().ok(),
@@ -208,7 +181,6 @@ fn extract_card(grid_cell: &gtk::ListItem) -> Option<CardWidgets> {
             "select-check" => select_check = w.clone().downcast::<gtk::Image>().ok(),
             _ => {}
         }
-        child = w.next_sibling();
     }
     let name = overlay.next_sibling().and_downcast::<gtk::Label>()?;
 

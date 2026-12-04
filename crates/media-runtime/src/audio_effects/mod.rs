@@ -7,12 +7,13 @@ use adw::prelude::*;
 use big_audio_effects::noise_reduction::{MODELS, NoiseModel, any_model_available};
 use big_player_ui::audio_preferences::PlayerAudioPreferenceActions;
 
-use crate::i18n::i18n;
+use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::keys;
 use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
 
 mod equalizer;
+mod response_curve;
 mod voice_strength;
 
 pub use equalizer::{
@@ -40,7 +41,7 @@ pub fn rebuild_filters(
     eq_gains: &[f64; 10],
     mpv: &MpvBackend,
 ) {
-    let nr_strength = settings.get_double(keys::NOISE_STRENGTH).max(0.0);
+    let nr_strength = settings.noise_strength();
     let nr_model = settings.get_int(keys::NOISE_MODEL);
 
     let eq: Vec<(f64, f64)> = EQ_BAND_FREQUENCIES_F64
@@ -125,7 +126,7 @@ pub fn nr_settings_panel(
     panel.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
     let mono = switch_line(
-        &i18n("Convert to mono before filtering"),
+        &i18n("Join both sides in the filter"),
         settings.get_bool(keys::NOISE_MONO),
     );
     {
@@ -149,7 +150,7 @@ fn append_model_choice(
     on_change: &Rc<dyn Fn()>,
 ) {
     let quality = gtk::Label::builder()
-        .label(i18n("Cleaning quality"))
+        .label(i18n("Quality"))
         .xalign(0.0)
         .css_classes(["heading"])
         .build();
@@ -192,13 +193,16 @@ fn model_toggles() -> (adw::ToggleGroup, Vec<&'static str>) {
         .homogeneous(true)
         .hexpand(true)
         .build();
-    models.update_property(&[gtk::accessible::Property::Label(&i18n("Cleaning quality"))]);
+    models.update_property(&[gtk::accessible::Property::Label(&i18n("Quality"))]);
     let mut missing = Vec::new();
     for model in MODELS {
         // Named by what the choice changes.
-        let label = match model {
-            NoiseModel::DeepFilterNet3 => i18n("Faster"),
-            NoiseModel::DpdfNet2 => i18n("Better, slower"),
+        let (label, tooltip) = match model {
+            NoiseModel::DeepFilterNet3 => (
+                pi18n("noise filter quality", "Light"),
+                i18n("Uses less processing"),
+            ),
+            NoiseModel::DpdfNet2 => (i18n("High quality"), i18n("Cleans the voice better")),
         };
         if !model.plugin_available() {
             missing.push(model.package());
@@ -206,6 +210,7 @@ fn model_toggles() -> (adw::ToggleGroup, Vec<&'static str>) {
         models.add(
             adw::Toggle::builder()
                 .label(label)
+                .tooltip(tooltip)
                 .name(model.index().to_string())
                 .enabled(model.plugin_available())
                 .build(),
@@ -224,20 +229,22 @@ fn append_voice_only(
     // The denoiser mutes what its voice detector does not take for a voice:
     // music, noise and the silence between words.
     let voice_only = switch_line(
-        &i18n("Audio only when a voice is detected"),
+        &i18n("Only Voices"),
         settings.get_bool(keys::NOISE_VOICE_ONLY),
     );
     panel.append(&voice_only.0);
+    panel.append(
+        &gtk::Label::builder()
+            .label(i18n("Mutes music and noise when nobody is speaking"))
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["caption", "dim-label"])
+            .build(),
+    );
 
-    let names = [
-        i18n("Very sensitive"),
-        i18n("Sensitive"),
-        i18n("Normal"),
-        i18n("Strict"),
-        i18n("Very strict"),
-    ];
-    let level = settings.get_int(keys::NOISE_VOICE_SENSITIVITY).clamp(1, 5);
-    let (heading, level_name, scale) = detection_controls(level, &names);
+    let names = voice_level_names();
+    let level = i32::from(settings.noise_voice_sensitivity());
+    let (heading, level_name, scale) = voice_detection_controls(level, &names);
     let detection = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .sensitive(voice_only.1.is_active())
@@ -263,7 +270,7 @@ fn append_voice_only(
         let level_name = level_name.downgrade();
         scale.connect_value_changed(move |scale| {
             let level = scale.value().round().clamp(1.0, 5.0) as i32;
-            if s.get_int(keys::NOISE_VOICE_SENSITIVITY) == level {
+            if i32::from(s.noise_voice_sensitivity()) == level {
                 return;
             }
             let _ = s.put_int(keys::NOISE_VOICE_SENSITIVITY, level);
@@ -275,8 +282,26 @@ fn append_voice_only(
     }
 }
 
-/// The detection heading, which names `level`, and its five-step scale.
-fn detection_controls(level: i32, names: &[String; 5]) -> (gtk::Box, gtk::Label, gtk::Scale) {
+/// The voice detector's sensitivity levels by name, from 1, very sensitive,
+/// to 5, very strict.
+#[must_use]
+pub fn voice_level_names() -> [String; 5] {
+    [
+        i18n("Very sensitive"),
+        i18n("Sensitive"),
+        i18n("Normal"),
+        i18n("Strict"),
+        i18n("Very strict"),
+    ]
+}
+
+/// The "Voice detection" heading, which names `level` (1 to 5) from `names`,
+/// and its five-step scale.
+#[must_use]
+pub fn voice_detection_controls(
+    level: i32,
+    names: &[String; 5],
+) -> (gtk::Box, gtk::Label, gtk::Scale) {
     let level_name = gtk::Label::builder()
         .label(names[(level - 1) as usize].as_str())
         .css_classes(["dim-label"])
@@ -290,7 +315,7 @@ fn detection_controls(level: i32, names: &[String; 5]) -> (gtk::Box, gtk::Label,
             .build(),
     );
     heading.append(&level_name);
-    let scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 1.0, 5.0, 1.0);
+    let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 1.0, 5.0, 1.0);
     scale.set_round_digits(0);
     scale.set_draw_value(false);
     scale.set_value(f64::from(level));
@@ -313,11 +338,7 @@ fn switch_line(label: &str, active: bool) -> (gtk::Box, gtk::Switch) {
             .hexpand(true)
             .build(),
     );
-    let switch = gtk::Switch::builder()
-        .active(active)
-        .valign(gtk::Align::Center)
-        .build();
-    switch.update_property(&[gtk::accessible::Property::Label(label)]);
+    let switch = big_relm4_components::input::switch::named_switch(active, label);
     line.append(&switch);
     (line, switch)
 }

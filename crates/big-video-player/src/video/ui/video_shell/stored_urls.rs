@@ -49,7 +49,7 @@ impl StoredUrls {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use big_os_kit::url::ListOrigin;
+    use big_media_engines::url::ListOrigin;
 
     const STORED: &str = "http://srv/live/{credentials}/1.ts";
     const PLAYED: &str = "http://srv/live/ana/s3cret/1.ts";

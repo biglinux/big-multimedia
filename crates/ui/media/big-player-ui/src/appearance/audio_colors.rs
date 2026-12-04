@@ -1,25 +1,25 @@
-//! Audio-player color preferences page.
+//! The audio player's Appearance page.
 
 use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::theme;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
-use big_relm4_components::theme;
 
 use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
-    CustomColorKeys, add_custom_color_group, color_source_group, colors_page, opacity_row,
+    CustomColorKeys, add_custom_color_group, color_source_group, color_source_row,
+    save_color_source, transparency_row,
 };
 
-/// Build the audio-player Appearance → Colors page.
+/// Build the audio player's Appearance page.
 pub fn create_audio_colors_page(
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
 ) -> adw::PreferencesPage {
-    let page = colors_page();
+    let page = adw::PreferencesPage::new();
     let source_group = color_source_group();
 
     let source_values: [&str; 4] = [
@@ -29,24 +29,18 @@ pub fn create_audio_colors_page(
         theme::COLOR_SOURCE_CUSTOM,
     ];
     let current_source = settings.get_string(keys::AUDIO_UI_COLOR_SOURCE);
-    let idx = source_values
-        .iter()
-        .position(|&value| value == current_source)
-        .unwrap_or(0) as u32;
-    let source_dropdown_row = BigDropdownRow::new(
-        BigDropdownRowSpec::new(
-            i18n("Color Source"),
-            [
-                i18n("Follow System"),
-                i18n("Light Theme"),
-                i18n("Dark Theme"),
-                i18n("Custom Colors"),
-            ],
-        )
-        .selected(idx),
+    let source_dropdown = color_source_row(
+        &source_group,
+        &source_values,
+        [
+            i18n("Follow System"),
+            i18n("Light Theme"),
+            i18n("Dark Theme"),
+            i18n("Custom Colors"),
+        ],
+        &current_source,
+        0,
     );
-    let (source_row, source_dropdown) = source_dropdown_row.into_parts();
-    source_group.add(&source_row);
 
     let translucent = {
         let on_changed = on_changed.clone();
@@ -59,10 +53,10 @@ pub fn create_audio_colors_page(
             move |_| on_changed(),
         )
     };
-    // Below 30% text loses its ground.
-    let opacity = opacity_row(
-        &i18n("Background Opacity"),
-        30.0,
+    // Past 70% transparency text loses its ground.
+    let opacity = transparency_row(
+        &i18n("Background Transparency"),
+        70.0,
         keys::AUDIO_UI_BG_OPACITY,
         settings,
         on_changed,
@@ -72,6 +66,17 @@ pub fn create_audio_colors_page(
         .sync_create()
         .build();
     source_group.add(&opacity);
+    {
+        let on_changed = on_changed.clone();
+        add_switch_row(
+            &source_group,
+            &i18n("Album Art Background"),
+            &i18n("Show the current cover as a blurred background behind the audio controls"),
+            keys::AUDIO_ALBUM_ART_BG,
+            settings,
+            move |_| on_changed(),
+        );
+    }
     page.add(&source_group);
 
     let custom_group = add_custom_color_group(
@@ -87,20 +92,14 @@ pub fn create_audio_colors_page(
         &current_source,
     );
 
-    {
-        let settings = settings.clone();
-        let on_changed = on_changed.clone();
-        source_dropdown.connect_selected_notify(move |dropdown| {
-            let selected = dropdown.selected() as usize;
-            let value = source_values
-                .get(selected)
-                .copied()
-                .unwrap_or(theme::COLOR_SOURCE_CUSTOM);
-            let _ = settings.put_string(keys::AUDIO_UI_COLOR_SOURCE, value);
-            custom_group.set_visible(value == theme::COLOR_SOURCE_CUSTOM);
-            on_changed();
-        });
-    }
+    save_color_source(
+        &source_dropdown,
+        &source_values,
+        keys::AUDIO_UI_COLOR_SOURCE,
+        settings,
+        custom_group,
+        on_changed,
+    );
 
     let a11y_group = BigPreferencesGroupSpec::new(i18n("Accessibility")).build();
 

@@ -140,8 +140,9 @@ pub enum AudioShellInput {
     Tv(big_media_runtime::cast::tv::TvCardAction),
     /// Open the smartphone web-remote dialog (main menu).
     ShowSmartphone,
-    /// Re-evaluate the album-art background (Appearance toggle changed).
-    RefreshBlurArt,
+    /// An Appearance preference changed: apply the palette and re-evaluate the
+    /// album-art background.
+    AppearanceChanged,
     /// Open the playlist library dialog (main menu): resolves + presents.
     ShowManagePlaylists,
     /// Custom playlists resolved → push into the playlist library dialog.
@@ -179,7 +180,7 @@ pub enum AudioShellInput {
     /// The Maximum Volume preference changed: the volume slider follows it.
     VolumeMaxChanged,
     /// A click on the tray icon or its menu.
-    Tray(big_app_kit::tray::TrayCommand),
+    Tray(big_media_app::tray::TrayCommand),
     /// Arm the sleep timer for `minutes`, then perform `action` on expiry.
     SleepTimerStart {
         /// Countdown length in minutes.

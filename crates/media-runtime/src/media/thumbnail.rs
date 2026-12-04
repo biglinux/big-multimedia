@@ -1,16 +1,14 @@
 //! Thumbnail extraction (ffmpeg) with Freedesktop file-manager cache reuse.
 
-use std::collections::hash_map::DefaultHasher;
 use std::ffi::OsString;
-use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
-use big_app_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use big_media_data::media_probe::input_protocols;
+use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use gtk::glib;
 
-use big_relm4_components::display::texture::{RgbaImage, pixbuf_to_rgba, rgba_to_texture};
+use big_image::{BigRgbaImage, pixbuf_to_rgba, rgba_to_texture};
 
 use super::metadata_cache::{acquire_slot, meta_cache, release_slot};
 
@@ -27,11 +25,11 @@ fn thumbnail_cache_dir(cache_root: &Path) -> Option<PathBuf> {
 
 /// `path + mtime` so renames or edits invalidate the cached thumb.
 fn thumb_hash(path: &str) -> String {
-    let mtime = big_os_kit::storage::modified_secs(path).unwrap_or(0);
-    let mut hasher = DefaultHasher::new();
-    path.hash(&mut hasher);
-    mtime.hash(&mut hasher);
-    format!("{:016x}", hasher.finish())
+    let mtime = big_os_kit::file_io::modified_secs(Path::new(path)).unwrap_or(0);
+    format!(
+        "{:016x}",
+        big_os_kit::stable_hash::hash(&[path.as_bytes(), &mtime.to_le_bytes()])
+    )
 }
 
 /// Reuses thumbs from Dolphin / Nautilus / Nemo / Thunar.
@@ -104,7 +102,7 @@ fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubpro
 /// `target` was written. A network stream is never opened: an IPTV panel counts
 /// each card against the account.
 pub fn render_card_frame(video_path: &str, seek_secs: f64, target: &Path) -> bool {
-    if big_os_kit::url::is_stream_uri(video_path) {
+    if big_media_engines::url::is_stream_uri(video_path) {
         return false;
     }
     publish_converted(target, |partial| {
@@ -123,10 +121,10 @@ pub fn publish_converted(
     let (Some(directory), Some(extension)) = (target.parent(), target.extension()) else {
         return false;
     };
-    big_os_kit::storage::remove_stale_staging(directory);
+    big_media_data::staging::remove_stale_staging(directory);
     let mut partial_name = OsString::from(format!(
         "{}{}.",
-        big_os_kit::storage::staging_prefix(),
+        big_media_data::staging::staging_prefix(),
         PARTIAL_SEQ.fetch_add(1, Ordering::Relaxed)
     ));
     partial_name.push(extension);
@@ -139,7 +137,7 @@ pub fn publish_converted(
 
 fn publish_frame(rendered: bool, partial: &Path, target: &Path) -> bool {
     let whole = rendered && partial.metadata().is_ok_and(|m| m.len() > 0);
-    if whole && std::fs::rename(partial, target).is_ok() {
+    if whole && big_os_kit::file_io::rename(partial, target).is_ok() {
         return true;
     }
     let _ = std::fs::remove_file(partial);
@@ -166,10 +164,10 @@ fn seek_position(video_path: &str) -> f64 {
 /// without a private cache directory, and for a network stream, which
 /// [`render_card_frame`] does not open.
 fn get_or_generate_thumbnail(video_path: &str) -> Option<PathBuf> {
-    if big_os_kit::url::is_stream_uri(video_path) {
+    if big_media_engines::url::is_stream_uri(video_path) {
         return None;
     }
-    let cache_root = big_os_kit::xdg_dirs::cache_dir()?;
+    let cache_root = big_os_kit::settings::cache_home_checked()?;
     let cache = thumbnail_cache_dir(&cache_root)?;
     let hash = thumb_hash(video_path);
     let thumb_path = cache.join(format!("{hash}.png"));
@@ -202,12 +200,12 @@ pub async fn load_texture(video_path: String) -> Option<gtk::gdk::Texture> {
         .await
         .ok()
         .flatten()?;
-    Some(thumbnail_texture(thumb, image))
+    thumbnail_texture(thumb, image)
 }
 
 /// Worker side: the thumbnail file for `video_path`, decoded no larger than the
 /// cards show it.
-fn load_thumbnail(video_path: &str) -> Option<(PathBuf, RgbaImage)> {
+fn load_thumbnail(video_path: &str) -> Option<(PathBuf, BigRgbaImage)> {
     let thumb = get_or_generate_thumbnail(video_path)?;
     let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(
         &thumb,
@@ -242,13 +240,13 @@ thread_local! {
 /// thumb then feeds the renderer one identical `GdkTexture` (one GL upload, not
 /// one per bind). Bounded LRU so a long browse session cannot grow it without
 /// limit.
-fn thumbnail_texture(thumb_path: PathBuf, image: RgbaImage) -> gtk::gdk::Texture {
+fn thumbnail_texture(thumb_path: PathBuf, image: BigRgbaImage) -> Option<gtk::gdk::Texture> {
     TEXTURE_CACHE.with(|cell| {
         let (map, order) = &mut *cell.borrow_mut();
         if let Some(existing) = map.get(&thumb_path) {
-            return existing.clone();
+            return Some(existing.clone());
         }
-        let texture = rgba_to_texture(image);
+        let texture = rgba_to_texture(&image)?;
         map.insert(thumb_path.clone(), texture.clone());
         order.push_back(thumb_path);
         while order.len() > MAX_TEXTURE_CACHE {
@@ -256,7 +254,7 @@ fn thumbnail_texture(thumb_path: PathBuf, image: RgbaImage) -> gtk::gdk::Texture
                 map.remove(&evicted);
             }
         }
-        texture
+        Some(texture)
     })
 }
 

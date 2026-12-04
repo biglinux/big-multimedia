@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::feedback::context_popover::{
+use big_media_widgets::feedback::context_popover::{
     open_context_menu_on_keys, open_context_menu_on_pointer,
 };
 
@@ -39,6 +39,19 @@ fn open_row_menu(state: &Rc<BrowserState>, row: &gtk::Widget, x: f64, y: f64) ->
 
 /// Widget name of a recycled row or card bound to no entry.
 pub(super) const UNBOUND_ROW: &str = "unbound";
+
+/// Names each row or card `factory` unbinds [`UNBOUND_ROW`], so a lookup by
+/// name never finds a recycled one.
+pub(super) fn mark_unbound_rows(factory: &gtk::SignalListItemFactory) {
+    factory.connect_unbind(|_, item| {
+        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
+            return;
+        };
+        if let Some(row) = item.child().and_downcast::<gtk::Box>() {
+            row.set_widget_name(UNBOUND_ROW);
+        }
+    });
+}
 
 /// Widget name of a video row or card in Files; [`row_index`] reads it back.
 pub(super) fn video_row_name(index: usize) -> String {

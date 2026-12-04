@@ -7,12 +7,12 @@
 //! "New Playlist" entry emits `CreatePlaylistWithTrack`.
 
 use adw::prelude::*;
-use big_relm4_components::layout::{
+use big_media_widgets::layout::{
     dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
     name_prompt::{BigNamePromptSpec, prompt_name, trimmed_name},
 };
-use big_relm4_components::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_relm4_components::layout::dialog_page::BigDialogPage;
 use relm4::ComponentSender;
 
 use crate::db::models::Track;
@@ -50,7 +50,7 @@ fn add_to_playlist_dialog_spec() -> AddToPlaylistDialogSpec {
         close_label: gettext_noop("Close"),
         new_playlist_label: gettext_noop("New Playlist"),
         row_prefix_icon_name: "playlist-symbolic",
-        row_action_label: gettext_noop("Add to playlist"),
+        row_action_label: gettext_noop("Add to Playlist"),
     }
 }
 
@@ -68,7 +68,7 @@ pub(super) fn show_add_to_playlist<W>(
 {
     let dialog_spec = add_to_playlist_dialog_spec();
     let track_id = track.id;
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n(dialog_spec.title))
         .content_width(dialog_spec.content_width)
         .content_height(dialog_spec.content_height)
@@ -126,12 +126,7 @@ pub(super) fn show_add_to_playlist<W>(
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
 
-    let dialog_weak = dialog.downgrade();
-    footer.cancel_button().connect_clicked(move |_| {
-        if let Some(dialog) = dialog_weak.upgrade() {
-            dialog.close();
-        }
-    });
+    footer.close_on_cancel(&dialog);
 
     let out = sender.clone();
     let parent_weak = parent.as_ref().downgrade();
@@ -145,7 +140,7 @@ pub(super) fn show_add_to_playlist<W>(
         }
     });
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// Name-entry dialog for "New Playlist" → `CreatePlaylistWithTrack`. Ignores an
@@ -191,7 +186,7 @@ mod tests {
                 close_label: "Close",
                 new_playlist_label: "New Playlist",
                 row_prefix_icon_name: "playlist-symbolic",
-                row_action_label: "Add to playlist",
+                row_action_label: "Add to Playlist",
             }
         );
     }

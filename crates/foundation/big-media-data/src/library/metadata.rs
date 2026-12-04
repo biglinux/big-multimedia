@@ -22,10 +22,8 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
     let file_meta = fs::metadata(file_path).ok();
     let file_size = file_meta.as_ref().map(|m| m.len() as i64);
 
-    let format_str = file_path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_uppercase);
+    let format_str =
+        big_media_engines::media_files::extension(file_path).map(|ext| ext.to_uppercase());
 
     let audio = first_audio_stream(&probe);
     let duration_secs = probe_number(&probe["format"]["duration"])
@@ -50,13 +48,8 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
     let has_picture_stream = probe["streams"]
         .as_array()
         .is_some_and(|streams| streams.iter().any(|stream| stream["codec_type"] == "video"));
-    let art_hash = album_art(path, cancelled, has_picture_stream).map(|data| {
-        use std::collections::hash_map::DefaultHasher;
-        use std::hash::{Hash, Hasher};
-        let mut hasher = DefaultHasher::new();
-        data.hash(&mut hasher);
-        format!("{:016x}", hasher.finish())
-    });
+    let art_hash = album_art(path, cancelled, has_picture_stream)
+        .map(|data| format!("{:016x}", big_os_kit::stable_hash::hash(&[&data])));
 
     let modified_at = file_meta
         .and_then(|m| m.modified().ok())
@@ -129,9 +122,9 @@ pub fn write_track_tags(path: &str, edits: &TagEdits) -> Result<()> {
         .map_or_else(String::new, |ext| format!(".{ext}"));
     // ffmpeg overwrites this exclusively created file (`-y`); it stays ours
     // until the rename, so nothing can be planted at its name meanwhile.
-    big_os_kit::storage::remove_stale_staging(parent);
+    crate::staging::remove_stale_staging(parent);
     let temp = tempfile::Builder::new()
-        .prefix(&big_os_kit::storage::staging_prefix())
+        .prefix(&crate::staging::staging_prefix())
         .suffix(&suffix)
         .tempfile_in(parent)
         .map_err(|e| Error::internal(format!("cannot create tag temp file: {e}")))?;
@@ -152,7 +145,7 @@ pub fn write_track_tags(path: &str, edits: &TagEdits) -> Result<()> {
     temp.as_file().sync_all()?;
     temp.persist(source)
         .map_err(|e| Error::internal(format!("failed to promote rewritten tags: {}", e.error)))?;
-    if let Err(error) = big_os_kit::storage::sync_parent(source) {
+    if let Err(error) = crate::staging::sync_parent(source) {
         log::warn!("tag rewrite renamed but not synced: {error}");
     }
     Ok(())
@@ -199,7 +192,7 @@ fn album_art(path: &str, cancelled: &AtomicBool, try_embedded: bool) -> Option<V
                 return None;
             }
             if let Ok(Some(data)) =
-                big_os_kit::storage::read_regular_limited(&candidate, 16 * 1024 * 1024)
+                big_os_kit::file_io::read_bounded_if_exists(&candidate, 16 * 1024 * 1024)
                 && !data.is_empty()
             {
                 return Some(data);
@@ -212,7 +205,7 @@ fn album_art(path: &str, cancelled: &AtomicBool, try_embedded: bool) -> Option<V
 /// External `.lrc` sidecar wins over embedded lyrics when both exist.
 pub fn extract_lyrics(path: &str) -> Option<String> {
     let lrc_path = Path::new(path).with_extension(big_media_engines::media_files::LYRICS_EXTENSION);
-    if let Ok(Some(bytes)) = big_os_kit::storage::read_regular_limited(&lrc_path, 1024 * 1024)
+    if let Ok(Some(bytes)) = big_os_kit::file_io::read_bounded_if_exists(&lrc_path, 1024 * 1024)
         && let Ok(content) = String::from_utf8(bytes)
         && !content.trim().is_empty()
     {

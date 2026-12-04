@@ -75,7 +75,10 @@ mod tests {
 
     #[test]
     fn no_effects_build_empty_chain() {
-        assert!(build_audio_filter_chain(&effects(false, 0.0, &[])).is_empty());
+        assert_eq!(
+            build_audio_filter_chain(&effects(false, 0.0, &[])),
+            Vec::<String>::new()
+        );
     }
 
     #[test]

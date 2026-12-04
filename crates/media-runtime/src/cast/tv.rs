@@ -8,8 +8,8 @@
 //! a dialog in the audio player, [`present_tv_dialog`]), the card over the
 //! video, and the transport controls, which drive the TV while it plays.
 
+use big_gtk_kit::tooltip;
 use big_media_components::playback::set_play_pause;
-use big_relm4_components::feedback::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
@@ -17,14 +17,16 @@ use std::time::Duration;
 use adw::prelude::*;
 use gtk::glib;
 
-use big_relm4_components::time::playback_time;
+use big_media_widgets::time::playback_time;
 
 use crate::cast::daemon::{Client, PlaybackStart, Receiver, State};
 use crate::i18n::i18n;
 use crate::settings::{Settings, keys};
 
 mod card;
-pub use card::{TvCard, TvCardAction};
+mod session;
+pub use card::{PlaysHere, TvCard, TvCardAction};
+pub use session::{TvChange, TvSession, keep_in_step};
 
 /// While the page is on screen, well inside the daemon's 3-minute idle exit.
 const KEEP_ALIVE: Duration = Duration::from_secs(60);
@@ -67,7 +69,7 @@ pub struct TvLink {
     switching: Cell<bool>,
     /// A failure nobody was waiting for (a switch), until someone shows it.
     failure: RefCell<Option<String>>,
-    /// "Use the player": the TV plays on and the controls are the player's.
+    /// "Use the Player": the TV plays on and the controls are the player's.
     /// Holds for one session; a new one has the controls again.
     released: Cell<bool>,
     /// The session `released` belongs to.
@@ -311,7 +313,7 @@ impl TvLink {
                 &i18n("BigNetScreen is unavailable"),
             )
         })?;
-        if big_os_kit::url::is_http_url(&media.source) {
+        if big_media_engines::url::is_http_url(&media.source) {
             let content_type = if media.audio {
                 "audio/mpeg"
             } else {
@@ -504,7 +506,7 @@ pub fn tv_page(
     let rescan = tooltip::icon_button("view-refresh-symbolic", &i18n("Search again"), &["flat"]);
     rescan.set_valign(gtk::Align::Center);
     let tvs = adw::PreferencesGroup::builder()
-        .title(i18n("TVs on this network"))
+        .title(i18n("TVs on This Network"))
         .description(i18n("Starts on the TV where it is now, and pauses here."))
         .header_suffix(&rescan)
         .build();
@@ -523,18 +525,19 @@ pub fn tv_page(
         heights.append(&resolution_label(height));
     }
     let saved = saved_height(settings);
-    let resolution = adw::ComboRow::builder()
-        .title(i18n("Resolution"))
-        .subtitle(i18n("Size of the picture sent to the TV"))
-        .model(&heights)
-        .selected(
-            HEIGHTS
-                .iter()
-                .position(|&h| h == saved)
-                .and_then(|i| u32::try_from(i).ok())
-                .unwrap_or(0),
-        )
-        .build();
+    let resolution = big_relm4_components::input::dropdown::build(
+        adw::ComboRow::builder()
+            .title(i18n("Resolution"))
+            .subtitle(i18n("Size of the picture sent to the TV"))
+            .model(&heights)
+            .selected(
+                HEIGHTS
+                    .iter()
+                    .position(|&h| h == saved)
+                    .and_then(|i| u32::try_from(i).ok())
+                    .unwrap_or(0),
+            ),
+    );
     resolution.connect_selected_notify({
         let settings = settings.clone();
         move |row| {
@@ -777,8 +780,19 @@ fn render_rows(view: &View, state: &State) {
                         "tv-symbolic"
                     },
                 ));
+                // A button as well as the row: GTK gives an activatable row no
+                // accessible action, so a screen reader could not choose the TV.
+                let go =
+                    tooltip::icon_button("go-next-symbolic", &receiver.name, &["flat", "circular"]);
+                go.set_valign(gtk::Align::Center);
+                let row_weak = row.downgrade();
+                go.connect_clicked(move |_| {
+                    if let Some(row) = row_weak.upgrade() {
+                        ActionRowExt::activate(&row);
+                    }
+                });
                 let suffix = gtk::Stack::new();
-                suffix.add_named(&gtk::Image::from_icon_name("go-next-symbolic"), Some("go"));
+                suffix.add_named(&go, Some("go"));
                 suffix.add_named(&adw::Spinner::new(), Some("starting"));
                 row.add_suffix(&suffix);
                 if let Some(activate) = view.activate.get().cloned() {
@@ -870,8 +884,8 @@ pub fn present_tv_dialog(
     media: impl Fn() -> Option<TvMedia> + 'static,
     on_started: impl Fn() + 'static,
 ) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Play on a TV"))
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
+        .title(i18n("Listen on a TV"))
         .content_width(480)
         // Fixed: the page grows as TVs are found, and a dialog sized to its
         // first "Looking for TVs…" would scroll its own heading away.
@@ -891,7 +905,9 @@ pub fn present_tv_dialog(
     page.set_margin_start(18);
     page.set_margin_end(18);
     let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
+    toolbar.add_top_bar(&big_relm4_components::layout::window_handle::header_bar(
+        adw::HeaderBar::builder(),
+    ));
     toolbar.set_content(Some(
         &gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -900,7 +916,7 @@ pub fn present_tv_dialog(
             .build(),
     ));
     dialog.set_child(Some(&toolbar));
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 #[cfg(test)]

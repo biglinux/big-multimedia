@@ -6,8 +6,8 @@ use big_relm4_components::layout::dialog_page::BigDialogPage;
 use std::sync::{Arc, atomic::Ordering};
 
 pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
-        .title(i18n("Scanning the library"))
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
+        .title(i18n("Scanning the Library"))
         .content_width(440)
         .build();
     let page = BigDialogPage::plain();
@@ -59,7 +59,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
     content.append(&explanation);
 
     let cancel = gtk::Button::builder()
-        .label(i18n("Cancel scan"))
+        .label(i18n("Cancel Scan"))
         .halign(gtk::Align::Center)
         .css_classes(["pill"])
         .build();
@@ -153,7 +153,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
             cancel.set_label(&if finished {
                 i18n("Close")
             } else {
-                i18n("Cancel scan")
+                i18n("Cancel Scan")
             });
             cancel.set_sensitive(finished || !cancelled);
             if finished {
@@ -191,7 +191,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
             big_gtk_kit::source::remove(timer);
         }
     });
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 /// One count under the status: a large number over its name.

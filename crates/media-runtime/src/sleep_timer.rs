@@ -1,6 +1,6 @@
 //! Sleep timer: labels, settings persistence, and the countdown both players run.
 
-use big_relm4_components::display::sleep_timer::{
+use big_media_widgets::display::sleep_timer::{
     BIG_SLEEP_ACTION_POWEROFF, BIG_SLEEP_ACTION_QUIT, BIG_SLEEP_ACTION_SUSPEND,
     BigSleepTimerAction, BigSleepTimerSetupLabels, standard_sleep_timer_actions,
 };
@@ -216,7 +216,7 @@ fn run_expiry_action(action: &str) -> String {
             glib::timeout_add_local_once(ACTION_GRACE, || {
                 crate::settings::saving::after_writes(|| {
                     if let Err(error) =
-                        big_app_kit::desktop::BigSystemPowerAction::Suspend.spawn_detached()
+                        big_media_app::desktop::BigSystemPowerAction::Suspend.spawn_detached()
                     {
                         log::warn!("sleep timer: suspend failed: {error}");
                     }
@@ -228,7 +228,7 @@ fn run_expiry_action(action: &str) -> String {
             glib::timeout_add_local_once(ACTION_GRACE, || {
                 crate::settings::saving::after_writes(|| {
                     if let Err(error) =
-                        big_app_kit::desktop::BigSystemPowerAction::PowerOff.spawn_detached()
+                        big_media_app::desktop::BigSystemPowerAction::PowerOff.spawn_detached()
                     {
                         log::warn!("sleep timer: poweroff failed: {error}");
                     }
@@ -295,7 +295,7 @@ fn countdown_page(
     icon_size: i32,
     cancel: impl Fn() + 'static,
 ) -> adw::PreferencesPage {
-    use big_relm4_components::display::sleep_timer::{
+    use big_media_widgets::display::sleep_timer::{
         BigSleepTimerActiveLabels, BigSleepTimerActivePage, BigSleepTimerActiveSpec,
     };
     #[expect(
@@ -326,7 +326,7 @@ fn start_page(
     start: impl Fn(u32, String) + 'static,
     close: impl Fn() + 'static,
 ) -> adw::PreferencesPage {
-    use big_relm4_components::display::sleep_timer::{
+    use big_media_widgets::display::sleep_timer::{
         BigSleepTimerSetupPage, BigSleepTimerSetupSpec, connect_sleep_timer_start_with_close,
     };
     let (saved_minutes, saved_action) = load_sleep_timer_preferences(Some(settings));

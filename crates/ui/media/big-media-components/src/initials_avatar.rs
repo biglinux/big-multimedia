@@ -164,17 +164,13 @@ pub fn hsl_to_rgb(hue: f64, saturation: f64, lightness: f64) -> (f64, f64, f64) 
 }
 
 fn color_for_name(name: &str) -> (f64, f64, f64) {
-    use std::hash::{Hash, Hasher};
-
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    name.hash(&mut hasher);
-    hsl_to_rgb((hasher.finish() % 360) as f64, 0.45, 0.55)
+    let hue = big_os_kit::stable_hash::hash(&[name.as_bytes()]) % 360;
+    hsl_to_rgb(hue as f64, 0.45, 0.55)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::hash::{Hash, Hasher};
 
     fn assert_close(actual: f64, expected: f64) {
         assert!(
@@ -267,9 +263,7 @@ mod tests {
             assert!((0.0..=1.0).contains(&channel));
         }
 
-        let mut hasher = std::collections::hash_map::DefaultHasher::new();
-        "Big Radio".hash(&mut hasher);
-        let expected_hue = (hasher.finish() % 360) as f64;
-        assert_rgb_close(color, hsl_to_rgb(expected_hue, 0.45, 0.55));
+        // FNV-1a of "Big Radio" is 0x45a50b5b4f74827e, hue 142: the same on every build.
+        assert_rgb_close(color, hsl_to_rgb(142.0, 0.45, 0.55));
     }
 }
