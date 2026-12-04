@@ -66,8 +66,7 @@ impl AudioShell {
                 self.is_playing = *status == PlaybackStatus::Playing;
                 drop(status);
                 if !tv {
-                    self.playback_bar
-                        .emit(AudioPlaybackBarInput::SetPaused(!self.is_playing));
+                    self.show_paused(!self.is_playing);
                 }
                 self.sync_now_playing();
             }
@@ -147,8 +146,7 @@ impl AudioShell {
                 let paused = self.mpv.as_ref().is_none_or(|mpv| mpv.is_paused());
                 self.is_playing = !paused;
                 if !tv {
-                    self.playback_bar
-                        .emit(AudioPlaybackBarInput::SetPaused(paused));
+                    self.show_paused(paused);
                 }
                 *self
                     .mpris_state

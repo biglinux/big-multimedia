@@ -214,6 +214,8 @@ pub struct AudioShell {
     high_contrast_slot: big_media_widgets::theme::CssSlot,
     /// Whether playback is active (drives play-if-idle on enqueue).
     is_playing: bool,
+    /// What the transport shows, from mpv or from the TV that has it.
+    transport_paused: std::cell::Cell<bool>,
     /// Whether the current playback is a radio stream (suppresses queue
     /// auto-advance on end-of-file).
     is_stream: bool,

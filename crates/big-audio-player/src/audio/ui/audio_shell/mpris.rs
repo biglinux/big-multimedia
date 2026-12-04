@@ -105,8 +105,7 @@ impl AudioShell {
                     .duration
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = 0.0;
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetPaused(true));
+                self.show_paused(true);
                 self.playback_bar
                     .emit(AudioPlaybackBarInput::SetPosition("0:00".into()));
                 self.playback_bar
