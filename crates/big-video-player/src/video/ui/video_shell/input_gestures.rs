@@ -129,16 +129,19 @@ fn button_held_after(
     state: gtk::gdk::ModifierType,
 ) -> bool {
     use gtk::gdk::{EventType, ModifierType};
+    let buttons = state
+        & (ModifierType::BUTTON1_MASK
+            | ModifierType::BUTTON2_MASK
+            | ModifierType::BUTTON3_MASK
+            | ModifierType::BUTTON4_MASK
+            | ModifierType::BUTTON5_MASK);
     match event {
         EventType::ButtonPress | EventType::TouchBegin => true,
-        EventType::ButtonRelease | EventType::TouchEnd | EventType::TouchCancel => false,
-        EventType::MotionNotify => state.intersects(
-            ModifierType::BUTTON1_MASK
-                | ModifierType::BUTTON2_MASK
-                | ModifierType::BUTTON3_MASK
-                | ModifierType::BUTTON4_MASK
-                | ModifierType::BUTTON5_MASK,
-        ),
+        // An event's state is the one before it, so the released button is
+        // still in it: another button is down when two are.
+        EventType::ButtonRelease => buttons.bits().count_ones() > 1,
+        EventType::TouchEnd | EventType::TouchCancel => false,
+        EventType::MotionNotify => !buttons.is_empty(),
         _ => held,
     }
 }
@@ -331,6 +334,12 @@ mod tests {
             EventType::ButtonRelease,
             ModifierType::BUTTON1_MASK
         ));
+    }
+
+    #[test]
+    fn release_keeps_other_button_held() {
+        let both = ModifierType::BUTTON1_MASK | ModifierType::BUTTON3_MASK;
+        assert!(button_held_after(true, EventType::ButtonRelease, both));
     }
 
     #[test]
