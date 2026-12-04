@@ -534,6 +534,7 @@ impl Component for AudioShell {
                 radio_station_name: String::new(),
                 recording_path: None,
                 recording_generation: 0,
+                radio_retry: super::sources::RadioRetry::default(),
                 mpris,
                 mpris_state,
                 tray,

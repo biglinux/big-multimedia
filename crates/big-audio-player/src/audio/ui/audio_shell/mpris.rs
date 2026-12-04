@@ -59,8 +59,17 @@ impl AudioShell {
                 }
             }
             MprisCommand::Play | MprisCommand::PlayPause => {
-                if state.status == PlaybackStatus::Stopped {
+                let tuning_in = self.is_stream && self.radio_retry.is_waiting();
+                // The toggle reads Pause while a dropped station is tried
+                // again, and Play once a pause held the try back.
+                let paused = self.mpv.as_ref().is_some_and(|mpv| mpv.is_paused());
+                if tuning_in && !paused && matches!(command, MprisCommand::PlayPause) {
+                    self.handle_mpris_command(MprisCommand::Stop, sender);
+                    return;
+                }
+                if state.status == PlaybackStatus::Stopped || tuning_in {
                     if self.is_stream && !self.current_file.is_empty() {
+                        self.radio_retry.reset();
                         self.mpris_state.invalidate();
                         if let Some(mpv) = &self.mpv {
                             mpv.load_file_with_audio_profile(
@@ -68,6 +77,7 @@ impl AudioShell {
                                 TargetSource::List(ListOrigin::Network),
                                 AudioCacheProfile::Radio,
                             );
+                            mpv.play();
                         }
                     } else {
                         self.play_current();
@@ -86,6 +96,7 @@ impl AudioShell {
                 }
             }
             MprisCommand::Stop => {
+                self.radio_retry.stop();
                 self.is_playing = false;
                 self.duration_secs = 0.0;
                 self.mpris_state.invalidate();
@@ -108,13 +119,13 @@ impl AudioShell {
                 // A TV that has the transport plays on and keeps showing.
                 if self.tv.attached().is_none() {
                     self.show_paused(true);
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::SetPosition("0:00".into()));
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::SetDuration("0:00".into()));
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::SetSeekValue(0.0));
                 }
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetPosition("0:00".into()));
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetDuration("0:00".into()));
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetSeekValue(0.0));
                 if let Some(mpv) = &self.mpv {
                     mpv.stop();
                 }

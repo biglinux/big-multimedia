@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-04 15:42-0300\n"
+"POT-Creation-Date: 2026-12-04 17:09-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -704,6 +704,10 @@ msgstr "לא ניתן היה לשמור את התחנה."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station could not be removed."
 msgstr "לא ניתן היה להסיר את התחנה."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "The station stopped playing. Press Play to try again."
+msgstr "התחנה הפסיקה לנגן. לחצו על ניגון כדי לנסות שוב."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "There is no Music or home folder to save recordings in."

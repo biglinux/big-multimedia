@@ -35,6 +35,11 @@ pub enum AudioShellInput {
         path: PathBuf,
         result: Result<(), String>,
     },
+    /// Time for another try at the radio station that dropped; stale when the
+    /// station or the transport changed since.
+    RadioReconnect {
+        generation: u64,
+    },
     /// An intent emitted by the lyrics panel (expand toggle).
     Lyrics(LyricsPanelOutput),
     /// Lyrics resolved for a track (async fetch); `gen` guards against a stale

@@ -357,6 +357,7 @@ impl AudioShell {
                 }
             }
             AudioShellInput::Notify(message) => self.notify(&message),
+            AudioShellInput::RadioReconnect { generation } => self.radio_reconnect(generation),
             AudioShellInput::Undo => self.undo_queue(&sender),
             AudioShellInput::Redo => self.redo_queue(&sender),
             AudioShellInput::SeekBy(seconds) => self.seek_by(seconds),

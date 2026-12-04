@@ -161,6 +161,7 @@ pub struct AudioShell {
     /// Destination of the in-progress radio recording (None = not recording).
     recording_path: Option<PathBuf>,
     recording_generation: u64,
+    radio_retry: sources::RadioRetry,
     /// MPRIS2 D-Bus service, inactive if the session bus is unavailable.
     mpris: Mpris,
     /// Playback-state snapshot read by the MPRIS `StateCallback` (D-Bus thread).
