@@ -189,6 +189,10 @@ impl AudioShell {
                     );
                     mpv.play();
                 }
+                // Tuning in reads as playing, also while a first try fails.
+                if self.tv.attached().is_none() {
+                    self.show_paused(false);
+                }
                 self.current_file.clone_from(&url);
                 // A stream is not a queue/library track; clear those indicators.
                 self.playlist.emit(PlaylistPanelInput::SetPlaying {
