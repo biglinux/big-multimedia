@@ -3,10 +3,7 @@
 
 //! Plain BigLinux detail row.
 
-use adw::prelude::*;
-use relm4::gtk;
-
-use super::row_core::row_text;
+use super::row_core::{action_row, row_text};
 
 /// Inputs for building a non-action detail row.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -89,20 +86,12 @@ impl BigDetailRow {
     #[must_use]
     pub fn new(spec: BigDetailRowSpec) -> Self {
         let resolved = spec.resolved();
-        let mut builder = adw::ActionRow::builder().title(resolved.title.as_str());
-
-        if let Some(subtitle) = resolved.subtitle.as_deref() {
-            builder = builder.subtitle(subtitle);
-        }
-
-        let root = builder.build();
-
-        if let Some(icon_name) = resolved.prefix_icon_name.as_deref() {
-            let icon = gtk::Image::from_icon_name(icon_name);
-            icon.set_accessible_role(gtk::AccessibleRole::Presentation);
-            root.add_prefix(&icon);
-        }
-
+        let root = action_row(
+            &resolved.title,
+            resolved.subtitle.as_deref(),
+            resolved.prefix_icon_name.as_deref(),
+            None,
+        );
         Self { root }
     }
 

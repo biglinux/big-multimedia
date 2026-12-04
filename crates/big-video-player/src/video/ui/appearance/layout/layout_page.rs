@@ -1,6 +1,7 @@
-//! Appearance → Layout preferences page: controls bar (radius/margin/padding),
-//! buttons (custom size + radius gated by switch), and window corner radius +
-//! window-button sizing. Each switch toggles visibility of its dependent rows.
+//! The bar and window shape rows of the Appearance preferences: controls bar
+//! (radius, margins, padding, folded in one expander row), button size and
+//! radius gated by a switch, and the window corner radius and window-button
+//! sizing.
 
 use adw::prelude::*;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
@@ -10,20 +11,15 @@ use crate::i18n::{gettext_noop, i18n};
 use crate::settings::{Settings, keys};
 use big_player_ui::preference_rows::{add_spin_int_row, add_switch_row};
 
-pub(in crate::video) fn create_layout_page(
+/// Add the shape groups to `page`, after its color rows.
+pub(in crate::video) fn add_layout_groups(
+    page: &adw::PreferencesPage,
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
-) -> adw::PreferencesPage {
-    let page = adw::PreferencesPage::builder()
-        .title(i18n("Layout"))
-        .icon_name("view-grid-symbolic")
-        .build();
-
-    page.add(&build_controls_bar_group(settings, on_changed));
+) {
     page.add(&build_buttons_group(settings, on_changed));
     page.add(&build_window_group(settings, on_changed));
-
-    page
+    page.add(&build_controls_bar_group(settings, on_changed));
 }
 
 fn build_controls_bar_group(
@@ -76,9 +72,14 @@ fn build_controls_bar_group(
             48.0,
         ),
     ];
+    let shape = adw::ExpanderRow::builder()
+        .title(i18n("Customize Bar Shape"))
+        .subtitle(i18n("Corner radius, margins and padding"))
+        .build();
+    bar_group.add(&shape);
     for (label, key, min, max) in spin_items {
         let on_changed = on_changed.clone();
-        add_spin_int_row(
+        let row = add_spin_int_row(
             &bar_group,
             &i18n(label),
             "",
@@ -89,6 +90,9 @@ fn build_controls_bar_group(
             settings,
             move |_| on_changed(),
         );
+        // The shared row builder appends to a group; these rows live in the expander.
+        bar_group.remove(&row);
+        shape.add_row(&row);
     }
     bar_group
 }

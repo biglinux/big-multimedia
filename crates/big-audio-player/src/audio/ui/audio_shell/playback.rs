@@ -51,9 +51,18 @@ impl AudioShell {
                     self.playback_bar.emit(set_volume_unmuted(mpv, vol));
                 }
             }
-            AudioPlaybackBarOutput::VolumeMuteToggled => {
+            AudioPlaybackBarOutput::VolumeMuteToggled
+            | AudioPlaybackBarOutput::PcVolumeMuteToggled => {
                 if let Some(mpv) = &self.mpv {
                     mpv.toggle_mute();
+                }
+            }
+            // The PC's own, while the player plays along with the TV: the
+            // engine's volume events show the change on it.
+            AudioPlaybackBarOutput::PcVolumeChanged(vol) => {
+                if let Some(mpv) = &self.mpv {
+                    mpv.set_volume(vol);
+                    mpv.set_mute(false);
                 }
             }
             AudioPlaybackBarOutput::CycleRepeat => {
@@ -163,6 +172,9 @@ pub(super) fn transport_labels() -> BigAudioTransportLabels {
         shuffle: i18n("Shuffle"),
         repeat: i18n("Repeat"),
         volume: i18n("Volume"),
+        pc_volume: i18n("PC Volume"),
+        tv_mark: i18n("TV"),
+        pc_mark: i18n("PC"),
         speed: i18n("Speed"),
         voice: i18n("Clearer Voice"),
         trim_export: i18n("Trim & Export"),

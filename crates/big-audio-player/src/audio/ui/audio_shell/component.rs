@@ -310,12 +310,18 @@ impl Component for AudioShell {
                 let _ = input.send(AudioShellInput::TvChanged);
             }
         });
-        let tv_card = big_media_runtime::cast::tv::TvCard::new("tv-strip", true, true, false, {
-            let input = sender.input_sender().clone();
-            move |action| {
-                let _ = input.send(AudioShellInput::Tv(action));
-            }
-        });
+        let tv_card = big_media_runtime::cast::tv::TvCard::new(
+            "tv-strip",
+            true,
+            true,
+            Some(big_media_runtime::cast::tv::PlaysHere::Track),
+            {
+                let input = sender.input_sender().clone();
+                move |action| {
+                    let _ = input.send(AudioShellInput::Tv(action));
+                }
+            },
+        );
         content_pane.add_bottom_bar(&tv_card.root);
         content_pane.add_bottom_bar(playback_bar.widget());
 
@@ -339,6 +345,11 @@ impl Component for AudioShell {
         big_gtk_kit::breakpoint::add(&responsive, fold_sidebar);
         root.append(&responsive);
 
+        root.connect_realize(|root| {
+            if let Some(window) = root.root().and_downcast::<gtk::Window>() {
+                window.add_css_class(crate::audio::ui::theming::PLAYER_WINDOW_CLASS);
+            }
+        });
         // App stylesheet (lyrics/radio/queue CSS classes).
         let provider = big_gtk_kit::css::provider();
         provider.load_from_resource(&format!(
@@ -369,39 +380,12 @@ impl Component for AudioShell {
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
         super::keyboard::wire_keyboard_shortcuts(&root, &settings, &sender);
 
-        // Appearance: apply the saved palette + high-contrast now, and let the dialog re-apply live through the
-        // same two slots, which leave the display with this content.
+        // Appearance: apply the saved palette + high-contrast now; Preferences
+        // re-applies them live through the same two slots, which leave the
+        // display with this content.
         let theme_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        let hc_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        crate::audio::ui::theming::apply_appearance(&settings, &theme_slot, &hc_slot);
-        {
-            // Weak: these actions live in the window's action map, so a strong
-            // window capture is a window⇄action cycle that pins the whole
-            // window after close (invisible standalone, where close exits).
-            let root_weak = root.downgrade();
-            let s = settings.clone();
-            let tp = theme_slot.clone();
-            let hp = hc_slot.clone();
-            let blur_sender = sender.input_sender().clone();
-            big_media_app::desktop::install_action(&win_actions, "show-appearance", move || {
-                let s_apply = s.clone();
-                let tp = tp.clone();
-                let hp = hp.clone();
-                let blur_sender = blur_sender.clone();
-                let Some(win) = root_weak
-                    .upgrade()
-                    .and_then(|content| content.root())
-                    .and_downcast::<gtk::Window>()
-                else {
-                    return;
-                };
-                crate::audio::appearance::show_audio_appearance_dialog(&win, &s, move || {
-                    crate::audio::ui::theming::apply_appearance(&s_apply, &tp, &hp);
-                    // The Effects toggle lives in this dialog; re-evaluate the bar.
-                    let _ = blur_sender.send(AudioShellInput::RefreshBlurArt);
-                });
-            });
-        }
+        let high_contrast_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
+        crate::audio::ui::theming::apply_appearance(&settings, &theme_slot, &high_contrast_slot);
 
         {
             let root_weak = root.downgrade();
@@ -512,12 +496,13 @@ impl Component for AudioShell {
                 playlist_library_dialog,
                 playlist,
                 playback_bar,
+                tv_session: big_media_runtime::cast::tv::TvSession::new(
+                    tv.clone(),
+                    settings.clone(),
+                    true,
+                ),
                 tv,
                 tv_card,
-                tv_last: None,
-                tv_was_released: false,
-                tv_follow: None,
-                tv_catch_up: false,
                 trim,
                 _files: files,
                 radio,
@@ -573,6 +558,8 @@ impl Component for AudioShell {
                 library_queries: library_generation::LatestMailbox::default(),
                 current_file: String::new(),
                 last_blur_art: None,
+                theme_slot,
+                high_contrast_slot,
                 is_playing: false,
                 is_stream: false,
                 failed_loads: 0,

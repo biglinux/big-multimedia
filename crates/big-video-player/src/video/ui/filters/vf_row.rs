@@ -1,98 +1,137 @@
 //! Shared widget helper for the filters dialog: `build_vf_expander_row`, an
-//! ExpanderRow + SpinRow
-//! that owns the enable/disable + debounced-apply lifecycle of a single
-//! single-parameter `vf` filter, keyed by `label`, driving an
-//! `Arc<MpvBackend>` handle.
+//! ExpanderRow holding one level row that owns the enable/disable and
+//! debounced-apply lifecycle of a single-parameter `vf` filter, keyed by
+//! `label`, driving an `Arc<MpvBackend>` handle.
 
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_relm4_components::input::spin_row;
 
+use super::filter_specs::LevelSlider;
 use crate::player::mpv_backend::MpvBackend;
+use crate::video::ui::media_adjust::level_row::{LevelRow, LevelSpec};
+
+/// How long a slider rests before its filter is rebuilt in mpv's chain.
+const APPLY_DEBOUNCE: Duration = Duration::from_millis(300);
 
 /// Spec for a single-parameter `vf` filter row.
-pub(super) struct VfFilterSpec<F: Fn(f64) -> String + Clone + 'static> {
+pub(super) struct VfFilterSpec {
     /// mpv vf label (identity for append/remove and active detection).
     pub(super) label: &'static str,
-    /// The graph option holding the spin's value, read back from mpv so an
+    /// The graph option holding the slider's value, read back from mpv so an
     /// active filter shows the value it runs with.
     pub(super) param: &'static str,
     pub(super) title: String,
     pub(super) subtitle: String,
-    pub(super) spin_title: String,
-    /// `(default, min, max, step, page)` for the spin adjustment.
-    pub(super) adjustment: (f64, f64, f64, f64, f64),
-    pub(super) digits: u32,
-    pub(super) debounce_ms: u64,
-    /// Maps the spin value to the mpv vf filter string.
-    pub(super) format_vf: F,
+    pub(super) slider_title: String,
+    /// A line under the slider's title, such as what the filter costs.
+    pub(super) slider_subtitle: Option<String>,
+    pub(super) slider: LevelSlider,
+    /// The slider's value in words.
+    pub(super) words: fn(f64) -> String,
+    /// Maps the slider value to the mpv vf filter string.
+    pub(super) format_vf: fn(f64) -> String,
+}
+
+/// An expander turned on and off by its switch. libadwaita names the switch
+/// after the expander, which without a name of its own reads out every row
+/// inside it once open.
+pub(super) fn filter_expander(title: &str, subtitle: &str, enabled: bool) -> adw::ExpanderRow {
+    let expander = adw::ExpanderRow::builder()
+        .title(title)
+        .subtitle(subtitle)
+        .show_enable_switch(true)
+        .enable_expansion(enabled)
+        .build();
+    expander.update_property(&[
+        gtk::accessible::Property::Label(title),
+        gtk::accessible::Property::Description(subtitle),
+    ]);
+    expander
+}
+
+/// Room after a switch row's switch for the arrow an expander row draws
+/// there, so the switches of a list mixing both stand in one column.
+pub(super) fn align_with_expanders(row: &adw::SwitchRow) {
+    row.add_suffix(
+        &gtk::Box::builder()
+            .width_request(EXPANDER_ARROW_ROOM)
+            .build(),
+    );
+}
+
+/// The width of an expander row's arrow beyond the switch, in pixels.
+const EXPANDER_ARROW_ROOM: i32 = 19;
+
+/// The level row of `slider` at `value`, for the inside of an expander.
+pub(super) fn level_row(
+    title: String,
+    subtitle: Option<String>,
+    slider: &LevelSlider,
+    value: f64,
+    words: fn(f64) -> String,
+) -> LevelRow {
+    LevelRow::new(LevelSpec {
+        title,
+        subtitle,
+        range: (slider.min, slider.max, slider.step),
+        normal: slider.default,
+        initial: value,
+        words,
+    })
 }
 
 /// Build an ExpanderRow whose enable-switch appends/removes the vf filter and
-/// whose spin value re-applies (debounced) while enabled.
+/// whose slider re-applies (debounced) while enabled.
 pub(super) fn build_vf_expander_row(
     mpv: &Arc<MpvBackend>,
     current_vf: &str,
-    spec: VfFilterSpec<impl Fn(f64) -> String + Clone + 'static>,
+    spec: VfFilterSpec,
 ) -> adw::ExpanderRow {
     let active = super::filter_specs::active_vf_graph(current_vf, spec.label);
-    let is_active = active.is_some();
-    let expander = adw::ExpanderRow::builder()
-        .title(&spec.title)
-        .subtitle(&spec.subtitle)
-        .show_enable_switch(true)
-        .enable_expansion(is_active)
-        .build();
+    let expander = filter_expander(&spec.title, &spec.subtitle, active.is_some());
 
-    let (default, min, max, step, page) = spec.adjustment;
     let value = active
         .and_then(|graph| super::filter_specs::vf_graph_number(&graph, spec.param))
-        .map_or(default, |value| value.clamp(min, max));
-    let adjustment = gtk::Adjustment::new(value, min, max, step, page, 0.0);
-    let mut spin_builder = spin_row::builder()
-        .title(&spec.spin_title)
-        .adjustment(&adjustment);
-    if spec.digits > 0 {
-        spin_builder = spin_builder.digits(spec.digits);
-    }
-    let spin = spin_builder.build();
-    expander.add_row(&spin);
+        .unwrap_or(spec.slider.default);
+    let row = level_row(
+        spec.slider_title,
+        spec.slider_subtitle,
+        &spec.slider,
+        value,
+        spec.words,
+    );
+    expander.add_row(&row.root);
 
     let label = spec.label;
+    let format_vf = spec.format_vf;
     let apply = {
         let mpv = Arc::clone(mpv);
-        let adjustment = adjustment.downgrade();
-        let format_vf = spec.format_vf.clone();
+        let adjustment = row.adjustment.downgrade();
         move || {
-            let Some(adjustment) = adjustment.upgrade() else {
-                return;
-            };
-            let value = adjustment.value();
-            mpv.vf_append(label, &format_vf(value));
+            if let Some(adjustment) = adjustment.upgrade() {
+                mpv.vf_append(label, &format_vf(adjustment.value()));
+            }
         }
     };
 
     let mpv = Arc::clone(mpv);
-    let changed = wire_filter_expander(
-        &expander,
-        Some(Duration::from_millis(spec.debounce_ms)),
-        apply,
-        move || mpv.vf_remove(label),
-    );
-    adjustment.connect_value_changed(move |_| changed());
+    let changed = wire_filter_expander(&expander, APPLY_DEBOUNCE, apply, move || {
+        mpv.vf_remove(label);
+    });
+    row.adjustment.connect_value_changed(move |_| changed());
 
     expander
 }
 
 /// Run `apply` when `expander` is switched on and `remove` when it is switched
-/// off. The returned callback reapplies after a value change, after `debounce`
-/// when given, and only while the expander is on.
+/// off. The returned callback reapplies `debounce` after a value change, and
+/// only while the expander is on.
 pub(super) fn wire_filter_expander(
     expander: &adw::ExpanderRow,
-    debounce: Option<Duration>,
+    debounce: Duration,
     apply: impl Fn() + Clone + 'static,
     remove: impl Fn() + 'static,
 ) -> Rc<dyn Fn()> {
@@ -104,7 +143,7 @@ pub(super) fn wire_filter_expander(
             remove();
         }
     });
-    let debounce = debounce.map(|delay| (delay, big_gtk_kit::timer::OnceTimer::new()));
+    let timer = big_gtk_kit::timer::OnceTimer::new();
     // Weak: the expander owns the value widgets whose handlers keep this
     // callback, so a strong capture would be a cycle that leaks on close.
     let expander = expander.downgrade();
@@ -115,20 +154,15 @@ pub(super) fn wire_filter_expander(
         {
             return;
         }
-        match &debounce {
-            // Switched off before the delay ends: nothing to reapply.
-            Some((delay, timer)) => {
-                let (apply, expander) = (apply.clone(), expander.clone());
-                timer.arm(*delay, move || {
-                    if expander
-                        .upgrade()
-                        .is_some_and(|row| row.enables_expansion())
-                    {
-                        apply();
-                    }
-                });
+        let (apply, expander) = (apply.clone(), expander.clone());
+        // Switched off before the delay ends: nothing to reapply.
+        timer.arm(debounce, move || {
+            if expander
+                .upgrade()
+                .is_some_and(|row| row.enables_expansion())
+            {
+                apply();
             }
-            None => apply(),
-        }
+        });
     })
 }

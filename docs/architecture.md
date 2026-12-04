@@ -38,10 +38,10 @@ module map and subprocess rules are in
 
 ## Conversion
 
-Neither player converts media on its own. Cut, Convert and Extract Audio open
-`big-video-converter-gui` or `big-audio-converter-gui` with the file and any
-marked cuts (`--segments=START-END,...`), through
-`big_media_runtime::converter_handoff`.
+Neither player converts media on its own. The video player's edit mode and the
+audio player's Trim & Export and Convert open `big-video-converter-gui` or
+`big-audio-converter-gui` with the file and the parts to keep
+(`--segments=START-END,...`), through `big_media_runtime::converter_handoff`.
 
 ## Translations
 

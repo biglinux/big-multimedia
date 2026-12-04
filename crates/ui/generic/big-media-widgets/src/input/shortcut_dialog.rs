@@ -192,7 +192,9 @@ impl BigShortcutDialog {
         });
 
         let toolbar_view = adw::ToolbarView::new();
-        toolbar_view.add_top_bar(&adw::HeaderBar::new());
+        toolbar_view.add_top_bar(&big_relm4_components::layout::window_handle::header_bar(
+            adw::HeaderBar::builder(),
+        ));
 
         let scroll = gtk::ScrolledWindow::builder().vexpand(true).build();
         let clamp = adw::Clamp::builder()

@@ -104,7 +104,9 @@ impl AudioShell {
                 }
                 self.feed_trim_duration(secs);
             }
-            PlayerEvent::VolumeChanged(_) | PlayerEvent::MuteChanged(_) if tv => {}
+            // The PC's own volume shows only while it plays along with the TV.
+            PlayerEvent::VolumeChanged(_) | PlayerEvent::MuteChanged(_)
+                if tv && !self.tv_session.here() => {}
             PlayerEvent::VolumeChanged(vol) => {
                 *self
                     .mpris_state
@@ -117,9 +119,14 @@ impl AudioShell {
                         settings.put_audio_volume_percent(vol);
                     });
                 let muted = self.mpv.as_ref().is_some_and(|mpv| mpv.get_mute());
-                self.playback_bar.emit(volume_indicator(vol, muted));
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetVolumeValue(vol));
+                if tv {
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::ShowPcVolume(Some((vol, muted))));
+                } else {
+                    self.playback_bar.emit(volume_indicator(vol, muted));
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::SetVolumeValue(vol));
+                }
             }
             PlayerEvent::MuteChanged(muted) => {
                 let vol = *self
@@ -127,7 +134,12 @@ impl AudioShell {
                     .volume
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner);
-                self.playback_bar.emit(volume_indicator(vol, muted));
+                if tv {
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::ShowPcVolume(Some((vol, muted))));
+                } else {
+                    self.playback_bar.emit(volume_indicator(vol, muted));
+                }
             }
             PlayerEvent::FileLoaded(_) => {
                 self.failed_loads = 0;

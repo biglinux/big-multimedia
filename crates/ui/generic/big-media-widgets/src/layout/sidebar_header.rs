@@ -50,10 +50,11 @@ impl BigSidebarHeader {
             .label(&spec.title)
             .css_classes(["heading"])
             .build();
-        let root = adw::HeaderBar::builder()
-            .show_title(spec.show_title)
-            .title_widget(&title)
-            .build();
+        let root = big_relm4_components::layout::window_handle::header_bar(
+            adw::HeaderBar::builder()
+                .show_title(spec.show_title)
+                .title_widget(&title),
+        );
         for css_class in spec.css_classes {
             root.add_css_class(&css_class);
         }

@@ -55,6 +55,17 @@ impl MpvBackend {
         })
     }
 
+    /// The size the picture is drawn at in the window, borders left out;
+    /// `None` before the first frame is drawn.
+    pub fn video_display_size(&self) -> Option<(f64, f64)> {
+        self.with_mpv(|m| {
+            let get = |key: &str| m.get_property::<f64>(&format!("osd-dimensions/{key}")).ok();
+            let width = get("w")? - get("ml")? - get("mr")?;
+            let height = get("h")? - get("mt")? - get("mb")?;
+            (width > 0.0 && height > 0.0).then_some((width, height))
+        })
+    }
+
     /// Frames per second after the video filters, 0 when unknown.
     pub fn estimated_fps(&self) -> f64 {
         self.get_property_f64("estimated-vf-fps")

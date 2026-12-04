@@ -240,11 +240,12 @@ pub(super) fn build_toolbar() -> (gtk::Box, gtk::SearchEntry, gtk::DropDown, gtk
         "reggaeton",
         "world",
     ]);
-    let genre_dropdown = gtk::DropDown::builder()
-        .model(&genre_items)
-        .hexpand(true)
-        .css_classes(["flat"])
-        .build();
+    let genre_dropdown = big_relm4_components::input::dropdown::build_drop_down(
+        gtk::DropDown::builder()
+            .model(&genre_items)
+            .hexpand(true)
+            .css_classes(["flat"]),
+    );
     tooltip::name_control(&genre_dropdown, &i18n("Filter by genre"));
     filter_row.append(&genre_dropdown);
 

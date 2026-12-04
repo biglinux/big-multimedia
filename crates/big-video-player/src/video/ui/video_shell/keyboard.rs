@@ -12,6 +12,7 @@ use super::*;
 
 use crate::video::keybindings::build_single_key_map;
 use big_media_app::keybindings::focus_accepts_text;
+use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
 const SEEK_SHORT_SECS: f64 = 5.0;
 /// Shift+arrow seek; the shortcuts dialog calls it 30 s.
@@ -22,8 +23,8 @@ const SPEED_MIN: f64 = 0.25;
 const SPEED_MAX: f64 = 4.0;
 const PANSCAN_STEP: f64 = 0.1;
 
-/// Install the keyboard shortcuts and the trim-mode keys (M = mark, Esc =
-/// exit).
+/// Install the keyboard shortcuts and the edit-mode keys (I and O mark the
+/// start and end of a part, Esc leaves edit mode).
 ///
 /// Controllers on the content root see a key only when the focus is inside
 /// it. Clicking the video focuses nothing, and the focus also goes away when
@@ -40,13 +41,13 @@ pub(super) fn wire_keyboard_shortcuts(
     tv: &Rc<big_media_runtime::cast::tv::TvLink>,
     settings: &Settings,
     sender: &ComponentSender<VideoShell>,
-    trim_active: Rc<Cell<bool>>,
+    editing: Rc<Cell<bool>>,
     popovers: &[gtk::Popover],
     osd_areas: &[gtk::Widget],
 ) {
     let input = sender.input_sender().clone();
     let shortcuts = Rc::new(Shortcuts {
-        single_key_actions: RefCell::default(),
+        keys: ShortcutKeys::new(settings.clone(), build_single_key_map),
         mpv: mpv.clone(),
         tv: tv.clone(),
         input: input.clone(),
@@ -54,38 +55,44 @@ pub(super) fn wire_keyboard_shortcuts(
         popovers: popovers.iter().map(ObjectExt::downgrade).collect(),
     });
 
-    // Trim keys run before the normal map, and only in trim mode, so outside
-    // it M and Esc keep their usual meaning.
-    let trim = Rc::new(move |keyval: gtk::gdk::Key| {
-        use VideoShellInput as In;
-        use gtk::gdk::Key;
-        if !trim_active.get() {
-            return glib::Propagation::Proceed;
-        }
-        let message = match keyval {
-            Key::m | Key::M => In::TrimMark,
-            Key::Escape => In::ExitTrimMode,
-            _ => return glib::Propagation::Proceed,
-        };
-        let _ = input.send(message);
-        glib::Propagation::Stop
-    });
+    // Edit keys run before the normal map, and only in edit mode, so outside
+    // it I, O and Esc keep their usual meaning.
+    let edit = Rc::new(
+        move |keyval: gtk::gdk::Key, state: gtk::gdk::ModifierType| {
+            use super::edit::EditAction;
+            use gtk::gdk::{Key, ModifierType};
+            // Ctrl+O, Ctrl+I and the like stay the window's shortcuts.
+            let shortcut =
+                ModifierType::CONTROL_MASK | ModifierType::ALT_MASK | ModifierType::SUPER_MASK;
+            if !editing.get() || state.intersects(shortcut) {
+                return glib::Propagation::Proceed;
+            }
+            let action = match keyval {
+                Key::i | Key::I => EditAction::NewCut,
+                Key::o | Key::O => EditAction::FinishCut,
+                Key::Escape => EditAction::Escape,
+                _ => return glib::Propagation::Proceed,
+            };
+            let _ = input.send(VideoShellInput::Edit(action));
+            glib::Propagation::Stop
+        },
+    );
 
-    let trim_controller = gtk::EventControllerKey::new();
-    trim_controller.set_propagation_phase(gtk::PropagationPhase::Capture);
-    trim_controller.connect_key_pressed({
-        let trim = trim.clone();
-        move |controller, keyval, _code, _state| {
+    let edit_controller = gtk::EventControllerKey::new();
+    edit_controller.set_propagation_phase(gtk::PropagationPhase::Capture);
+    edit_controller.connect_key_pressed({
+        let edit = edit.clone();
+        move |controller, keyval, _code, state| {
             if controller
                 .widget()
                 .is_some_and(|widget| focus_accepts_text(&widget))
             {
                 return glib::Propagation::Proceed;
             }
-            trim(keyval)
+            edit(keyval, state)
         }
     });
-    root.add_controller(trim_controller);
+    root.add_controller(edit_controller);
 
     let key_controller = gtk::EventControllerKey::new();
     key_controller.connect_key_pressed({
@@ -94,6 +101,29 @@ pub(super) fn wire_keyboard_shortcuts(
             let in_text = controller
                 .widget()
                 .is_some_and(|widget| focus_accepts_text(&widget));
+            if !in_text
+                && matches!(keyval, gtk::gdk::Key::space | gtk::gdk::Key::KP_Space)
+                && controller
+                    .widget()
+                    .and_then(|widget| widget.root())
+                    .and_then(|root| gtk::prelude::RootExt::focus(&root))
+                    .is_some_and(|focus| activate_on_space(&focus))
+            {
+                return glib::Propagation::Stop;
+            }
+            // In a card beside the video the arrows move between its
+            // controls, as in a dialog, never seeking or changing the volume.
+            if !in_text
+                && let Some(direction) = arrow_direction(keyval)
+                && let Some(panel) = controller
+                    .widget()
+                    .and_then(|widget| widget.root())
+                    .and_then(|root| gtk::prelude::RootExt::focus(&root))
+                    .and_then(|focus| super::panel::panel_holding(&focus))
+            {
+                panel.child_focus(direction);
+                return glib::Propagation::Stop;
+            }
             shortcuts.handle(keyval, state, in_text)
         }
     });
@@ -109,14 +139,15 @@ pub(super) fn wire_keyboard_shortcuts(
         };
         match gtk::prelude::GtkWindowExt::focus(&window) {
             None => {
-                if trim(keyval) == glib::Propagation::Stop {
+                if edit(keyval, state) == glib::Propagation::Stop {
                     return glib::Propagation::Stop;
                 }
                 shortcuts.handle(keyval, state, false)
             }
             Some(focus)
                 if is_osd_button(&focus, &osd_areas)
-                    && shortcuts.action_for(keyval, state).as_deref() == Some("play-pause") =>
+                    && shortcuts.keys.action_for(keyval, state).as_deref()
+                        == Some("play-pause") =>
             {
                 shortcuts.handle(keyval, state, false)
             }
@@ -124,6 +155,19 @@ pub(super) fn wire_keyboard_shortcuts(
         }
     });
     big_media_app::keybindings::attach_to_window(root, window_controller);
+}
+
+/// Activate `focus` as Space would, `true` when it took the key. GTK gives a
+/// focused list row or switch the key only after this controller, which
+/// would pause the video instead; a widget with nothing to activate (the
+/// video, a slider) leaves Space to play and pause.
+fn activate_on_space(focus: &gtk::Widget) -> bool {
+    if let Some(row) = focus.downcast_ref::<gtk::ListBoxRow>()
+        && !row.is_activatable()
+    {
+        return false;
+    }
+    focus.activate()
 }
 
 /// A button on the header or the control bar, outside any of their menus.
@@ -138,9 +182,7 @@ fn is_osd_button(focus: &gtk::Widget, osd_areas: &[glib::WeakRef<gtk::Widget>]) 
 
 /// What the shortcut keys act on.
 struct Shortcuts {
-    /// The saved custom bindings and the key map built from them, rebuilt
-    /// when the shortcuts dialog saves a change.
-    single_key_actions: RefCell<(Option<String>, std::collections::HashMap<String, String>)>,
+    keys: ShortcutKeys,
     mpv: Rc<RefCell<Option<Arc<MpvBackend>>>>,
     tv: Rc<big_media_runtime::cast::tv::TvLink>,
     input: relm4::Sender<VideoShellInput>,
@@ -150,16 +192,8 @@ struct Shortcuts {
 }
 
 impl Shortcuts {
-    /// The action bound to a key press under the current bindings.
-    fn action_for(&self, keyval: gtk::gdk::Key, state: gtk::gdk::ModifierType) -> Option<String> {
-        let custom = self.settings.get_string(keys::CUSTOM_KEYBINDINGS);
-        let mut cache = self.single_key_actions.borrow_mut();
-        if cache.0.as_deref() != Some(custom.as_str()) {
-            *cache = (Some(custom.clone()), build_single_key_map(&custom));
-        }
-        lookup_action(&cache.1, keyval, state).map(str::to_string)
-    }
-
+    // kept: the audio player's handler differs: there a text field lets the
+    // keys it has no use for act, and Ctrl+Y redoes.
     fn handle(
         &self,
         keyval: gtk::gdk::Key,
@@ -181,7 +215,7 @@ impl Shortcuts {
         if keyval == gtk::gdk::Key::Escape && close_open_popovers(&self.popovers) {
             return glib::Propagation::Stop;
         }
-        let Some(action) = self.action_for(keyval, state) else {
+        let Some(action) = self.keys.action_for(keyval, state) else {
             return glib::Propagation::Proceed;
         };
         if dispatch_video_shortcut(&action, &self.mpv, &self.tv, &self.input, volume_max) {
@@ -202,14 +236,6 @@ fn close_open_popovers(popovers: &[glib::WeakRef<gtk::Popover>]) -> bool {
         }
     }
     closed
-}
-
-fn lookup_action(
-    map: &std::collections::HashMap<String, String>,
-    keyval: gtk::gdk::Key,
-    state: gtk::gdk::ModifierType,
-) -> Option<&str> {
-    big_media_app::keybindings::lookup_shortcut(map, keyval, state)
 }
 
 /// Play what the clipboard holds: a stream URL, a `file://` URI or a path to
@@ -343,11 +369,21 @@ fn dispatch_video_shortcut(
 
 /// Map hardware media keys to shortcut action ids.
 fn media_key_action(keyval: gtk::gdk::Key) -> Option<&'static str> {
+    Some(match media_key(keyval)? {
+        MediaKey::PlayPause => "play-pause",
+        MediaKey::Next => "playlist-next",
+        MediaKey::Previous => "playlist-prev",
+    })
+}
+
+/// The focus direction an arrow key moves in.
+fn arrow_direction(keyval: gtk::gdk::Key) -> Option<gtk::DirectionType> {
     use gtk::gdk::Key;
     match keyval {
-        Key::AudioPlay | Key::AudioPause | Key::AudioMedia => Some("play-pause"),
-        Key::AudioNext => Some("playlist-next"),
-        Key::AudioPrev => Some("playlist-prev"),
+        Key::Up | Key::KP_Up => Some(gtk::DirectionType::Up),
+        Key::Down | Key::KP_Down => Some(gtk::DirectionType::Down),
+        Key::Left | Key::KP_Left => Some(gtk::DirectionType::Left),
+        Key::Right | Key::KP_Right => Some(gtk::DirectionType::Right),
         _ => None,
     }
 }
@@ -417,7 +453,7 @@ mod tests {
     fn key_lookup_ignores_caps_lock_shift() {
         use gtk::gdk::{Key, ModifierType};
         let map = build_single_key_map("");
-        let lookup = |key, state| lookup_action(&map, key, state);
+        let lookup = |key, state| big_media_app::keybindings::lookup_shortcut(&map, key, state);
         assert_eq!(
             lookup(Key::space, ModifierType::empty()),
             Some("play-pause")
@@ -491,6 +527,30 @@ mod tests {
                 shortcut.action
             );
         }
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn space_turns_focused_switch_row() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        // An animated switch turns on its frame clock, which an unshown one lacks.
+        gtk::Settings::default()
+            .unwrap()
+            .set_gtk_enable_animations(false);
+        let list = gtk::ListBox::new();
+        let switch_row = adw::SwitchRow::new();
+        let plain_row = adw::ActionRow::new();
+        list.append(&switch_row);
+        list.append(&plain_row);
+        let window = gtk::Window::builder().child(&list).build();
+
+        assert!(activate_on_space(switch_row.upcast_ref()));
+        assert!(switch_row.is_active());
+        assert!(!activate_on_space(plain_row.upcast_ref()));
+        let slider = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 0.0, 1.0, 0.1);
+        assert!(!activate_on_space(slider.upcast_ref()));
+        window.destroy();
     }
 
     #[test]

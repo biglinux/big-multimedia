@@ -13,6 +13,7 @@ use crate::settings::keys;
 use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
 
 mod equalizer;
+mod response_curve;
 mod voice_strength;
 
 pub use equalizer::{
@@ -241,15 +242,9 @@ fn append_voice_only(
             .build(),
     );
 
-    let names = [
-        i18n("Very sensitive"),
-        i18n("Sensitive"),
-        i18n("Normal"),
-        i18n("Strict"),
-        i18n("Very strict"),
-    ];
+    let names = voice_level_names();
     let level = i32::from(settings.noise_voice_sensitivity());
-    let (heading, level_name, scale) = detection_controls(level, &names);
+    let (heading, level_name, scale) = voice_detection_controls(level, &names);
     let detection = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .sensitive(voice_only.1.is_active())
@@ -287,8 +282,26 @@ fn append_voice_only(
     }
 }
 
-/// The detection heading, which names `level`, and its five-step scale.
-fn detection_controls(level: i32, names: &[String; 5]) -> (gtk::Box, gtk::Label, gtk::Scale) {
+/// The voice detector's sensitivity levels by name, from 1, very sensitive,
+/// to 5, very strict.
+#[must_use]
+pub fn voice_level_names() -> [String; 5] {
+    [
+        i18n("Very sensitive"),
+        i18n("Sensitive"),
+        i18n("Normal"),
+        i18n("Strict"),
+        i18n("Very strict"),
+    ]
+}
+
+/// The "Voice detection" heading, which names `level` (1 to 5) from `names`,
+/// and its five-step scale.
+#[must_use]
+pub fn voice_detection_controls(
+    level: i32,
+    names: &[String; 5],
+) -> (gtk::Box, gtk::Label, gtk::Scale) {
     let level_name = gtk::Label::builder()
         .label(names[(level - 1) as usize].as_str())
         .css_classes(["dim-label"])

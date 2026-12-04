@@ -8,7 +8,7 @@ use relm4::gtk;
 
 use big_gtk_kit::tooltip;
 
-use super::row_core::row_text;
+use super::row_core::{action_row, row_text};
 
 /// Display-free specification describing big editable action row behavior.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -110,17 +110,13 @@ impl BigEditableActionRow {
     #[must_use]
     pub fn new(spec: BigEditableActionRowSpec) -> Self {
         let resolved = spec.resolved();
-        let mut builder = adw::ActionRow::builder()
-            .title(resolved.title.as_str())
-            .activatable(true);
-        if let Some(subtitle) = resolved.subtitle.as_deref() {
-            builder = builder.subtitle(subtitle);
-        }
-        let row = builder.build();
-
-        if let Some(icon_name) = resolved.prefix_icon_name.as_deref() {
-            row.add_prefix(&gtk::Image::from_icon_name(icon_name));
-        }
+        let row = action_row(
+            &resolved.title,
+            resolved.subtitle.as_deref(),
+            resolved.prefix_icon_name.as_deref(),
+            None,
+        );
+        row.set_activatable(true);
 
         let edit_button =
             tooltip::icon_button("document-edit-symbolic", &resolved.edit_label, &["flat"]);
