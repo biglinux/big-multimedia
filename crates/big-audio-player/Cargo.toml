@@ -6,7 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license = "GPL-3.0-or-later"
 description = "BigLinux Big Audio Player"
-homepage = "https://github.com/biglinux/big-multimedia"
 repository = "https://github.com/biglinux/big-multimedia"
 exclude = ["packaging"]
 
@@ -24,9 +23,13 @@ gdk = { version = "0.11", package = "gdk4" }
 pango = { version = "0.22", package = "pango" }
 big-media-runtime = { workspace = true, features = ["audio"] }
 big-player-ui = { workspace = true, features = ["audio-panels"] }
-big-app-kit.workspace = true
-big-os-kit = { workspace = true, features = ["jemalloc"] }
+big-media-app.workspace = true
+big-os-kit.workspace = true
+big-media-allocator.workspace = true
+big-media-data.workspace = true
+big-media-engines.workspace = true
 big-relm4-components.workspace = true
+big-media-widgets.workspace = true
 big-media-components.workspace = true
 relm4.workspace = true
 async-channel = "2.5"

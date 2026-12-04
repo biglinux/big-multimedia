@@ -10,10 +10,10 @@ use std::cmp::Ordering;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_app_kit::mpris::PlaybackStatus;
 use big_item_view::{
     Column as ViewColumn, ColumnHeader, ColumnShows, Geometry, ItemContent, ItemPresenter, ItemView,
 };
+use big_media_app::mpris::PlaybackStatus;
 use gtk::{gdk, gio, glib};
 
 use crate::db::models::Track;
@@ -134,13 +134,10 @@ impl Column {
                 big_media_components::time::playback_time(track.duration_secs)
             }
             Self::Genre => track.genre.clone().unwrap_or_default(),
-            Self::Year => track.year.map(|year| year.to_string()).unwrap_or_default(),
-            Self::Bitrate => track
-                .bitrate
-                .map(|bps| {
-                    big_media_components::audio::labels::bitrate_kbps_label_from_bps(bps.into())
-                })
-                .unwrap_or_default(),
+            Self::Year => track.year.map_or_default(|year| year.to_string()),
+            Self::Bitrate => track.bitrate.map_or_default(|bps| {
+                big_media_components::audio::labels::bitrate_kbps_label_from_bps(bps.into())
+            }),
             Self::Format => track.format.clone().unwrap_or_default(),
             Self::Duration | Self::Rating | Self::Action => String::new(),
         }
@@ -259,7 +256,7 @@ impl Columns {
 
     /// Saved widths, `key=width,…` as the settings keep them.
     pub(super) fn widths_spec(&self) -> Option<String> {
-        big_relm4_components::layout::column_persist::encode_column_width_entries(
+        big_media_widgets::layout::column_persist::encode_column_width_entries(
             self.order
                 .iter()
                 .map(|column| (column.key(), self.widths[column.id() as usize])),
@@ -397,13 +394,7 @@ impl ItemPresenter for TrackPresenter {
     }
 
     fn title(&self, _position: u32, item: &glib::Object) -> String {
-        track_of(item)
-            .map(|track| track.display_title().to_owned())
-            .unwrap_or_default()
-    }
-
-    fn tooltip(&self, _position: u32, item: &glib::Object) -> Option<String> {
-        track_of(item).map(|track| track.file_path.clone())
+        track_of(item).map_or_default(|track| track.display_title().to_owned())
     }
 
     fn drag_content(&self, positions: &[u32]) -> Option<gdk::ContentProvider> {
@@ -414,7 +405,12 @@ impl ItemPresenter for TrackPresenter {
         self.behavior.drop.is_some()
     }
 
-    fn receive_drop(&self, target: Option<u32>, value: &glib::Value, _want_move: bool) -> bool {
+    fn receive_drop(
+        &self,
+        target: Option<u32>,
+        value: &glib::Value,
+        _action: gdk::DragAction,
+    ) -> bool {
         self.behavior
             .drop
             .as_ref()
@@ -577,7 +573,8 @@ fn show_column_menu(
         actions.add_action(&action);
         menu.append(Some(&column.title()), Some(&format!("columns.{name}")));
     }
-    let popover = big_relm4_components::feedback::popover_menu::from_model(&menu);
+    let popover =
+        big_relm4_components::layout::hamburger_menu::popover_menu(Some(menu.upcast_ref()));
     popover.insert_action_group("columns", Some(&actions));
     popover.set_has_arrow(false);
     popover.set_parent(header);

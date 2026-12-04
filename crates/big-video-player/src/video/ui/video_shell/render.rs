@@ -81,7 +81,7 @@ pub(super) fn wire_realize(
                     "The playback engine could not start: {error}. Check Settings → Advanced → mpv Options, then reopen the player.",
                 )
                 .replace("{error}", &e.to_string());
-                sender.input(VideoShellInput::EngineFailed(message));
+                let _ = sender.input_sender().send(VideoShellInput::EngineFailed(message));
                 return;
             }
         };
@@ -469,11 +469,8 @@ fn render_glarea_frame(fast_render_context_slot: &FastRenderContextSlot, gl_area
     );
 }
 
-/// How long the volume stays put before it is saved.
-pub(super) const VOLUME_SAVE_DELAY: std::time::Duration = std::time::Duration::from_millis(500);
-
 /// On close, save the resume position and a volume still inside
-/// [`VOLUME_SAVE_DELAY`], flush settings and shut mpv's audio output down
+/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`], flush settings and shut mpv's audio output down
 /// cleanly. Connected on first realize, before the map that binds the close
 /// check for unsaved settings.
 pub(super) fn wire_close(

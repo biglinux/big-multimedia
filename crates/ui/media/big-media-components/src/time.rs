@@ -7,4 +7,4 @@
 //! Relm4-only components can use the same helpers without depending on this
 //! media-specific crate.
 
-pub use big_relm4_components::time::*;
+pub use big_media_widgets::time::*;

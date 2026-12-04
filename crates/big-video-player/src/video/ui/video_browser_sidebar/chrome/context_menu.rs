@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use big_relm4_components::feedback::context_popover::BigContextPopover;
+use big_media_widgets::feedback::context_popover::BigContextPopover;
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput, fileops};
 use crate::i18n::i18n;
@@ -92,7 +92,7 @@ pub(crate) fn show_row_context_menu(
         i18n("Open Containing Folder"),
         &[],
         on_path(|_, path| {
-            big_app_kit::desktop::open_containing_folder(std::path::Path::new(&path));
+            big_media_app::desktop::open_containing_folder(std::path::Path::new(&path));
         }),
     );
 

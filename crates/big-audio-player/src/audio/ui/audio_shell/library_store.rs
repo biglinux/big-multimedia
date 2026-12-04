@@ -57,7 +57,7 @@ impl AudioShell {
     /// unless the queue banner already states why it could not be opened.
     pub(super) fn writer(&self) -> Option<DbHandle> {
         if self.db.is_none()
-            && self.queue_persistence.status().phase != big_os_kit::deferred::Phase::Failed
+            && self.queue_persistence.status().phase != big_media_data::deferred::Phase::Failed
         {
             self.notify(&i18n(
                 "The music library is still opening. Try again in a moment.",

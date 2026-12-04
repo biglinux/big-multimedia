@@ -69,10 +69,7 @@ pub(super) fn wire_menu_dismissal(root: &gtk::Box, popovers: &[gtk::Popover]) {
 /// then press that button again instead of pausing. Keyboard users still
 /// reach every control with Tab.
 pub(super) fn keep_focus_off_clicks(widget: &gtk::Widget) {
-    widget.set_focus_on_click(false);
-    let mut child = widget.first_child();
-    while let Some(current) = child {
-        keep_focus_off_clicks(&current);
-        child = current.next_sibling();
+    for current in big_gtk_kit::widget_tree::subtree(widget) {
+        current.set_focus_on_click(false);
     }
 }

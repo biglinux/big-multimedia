@@ -83,7 +83,8 @@ pub fn is_playlist_file(path: &str) -> bool {
 pub fn is_mpeg_ts(path: &str) -> bool {
     use std::io::Read;
 
-    let Ok(mut file) = std::fs::File::open(path) else {
+    // A plain file only: a pipe named like a video would never answer.
+    let Ok(mut file) = big_os_kit::file_io::open_regular(std::path::Path::new(path)) else {
         return false;
     };
     let mut buf = [0_u8; 564];

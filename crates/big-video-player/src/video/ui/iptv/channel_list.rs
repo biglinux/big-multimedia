@@ -15,8 +15,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
 use big_player_ui::media_list::{MediaListView, MediaRow, RowImage};
-use big_relm4_components::feedback::tooltip;
 use relm4::ComponentSender;
 
 use crate::i18n::{i18n, ni18n};
@@ -65,10 +65,12 @@ impl ChannelListView {
                     .iter()
                     .find(|c| c.url == url)
                     .map_or_else(|| url.to_string(), |c| c.name.clone());
-                sender.input(VideoIptvBrowserInput::PlayChannel {
-                    url: url.to_string(),
-                    title,
-                });
+                let _ = sender
+                    .input_sender()
+                    .send(VideoIptvBrowserInput::PlayChannel {
+                        url: url.to_string(),
+                        title,
+                    });
             }
         };
 
@@ -90,7 +92,7 @@ impl ChannelListView {
                     &["flat", "circular"],
                 );
                 favorite_button.set_valign(gtk::Align::Center);
-                if !starrable.get() || big_os_kit::url::redact_url(&url) != url {
+                if !starrable.get() || big_media_engines::url::redact_url(&url) != url {
                     favorite_button.set_sensitive(false);
                     favorite_button.set_tooltip_text(Some(&i18n(
                         "This channel's address holds the provider's password, so it cannot be a favorite.",
@@ -101,7 +103,9 @@ impl ChannelListView {
                 favorite_button.connect_toggled(move |button| {
                     let now_starred = favorites.borrow_mut().toggle(&url);
                     button.set_icon_name(star_icon(now_starred));
-                    sender.input(VideoIptvBrowserInput::FavoriteToggled);
+                    let _ = sender
+                        .input_sender()
+                        .send(VideoIptvBrowserInput::FavoriteToggled);
                 });
                 vec![favorite_button.upcast()]
             }

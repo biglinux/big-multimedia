@@ -6,11 +6,11 @@ use std::rc::Rc;
 use std::sync::{Arc, atomic::AtomicBool};
 
 use adw::prelude::*;
-use big_app_kit::remote_control::{self, RemoteHandlers, RemoteLabels, ServerHandle};
+use big_media_app::remote_control::{self, RemoteHandlers, RemoteLabels, ServerHandle};
 use big_media_data::i18n::{i18n, pi18n};
-use big_relm4_components::{
-    layout::{dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec},
-    list::navigation_row::{BigNavigationRow, BigNavigationRowSpec},
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_relm4_components::layout::{
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
 use super::qr::build_qr_widget;
@@ -20,7 +20,7 @@ pub fn present<F>(parent: &impl IsA<gtk::Widget>, build_remote: F)
 where
     F: Fn(Arc<AtomicBool>) -> RemoteHandlers + 'static,
 {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Smartphone"))
         .content_width(460)
         .content_height(640)
@@ -195,7 +195,7 @@ where
         server_for_close.borrow_mut().take();
     });
 
-    dialog.present(Some(parent));
+    dialog.present();
 }
 
 fn replace_qr(parent: &gtk::Box, qr_payload: &str) {
@@ -205,13 +205,10 @@ fn replace_qr(parent: &gtk::Box, qr_payload: &str) {
 }
 
 fn clear_qr(parent: &gtk::Box) {
-    let mut child = parent.first_child();
-    while let Some(widget) = child {
-        let next = widget.next_sibling();
+    for widget in big_gtk_kit::widget_tree::children(parent) {
         if widget.is::<gtk::DrawingArea>() {
             parent.remove(&widget);
         }
-        child = next;
     }
 }
 

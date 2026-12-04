@@ -4,11 +4,11 @@ use super::mpris::build_mpris_service;
 use super::playback::transport_labels;
 use super::*;
 use big_media_components::surface::{MediaNotice, create_media_root, plain_banner};
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button_content};
-use big_relm4_components::layout::toolbar_pane::{
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button_content};
+use big_media_widgets::layout::toolbar_pane::{
     BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
 };
-use big_relm4_components::theme::CssSlot;
+use big_media_widgets::theme::CssSlot;
 
 const PLAYBACK_SHORTCUT_ACTIONS: &[&str] = &[
     "play-pause",
@@ -111,9 +111,7 @@ impl Component for AudioShell {
                 is_media_file: big_media_components::media::files::is_audio_file,
                 settings: crate::settings::Settings::for_audio(),
                 // With no home folder at all the browser starts at the root.
-                fallback_dir: big_os_kit::xdg_dirs::user_dir(big_os_kit::xdg_dirs::UserDir::Music)
-                    .or_else(|| big_os_kit::xdg_dirs::home_dir().map(|home| home.join("Music")))
-                    .unwrap_or_else(|| PathBuf::from("/")),
+                fallback_dir: super::sources::music_dir().unwrap_or_else(|| PathBuf::from("/")),
                 add_current_label: i18n("Add Current Folder to Music Library"),
                 add_selected_label: i18n("Add This Folder to Music Library"),
                 filter_placeholder: i18n("Filter files…"),
@@ -312,12 +310,18 @@ impl Component for AudioShell {
                 let _ = input.send(AudioShellInput::TvChanged);
             }
         });
-        let tv_card = big_media_runtime::cast::tv::TvCard::new("tv-strip", true, true, false, {
-            let input = sender.input_sender().clone();
-            move |action| {
-                let _ = input.send(AudioShellInput::Tv(action));
-            }
-        });
+        let tv_card = big_media_runtime::cast::tv::TvCard::new(
+            "tv-strip",
+            true,
+            true,
+            Some(big_media_runtime::cast::tv::PlaysHere::Track),
+            {
+                let input = sender.input_sender().clone();
+                move |action| {
+                    let _ = input.send(AudioShellInput::Tv(action));
+                }
+            },
+        );
         content_pane.add_bottom_bar(&tv_card.root);
         content_pane.add_bottom_bar(playback_bar.widget());
 
@@ -341,14 +345,13 @@ impl Component for AudioShell {
         big_gtk_kit::breakpoint::add(&responsive, fold_sidebar);
         root.append(&responsive);
 
+        root.connect_realize(|root| {
+            if let Some(window) = root.root().and_downcast::<gtk::Window>() {
+                window.add_css_class(crate::audio::ui::theming::PLAYER_WINDOW_CLASS);
+            }
+        });
         // App stylesheet (lyrics/radio/queue CSS classes).
-        let provider = gtk::CssProvider::new();
-        // An application provider answers `@media (prefers-contrast)` from its
-        // own property, not from the settings as the theme does.
-        gtk::Settings::for_display(&root.display())
-            .bind_property("gtk-interface-contrast", &provider, "prefers-contrast")
-            .sync_create()
-            .build();
+        let provider = big_gtk_kit::css::provider();
         provider.load_from_resource(&format!(
             "{}/style.css",
             crate::config::audio::RESOURCE_PREFIX
@@ -367,7 +370,7 @@ impl Component for AudioShell {
 
         for action in PLAYBACK_SHORTCUT_ACTIONS {
             let input = sender.input_sender().clone();
-            big_app_kit::desktop::install_action(&win_actions, action, move || {
+            big_media_app::desktop::install_action(&win_actions, action, move || {
                 if let Some(message) = super::keyboard::shortcut_message(action) {
                     let _ = input.send(message);
                 }
@@ -377,44 +380,17 @@ impl Component for AudioShell {
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
         super::keyboard::wire_keyboard_shortcuts(&root, &settings, &sender);
 
-        // Appearance: apply the saved palette + high-contrast now, and let the dialog re-apply live through the
-        // same two slots, which leave the display with this content.
+        // Appearance: apply the saved palette + high-contrast now; Preferences
+        // re-applies them live through the same two slots, which leave the
+        // display with this content.
         let theme_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        let hc_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        crate::audio::ui::theming::apply_appearance(&settings, &theme_slot, &hc_slot);
-        {
-            // Weak: these actions live in the window's action map, so a strong
-            // window capture is a window⇄action cycle that pins the whole
-            // window after close (invisible standalone, where close exits).
-            let root_weak = root.downgrade();
-            let s = settings.clone();
-            let tp = theme_slot.clone();
-            let hp = hc_slot.clone();
-            let blur_sender = sender.input_sender().clone();
-            big_app_kit::desktop::install_action(&win_actions, "show-appearance", move || {
-                let s_apply = s.clone();
-                let tp = tp.clone();
-                let hp = hp.clone();
-                let blur_sender = blur_sender.clone();
-                let Some(win) = root_weak
-                    .upgrade()
-                    .and_then(|content| content.root())
-                    .and_downcast::<gtk::Window>()
-                else {
-                    return;
-                };
-                crate::audio::appearance::show_audio_appearance_dialog(&win, &s, move || {
-                    crate::audio::ui::theming::apply_appearance(&s_apply, &tp, &hp);
-                    // The Effects toggle lives in this dialog; re-evaluate the bar.
-                    let _ = blur_sender.send(AudioShellInput::RefreshBlurArt);
-                });
-            });
-        }
+        let high_contrast_slot = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
+        crate::audio::ui::theming::apply_appearance(&settings, &theme_slot, &high_contrast_slot);
 
         {
             let root_weak = root.downgrade();
             let s = settings.clone();
-            big_app_kit::desktop::install_action(&win_actions, "show-shortcuts", move || {
+            big_media_app::desktop::install_action(&win_actions, "show-shortcuts", move || {
                 let Some(win) = root_weak
                     .upgrade()
                     .and_then(|content| content.root())
@@ -457,7 +433,7 @@ impl Component for AudioShell {
         ];
         for (name, message, enabled) in shell_actions {
             let input = sender.input_sender().clone();
-            big_app_kit::desktop::install_action(&win_actions, name, move || {
+            big_media_app::desktop::install_action(&win_actions, name, move || {
                 let _ = input.send(message());
             })
             .set_enabled(enabled);
@@ -520,12 +496,13 @@ impl Component for AudioShell {
                 playlist_library_dialog,
                 playlist,
                 playback_bar,
+                tv_session: big_media_runtime::cast::tv::TvSession::new(
+                    tv.clone(),
+                    settings.clone(),
+                    true,
+                ),
                 tv,
                 tv_card,
-                tv_last: None,
-                tv_was_released: false,
-                tv_follow: None,
-                tv_catch_up: false,
                 trim,
                 _files: files,
                 radio,
@@ -571,9 +548,7 @@ impl Component for AudioShell {
                 db: None,
                 db_read: None,
                 settings,
-                volume_save: big_relm4_components::input::debounce::BigDebouncedAction::new(
-                    VOLUME_SAVE_DELAY,
-                ),
+                volume_save: big_gtk_kit::timer::OnceTimer::new(),
                 sleep_timer: big_media_runtime::sleep_timer::SleepTimer::default(),
                 library_grouping: initial_grouping,
                 library_filter: String::new(),
@@ -583,6 +558,8 @@ impl Component for AudioShell {
                 library_queries: library_generation::LatestMailbox::default(),
                 current_file: String::new(),
                 last_blur_art: None,
+                theme_slot,
+                high_contrast_slot,
                 is_playing: false,
                 is_stream: false,
                 failed_loads: 0,
@@ -597,18 +574,16 @@ impl Component for AudioShell {
         // handling tears this module's window down cleanly (host reaps it)
         // instead of leaving an orphaned dead window; the host process and
         // every sibling module/surface keep running.
-        big_app_kit::containment::contain_embedded_update(root, "player-audio", || {
+        big_media_app::containment::contain_embedded_update(root, "player-audio", || {
             self.handle_shell_input(message, sender);
             self.publish_mpris_snapshot();
         });
     }
 }
 
-/// How long the volume stays put before it is saved.
-const VOLUME_SAVE_DELAY: std::time::Duration = std::time::Duration::from_millis(500);
-
 /// Save the volume when the window closes, before the close checks for unsaved
-/// settings, so a change still inside [`VOLUME_SAVE_DELAY`] is kept. Connected
+/// settings, so a change still inside
+/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] is kept. Connected
 /// on the content's first realize, which precedes the map that binds that check.
 fn save_volume_on_close(root: &gtk::Box, mpv: Option<&Arc<MpvBackend>>, settings: &Settings) {
     let Some(mpv) = mpv.map(Arc::downgrade) else {

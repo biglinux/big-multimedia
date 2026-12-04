@@ -7,7 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 description = "Display-free media helpers (file types, play queue) for BigLinux apps"
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 readme = "README.md"
 keywords = ["media", "queue", "biglinux"]

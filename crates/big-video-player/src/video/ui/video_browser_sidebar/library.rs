@@ -12,7 +12,7 @@
 //! are data from another process: only absolute paths to videos that are
 //! there now are shown.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
@@ -21,7 +21,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use adw::prelude::*;
-use big_os_kit::xdg_dirs::{UserDir, home_dir, user_dir};
+use big_os_kit::settings::{UserDir, home_dir, user_dir};
 use gtk::{gio, glib};
 
 use super::{BrowserState, VideoBrowserSidebarOutput};
@@ -205,8 +205,7 @@ impl Daemon {
     fn find(socket: &Path) -> Option<Self> {
         let status = ask(socket, &serde_json::json!({ "v": 2, "cmd": "status" }))?;
         let roots = ask(socket, &serde_json::json!({ "v": 2, "cmd": "sources" }))
-            .map(|reply| reply.roots.into_iter().map(|root| root.path).collect())
-            .unwrap_or_default();
+            .map_or_default(|reply| reply.roots.into_iter().map(|root| root.path).collect());
         Some(Self {
             socket: socket.to_path_buf(),
             roots,
@@ -584,18 +583,10 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
             .build(),
     );
     if total > hits.len() {
-        section.append(
-            &gtk::Label::builder()
-                .label(
-                    i18n("Showing the first {}. Type more to narrow the search.")
-                        .replace("{}", &hits.len().to_string()),
-                )
-                .xalign(0.0)
-                .wrap(true)
-                .max_width_chars(30)
-                .css_classes(["dim-label", "caption"])
-                .build(),
-        );
+        section.append(&sidebar_note(
+            &i18n("Showing the first {}. Type more to narrow the search.")
+                .replace("{}", &hits.len().to_string()),
+        ));
     }
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
@@ -618,8 +609,7 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
 fn result_row(state: &Rc<BrowserState>, path: &str) -> adw::ActionRow {
     let folder = Path::new(path)
         .parent()
-        .map(|parent| parent.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or_default(|parent| parent.to_string_lossy().into_owned());
     let row = adw::ActionRow::builder()
         .title(glib::markup_escape_text(&playlist::display_name(path)))
         .subtitle(glib::markup_escape_text(&folder))
@@ -707,18 +697,9 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
             .build(),
     );
     page.append(&top);
-    page.append(
-        &gtk::Label::builder()
-            .label(i18n(
-                "Their videos are listed and searched here. Folders BigSearch does not index are searched by the player, more slowly.",
-            ))
-            .wrap(true)
-            // Natural width short of the card's: it wraps inside, not widens it.
-            .max_width_chars(30)
-            .xalign(0.0)
-            .css_classes(["dim-label", "caption"])
-            .build(),
-    );
+    page.append(&sidebar_note(&i18n(
+        "Their videos are listed and searched here. Folders BigSearch does not index are searched by the player, more slowly.",
+    )));
 
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
@@ -764,9 +745,14 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
                 return;
             };
             let state = state.clone();
-            big_app_kit::file_dialogs::FilePicker::new(i18n("Add a Video Folder")).select_folder(
-                &window,
-                move |folder| {
+            big_gtk_kit::file_dialog::present(
+                Some(window.upcast_ref::<gtk::Window>()),
+                big_gtk_kit::file_dialog::FileRequest::select_folder()
+                    .titled(i18n("Add a Video Folder")),
+                move |answer| {
+                    let Some(folder) = big_gtk_kit::file_dialog::local_path(answer) else {
+                        return;
+                    };
                     let folder = folder.to_string_lossy().into_owned();
                     let mut kept = folders(&state.settings);
                     if !kept.contains(&folder) {
@@ -800,6 +786,18 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
     if let Some(container) = state.container() {
         container.append(&page);
     }
+}
+
+/// A small dim note in the sidebar. Its natural width stays short of the
+/// sidebar's, so it wraps inside instead of widening it.
+fn sidebar_note(text: &str) -> gtk::Label {
+    gtk::Label::builder()
+        .label(text)
+        .wrap(true)
+        .max_width_chars(30)
+        .xalign(0.0)
+        .css_classes(["dim-label", "caption"])
+        .build()
 }
 
 #[cfg(test)]

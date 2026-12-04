@@ -4,7 +4,7 @@
 //! raw settings string read on the main thread via
 //! [`settings_servers_raw`](super::settings_servers_raw).
 
-use big_os_kit::url::encode_query_value as urlencoding_encode;
+use big_media_engines::url::encode_query_value as urlencoding_encode;
 
 use super::super::RadioExploreEntry;
 use super::discovery::radio_browser_get_with_fallback;

@@ -464,8 +464,8 @@ mod tests {
                     );
                     let state = client.state().unwrap();
                     assert!(!state.active && !state.owned);
-                    assert!(state.receivers.is_empty());
-                    assert!(state.session_id.is_empty());
+                    assert_eq!(state.receivers, []);
+                    assert_eq!(state.session_id, "");
                     assert!(
                         client
                             .start("missing", &[], PlaybackStart::default())
@@ -479,7 +479,7 @@ mod tests {
                             .await
                             .is_err()
                     );
-                    assert!(client.state().unwrap().session_id.is_empty());
+                    assert_eq!(client.state().unwrap().session_id, "");
                 });
             })
             .unwrap();

@@ -2,7 +2,7 @@
 //! service polls, and turn bus commands into mpv calls.
 
 use super::*;
-use big_app_kit::mpris::{
+use big_media_app::mpris::{
     CommandCallback, LoopStatus, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
 use std::sync::{Mutex, PoisonError};
@@ -164,7 +164,9 @@ impl VideoShell {
                 }
             }
             MprisCommand::OpenUri(target) => {
-                sender.input(VideoShellInput::OpenFiles(vec![target]));
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::OpenFiles(vec![target]));
             }
             command => {
                 let Some(mpv) = self.mpv.borrow().clone() else {

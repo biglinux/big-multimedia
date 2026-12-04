@@ -2,8 +2,8 @@
 //! Free API, no key needed; MusicBrainz allows one request per second.
 //! Data is CC0 licensed.
 
-use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped, http_get_json};
-use big_os_kit::url::encode_query_value as url_encode;
+use big_media_engines::url::encode_query_value as url_encode;
+use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped, http_get_with_retry};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -77,7 +77,13 @@ pub fn fetch_cover_art(artist: &str, album: &str) -> Option<Vec<u8>> {
 }
 
 fn fetch_uncached(artist: &str, album: &str) -> Option<Vec<u8>> {
-    let body = http_get_json(&build_mb_search_url(artist, album))?;
+    let body = http_get_with_retry(
+        &build_mb_search_url(artist, album),
+        &[
+            ("Accept", "application/json"),
+            ("User-Agent", super::musicbrainz::MB_USER_AGENT),
+        ],
+    )?;
     let mbid = extract_release_mbid(&body)?;
 
     // MusicBrainz allows 1 req/sec: pace before the next call.

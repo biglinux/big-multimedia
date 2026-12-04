@@ -6,11 +6,10 @@ use adw::prelude::*;
 use gtk::{gdk, glib};
 use relm4::ComponentSender;
 
-use big_relm4_components::feedback::context_popover::BigContextPopover;
+use big_media_widgets::feedback::context_popover::BigContextPopover;
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::{
-    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
-    preferences::BigPreferencesGroupSpec,
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
 use crate::db::models::Track;
@@ -47,7 +46,7 @@ fn should_show_single_track_actions(count: usize) -> bool {
 fn downloadable_episode_items(selected: &[(usize, Track)]) -> Vec<(String, String)> {
     selected
         .iter()
-        .filter(|(_, track)| big_os_kit::url::is_http_url(&track.file_path))
+        .filter(|(_, track)| big_media_engines::url::is_http_url(&track.file_path))
         .map(|(_, track)| (track.file_path.clone(), track.display_title().to_string()))
         .collect()
 }
@@ -218,7 +217,7 @@ fn show_delete_confirm(
         items.first().map(|(_, track)| track.display_title()),
     );
 
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(&heading)
         .content_width(440)
         .content_height(280)
@@ -256,7 +255,7 @@ fn show_delete_confirm(
     });
 
     footer.close_on_cancel(&dialog);
-    dialog.present(parent);
+    dialog.present();
 }
 
 fn delete_storage_heading(count: usize) -> String {
