@@ -5,8 +5,9 @@ mod client;
 mod init_options;
 mod volume;
 
+pub(in crate::player::mpv_backend) use client::MpvClient;
 pub use client::MpvError;
-use client::{MpvClient, MpvEvent};
+use client::MpvEvent;
 use log::{debug, info};
 use std::collections::HashMap;
 use std::ffi::c_void;
@@ -50,6 +51,8 @@ struct PollState {
 
 impl PollState {
     fn reset_on_load(&mut self) {
+        // A clip that ends before the next sample still left idle in between.
+        self.idle = false;
         self.last_pos = -1.0;
         self.last_dur = -1.0;
         self.last_eof = false;
@@ -103,6 +106,10 @@ pub struct MpvBackend {
     /// Scaled pixels added to `sub_margin_base` while controls cover the bottom.
     #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) sub_margin_lift: std::sync::atomic::AtomicI64,
+    /// Scaled pixels the second subtitle keeps below the top while a header
+    /// covers it.
+    #[cfg(feature = "video")]
+    pub(in crate::player::mpv_backend) secondary_sub_clearance: std::sync::atomic::AtomicI64,
 }
 
 // SAFETY: raw_mpv_handle points to an mpv_handle that lives as long as the
@@ -260,6 +267,8 @@ impl MpvBackend {
             sub_margin_base: std::sync::atomic::AtomicI64::new(0),
             #[cfg(feature = "video")]
             sub_margin_lift: std::sync::atomic::AtomicI64::new(0),
+            #[cfg(feature = "video")]
+            secondary_sub_clearance: std::sync::atomic::AtomicI64::new(0),
         }
     }
 
@@ -299,6 +308,12 @@ impl MpvBackend {
             let external = mpv
                 .get_property::<String>(&format!("{prefix}/external"))
                 .is_ok_and(|value| value == "yes");
+            let external_filename = if external {
+                mpv.get_property::<String>(&format!("{prefix}/external-filename"))
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            };
             tracks.push(TrackMetadata {
                 id,
                 track_type,
@@ -307,6 +322,7 @@ impl MpvBackend {
                 selected,
                 codec,
                 external,
+                external_filename,
             });
         }
         Ok(tracks)
@@ -390,6 +406,8 @@ impl EventLoop {
         let mut poll = PollState {
             volume_changed: true,
             state_changed: true,
+            // mpv starts with nothing to play: only a later return to idle is news.
+            idle: true,
             ..PollState::default()
         };
         let mut events = Vec::with_capacity(80);
@@ -608,7 +626,11 @@ fn poll_properties(
     if !std::mem::take(&mut poll.state_changed) {
         return;
     }
-    poll.idle = mpv.get_property::<bool>("idle-active").unwrap_or(false);
+    let idle = mpv.get_property::<bool>("idle-active").unwrap_or(false);
+    if idle && !poll.idle {
+        events.push(PlayerEvent::Idle);
+    }
+    poll.idle = idle;
     if let Ok(dur) = mpv.get_property::<f64>("duration")
         && (dur - poll.last_dur).abs() > 0.1
     {

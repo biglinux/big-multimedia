@@ -1,5 +1,5 @@
-//! The trim controls both players show in trim mode: Mark, Clear, Play only
-//! the cuts, the cut chips (or the hint), Export and Exit.
+//! The audio player's trim controls: Mark, Clear, Play only the cuts, the
+//! cut chips (or the hint), Export and Exit.
 //!
 //! The component owns only trim UI state: mark pairs, selected cut ranges,
 //! and small edit/delete chips. Playback, seeking, mpv, and export stay in the
@@ -73,8 +73,6 @@ pub enum TrimBarInput {
     SetDuration(f64),
     /// Set live playhead time.
     SetPlayhead(f64),
-    /// Mark at this exact time (a key that reads the position from the player).
-    Mark(f64),
     /// Mark the current playhead.
     MarkHere,
     /// Delete one segment.
@@ -188,7 +186,6 @@ impl Component for TrimBar {
         root
     }
 
-    // shape: declares a view
     fn init(
         TrimBarInit { labels, css_class }: Self::Init,
         root: Self::Root,
@@ -323,9 +320,6 @@ impl Component for TrimBar {
             TrimBarInput::SetPlayhead(playhead) => {
                 self.playhead = playhead;
                 return;
-            }
-            TrimBarInput::Mark(time) => {
-                self.cuts.mark(time);
             }
             TrimBarInput::MarkHere => {
                 self.cuts.mark(self.playhead);

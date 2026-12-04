@@ -51,6 +51,7 @@ mod actions;
 mod adjustments;
 mod component;
 mod dialogs;
+mod edit;
 mod export;
 mod header_buttons;
 mod idle_wallpaper;
@@ -61,13 +62,13 @@ mod menus;
 mod mpris;
 mod osd;
 mod panel;
+pub(crate) use panel::panel_holding;
 mod playback;
 pub(crate) use playback::is_remote_uri;
 mod playlist_panel;
 mod render;
 mod state_access;
 mod stored_urls;
-mod trim;
 mod tv;
 
 pub use input::{VideoShellInput, mark_opening_files, send_to_shell};
@@ -97,10 +98,10 @@ pub struct VideoShell {
     /// IPTV browser (providers / channels / favorites). Presented in a dialog
     /// from the header button; emits play intents routed to mpv.
     iptv: Controller<VideoIptvBrowser>,
-    /// Main video overlay; owns the welcome screen child (added/removed).
+    /// Main video overlay; owns the welcome screen child.
     main_overlay: gtk::Overlay,
-    /// Centered welcome screen shown when nothing is loaded; `None` once hidden.
-    welcome_overlay: RefCell<Option<gtk::Box>>,
+    /// Centered welcome screen, shown while nothing plays.
+    welcome_overlay: gtk::Box,
     /// Paths of the mpv playlist, in load order. Kept to detect when a sidebar
     /// `PlayFromList` reuses the already-loaded list (jump in place) versus a new
     /// folder (reload), and to resolve a `RemoveEntry` path to its mpv index.
@@ -169,18 +170,13 @@ pub struct VideoShell {
     aspect_snap: Rc<AspectSnap>,
     /// Subtitles kept above the controls while they show.
     subtitle_lift: Rc<SubtitleLift>,
+    /// The subtitle options' steps by ear, offered while the video plays.
+    speech_steps: crate::video::ui::track_options::SpeechSteps,
     /// Leaves the shell input slot on drop, so a closed host module does not
     /// keep the Relm4 component alive.
     _shell_input: big_media_runtime::app::ShellInputRegistration<relm4::Sender<VideoShellInput>>,
-    /// Interactive trim bar (bottom overlay), shown only in trim mode.
-    trim: Controller<big_player_ui::trim_bar::TrimBar>,
-    /// "Play only the marked cuts" toggle state.
-    trim_play_selection: Rc<Cell<bool>>,
-    /// Sorted `(start, end)` cut ranges; drives play-selection looping.
-    trim_ranges: Rc<RefCell<Vec<(f64, f64)>>>,
-    /// True while interactive trim mode is active. Shared (`Rc`) with the OSD pin
-    /// and the trim key controller.
-    trim_active: Rc<Cell<bool>>,
+    /// Edit mode: the marked parts, the edit bar, tools and header.
+    edit: edit::EditMode,
     /// MPRIS2 service, inactive without a session bus.
     mpris: big_media_app::mpris::Mpris,
     /// Snapshot the MPRIS service polls, mirrored from mpv events.

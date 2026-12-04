@@ -168,11 +168,6 @@ impl ItemPresenter for TreePresenter {
         out.accessible_description = (!said.is_empty()).then(|| said.join(", "));
     }
 
-    fn tooltip(&self, _position: u32, item: &glib::Object) -> Option<String> {
-        let node = item.downcast_ref::<BrowserNode>()?;
-        (node.kind() != BrowserNodeKind::Divider).then(|| node.label())
-    }
-
     fn drag_content(&self, positions: &[u32]) -> Option<gdk::ContentProvider> {
         let view = self.view.borrow().upgrade()?;
         let model = view.model()?;

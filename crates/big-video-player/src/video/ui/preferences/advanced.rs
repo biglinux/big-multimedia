@@ -2,6 +2,7 @@
 //! The defaults suit almost everyone, and the page says so up front.
 
 use adw::prelude::*;
+use big_gtk_kit::file_dialog::FileRequest;
 use std::sync::Arc;
 
 use crate::i18n::i18n;
@@ -9,8 +10,8 @@ use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
 
 use super::{
-    add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row, add_spin_int_row,
-    add_switch_row, live, live_str,
+    PathRowSpec, add_combo_row, add_entry_row, add_index_combo_row, add_spin_double_row,
+    add_spin_int_row, add_switch_row, live, live_str, path_row,
 };
 
 /// Build the page. The returned closure re-reads the per-scene HDR row, which a
@@ -20,8 +21,6 @@ pub(super) fn page(
     mpv: Option<&Arc<MpvBackend>>,
 ) -> (adw::PreferencesPage, impl Fn() + 'static) {
     let page = adw::PreferencesPage::builder()
-        .title(i18n("Advanced"))
-        .icon_name("preferences-other-symbolic")
         .description(i18n(
             "Technical options for experienced users. The defaults work well for most videos and computers.",
         ))
@@ -33,6 +32,7 @@ pub(super) fn page(
     page.add(&hdr);
     page.add(&color_group(settings, mpv));
     page.add(&cache_group(settings, mpv));
+    page.add(&picture_subtitles_group(settings, mpv));
     page.add(&extras_group(settings, mpv));
     page.add(&custom_group(settings, mpv));
     page.add(&mpv_options_group(settings));
@@ -116,21 +116,33 @@ fn color_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Prefe
     let group = adw::PreferencesGroup::builder()
         .title(i18n("Color Management"))
         .description(i18n(
-            "Uses a monitor color profile (ICC) for accurate colors. Enter the path to an .icc or .icm file and press Enter; leave it empty to turn this off.",
+            "A color profile (ICC) made for your screen shows colors as they were meant to look",
         ))
         .build();
-    add_applied_entry_row(
-        &group,
-        &i18n("Profile File"),
+    let profile_row = path_row(
+        PathRowSpec {
+            title: i18n("Screen Color Profile"),
+            unset: i18n("None"),
+            choose_icon: "document-open-symbolic",
+            choose_tooltip: i18n("Choose Profile File"),
+            clear_tooltip: i18n("Stop Using the Profile"),
+            request: || {
+                FileRequest::open_file()
+                    .titled(i18n("Screen Color Profile"))
+                    .starting_in("/usr/share/color/icc")
+                    .offering_suffixes(i18n("Color profiles"), &["icc", "icm"])
+            },
+        },
         keys::ICC_PROFILE,
         settings,
         live_str(mpv, MpvBackend::set_icc_profile),
     );
+    group.add(&profile_row);
     let intent_mpv = mpv.cloned();
-    add_index_combo_row(
+    let intent_row = add_index_combo_row(
         &group,
         &i18n("Rendering Intent"),
-        "",
+        &i18n("Used only with a profile"),
         &[
             &i18n("Perceptual"),
             &i18n("Relative"),
@@ -145,6 +157,15 @@ fn color_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Prefe
             }
         },
     );
+    // The row's subtitle changes with every stored profile.
+    profile_row
+        .bind_property("subtitle", &intent_row, "sensitive")
+        .transform_to({
+            let settings = settings.clone();
+            move |_, _: Option<String>| Some(!settings.get_string(keys::ICC_PROFILE).is_empty())
+        })
+        .sync_create()
+        .build();
     group
 }
 
@@ -215,6 +236,37 @@ fn cache_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Prefe
     group
 }
 
+fn picture_subtitles_group(
+    settings: &Settings,
+    mpv: Option<&Arc<MpvBackend>>,
+) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder()
+        .title(i18n("Picture Subtitles"))
+        .description(i18n("DVD and Blu-ray subtitles are images instead of text"))
+        .build();
+    add_spin_double_row(
+        &group,
+        &i18n("Smooth Edges"),
+        &i18n("Blurs pixelated letters slightly; 0 turns it off"),
+        keys::SUB_GAUSS,
+        0.0,
+        3.0,
+        0.1,
+        1,
+        settings,
+        live(mpv, MpvBackend::set_sub_gauss),
+    );
+    add_switch_row(
+        &group,
+        &i18n("Show in Gray"),
+        &i18n("Replaces colored subtitles with gray ones"),
+        keys::SUB_GRAY,
+        settings,
+        live(mpv, MpvBackend::set_sub_gray),
+    );
+    group
+}
+
 fn extras_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title(i18n("Other"))
@@ -276,7 +328,7 @@ fn custom_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Pref
             move |shaders: &str| {
                 if let Some(mpv) = &mpv {
                     mpv.set_glsl_shaders(shaders);
-                    crate::video::ui::filters::apply_saved_enhancements(mpv, &settings);
+                    crate::video::ui::filters::apply_saved_enhancement(mpv, &settings);
                 }
             }
         },

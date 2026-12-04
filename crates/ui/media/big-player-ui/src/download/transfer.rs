@@ -46,10 +46,12 @@ pub fn download_file(
     let mut file = std::fs::File::create(stage.path()).map_err(|e| e.to_string())?;
     let mut chunk = vec![0_u8; 64 * 1024];
     while !progress.cancelled.load(Ordering::Relaxed) {
-        let read = download_response
-            .reader
-            .read(&mut chunk)
-            .map_err(|error| error.to_string())?;
+        let read = match download_response.reader.read(&mut chunk) {
+            Ok(read) => read,
+            // A signal stopped the read before any byte came: read again.
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error.to_string()),
+        };
         if read == 0 {
             break;
         }
