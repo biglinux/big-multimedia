@@ -15,20 +15,19 @@ use std::sync::atomic::AtomicBool;
 
 use crate::media::iptv::keyring::{SecretService, Vault};
 use adw::prelude::*;
-use big_relm4_components::feedback::tooltip;
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_relm4_components::input::entry_row;
-use big_relm4_components::layout::{
-    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
-    preferences::BigPreferencesGroupSpec,
-};
-use big_relm4_components::list::bounded_list_box::{
+use big_gtk_kit::tooltip;
+use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
+use big_media_widgets::list::bounded_list_box::{
     BigBoundedListBox, BigBoundedListBoxSpec, clear_list_box_rows,
 };
-use big_relm4_components::list::detail_row::{BigDetailRow, BigDetailRowSpec};
-use big_relm4_components::list::editable_action_row::{
+use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
+use big_media_widgets::list::editable_action_row::{
     BigEditableActionRow, BigEditableActionRowSpec,
+};
+use big_relm4_components::input::entry_row;
+use big_relm4_components::layout::{
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 use gtk::glib;
 use relm4::ComponentSender;
@@ -92,7 +91,9 @@ pub(super) fn present_providers_dialog(
 
     let sender = sender.clone();
     dialog.connect_closed(move |_| {
-        sender.input(VideoIptvBrowserInput::ProvidersChanged);
+        let _ = sender
+            .input_sender()
+            .send(VideoIptvBrowserInput::ProvidersChanged);
     });
     dialog.present();
 }
@@ -427,10 +428,8 @@ impl ProviderFormInputs {
         let xtream_group = BigPreferencesGroupSpec::untitled().build();
         let server_row = entry_row::build(adw::EntryRow::builder().title(i18n("Server URL")));
         let username_row = entry_row::build(adw::EntryRow::builder().title(i18n("Username")));
-        let password_row = big_gtk_kit::password::password_row(
-            adw::PasswordEntryRow::builder().title(i18n("Password")),
-        );
-        entry_row::name_by_title(&password_row);
+        let password_row =
+            entry_row::password(adw::PasswordEntryRow::builder().title(i18n("Password")));
         xtream_group.add(&server_row);
         xtream_group.add(&username_row);
         xtream_group.add(&password_row);

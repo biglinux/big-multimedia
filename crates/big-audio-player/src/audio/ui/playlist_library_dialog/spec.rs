@@ -6,7 +6,7 @@ use crate::i18n::i18n;
 use super::super::track_count_duration_text;
 use super::PlaylistLibraryDialogOutput;
 use big_media_runtime::i18n::gettext_noop;
-use big_relm4_components::layout::name_prompt::BigNamePromptSpec;
+use big_media_widgets::layout::name_prompt::BigNamePromptSpec;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct PlaylistLibraryWindowSpec {

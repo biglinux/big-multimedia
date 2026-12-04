@@ -93,6 +93,11 @@ impl CutList {
         self.cuts.len() != before
     }
 
+    /// Drop the pending mark, keeping the cuts.
+    pub fn cancel_pending(&mut self) {
+        self.pending = None;
+    }
+
     /// Drop every cut and the pending mark.
     pub fn clear(&mut self) {
         self.cuts.clear();

@@ -10,8 +10,13 @@ cargo build --workspace --locked
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --locked --all-features
 scripts/check-media-surface-imports.sh
+python3 <big-gtk-kit checkout>/scripts/kit_revision.py --check
 ast-grep scan
 ```
+
+The kit's `scripts/kit_revision.py --check`, run from this repository's root,
+requires one big-gtk-kit revision in every manifest and lockfile, the fuzz
+workspace included, and a current fuzz lockfile.
 
 `ast-grep scan` runs the rules in `rules/`. Subprocesses take an argv array,
 never a shell command string: outside tests, a shell started as the program
@@ -138,7 +143,7 @@ bus on a session bus of their own, one at a time because each drives the default
 main context:
 
 ```sh
-dbus-run-session -- cargo test --locked -p big-app-kit -- --ignored --test-threads=1
+dbus-run-session -- cargo test --locked -p big-media-app -- --ignored --test-threads=1
 ```
 
 `secret_service_round_trip` stores, reads and deletes an item through
@@ -232,7 +237,7 @@ or apply callbacks. A shared validation closure holds weak widget references
 when those same widgets keep the closure in their signal handlers. Open URL and
 Go to Time validation callbacks keep the accept button weakly: the button's
 submit handler already owns the entry. A dialog that asks for one name uses
-`big_relm4_components::layout::name_prompt::prompt_name`;
+`big_media_widgets::layout::name_prompt::prompt_name`;
 `closed_prompts_finalize_their_entry_and_buttons` checks 50 closes.
 
 Filter apply closures hold their adjustment or dropdown weakly: those controls
@@ -295,7 +300,7 @@ Display CSS registered for a player or control uses
 reference independently of the local provider variable, so the registration is
 removed when its widget dies. CSS rewritten while the widget lives (palettes,
 high contrast, the idle background) goes in a
-`big_relm4_components::theme::CssSlot`, which registers once on that kit
+`big_media_widgets::theme::CssSlot`, which registers once on that kit
 function and replaces its rules in place: a cached provider prevents stacking
 within one window but is not released when the window closes.
 
@@ -312,8 +317,8 @@ owns a window reference independently of Relm4;
 - Password rows go through `big_gtk_kit::password::password_row`; libadwaita
   1.9 otherwise keeps the buffer, and the password in it, alive after the row.
 - Entry rows go through `big_relm4_components::input::entry_row::build`, and
-  password rows through its `name_by_title`: libadwaita 1.9 labels an entry
-  row by both of its title labels, so a screen reader reads the title twice.
+  password rows through its `password`: libadwaita 1.9 labels an entry row by
+  both of its title labels, so a screen reader reads the title twice.
 - Dialogs and alerts come from `big_gtk_kit::dialog::Dialog` and
   `big_gtk_kit::alert::Alert`, which present a closed one again: libadwaita
   1.9 keeps three breakpoints for every dialog it presents. A handler
@@ -341,14 +346,15 @@ and closing the dialog while the query runs must not retain its widget tree.
 
 ## Measuring leaks
 
-`scripts/leak-sweep.py` opens and closes the video player's dialogs through
-AT-SPI actions and fails on GObjects retained per cycle. It extends the sweep
-of gtk4-leak-guard; point `GTK4_LEAK_GUARD` at a checkout and run it inside an
-isolated accessible session after building the player:
+`scripts/leak-surfaces/video.toml` opens and closes the video player's dialogs
+through AT-SPI actions, and big-gtk-kit's sweep fails on GObjects retained per
+cycle. Run it from a big-gtk-kit checkout, in its isolated accessible session,
+after building the player:
 
 ```sh
 cargo build --locked -p big-video-player
-GTK4_LEAK_GUARD=../gtk4-leak-guard python3 scripts/leak-sweep.py scripts/leak-surfaces/video.toml
+KIT=../big-gtk-kit
+"$KIT"/tools/headless-gate.sh --accessible python3 "$KIT"/tools/sweep/leak_sweep.py scripts/leak-surfaces/video.toml
 ```
 
 `app-action` steps check that the action opens a new accessible surface. The
@@ -360,7 +366,7 @@ cycles. It records the player's PID before exec and checks `/proc/PID/exe`
 rather than finding the player by command line, and closes the actual surface
 before sampling. Its CSV columns are phase, time, Anonymous KiB and Pss KiB.
 
-`relation_probe` and `component_probe` in `big-relm4-components` are 5/25-cycle
+`relation_probe` and `component_probe` in `big-media-widgets` are 5/25-cycle
 heaptrack workloads. Build them with
 `CARGO_PROFILE_RELEASE_DEBUG=true CARGO_PROFILE_RELEASE_STRIP=false` and run
 `heaptrack --record-only` inside the isolated session. The players export

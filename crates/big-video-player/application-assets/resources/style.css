@@ -70,12 +70,89 @@ menubutton.osd-btn {
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0,0,0,0.4);
 }
-/* Trim toolbar: a flat, transparent row docked directly above the transport so
-   it sits IN the existing bottom controls (same surface as the seek bar +
-   buttons), NOT a separate dark card. No own background: it inherits the
-   controls surface. */
-.video-trim-bar {
-  padding: 4px 14px 0 14px;
+/* Edit mode: the parts on the thumbnail strip in the accent color, or in
+   the destructive one when saving removes them; the handles are the edges. */
+part-strip {
+  border-radius: 6px;
+  background-color: alpha(black, 0.35);
+}
+part-strip > part {
+  border-top: 2px solid var(--accent-bg-color);
+  border-bottom: 2px solid var(--accent-bg-color);
+}
+part-strip > part.selected {
+  box-shadow: inset 0 0 0 2px var(--accent-bg-color);
+}
+part-strip > handle {
+  min-width: 12px;
+  border-radius: 4px;
+  background-color: alpha(var(--accent-bg-color), 0.55);
+}
+part-strip > handle.selected {
+  background-color: var(--accent-bg-color);
+}
+part-strip.remove > part {
+  background-color: alpha(var(--destructive-bg-color), 0.3);
+  border-color: var(--destructive-bg-color);
+}
+part-strip.remove > part.selected {
+  box-shadow: inset 0 0 0 2px var(--destructive-bg-color);
+}
+part-strip.remove > handle {
+  background-color: alpha(var(--destructive-bg-color), 0.55);
+}
+part-strip.remove > handle.selected {
+  background-color: var(--destructive-bg-color);
+}
+part-strip > handle:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+.tool-rail {
+  padding: 4px;
+}
+/* Cutting: New Cut, Cut Silences and the count of cuts share one tint so
+   the eye finds them together; pressed or working, they fill with it. */
+button.cut-button {
+  background-color: alpha(var(--accent-bg-color), 0.3);
+  box-shadow: inset 0 0 0 1px var(--accent-bg-color);
+}
+button.cut-button:hover {
+  background-color: alpha(var(--accent-bg-color), 0.42);
+}
+button.cut-button image {
+  color: var(--accent-color);
+}
+button.cut-button:checked {
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+button.cut-button:checked image {
+  color: inherit;
+}
+/* The cut being marked runs from its start to the playhead. */
+part-strip > part.pending {
+  background-color: alpha(var(--accent-bg-color), 0.3);
+  border-left: 2px solid var(--accent-bg-color);
+}
+/* A cut's number, on the strip and in the Cuts card. */
+.cut-number {
+  min-width: 16px;
+  margin: 3px;
+  border-radius: 999px;
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+part-strip.remove .cut-number,
+.cut-list > row.remove .cut-number {
+  background-color: var(--destructive-bg-color);
+  color: var(--destructive-fg-color);
+}
+.cut-list > row.selected {
+  box-shadow: inset 4px 0 var(--accent-bg-color);
+}
+.cut-list > row.remove.selected {
+  box-shadow: inset 4px 0 var(--destructive-bg-color);
 }
 
 /* Sidebar resizable drag handle */
@@ -361,4 +438,93 @@ progressbar.queue-watched > trough > progress {
 .osd-btn > button:focus-visible {
   outline: 2px solid @accent_color;
   outline-offset: 2px;
+}
+
+/* ── Subtitles and Audio menus ── */
+.track-menu .menu-row {
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+/* ── Subtitle and audio options dialogs ── */
+subtitle-preview {
+  border-radius: var(--r-card, 12px);
+}
+.style-tile {
+  padding: 0;
+  background: none;
+}
+.style-tile subtitle-preview {
+  border-radius: var(--r-ctl, 9px);
+}
+.style-tile:checked subtitle-preview {
+  box-shadow: 0 0 0 2px var(--window-bg-color), 0 0 0 4px var(--accent-bg-color);
+}
+.tile-check {
+  padding: 4px;
+  border-radius: 50%;
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+  -gtk-icon-size: 12px;
+}
+.swatch-choice {
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: none;
+}
+.swatch-choice:checked {
+  box-shadow: inset 0 0 0 2px var(--accent-bg-color);
+}
+.sync-card {
+  padding: 24px 24px 16px;
+}
+.sync-card > box:first-child {
+  margin-bottom: 4px;
+}
+sync-ruler > .needle,
+sync-ruler > .offset-band {
+  border-radius: 2px;
+  background-color: var(--accent-bg-color);
+}
+
+/* While a sync ruler moves, the dialog steps aside: no dimming, and only the
+   ruler's card stays, so the video and its subtitles show through. */
+dialog.track-options.peek floating-sheet > dimming {
+  opacity: 0;
+}
+dialog.track-options.peek floating-sheet > sheet {
+  background: none;
+  box-shadow: none;
+  outline: none;
+}
+dialog.track-options.peek .peek-hide {
+  opacity: 0;
+}
+dialog.track-options.peek .sync-card {
+  background-color: var(--popover-bg-color);
+  color: var(--popover-fg-color);
+}
+
+/* ── Settings panel pages ── */
+.look-tile {
+  padding: 0;
+  background: none;
+}
+.look-scene {
+  border-radius: var(--r-ctl, 9px);
+}
+.look-tile:checked .look-scene {
+  box-shadow: 0 0 0 2px @window_bg_color, 0 0 0 4px var(--accent-bg-color);
+}
+/* Each tile shows the frame as its look would: close to mpv's equalizer. */
+.look-vivid {
+  filter: saturate(1.35) contrast(1.1);
+}
+.look-cinema {
+  filter: saturate(0.85) contrast(1.15) brightness(0.95);
+}
+.look-brighter {
+  filter: brightness(1.12) saturate(1.05);
 }

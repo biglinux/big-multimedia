@@ -13,7 +13,7 @@ use super::video_shell::{VideoShell, VideoShellInput};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::ScreenshotRequestError;
 use big_media_components::time::playback_time;
-use big_relm4_components::layout::name_prompt::{BigNamePromptSpec, prompt_name};
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
 
 /// mpv took the request but did not save the picture; `error` says why.
 pub(crate) fn screenshot_not_saved_message(error: &str) -> String {
@@ -136,7 +136,7 @@ impl VideoShell {
                 }
                 Err(_) => i18n("The screenshot was not saved because of an unexpected error"),
             };
-            let _ = input.send(VideoShellInput::ScreenshotFailed(message));
+            let _ = input.send(VideoShellInput::Notify(message));
         });
     }
 
@@ -176,6 +176,6 @@ pub(super) fn show_screenshot_result(
         i18n("Screenshot saved; disk synchronization could not be confirmed")
     };
     notice.show_action(&message, &i18n("Open"), move || {
-        big_app_kit::desktop::open_file(&path);
+        big_media_app::desktop::open_file(&path);
     });
 }

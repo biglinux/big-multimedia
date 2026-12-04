@@ -1,15 +1,107 @@
 use super::input::shell_input_sender;
 use super::playback::is_remote_uri;
 use super::*;
-use big_relm4_components::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_relm4_components::layout::{
+use crate::video::ui::preferences::OpenAt;
+use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
+use big_media_widgets::layout::{
     dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::{BigDialogPage, focus_when_shown},
     name_prompt::{BigNamePromptSpec, prompt_name},
+};
+use big_relm4_components::layout::{
+    dialog_page::{BigDialogPage, focus_when_shown},
     preferences::BigPreferencesGroupSpec,
 };
 
 impl VideoShell {
+    /// The subtitle options over the video, its preview drawn on the video
+    /// as it plays; `from_preferences` when Preferences closed to show them,
+    /// which then come back at Subtitles.
+    pub(super) fn show_subtitle_options(
+        &mut self,
+        page: crate::video::ui::track_options::SubtitlePage,
+        from_preferences: bool,
+        sender: &ComponentSender<Self>,
+    ) {
+        let Some(mpv) = self.mpv.borrow().clone() else {
+            return;
+        };
+        self.close_panel(sender);
+        let (steps, dialog) = crate::video::ui::track_options::present_subtitle_options(
+            self.main_overlay.upcast_ref(),
+            &mpv,
+            &self.settings,
+            self.video_paintable(),
+            self.video_still(),
+            page,
+            Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
+        );
+        self.speech_steps = steps;
+        if from_preferences {
+            // leak-guard: allow(closed-unparent) This is AdwDialog, not GtkPopover.
+            dialog.connect_closed(|_| {
+                super::send_to_shell(VideoShellInput::ShowSubtitlePreferences);
+            });
+        }
+    }
+
+    /// The playing video as a paintable that follows each frame: the first
+    /// video layer shown over the overlay's background, or the picture inside
+    /// the offload backend's `GraphicsOffload`, drawn without its subsurface.
+    pub(super) fn video_paintable(&self) -> Option<gtk::gdk::Paintable> {
+        big_gtk_kit::widget_tree::children(&self.main_overlay)
+            .filter(gtk::prelude::WidgetExt::is_visible)
+            .find_map(|layer| {
+                if layer.is::<gtk::GLArea>() || layer.is::<gtk::Picture>() {
+                    return Some(layer);
+                }
+                big_gtk_kit::widget_tree::descendants(&layer)
+                    .find_map(|widget| widget.downcast::<gtk::GraphicsOffload>().ok())
+                    .and_then(|offload| offload.child())
+            })
+            .map(|surface| gtk::WidgetPaintable::new(Some(&surface)).upcast())
+    }
+
+    /// A still of the playing video, rendered now into a texture of its own:
+    /// a snapshot that only refers to the offload backend's frame drew black
+    /// when taken while the video played.
+    pub(super) fn video_still(&self) -> Option<gtk::gdk::Paintable> {
+        // Wide enough for the style and look tiles on a scale-2 screen.
+        const STILL_WIDTH: f64 = 480.0;
+        let video = self.video_paintable()?;
+        let (width, height) = (
+            f64::from(video.intrinsic_width()),
+            f64::from(video.intrinsic_height()),
+        );
+        if width <= 0.0 || height <= 0.0 {
+            return None;
+        }
+        let scale = (STILL_WIDTH / width).min(1.0);
+        let snapshot = gtk::Snapshot::new();
+        video.snapshot(&snapshot, width * scale, height * scale);
+        let frame = snapshot.to_node()?;
+        let renderer = self.main_overlay.native()?.renderer()?;
+        Some(renderer.render_texture(frame, None).upcast())
+    }
+
+    /// The audio options over the video: equalizer and sound sync.
+    pub(super) fn show_audio_options(
+        &mut self,
+        page: crate::video::ui::track_options::AudioPage,
+        sender: &ComponentSender<Self>,
+    ) {
+        let Some(mpv) = self.mpv.borrow().clone() else {
+            return;
+        };
+        self.close_panel(sender);
+        crate::video::ui::track_options::present_audio_options(
+            self.main_overlay.upcast_ref(),
+            &mpv,
+            &self.settings,
+            page,
+            Rc::new(|| super::send_to_shell(VideoShellInput::RefreshAdjustments)),
+        );
+    }
+
     /// "Play on a TV", the settings panel's page: hand the loaded video,
     /// at its current position, to a Chromecast or DLNA TV, pausing it here once the
     /// TV plays.
@@ -124,11 +216,18 @@ impl VideoShell {
             log::warn!("video open-file dialog ignored before shell input registration");
             return;
         };
-        FilePicker::new(i18n("Open Video"))
-            .filter(&i18n("Video files"), VIDEO_EXTENSIONS)
-            .filter(&i18n("Playlist files"), PLAYLIST_EXTENSIONS)
-            .pattern_filter(&i18n("All files"), &["*"])
-            .open_multiple(root, move |paths| {
+        big_gtk_kit::file_dialog::present_multiple(
+            Some(root.upcast_ref::<gtk::Window>()),
+            big_gtk_kit::file_dialog::FileRequest::open_files()
+                .titled(i18n("Open Video"))
+                .offering_suffixes(i18n("Video files"), VIDEO_EXTENSIONS)
+                .offering_suffixes(i18n("Playlist files"), PLAYLIST_EXTENSIONS)
+                .offering(i18n("All files"), &["*"]),
+            move |answer| {
+                let paths = big_gtk_kit::file_dialog::local_paths(answer);
+                if paths.is_empty() {
+                    return;
+                }
                 let strs: Vec<String> = paths
                     .into_iter()
                     .map(|p| p.to_string_lossy().into_owned())
@@ -136,7 +235,8 @@ impl VideoShell {
                 if !strs.is_empty() {
                     let _ = sender.send(VideoShellInput::OpenFiles(strs));
                 }
-            });
+            },
+        );
     }
 
     /// Present the open-URL entry dialog → `open_files([url])`. Validates the URL
@@ -260,18 +360,40 @@ impl VideoShell {
         dialog.present();
     }
 
-    /// Open the categorized preferences window bound to the live settings + mpv
-    /// backend (rows persist + apply mpv properties live).
+    /// Open the preferences window at General.
     pub(super) fn show_preferences(&self, root: &adw::ApplicationWindow) {
+        self.open_preferences(root, OpenAt::General);
+    }
+
+    /// Open the preferences window at Subtitles.
+    pub(super) fn show_subtitle_preferences(&self, root: &adw::ApplicationWindow) {
+        self.open_preferences(root, OpenAt::Subtitles);
+    }
+
+    /// Open the preferences window bound to the live settings and mpv backend:
+    /// rows persist and apply mpv properties live, and an appearance change
+    /// re-applies the OSD CSS through the shell's theme slot and the header and
+    /// bottom bar button zones.
+    fn open_preferences(&self, root: &adw::ApplicationWindow, open_at: OpenAt) {
         let mpv = self.mpv.borrow().as_ref().map(Arc::clone);
-        let dialog = crate::video::ui::preferences::show_preferences(
+        let settings = self.settings.clone();
+        let theme = self.theme.clone();
+        let button_layout = self.controls.model().button_layout();
+        let header_buttons = self.header_buttons.clone();
+        let window = crate::video::ui::preferences::show_preferences(
             root,
             &self.settings,
             mpv,
+            open_at,
             || {
                 if let Some(sender) = shell_input_sender() {
                     let _ = sender.send(VideoShellInput::VolumeMaxChanged);
                 }
+            },
+            move || {
+                crate::video::ui::appearance::apply_appearance(&settings, &theme);
+                button_layout.apply_settings(&settings);
+                header_buttons.apply_settings(&settings);
             },
             |preferences| {
                 // The preferences show the old values after a reset, so close them.
@@ -284,25 +406,11 @@ impl VideoShell {
             },
         );
         if let Some(sender) = shell_input_sender() {
-            dialog.connect_closed(move |_| {
+            window.connect_close_request(move |_| {
                 let _ = sender.send(VideoShellInput::PreferencesClosed);
+                glib::Propagation::Proceed
             });
         }
-    }
-
-    /// Open the appearance dialog (palette + OSD layout + button-layout editor).
-    /// `on_changed` re-applies the OSD CSS live through the shell's theme slot
-    /// and reapplies the header and bottom bar button zones.
-    pub(super) fn show_appearance(&self, root: &adw::ApplicationWindow) {
-        let settings = self.settings.clone();
-        let theme = self.theme.clone();
-        let button_layout = self.controls.model().button_layout();
-        let header_buttons = self.header_buttons.clone();
-        crate::video::ui::appearance::show_appearance_dialog(root, &self.settings, move || {
-            crate::video::ui::appearance::apply_appearance(&settings, &theme);
-            button_layout.apply_settings(&settings);
-            header_buttons.apply_settings(&settings);
-        });
     }
 
     /// Reset the preferences and put them on the running player: mpv, the
@@ -336,21 +444,21 @@ impl VideoShell {
             log::warn!("video restore-defaults dialog ignored before shell input registration");
             return;
         };
-        let dialog = big_gtk_kit::alert::Alert::builder(Some(parent))
-            .heading(i18n("Restore Default Settings?"))
-            .body(i18n(
+        big_relm4_components::feedback::confirm::confirm_destructive(
+            Some(parent),
+            &i18n("Restore Default Settings?"),
+            &i18n(
                 "Settings and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Video Output, Audio Output and the custom mpv options take effect after reopening the player.",
-            ))
-            .default_response("cancel")
-            .close_response("cancel")
-            .build();
-        dialog.add_responses(&[("cancel", &i18n("Cancel")), ("restore", &i18n("Reset"))]);
-        dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
-        dialog.connect_response(Some("restore"), move |_, _| {
-            let _ = sender.send(VideoShellInput::RestoreDefaultsConfirmed);
-            on_confirmed();
-        });
-        dialog.present();
+            ),
+            &i18n("Reset"),
+            &i18n("Cancel"),
+            move |restore| {
+                if restore {
+                    let _ = sender.send(VideoShellInput::RestoreDefaultsConfirmed);
+                    on_confirmed();
+                }
+            },
+        );
     }
 }
 

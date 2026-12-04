@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use big_relm4_components::layout::name_prompt::BigNamePromptSpec;
+use big_media_widgets::layout::name_prompt::BigNamePromptSpec;
 
 use super::spec::{
     EmptyPlaylistStateSpec, PlaylistActionKind, PlaylistActionSpec, PlaylistLibraryWindowSpec,

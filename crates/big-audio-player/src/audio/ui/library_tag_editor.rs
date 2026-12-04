@@ -22,10 +22,9 @@ use gtk::glib;
 use relm4::ComponentSender;
 
 use big_media_components::player_chrome::spawn_blocking_result;
+use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::{
-    dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
-    preferences::BigPreferencesGroupSpec,
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
 use crate::db::models::Track;

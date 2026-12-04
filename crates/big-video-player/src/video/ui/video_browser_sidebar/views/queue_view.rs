@@ -172,7 +172,7 @@ fn build_queue_row(state: &Rc<BrowserState>) -> gtk::Box {
     text.append(&detail);
     row.append(&text);
 
-    let remove = big_relm4_components::feedback::tooltip::icon_button(
+    let remove = big_gtk_kit::tooltip::icon_button(
         "window-close-symbolic",
         &crate::i18n::i18n("Remove From Playlist"),
         &["flat", "circular", "queue-remove"],

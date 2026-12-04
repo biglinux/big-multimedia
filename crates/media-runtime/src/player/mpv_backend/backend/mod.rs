@@ -5,8 +5,9 @@ mod client;
 mod init_options;
 mod volume;
 
+pub(in crate::player::mpv_backend) use client::MpvClient;
 pub use client::MpvError;
-use client::{MpvClient, MpvEvent};
+use client::MpvEvent;
 use log::{debug, info};
 use std::collections::HashMap;
 use std::ffi::c_void;
@@ -50,6 +51,8 @@ struct PollState {
 
 impl PollState {
     fn reset_on_load(&mut self) {
+        // A clip that ends before the next sample still left idle in between.
+        self.idle = false;
         self.last_pos = -1.0;
         self.last_dur = -1.0;
         self.last_eof = false;
@@ -89,9 +92,10 @@ pub struct MpvBackend {
     pub(in crate::player::mpv_backend) screenshots: Arc<super::screenshots::Screenshots>,
     event_thread: Option<std::thread::JoinHandle<()>>,
     event_sender: async_channel::Sender<PlayerEvent>,
-    /// Userdata of mpv's wakeup callback. Dropped after Drop has run
-    /// mpv_terminate_destroy, the last point mpv can call it.
-    _wakeup: Box<SyncSender<()>>,
+    /// Userdata of mpv's wakeup callback, and the way this side wakes the
+    /// event loop. Dropped after Drop has run mpv_terminate_destroy, the last
+    /// point mpv can call it.
+    wakeup: Box<SyncSender<()>>,
     /// Tracks whether audio filters are currently set, so we can skip
     /// the expensive ao-reload when clearing an already-empty chain.
     pub(in crate::player::mpv_backend) has_af: AtomicBool,
@@ -102,10 +106,15 @@ pub struct MpvBackend {
     /// Scaled pixels added to `sub_margin_base` while controls cover the bottom.
     #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) sub_margin_lift: std::sync::atomic::AtomicI64,
+    /// Scaled pixels the second subtitle keeps below the top while a header
+    /// covers it.
+    #[cfg(feature = "video")]
+    pub(in crate::player::mpv_backend) secondary_sub_clearance: std::sync::atomic::AtomicI64,
 }
 
 // SAFETY: raw_mpv_handle points to an mpv_handle that lives as long as the
-// Arc<Mutex<MpvClient>>; mpv_command_async and mpv_wakeup are thread-safe on it.
+// Arc<Mutex<MpvClient>>; mpv_command_async, the call made on it off the lock, is
+// thread-safe.
 unsafe impl Send for MpvBackend {}
 unsafe impl Sync for MpvBackend {}
 
@@ -209,7 +218,7 @@ impl MpvBackend {
         let raw_mpv_handle = mpv.raw_handle();
         let (wake_sender, wake) = std::sync::mpsc::sync_channel(1);
         let wakeup = Box::new(wake_sender);
-        // SAFETY: the handle is live and `wakeup` outlives it (see `_wakeup`).
+        // SAFETY: the handle is live and `wakeup` outlives it (see the field).
         unsafe {
             mpv_sys::mpv_set_wakeup_callback(
                 raw_mpv_handle,
@@ -248,7 +257,7 @@ impl MpvBackend {
             screenshots,
             event_thread: Some(event_thread),
             event_sender: sender,
-            _wakeup: wakeup,
+            wakeup,
             has_af: AtomicBool::new(false),
             hwdec_before_filters: Mutex::new(None),
             #[cfg(feature = "video")]
@@ -258,13 +267,19 @@ impl MpvBackend {
             sub_margin_base: std::sync::atomic::AtomicI64::new(0),
             #[cfg(feature = "video")]
             sub_margin_lift: std::sync::atomic::AtomicI64::new(0),
+            #[cfg(feature = "video")]
+            secondary_sub_clearance: std::sync::atomic::AtomicI64::new(0),
         }
     }
 
     /// Make the event loop run a pass now, also when it waits with nothing loaded.
+    ///
+    /// Sent on the loop's own channel: mpv calls its wakeup callback for its
+    /// own events, and `mpv_wakeup` promises no call per request, so a wake
+    /// left to it could be lost and leave the loop, and Drop's join, waiting.
     pub(in crate::player::mpv_backend) fn wake_event_loop(&self) {
-        // SAFETY: mpv_wakeup is thread-safe and the handle is live until Drop.
-        unsafe { mpv_sys::mpv_wakeup(self.raw_mpv_handle) };
+        // Full means a wake is already pending, which is all this asks for.
+        let _ = self.wakeup.try_send(());
     }
 
     fn get_track_list_locked(mpv: &MpvClient) -> Result<Vec<TrackMetadata>, MpvError> {
@@ -293,6 +308,12 @@ impl MpvBackend {
             let external = mpv
                 .get_property::<String>(&format!("{prefix}/external"))
                 .is_ok_and(|value| value == "yes");
+            let external_filename = if external {
+                mpv.get_property::<String>(&format!("{prefix}/external-filename"))
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            };
             tracks.push(TrackMetadata {
                 id,
                 track_type,
@@ -301,6 +322,7 @@ impl MpvBackend {
                 selected,
                 codec,
                 external,
+                external_filename,
             });
         }
         Ok(tracks)
@@ -384,6 +406,8 @@ impl EventLoop {
         let mut poll = PollState {
             volume_changed: true,
             state_changed: true,
+            // mpv starts with nothing to play: only a later return to idle is news.
+            idle: true,
             ..PollState::default()
         };
         let mut events = Vec::with_capacity(80);
@@ -602,7 +626,11 @@ fn poll_properties(
     if !std::mem::take(&mut poll.state_changed) {
         return;
     }
-    poll.idle = mpv.get_property::<bool>("idle-active").unwrap_or(false);
+    let idle = mpv.get_property::<bool>("idle-active").unwrap_or(false);
+    if idle && !poll.idle {
+        events.push(PlayerEvent::Idle);
+    }
+    poll.idle = idle;
     if let Ok(dur) = mpv.get_property::<f64>("duration")
         && (dur - poll.last_dur).abs() > 0.1
     {

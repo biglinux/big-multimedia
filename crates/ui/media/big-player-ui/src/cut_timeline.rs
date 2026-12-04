@@ -62,11 +62,18 @@ pub fn install_cut_timeline_draw(
             f64::from(foreground.blue()),
             0.28,
         );
-        rounded_rect(cr, 0.0, track_top, width, track_height, radius);
+        big_relm4_components::shape::rounded_rectangle(
+            cr,
+            0.0,
+            track_top,
+            width,
+            track_height,
+            radius,
+        );
         let _ = cr.fill();
 
         cr.set_source_rgba(0.20, 0.52, 0.89, 0.95);
-        rounded_rect(
+        big_relm4_components::shape::rounded_rectangle(
             cr,
             0.0,
             track_top,
@@ -328,26 +335,6 @@ fn hit_body(segments: &[(u64, f64, f64)], x: f64, width: f64, duration: f64) -> 
         let x1 = (end / duration).clamp(0.0, 1.0) * width;
         (x > x0 && x < x1).then_some(*id)
     })
-}
-
-fn rounded_rect(cr: &gtk::cairo::Context, x: f64, y: f64, width: f64, height: f64, radius: f64) {
-    use std::f64::consts::PI;
-    if width <= 0.0 || height <= 0.0 {
-        return;
-    }
-    let radius = radius.min(width / 2.0).min(height / 2.0).max(0.0);
-    cr.new_sub_path();
-    cr.arc(x + width - radius, y + radius, radius, -PI / 2.0, 0.0);
-    cr.arc(
-        x + width - radius,
-        y + height - radius,
-        radius,
-        0.0,
-        PI / 2.0,
-    );
-    cr.arc(x + radius, y + height - radius, radius, PI / 2.0, PI);
-    cr.arc(x + radius, y + radius, radius, PI, 1.5 * PI);
-    cr.close_path();
 }
 
 #[cfg(test)]

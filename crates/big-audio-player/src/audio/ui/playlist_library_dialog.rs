@@ -15,19 +15,20 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
-use big_relm4_components::layout::{
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::layout::{
     dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    dialog_page::BigDialogPage,
     name_prompt::{prompt_name, trimmed_name},
-    preferences::BigPreferencesGroupSpec,
     secondary_window::secondary_window,
     sidebar_dialog::{BigSidebarDialog, BigSidebarDialogSpec},
-    widget_container::clear_box_children,
 };
-use big_relm4_components::list::{
+use big_media_widgets::list::{
     bounded_list_box::{BigBoundedListBox, BigBoundedListBoxSpec},
     navigation_row::{BigNavigationRow, BigNavigationRowSpec},
+};
+use big_relm4_components::layout::{
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
+    widget_container::clear_box_children,
 };
 use gtk::glib;
 use relm4::{Component, ComponentParts, ComponentSender};
@@ -384,8 +385,7 @@ fn build_playlist_row(
 
 /// Flat, vertically-centered icon button for an `ActionRow` suffix.
 fn suffix_button(icon: &str, tooltip: &str) -> gtk::Button {
-    let suffix_button =
-        big_relm4_components::feedback::tooltip::icon_button(icon, tooltip, &["flat"]);
+    let suffix_button = big_gtk_kit::tooltip::icon_button(icon, tooltip, &["flat"]);
     suffix_button.set_valign(gtk::Align::Center);
     suffix_button
 }

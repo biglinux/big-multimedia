@@ -1,4 +1,4 @@
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::rc::Rc;
 
 use adw::prelude::*;

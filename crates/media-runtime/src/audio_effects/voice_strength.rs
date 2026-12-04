@@ -4,7 +4,7 @@
 use crate::audio_effects;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -14,7 +14,7 @@ use big_audio_effects::noise_reduction::NoiseModel;
 /// Voice slider state kept by each player between slider events.
 pub struct VoiceStrength {
     active: Cell<bool>,
-    rebuild: RefCell<Option<gtk::glib::SourceId>>,
+    rebuild: big_gtk_kit::timer::OnceTimer,
 }
 
 impl VoiceStrength {
@@ -22,7 +22,7 @@ impl VoiceStrength {
     pub fn new(active: bool) -> Self {
         Self {
             active: Cell::new(active),
-            rebuild: RefCell::new(None),
+            rebuild: big_gtk_kit::timer::OnceTimer::new(),
         }
     }
 }
@@ -47,9 +47,7 @@ pub fn handle_voice_strength_changed(
 
     let is_active = strength > 0.0;
     let was_active = state.active.replace(is_active);
-    if let Some(source) = state.rebuild.take() {
-        big_gtk_kit::source::remove(source);
-    }
+    state.rebuild.cancel();
     let Some(mpv) = mpv else {
         return is_active;
     };
@@ -60,16 +58,11 @@ pub fn handle_voice_strength_changed(
         mpv.set_noise_strength(model, strength);
         let settings = settings.clone();
         let mpv = Arc::downgrade(mpv);
-        let pending = Rc::downgrade(state);
-        let source = gtk::glib::timeout_add_local_once(REBUILD_AFTER_SLIDER_REST, move || {
-            if let Some(state) = pending.upgrade() {
-                state.rebuild.take();
-            }
+        state.rebuild.arm(REBUILD_AFTER_SLIDER_REST, move || {
             if let Some(mpv) = mpv.upgrade() {
                 audio_effects::apply_voice_change(&settings, &mpv);
             }
         });
-        state.rebuild.replace(Some(source));
     }
     is_active
 }

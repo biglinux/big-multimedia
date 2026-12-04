@@ -6,11 +6,11 @@ use std::rc::Rc;
 use std::sync::{Arc, atomic::AtomicBool};
 
 use adw::prelude::*;
-use big_app_kit::remote_control::{self, RemoteHandlers, RemoteLabels, ServerHandle};
+use big_media_app::remote_control::{self, RemoteHandlers, RemoteLabels, ServerHandle};
 use big_media_data::i18n::{i18n, pi18n};
-use big_relm4_components::{
-    layout::{dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec},
-    list::navigation_row::{BigNavigationRow, BigNavigationRowSpec},
+use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
+use big_relm4_components::layout::{
+    dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
 };
 
 use super::qr::build_qr_widget;
@@ -205,13 +205,10 @@ fn replace_qr(parent: &gtk::Box, qr_payload: &str) {
 }
 
 fn clear_qr(parent: &gtk::Box) {
-    let mut child = parent.first_child();
-    while let Some(widget) = child {
-        let next = widget.next_sibling();
+    for widget in big_gtk_kit::widget_tree::children(parent) {
         if widget.is::<gtk::DrawingArea>() {
             parent.remove(&widget);
         }
-        child = next;
     }
 }
 

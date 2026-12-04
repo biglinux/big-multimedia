@@ -10,10 +10,10 @@ use std::cmp::Ordering;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_app_kit::mpris::PlaybackStatus;
 use big_item_view::{
     Column as ViewColumn, ColumnHeader, ColumnShows, Geometry, ItemContent, ItemPresenter, ItemView,
 };
+use big_media_app::mpris::PlaybackStatus;
 use gtk::{gdk, gio, glib};
 
 use crate::db::models::Track;
@@ -256,7 +256,7 @@ impl Columns {
 
     /// Saved widths, `key=width,…` as the settings keep them.
     pub(super) fn widths_spec(&self) -> Option<String> {
-        big_relm4_components::layout::column_persist::encode_column_width_entries(
+        big_media_widgets::layout::column_persist::encode_column_width_entries(
             self.order
                 .iter()
                 .map(|column| (column.key(), self.widths[column.id() as usize])),
@@ -395,10 +395,6 @@ impl ItemPresenter for TrackPresenter {
 
     fn title(&self, _position: u32, item: &glib::Object) -> String {
         track_of(item).map_or_default(|track| track.display_title().to_owned())
-    }
-
-    fn tooltip(&self, _position: u32, item: &glib::Object) -> Option<String> {
-        track_of(item).map(|track| track.file_path.clone())
     }
 
     fn drag_content(&self, positions: &[u32]) -> Option<gdk::ContentProvider> {
@@ -577,7 +573,8 @@ fn show_column_menu(
         actions.add_action(&action);
         menu.append(Some(&column.title()), Some(&format!("columns.{name}")));
     }
-    let popover = big_relm4_components::feedback::popover_menu::from_model(&menu);
+    let popover =
+        big_relm4_components::layout::hamburger_menu::popover_menu(Some(menu.upcast_ref()));
     popover.insert_action_group("columns", Some(&actions));
     popover.set_has_arrow(false);
     popover.set_parent(header);

@@ -10,7 +10,7 @@ use std::rc::Rc;
 /// appears with a retry action only when the store reports a failed or
 /// unconfirmed write.
 pub fn attach_save_status_banner(page: &adw::PreferencesPage, settings: &Settings) {
-    let banner = big_relm4_components::layout::media_window::plain_banner();
+    let banner = big_media_widgets::layout::media_window::plain_banner();
     banner.set_button_label(Some(&i18n("Retry Saving")));
     page.set_banner(Some(&banner));
     let store = settings.clone();
@@ -110,17 +110,15 @@ pub fn bind_write_drain_with_unsaved(
             let weak = window.downgrade();
             let waiting = deciding.clone();
             let approved = discard.clone();
-            let dialog = unsaved_dialog(window);
-            dialog.connect_response(None, move |_, response| {
+            ask_to_discard(window, move |discard| {
                 waiting.set(false);
-                if response == "discard" {
+                if discard {
                     approved.set(true);
                     if let Some(window) = weak.upgrade() {
                         window.close();
                     }
                 }
             });
-            dialog.present();
             glib::Propagation::Stop
         });
     });
@@ -170,22 +168,19 @@ fn wait_for_pending_work(window: &gtk::Window, deciding: &Rc<Cell<bool>>) {
 fn unsaved_changes() -> bool {
     Settings::any_unsaved() || big_media_data::deferred::any_unsaved()
 }
-fn unsaved_dialog(parent: &impl IsA<gtk::Widget>) -> big_gtk_kit::alert::Alert {
-    let body = i18n(
-        "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
+/// Ask over `parent` whether to go on without the unsaved changes; `answered`
+/// is told once, true for going on.
+fn ask_to_discard(parent: &impl IsA<gtk::Widget>, answered: impl FnOnce(bool) + 'static) {
+    big_relm4_components::feedback::confirm::confirm_destructive(
+        Some(parent),
+        &i18n("Some Changes Are Not Confirmed as Saved"),
+        &i18n(
+            "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
+        ),
+        &i18n("Continue Without Saved Changes"),
+        &i18n("Keep Open"),
+        answered,
     );
-    let dialog = big_gtk_kit::alert::Alert::builder(Some(parent))
-        .heading(i18n("Some Changes Are Not Confirmed as Saved"))
-        .body(body)
-        .build();
-    dialog.add_responses(&[
-        ("keep", &i18n("Keep Open")),
-        ("discard", &i18n("Continue Without Saved Changes")),
-    ]);
-    dialog.set_default_response(Some("keep"));
-    dialog.set_close_response("keep");
-    dialog.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
-    dialog
 }
 
 /// Run an owned, acknowledged operation off GTK. The operation outlives a
@@ -293,16 +288,11 @@ fn after_writes_inner(action: Box<dyn FnOnce()>, confirm: bool) {
                 .and_downcast::<gtk::Application>()
                 .and_then(|app| app.active_window());
             if let Some(parent) = parent {
-                let dialog = unsaved_dialog(&parent);
-                let action = Rc::new(RefCell::new(Some(action)));
-                dialog.connect_response(None, move |_, response| {
-                    if response == "discard"
-                        && let Some(action) = action.borrow_mut().take()
-                    {
+                ask_to_discard(&parent, move |discard| {
+                    if discard {
                         after_writes_inner(action, false);
                     }
                 });
-                dialog.present();
             } else {
                 log::warn!(
                     "system action cancelled: unconfirmed settings and no confirmation window"

@@ -1,7 +1,7 @@
 # big-media-components
 
 Media UI components and helpers shared by `big-audio-player` and
-`big-video-player`. Sits above `big-relm4-components` and `big-audio-effects`.
+`big-video-player`. Sits above `big-media-widgets`, big-gtk-kit's `big-relm4-components` and `big-audio-effects`.
 
 ## Modules
 
