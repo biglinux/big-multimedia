@@ -549,13 +549,16 @@ impl Component for VideoShell {
             &osd_areas,
         );
 
-        // Static idle background behind the welcome screen (gl surface hidden so
-        // it shows through). Shown below once the display is known; restored on
+        // Static idle background behind the welcome screen (video surfaces hidden
+        // so it shows through). Shown below once the display is known; restored on
         // the first `FileLoaded`. The blurred desktop wallpaper is fetched off
         // the main loop (idle_wallpaper::spawn_apply) and swapped in when ready.
+        let video_backend: Rc<RefCell<Option<VideoBackend>>> = Rc::new(RefCell::new(None));
         let idle_bg = Rc::new(IdleBackground {
             video_bg: video_bg.clone(),
             gl_area: gl_area.clone(),
+            sw_picture: sw_picture.clone(),
+            video_backend: video_backend.clone(),
             background: CssSlot::new(&video_bg, gtk::STYLE_PROVIDER_PRIORITY_USER + 2),
             blurred_path: RefCell::new(None),
             is_shown: Cell::new(false),
@@ -588,7 +591,6 @@ impl Component for VideoShell {
         let initial_volume = settings.video_volume_percent();
 
         let fast_render_context_slot: FastRenderContextSlot = Rc::new(RefCell::new(None));
-        let video_backend: Rc<RefCell<Option<VideoBackend>>> = Rc::new(RefCell::new(None));
         let video_start = VideoStart::default();
 
         // mpv/GL comes up when the CONTENT realizes (it needs only the display +

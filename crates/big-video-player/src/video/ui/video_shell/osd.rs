@@ -255,8 +255,8 @@ fn edge_clearance(pixels: i32, width: i32, height: i32, video: Option<(i64, i64)
     (f64::from(pixels) * SUBTITLE_MARGIN_UNITS / shown_height).ceil() as i64
 }
 
-/// Static idle background behind the welcome screen (no video loaded). The gl
-/// surface is hidden (opacity 0) so the `.idle-bg` box shows through. The base
+/// Static idle background behind the welcome screen (no video loaded). The
+/// video surfaces are hidden (opacity 0) so the `.idle-bg` box shows through. The base
 /// `.idle-bg` gradient (style.css) is the immediate look; once the desktop
 /// wallpaper has been detected + blurred ([`super::idle_wallpaper`]) a
 /// user-priority provider overrides it with the cached blurred image. No
@@ -264,8 +264,12 @@ fn edge_clearance(pixels: i32, width: i32, height: i32, video: Option<(i64, i64)
 pub(super) struct IdleBackground {
     /// The black bg box carrying the `.idle-bg` class (background target).
     pub(super) video_bg: gtk::Box,
-    /// The visible video surface (GLArea), hidden while idle.
+    /// The video surfaces, hidden while idle since the one in use holds the
+    /// last frame: the GLArea, the software picture, and the offload widget
+    /// most hardware draws with instead.
     pub(super) gl_area: gtk::GLArea,
+    pub(super) sw_picture: gtk::Picture,
+    pub(super) video_backend: Rc<RefCell<Option<VideoBackend>>>,
     /// User-priority blurred-wallpaper CSS; empty leaves the base `.idle-bg`
     /// gradient.
     pub(super) background: CssSlot,
@@ -282,7 +286,7 @@ pub(super) struct IdleBackground {
 }
 
 impl IdleBackground {
-    /// Show the idle background: hide the gl surface, add the `.idle-bg` class,
+    /// Show the idle background: hide the video surfaces, add the `.idle-bg` class,
     /// and apply the current background (blurred wallpaper if known, else the
     /// base gradient).
     pub(super) fn show(&self) {
@@ -290,9 +294,8 @@ impl IdleBackground {
         self.refresh();
     }
 
-    /// Hide the idle background: restore the gl surface opacity, drop the class,
-    /// and clear the wallpaper CSS. Without the gl opacity restore, video
-    /// stays invisible.
+    /// Hide the idle background: show the video surfaces again, drop the class,
+    /// and clear the wallpaper CSS.
     pub(super) fn hide(&self) {
         self.is_shown.set(false);
         self.refresh();
@@ -328,12 +331,16 @@ impl IdleBackground {
         );
     }
 
-    /// Cover the surface while the welcome screen is up or only the TV plays;
-    /// otherwise restore it. Without the gl opacity restore, video stays
-    /// invisible.
+    /// Cover the video surfaces while the welcome screen is up or only the TV
+    /// plays; otherwise show them, or the video stays invisible.
     fn refresh(&self) {
         let covered = self.is_shown.get() || self.tv_source.borrow().is_some();
-        self.gl_area.set_opacity(if covered { 0.0 } else { 1.0 });
+        let opacity = if covered { 0.0 } else { 1.0 };
+        self.gl_area.set_opacity(opacity);
+        self.sw_picture.set_opacity(opacity);
+        if let Some(VideoBackend::Offload(renderer)) = self.video_backend.borrow().as_ref() {
+            renderer.widget().set_opacity(opacity);
+        }
         if covered {
             self.video_bg.add_css_class("idle-bg");
             self.apply_background();

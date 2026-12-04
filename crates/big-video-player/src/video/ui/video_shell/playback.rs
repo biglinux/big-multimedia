@@ -133,9 +133,8 @@ impl VideoShell {
                 self.controls
                     .emit(VideoControlsBarInput::SetCurrentFile(preview_path));
                 self.hide_welcome_screen();
-                // First frame: drop the idle gradient and restore the gl surface
-                // (video stays invisible otherwise), then
-                // let the OSD auto-hide.
+                // First frame: drop the idle gradient and show the video
+                // surfaces again, then let the OSD auto-hide.
                 self.idle_bg.hide();
                 self.osd.is_welcome_visible.set(false);
                 self.osd.show_and_schedule_hide();
