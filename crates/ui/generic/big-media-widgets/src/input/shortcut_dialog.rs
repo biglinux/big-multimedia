@@ -4,7 +4,7 @@
 //! Keyboard shortcut editor dialog shell.
 
 use adw::prelude::*;
-use big_app_kit::keybindings::{
+use big_media_app::keybindings::{
     parse_custom, remove_custom_override, serialize_custom, set_custom_override,
 };
 use relm4::gtk;
@@ -192,7 +192,9 @@ impl BigShortcutDialog {
         });
 
         let toolbar_view = adw::ToolbarView::new();
-        toolbar_view.add_top_bar(&adw::HeaderBar::new());
+        toolbar_view.add_top_bar(&big_relm4_components::layout::window_handle::header_bar(
+            adw::HeaderBar::builder(),
+        ));
 
         let scroll = gtk::ScrolledWindow::builder().vexpand(true).build();
         let clamp = adw::Clamp::builder()
@@ -253,7 +255,7 @@ impl BigShortcutDialog {
 
 /// Wire every shortcut row to the shared shortcut-capture dialog.
 ///
-/// `big-app-kit` owns the pure accelerator serialization contract, while this
+/// `big-media-app` owns the pure accelerator serialization contract, while this
 /// component owns the rendered row activation and capture dialog lifecycle.
 /// After each reset or rebind, `on_serialized_changed` receives the full
 /// serialized custom-override string so apps can persist it in their settings.

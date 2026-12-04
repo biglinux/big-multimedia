@@ -1,9 +1,9 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_app_kit::file_dialogs::FilePicker;
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_gtk_kit::tooltip;
 use big_media_widgets::layout::sidebar_header::{BigSidebarHeader, BigSidebarHeaderSpec};
-use big_relm4_components::feedback::tooltip;
 use big_relm4_components::layout::hamburger_menu::popover_menu;
 use gtk::{gio, glib};
 
@@ -108,10 +108,17 @@ pub(crate) fn pick_folder(state: &Rc<BrowserState>) {
         return;
     };
     let state = state.clone();
-    FilePicker::new(i18n("Choose Video Folder")).select_folder(&window, move |folder| {
-        state.mode.set(SidebarMode::Files);
-        state.navigate_to_folder(&folder.to_string_lossy());
-    });
+    file_dialog::present(
+        Some(window.upcast_ref::<gtk::Window>()),
+        FileRequest::select_folder().titled(i18n("Choose Video Folder")),
+        move |answer| {
+            let Some(folder) = file_dialog::local_path(answer) else {
+                return;
+            };
+            state.mode.set(SidebarMode::Files);
+            state.navigate_to_folder(&folder.to_string_lossy());
+        },
+    );
 }
 
 /// Add picked files to the play queue (the shell appends them to mpv and pushes
@@ -121,9 +128,16 @@ pub(crate) fn add_files(state: &Rc<BrowserState>) {
         return;
     };
     let state = state.clone();
-    FilePicker::new(i18n("Add Video Files"))
-        .filter(&i18n("Video files"), playlist::VIDEO_EXTENSIONS)
-        .open_multiple(&window, move |paths| {
+    file_dialog::present_multiple(
+        Some(window.upcast_ref::<gtk::Window>()),
+        FileRequest::open_files()
+            .titled(i18n("Add Video Files"))
+            .offering_suffixes(i18n("Video files"), playlist::VIDEO_EXTENSIONS),
+        move |answer| {
+            let paths = file_dialog::local_paths(answer);
+            if paths.is_empty() {
+                return;
+            }
             let added: Vec<String> = paths
                 .into_iter()
                 .map(|p| p.to_string_lossy().into_owned())
@@ -135,7 +149,8 @@ pub(crate) fn add_files(state: &Rc<BrowserState>) {
                 .sender
                 .output(VideoBrowserSidebarOutput::Enqueue(added))
                 .ok();
-        });
+        },
+    );
 }
 
 /// Single overflow menu (hamburger) consolidating every secondary option, each

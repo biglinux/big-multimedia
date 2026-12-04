@@ -26,9 +26,10 @@ gdk = { version = "0.11", package = "gdk4" }
 pango = { version = "0.22", package = "pango" }
 big-media-runtime = { workspace = true, features = ["video"] }
 big-player-ui.workspace = true
-big-app-kit.workspace = true
+big-media-app.workspace = true
 big-relm4-components.workspace = true
 big-media-widgets.workspace = true
+big-image.workspace = true
 big-media-components.workspace = true
 relm4.workspace = true
 async-channel = "2.5"

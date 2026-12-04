@@ -1,6 +1,6 @@
-//! Video-player keybinding table. Core helpers live in `big-app-kit`.
+//! Video-player keybinding table. Core helpers live in `big-media-app`.
 
-pub use big_app_kit::keybindings::{
+pub use big_media_app::keybindings::{
     ShortcutDef, build_accel_map, display_accel, key_to_accel_string, resolve_accels,
 };
 

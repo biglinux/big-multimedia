@@ -57,8 +57,8 @@ impl BigSystemPowerAction {
     /// # Errors
     ///
     /// Returns the spawn error when `systemctl` cannot be started.
-    pub fn spawn_detached(self) -> Result<(), crate::subprocess::BigSubprocessError> {
-        crate::subprocess::BigSubprocessSpec::builder()
+    pub fn spawn_detached(self) -> Result<(), big_os_kit::subprocess::BigSubprocessError> {
+        big_os_kit::subprocess::BigSubprocessSpec::builder()
             .program("systemctl")
             .args(self.command_args())
             .build()

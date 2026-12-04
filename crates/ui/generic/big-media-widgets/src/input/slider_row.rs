@@ -7,7 +7,7 @@ use adw::prelude::*;
 use relm4::gtk;
 
 use super::preference_cards::{BigSpinRange, finite_or};
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 
 const DEFAULT_SCALE_WIDTH: i32 = 200;
 const DEFAULT_VALUE_WIDTH_CHARS: i32 = 5;
@@ -363,12 +363,13 @@ fn slider_scale(
     title: &str,
     adjustment: &gtk::Adjustment,
 ) -> gtk::Scale {
-    let scale = gtk::Scale::builder()
-        .adjustment(adjustment)
-        .draw_value(false)
-        .hexpand(true)
-        .width_request(resolved.scale_width_request)
-        .build();
+    let scale = big_gtk_kit::slider::build(
+        gtk::Scale::builder()
+            .adjustment(adjustment)
+            .draw_value(false)
+            .hexpand(true)
+            .width_request(resolved.scale_width_request),
+    );
     scale.set_digits(resolved.digits);
     scale.update_property(&[gtk::accessible::Property::Label(title)]);
     scale.add_mark(

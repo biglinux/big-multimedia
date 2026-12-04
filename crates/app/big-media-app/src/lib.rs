@@ -6,13 +6,12 @@
 
 //! GTK/libadwaita app helpers shared by `big-audio-player` and `big-video-player`.
 //!
-//! GTK-free pieces live in `big-app-kit-core` and `big-os-kit` and are
-//! re-exported here so `big_app_kit::<module>::…` paths work for both.
+//! GTK-free pieces live in `big-media-app-core` and are re-exported here so
+//! `big_media_app::<module>::…` paths work for both.
 //!
 //! - [`actions`]: application and window action contracts.
 //! - [`containment`]: panic containment for Relm4 `update()` bodies and raw glib callbacks.
 //! - [`desktop`]: desktop integration: action installers, file manager, power actions.
-//! - [`file_dialogs`]: open/save file picker contracts.
 //! - [`keybindings`]: keyboard shortcut parsing, overrides and accelerator labels.
 //! - [`mpris`]: MPRIS D-Bus service for media players.
 //! - [`tray`]: system tray icon (StatusNotifierItem) with a menu.
@@ -21,7 +20,6 @@
 pub mod actions;
 pub mod containment;
 pub mod desktop;
-pub mod file_dialogs;
 pub mod keybindings;
 pub mod mpris;
 pub mod tray;
@@ -29,9 +27,6 @@ pub mod widgets;
 
 #[cfg(feature = "remote-control")]
 #[doc(inline)]
-pub use big_app_kit_core::remote_control;
+pub use big_media_app_core::remote_control;
 #[doc(inline)]
-pub use big_app_kit_core::{files, recent_files, zone_layout};
-
-#[doc(inline)]
-pub use big_os_kit::{storage, subprocess};
+pub use big_media_app_core::{files, recent_files, zone_layout};

@@ -10,8 +10,8 @@ use std::rc::Rc;
 use adw::prelude::*;
 use relm4::ComponentSender;
 
+use big_gtk_kit::tooltip;
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_relm4_components::feedback::tooltip;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::layout::{
     dialog_page::{BigDialogPage, focus_when_shown},
@@ -60,7 +60,9 @@ fn build_remove_button(sender: &ComponentSender<RadioPanel>, row: &MediaRow) -> 
     let s = sender.clone();
     let url = row.id.clone();
     remove.connect_clicked(move |_| {
-        s.input(RadioPanelInput::DeleteStationByUrl(url.clone()));
+        let _ = s
+            .input_sender()
+            .send(RadioPanelInput::DeleteStationByUrl(url.clone()));
     });
     remove
 }
@@ -88,7 +90,9 @@ fn build_add_button(
             group_name: row.group.clone(),
         };
         add.connect_clicked(move |button| {
-            s.input(RadioPanelInput::AddStation(station.clone()));
+            let _ = s
+                .input_sender()
+                .send(RadioPanelInput::AddStation(station.clone()));
             mark_saved(button, &station.name);
         });
     }
@@ -99,8 +103,7 @@ fn mark_saved(add: &gtk::Button, station: &str) {
     let label = i18n("{station} is in my stations").replace("{station}", station);
     add.set_sensitive(false);
     add.set_icon_name("object-select-symbolic");
-    add.set_tooltip_text(Some(&label));
-    add.update_property(&[gtk::accessible::Property::Label(&label)]);
+    tooltip::name_control(add, &label);
 }
 
 /// Record or stop the playing stream; the shell's `RecordingChanged` redraws it.
@@ -124,7 +127,11 @@ fn build_record_button(
     };
     button.set_valign(gtk::Align::Center);
     let s = sender.clone();
-    button.connect_clicked(move |_| s.input(RadioPanelInput::RecordToggle(!recording)));
+    button.connect_clicked(move |_| {
+        let _ = s
+            .input_sender()
+            .send(RadioPanelInput::RecordToggle(!recording));
+    });
     button
 }
 
@@ -233,13 +240,13 @@ pub(super) fn build_toolbar() -> (gtk::Box, gtk::SearchEntry, gtk::DropDown, gtk
         "reggaeton",
         "world",
     ]);
-    let genre_dropdown = gtk::DropDown::builder()
-        .model(&genre_items)
-        .hexpand(true)
-        .css_classes(["flat"])
-        .build();
-    genre_dropdown.set_tooltip_text(Some(&i18n("Filter by genre")));
-    genre_dropdown.update_property(&[gtk::accessible::Property::Label(&i18n("Filter by genre"))]);
+    let genre_dropdown = big_relm4_components::input::dropdown::build_drop_down(
+        gtk::DropDown::builder()
+            .model(&genre_items)
+            .hexpand(true)
+            .css_classes(["flat"]),
+    );
+    tooltip::name_control(&genre_dropdown, &i18n("Filter by genre"));
     filter_row.append(&genre_dropdown);
 
     let add_button = tooltip::icon_button(
@@ -262,7 +269,7 @@ pub(super) fn wire_toolbar(
 ) {
     let s = sender.clone();
     search_entry.connect_search_changed(move |entry| {
-        s.input(RadioPanelInput::SearchQueryChanged(
+        let _ = s.input_sender().send(RadioPanelInput::SearchQueryChanged(
             entry.text().to_string(),
         ));
     });
@@ -270,7 +277,7 @@ pub(super) fn wire_toolbar(
     genre_dropdown.connect_selected_notify(move |dropdown| {
         let idx = dropdown.selected();
         if idx == 0 {
-            s.input(RadioPanelInput::GenreSelected(None));
+            let _ = s.input_sender().send(RadioPanelInput::GenreSelected(None));
             return;
         }
         let genre = dropdown
@@ -281,10 +288,14 @@ pub(super) fn wire_toolbar(
                     .and_then(|list| list.string(idx).map(|v| v.to_string()))
             })
             .unwrap_or_default();
-        s.input(RadioPanelInput::GenreSelected(Some(genre)));
+        let _ = s
+            .input_sender()
+            .send(RadioPanelInput::GenreSelected(Some(genre)));
     });
     let s = sender.clone();
-    add_button.connect_clicked(move |_| s.input(RadioPanelInput::AddDialogRequested));
+    add_button.connect_clicked(move |_| {
+        let _ = s.input_sender().send(RadioPanelInput::AddDialogRequested);
+    });
 }
 
 /// Build the zero-stations empty-state panel.
@@ -328,7 +339,9 @@ pub(super) fn build_empty_state(sender: &ComponentSender<RadioPanel>) -> gtk::Bo
         .halign(gtk::Align::Center)
         .build();
     let s = sender.clone();
-    explore_button.connect_clicked(move |_| s.input(RadioPanelInput::LoadPopular));
+    explore_button.connect_clicked(move |_| {
+        let _ = s.input_sender().send(RadioPanelInput::LoadPopular);
+    });
     empty_state.append(&explore_button);
     let add_button = gtk::Button::builder()
         .label(i18n("Add Manually"))
@@ -336,7 +349,9 @@ pub(super) fn build_empty_state(sender: &ComponentSender<RadioPanel>) -> gtk::Bo
         .halign(gtk::Align::Center)
         .build();
     let s = sender.clone();
-    add_button.connect_clicked(move |_| s.input(RadioPanelInput::AddDialogRequested));
+    add_button.connect_clicked(move |_| {
+        let _ = s.input_sender().send(RadioPanelInput::AddDialogRequested);
+    });
     empty_state.append(&add_button);
     empty_state
 }
@@ -421,13 +436,15 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
         ) else {
             return;
         };
-        s.input(RadioPanelInput::AddStation(RadioStation {
-            id: 0,
-            name: station.name,
-            url: station.url,
-            favicon: String::new(),
-            group_name: String::new(),
-        }));
+        let _ = s
+            .input_sender()
+            .send(RadioPanelInput::AddStation(RadioStation {
+                id: 0,
+                name: station.name,
+                url: station.url,
+                favicon: String::new(),
+                group_name: String::new(),
+            }));
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }

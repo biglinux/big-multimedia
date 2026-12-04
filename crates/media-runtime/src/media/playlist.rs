@@ -48,5 +48,5 @@ pub struct VideoMeta {
 /// Filename without its directory and extension.
 #[must_use]
 pub fn display_name(path: &str) -> String {
-    big_app_kit::files::file_stem_display_name(path)
+    big_media_app::files::file_stem_display_name(path)
 }

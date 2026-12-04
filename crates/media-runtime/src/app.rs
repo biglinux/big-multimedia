@@ -116,32 +116,6 @@ pub fn ignore_repeated_pointer_motion(window: &impl glib::object::IsA<gtk::Windo
     window.as_ref().add_controller(filter);
 }
 
-/// Log which GSK renderer the display actually chose, once, when `window` maps.
-///
-/// The players pin `GSK_RENDERER` at boot, but GTK silently falls back when the
-/// pinned renderer cannot be created, and the fallback decides whether frames
-/// reach the compositor as a GPU dmabuf (`ngl`/`gl`) or as a per-frame software
-/// upload (`cairo`), which is the dominant per-frame CPU cost on an old GPU.
-/// This is the only place that says which one is really running.
-pub fn log_active_renderer_once(window: &impl glib::object::IsA<gtk::Window>) {
-    use gtk::prelude::*;
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    static LOGGED: AtomicBool = AtomicBool::new(false);
-    window.as_ref().connect_map(move |window| {
-        if LOGGED.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let renderer = window
-            .renderer()
-            .map_or_else(|| "unknown".to_owned(), |r| r.type_().name().to_string());
-        let pinned =
-            std::env::var("GSK_RENDERER").unwrap_or_else(|_| "unset (GTK default)".to_owned());
-        // Once at startup: the renderer every drawing bug report needs.
-        log::info!("GSK renderer in use: {renderer} (GSK_RENDERER={pinned})");
-    });
-}
-
 pub fn init_logging(default_rust_log: &str) {
     set_default_env("RUST_LOG", default_rust_log);
     env_logger::init();
@@ -213,13 +187,9 @@ pub fn init_process_locale() {
         gtk::disable_setlocale();
     }
     // SAFETY: called from main() before any other thread starts.
-    unsafe {
-        gettextrs::setlocale(gettextrs::LocaleCategory::LcAll, "");
-    }
-    set_bootstrap_env("LC_NUMERIC", "C");
-    // SAFETY: as above.
-    unsafe {
-        libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
+    unsafe { big_os_kit::init_c_numeric_locale() };
+    if let Err(error) = big_os_kit::set_locale_from_environment() {
+        log::warn!("the locale is not set: {error}");
     }
 }
 
@@ -251,6 +221,25 @@ pub fn player_startup(
     big_gtk_kit::install();
     strip_decoration_icon();
     theming::apply_color_scheme(settings, &settings.get_string(color_source_key), bg_key);
+}
+
+/// Open the player's window on `app`'s first activation; a later one, as from
+/// a second launch, presents that window instead. `open` builds and presents
+/// the window and returns what keeps its content alive.
+pub fn open_window_once<K: 'static>(
+    app: &impl glib::object::IsA<gtk::Application>,
+    open: impl Fn(&gtk::Application) -> K + 'static,
+) {
+    use gtk::prelude::*;
+    let content: RefCell<Option<K>> = RefCell::new(None);
+    app.upcast_ref::<gtk::Application>()
+        .connect_activate(move |app| {
+            if let Some(window) = app.active_window() {
+                window.present();
+                return;
+            }
+            content.replace(Some(open(app)));
+        });
 }
 
 /// Bring the player forward for files opened from outside: present its
@@ -404,23 +393,47 @@ pub struct AboutDialogConfig {
     /// Empty `""` to omit the comments line; mark it with `gettext_noop`, the
     /// dialog translates it.
     pub comments: &'static str,
+    /// A credits section: its heading, marked with `gettext_noop`, and its lines.
+    pub credits: Option<(&'static str, &'static [&'static str])>,
 }
 
-/// Returns the dialog **before** presenting so callers can append credits.
-pub fn build_about_dialog(about_dialog_config: &AboutDialogConfig) -> adw::AboutDialog {
+/// Add a player's application actions: `app.about`, which presents `about`
+/// over the active window, and `app.quit`.
+pub fn install_app_actions(
+    app: &impl glib::object::IsA<gtk::Application>,
+    about: AboutDialogConfig,
+) {
+    use adw::prelude::*;
+
+    let app = app.upcast_ref::<gtk::Application>();
+    let entry = gio::ActionEntry::builder("about")
+        .activate(move |app: &gtk::Application, _, _| {
+            if let Some(window) = app.active_window() {
+                build_about_dialog(&about).present(Some(&window));
+            }
+        })
+        .build();
+    big_media_app::desktop::install_quit_action(app);
+    app.add_action_entries([entry]);
+}
+
+fn build_about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
     let mut builder = adw::AboutDialog::builder()
-        .application_name(about_dialog_config.app_name)
-        .application_icon(about_dialog_config.app_icon)
+        .application_name(about.app_name)
+        .application_icon(about.app_icon)
         .developer_name("BigLinux")
         .version(crate::config::APP_VERSION)
         .website("https://biglinux.com.br")
         .license_type(gtk::License::Gpl30);
 
-    if !about_dialog_config.comments.is_empty() {
-        builder = builder.comments(crate::i18n::i18n(about_dialog_config.comments));
+    if !about.comments.is_empty() {
+        builder = builder.comments(crate::i18n::i18n(about.comments));
     }
-
-    builder.build()
+    let dialog = builder.build();
+    if let Some((heading, lines)) = about.credits {
+        dialog.add_credit_section(Some(&crate::i18n::i18n(heading)), lines);
+    }
+    dialog
 }
 
 fn strip_icon_from_layout(raw: &str) -> String {

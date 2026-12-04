@@ -1,352 +1,280 @@
-//! `vf`-chain filter groups for the filters dialog: denoise/sharpen, color,
-//! style presets, and effects. Each builds an `adw::PreferencesGroup` whose
-//! controls drive `mpv.vf_append`/`mpv.vf_remove` on an `Arc<MpvBackend>`
-//! directly. Filter string
-//! math lives in [`super::filter_specs`].
+//! The groups of the effects page that run as software filters: reducing
+//! grain, color styles and artistic effects. Their controls drive
+//! `mpv.vf_append`/`mpv.vf_remove` on an `Arc<MpvBackend>` directly; filter
+//! string math lives in [`super::filter_specs`].
 
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
 
 use adw::prelude::*;
-use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
-use big_relm4_components::input::spin_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use super::filter_specs::{
-    active_vf_graph, colorize_vf, colortemp_vf, hqdn3d_vf, pixelize_vf, vf_graph_number,
-    vf_graph_param,
+    BLOCK_SIZE, BLUR, GRAIN_STRENGTH, Level, TRAIL, active_vf_graph, hqdn3d_vf, pixelize_vf,
+    vf_graph_number, vf_graph_param,
 };
-use super::vf_row::{VfFilterSpec, build_vf_expander_row, wire_filter_expander};
-use crate::i18n::i18n;
+use super::vf_row::{VfFilterSpec, build_vf_expander_row};
+use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::MpvBackend;
+use big_media_runtime::converter_handoff::JobEffect;
 
-/// Denoise (hqdn3d) + software CAS sharpen.
-pub(super) fn build_denoise_sharpen_group(
+/// The `vf` label of the color style.
+const COLOR_STYLE_LABEL: &str = "curves_preset";
+/// ffmpeg `curves` presets, in the order the color style lists them after "None".
+const COLOR_STYLES: [&str; 3] = ["vintage", "cross_process", "color_negative"];
+const MONOCHROME_LABEL: &str = "monochrome";
+const VIGNETTE_LABEL: &str = "vignette";
+const MOSAIC_LABEL: &str = "pixelize";
+const BLUR_LABEL: &str = "gblur";
+const TRAIL_LABEL: &str = "lagfun";
+const GRAIN_LABEL: &str = "hqdn3d";
+
+/// The effect of one entry of mpv's `vf` as Big Video Converter names it in a
+/// job, with its level; `None` for an entry this page does not make.
+pub(crate) fn job_effect(entry: &str) -> Option<JobEffect> {
+    let label = entry.strip_prefix('@')?.split(':').next()?;
+    let graph = active_vf_graph(entry, label)?;
+    let level = |key| vf_graph_number(&graph, key);
+    let effect = |id, level| Some(JobEffect { id, level });
+    match label {
+        MONOCHROME_LABEL => effect("monochrome", None),
+        VIGNETTE_LABEL => effect("vignette", None),
+        COLOR_STYLE_LABEL => {
+            let preset = vf_graph_param(&graph, "preset")?;
+            let id = COLOR_STYLES.into_iter().find(|known| *known == preset)?;
+            effect(id, None)
+        }
+        MOSAIC_LABEL => effect("mosaic", Some(level("width")?)),
+        BLUR_LABEL => effect("blur", Some(level("sigma")?)),
+        TRAIL_LABEL => effect("motion_trail", Some(level("decay")?)),
+        GRAIN_LABEL => effect("reduce_grain", Some(level("luma_spatial")?)),
+        _ => None,
+    }
+}
+
+/// The word for a strength.
+pub(super) fn strength_text(level: Level) -> String {
+    match level {
+        Level::Low => pi18n("strength", "Light"),
+        Level::Medium => pi18n("strength", "Medium"),
+        Level::High => pi18n("strength", "Strong"),
+    }
+}
+
+/// A dimmed line under a group's rows.
+fn note_label(text: &str) -> gtk::Label {
+    gtk::Label::builder()
+        .label(text)
+        .xalign(0.0)
+        .wrap(true)
+        .margin_top(6)
+        .margin_start(12)
+        .margin_end(12)
+        .css_classes(["caption", "dimmed"])
+        .build()
+}
+
+/// Improve the picture: grain, sharpness and gradients, each named for what
+/// it fixes.
+pub(super) fn build_improve_group(
     mpv: &Arc<MpvBackend>,
     current_vf: &str,
 ) -> adw::PreferencesGroup {
-    let group = BigPreferencesGroupSpec::new(i18n("Denoise and Sharpen")).build();
-
+    let group = BigPreferencesGroupSpec::new(i18n("Improve the Picture")).build();
     group.add(&build_vf_expander_row(
         mpv,
         current_vf,
         VfFilterSpec {
-            label: "hqdn3d",
+            label: GRAIN_LABEL,
             param: "luma_spatial",
-            title: i18n("Denoise (hqdn3d)"),
-            subtitle: i18n("Reduces visual noise and grain from old or low-light footage"),
-            spin_title: i18n("Strength"),
-            adjustment: (4.0, 1.0, 16.0, 0.5, 1.0),
-            digits: 0,
-            debounce_ms: 300,
+            title: i18n("Reduce Grain"),
+            subtitle: i18n("For old videos or ones filmed in low light"),
+            slider_title: i18n("Strength"),
+            slider_subtitle: Some(i18n("Uses more processing power while on")),
+            slider: GRAIN_STRENGTH,
+            words: |value| strength_text(GRAIN_STRENGTH.level(value)),
             format_vf: hqdn3d_vf,
         },
     ));
-
-    group.add(&build_vf_expander_row(
-        mpv,
-        current_vf,
-        VfFilterSpec {
-            label: "cas",
-            param: "strength",
-            title: i18n("Sharpen (CAS)"),
-            subtitle: i18n("Software contrast-adaptive sharpening that works at any resolution"),
-            spin_title: i18n("Strength"),
-            adjustment: (0.5, 0.0, 1.0, 0.05, 0.1),
-            digits: 2,
-            debounce_ms: 300,
-            format_vf: |v| format!("cas=strength={v:.2}"),
-        },
-    ));
-
+    group.add(&super::groups_shader::build_sharpness_row(mpv));
+    group.add(&super::groups_shader::build_deband_row(mpv));
     group
 }
 
-/// Color: temperature, vibrance, colorize (hue/sat/mix), monochrome.
-pub(super) fn build_color_group(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw::PreferencesGroup {
-    let group = BigPreferencesGroupSpec::new(i18n("Color")).build();
-
-    group.add(&build_vf_expander_row(
-        mpv,
-        current_vf,
-        VfFilterSpec {
-            label: "colortemp",
-            param: "temperature",
-            title: i18n("Color Temperature"),
-            subtitle: i18n("Warm or cool tone (Kelvin)"),
-            spin_title: i18n("Temperature"),
-            adjustment: (6500.0, 1000.0, 40000.0, 100.0, 500.0),
-            digits: 0,
-            debounce_ms: 300,
-            format_vf: colortemp_vf,
-        },
-    ));
-
-    group.add(&build_vf_expander_row(
-        mpv,
-        current_vf,
-        VfFilterSpec {
-            label: "vibrance",
-            param: "intensity",
-            title: i18n("Vibrance"),
-            subtitle: i18n("Boost color saturation intelligently"),
-            spin_title: i18n("Intensity"),
-            adjustment: (0.5, -2.0, 2.0, 0.1, 0.5),
-            digits: 1,
-            debounce_ms: 300,
-            format_vf: |v| format!("vibrance=intensity={v:.1}"),
-        },
-    ));
-
-    group.add(&build_colorize_row(mpv, current_vf));
-    group.add(&build_monochrome_row(mpv, current_vf));
-    group
-}
-
-/// Colorize: a 3-spin (hue/sat/mix) expander applied with a shared debounce.
-fn build_colorize_row(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw::ExpanderRow {
-    const LABEL: &str = "colorize";
-    let active = active_vf_graph(current_vf, LABEL);
-    let expander = adw::ExpanderRow::builder()
-        .title(i18n("Colorize"))
-        .subtitle(i18n("Apply a color tint overlay"))
-        .show_enable_switch(true)
-        .enable_expansion(active.is_some())
-        .build();
-
-    // The values the filter runs with, when it is on.
-    let value = |key: &str, default: f64, max: f64| {
-        active
-            .as_deref()
-            .and_then(|graph| vf_graph_number(graph, key))
-            .map_or(default, |value| value.clamp(0.0, max))
-    };
-    let hue = gtk::Adjustment::new(value("hue", 30.0, 360.0), 0.0, 360.0, 5.0, 30.0, 0.0);
-    let saturation = gtk::Adjustment::new(value("saturation", 0.5, 1.0), 0.0, 1.0, 0.05, 0.1, 0.0);
-    let mix = gtk::Adjustment::new(value("mix", 0.5, 1.0), 0.0, 1.0, 0.05, 0.1, 0.0);
-    expander.add_row(
-        &spin_row::builder()
-            .title(i18n("Hue"))
-            .adjustment(&hue)
-            .digits(0)
-            .build(),
-    );
-    expander.add_row(
-        &spin_row::builder()
-            .title(i18n("Saturation"))
-            .adjustment(&saturation)
-            .digits(2)
-            .build(),
-    );
-    expander.add_row(
-        &spin_row::builder()
-            .title(i18n("Mix"))
-            .adjustment(&mix)
-            .digits(2)
-            .build(),
-    );
-
-    let apply = {
-        let mpv = Arc::clone(mpv);
-        let hue = hue.downgrade();
-        let saturation = saturation.downgrade();
-        let mix = mix.downgrade();
-        move || {
-            let (Some(hue), Some(saturation), Some(mix)) =
-                (hue.upgrade(), saturation.upgrade(), mix.upgrade())
-            else {
-                return;
-            };
-            mpv.vf_append(
-                LABEL,
-                &colorize_vf(hue.value(), saturation.value(), mix.value()),
-            );
-        }
-    };
-
-    let mpv = Arc::clone(mpv);
-    let changed = wire_filter_expander(
-        &expander,
-        Some(Duration::from_millis(300)),
-        apply,
-        move || mpv.vf_remove(LABEL),
-    );
-    for adjustment in [&hue, &saturation, &mix] {
-        let changed = Rc::clone(&changed);
-        adjustment.connect_value_changed(move |_| changed());
-    }
-
-    expander
-}
-
-/// Monochrome: a single toggle row.
-fn build_monochrome_row(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw::SwitchRow {
-    const LABEL: &str = "monochrome";
+/// A switch that puts `filter` in the chain under `label` while on.
+fn add_vf_switch_row(
+    group: &adw::PreferencesGroup,
+    mpv: &Arc<MpvBackend>,
+    current_vf: &str,
+    (label, filter): (&'static str, &'static str),
+    title: &str,
+    subtitle: &str,
+) -> adw::SwitchRow {
     let row = adw::SwitchRow::builder()
-        .title(i18n("Monochrome"))
-        .subtitle(i18n("Cinematic black and white"))
-        .active(active_vf_graph(current_vf, LABEL).is_some())
+        .title(title)
+        .subtitle(subtitle)
+        .active(active_vf_graph(current_vf, label).is_some())
         .build();
+    super::vf_row::align_with_expanders(&row);
     let mpv = Arc::clone(mpv);
     row.connect_active_notify(move |row| {
         if row.is_active() {
-            mpv.vf_append(LABEL, "monochrome");
+            mpv.vf_append(label, filter);
         } else {
-            mpv.vf_remove(LABEL);
+            mpv.vf_remove(label);
         }
     });
+    group.add(&row);
     row
 }
 
-/// Style presets: a `curves=preset=<id>` expander + preset combo.
-pub(super) fn build_presets_group(
+/// A line under `group` saying what its filters cost, shown while mpv runs
+/// one of `labels`. The returned callback reads mpv's chain again.
+fn add_cost_note(
+    group: &adw::PreferencesGroup,
     mpv: &Arc<MpvBackend>,
-    current_vf: &str,
-) -> adw::PreferencesGroup {
-    const LABEL: &str = "curves_preset";
-    let group = BigPreferencesGroupSpec::new(i18n("Style Presets")).build();
+    labels: &'static [&'static str],
+) -> Rc<dyn Fn()> {
+    let note = note_label(&i18n("These effects use more processing power while on"));
+    group.add(&note);
+    let note = note.downgrade();
+    let mpv = Arc::clone(mpv);
+    let refresh: Rc<dyn Fn()> = Rc::new(move || {
+        if let Some(note) = note.upgrade() {
+            let vf = mpv.get_vf();
+            note.set_visible(
+                labels
+                    .iter()
+                    .any(|label| active_vf_graph(&vf, label).is_some()),
+            );
+        }
+    });
+    refresh();
+    refresh
+}
 
-    let active = active_vf_graph(current_vf, LABEL);
-    let expander = adw::ExpanderRow::builder()
-        .title(i18n("Color Curves"))
-        .subtitle(i18n("Predefined color grading looks"))
-        .show_enable_switch(true)
-        .enable_expansion(active.is_some())
-        .build();
-
-    let preset_ids = [
-        "vintage",
-        "cross_process",
-        "darker",
-        "lighter",
-        "increase_contrast",
-        "strong_contrast",
-        "color_negative",
+/// Color: a style for the whole picture, and black and white.
+pub(super) fn build_color_group(mpv: &Arc<MpvBackend>, current_vf: &str) -> adw::PreferencesGroup {
+    let group = BigPreferencesGroupSpec::new(i18n("Color")).build();
+    let selected = active_vf_graph(current_vf, COLOR_STYLE_LABEL)
+        .and_then(|graph| vf_graph_param(&graph, "preset"))
+        .and_then(|id| COLOR_STYLES.iter().position(|known| *known == id))
+        .map_or(0, |index| index + 1);
+    let labels = [
+        i18n("None"),
+        i18n("Vintage"),
+        i18n("Cross Process"),
+        i18n("Color Negative"),
     ];
-    let (preset_row, combo) = BigDropdownRow::new(
-        BigDropdownRowSpec::new(
-            i18n("Preset"),
-            [
-                i18n("Vintage"),
-                i18n("Cross Process"),
-                i18n("Darker"),
-                i18n("Lighter"),
-                i18n("More Contrast"),
-                i18n("Strong Contrast"),
-                i18n("Color Negative"),
-            ],
-        )
-        // The preset the filter runs with, when it is on.
-        .selected(
-            active
-                .and_then(|graph| vf_graph_param(&graph, "preset"))
-                .and_then(|id| preset_ids.iter().position(|known| *known == id))
-                .unwrap_or(0) as u32,
-        ),
-    )
-    .into_parts();
-    expander.add_row(&preset_row);
-
-    let apply = {
+    let style = big_relm4_components::input::dropdown::build(
+        adw::ComboRow::builder()
+            .title(i18n("Color Style"))
+            .model(&gtk::StringList::new(
+                &labels.each_ref().map(String::as_str),
+            ))
+            .selected(u32::try_from(selected).unwrap_or(0)),
+    );
+    group.add(&style);
+    style.connect_selected_notify({
         let mpv = Arc::clone(mpv);
-        let combo = combo.downgrade();
-        move || {
-            let Some(combo) = combo.upgrade() else {
-                return;
-            };
-            let idx = combo.selected() as usize;
-            if let Some(id) = preset_ids.get(idx) {
-                mpv.vf_append(LABEL, &format!("curves=preset={id}"));
+        move |style| {
+            let preset = (style.selected() as usize)
+                .checked_sub(1)
+                .and_then(|index| COLOR_STYLES.get(index));
+            match preset {
+                Some(id) => mpv.vf_append(COLOR_STYLE_LABEL, &format!("curves=preset={id}")),
+                None => mpv.vf_remove(COLOR_STYLE_LABEL),
             }
         }
-    };
-
-    let mpv = Arc::clone(mpv);
-    let changed = wire_filter_expander(&expander, None, apply, move || mpv.vf_remove(LABEL));
-    combo.connect_selected_notify(move |_| changed());
-
-    group.add(&expander);
+    });
+    let monochrome = add_vf_switch_row(
+        &group,
+        mpv,
+        current_vf,
+        (MONOCHROME_LABEL, "monochrome"),
+        &i18n("Black and White"),
+        "",
+    );
+    let refresh = add_cost_note(&group, mpv, &[COLOR_STYLE_LABEL, MONOCHROME_LABEL]);
+    style.connect_selected_notify({
+        let refresh = Rc::clone(&refresh);
+        move |_| refresh()
+    });
+    monochrome.connect_active_notify(move |_| refresh());
     group
 }
 
-/// Effects: simple toggles + parameterized expanders.
+/// Artistic effects: changes of look, not of quality.
 pub(super) fn build_effects_group(
     mpv: &Arc<MpvBackend>,
     current_vf: &str,
 ) -> adw::PreferencesGroup {
-    let group = BigPreferencesGroupSpec::new(i18n("Effects")).build();
-
-    let toggles: &[(&str, &str, String, String)] = &[(
-        "vignette",
-        "vignette",
-        i18n("Vignette"),
-        i18n("Darken edges of the image"),
-    )];
-    for (label, filter, title, subtitle) in toggles {
-        let row = adw::SwitchRow::builder()
-            .title(title)
-            .subtitle(subtitle)
-            .active(active_vf_graph(current_vf, label).is_some())
-            .build();
-        let label = (*label).to_string();
-        let filter = (*filter).to_string();
-        let mpv = Arc::clone(mpv);
-        row.connect_active_notify(move |row| {
-            if row.is_active() {
-                mpv.vf_append(&label, &filter);
-            } else {
-                mpv.vf_remove(&label);
-            }
-        });
-        group.add(&row);
-    }
-
-    group.add(&build_vf_expander_row(
+    let group = BigPreferencesGroupSpec::new(i18n("Artistic Effects")).build();
+    let vignette = add_vf_switch_row(
+        &group,
         mpv,
         current_vf,
+        (VIGNETTE_LABEL, "vignette"),
+        &i18n("Vignette"),
+        &i18n("Darkens the edges"),
+    );
+    let expanders = [
         VfFilterSpec {
-            label: "pixelize",
+            label: MOSAIC_LABEL,
             param: "width",
-            title: i18n("Pixelize"),
-            subtitle: i18n("Mosaic / pixel art effect"),
-            spin_title: i18n("Block Size"),
-            adjustment: (16.0, 2.0, 256.0, 2.0, 16.0),
-            digits: 0,
-            debounce_ms: 300,
+            title: i18n("Mosaic"),
+            subtitle: i18n("The picture in blocks"),
+            slider_title: i18n("Block Size"),
+            slider: BLOCK_SIZE,
+            words: |value| match BLOCK_SIZE.level(value) {
+                Level::Low => pi18n("size", "Small"),
+                Level::Medium => pi18n("size", "Medium"),
+                Level::High => pi18n("size", "Large"),
+            },
             format_vf: pixelize_vf,
+            slider_subtitle: None,
         },
-    ));
-    group.add(&build_vf_expander_row(
-        mpv,
-        current_vf,
         VfFilterSpec {
-            label: "gblur",
+            label: BLUR_LABEL,
             param: "sigma",
-            title: i18n("Gaussian Blur"),
-            subtitle: i18n("Smooth blur effect"),
-            spin_title: i18n("Sigma"),
-            adjustment: (5.0, 0.5, 50.0, 0.5, 5.0),
-            digits: 1,
-            debounce_ms: 300,
-            format_vf: |v| format!("gblur=sigma={v:.1}"),
+            title: i18n("Blur"),
+            subtitle: i18n("A soft picture, out of focus"),
+            slider_title: i18n("Strength"),
+            slider: BLUR,
+            words: |value| strength_text(BLUR.level(value)),
+            format_vf: |sigma| format!("gblur=sigma={sigma:.1}"),
+            slider_subtitle: None,
         },
-    ));
-    group.add(&build_vf_expander_row(
-        mpv,
-        current_vf,
         VfFilterSpec {
-            label: "lagfun",
+            label: TRAIL_LABEL,
             param: "decay",
             title: i18n("Motion Trail"),
-            subtitle: i18n("Slowly fading visual trail effect"),
-            spin_title: i18n("Decay"),
-            adjustment: (0.95, 0.80, 0.99, 0.01, 0.05),
-            digits: 2,
-            debounce_ms: 300,
-            format_vf: |v| format!("lagfun=decay={v:.2}"),
+            subtitle: i18n("A trail that fades little by little"),
+            slider_title: i18n("Length"),
+            slider: TRAIL,
+            words: |value| match TRAIL.level(value) {
+                Level::Low => pi18n("length", "Short"),
+                Level::Medium => pi18n("length", "Medium"),
+                Level::High => pi18n("length", "Long"),
+            },
+            format_vf: |decay| format!("lagfun=decay={decay:.2}"),
+            slider_subtitle: None,
         },
-    ));
-
+    ]
+    .map(|spec| {
+        let row = build_vf_expander_row(mpv, current_vf, spec);
+        group.add(&row);
+        row
+    });
+    let refresh = add_cost_note(
+        &group,
+        mpv,
+        &[VIGNETTE_LABEL, MOSAIC_LABEL, BLUR_LABEL, TRAIL_LABEL],
+    );
+    for expander in &expanders {
+        let refresh = Rc::clone(&refresh);
+        expander.connect_enable_expansion_notify(move |_| refresh());
+    }
+    vignette.connect_active_notify(move |_| refresh());
     group
 }

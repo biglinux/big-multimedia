@@ -38,9 +38,8 @@ fn drop_paths_from_text(text: &str, max_items: Option<usize>) -> Vec<PathBuf> {
 ///
 /// Recognizes [`gio::File`], [`gdk::FileList`], and plain `String`
 /// (treated as a uri-list). Returns an empty vector when the value carries
-/// no recognized type; receivers usually abort the drop on empty.
-#[must_use]
-pub fn drop_paths_from_value(value: &glib::Value) -> Vec<PathBuf> {
+/// no recognized type.
+fn drop_paths_from_value(value: &glib::Value) -> Vec<PathBuf> {
     if let Ok(file) = value.get::<gio::File>() {
         return file.path().into_iter().collect();
     }
@@ -72,14 +71,30 @@ pub fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
     drop_target
 }
 
-/// Attach a copy-action drop target to `widget` that forwards dropped paths.
+/// The dropped files as text, the form the players open: `None` for a drop
+/// with no file, or with a name that is not UTF-8, which a lossy conversion
+/// would turn into another file's name.
+#[must_use]
+pub fn drop_text_paths(value: &glib::Value) -> Option<Vec<String>> {
+    let paths = drop_paths_from_value(value);
+    if paths.is_empty() {
+        return None;
+    }
+    paths
+        .into_iter()
+        .map(|path| path.into_os_string().into_string().ok())
+        .collect()
+}
+
+/// Attach a copy-action drop target to `widget` that forwards the dropped
+/// paths as [`drop_text_paths`] reads them, refusing a drop it cannot read.
 ///
 /// The callback returns `true` to accept the drop, `false` to refuse it.
 ///
 /// # Examples
 ///
 /// ```no_run
-/// use big_app_kit::widgets::add_file_drop_target;
+/// use big_media_app::widgets::add_file_drop_target;
 /// use gtk::prelude::*;
 ///
 /// gtk::init().unwrap();
@@ -92,16 +107,10 @@ pub fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
 pub fn add_file_drop_target<W, F>(widget: &W, on_paths: F)
 where
     W: IsA<gtk::Widget>,
-    F: Fn(Vec<PathBuf>) -> bool + 'static,
+    F: Fn(Vec<String>) -> bool + 'static,
 {
     let drop_target = path_drop_target(gdk::DragAction::COPY);
-    drop_target.connect_drop(move |_, value, _, _| {
-        let paths = drop_paths_from_value(value);
-        if paths.is_empty() {
-            return false;
-        }
-        on_paths(paths)
-    });
+    drop_target.connect_drop(move |_, value, _, _| drop_text_paths(value).is_some_and(&on_paths));
     widget.add_controller(drop_target);
 }
 
@@ -127,6 +136,19 @@ mod tests {
                 std::path::PathBuf::from("/tmp/a.mp3"),
                 std::path::PathBuf::from("/home/me/b.mp3")
             ]
+        );
+    }
+
+    #[test]
+    #[cfg_attr(miri, ignore)]
+    fn text_drop_refuses_name_not_utf8() {
+        assert_eq!(
+            drop_text_paths(&"file:///tmp/a.mp3".to_value()),
+            Some(vec!["/tmp/a.mp3".to_string()])
+        );
+        assert_eq!(
+            drop_text_paths(&"file:///tmp/a.mp3\nfile:///tmp/b%FF.mp3".to_value()),
+            None
         );
     }
 

@@ -226,13 +226,7 @@ mod tests {
     }
 
     fn descendants(root: &gtk::Widget) -> Vec<gtk::Widget> {
-        let mut found = vec![root.clone()];
-        let mut child = root.first_child();
-        while let Some(widget) = child {
-            found.extend(descendants(&widget));
-            child = widget.next_sibling();
-        }
-        found
+        big_gtk_kit::widget_tree::subtree(root).collect()
     }
 
     fn button_labeled(widgets: &[gtk::Widget], label: &str) -> gtk::Button {

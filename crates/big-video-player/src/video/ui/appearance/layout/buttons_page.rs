@@ -12,7 +12,8 @@ use std::rc::Rc;
 use adw::prelude::*;
 
 use big_media_widgets::input::zone_layout::{
-    BarDecoration, BarSpec, ZoneControl, ZoneLayout, ZoneLayoutSpec, ZonePlacement, slot_key,
+    BarDecoration, BarSpec, FixedControl, ZoneControl, ZoneLayout, ZoneLayoutSpec, ZonePlacement,
+    slot_key,
 };
 use big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
@@ -166,12 +167,18 @@ fn build_spec() -> ZoneLayoutSpec {
     let controls = CONTROLS
         .iter()
         .map(|control| {
-            ZoneControl::new(
+            let zone_control = ZoneControl::new(
                 control.id,
                 i18n(control.label),
                 control.icon,
                 slot_key(control.bar, control.placement),
-            )
+            );
+            // The header shows it as two buttons, Files then Playlist.
+            if control.id == "playlist" {
+                zone_control.with_companion_icon("folder-symbolic")
+            } else {
+                zone_control
+            }
         })
         .collect();
     let bars = vec![
@@ -181,6 +188,7 @@ fn build_spec() -> ZoneLayoutSpec {
                 title: Some(i18n("Video Title")),
                 seek_slider: false,
                 window_controls: true,
+                fixed: Vec::new(),
             }),
         BarSpec::new("bottom", ZonePlacement::ALL.to_vec())
             .with_label(i18n("Bottom Bar"))
@@ -188,6 +196,12 @@ fn build_spec() -> ZoneLayoutSpec {
                 title: None,
                 seek_slider: true,
                 window_controls: false,
+                // The controls bar leads its end zone with the Edit button.
+                fixed: vec![FixedControl {
+                    placement: ZonePlacement::End,
+                    label: i18n("Edit Video"),
+                    icon: "edit-cut-symbolic".to_owned(),
+                }],
             }),
     ];
     ZoneLayoutSpec::new(controls, bars)

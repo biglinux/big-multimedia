@@ -4,7 +4,7 @@
 #![deny(missing_docs)]
 #![deny(unsafe_code)]
 
-//! GTK-free app helpers behind `big-app-kit` (re-exported there unchanged).
+//! GTK-free app helpers behind `big-media-app` (re-exported there unchanged).
 //!
 //! - [`files`]: filename sanitizing and display-name helpers.
 //! - [`keybindings`]: keyboard shortcut definitions and override parsing.

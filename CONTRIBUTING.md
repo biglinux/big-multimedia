@@ -10,8 +10,13 @@ cargo build --workspace --locked
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --locked --all-features
 scripts/check-media-surface-imports.sh
+python3 <big-gtk-kit checkout>/scripts/kit_revision.py --check
 ast-grep scan
 ```
+
+The kit's `scripts/kit_revision.py --check`, run from this repository's root,
+requires one big-gtk-kit revision in every manifest and lockfile, the fuzz
+workspace included, and a current fuzz lockfile.
 
 `ast-grep scan` runs the rules in `rules/`. Subprocesses take an argv array,
 never a shell command string: outside tests, a shell started as the program
@@ -138,7 +143,7 @@ bus on a session bus of their own, one at a time because each drives the default
 main context:
 
 ```sh
-dbus-run-session -- cargo test --locked -p big-app-kit -- --ignored --test-threads=1
+dbus-run-session -- cargo test --locked -p big-media-app -- --ignored --test-threads=1
 ```
 
 `secret_service_round_trip` stores, reads and deletes an item through
@@ -341,14 +346,15 @@ and closing the dialog while the query runs must not retain its widget tree.
 
 ## Measuring leaks
 
-`scripts/leak-sweep.py` opens and closes the video player's dialogs through
-AT-SPI actions and fails on GObjects retained per cycle. It extends the sweep
-of gtk4-leak-guard; point `GTK4_LEAK_GUARD` at a checkout and run it inside an
-isolated accessible session after building the player:
+`scripts/leak-surfaces/video.toml` opens and closes the video player's dialogs
+through AT-SPI actions, and big-gtk-kit's sweep fails on GObjects retained per
+cycle. Run it from a big-gtk-kit checkout, in its isolated accessible session,
+after building the player:
 
 ```sh
 cargo build --locked -p big-video-player
-GTK4_LEAK_GUARD=../gtk4-leak-guard python3 scripts/leak-sweep.py scripts/leak-surfaces/video.toml
+KIT=../big-gtk-kit
+"$KIT"/tools/headless-gate.sh --accessible python3 "$KIT"/tools/sweep/leak_sweep.py scripts/leak-surfaces/video.toml
 ```
 
 `app-action` steps check that the action opens a new accessible surface. The

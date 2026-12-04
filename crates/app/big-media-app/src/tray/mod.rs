@@ -548,7 +548,7 @@ pub(crate) mod tests {
 
     /// A tray host registers the icon, reads it and clicks a menu entry.
     #[test]
-    #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-app-kit tray -- --ignored"]
+    #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-media-app tray -- --ignored"]
     fn tray_host_reads_and_clicks_icon() {
         let host = glib::MainContext::default()
             .block_on(crate::mpris::private_session_bus())

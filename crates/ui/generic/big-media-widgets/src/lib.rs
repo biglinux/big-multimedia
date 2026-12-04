@@ -3,7 +3,7 @@
 //!
 //! # Module map
 //!
-//! - [`display`]: sleep timer dialog and texture conversion.
+//! - [`display`]: the sleep timer dialog.
 //! - [`feedback`]: popovers and the custom tooltip.
 //! - [`i18n`]: component-owned user-visible strings.
 //! - [`input`]: sliders, dropdown rows, shortcut capture and the zone-layout editor.

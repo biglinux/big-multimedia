@@ -4,11 +4,11 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
-use big_app_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use big_media_data::media_probe::input_protocols;
+use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use gtk::glib;
 
-use big_media_widgets::display::texture::{RgbaImage, pixbuf_to_rgba, rgba_to_texture};
+use big_image::{BigRgbaImage, pixbuf_to_rgba, rgba_to_texture};
 
 use super::metadata_cache::{acquire_slot, meta_cache, release_slot};
 
@@ -137,7 +137,7 @@ pub fn publish_converted(
 
 fn publish_frame(rendered: bool, partial: &Path, target: &Path) -> bool {
     let whole = rendered && partial.metadata().is_ok_and(|m| m.len() > 0);
-    if whole && std::fs::rename(partial, target).is_ok() {
+    if whole && big_os_kit::file_io::rename(partial, target).is_ok() {
         return true;
     }
     let _ = std::fs::remove_file(partial);
@@ -200,12 +200,12 @@ pub async fn load_texture(video_path: String) -> Option<gtk::gdk::Texture> {
         .await
         .ok()
         .flatten()?;
-    Some(thumbnail_texture(thumb, image))
+    thumbnail_texture(thumb, image)
 }
 
 /// Worker side: the thumbnail file for `video_path`, decoded no larger than the
 /// cards show it.
-fn load_thumbnail(video_path: &str) -> Option<(PathBuf, RgbaImage)> {
+fn load_thumbnail(video_path: &str) -> Option<(PathBuf, BigRgbaImage)> {
     let thumb = get_or_generate_thumbnail(video_path)?;
     let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(
         &thumb,
@@ -240,13 +240,13 @@ thread_local! {
 /// thumb then feeds the renderer one identical `GdkTexture` (one GL upload, not
 /// one per bind). Bounded LRU so a long browse session cannot grow it without
 /// limit.
-fn thumbnail_texture(thumb_path: PathBuf, image: RgbaImage) -> gtk::gdk::Texture {
+fn thumbnail_texture(thumb_path: PathBuf, image: BigRgbaImage) -> Option<gtk::gdk::Texture> {
     TEXTURE_CACHE.with(|cell| {
         let (map, order) = &mut *cell.borrow_mut();
         if let Some(existing) = map.get(&thumb_path) {
-            return existing.clone();
+            return Some(existing.clone());
         }
-        let texture = rgba_to_texture(image);
+        let texture = rgba_to_texture(&image)?;
         map.insert(thumb_path.clone(), texture.clone());
         order.push_back(thumb_path);
         while order.len() > MAX_TEXTURE_CACHE {
@@ -254,7 +254,7 @@ fn thumbnail_texture(thumb_path: PathBuf, image: RgbaImage) -> gtk::gdk::Texture
                 map.remove(&evicted);
             }
         }
-        texture
+        Some(texture)
     })
 }
 

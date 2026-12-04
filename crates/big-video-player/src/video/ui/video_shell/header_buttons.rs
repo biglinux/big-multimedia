@@ -56,6 +56,11 @@ impl HeaderButtons {
         }
     }
 
+    /// The main menu button, which opens the settings panel.
+    pub(super) fn menu(&self) -> Option<&gtk::Widget> {
+        self.controls.get("menu")
+    }
+
     /// Place and show the buttons as the settings say; a hidden button's
     /// action and accelerator stay.
     pub(super) fn apply_settings(&self, settings: &Settings) {
@@ -148,7 +153,7 @@ mod tests {
     }
 
     fn children(zone: &gtk::Box) -> Vec<gtk::Widget> {
-        std::iter::successors(zone.first_child(), gtk::Widget::next_sibling).collect()
+        big_gtk_kit::widget_tree::children(zone).collect()
     }
 
     fn widgets(buttons: &[&gtk::Button]) -> Vec<gtk::Widget> {

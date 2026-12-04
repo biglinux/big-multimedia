@@ -4,7 +4,7 @@
 //! Shortcut specs, override parsing, and accelerator resolution (display-free).
 //!
 //! The gdk keyval helpers and the GTK-backed `display_accel` label formatter
-//! live in `big_app_kit::keybindings`.
+//! live in `big_media_app::keybindings`.
 
 use std::collections::HashMap;
 

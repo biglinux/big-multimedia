@@ -168,11 +168,6 @@ impl ItemPresenter for TreePresenter {
         out.accessible_description = (!said.is_empty()).then(|| said.join(", "));
     }
 
-    fn tooltip(&self, _position: u32, item: &glib::Object) -> Option<String> {
-        let node = item.downcast_ref::<BrowserNode>()?;
-        (node.kind() != BrowserNodeKind::Divider).then(|| node.label())
-    }
-
     fn drag_content(&self, positions: &[u32]) -> Option<gdk::ContentProvider> {
         let view = self.view.borrow().upgrade()?;
         let model = view.model()?;
@@ -399,7 +394,9 @@ fn add_leaf_menu_items(
         // "Track Info" opens the panel-owned tag editor (opened via an Input).
         let (input_sender, track) = (sender.clone(), track.clone());
         menu.append_button(i18n("Track Info"), &[], move || {
-            input_sender.input(LibraryPanelInput::EditTags(track.clone()));
+            let _ = input_sender
+                .input_sender()
+                .send(LibraryPanelInput::EditTags(track.clone()));
         });
     }
 }

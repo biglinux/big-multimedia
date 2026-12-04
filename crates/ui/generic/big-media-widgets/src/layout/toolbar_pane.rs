@@ -213,11 +213,12 @@ fn build_header_root(
     spec: &BigToolbarHeaderSpec,
     title_widget: Option<&gtk::Widget>,
 ) -> adw::HeaderBar {
-    let root = adw::HeaderBar::builder()
-        .show_title(spec.show_title)
-        .show_start_title_buttons(spec.show_start_title_buttons)
-        .show_end_title_buttons(spec.show_end_title_buttons)
-        .build();
+    let root = big_relm4_components::layout::window_handle::header_bar(
+        adw::HeaderBar::builder()
+            .show_title(spec.show_title)
+            .show_start_title_buttons(spec.show_start_title_buttons)
+            .show_end_title_buttons(spec.show_end_title_buttons),
+    );
     if let Some(title_widget) = title_widget {
         root.set_title_widget(Some(title_widget));
     }
