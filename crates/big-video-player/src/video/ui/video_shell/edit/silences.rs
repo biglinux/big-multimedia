@@ -349,6 +349,10 @@ fn spawn_pipeline(
         .arg("-map")
         .arg(format!("0:a:{stream}"))
         .args(["-vn", "-sn", "-dn", "-ac", "1", "-ar", "48000"])
+        // Raw samples carry no timestamps: silence fills the time before a
+        // track that starts late and any gap in it, so sample n is the
+        // player's time n / 48000, which starts at the file's start.
+        .args(["-af", "aresample=async=1:first_pts=0"])
         .args(["-c:a", "pcm_f32le", "-f", "f32le", "pipe:1"])
         .stdin(Stdio::null());
     let decoded = start(decode, children)?;
