@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use big_app_kit::subprocess::BigSubprocessSpec;
 use big_media_components::playlist_order::natural_path_cmp;
+use big_os_kit::subprocess::BigSubprocessSpec;
 
 use super::super::playlist::{AUDIO_EXTENSIONS, SCAN_LIMIT, ScanResult, VIDEO_EXTENSIONS};
 use super::is_media_file;
@@ -159,15 +159,13 @@ fn walk_dir(dir: &Path, result: &mut Vec<String>, visited: &mut HashSet<(u64, u6
             if path.is_dir() {
                 let name = path
                     .file_name()
-                    .map(|name| name.to_string_lossy().to_string())
-                    .unwrap_or_default();
+                    .map_or_default(|name| name.to_string_lossy().to_string());
                 if !name.starts_with('.') && !SKIP_DIRS.contains(&name.as_str()) {
                     walk_dir(&path, result, visited, depth + 1);
                 }
             } else if path.is_file()
-                && let Some(ext) = path.extension().and_then(|e| e.to_str())
+                && let Some(ext_lower) = big_media_components::media::files::extension(&path)
             {
-                let ext_lower = ext.to_ascii_lowercase();
                 if !VIDEO_EXTENSIONS.contains(&ext_lower.as_str())
                     && !AUDIO_EXTENSIONS.contains(&ext_lower.as_str())
                 {

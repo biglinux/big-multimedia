@@ -104,7 +104,9 @@ impl AudioShell {
                 }
                 self.feed_trim_duration(secs);
             }
-            PlayerEvent::VolumeChanged(_) | PlayerEvent::MuteChanged(_) if tv => {}
+            // The PC's own volume shows only while it plays along with the TV.
+            PlayerEvent::VolumeChanged(_) | PlayerEvent::MuteChanged(_)
+                if tv && !self.tv_session.here() => {}
             PlayerEvent::VolumeChanged(vol) => {
                 *self
                     .mpris_state
@@ -112,13 +114,19 @@ impl AudioShell {
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = vol;
                 let settings = self.settings.clone();
-                self.volume_save.run(move || {
-                    settings.put_audio_volume_percent(vol);
-                });
+                self.volume_save
+                    .arm(big_media_runtime::settings::VOLUME_SAVE_DELAY, move || {
+                        settings.put_audio_volume_percent(vol);
+                    });
                 let muted = self.mpv.as_ref().is_some_and(|mpv| mpv.get_mute());
-                self.playback_bar.emit(volume_indicator(vol, muted));
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetVolumeValue(vol));
+                if tv {
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::ShowPcVolume(Some((vol, muted))));
+                } else {
+                    self.playback_bar.emit(volume_indicator(vol, muted));
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::SetVolumeValue(vol));
+                }
             }
             PlayerEvent::MuteChanged(muted) => {
                 let vol = *self
@@ -126,7 +134,12 @@ impl AudioShell {
                     .volume
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner);
-                self.playback_bar.emit(volume_indicator(vol, muted));
+                if tv {
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::ShowPcVolume(Some((vol, muted))));
+                } else {
+                    self.playback_bar.emit(volume_indicator(vol, muted));
+                }
             }
             PlayerEvent::FileLoaded(_) => {
                 self.failed_loads = 0;
@@ -153,7 +166,7 @@ impl AudioShell {
                 if self.trim_active {
                     self.exit_trim_mode();
                 }
-                self.trim.emit(AudioTrimBarInput::ClearSegments);
+                self.trim.emit(TrimBarInput::ClearSegments);
                 self.trim_ranges.clear();
                 self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
                 self.sync_now_playing();

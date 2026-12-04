@@ -1,0 +1,12 @@
+id: sidebar-row-marks-owner
+language: rust
+severity: error
+message: Mark a sidebar row's playing and select-mode state with RowMarks
+note: crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs decides which row is playing or picked and how the list, grid and playlist views show it.
+files:
+  - crates/big-video-player/src/video/ui/video_browser_sidebar/**
+rule:
+  kind: string_literal
+  regex: '^"(playlist-current|playlist-card-active|checkbox-checked-symbolic|checkbox-symbolic)"$'
+ignores:
+  - crates/big-video-player/src/video/ui/video_browser_sidebar/views/rows.rs

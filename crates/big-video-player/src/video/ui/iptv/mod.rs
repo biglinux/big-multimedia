@@ -25,7 +25,7 @@ mod logos;
 mod providers_dialog;
 mod xtream;
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
@@ -35,8 +35,8 @@ use big_relm4_components::task::spawn_blocking_result;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::i18n::i18n;
-use big_os_kit::keyring::{SecretService, Vault};
-use big_os_kit::url::ListOrigin;
+use crate::media::iptv::keyring::{SecretService, Vault};
+use big_media_engines::url::ListOrigin;
 
 use crate::media::iptv::{
     IptvChannel, IptvProvider, IptvProviderStore, MAX_PLAYLIST_ENTRIES, SECRET_SCOPE,
@@ -163,10 +163,11 @@ impl Component for VideoIptvBrowser {
         provider_row_box.append(&provider_label);
 
         let provider_model = gtk::StringList::new(&[]);
-        let provider_dropdown = gtk::DropDown::builder()
-            .model(&provider_model)
-            .hexpand(true)
-            .build();
+        let provider_dropdown = big_relm4_components::input::dropdown::build_drop_down(
+            gtk::DropDown::builder()
+                .model(&provider_model)
+                .hexpand(true),
+        );
         // A raw GtkDropDown derives its AT-SPI name from the selected item, so
         // with an empty provider list the `Label` property is overridden to ''
         // (screen-reader-invisible). Bind the visible "Provider" heading via the
@@ -264,7 +265,9 @@ impl Component for VideoIptvBrowser {
         model.protect_plaintext(&sender);
         model.repopulate_provider_dropdown();
         if model.provider_model.n_items() > 0 {
-            sender.input(VideoIptvBrowserInput::ProviderSelected(0));
+            let _ = sender
+                .input_sender()
+                .send(VideoIptvBrowserInput::ProviderSelected(0));
         } else {
             model.status.set_label(&i18n(
                 "No providers configured. Click \u{201C}Manage\u{2026}\u{201D} to add one.",
@@ -388,7 +391,9 @@ impl VideoIptvBrowser {
             },
             move |result| {
                 let protected = result.unwrap_or_default();
-                sender.input(VideoIptvBrowserInput::Protected { protected });
+                let _ = sender
+                    .input_sender()
+                    .send(VideoIptvBrowserInput::Protected { protected });
             },
         );
     }
@@ -421,7 +426,11 @@ impl VideoIptvBrowser {
                         origin,
                     });
                 }
-                Err(_) => sender.input(VideoIptvBrowserInput::KeyringUnavailable),
+                Err(_) => {
+                    let _ = sender
+                        .input_sender()
+                        .send(VideoIptvBrowserInput::KeyringUnavailable);
+                }
             },
         );
     }
@@ -460,7 +469,9 @@ impl VideoIptvBrowser {
         // still be pending. Reloading now would replace them with older bytes.
         self.repopulate_provider_dropdown();
         if self.provider_model.n_items() > 0 {
-            sender.input(VideoIptvBrowserInput::ProviderSelected(0));
+            let _ = sender
+                .input_sender()
+                .send(VideoIptvBrowserInput::ProviderSelected(0));
         } else {
             // Nothing a load still running for a removed provider returns
             // may come back.
@@ -602,10 +613,12 @@ fn spawn_cached_load(
         },
         move |channels| {
             if let Some(channels) = channels {
-                sender.input(VideoIptvBrowserInput::CachedResolved {
-                    generation,
-                    channels,
-                });
+                let _ = sender
+                    .input_sender()
+                    .send(VideoIptvBrowserInput::CachedResolved {
+                        generation,
+                        channels,
+                    });
             }
         },
     );
@@ -623,10 +636,12 @@ fn spawn_network_load(
     spawn_blocking_result(
         move || fetch_provider_channels(&provider, &provider_id),
         move |channels| {
-            sender.input(VideoIptvBrowserInput::NetworkResolved {
-                generation,
-                channels,
-            });
+            let _ = sender
+                .input_sender()
+                .send(VideoIptvBrowserInput::NetworkResolved {
+                    generation,
+                    channels,
+                });
         },
     );
 }
@@ -642,23 +657,31 @@ fn wire_widget_signals(
 ) -> gtk::glib::SignalHandlerId {
     let manage_sender = sender.clone();
     manage_providers_button.connect_clicked(move |_| {
-        manage_sender.input(VideoIptvBrowserInput::ManageProviders);
+        let _ = manage_sender
+            .input_sender()
+            .send(VideoIptvBrowserInput::ManageProviders);
     });
 
     let refresh_sender = sender.clone();
     refresh_provider_button.connect_clicked(move |_| {
-        refresh_sender.input(VideoIptvBrowserInput::Refresh);
+        let _ = refresh_sender
+            .input_sender()
+            .send(VideoIptvBrowserInput::Refresh);
     });
 
     let search_sender = sender.clone();
     search.connect_search_changed(move |entry| {
-        search_sender.input(VideoIptvBrowserInput::Search(entry.text().to_string()));
+        let _ = search_sender
+            .input_sender()
+            .send(VideoIptvBrowserInput::Search(entry.text().to_string()));
     });
 
     let dropdown_sender = sender.clone();
     provider_dropdown.connect_selected_notify(move |dropdown| {
-        dropdown_sender.input(VideoIptvBrowserInput::ProviderSelected(
-            dropdown.selected() as usize
-        ));
+        let _ = dropdown_sender
+            .input_sender()
+            .send(VideoIptvBrowserInput::ProviderSelected(
+                dropdown.selected() as usize
+            ));
     })
 }

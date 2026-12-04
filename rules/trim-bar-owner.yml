@@ -1,0 +1,12 @@
+id: trim-bar-owner
+language: rust
+severity: error
+message: Show trim controls with big_player_ui::trim_bar::TrimBar
+note: crates/ui/media/big-player-ui/src/trim_bar.rs is the trim bar both players show; each passes its words and style class in TrimBarInit.
+rule:
+  pattern: impl Component for $NAME { $$$ }
+constraints:
+  NAME:
+    regex: TrimBar$
+ignores:
+  - crates/ui/media/big-player-ui/src/trim_bar.rs

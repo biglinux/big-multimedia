@@ -3,9 +3,9 @@
 
 use std::sync::atomic::AtomicBool;
 
+use crate::media::iptv::keyring::SecretService;
+use big_media_engines::url::ListOrigin;
 use big_media_runtime::player::mpv_backend::TargetSource;
-use big_os_kit::keyring::SecretService;
-use big_os_kit::url::ListOrigin;
 
 use crate::media::iptv::IptvProvider;
 use crate::video::ui::iptv::fetcher::{FetchError, played_channels};
@@ -123,7 +123,7 @@ pub(super) fn with_played_channels(mut list: OpenedList, providers: &[IptvProvid
 /// are case-insensitive; IPTV lists use the UDP, RTP, SRT and MMS ones too.
 pub(crate) fn is_remote_uri(s: &str) -> bool {
     let s = s.trim();
-    big_os_kit::url::is_stream_uri(s)
+    big_media_engines::url::is_stream_uri(s)
         || s.split_once("://").is_some_and(|(scheme, _)| {
             scheme.eq_ignore_ascii_case("dvd") || scheme.eq_ignore_ascii_case("bd")
         })

@@ -9,7 +9,6 @@
 //!   players.
 //! - [`audio_preferences`]: shared audio preferences page plus live-player callback
 //!   types.
-//! - `audio_trim_bar`: shared visual audio trim bar used by player transports.
 //! - `browser_node`: `BrowserNode` GObject node type for the file/library browser tree.
 //! - [`cut_edit_dialog`]: the Edit Cut dialog both trim modes open from a cut chip.
 //! - [`cut_list`]: the cuts both trim modes mark, and "Play only marked cuts" stepping.
@@ -27,8 +26,11 @@
 //! - `podcast_panel`: podcast subscriptions + RSS search panel.
 //! - [`preference_rows`]: preference rows bound to a typed settings key, shared by both
 //!   players.
+//! - [`preferences_window`]: the Preferences window, a sidebar of each player's
+//!   categories.
 //! - `radio_panel`: radio tab: saved stations + Radio-Browser search/explore.
 //! - `smartphone`: smartphone web-remote pairing dialog.
+//! - [`trim_bar`]: the trim controls both players show in trim mode.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
@@ -36,8 +38,6 @@
 
 pub mod appearance;
 pub mod audio_preferences;
-#[cfg(feature = "audio-panels")]
-pub mod audio_trim_bar;
 #[cfg(feature = "audio-panels")]
 pub mod browser_node;
 pub mod cut_edit_dialog;
@@ -58,7 +58,9 @@ pub mod playback_bar;
 #[cfg(feature = "audio-panels")]
 pub mod podcast_panel;
 pub mod preference_rows;
+pub mod preferences_window;
 #[cfg(feature = "audio-panels")]
 pub mod radio_panel;
 #[cfg(feature = "audio-panels")]
 pub mod smartphone;
+pub mod trim_bar;

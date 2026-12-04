@@ -14,7 +14,7 @@
 //! `big-media-runtime`).
 
 use adw::prelude::*;
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use relm4::gtk;
 
 use super::cut_timeline::CutTimeline;
@@ -32,6 +32,11 @@ pub struct BigAudioTransportLabels {
     pub shuffle: String,
     pub repeat: String,
     pub volume: String,
+    /// The PC's own volume, beside the TV's while the player plays along.
+    pub pc_volume: String,
+    /// The words that tell the TV's volume and the PC's apart.
+    pub tv_mark: String,
+    pub pc_mark: String,
     pub speed: String,
     pub voice: String,
     pub trim_export: String,
@@ -95,6 +100,11 @@ pub struct BigAudioTransport {
     volume_hover_box: gtk::Box,
     volume_button: gtk::Button,
     volume_label: gtk::Label,
+    /// "TV", shown while the PC's volume is.
+    volume_mark: gtk::Label,
+    pc_volume_hover_box: gtk::Box,
+    pc_volume_button: gtk::Button,
+    pc_volume_label: gtk::Label,
     speed_hover_box: gtk::Box,
     speed_button: gtk::Button,
     speed_label: gtk::Label,
@@ -171,12 +181,17 @@ impl BigAudioTransport {
         // start: volume / speed / voice
         let (volume_hover_box, volume_button, volume_label) =
             build_hover_control("audio-volume-high-symbolic", &labels.volume, "100", 3);
-        let (speed_hover_box, speed_button, speed_label) = build_hover_control(
-            "power-profile-performance-symbolic",
-            &labels.speed,
-            "1.00x",
-            5,
-        );
+        crate::player_chrome::hold_volume_readout_width(&volume_label);
+        let volume_mark = sound_mark(&labels.tv_mark);
+        volume_mark.set_visible(false);
+        volume_hover_box.prepend(&volume_mark);
+        let (pc_volume_hover_box, pc_volume_button, pc_volume_label) =
+            build_hover_control("audio-volume-high-symbolic", &labels.pc_volume, "100", 3);
+        crate::player_chrome::hold_volume_readout_width(&pc_volume_label);
+        pc_volume_hover_box.prepend(&sound_mark(&labels.pc_mark));
+        pc_volume_hover_box.set_visible(false);
+        let (speed_hover_box, speed_button, speed_label) =
+            build_hover_control("power-profile-performance-symbolic", &labels.speed, "1×", 5);
         let (voice_hover_box, voice_button, voice_label) =
             build_hover_control("audio-input-microphone-symbolic", &labels.voice, "0", 3);
         let start_box = gtk::Box::builder()
@@ -185,6 +200,7 @@ impl BigAudioTransport {
             .valign(gtk::Align::Center)
             .build();
         start_box.append(&volume_hover_box);
+        start_box.append(&pc_volume_hover_box);
         start_box.append(&speed_hover_box);
         if spec.include_voice {
             start_box.append(&voice_hover_box);
@@ -277,6 +293,10 @@ impl BigAudioTransport {
             volume_hover_box,
             volume_button,
             volume_label,
+            volume_mark,
+            pc_volume_hover_box,
+            pc_volume_button,
+            pc_volume_label,
             speed_hover_box,
             speed_button,
             speed_label,
@@ -356,6 +376,31 @@ impl BigAudioTransport {
     #[must_use]
     pub fn volume_label(&self) -> &gtk::Label {
         &self.volume_label
+    }
+
+    /// Borrow the PC volume hover box (popover anchor).
+    #[must_use]
+    pub fn pc_volume_hover_box(&self) -> &gtk::Box {
+        &self.pc_volume_hover_box
+    }
+
+    /// Borrow the PC volume/mute button.
+    #[must_use]
+    pub fn pc_volume_button(&self) -> &gtk::Button {
+        &self.pc_volume_button
+    }
+
+    /// Borrow the PC volume percent label.
+    #[must_use]
+    pub fn pc_volume_label(&self) -> &gtk::Label {
+        &self.pc_volume_label
+    }
+
+    /// Show the PC's volume beside the TV's, each with its mark, or the one
+    /// volume alone.
+    pub fn set_pc_volume_visible(&self, visible: bool) {
+        self.pc_volume_hover_box.set_visible(visible);
+        self.volume_mark.set_visible(visible);
     }
 
     /// Borrow the speed hover box (popover anchor).
@@ -485,6 +530,15 @@ fn build_hover_control(
     (hover_box, button, value_label)
 }
 
+/// The word before a volume button that says whose sound it is.
+fn sound_mark(text: &str) -> gtk::Label {
+    gtk::Label::builder()
+        .label(text)
+        .css_classes(["caption-heading", "dim-label"])
+        .margin_start(4)
+        .build()
+}
+
 /// Characters reserved for each time label: "0:00" plus a spare, so digits of
 /// uneven width never clip. [`time_label_chars`] widens both for long media.
 pub const TIME_CHARS: u32 = 5;
@@ -517,14 +571,14 @@ fn build_seek_row(
         .css_classes(["caption"])
         .build();
     let adjustment = gtk::Adjustment::new(0.0, 0.0, 100.0, 5.0, 0.0, 0.0);
-    let seek_bar = gtk::Scale::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .draw_value(false)
-        .hexpand(true)
-        .adjustment(&adjustment)
-        .build();
-    seek_bar.set_tooltip_text(Some(&labels.seek));
-    seek_bar.update_property(&[gtk::accessible::Property::Label(&labels.seek)]);
+    let seek_bar = big_gtk_kit::slider::build(
+        gtk::Scale::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .draw_value(false)
+            .hexpand(true)
+            .adjustment(&adjustment),
+    );
+    big_gtk_kit::tooltip::name_control(&seek_bar, &labels.seek);
     let cut_timeline = CutTimeline::new(&labels.cut_timeline);
     cut_timeline.set_tooltip_text(Some(&labels.cut_timeline));
     let bar_stack = gtk::Stack::builder().hexpand(true).build();

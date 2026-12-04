@@ -2,7 +2,7 @@
 //! and the file name derived from the URL.
 
 use super::DownloadProgress;
-use big_os_kit::storage::CommitOutcome;
+use big_media_data::staging::CommitOutcome;
 use std::sync::atomic::Ordering;
 
 /// A download fails after this long without receiving a byte; its total length is unbounded.
@@ -25,13 +25,15 @@ pub fn download_file(
     existing: ExistingDestination,
     progress: &DownloadProgress,
 ) -> Result<(), String> {
-    use big_os_kit::http_client::{RequestHeaders, copy_stream_with_progress, http_get_stream};
+    use big_os_kit::http_client::{RequestHeaders, http_get_stream};
+    use std::io::{Read as _, Write as _};
 
     let mut download_response = http_get_stream(
         url,
         &RequestHeaders::default(),
         std::time::Duration::from_secs(STALL_TIMEOUT_SECS),
-    )?;
+    )
+    .map_err(|error| error.to_string())?;
     if !(200..300).contains(&download_response.status) {
         return Err(format!("HTTP {}", download_response.status));
     }
@@ -40,25 +42,32 @@ pub fn download_file(
         progress.total_bytes.store(total_bytes, Ordering::Relaxed);
     }
 
-    let stage = big_os_kit::storage::StagedFile::new(dest).map_err(|e| e.to_string())?;
+    let stage = big_media_data::staging::StagedFile::new(dest).map_err(|e| e.to_string())?;
     let mut file = std::fs::File::create(stage.path()).map_err(|e| e.to_string())?;
-    copy_stream_with_progress(
-        &mut download_response.reader,
-        &mut file,
-        || progress.cancelled.load(Ordering::Relaxed),
-        |transferred_bytes| {
-            progress
-                .bytes_downloaded
-                .fetch_add(transferred_bytes, Ordering::Relaxed);
-        },
-    )?;
+    let mut chunk = vec![0_u8; 64 * 1024];
+    while !progress.cancelled.load(Ordering::Relaxed) {
+        let read = match download_response.reader.read(&mut chunk) {
+            Ok(read) => read,
+            // A signal stopped the read before any byte came: read again.
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error.to_string()),
+        };
+        if read == 0 {
+            break;
+        }
+        file.write_all(&chunk[..read])
+            .map_err(|error| error.to_string())?;
+        progress
+            .bytes_downloaded
+            .fetch_add(read as u64, Ordering::Relaxed);
+    }
     drop(file);
     if progress.cancelled.load(Ordering::Relaxed) {
         return Err("Download cancelled".into());
     }
     match existing {
         ExistingDestination::Replace => {
-            std::fs::rename(stage.path(), dest).map_err(|e| e.to_string())
+            big_os_kit::file_io::rename(stage.path(), dest).map_err(|e| e.to_string())
         }
         ExistingDestination::Keep => match stage.publish(dest).map_err(|e| e.to_string())? {
             CommitOutcome::Durable => Ok(()),
@@ -79,7 +88,7 @@ pub fn filename_from_url(url: &str, fallback_title: &str) -> String {
     } else {
         &title
     };
-    big_os_kit::url::filename_from_url_path(url, &format!("{title}.mp3"))
+    big_media_engines::url::filename_from_url_path(url, &format!("{title}.mp3"))
 }
 
 #[cfg(test)]

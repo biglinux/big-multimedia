@@ -12,7 +12,7 @@
 //! # Module groups
 //!
 //! - Pure formatting and parsing: [`bytes`], [`time`], [`track_labels`],
-//!   [`playlist_order`].
+//!   [`playlist_order`], [`mpv_color`].
 //! - File and metadata helpers: [`media`], [`ffmpeg`].
 //! - GTK widgets and dialogs: [`audio`], [`playback`], [`surface`],
 //!   [`preference_rows`], [`initials_avatar`], and the shared player chrome
@@ -46,6 +46,8 @@ pub mod ffmpeg;
 pub mod initials_avatar;
 /// Generic media browsing helpers: file types, thumbnails, info grid.
 pub mod media;
+/// mpv's `#AARRGGBB` color text to and from `gdk::RGBA`.
+pub mod mpv_color;
 /// Playback controls: volume icons and the generic [`playback::queue::PlayQueue`].
 pub mod playback;
 /// Player-UI chrome shared across player front-ends: off-thread spawn, play

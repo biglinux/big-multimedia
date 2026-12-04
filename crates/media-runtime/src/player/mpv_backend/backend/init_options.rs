@@ -88,7 +88,9 @@ pub(super) fn apply_audio_output(init: &MpvInitializer, audio_output: &str) {
     }
 }
 
-pub(super) fn apply_playback_options(init: &MpvInitializer) -> Result<(), MpvError> {
+/// What both players set alike: the player stays open and idle, takes no
+/// input or on-screen display of its own, and starts at the shared volume cap.
+fn apply_shared_options(init: &MpvInitializer) -> Result<(), MpvError> {
     disable_unused_builtin_scripts(init);
     init.set_option("keep-open", "yes")?;
     init.set_option("keep-open-pause", "no")?;
@@ -97,14 +99,19 @@ pub(super) fn apply_playback_options(init: &MpvInitializer) -> Result<(), MpvErr
     init.set_option("input-vo-keyboard", "no")?;
     init.set_option("osc", "no")?;
     init.set_option("osd-level", "0")?;
+    init.set_option("volume-max", super::volume::VOLUME_MAX_AT_START)?;
+    init.set_option("audio-client-name", audio_client_name())?;
+    Ok(())
+}
+
+pub(super) fn apply_playback_options(init: &MpvInitializer) -> Result<(), MpvError> {
+    apply_shared_options(init)?;
     init.set_option("sub-auto", "fuzzy")?;
     init.set_option("sub-file-paths", "Subs:subs:Subtitles:subtitles:Sub:sub")?;
     init.set_option("demuxer-max-bytes", "10MiB")?;
     init.set_option("demuxer-max-back-bytes", "4MiB")?;
     init.set_option("framedrop", "vo")?;
     init.set_option("vd-lavc-skiploopfilter", "nonref")?;
-    init.set_option("volume-max", super::volume::VOLUME_MAX_AT_START)?;
-    init.set_option("audio-client-name", audio_client_name())?;
     init.set_option("screenshot-format", "png")?;
     init.set_option("screenshot-template", "%F-%p")?;
     Ok(())
@@ -114,19 +121,10 @@ pub(super) fn apply_playback_options(init: &MpvInitializer) -> Result<(), MpvErr
 /// [`AudioCacheProfile::Music`]. Loads switch the profile through
 /// [`super::MpvBackend::set_audio_cache_profile`].
 pub(super) fn apply_audio_only_options(init: &MpvInitializer) -> Result<(), MpvError> {
-    disable_unused_builtin_scripts(init);
+    apply_shared_options(init)?;
     init.set_option("vo", "null")?;
     init.set_option("video", "no")?;
     init.set_option("hwdec", "no")?;
-    init.set_option("keep-open", "yes")?;
-    init.set_option("keep-open-pause", "no")?;
-    init.set_option("idle", "yes")?;
-    init.set_option("input-default-bindings", "no")?;
-    init.set_option("input-vo-keyboard", "no")?;
-    init.set_option("osc", "no")?;
-    init.set_option("osd-level", "0")?;
-    init.set_option("volume-max", super::volume::VOLUME_MAX_AT_START)?;
-    init.set_option("audio-client-name", audio_client_name())?;
     init.set_option("gapless-audio", "yes")?;
     let profile = crate::player::mpv_backend::types::AudioCacheProfile::Music;
     init.set_option("demuxer-max-bytes", profile.forward_bytes())?;
@@ -147,7 +145,7 @@ pub(super) fn apply_watch_later(
     subdir: &str,
     options: &str,
 ) -> Result<(), MpvError> {
-    if let Some(data_dir) = big_os_kit::xdg_dirs::data_dir()
+    if let Some(data_dir) = big_os_kit::settings::data_home_checked()
         && let Some(data_dir) = data_dir.to_str()
     {
         let watch_dir = format!("{data_dir}/{subdir}");
@@ -167,5 +165,29 @@ pub(super) fn apply_custom_options(init: &MpvInitializer, opts: &[(String, Strin
         if let Err(error) = init.set_option(key, value.clone()) {
             error!("Custom mpv option {key:?} rejected: {error}");
         }
+    }
+}
+
+#[cfg(all(test, not(miri)))]
+mod tests {
+    use crate::player::mpv_backend::MpvBackend;
+
+    #[test]
+    fn audio_player_takes_shared_options() {
+        let (sender, _events) = async_channel::unbounded();
+        let backend = MpvBackend::new_audio_only_with_output(sender, "").unwrap();
+        backend.with_mpv(|mpv| {
+            assert_eq!(mpv.get_property::<String>("idle").unwrap(), "yes");
+            assert_eq!(mpv.get_property::<String>("keep-open").unwrap(), "yes");
+            assert_eq!(mpv.get_property::<i64>("osd-level").unwrap(), 0);
+            assert_eq!(
+                mpv.get_property::<f64>("volume-max").unwrap(),
+                super::super::volume::VOLUME_MAX_AT_START as f64
+            );
+            assert_eq!(
+                mpv.get_property::<String>("audio-client-name").unwrap(),
+                super::audio_client_name()
+            );
+        });
     }
 }

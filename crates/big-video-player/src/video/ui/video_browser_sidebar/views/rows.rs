@@ -4,11 +4,12 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_relm4_components::feedback::context_popover::{
+use big_media_widgets::feedback::context_popover::{
     open_context_menu_on_keys, open_context_menu_on_pointer,
 };
 
 use super::super::{BrowserState, chrome};
+use crate::media::playlist::PlaylistEntry;
 
 /// Open the per-row context menu on a right-click or a touch long-press.
 pub(super) fn attach_context_menu(state: &Rc<BrowserState>, row: &gtk::Box) {
@@ -38,6 +39,19 @@ fn open_row_menu(state: &Rc<BrowserState>, row: &gtk::Widget, x: f64, y: f64) ->
 
 /// Widget name of a recycled row or card bound to no entry.
 pub(super) const UNBOUND_ROW: &str = "unbound";
+
+/// Names each row or card `factory` unbinds [`UNBOUND_ROW`], so a lookup by
+/// name never finds a recycled one.
+pub(super) fn mark_unbound_rows(factory: &gtk::SignalListItemFactory) {
+    factory.connect_unbind(|_, item| {
+        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
+            return;
+        };
+        if let Some(row) = item.child().and_downcast::<gtk::Box>() {
+            row.set_widget_name(UNBOUND_ROW);
+        }
+    });
+}
 
 /// Widget name of a video row or card in Files; [`row_index`] reads it back.
 pub(super) fn video_row_name(index: usize) -> String {
@@ -73,25 +87,77 @@ pub(super) fn centered_icon(name: &str, size: i32) -> gtk::Image {
 }
 
 pub(super) fn set_accent(widget: &impl IsA<gtk::Widget>, on: bool) {
-    if on {
-        widget.add_css_class("accent");
-    } else {
-        widget.remove_css_class("accent");
+    set_class(widget, "accent", on);
+}
+
+/// What a bound row shows of playback and select mode; the default (all off)
+/// is a folder row's.
+#[derive(Clone, Copy, Default)]
+pub(super) struct RowMarks {
+    pub(super) current: bool,
+    pub(super) selecting: bool,
+    pub(super) selected: bool,
+}
+
+impl RowMarks {
+    /// The marks of the video `entry` in the Files views.
+    pub(super) fn of(state: &BrowserState, entry: &PlaylistEntry) -> Self {
+        let selecting = state.select_mode.get();
+        Self {
+            current: Self::playing(state, entry),
+            selecting,
+            selected: selecting && state.is_selected(&entry.path),
+        }
+    }
+
+    /// The playlist has no select mode: only the playing mark.
+    pub(super) fn of_queue(state: &BrowserState, entry: &PlaylistEntry) -> Self {
+        Self {
+            current: Self::playing(state, entry),
+            ..Self::default()
+        }
+    }
+
+    fn playing(state: &BrowserState, entry: &PlaylistEntry) -> bool {
+        entry.index as i64 == state.pos.get()
+    }
+
+    pub(super) fn checkbox_icon(self) -> &'static str {
+        if self.selected {
+            "checkbox-checked-symbolic"
+        } else {
+            "checkbox-symbolic"
+        }
+    }
+
+    /// Marks a list or playlist row.
+    pub(super) fn apply_to_row(self, row: &gtk::Box) {
+        self.apply(row, "playlist-current");
+    }
+
+    /// Marks a grid card, whose current style also lights its frame.
+    pub(super) fn apply_to_card(self, card: &gtk::Box) {
+        self.apply(card, "playlist-card-active");
+    }
+
+    // The "selected" class is only drawn, so the accessible state carries the
+    // choice to screen readers.
+    fn apply(self, widget: &gtk::Box, current_class: &str) {
+        set_class(widget, current_class, self.current);
+        set_class(widget, "selected", self.selected);
+        if self.selecting {
+            widget.update_state(&[gtk::accessible::State::Selected(Some(self.selected))]);
+        } else {
+            widget.reset_state(gtk::AccessibleState::Selected);
+        }
     }
 }
 
-/// Marks a row or card picked in select mode; the CSS class is only drawn, so
-/// the accessible state carries the choice to screen readers.
-pub(super) fn show_selected(widget: &gtk::Box, selecting: bool, selected: bool) {
-    if selected {
-        widget.add_css_class("selected");
+fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
+    if on {
+        widget.add_css_class(class);
     } else {
-        widget.remove_css_class("selected");
-    }
-    if selecting {
-        widget.update_state(&[gtk::accessible::State::Selected(Some(selected))]);
-    } else {
-        widget.reset_state(gtk::AccessibleState::Selected);
+        widget.remove_css_class(class);
     }
 }
 

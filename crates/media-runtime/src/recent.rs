@@ -1,13 +1,13 @@
 //! App-local recent-file store configuration.
 
-pub use big_app_kit::recent_files::{RecentEntry, display_name};
+pub use big_media_app::recent_files::{RecentEntry, display_name};
 
 const MAX_ENTRIES: usize = 50;
 
 /// `None` without a state directory: no recent files are kept.
-fn store() -> Option<big_app_kit::recent_files::RecentStore> {
-    let dir = big_os_kit::xdg_dirs::state_dir()?.join(crate::config::runtime::CONFIG_DIR);
-    Some(big_app_kit::recent_files::RecentStore::new(
+fn store() -> Option<big_media_app::recent_files::RecentStore> {
+    let dir = big_os_kit::settings::state_home_checked()?.join(crate::config::runtime::CONFIG_DIR);
+    Some(big_media_app::recent_files::RecentStore::new(
         dir,
         MAX_ENTRIES,
     ))

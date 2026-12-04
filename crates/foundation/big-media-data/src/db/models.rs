@@ -97,27 +97,10 @@ impl Track {
     ) -> Self {
         Self {
             id,
-            file_path: audio_url.into(),
-            title: Some(episode_title.into()),
             artist: Some(podcast_title.into()),
-            album: None,
-            album_artist: None,
             track_number: Some(track_number),
-            disc_number: None,
-            year: None,
             genre: Some("Podcast".to_string()),
-            duration_secs: 0.0,
-            file_size: None,
-            bitrate: None,
-            sample_rate: None,
-            channels: None,
-            format: None,
-            art_hash: None,
-            date_added: 0,
-            last_played: None,
-            play_count: 0,
-            rating: 0,
-            modified_at: None,
+            ..Self::new_external_path_with_title(audio_url, Some(episode_title.into()))
         }
     }
 

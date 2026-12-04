@@ -22,6 +22,39 @@ pub struct TrackMetadata {
     pub selected: bool,
     pub codec: String,
     pub external: bool,
+    /// The file an external track was loaded from; empty for the open media's.
+    pub external_filename: String,
+}
+
+/// Where FFmpeg reads an audio track: stream `0:a:{index}` of `file`, the
+/// external file mpv loaded it from, or of the open media when `None`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AudioStream {
+    pub file: Option<String>,
+    pub index: usize,
+}
+
+impl AudioStream {
+    /// The selected audio track of `tracks`, mpv's track list, which keeps
+    /// each file's streams in their order: its place among the audio tracks
+    /// of its file. `None` with no audio track selected.
+    #[must_use]
+    pub fn selected(tracks: &[TrackMetadata]) -> Option<Self> {
+        let position = tracks
+            .iter()
+            .position(|track| track.track_type == "audio" && track.selected)?;
+        let chosen = &tracks[position];
+        let index = tracks[..position]
+            .iter()
+            .filter(|track| {
+                track.track_type == "audio" && track.external_filename == chosen.external_filename
+            })
+            .count();
+        Some(Self {
+            file: chosen.external.then(|| chosen.external_filename.clone()),
+            index,
+        })
+    }
 }
 
 /// Live audio information from MPV (for music mode display).
@@ -53,6 +86,9 @@ pub enum PlayerEvent {
     /// Buffering state change: true when mpv is paused waiting for cache data
     /// (radio streams / slow network). Derived from `paused-for-cache` property.
     Buffering(bool),
+    /// mpv has no file left to play (`idle-active` became true): the
+    /// playlist ended, or playback was stopped.
+    Idle,
     /// Internal native receipt, consumed by the backend before UI delivery.
     AsyncCommandReply {
         id: u64,
@@ -91,7 +127,7 @@ impl EndReason {
     /// What to tell the person when the audio output, not the file, failed.
     pub fn audio_output_failed_notice() -> String {
         crate::i18n::i18n(
-            "Sound could not start on the audio output. Check that your speakers or headphones are connected, or choose another Audio Output in Preferences and reopen the player.",
+            "Sound could not start on the audio output. Check that your speakers or headphones are connected, or choose another Audio Output in Settings and reopen the player.",
         )
     }
 
@@ -121,14 +157,14 @@ impl EndReason {
 
 /// Who named a load target. mpv's guard against unsafe playlist entries does
 /// not cover loads through its client API, so a list's targets must pass
-/// [`big_os_kit::url::is_list_target`] at the load too.
+/// [`big_media_engines::url::is_list_target`] at the load too.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum TargetSource {
     /// The person typed, picked or opened it.
     #[default]
     Person,
     /// A feed, an IPTV list or a playlist file named it.
-    List(big_os_kit::url::ListOrigin),
+    List(big_media_engines::url::ListOrigin),
 }
 
 /// Demuxer-cache sizing policy for the audio-only backend. Each profile is
@@ -168,7 +204,58 @@ impl AudioCacheProfile {
 
 #[cfg(test)]
 mod tests {
-    use super::EndReason;
+    use super::{AudioStream, EndReason, TrackMetadata};
+
+    fn track(kind: &str, selected: bool, external_filename: &str) -> TrackMetadata {
+        TrackMetadata {
+            id: 0,
+            track_type: kind.to_owned(),
+            title: String::new(),
+            lang: String::new(),
+            selected,
+            codec: String::new(),
+            external: !external_filename.is_empty(),
+            external_filename: external_filename.to_owned(),
+        }
+    }
+
+    /// The selected track's place among its file's audio streams is the
+    /// `0:a:N` FFmpeg reads, whatever video and subtitle tracks come between.
+    #[test]
+    fn selected_audio_stream_counts_its_file_only() {
+        let video = track("video", true, "");
+        let tracks = [
+            video.clone(),
+            track("audio", false, ""),
+            track("sub", false, ""),
+            track("audio", true, ""),
+            track("audio", false, "/music/dub.opus"),
+        ];
+        assert_eq!(
+            AudioStream::selected(&tracks),
+            Some(AudioStream {
+                file: None,
+                index: 1
+            })
+        );
+        let external = [
+            video.clone(),
+            track("audio", false, ""),
+            track("audio", false, ""),
+            track("audio", true, "/music/dub.opus"),
+        ];
+        assert_eq!(
+            AudioStream::selected(&external),
+            Some(AudioStream {
+                file: Some("/music/dub.opus".to_owned()),
+                index: 0
+            })
+        );
+        assert_eq!(
+            AudioStream::selected(&[video, track("audio", false, "")]),
+            None
+        );
+    }
 
     /// Values from `enum mpv_end_file_reason` in libmpv's client.h.
     #[test]

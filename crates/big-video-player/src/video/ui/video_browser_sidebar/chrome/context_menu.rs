@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use big_relm4_components::feedback::context_popover::BigContextPopover;
+use big_media_widgets::feedback::context_popover::BigContextPopover;
 
 use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput, fileops};
 use crate::i18n::i18n;
@@ -42,7 +42,7 @@ pub(crate) fn show_row_context_menu(
 
     // Right after the playing one, in either tab: the list is kept.
     menu.append_button(
-        i18n("Play next"),
+        i18n("Play Next"),
         &[],
         on_path(|state, path| {
             state
@@ -56,7 +56,7 @@ pub(crate) fn show_row_context_menu(
     // Playlist mode → just Remove.
     if state.mode.get() == SidebarMode::Files {
         menu.append_button(
-            i18n("Add to playlist"),
+            i18n("Add to Playlist"),
             &[],
             on_path(|state, path| {
                 state
@@ -71,7 +71,7 @@ pub(crate) fn show_row_context_menu(
             on_path(|state, path| fileops::rename_file(state, &path)),
         );
         menu.append_button(
-            i18n("Move to trash"),
+            i18n("Move to Trash"),
             &[],
             on_path(|state, path| {
                 state
@@ -82,17 +82,17 @@ pub(crate) fn show_row_context_menu(
         );
     } else {
         menu.append_button(
-            i18n("Remove from playlist"),
+            i18n("Remove From Playlist"),
             &[],
             on_path(|state, path| remove_from_queue(state, &path)),
         );
     }
 
     menu.append_button(
-        i18n("Open containing folder"),
+        i18n("Open Containing Folder"),
         &[],
         on_path(|_, path| {
-            big_app_kit::desktop::open_containing_folder(std::path::Path::new(&path));
+            big_media_app::desktop::open_containing_folder(std::path::Path::new(&path));
         }),
     );
 

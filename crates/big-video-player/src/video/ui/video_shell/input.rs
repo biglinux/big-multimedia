@@ -4,8 +4,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_runtime::app::ShellInputSlot;
 
-use super::trim::VideoTrimBarOutput;
-
 #[derive(Debug)]
 pub enum VideoShellInput {
     /// An mpv backend event (position, duration, pause, EOF, …).
@@ -41,6 +39,13 @@ pub enum VideoShellInput {
     PanelEscape,
     /// Close the settings panel.
     ClosePanel,
+    /// Open the subtitle options at a page (the Subtitles menu, a chip).
+    ShowSubtitleOptions(crate::video::ui::track_options::SubtitlePage),
+    /// "Subtitle Style…" in Preferences, which closed to show the style
+    /// over the video and come back at Subtitles after.
+    ShowSubtitleStyleFromPreferences,
+    /// Open the audio options at a page (the Audio menu, a chip, the panel).
+    ShowAudioOptions(crate::video::ui::track_options::AudioPage),
     /// Open yt-dlp stream-quality selector (Media menu).
     ShowYtdlQuality,
     /// Open the live media-information dialog (header button).
@@ -61,8 +66,8 @@ pub enum VideoShellInput {
     TogglePlaylistSidebar,
     /// Open the categorized preferences window (Settings menu).
     ShowPreferences,
-    /// Open the appearance (palette + layout) dialog (Settings menu).
-    ShowAppearance,
+    /// Open the preferences window at Subtitles.
+    ShowSubtitlePreferences,
     /// The preferences dialog closed: re-read settings the shell applies
     /// itself (the screen-awake inhibitor).
     PreferencesClosed,
@@ -87,8 +92,9 @@ pub enum VideoShellInput {
     ShowGotoTime,
     /// Capture the current frame to the Pictures dir (Playback menu).
     Screenshot,
-    /// A screenshot never reached mpv; the message says why and what to do.
-    ScreenshotFailed(String),
+    /// Say this in the notice row: a screenshot that never reached mpv, a
+    /// file a menu could not load.
+    Notify(String),
     /// Jump to chapter `idx` (chapter list dialog).
     SetChapter(i64),
     /// Arm the sleep timer for `minutes`, running `action` on expiry.
@@ -106,7 +112,7 @@ pub enum VideoShellInput {
     /// A chip's × or a notice's button: put these back to normal, with an
     /// Undo in the settings panel.
     ResetAdjustments(Vec<super::adjustments::Adjustment>),
-    /// "Back to normal": every chip but the sleep timer at once.
+    /// "Back to Normal": every chip but the sleep timer at once.
     ResetAllAdjustments,
     /// A second after `path` loaded: offer HDR when it looks like
     /// undescribed HDR.
@@ -134,21 +140,10 @@ pub enum VideoShellInput {
     CycleRepeat,
     /// Keyboard: play the URL or file path on the clipboard.
     PastePlay,
-    /// Open the current file in the audio converter to keep only its audio.
-    ExtractAudio,
-    /// Open the current file in the video converter.
-    Convert,
-    /// Enter the interactive trim mode (mark cuts, hand them to the converter).
-    EnterTrimMode,
-    /// Leave the interactive trim mode.
-    ExitTrimMode,
-    /// A typed effect emitted by the trim bar (seek preview / export / exit).
-    TrimBar(VideoTrimBarOutput),
-    /// Mark a cut point at the live playback position (keyboard `M`). Two marks
-    /// (in any order) make a cut.
-    TrimMark,
+    /// Something done in edit mode, or the Edit button.
+    Edit(super::edit::EditAction),
     /// A command from the MPRIS2 D-Bus service (media keys, desktop widgets).
-    Mpris(big_app_kit::mpris::MprisCommand),
+    Mpris(big_media_app::mpris::MprisCommand),
 }
 
 /// Set when the process starts in order to open files, read once by the

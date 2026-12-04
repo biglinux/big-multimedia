@@ -14,11 +14,11 @@
 use std::io;
 use std::path::PathBuf;
 
-use big_os_kit::keyring::Vault;
+use super::keyring::Vault;
 use serde::{Deserialize, Serialize};
 
 /// Keyring scope of the provider secrets.
-pub const SECRET_SCOPE: &str = big_os_kit::keyring::IPTV_SCOPE;
+pub const SECRET_SCOPE: &str = super::keyring::IPTV_SCOPE;
 
 /// Source kinds understood by the IPTV subsystem.
 ///
@@ -57,21 +57,24 @@ impl IptvKind {
     #[must_use]
     pub fn summary(&self) -> String {
         match self {
-            IptvKind::M3uUrl { url } => big_os_kit::url::redact_url(url),
+            IptvKind::M3uUrl { url } => big_media_engines::url::redact_url(url),
             IptvKind::M3uLocal { path } => path.clone(),
             IptvKind::Xtream {
                 server, username, ..
-            } => format!("{} ({username})", big_os_kit::url::redact_url(server)),
+            } => format!(
+                "{} ({username})",
+                big_media_engines::url::redact_url(server)
+            ),
         }
     }
 
     /// Where this source's channel list comes from.
     #[must_use]
-    pub fn list_origin(&self) -> big_os_kit::url::ListOrigin {
+    pub fn list_origin(&self) -> big_media_engines::url::ListOrigin {
         match self {
-            IptvKind::M3uLocal { .. } => big_os_kit::url::ListOrigin::LocalFile,
+            IptvKind::M3uLocal { .. } => big_media_engines::url::ListOrigin::LocalFile,
             IptvKind::M3uUrl { .. } | IptvKind::Xtream { .. } => {
-                big_os_kit::url::ListOrigin::Network
+                big_media_engines::url::ListOrigin::Network
             }
         }
     }
@@ -108,7 +111,9 @@ impl IptvProvider {
     pub fn plaintext_secret(&self) -> Option<&str> {
         match &self.source {
             IptvKind::Xtream { password, .. } if !password.is_empty() => Some(password),
-            IptvKind::M3uUrl { url } if big_os_kit::url::redact_url(url) != *url => Some(url),
+            IptvKind::M3uUrl { url } if big_media_engines::url::redact_url(url) != *url => {
+                Some(url)
+            }
             IptvKind::M3uUrl { .. } | IptvKind::M3uLocal { .. } | IptvKind::Xtream { .. } => None,
         }
     }
@@ -136,7 +141,7 @@ impl IptvProvider {
         vault.store(SECRET_SCOPE, &id, secret.as_bytes())?;
         match &mut self.source {
             IptvKind::Xtream { password, .. } => password.clear(),
-            IptvKind::M3uUrl { url } => *url = big_os_kit::url::redact_url(url),
+            IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
             IptvKind::M3uLocal { .. } => {}
         }
         self.secret_id = id;
@@ -194,18 +199,16 @@ pub struct IptvProviderStore {
     #[serde(default)]
     pub providers: Vec<IptvProvider>,
     #[serde(skip)]
-    persistence: Option<big_os_kit::deferred::Document>,
+    persistence: Option<big_media_data::deferred::Document>,
 }
 
 impl IptvProviderStore {
     /// Location only: no directories are created on the GUI thread.
     pub fn config_path() -> PathBuf {
-        big_os_kit::xdg_dirs::config_dir()
-            .map(|p| {
-                p.join(crate::config::video::CONFIG_DIR)
-                    .join("iptv-providers.toml")
-            })
-            .unwrap_or_default()
+        big_os_kit::settings::config_home_checked().map_or_default(|p| {
+            p.join(crate::config::video::CONFIG_DIR)
+                .join("iptv-providers.toml")
+        })
     }
 
     /// Read bounded state. Corruption is retained as a blocked writer, never
@@ -213,7 +216,7 @@ impl IptvProviderStore {
     #[must_use]
     pub fn load() -> Self {
         let (mut store, writer) =
-            big_os_kit::deferred::Document::load(Self::config_path(), |bytes| {
+            big_media_data::deferred::Document::load(Self::config_path(), |bytes| {
                 let text = std::str::from_utf8(bytes).ok()?;
                 toml::from_str::<Self>(text)
                     .ok()
@@ -269,7 +272,7 @@ impl IptvProviderStore {
     /// Save admission only. Acknowledged disk state is exposed by `save_status`.
     pub fn save(&mut self) {
         let writer = self.persistence.get_or_insert_with(|| {
-            big_os_kit::deferred::Document::reviewed(Self::config_path(), None)
+            big_media_data::deferred::Document::reviewed(Self::config_path(), None)
                 .merging(Self::merge_saved)
         });
         if self.providers.len() > MAX_PROVIDERS {
@@ -298,7 +301,7 @@ impl IptvProviderStore {
         for provider in &mut providers {
             match &mut provider.source {
                 IptvKind::Xtream { password, .. } => password.clear(),
-                IptvKind::M3uUrl { url } => *url = big_os_kit::url::redact_url(url),
+                IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
                 IptvKind::M3uLocal { .. } => {}
             }
         }
@@ -308,10 +311,10 @@ impl IptvProviderStore {
         })
     }
     /// Observable result; no credential bytes are exposed.
-    pub fn save_status(&self) -> Option<big_os_kit::deferred::Status> {
+    pub fn save_status(&self) -> Option<big_media_data::deferred::Status> {
         self.persistence
             .as_ref()
-            .map(big_os_kit::deferred::Document::status)
+            .map(big_media_data::deferred::Document::status)
     }
     /// Retry a pending durability failure without overwriting an external change.
     pub fn retry_save(&self) {
@@ -510,7 +513,7 @@ mod tests {
             },
         ];
         assert_eq!(store.providers, expected);
-        assert!(store.unprotected().is_empty());
+        assert_eq!(store.unprotected().len(), 0);
     }
 
     /// Secret Service stand-in: items by (scope, id), or refusing every call
@@ -710,11 +713,11 @@ mod tests {
                 (index, original, provider)
             })
             .collect();
-        assert!(store.apply_protected(protected).is_empty());
+        assert_eq!(store.apply_protected(protected).len(), 0);
 
         let rewritten = toml::to_string_pretty(&store).expect("serialize");
         assert!(!rewritten.contains("s3cret"), "{rewritten}");
-        assert!(store.unprotected().is_empty());
+        assert_eq!(store.unprotected().len(), 0);
         assert_eq!(store.providers.len(), 2);
         assert_eq!(
             store.providers[0].resolved_source(&vault).unwrap(),

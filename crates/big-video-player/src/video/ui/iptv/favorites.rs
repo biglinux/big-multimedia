@@ -23,7 +23,7 @@ pub struct IptvFavorites {
     #[serde(default)]
     urls: BTreeSet<String>,
     #[serde(skip)]
-    persistence: Option<big_os_kit::deferred::Document>,
+    persistence: Option<big_media_data::deferred::Document>,
 }
 
 impl std::fmt::Debug for IptvFavorites {
@@ -35,19 +35,17 @@ impl std::fmt::Debug for IptvFavorites {
 }
 impl IptvFavorites {
     fn path() -> PathBuf {
-        big_os_kit::xdg_dirs::config_dir()
-            .map(|p| {
-                p.join(config::video::CONFIG_DIR)
-                    .join("iptv-favorites.json")
-            })
-            .unwrap_or_default()
+        big_os_kit::settings::config_home_checked().map_or_default(|p| {
+            p.join(config::video::CONFIG_DIR)
+                .join("iptv-favorites.json")
+        })
     }
     #[must_use]
     pub fn load() -> Self {
         Self::load_from(Self::path())
     }
     fn load_from(path: PathBuf) -> Self {
-        let (mut favorites, writer) = big_os_kit::deferred::Document::load(path, |bytes| {
+        let (mut favorites, writer) = big_media_data::deferred::Document::load(path, |bytes| {
             serde_json::from_slice::<Self>(bytes)
                 .ok()
                 .filter(|favorites| favorites.urls.len() <= MAX_FAVORITES)
@@ -81,7 +79,7 @@ impl IptvFavorites {
         let writer = self
             .persistence
             .get_or_insert_with(|| {
-                big_os_kit::deferred::Document::reviewed(Self::path(), None)
+                big_media_data::deferred::Document::reviewed(Self::path(), None)
                     .merging(Self::merge_saved)
             })
             .clone();
@@ -99,10 +97,10 @@ impl IptvFavorites {
             log::warn!("IPTV favorites encoding failed");
         }
     }
-    pub fn save_status(&self) -> Option<big_os_kit::deferred::Status> {
+    pub fn save_status(&self) -> Option<big_media_data::deferred::Status> {
         self.persistence
             .as_ref()
-            .map(big_os_kit::deferred::Document::status)
+            .map(big_media_data::deferred::Document::status)
     }
     pub fn retry_save(&self) {
         if let Some(p) = &self.persistence {
@@ -204,7 +202,7 @@ mod tests {
         f.save();
         assert_eq!(
             f.save_status().unwrap().phase,
-            big_os_kit::deferred::Phase::Failed
+            big_media_data::deferred::Phase::Failed
         );
         assert!(!path.exists());
 

@@ -7,7 +7,6 @@
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
-use big_app_kit::desktop::install_quit_action;
 use gtk::{gio, glib};
 
 use crate::config;
@@ -56,50 +55,29 @@ mod imp {
 
         fn startup(&self) {
             self.parent_startup();
-            big_gtk_kit::install();
-            big_media_runtime::app::strip_decoration_icon();
-
             let settings = crate::settings::Settings::for_video();
-            big_media_runtime::app::apply_startup_color_scheme(
+            big_media_runtime::app::player_startup(
                 &settings,
                 keys::UI_COLOR_SOURCE,
                 keys::UI_BG_COLOR,
             );
 
             let app = self.obj();
-            Self::setup_actions(&app);
-            Self::setup_accels(&app);
+            big_media_runtime::app::install_app_actions(
+                &*app,
+                big_media_runtime::app::AboutDialogConfig {
+                    app_name: config::video::APP_NAME,
+                    app_icon: config::video::ICON_NAME,
+                    comments: "",
+                    credits: None,
+                },
+            );
+            app.set_accels_for_action("app.quit", &["<Ctrl>q"]);
         }
     }
 
     impl GtkApplicationImpl for Application {}
     impl AdwApplicationImpl for Application {}
-
-    impl Application {
-        fn setup_actions(app: &super::Application) {
-            let about = gio::ActionEntry::builder("about")
-                .activate(|app: &super::Application, _, _| {
-                    let win = app.active_window();
-                    let dialog = big_media_runtime::app::build_about_dialog(
-                        &big_media_runtime::app::AboutDialogConfig {
-                            app_name: config::video::APP_NAME,
-                            app_icon: config::video::ICON_NAME,
-                            comments: "",
-                        },
-                    );
-                    if let Some(w) = win.as_ref() {
-                        dialog.present(Some(w));
-                    }
-                })
-                .build();
-            install_quit_action(app);
-            app.add_action_entries([about]);
-        }
-
-        fn setup_accels(app: &super::Application) {
-            app.set_accels_for_action("app.quit", &["<Ctrl>q"]);
-        }
-    }
 }
 
 glib::wrapper! {

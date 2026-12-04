@@ -7,7 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 description = "Reusable audio effect contracts for BigLinux Rust applications"
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 readme = "README.md"
 keywords = ["audio", "equalizer", "ladspa", "dsp", "biglinux"]

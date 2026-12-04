@@ -26,16 +26,15 @@ pub mod filters;
 /// Live media-information dialog (mpv-driven copyable rows).
 pub mod media_details_dialog;
 
-/// Keyboard-shortcuts dialog launcher (reuses the shared shortcut dialog).
-pub mod keyboard_shortcuts_dialog;
-
 /// Small hamburger-menu dialogs/actions: go-to-time, screenshot, chapters,
 /// sleep timer.
 pub mod menu_dialogs;
 
-/// Media-adjustment dialogs: equalizer (shared), audio/subtitle delay, and
-/// image & video sliders.
+/// The settings panel's picture sections: color, zoom and position.
 pub mod media_adjust;
+
+/// Subtitle and audio options dialogs: subtitle style, equalizer, sync.
+pub mod track_options;
 
 /// Categorized preferences window (Video / Audio / Subtitles / General):
 /// switch/spin/dropdown rows bound to settings keys with live mpv application.

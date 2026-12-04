@@ -3,7 +3,6 @@
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
-use big_app_kit::desktop::install_quit_action;
 use gtk::{gio, glib};
 
 use crate::audio::ui::audio_shell::AudioShellInput;
@@ -80,6 +79,7 @@ fn audio_about_dialog_config() -> big_media_runtime::app::AboutDialogConfig {
         app_name: config::audio::APP_NAME,
         app_icon: config::audio::ICON_NAME,
         comments: AUDIO_ABOUT_COMMENTS,
+        credits: Some((AUDIO_ABOUT_CREDIT_SECTION_HEADING, AUDIO_ABOUT_CREDIT_LINES)),
     }
 }
 
@@ -159,10 +159,8 @@ mod imp {
 
         fn startup(&self) {
             self.parent_startup();
-            big_gtk_kit::install();
-            big_media_runtime::app::strip_decoration_icon();
             let settings = crate::settings::Settings::for_audio();
-            big_media_runtime::app::apply_startup_color_scheme(
+            big_media_runtime::app::player_startup(
                 &settings,
                 keys::AUDIO_UI_COLOR_SOURCE,
                 keys::AUDIO_UI_BG_COLOR,
@@ -179,22 +177,7 @@ mod imp {
 
     impl Application {
         fn setup_actions(app: &super::Application) {
-            let about = gio::ActionEntry::builder("about")
-                .activate(|app: &super::Application, _, _| {
-                    let win = app.active_window();
-                    let dialog =
-                        big_media_runtime::app::build_about_dialog(&audio_about_dialog_config());
-                    dialog.add_credit_section(
-                        Some(&i18n(AUDIO_ABOUT_CREDIT_SECTION_HEADING)),
-                        AUDIO_ABOUT_CREDIT_LINES,
-                    );
-                    if let Some(w) = win.as_ref() {
-                        dialog.present(Some(w));
-                    }
-                })
-                .build();
-            install_quit_action(app);
-            app.add_action_entries([about]);
+            big_media_runtime::app::install_app_actions(app, audio_about_dialog_config());
             for (_, action, _) in DOCK_CONTROLS {
                 let control = gio::SimpleAction::new(action, None);
                 control.connect_activate(|action, _| {

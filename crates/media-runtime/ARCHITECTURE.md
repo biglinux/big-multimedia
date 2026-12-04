@@ -29,7 +29,8 @@ README).
   bundles and the illustrations built from them.
 
 Dependencies point one way: this crate uses `big-media-data`,
-`big-os-kit`, `big-app-kit`, `big-gtk-kit`, `big-relm4-components`,
+`big-media-engines`, `big-os-kit` and `big-gtk-kit` (both from big-gtk-kit),
+`big-media-app`, `big-relm4-components` (big-gtk-kit), `big-media-widgets`,
 `big-media-components`, `big-player-ui`, `big-audio-effects` and
 `big-mpv-render`; none of them depends on it.
 
