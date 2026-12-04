@@ -426,12 +426,18 @@ pub fn volume_readout(volume: f64, muted: bool) -> String {
     }
 }
 
-/// Width in characters for a [`volume_readout`] label, so muting does not move
-/// the controls beside it in any language.
-#[must_use]
-pub fn volume_readout_chars() -> i32 {
-    let words = i32::try_from(i18n("No sound").chars().count()).unwrap_or(i32::MAX);
-    words.max(3)
+/// Hold a [`volume_readout`] label at the width of its widest text, so muting
+/// does not move the controls beside it. Measured in the label's own font once
+/// it is shown, since its style sets that font.
+pub fn hold_volume_readout_width(label: &gtk::Label) {
+    label.connect_map(|label| {
+        let width = [i18n("No sound").as_str(), "100"]
+            .into_iter()
+            .map(|text| label.create_pango_layout(Some(text)).pixel_size().0)
+            .max()
+            .unwrap_or(-1);
+        label.set_size_request(width, -1);
+    });
 }
 
 #[cfg(test)]
