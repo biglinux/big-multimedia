@@ -1,25 +1,25 @@
-//! Audio-player color preferences page.
+//! The audio player's Appearance page.
 
 use adw::prelude::*;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
+use big_media_widgets::theme;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
-use big_relm4_components::theme;
 
 use crate::preference_rows::add_switch_row;
 use std::rc::Rc;
 
 use super::color_palette_controls::{
-    CustomColorKeys, add_custom_color_group, color_source_group, color_source_row, colors_page,
+    CustomColorKeys, add_custom_color_group, color_source_group, color_source_row,
     save_color_source, transparency_row,
 };
 
-/// Build the audio-player Appearance → Colors page.
+/// Build the audio player's Appearance page.
 pub fn create_audio_colors_page(
     settings: &Settings,
     on_changed: &Rc<dyn Fn()>,
 ) -> adw::PreferencesPage {
-    let page = colors_page();
+    let page = adw::PreferencesPage::new();
     let source_group = color_source_group();
 
     let source_values: [&str; 4] = [
@@ -66,6 +66,17 @@ pub fn create_audio_colors_page(
         .sync_create()
         .build();
     source_group.add(&opacity);
+    {
+        let on_changed = on_changed.clone();
+        add_switch_row(
+            &source_group,
+            &i18n("Album Art Background"),
+            &i18n("Show the current cover as a blurred background behind the audio controls"),
+            keys::AUDIO_ALBUM_ART_BG,
+            settings,
+            move |_| on_changed(),
+        );
+    }
     page.add(&source_group);
 
     let custom_group = add_custom_color_group(

@@ -31,8 +31,35 @@ pub enum TvCardAction {
     /// "Play the TV's Here": the player opens what the TV plays, where the TV
     /// is.
     Follow,
-    /// "Watch Here Too", or "Only on the TV".
+    /// "Watch Here Too" or "Listen Here Too", or "Only on the TV".
     Here,
+}
+
+/// What the player plays along with the TV: what its [`TvCardAction::Here`]
+/// button offers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlaysHere {
+    /// The video, silent at first: the TV carries the sound.
+    Video,
+    /// The track, with sound.
+    Track,
+}
+
+impl PlaysHere {
+    fn offer(self) -> (String, String) {
+        match self {
+            Self::Video => (
+                i18n("Watch Here Too"),
+                i18n(
+                    "The player plays the video too, in step with the TV, with its own volume starting silent.",
+                ),
+            ),
+            Self::Track => (
+                i18n("Listen Here Too"),
+                i18n("The player plays the track too, in step with the TV, with its own volume."),
+            ),
+        }
+    }
 }
 
 /// The card shown over a player while a TV plays its session: what is
@@ -47,21 +74,21 @@ pub struct TvCard {
     /// released, when the player holds something other than what the TV
     /// plays.
     swap: Option<gtk::Box>,
-    /// "Watch Here Too", or "Only on the TV" while the player follows the TV.
-    here: Option<gtk::Button>,
+    /// "Watch Here Too" or "Listen Here Too", or "Only on the TV" while the
+    /// player follows the TV.
+    here: Option<(gtk::Button, PlaysHere)>,
 }
 
 impl TvCard {
     /// `act` runs for every button. `css` names the owner's card style;
     /// `strip` lays it out as one line, for a player whose middle holds a
     /// list that must stay usable. `swap` offers Replace and Follow once
-    /// released; `here`, for a player that can show the video too, offers
-    /// Here.
+    /// released; `here` offers playing along with the TV.
     pub fn new(
         css: &str,
         strip: bool,
         swap: bool,
-        here: bool,
+        here: Option<PlaysHere>,
         act: impl Fn(TvCardAction) + 'static,
     ) -> Self {
         let act = Rc::new(act);
@@ -138,11 +165,11 @@ impl TvCard {
             .valign(gtk::Align::Center)
             .margin_top(if strip { 0 } else { 6 })
             .build();
-        let here = here.then(|| {
+        let here = here.map(|plays| {
             let button = gtk::Button::builder().css_classes(["pill"]).build();
             on_click(&button, TvCardAction::Here);
             buttons.append(&button);
-            button
+            (button, plays)
         });
         buttons.append(&release_button);
         buttons.append(&stop_button);
@@ -209,11 +236,10 @@ impl TvCard {
     pub fn show(&self, state: Option<&State>) {
         self.root.set_visible(true);
         self.show_swap(false);
-        self.show_here(
-            state.is_some(),
-            &i18n("Watch Here Too"),
-            &i18n("The player plays the video too, in step with the TV, with its own volume starting silent."),
-        );
+        if let Some((_, plays)) = &self.here {
+            let (label, tooltip) = plays.offer();
+            self.show_here(state.is_some(), &label, &tooltip);
+        }
         self.release.set_label(&i18n("Use the Player"));
         self.release.set_tooltip_text(Some(&i18n(
             "The TV keeps playing, and the player is free for this or another video.",
@@ -227,7 +253,7 @@ impl TvCard {
         }
     }
 
-    /// Show that the player plays the video too, following the TV.
+    /// Show that the player plays along, following the TV.
     pub fn show_synced(&self, state: &State) {
         self.show(Some(state));
         self.title.set_label(&i18n("On the TV and here"));
@@ -245,7 +271,7 @@ impl TvCard {
     }
 
     fn show_here(&self, visible: bool, label: &str, tooltip: &str) {
-        if let Some(here) = &self.here {
+        if let Some((here, _)) = &self.here {
             here.set_visible(visible);
             here.set_label(label);
             here.set_tooltip_text(Some(tooltip));

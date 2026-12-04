@@ -26,7 +26,7 @@ pub fn visit_audio_files_cancellable(
         .git_global(false)
         .git_exclude(false)
         .follow_links(false)
-        .filter_entry(|entry| !big_os_kit::storage::is_staging_name(entry.file_name()))
+        .filter_entry(|entry| !crate::staging::is_staging_name(entry.file_name()))
         .build()
     {
         if cancelled.load(std::sync::atomic::Ordering::Acquire) {

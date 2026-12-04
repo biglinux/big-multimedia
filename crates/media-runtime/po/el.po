@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-11-22 08:18-0300\n"
+"POT-Creation-Date: 2026-12-03 21:55-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -44,25 +44,6 @@ msgstr "Μετάβαση στο επόμενο κομμάτι στην εφαρ�
 #: crates/big-audio-player/src/audio/app.rs
 msgid "Go back to the previous track in the running player"
 msgstr "Επιστροφή στο προηγούμενο κομμάτι στην εφαρμογή που εκτελείται"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Effects"
-msgstr "Εφέ"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Playback Bar"
-msgstr "Γραμμή αναπαραγωγής"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid "Album Art Background"
-msgstr "Φόντο από το εξώφυλλο του άλμπουμ"
-
-#: crates/big-audio-player/src/audio/appearance/dialogs.rs
-msgid ""
-"Show the current cover as a blurred background behind the audio controls"
-msgstr ""
-"Εμφάνιση του τρέχοντος εξωφύλλου ως θολό φόντο πίσω από τα χειριστήρια ήχου"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
@@ -117,9 +98,9 @@ msgstr "Βιβλιοθήκη"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Equalizer"
 msgstr "Ισοσταθμιστής"
 
@@ -198,7 +179,8 @@ msgid "This Year"
 msgstr "Φέτος"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "None"
 msgstr "Κανένα"
 
@@ -280,30 +262,26 @@ msgid "Various Artists"
 msgstr "Διάφοροι καλλιτέχνες"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-video-player/src/video/keybindings.rs
-msgid "Music"
-msgstr "Μουσική"
-
-#: crates/big-audio-player/src/audio/preferences.rs
 msgid "Same Volume Across Songs"
 msgstr "Ίδια ένταση μεταξύ τραγουδιών"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Uses the loudness stored in the files so you do not have to adjust the "
-"volume between songs"
+msgid "So you do not have to adjust the volume between songs"
 msgstr ""
-"Χρησιμοποιεί την ένταση που είναι αποθηκευμένη στα αρχεία, ώστε να μη "
-"χρειάζεται να ρυθμίζετε την ένταση ανάμεσα στα τραγούδια"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Level By"
 msgstr "Εξισορρόπηση ανά"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Uses the loudness stored in the files"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Off"
 msgstr "Ανενεργό"
@@ -324,6 +302,16 @@ msgstr "Ενίσχυση εξισορρόπησης"
 msgid "In decibels; positive values play louder, negative softer"
 msgstr ""
 "Σε ντεσιμπέλ· οι θετικές τιμές ακούγονται πιο δυνατά, οι αρνητικές πιο σιγανά"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Even Volume While Playing"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Works without stored loudness, but softens the contrast between loud and "
+"quiet parts"
+msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
@@ -362,11 +350,23 @@ msgstr ""
 "ελέγχου αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-video-player/src/video/keybindings.rs
+msgid "Music"
+msgstr "Μουσική"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/keybindings.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Settings"
-msgstr "Ρυθμίσεις"
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio"
+msgstr "Ήχος"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Appearance"
+msgstr "Εμφάνιση"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -472,6 +472,7 @@ msgstr "Αποθήκευση επεισοδίου"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Save"
 msgstr "Αποθήκευση"
 
@@ -499,7 +500,6 @@ msgid "Seek position"
 msgstr "Θέση αναζήτησης"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
 msgid "Cut timeline"
 msgstr "Χρονολόγιο αποκοπής"
 
@@ -544,7 +544,6 @@ msgid "Shuffle"
 msgstr "Τυχαία σειρά"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Repeat"
 msgstr "Επανάληψη"
@@ -552,12 +551,28 @@ msgstr "Επανάληψη"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 #: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Ένταση"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "PC Volume"
+msgstr "Ένταση PC"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "TV"
+msgstr "Τηλεόραση"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "PC"
+msgstr "PC"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -761,8 +776,9 @@ msgstr "Άνοιγμα φακέλου"
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
-#: crates/ui/generic/big-relm4-components/src/layout/media_window.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
 msgstr "Κλείσιμο"
 
@@ -994,6 +1010,30 @@ msgstr ""
 "• Χρησιμοποιήστε την καρτέλα Αρχεία για να αναπαράγετε αρχεία από "
 "οποιονδήποτε φάκελο χωρίς να τα προσθέσετε στη βιβλιοθήκη"
 
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add Music Folder…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Songs Match"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words in the filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Try other words, or a longer period in the date filter."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "No Music Yet"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Add the folder where you keep your music."
+msgstr ""
+
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1006,7 +1046,9 @@ msgstr "Πληροφορίες κομματιού"
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/ui/generic/big-relm4-components/src/layout/name_prompt.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Cancel"
@@ -1175,7 +1217,6 @@ msgid "Manage Playlists"
 msgstr "Διαχείριση λιστών αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Convert…"
 msgstr "Μετατροπή…"
 
@@ -1191,9 +1232,9 @@ msgstr "Smartphone"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/appearance/window.rs
-msgid "Appearance"
-msgstr "Εμφάνιση"
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Preferences"
+msgstr "Προτιμήσεις"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -1260,6 +1301,7 @@ msgid "Open Audio Files"
 msgstr "Άνοιγμα αρχείων ήχου"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Audio Files"
 msgstr "Αρχεία ήχου"
 
@@ -1554,14 +1596,6 @@ msgstr ""
 "μια εγγραφή που άλλαξε ακυρώνει ολόκληρη την επιλογή."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove selected library records?"
-msgstr "Αφαίρεση των επιλεγμένων εγγραφών βιβλιοθήκης;"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "Remove Records"
-msgstr "Αφαίρεση εγγραφών"
-
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
 msgstr "Επανέλεγχος της επιλογής και ενημέρωση της βιβλιοθήκης…"
 
@@ -1572,6 +1606,14 @@ msgid ""
 msgstr ""
 "Η αφαίρεση δεν επιβεβαιώθηκε. Ένα αρχείο μπορεί να είναι ξανά διαθέσιμο ή "
 "μια εγγραφή να άλλαξε. Ελέγξτε ξανά πριν επιλέξετε εγγραφές."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove selected library records?"
+msgstr "Αφαίρεση των επιλεγμένων εγγραφών βιβλιοθήκης;"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "Remove Records"
+msgstr "Αφαίρεση εγγραφών"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -1644,7 +1686,8 @@ msgstr "Εναλλαγή πλήρους οθόνης"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/video.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Video"
 msgstr "Βίντεο"
 
@@ -1681,12 +1724,6 @@ msgid "Volume Up"
 msgstr "Αύξηση έντασης"
 
 #: crates/big-video-player/src/video/keybindings.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio"
-msgstr "Ήχος"
-
-#: crates/big-video-player/src/video/keybindings.rs
 msgid "Volume Down"
 msgstr "Μείωση έντασης"
 
@@ -1704,7 +1741,7 @@ msgstr "Εναλλαγή δευτερευόντων υποτίτλων"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Subtitles"
 msgstr "Υπότιτλοι"
@@ -1814,6 +1851,7 @@ msgid "Files and Playlist"
 msgstr "Αρχεία και λίστα αναπαραγωγής"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Audio Track"
 msgstr "Κομμάτι ήχου"
@@ -1843,6 +1881,12 @@ msgid "Bottom Bar"
 msgstr "Κάτω γραμμή"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Edit Video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Buttons"
 msgstr "Κουμπιά"
@@ -1859,10 +1903,6 @@ msgstr ""
 "Σύρετε τα κουμπιά ανάμεσα στις ζώνες ή μετακινήστε το εστιασμένο κουμπί με "
 "Alt+Αριστερό βέλος και Alt+Δεξί βέλος. Κάντε κλικ σε ένα κουμπί για να το "
 "εμφανίσετε ή να το αποκρύψετε."
-
-#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
-msgid "Layout"
-msgstr "Διάταξη"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -1895,6 +1935,14 @@ msgstr "Εσωτερικό περιθώριο αριστερά"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Padding Right"
 msgstr "Εσωτερικό περιθώριο δεξιά"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Customize Bar Shape"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Corner radius, margins and padding"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Custom Button Size"
@@ -1931,256 +1979,121 @@ msgstr ""
 "κλεισίματος"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Processing"
-msgstr "Επεξεργασία GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Deband"
-msgstr "Deband"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Remove color banding artifacts"
-msgstr "Αφαίρεση ανωμαλιών χρωματικής διαβάθμισης (banding)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sigmoid Upscaling"
-msgstr "Sigmoid μεγέθυνση"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Reduces ringing when scaling video up"
-msgstr "Μειώνει το ringing κατά τη μεγέθυνση του βίντεο"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Correct Downscaling"
-msgstr "Σωστή σμίκρυνση"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher quality when scaling video down"
-msgstr "Υψηλότερη ποιότητα κατά τη σμίκρυνση του βίντεο"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpen"
+#, fuzzy
+msgid "Sharpness"
 msgstr "Όξυνση"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU sharpening (unsharp mask)"
-msgstr "Όξυνση GPU (unsharp mask)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Amount"
-msgstr "Ποσότητα"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "GPU Upscaling Shaders"
-msgstr "Shaders μεγέθυνσης GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Upscaling Shader"
-msgstr "Shader μεγέθυνσης"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "FidelityFX Super Resolution (FSR)"
-msgstr "FidelityFX Super Resolution (FSR)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "CAS Upscaling"
-msgstr "Μεγέθυνση CAS"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Enhances image quality when the video resolution is lower than your display"
+msgid "Crisper edges and fine detail"
 msgstr ""
-"Βελτιώνει την ποιότητα εικόνας όταν η ανάλυση του βίντεο είναι χαμηλότερη "
-"από της οθόνης σας"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Sharpening Intensity"
-msgstr "Ένταση όξυνσης"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Higher values produce a more visible sharpening effect"
-msgstr "Οι υψηλότερες τιμές δίνουν πιο ορατό εφέ όξυνσης"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Network Upscaling"
-msgstr "Μεγέθυνση με νευρωνικό δίκτυο"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "RAVU Neural Upscaler"
-msgstr "Νευρωνικός μεγεθυντής RAVU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid ""
-"Reconstructs detail lost during video compression, using RAVU r4, the best "
-"fragment-shader neural upscaler available"
-msgstr ""
-"Ανακατασκευάζει λεπτομέρειες που χάθηκαν κατά τη συμπίεση του βίντεο — "
-"χρησιμοποιεί το RAVU r4, τον καλύτερο διαθέσιμο νευρωνικό μεγεθυντή fragment-"
-"shader"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime / Cartoon Enhancement"
-msgstr "Βελτίωση anime / κινουμένων σχεδίων"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Preset"
-msgstr "Προεπιλογή Anime4K"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Disabled"
-msgstr "Ανενεργό"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality A: Best (1080p sources)"
-msgstr "Ποιότητα A — Βέλτιστη (πηγές 1080p)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality B: Soft Restore (720p sources)"
-msgstr "Ποιότητα B — Ήπια αποκατάσταση (πηγές 720p)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Quality C: Fast (low-end GPU)"
-msgstr "Ποιότητα C — Γρήγορη (GPU χαμηλών επιδόσεων)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Select a quality preset; higher quality uses more GPU power"
-msgstr ""
-"Επιλέξτε μια προεπιλογή ποιότητας — η υψηλότερη ποιότητα χρησιμοποιεί "
-"περισσότερη ισχύ GPU"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Shaders Not Installed"
-msgstr "Τα shaders δεν είναι εγκατεστημένα"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get built-in shaders"
-msgstr ""
-"Εγκαταστήστε το πακέτο big-media-runtime για να αποκτήσετε τα ενσωματωμένα "
-"shaders"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Neural Upscaler Shaders Not Installed"
-msgstr "Τα shaders νευρωνικής μεγέθυνσης δεν είναι εγκατεστημένα"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get neural upscaling shaders"
-msgstr ""
-"Εγκαταστήστε το πακέτο big-media-runtime για να αποκτήσετε τα shaders "
-"νευρωνικής μεγέθυνσης"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Anime4K Shaders Not Installed"
-msgstr "Τα shaders Anime4K δεν είναι εγκατεστημένα"
-
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-msgid "Install the big-media-runtime package to get Anime4K shaders"
-msgstr ""
-"Εγκαταστήστε το πακέτο big-media-runtime για να αποκτήσετε τα shaders Anime4K"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise and Sharpen"
-msgstr "Μείωση θορύβου και όξυνση"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Denoise (hqdn3d)"
-msgstr "Μείωση θορύβου (hqdn3d)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Reduces visual noise and grain from old or low-light footage"
-msgstr ""
-"Μειώνει τον οπτικό θόρυβο και τον κόκκο σε παλιό υλικό ή υλικό με χαμηλό "
-"φωτισμό"
-
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Strength"
 msgstr "Ένταση"
 
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sharpen (CAS)"
-msgstr "Όξυνση (CAS)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Software contrast-adaptive sharpening that works at any resolution"
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Too much draws bright outlines around edges"
 msgstr ""
-"Λογισμική όξυνση προσαρμοζόμενης αντίθεσης — λειτουργεί σε οποιαδήποτε "
-"ανάλυση"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Smooth Gradients"
+msgstr "Εξομάλυνση άκρων"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Removes the steps in skies and dark scenes"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Fast"
+msgstr "Ταχύτερα"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Detailed"
+msgstr "Λεπτομερές"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Cartoon and Anime"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Acts when the video is smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Not available: its files are not installed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "Acting now: {height}p enlarged {factor}×"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "No effect now: the video is not smaller than the window"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, rust-format
+msgid "No effect now: it needs the video enlarged {least}× or more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#, fuzzy
+msgid "Small Video"
+msgstr "Βίντεο"
+
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+msgid "Enlarge With"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Light"
+msgstr "Ανοιχτό"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "strength"
+msgid "Medium"
+msgstr "Πολυμέσα"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Improve the Picture"
+msgstr "Χρήση του φακέλου Εικόνες"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Reduce Grain"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "For old videos or ones filmed in low light"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Uses more processing power while on"
+msgstr "Επιβαρύνει λιγότερο τον επεξεργαστή"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "These effects use more processing power while on"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Color"
 msgstr "Χρώμα"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Temperature"
-msgstr "Θερμοκρασία χρώματος"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Warm or cool tone (Kelvin)"
-msgstr "Θερμός ή ψυχρός τόνος (Kelvin)"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Temperature"
-msgstr "Θερμοκρασία"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Vibrance"
-msgstr "Ζωντάνια"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Boost color saturation intelligently"
-msgstr "Έξυπνη ενίσχυση του κορεσμού χρωμάτων"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Intensity"
-msgstr "Ένταση"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Colorize"
-msgstr "Χρωματισμός"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Apply a color tint overlay"
-msgstr "Εφαρμόζει επικάλυψη χρωματικής απόχρωσης"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Hue"
-msgstr "Απόχρωση"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Saturation"
-msgstr "Κορεσμός"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mix"
-msgstr "Μίξη"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Monochrome"
-msgstr "Μονόχρωμο"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Cinematic black and white"
-msgstr "Κινηματογραφικό ασπρόμαυρο"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Style Presets"
-msgstr "Προεπιλογές στυλ"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Color Curves"
-msgstr "Καμπύλες χρώματος"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Predefined color grading looks"
-msgstr "Προκαθορισμένες εμφανίσεις χρωματικής διαβάθμισης"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Preset"
-msgstr "Προεπιλογή"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vintage"
@@ -2191,68 +2104,98 @@ msgid "Cross Process"
 msgstr "Cross Process"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darker"
-msgstr "Πιο σκοτεινό"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Lighter"
-msgstr "Πιο φωτεινό"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "More Contrast"
-msgstr "Περισσότερη αντίθεση"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Strong Contrast"
-msgstr "Έντονη αντίθεση"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Color Negative"
 msgstr "Αρνητικό χρώματος"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Color Style"
+msgstr "Πηγή χρωμάτων"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Black and White"
+msgstr "Κινηματογραφικό ασπρόμαυρο"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgid "Artistic Effects"
+msgstr "Εφέ"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "Βινιέτα"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Darken edges of the image"
+#, fuzzy
+msgid "Darkens the edges"
 msgstr "Σκουραίνει τις άκρες της εικόνας"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Pixelize"
-msgstr "Κατακερματισμός pixel"
+msgid "Mosaic"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Mosaic / pixel art effect"
-msgstr "Εφέ μωσαϊκού / pixel art"
+msgid "The picture in blocks"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
 msgstr "Μέγεθος μπλοκ"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Gaussian Blur"
-msgstr "Θόλωμα Gauss"
+msgctxt "size"
+msgid "Small"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Smooth blur effect"
-msgstr "Εφέ απαλού θολώματος"
+#, fuzzy
+msgctxt "size"
+msgid "Medium"
+msgstr "Πολυμέσα"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Sigma"
-msgstr "Sigma"
+msgctxt "size"
+msgid "Large"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "Blur"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgid "A soft picture, out of focus"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
 msgstr "Ίχνος κίνησης"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Slowly fading visual trail effect"
-msgstr "Εφέ οπτικού ίχνους που σβήνει σταδιακά"
+msgid "A trail that fades little by little"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgid "Decay"
-msgstr "Απόσβεση"
+#, fuzzy
+msgid "Length"
+msgstr "Ένταση"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Short"
+msgstr "Συντομεύσεις"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+#, fuzzy
+msgctxt "length"
+msgid "Medium"
+msgstr "Πολυμέσα"
+
+#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
+msgctxt "length"
+msgid "Long"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2464,6 +2407,7 @@ msgid "Name"
 msgstr "Όνομα"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Type"
 msgstr "Τύπος"
 
@@ -2543,39 +2487,13 @@ msgid "HDR (TV)"
 msgstr "HDR (τηλεόραση)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Normal"
 msgstr "Κανονικό"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Subtitles early or late"
-msgstr "Υπότιτλοι νωρίτερα ή αργότερα"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When the text shows before or after the speech. More = later"
-msgstr ""
-"Πότε εμφανίζεται το κείμενο πριν ή μετά τον λόγο. Περισσότερο = αργότερα"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Sound early or late"
-msgstr "Ήχος νωρίτερα ή αργότερα"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "When voices do not match the lips. More = later"
-msgstr "Όταν οι φωνές δεν ταιριάζουν με τα χείλη. Περισσότερο = αργότερα"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Reset to zero"
-msgstr "Επαναφορά στο μηδέν"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Reset"
-msgstr "Επαναφορά"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Uses what the file says"
@@ -2594,8 +2512,8 @@ msgid "Plain colors (SDR)"
 msgstr "Απλά χρώματα (SDR)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Transform"
-msgstr "Μετασχηματισμός"
+msgid "Rotate and Mirror"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotation"
@@ -2650,24 +2568,132 @@ msgid "Reset Crop"
 msgstr "Επαναφορά περικοπής"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Contrast"
-msgstr "Αντίθεση"
+#, fuzzy
+msgid "No rotation"
+msgstr "Κανένας ραδιοφωνικός σταθμός"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Brightness"
-msgstr "Φωτεινότητα"
+msgid "Original size"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Gamma"
-msgstr "Γάμμα"
+#: crates/ui/media/big-player-ui/src/preference_rows.rs
+#, fuzzy, rust-format
+msgid "{percent}%"
+msgstr "Ζουμ {percent}%"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "Ζουμ"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Fill the window"
+#, fuzzy
+msgid "Fill the Window"
 msgstr "Γέμισμα του παραθύρου"
+
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Crops the black bars around the picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#, fuzzy, rust-format
+msgid "Back to Normal: {setting}"
+msgstr "Επιστροφή στο κανονικό"
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "A little more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+#, fuzzy
+msgid "More"
+msgstr "Περισσότερα μπάσα"
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Much more"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "A little less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
+msgid "Much less"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Brightness"
+msgstr "Φωτεινότητα"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Contrast"
+msgstr "Αντίθεση"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Colors"
+msgstr "Χρώματα"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "How strong the colors are"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Gamma"
+msgstr "Γάμμα"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Lightens or darkens the shadows"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Hue"
+msgstr "Απόχρωση"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Turns every color around the wheel"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Vivid"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cinema"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+#, fuzzy
+msgid "Brighter"
+msgstr "Πιο φωτεινό"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Color Temperature"
+msgstr "Θερμοκρασία χρώματος"
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Cooler"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "A little warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Warmer"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
+msgid "Look"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -2680,7 +2706,7 @@ msgid "Copy All"
 msgstr "Αντιγραφή όλων"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "General"
 msgstr "Γενικά"
 
@@ -2761,11 +2787,11 @@ msgid "Subtitle Tracks"
 msgstr "Κομμάτια υποτίτλων"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "external"
 msgstr "εξωτερικό"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle"
 msgstr "Υπότιτλος"
 
@@ -2824,10 +2850,6 @@ msgid "Screenshot saved; disk synchronization could not be confirmed"
 msgstr ""
 "Το στιγμιότυπο οθόνης αποθηκεύτηκε· ο συγχρονισμός με τον δίσκο δεν ήταν "
 "δυνατό να επιβεβαιωθεί"
-
-#: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Advanced"
-msgstr "Για προχωρημένους"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
@@ -2893,20 +2915,33 @@ msgstr "Διαχείριση χρώματος"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
-"Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
-"an .icc or .icm file and press Enter; leave it empty to turn this off."
+"A color profile (ICC) made for your screen shows colors as they were meant "
+"to look"
 msgstr ""
-"Χρησιμοποιεί ένα χρωματικό προφίλ οθόνης (ICC) για ακριβή χρώματα. "
-"Εισαγάγετε τη διαδρομή ενός αρχείου .icc ή .icm και πατήστε Enter· αφήστε το "
-"κενό για απενεργοποίηση."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-msgid "Profile File"
-msgstr "Αρχείο προφίλ"
+msgid "Screen Color Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Choose Profile File"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Stop Using the Profile"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Color profiles"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Rendering Intent"
 msgstr "Πρόθεση απόδοσης"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Used only with a profile"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Perceptual"
@@ -2915,6 +2950,10 @@ msgstr "Αντιληπτική"
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Relative"
 msgstr "Σχετική"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Saturation"
+msgstr "Κορεσμός"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Absolute"
@@ -2968,6 +3007,30 @@ msgid "Seconds of the file read in advance, also for local files"
 msgstr ""
 "Δευτερόλεπτα του αρχείου που διαβάζονται εκ των προτέρων, και για τοπικά "
 "αρχεία"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Picture Subtitles"
+msgstr "Υπότιτλοι εικόνας"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "DVD and Blu-ray subtitles are images instead of text"
+msgstr "Οι υπότιτλοι DVD και Blu-ray είναι εικόνες αντί για κείμενο"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Smooth Edges"
+msgstr "Εξομάλυνση άκρων"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Blurs pixelated letters slightly; 0 turns it off"
+msgstr "Θολώνει ελαφρά τα pixelωμένα γράμματα· το 0 το απενεργοποιεί"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Show in Gray"
+msgstr "Εμφάνιση σε γκρι"
+
+#: crates/big-video-player/src/video/ui/preferences/advanced.rs
+msgid "Replaces colored subtitles with gray ones"
+msgstr "Αντικαθιστά τους έγχρωμους υπότιτλους με γκρι"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Pause on the Final Frame"
@@ -3050,86 +3113,6 @@ msgid "Reopen files at the point where you stopped watching"
 msgstr "Άνοιγμα αρχείων ξανά από το σημείο όπου σταματήσατε να παρακολουθείτε"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When Playback Ends"
-msgstr "Όταν τελειώνει η αναπαραγωγή"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Playlist videos play one after another unless they stop after each"
-msgstr ""
-"Τα βίντεο της λίστας αναπαραγωγής παίζουν το ένα μετά το άλλο, εκτός αν "
-"σταματούν μετά από κάθε ένα"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When a Video Ends"
-msgstr "Όταν τελειώνει ένα βίντεο"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the last frame"
-msgstr "Διατήρηση του τελευταίου καρέ"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stop after each"
-msgstr "Διακοπή μετά από κάθε ένα"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close the video"
-msgstr "Κλείσιμο του βίντεο"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "When the Playlist Finishes"
-msgstr "Όταν τελειώνει η λίστα αναπαραγωγής"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Used only when the video closes"
-msgstr "Χρησιμοποιείται μόνο όταν κλείνει το βίντεο"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stay open"
-msgstr "Να παραμένει ανοιχτή"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/media-runtime/src/sleep_timer.rs
-msgid "Close the player"
-msgstr "Κλείσιμο της εφαρμογής"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Close after one playlist"
-msgstr "Κλείσιμο μετά από μία λίστα αναπαραγωγής"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Window and Screen"
-msgstr "Παράθυρο και οθόνη"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keep the Screen On"
-msgstr "Διατήρηση της οθόνης αναμμένης"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Stops the screen from dimming or locking"
-msgstr "Εμποδίζει την οθόνη να σκουραίνει ή να κλειδώνει"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "During playback"
-msgstr "Κατά την αναπαραγωγή"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Always"
-msgstr "Πάντα"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Never"
-msgstr "Ποτέ"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Fit Window to Video"
-msgstr "Προσαρμογή παραθύρου στο βίντεο"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Keeps the window in the video's proportions, without black bars"
-msgstr "Διατηρεί το παράθυρο στις αναλογίες του βίντεο, χωρίς μαύρες ζώνες"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Preview While Seeking"
 msgstr "Προεπισκόπηση κατά τη μετάβαση"
 
@@ -3140,12 +3123,65 @@ msgstr ""
 "προόδου"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Window and Screen"
+msgstr "Παράθυρο και οθόνη"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Fit Window to Video"
+msgstr "Προσαρμογή παραθύρου στο βίντεο"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keeps the window in the video's proportions, without black bars"
+msgstr "Διατηρεί το παράθυρο στις αναλογίες του βίντεο, χωρίς μαύρες ζώνες"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Restore Default Settings…"
 msgstr "Επαναφορά προεπιλεγμένων ρυθμίσεων…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Play the Next Video Automatically"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When a video ends, the next one in the playlist starts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Each video stops on its last frame"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the last frame"
+msgstr "Διατήρηση του τελευταίου καρέ"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Show the start screen"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Close the player"
+msgstr "Κλείσιμο της εφαρμογής"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "When Playback Ends"
+msgstr "Όταν τελειώνει η αναπαραγωγή"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Keep the Screen On"
+msgstr "Διατήρηση της οθόνης αναμμένης"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Stops the screen from dimming or locking"
+msgstr "Εμποδίζει την οθόνη να σκουραίνει ή να κλειδώνει"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Save To"
 msgstr "Αποθήκευση σε"
+
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+msgid "Pictures folder"
+msgstr "Φάκελος Εικόνες"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Choose Folder"
@@ -3156,12 +3192,16 @@ msgid "Use the Pictures Folder"
 msgstr "Χρήση του φακέλου Εικόνες"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
-msgid "Pictures folder"
-msgstr "Φάκελος Εικόνες"
-
-#: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Screenshot Folder"
 msgstr "Φάκελος στιγμιοτύπων οθόνης"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Bar Buttons"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Advanced"
+msgstr "Για προχωρημένους"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -3180,8 +3220,8 @@ msgid "Preferred Languages"
 msgstr "Προτιμώμενες γλώσσες"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Load Subtitle Files"
-msgstr "Φόρτωση αρχείων υποτίτλων"
+msgid "Open Subtitles Next to the Video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle files found in the same folder as the video"
@@ -3200,91 +3240,8 @@ msgid "All in the folder"
 msgstr "Όλα στον φάκελο"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Text"
-msgstr "Κείμενο"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-msgid "Size"
-msgstr "Μέγεθος"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Bold"
-msgstr "Έντονα"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Thicker letters are easier to read"
-msgstr "Τα πιο χονδρά γράμματα διαβάζονται ευκολότερα"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline and shadow"
-msgstr "Περίγραμμα και σκιά"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "An outline keeps text readable over bright scenes"
-msgstr "Ένα περίγραμμα διατηρεί το κείμενο ευανάγνωστο σε φωτεινές σκηνές"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Style"
-msgstr "Στυλ"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Solid box"
-msgstr "Συμπαγές πλαίσιο"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Box behind the text"
-msgstr "Πλαίσιο πίσω από το κείμενο"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Thickness"
-msgstr "Πάχος περιγράμματος"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Outline Color"
-msgstr "Χρώμα περιγράμματος"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Distance"
-msgstr "Απόσταση σκιάς"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Shadow Color"
-msgstr "Χρώμα σκιάς"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "More transparency makes the shadow softer"
-msgstr "Περισσότερη διαφάνεια κάνει τη σκιά πιο απαλή"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Position and Size"
-msgstr "Θέση και μέγεθος"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Distance From the Bottom"
-msgstr "Απόσταση από το κάτω μέρος"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "In pixels"
-msgstr "Σε pixel"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow With the Window"
-msgstr "Μεγέθυνση με το παράθυρο"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Larger windows show larger subtitles"
-msgstr "Τα μεγαλύτερα παράθυρα εμφανίζουν μεγαλύτερους υποτίτλους"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Grow Styled Subtitles Too"
-msgstr "Μεγέθυνση και των υποτίτλων με στυλ"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Also resize styled ASS/SSA subtitles, common in anime"
-msgstr ""
-"Αλλάζει επίσης το μέγεθος των υποτίτλων ASS/SSA με στυλ, συνηθισμένων στα "
-"anime"
+msgid "Never"
+msgstr "Ποτέ"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Sound Descriptions"
@@ -3303,8 +3260,8 @@ msgid "Hide Sound Descriptions"
 msgstr "Απόκρυψη περιγραφών ήχων"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Stricter Filtering"
-msgstr "Αυστηρότερο φιλτράρισμα"
+msgid "Also Hide Speaker Names and Text in Parentheses"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Removes more descriptions, but may also remove some dialogue"
@@ -3313,38 +3270,16 @@ msgstr ""
 "διαλόγου"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Picture Subtitles"
-msgstr "Υπότιτλοι εικόνας"
+msgid "Subtitle Style…"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "DVD and Blu-ray subtitles are images instead of text"
-msgstr "Οι υπότιτλοι DVD και Blu-ray είναι εικόνες αντί για κείμενο"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Smooth Edges"
-msgstr "Εξομάλυνση άκρων"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Blurs pixelated letters slightly; 0 turns it off"
-msgstr "Θολώνει ελαφρά τα pixelωμένα γράμματα· το 0 το απενεργοποιεί"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Show in Gray"
-msgstr "Εμφάνιση σε γκρι"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Replaces colored subtitles with gray ones"
-msgstr "Αντικαθιστά τους έγχρωμους υπότιτλους με γκρι"
-
-#: crates/big-video-player/src/video/ui/preferences/subtitles.rs
-msgid "Font"
-msgstr "Γραμματοσειρά"
+msgid "Font, size, colors and position, beside a preview"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Picture"
-msgstr "Εικόνα"
+msgid "Quality and Performance"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Picture Quality"
@@ -3364,24 +3299,6 @@ msgstr "Ελαφρύ"
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Balanced"
 msgstr "Ισορροπημένο"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Detailed"
-msgstr "Λεπτομερές"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Hardware Decoding"
-msgstr "Αποκωδικοποίηση υλικού"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Lets the graphics card decode video, so the processor stays free"
-msgstr ""
-"Επιτρέπει στην κάρτα γραφικών να αποκωδικοποιεί το βίντεο, ώστε ο "
-"επεξεργαστής να μένει ελεύθερος"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Any method"
-msgstr "Οποιαδήποτε μέθοδος"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Remove Interlacing Lines"
@@ -3404,26 +3321,332 @@ msgstr ""
 "αργό. Τίθενται σε ισχύ μετά το επανάνοιγμα της εφαρμογής."
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Video Output"
-msgstr "Έξοδος βίντεο"
-
-#: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility mode works without a graphics card but uses more energy"
+msgid "Lets the graphics card decode video, so the processor stays free"
 msgstr ""
-"Η λειτουργία συμβατότητας λειτουργεί χωρίς κάρτα γραφικών αλλά καταναλώνει "
-"περισσότερη ενέργεια"
+"Επιτρέπει στην κάρτα γραφικών να αποκωδικοποιεί το βίντεο, ώστε ο "
+"επεξεργαστής να μένει ελεύθερος"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Compatibility"
-msgstr "Συμβατότητα"
+msgid "Not used while Compatibility Mode has no graphics card"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Simple Rendering"
-msgstr "Απλή απόδοση"
+msgid "Use the Graphics Card"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
-msgid "Turns off effects and shaders for very old graphics cards"
-msgstr "Απενεργοποιεί τα εφέ και τα shaders για πολύ παλιές κάρτες γραφικών"
+msgid "Simple (no effects)"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "No graphics card (slower)"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "Compatibility Mode"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/preferences/video.rs
+msgid "If the video fails, first turn off the graphics card above"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Style"
+msgstr "Στυλ"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Sync"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle Options"
+msgstr "Αρχεία υποτίτλων"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Audio Options"
+msgstr "Έξοδος ήχου"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitle delay"
+msgstr "Ροή υποτίτλων"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Subtitles on time"
+msgstr "Αρχεία υποτίτλων"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s late"
+msgstr "Υπότιτλοι με καθυστέρηση {seconds} s"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Subtitles {seconds} s early"
+msgstr "Υπότιτλοι με προπορεία {seconds} s"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "For this video only. While you adjust, the video shows through."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound delay"
+msgstr "Ήχος"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, fuzzy
+msgid "Sound on time"
+msgstr "Σύστημα ήχου"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s late"
+msgstr "Ήχος με καθυστέρηση {seconds} s"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Sound {seconds} s early"
+msgstr "Ήχος με προπορεία {seconds} s"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid ""
+"Watch the lips of whoever speaks while you adjust: the video shows through. "
+"For this video only."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#, rust-format
+msgid "{delay} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Earlier"
+msgstr "Νωρίτερα"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Later"
+msgstr "Αργότερα"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Reset"
+msgstr "Επαναφορά"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Press Space to play the video first"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Fix It by the Speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes after the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Show the Next Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "The subtitle comes before the speech"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Repeat the Last Line Now"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/color_choices.rs
+#, fuzzy
+msgid "Other Color…"
+msgstr "Χρώμα περιγράμματος"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "Yellow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Cyan"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Green"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Pink"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Dark Blue"
+msgstr "Πιο σκοτεινό"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Black"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through Graphite"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "See-Through White"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Nobody leaves here before sunrise."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Back to the Classic Style"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Thickness"
+msgstr "Πάχος περιγράμματος"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Outline Color"
+msgstr "Χρώμα περιγράμματος"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Background Color"
+msgstr "Χρώμα φόντου"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background Size"
+msgstr "Αδιαφάνεια φόντου"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Space around the text"
+msgstr "Πλαίσιο πίσω από το κείμενο"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Shadow"
+msgstr "Χρώμα σκιάς"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "How far the shadow falls"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Text"
+msgstr "Κείμενο"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Font"
+msgstr "Γραμματοσειρά"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Border"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Position"
+msgstr "Θέση αναζήτησης"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Grow With the Window"
+msgstr "Μεγέθυνση με το παράθυρο"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Larger windows show larger subtitles"
+msgstr "Τα μεγαλύτερα παράθυρα εμφανίζουν μεγαλύτερους υποτίτλους"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Custom"
+msgstr "Προσαρμοσμένο"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+msgid "Size"
+msgstr "Μέγεθος"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Height"
+msgstr "Δεξιά"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Distance from the bottom of the video"
+msgstr "Απόσταση από το κάτω μέρος"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Bold"
+msgstr "Έντονα"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Thicker letters are easier to read"
+msgstr "Τα πιο χονδρά γράμματα διαβάζονται ευκολότερα"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Outline"
+msgstr "Χρώμα περιγράμματος"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+#, fuzzy
+msgid "Background"
+msgstr "Χρώμα φόντου"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Classic"
+msgstr "Κλασική"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "Dark Background"
+msgstr "Φόντο από το εξώφυλλο του άλμπουμ"
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+msgid "With Shadow"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
+#, fuzzy
+msgid "High Contrast"
+msgstr "Κείμενο υψηλής αντίθεσης"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play Next"
@@ -3644,6 +3867,7 @@ msgstr ""
 "αναζήτηση."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back"
 msgstr "Πίσω"
@@ -3720,40 +3944,65 @@ msgid "Seek preview"
 msgstr "Προεπισκόπηση μετάβασης"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File…"
-msgstr "Φόρτωση αρχείου υποτίτλων…"
+#, fuzzy
+msgid "Import Subtitle…"
+msgstr "Εισαγωγή αρχείου…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Primary Subtitles"
-msgstr "Κύριοι υπότιτλοι"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Subtitles"
-msgstr "Απενεργοποίηση υποτίτλων"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Secondary Subtitles"
+#, fuzzy
+msgid "Second Subtitle"
 msgstr "Δευτερεύοντες υπότιτλοι"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Disable Secondary Subtitles"
-msgstr "Απενεργοποίηση δευτερευόντων υποτίτλων"
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Subtitle Options…"
+msgstr "Αρχεία υποτίτλων"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Load Subtitle File"
-msgstr "Φόρτωση αρχείου υποτίτλων"
+msgid "Already the main subtitle"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Audio…"
+msgstr "Εισαγωγή αρχείου…"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#, fuzzy
+msgid "Audio Options…"
+msgstr "Έξοδος ήχου"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgctxt "media track"
+msgid "Imported"
+msgstr "Εισήχθησαν"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, fuzzy
+msgid "Import Subtitle"
+msgstr "Επόμενος υπότιτλος"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "Αρχεία υποτίτλων"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Earlier"
-msgstr "Νωρίτερα"
+#, fuzzy
+msgid "Import Audio"
+msgstr "Εισήχθησαν"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Later"
-msgstr "Αργότερα"
+#, rust-format
+msgid "Could not read “{file}” as a subtitle: choose another file."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#, rust-format
+msgid "Could not read “{file}” as a sound track: choose another file."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -3764,28 +4013,9 @@ msgid "Mute"
 msgstr "Σίγαση"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "TV"
-msgstr "Τηλεόραση"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC"
-msgstr "PC"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "PC Volume"
-msgstr "Ένταση PC"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Edit & Export"
-msgstr "Επεξεργασία και εξαγωγή"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Cut Video…"
-msgstr "Αποκοπή βίντεο…"
-
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Extract Audio…"
-msgstr "Εξαγωγή ήχου…"
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume level"
+msgstr "Επίπεδο έντασης"
 
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 msgid "Drop a file or open one to start"
@@ -3813,6 +4043,15 @@ msgid "Picture adjusted"
 msgstr "Η εικόνα προσαρμόστηκε"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Warmer picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+msgid "Cooler picture"
+msgstr "Θερμοκρασία χρώματος"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
 msgid "Zoom {percent}%"
 msgstr "Ζουμ {percent}%"
@@ -3838,26 +4077,6 @@ msgstr "Οι άκρες κόπηκαν"
 #, rust-format
 msgid "Speed {speed}×"
 msgstr "Ταχύτητα {speed}×"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s late"
-msgstr "Ήχος με καθυστέρηση {seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Sound {seconds} s early"
-msgstr "Ήχος με προπορεία {seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s late"
-msgstr "Υπότιτλοι με καθυστέρηση {seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, rust-format
-msgid "Subtitles {seconds} s early"
-msgstr "Υπότιτλοι με προπορεία {seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4048,13 +4267,492 @@ msgstr ""
 "και οι προσαρμοσμένες επιλογές mpv τίθενται σε ισχύ μετά το επανάνοιγμα της "
 "εφαρμογής."
 
-#: crates/big-video-player/src/video/ui/video_shell/export.rs
-msgid "No file is playing"
-msgstr "Δεν παίζει κανένα αρχείο"
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Give Up"
+msgstr ""
 
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Cut Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "End the Cut Here"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "New Cut"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "You can keep watching while the sound is analyzed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Stop the video where the part begins, or drag over the pictures. Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Key I"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "Detecting… {percent}%"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to save"
+msgid_plural "{count} cuts to save"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+#, rust-format
+msgid "{count} cut to remove"
+msgid_plural "{count} cuts to remove"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+msgid "Position in the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The parts of the video to save, or to take out of it."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Save Only the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Remove the Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "What to do with the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}: the cut alone."
+msgid_plural ""
+"The saved video will have {length}: the {count} cuts, one after another."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The saved video will have {length}, without this cut."
+msgid_plural "The saved video will have {length}, without these {count} cuts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{seconds} s"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Pauses Longer Than"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"Η ευαίσθητη ανίχνευση κρατά τις σιγανές ή ασυνήθιστες φωνές και αφήνει να "
+"περάσει περισσότερος θόρυβος και μουσική. Η αυστηρή αφαιρεί περισσότερη "
+"μουσική και μπορεί να κόψει σιγανές λέξεις."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Silences"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analysis of the sound"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Analyzing the video's sound…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Detect Again"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Finds the pauses between words and marks each stretch of speech as a cut. It "
+"can take a while: the sound of the whole video is analyzed, and long videos "
+"take some minutes."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "The cuts marked now are replaced by the ones found."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{count} silence found."
+msgid_plural "{count} silences found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "The speech became {count} cut."
+msgid_plural "The speech became {count} cuts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{elapsed} passed, about {left} left"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Play {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Delete {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Start"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "End"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame earlier"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}: one frame later"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "Start of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "End of {cut}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Press Enter to type a time"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Close Editor"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Back to playing; the cuts stay for this video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+msgid "Save…"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{change}: not in the saved video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
+#, rust-format
+msgid "{count} player change not in the saved video"
+msgid_plural "{count} player changes not in the saved video"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "What to save"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Sound only"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Not included, only in the player:"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Audio Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Audio Converter opens with the sound to save; convert there. You can "
+"close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Audio Converter to save the sound."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Continue in Video Converter"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Big Video Converter opens with the video and your edits; convert there. You "
+"can close it: the player keeps playing."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Install Big Video Converter to save the video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid ""
+"Your changes go into the picture, so the video is made again: it takes "
+"longer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Only the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Without the cuts"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "From"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, from {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {start}–{end}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, {count} cut joined"
+msgid_plural "New video: {length}, {count} cuts joined"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, {count} cut joined"
+msgid_plural "Sound only: {length}, {count} cuts joined"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, without {count} cut"
+msgid_plural "New video: {length}, without {count} cuts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, without {count} cut"
+msgid_plural "Sound only: {length}, without {count} cuts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "New video: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid "Sound only: {length}, the whole video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video changed before saving; nothing was sent"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Open a video file on this computer to edit it"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no length to edit"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "Cannot export a network stream"
 msgstr "Δεν είναι δυνατή η εξαγωγή ροής δικτύου"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "The video file could not be read"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "How to read the colors"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "Saved with the video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Update dpdfnet-native to find pauses."
+msgstr "Ενημερώστε το dpdfnet-native για να εντοπίζονται παύσεις."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "FFmpeg reported a level that is not a number."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "Start of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+#, rust-format
+msgid "End of cut {number}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Stabilize the Picture"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
+msgid "Saving takes about twice as long"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Picture"
+msgstr "Εικόνα"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop and Rotate"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Effects"
+msgstr "Εφέ"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Sound"
+msgstr "Ήχος"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Brightness, colors and ready-made looks."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Crop, turn and mirror the picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Make the picture cleaner or give it a look."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Shape the sound with the equalizer."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Steady a shaky picture."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+msgid "Edit tools"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/export.rs
+msgid "No file is playing"
+msgstr "Δεν παίζει κανένα αρχείο"
 
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -4103,6 +4801,10 @@ msgstr "Συντομεύσεις"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
 msgstr "Άλλαξε"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Kept for every video"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back to Normal"
@@ -4204,18 +4906,6 @@ msgstr ""
 "Δεν ήταν δυνατή η εμφάνιση του καρέ βίντεο. Δοκιμάστε την Αυτόματη έξοδο "
 "βίντεο στις Ρυθμίσεις."
 
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Mark a cut point at the current position (M)"
-msgstr "Σήμανση σημείου αποκοπής στην τρέχουσα θέση (M)"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/mod.rs
-msgid "Press M (or Mark) at the start and end of a cut"
-msgstr "Πατήστε M (ή Σήμανση) στην αρχή και στο τέλος μιας αποκοπής"
-
-#: crates/big-video-player/src/video/ui/video_shell/trim/run.rs
-msgid "Open a local video to cut it"
-msgstr "Ανοίξτε ένα τοπικό βίντεο για να το αποκόψετε"
-
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "On the TV and here"
@@ -4258,21 +4948,10 @@ msgid "Profile"
 msgstr "Προφίλ"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
-#, rust-format
-msgid "Equalizer, {band}"
-msgstr "Ισοσταθμιστής, {band}"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Bass"
-msgstr "Μπάσα"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Mids"
-msgstr "Μεσαία"
-
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-msgid "Highs"
-msgstr "Πρίμα"
+msgid ""
+"Choose a profile or drag the points. The arrow keys move the focused point "
+"too."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Join both sides in the filter"
@@ -4331,6 +5010,23 @@ msgstr "Πολύ αυστηρό"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Voice detection"
 msgstr "Ανίχνευση φωνής"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Bass"
+msgstr "Μπάσα"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Mids"
+msgstr "Μεσαία"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Highs"
+msgstr "Πρίμα"
+
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+#, rust-format
+msgid "Equalizer, {band}"
+msgstr "Ισοσταθμιστής, {band}"
 
 #: crates/media-runtime/src/cast/daemon.rs
 msgid "BigNetScreen returned an incompatible reply"
@@ -4451,6 +5147,29 @@ msgstr ""
 "υπολογιστή."
 
 #: crates/media-runtime/src/cast/tv/card.rs
+msgid "Watch Here Too"
+msgstr "Παρακολούθηση και εδώ"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the video too, in step with the TV, with its own volume "
+"starting silent."
+msgstr ""
+"Η εφαρμογή παίζει κι αυτή το βίντεο, συγχρονισμένα με την τηλεόραση, με τη "
+"δική της ένταση που ξεκινά σε σίγαση."
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid "Listen Here Too"
+msgstr "Ακρόαση και εδώ"
+
+#: crates/media-runtime/src/cast/tv/card.rs
+msgid ""
+"The player plays the track too, in step with the TV, with its own volume."
+msgstr ""
+"Η εφαρμογή παίζει κι αυτή το κομμάτι, συγχρονισμένα με την τηλεόραση, με τη "
+"δική της ένταση."
+
+#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Playing on the TV"
 msgstr "Αναπαραγωγή στην τηλεόραση"
 
@@ -4487,18 +5206,6 @@ msgid "The player opens what the TV plays, at the same point."
 msgstr "Η εφαρμογή ανοίγει ό,τι παίζει η τηλεόραση, στο ίδιο σημείο."
 
 #: crates/media-runtime/src/cast/tv/card.rs
-msgid "Watch Here Too"
-msgstr "Παρακολούθηση και εδώ"
-
-#: crates/media-runtime/src/cast/tv/card.rs
-msgid ""
-"The player plays the video too, in step with the TV, with its own volume "
-"starting silent."
-msgstr ""
-"Η εφαρμογή παίζει κι αυτή το βίντεο, συγχρονισμένα με την τηλεόραση, με τη "
-"δική της ένταση που ξεκινά σε σίγαση."
-
-#: crates/media-runtime/src/cast/tv/card.rs
 msgid "Starting on the TV…"
 msgstr "Εκκίνηση στην τηλεόραση…"
 
@@ -4520,8 +5227,18 @@ msgstr ""
 "Τα στοιχεία ελέγχου οδηγούν ξανά την τηλεόραση και η εφαρμογή κάνει παύση."
 
 #: crates/media-runtime/src/converter_handoff.rs
+msgid "Could not hand the video to the converter"
+msgstr ""
+
+#: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not launch the converter"
 msgstr "Δεν ήταν δυνατή η εκκίνηση του μετατροπέα"
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter did not take the video: update it to save edits from the "
+"player"
+msgstr ""
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -4663,6 +5380,10 @@ msgid "Keep Open"
 msgstr "Να παραμείνει ανοιχτή"
 
 #: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Ορισμένες αλλαγές δεν έχουν επιβεβαιωθεί ως αποθηκευμένες"
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -4670,10 +5391,6 @@ msgstr ""
 "Αφήστε την εφαρμογή ανοιχτή για να εξετάσετε τα σφάλματα αποθήκευσης και να "
 "δοκιμάσετε ξανά. Η συνέχεια μπορεί να απορρίψει μη αποθηκευμένες αλλαγές της "
 "συνεδρίας· δεν τις σημειώνει ως αποθηκευμένες."
-
-#: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "Ορισμένες αλλαγές δεν έχουν επιβεβαιωθεί ως αποθηκευμένες"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"
@@ -4747,35 +5464,40 @@ msgstr "Ενεργό χρονόμετρο"
 msgid "Cancel Timer"
 msgstr "Ακύρωση χρονομέτρου"
 
-#: crates/ui/generic/big-relm4-components/src/feedback/hover_popover.rs
+#: crates/ui/generic/big-media-widgets/src/feedback/hover_popover.rs
 msgid "Press Alt+Down to adjust. Press Escape to close."
 msgstr "Πατήστε Alt+Κάτω για ρύθμιση. Πατήστε Escape για κλείσιμο."
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{zone}, {position} of {count}"
 msgstr "{zone}, {position} από {count}"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
+#, rust-format
+msgid "{name}, always in this place"
+msgstr ""
+
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, center"
 msgstr "{bar}, κέντρο"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, left"
 msgstr "{bar}, αριστερά"
 
-#: crates/ui/generic/big-relm4-components/src/input/zone_layout_editor.rs
+#: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{bar}, right"
 msgstr "{bar}, δεξιά"
 
-#: crates/ui/generic/big-relm4-components/src/layout/media_window/sidebar.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
 msgid "Resize sidebar"
 msgstr "Αλλαγή μεγέθους πλευρικής στήλης"
 
-#: crates/ui/generic/big-relm4-components/src/layout/media_window/sidebar.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
 msgid ""
 "Use Left and Right arrow keys to resize the media sidebar. Use Home and End "
 "for minimum and maximum width."
@@ -4828,12 +5550,12 @@ msgid "Stereo"
 msgstr "Στερεοφωνικό"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Volume level"
-msgstr "Επίπεδο έντασης"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
 msgstr "Ταχύτητα αναπαραγωγής"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Intensity"
+msgstr "Ένταση"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
@@ -4843,11 +5565,6 @@ msgstr "Χωρίς ήχο"
 msgctxt "decimal separator"
 msgid "."
 msgstr ","
-
-#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
-#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
-msgid "Color Source"
-msgstr "Πηγή χρωμάτων"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
@@ -4886,16 +5603,22 @@ msgid "Background Transparency"
 msgstr "Διαφάνεια φόντου"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid "Album Art Background"
+msgstr "Φόντο από το εξώφυλλο του άλμπουμ"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
+msgid ""
+"Show the current cover as a blurred background behind the audio controls"
+msgstr ""
+"Εμφάνιση του τρέχοντος εξωφύλλου ως θολό φόντο πίσω από τα χειριστήρια ήχου"
+
+#: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "Accessibility"
 msgstr "Προσβασιμότητα"
 
 #: crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 msgid "High Contrast Text"
 msgstr "Κείμενο υψηλής αντίθεσης"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Custom"
-msgstr "Προσαρμοσμένο"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Light"
@@ -4910,16 +5633,20 @@ msgid "Pink Light"
 msgstr "Ανοιχτό ροζ"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Colors"
-msgstr "Χρώματα"
+msgid "Theme"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Opaque"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
+msgid "Transparent"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
 msgstr "Προεπιλογή χρωμάτων"
-
-#: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
-msgid "Background Color"
-msgstr "Χρώμα φόντου"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Font Color"
@@ -4945,9 +5672,9 @@ msgstr "Διαφάνεια μενού"
 msgid "Icon and Text Shadow"
 msgstr "Σκιά εικονιδίων και κειμένου"
 
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Sound"
-msgstr "Ήχος"
+#: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
+msgid "Helps read the controls over bright scenes"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
@@ -5177,6 +5904,10 @@ msgstr "Επικολλήστε παρακάτω το URL της ροής RSS τ�
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "RSS feed URL"
 msgstr "URL ροής RSS"
+
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
+msgid "Categories"
+msgstr ""
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -5424,8 +6155,388 @@ msgstr "Επεξεργασία χρόνων αποκοπής"
 msgid "Remove this cut"
 msgstr "Αφαίρεση αυτής της αποκοπής"
 
-#~ msgid "Preferences"
-#~ msgstr "Προτιμήσεις"
+#~ msgid "Playback Bar"
+#~ msgstr "Γραμμή αναπαραγωγής"
+
+#~ msgid ""
+#~ "Uses the loudness stored in the files so you do not have to adjust the "
+#~ "volume between songs"
+#~ msgstr ""
+#~ "Χρησιμοποιεί την ένταση που είναι αποθηκευμένη στα αρχεία, ώστε να μη "
+#~ "χρειάζεται να ρυθμίζετε την ένταση ανάμεσα στα τραγούδια"
+
+#~ msgid "Settings"
+#~ msgstr "Ρυθμίσεις"
+
+#~ msgid "Layout"
+#~ msgstr "Διάταξη"
+
+#~ msgid ""
+#~ "Uses a monitor color profile (ICC) for accurate colors. Enter the path to "
+#~ "an .icc or .icm file and press Enter; leave it empty to turn this off."
+#~ msgstr ""
+#~ "Χρησιμοποιεί ένα χρωματικό προφίλ οθόνης (ICC) για ακριβή χρώματα. "
+#~ "Εισαγάγετε τη διαδρομή ενός αρχείου .icc ή .icm και πατήστε Enter· αφήστε "
+#~ "το κενό για απενεργοποίηση."
+
+#~ msgid "Profile File"
+#~ msgstr "Αρχείο προφίλ"
+
+#~ msgid "Playlist videos play one after another unless they stop after each"
+#~ msgstr ""
+#~ "Τα βίντεο της λίστας αναπαραγωγής παίζουν το ένα μετά το άλλο, εκτός αν "
+#~ "σταματούν μετά από κάθε ένα"
+
+#~ msgid "When a Video Ends"
+#~ msgstr "Όταν τελειώνει ένα βίντεο"
+
+#~ msgid "Stop after each"
+#~ msgstr "Διακοπή μετά από κάθε ένα"
+
+#~ msgid "Close the video"
+#~ msgstr "Κλείσιμο του βίντεο"
+
+#~ msgid "When the Playlist Finishes"
+#~ msgstr "Όταν τελειώνει η λίστα αναπαραγωγής"
+
+#~ msgid "Used only when the video closes"
+#~ msgstr "Χρησιμοποιείται μόνο όταν κλείνει το βίντεο"
+
+#~ msgid "Stay open"
+#~ msgstr "Να παραμένει ανοιχτή"
+
+#~ msgid "Close after one playlist"
+#~ msgstr "Κλείσιμο μετά από μία λίστα αναπαραγωγής"
+
+#~ msgid "During playback"
+#~ msgstr "Κατά την αναπαραγωγή"
+
+#~ msgid "Always"
+#~ msgstr "Πάντα"
+
+#~ msgid "Load Subtitle Files"
+#~ msgstr "Φόρτωση αρχείων υποτίτλων"
+
+#~ msgid "Stricter Filtering"
+#~ msgstr "Αυστηρότερο φιλτράρισμα"
+
+#~ msgid "Hardware Decoding"
+#~ msgstr "Αποκωδικοποίηση υλικού"
+
+#~ msgid "Any method"
+#~ msgstr "Οποιαδήποτε μέθοδος"
+
+#~ msgid "Video Output"
+#~ msgstr "Έξοδος βίντεο"
+
+#~ msgid ""
+#~ "Compatibility mode works without a graphics card but uses more energy"
+#~ msgstr ""
+#~ "Η λειτουργία συμβατότητας λειτουργεί χωρίς κάρτα γραφικών αλλά "
+#~ "καταναλώνει περισσότερη ενέργεια"
+
+#~ msgid "Compatibility"
+#~ msgstr "Συμβατότητα"
+
+#~ msgid "Simple Rendering"
+#~ msgstr "Απλή απόδοση"
+
+#~ msgid "Turns off effects and shaders for very old graphics cards"
+#~ msgstr "Απενεργοποιεί τα εφέ και τα shaders για πολύ παλιές κάρτες γραφικών"
+
+#~ msgid "Edit & Export"
+#~ msgstr "Επεξεργασία και εξαγωγή"
+
+#~ msgid "Cut Video…"
+#~ msgstr "Αποκοπή βίντεο…"
+
+#~ msgid "Extract Audio…"
+#~ msgstr "Εξαγωγή ήχου…"
+
+#~ msgid "Mark a cut point at the current position (M)"
+#~ msgstr "Σήμανση σημείου αποκοπής στην τρέχουσα θέση (M)"
+
+#~ msgid "Press M (or Mark) at the start and end of a cut"
+#~ msgstr "Πατήστε M (ή Σήμανση) στην αρχή και στο τέλος μιας αποκοπής"
+
+#~ msgid "Open a local video to cut it"
+#~ msgstr "Ανοίξτε ένα τοπικό βίντεο για να το αποκόψετε"
+
+#~ msgid "Color Source"
+#~ msgstr "Πηγή χρωμάτων"
+
+#~ msgid "GPU Processing"
+#~ msgstr "Επεξεργασία GPU"
+
+#~ msgid "Deband"
+#~ msgstr "Deband"
+
+#~ msgid "Remove color banding artifacts"
+#~ msgstr "Αφαίρεση ανωμαλιών χρωματικής διαβάθμισης (banding)"
+
+#~ msgid "Sigmoid Upscaling"
+#~ msgstr "Sigmoid μεγέθυνση"
+
+#~ msgid "Reduces ringing when scaling video up"
+#~ msgstr "Μειώνει το ringing κατά τη μεγέθυνση του βίντεο"
+
+#~ msgid "Correct Downscaling"
+#~ msgstr "Σωστή σμίκρυνση"
+
+#~ msgid "Higher quality when scaling video down"
+#~ msgstr "Υψηλότερη ποιότητα κατά τη σμίκρυνση του βίντεο"
+
+#~ msgid "GPU sharpening (unsharp mask)"
+#~ msgstr "Όξυνση GPU (unsharp mask)"
+
+#~ msgid "Amount"
+#~ msgstr "Ποσότητα"
+
+#~ msgid "GPU Upscaling Shaders"
+#~ msgstr "Shaders μεγέθυνσης GPU"
+
+#~ msgid "Upscaling Shader"
+#~ msgstr "Shader μεγέθυνσης"
+
+#~ msgid "FidelityFX Super Resolution (FSR)"
+#~ msgstr "FidelityFX Super Resolution (FSR)"
+
+#~ msgid "CAS Upscaling"
+#~ msgstr "Μεγέθυνση CAS"
+
+#~ msgid ""
+#~ "Enhances image quality when the video resolution is lower than your "
+#~ "display"
+#~ msgstr ""
+#~ "Βελτιώνει την ποιότητα εικόνας όταν η ανάλυση του βίντεο είναι χαμηλότερη "
+#~ "από της οθόνης σας"
+
+#~ msgid "Sharpening Intensity"
+#~ msgstr "Ένταση όξυνσης"
+
+#~ msgid "Higher values produce a more visible sharpening effect"
+#~ msgstr "Οι υψηλότερες τιμές δίνουν πιο ορατό εφέ όξυνσης"
+
+#~ msgid "Neural Network Upscaling"
+#~ msgstr "Μεγέθυνση με νευρωνικό δίκτυο"
+
+#~ msgid "RAVU Neural Upscaler"
+#~ msgstr "Νευρωνικός μεγεθυντής RAVU"
+
+#~ msgid ""
+#~ "Reconstructs detail lost during video compression, using RAVU r4, the "
+#~ "best fragment-shader neural upscaler available"
+#~ msgstr ""
+#~ "Ανακατασκευάζει λεπτομέρειες που χάθηκαν κατά τη συμπίεση του βίντεο — "
+#~ "χρησιμοποιεί το RAVU r4, τον καλύτερο διαθέσιμο νευρωνικό μεγεθυντή "
+#~ "fragment-shader"
+
+#~ msgid "Anime / Cartoon Enhancement"
+#~ msgstr "Βελτίωση anime / κινουμένων σχεδίων"
+
+#~ msgid "Anime4K Preset"
+#~ msgstr "Προεπιλογή Anime4K"
+
+#~ msgid "Disabled"
+#~ msgstr "Ανενεργό"
+
+#~ msgid "Quality A: Best (1080p sources)"
+#~ msgstr "Ποιότητα A — Βέλτιστη (πηγές 1080p)"
+
+#~ msgid "Quality B: Soft Restore (720p sources)"
+#~ msgstr "Ποιότητα B — Ήπια αποκατάσταση (πηγές 720p)"
+
+#~ msgid "Quality C: Fast (low-end GPU)"
+#~ msgstr "Ποιότητα C — Γρήγορη (GPU χαμηλών επιδόσεων)"
+
+#~ msgid "Select a quality preset; higher quality uses more GPU power"
+#~ msgstr ""
+#~ "Επιλέξτε μια προεπιλογή ποιότητας — η υψηλότερη ποιότητα χρησιμοποιεί "
+#~ "περισσότερη ισχύ GPU"
+
+#~ msgid "Shaders Not Installed"
+#~ msgstr "Τα shaders δεν είναι εγκατεστημένα"
+
+#~ msgid "Install the big-media-runtime package to get built-in shaders"
+#~ msgstr ""
+#~ "Εγκαταστήστε το πακέτο big-media-runtime για να αποκτήσετε τα "
+#~ "ενσωματωμένα shaders"
+
+#~ msgid "Neural Upscaler Shaders Not Installed"
+#~ msgstr "Τα shaders νευρωνικής μεγέθυνσης δεν είναι εγκατεστημένα"
+
+#~ msgid ""
+#~ "Install the big-media-runtime package to get neural upscaling shaders"
+#~ msgstr ""
+#~ "Εγκαταστήστε το πακέτο big-media-runtime για να αποκτήσετε τα shaders "
+#~ "νευρωνικής μεγέθυνσης"
+
+#~ msgid "Anime4K Shaders Not Installed"
+#~ msgstr "Τα shaders Anime4K δεν είναι εγκατεστημένα"
+
+#~ msgid "Install the big-media-runtime package to get Anime4K shaders"
+#~ msgstr ""
+#~ "Εγκαταστήστε το πακέτο big-media-runtime για να αποκτήσετε τα shaders "
+#~ "Anime4K"
+
+#~ msgid "Denoise and Sharpen"
+#~ msgstr "Μείωση θορύβου και όξυνση"
+
+#~ msgid "Denoise (hqdn3d)"
+#~ msgstr "Μείωση θορύβου (hqdn3d)"
+
+#~ msgid "Reduces visual noise and grain from old or low-light footage"
+#~ msgstr ""
+#~ "Μειώνει τον οπτικό θόρυβο και τον κόκκο σε παλιό υλικό ή υλικό με χαμηλό "
+#~ "φωτισμό"
+
+#~ msgid "Sharpen (CAS)"
+#~ msgstr "Όξυνση (CAS)"
+
+#~ msgid "Software contrast-adaptive sharpening that works at any resolution"
+#~ msgstr ""
+#~ "Λογισμική όξυνση προσαρμοζόμενης αντίθεσης — λειτουργεί σε οποιαδήποτε "
+#~ "ανάλυση"
+
+#~ msgid "Warm or cool tone (Kelvin)"
+#~ msgstr "Θερμός ή ψυχρός τόνος (Kelvin)"
+
+#~ msgid "Temperature"
+#~ msgstr "Θερμοκρασία"
+
+#~ msgid "Vibrance"
+#~ msgstr "Ζωντάνια"
+
+#~ msgid "Boost color saturation intelligently"
+#~ msgstr "Έξυπνη ενίσχυση του κορεσμού χρωμάτων"
+
+#~ msgid "Colorize"
+#~ msgstr "Χρωματισμός"
+
+#~ msgid "Apply a color tint overlay"
+#~ msgstr "Εφαρμόζει επικάλυψη χρωματικής απόχρωσης"
+
+#~ msgid "Mix"
+#~ msgstr "Μίξη"
+
+#~ msgid "Monochrome"
+#~ msgstr "Μονόχρωμο"
+
+#~ msgid "Style Presets"
+#~ msgstr "Προεπιλογές στυλ"
+
+#~ msgid "Color Curves"
+#~ msgstr "Καμπύλες χρώματος"
+
+#~ msgid "Predefined color grading looks"
+#~ msgstr "Προκαθορισμένες εμφανίσεις χρωματικής διαβάθμισης"
+
+#~ msgid "Preset"
+#~ msgstr "Προεπιλογή"
+
+#~ msgid "Darker"
+#~ msgstr "Πιο σκοτεινό"
+
+#~ msgid "Lighter"
+#~ msgstr "Πιο φωτεινό"
+
+#~ msgid "More Contrast"
+#~ msgstr "Περισσότερη αντίθεση"
+
+#~ msgid "Strong Contrast"
+#~ msgstr "Έντονη αντίθεση"
+
+#~ msgid "Pixelize"
+#~ msgstr "Κατακερματισμός pixel"
+
+#~ msgid "Mosaic / pixel art effect"
+#~ msgstr "Εφέ μωσαϊκού / pixel art"
+
+#~ msgid "Gaussian Blur"
+#~ msgstr "Θόλωμα Gauss"
+
+#~ msgid "Smooth blur effect"
+#~ msgstr "Εφέ απαλού θολώματος"
+
+#~ msgid "Sigma"
+#~ msgstr "Sigma"
+
+#~ msgid "Slowly fading visual trail effect"
+#~ msgstr "Εφέ οπτικού ίχνους που σβήνει σταδιακά"
+
+#~ msgid "Decay"
+#~ msgstr "Απόσβεση"
+
+#~ msgid "Transform"
+#~ msgstr "Μετασχηματισμός"
+
+#, fuzzy
+#~ msgid "imported"
+#~ msgstr "Εισήχθησαν"
+
+#, fuzzy
+#~ msgid "Audio files"
+#~ msgstr "Αρχεία ήχου"
+
+#~ msgid "Subtitles early or late"
+#~ msgstr "Υπότιτλοι νωρίτερα ή αργότερα"
+
+#~ msgid "When the text shows before or after the speech. More = later"
+#~ msgstr ""
+#~ "Πότε εμφανίζεται το κείμενο πριν ή μετά τον λόγο. Περισσότερο = αργότερα"
+
+#~ msgid "Sound early or late"
+#~ msgstr "Ήχος νωρίτερα ή αργότερα"
+
+#~ msgid "When voices do not match the lips. More = later"
+#~ msgstr "Όταν οι φωνές δεν ταιριάζουν με τα χείλη. Περισσότερο = αργότερα"
+
+#~ msgid "Reset to zero"
+#~ msgstr "Επαναφορά στο μηδέν"
+
+#~ msgid "Outline and shadow"
+#~ msgstr "Περίγραμμα και σκιά"
+
+#~ msgid "An outline keeps text readable over bright scenes"
+#~ msgstr "Ένα περίγραμμα διατηρεί το κείμενο ευανάγνωστο σε φωτεινές σκηνές"
+
+#~ msgid "Solid box"
+#~ msgstr "Συμπαγές πλαίσιο"
+
+#~ msgid "Shadow Distance"
+#~ msgstr "Απόσταση σκιάς"
+
+#~ msgid "More transparency makes the shadow softer"
+#~ msgstr "Περισσότερη διαφάνεια κάνει τη σκιά πιο απαλή"
+
+#~ msgid "Position and Size"
+#~ msgstr "Θέση και μέγεθος"
+
+#~ msgid "In pixels"
+#~ msgstr "Σε pixel"
+
+#~ msgid "Grow Styled Subtitles Too"
+#~ msgstr "Μεγέθυνση και των υποτίτλων με στυλ"
+
+#~ msgid "Also resize styled ASS/SSA subtitles, common in anime"
+#~ msgstr ""
+#~ "Αλλάζει επίσης το μέγεθος των υποτίτλων ASS/SSA με στυλ, συνηθισμένων στα "
+#~ "anime"
+
+#~ msgid "Load Subtitle File…"
+#~ msgstr "Φόρτωση αρχείου υποτίτλων…"
+
+#~ msgid "Primary Subtitles"
+#~ msgstr "Κύριοι υπότιτλοι"
+
+#~ msgid "Disable Subtitles"
+#~ msgstr "Απενεργοποίηση υποτίτλων"
+
+#~ msgid "Disable Secondary Subtitles"
+#~ msgstr "Απενεργοποίηση δευτερευόντων υποτίτλων"
+
+#~ msgid "Load Subtitle File"
+#~ msgstr "Φόρτωση αρχείου υποτίτλων"
 
 #~ msgid ""
 #~ "There is no Pictures or home folder to save screenshots in. Choose a "
@@ -5496,9 +6607,6 @@ msgstr "Αφαίρεση αυτής της αποκοπής"
 #~ msgid "Lower the opacity for a softer shadow"
 #~ msgstr "Μειώστε την αδιαφάνεια για πιο απαλή σκιά"
 
-#~ msgid "Background Opacity"
-#~ msgstr "Αδιαφάνεια φόντου"
-
 #~ msgid "Menu Opacity"
 #~ msgstr "Αδιαφάνεια μενού"
 
@@ -5516,9 +6624,6 @@ msgstr "Αφαίρεση αυτής της αποκοπής"
 
 #~ msgid "Cleaning quality"
 #~ msgstr "Ποιότητα καθαρισμού"
-
-#~ msgid "Faster"
-#~ msgstr "Ταχύτερα"
 
 #~ msgid "Better, slower"
 #~ msgstr "Καλύτερα, πιο αργά"
@@ -5546,9 +6651,6 @@ msgstr "Αφαίρεση αυτής της αποκοπής"
 
 #~ msgid "Outline and Shadow"
 #~ msgstr "Περίγραμμα και σκιά"
-
-#~ msgid "Seek Position"
-#~ msgstr "Θέση αναζήτησης"
 
 #~ msgid "Preset:"
 #~ msgstr "Προεπιλογή:"

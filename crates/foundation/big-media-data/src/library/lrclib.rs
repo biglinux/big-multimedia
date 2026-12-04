@@ -1,8 +1,8 @@
 //! LRCLIB API client: free, no API key, open-source lyrics database.
 //! <https://lrclib.net/docs>
 
+use big_media_engines::url::encode_query_value as encode_url;
 use big_os_kit::http_client::http_get_with_retry;
-use big_os_kit::url::encode_query_value as encode_url;
 
 /// Synced lyrics preferred, plain lyrics fallback.
 fn parse_lyrics_json(body: &str) -> Option<String> {
@@ -30,7 +30,7 @@ pub fn fetch_lyrics(artist: &str, title: &str, album: Option<&str>) -> Option<St
         url.push_str(&encode_url(alb));
     }
 
-    let body = http_get_with_retry(&url)?;
+    let body = http_get_with_retry(&url, &[])?;
     parse_lyrics_json(&body)
 }
 
@@ -62,7 +62,7 @@ fn parse_search_results_json(body: &str) -> Vec<(String, String, String)> {
 pub fn search_lyrics(query: &str) -> Vec<(String, String, String)> {
     let url = format!("https://lrclib.net/api/search?q={}", encode_url(query));
 
-    let Some(body) = http_get_with_retry(&url) else {
+    let Some(body) = http_get_with_retry(&url, &[]) else {
         return Vec::new();
     };
     parse_search_results_json(&body)
@@ -76,7 +76,7 @@ pub fn fetch_lyrics_ovh(artist: &str, title: &str) -> Option<String> {
         encode_url(title),
     );
 
-    let body = http_get_with_retry(&url)?;
+    let body = http_get_with_retry(&url, &[])?;
     let json: serde_json::Value = serde_json::from_str(&body).ok()?;
 
     json.get("lyrics")

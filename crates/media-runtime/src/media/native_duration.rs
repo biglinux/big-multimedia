@@ -12,7 +12,8 @@ pub(crate) fn fast_read_duration(path: &str) -> Option<f64> {
         "mkv" | "webm" => mkv_duration,
         _ => return None,
     };
-    let mut file = File::open(path).ok()?;
+    // A plain file only: a pipe named like a video would never answer.
+    let mut file = big_os_kit::file_io::open_regular(path.as_ref()).ok()?;
     let file_size = file.metadata().ok()?.len();
     read_duration(&mut file, file_size)
 }

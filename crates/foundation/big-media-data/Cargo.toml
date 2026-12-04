@@ -17,10 +17,12 @@ name = "big_media_data"
 path = "src/lib.rs"
 
 [dependencies]
-# Single policy home (GTK-free leaf).
-big-os-kit = { workspace = true }
-# Pure parsers (Radio-Browser feed, media file-type knowledge): a GTK-free leaf.
-big-media-engines = { workspace = true, optional = true }
+big-os-kit = { workspace = true, features = ["http-client"] }
+# Pure parsers (Radio-Browser feed, media file-type knowledge, URL policy): a
+# GTK-free leaf.
+big-media-engines = { workspace = true }
+# The process and directory calls of `staging`, without `unsafe`.
+rustix = { workspace = true, features = ["fs", "process"] }
 
 serde_json.workspace = true
 thiserror = "2"
@@ -40,15 +42,13 @@ gettext-rs = { version = "0.8", features = ["gettext-system"] }
 
 [features]
 default = ["db", "library", "radio"]
-db = ["dep:rusqlite", "dep:big-media-engines"]
+db = ["dep:rusqlite"]
 library = [
-    "dep:big-media-engines",
     "dep:tempfile",
     "dep:ignore",
     "dep:roxmltree",
 ]
 radio = [
-    "dep:big-media-engines",
     "big-media-engines/radio-browser",
     "dep:dns-lookup",
 ]

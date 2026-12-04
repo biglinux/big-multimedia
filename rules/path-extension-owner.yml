@@ -11,5 +11,3 @@ ignores:
   - crates/foundation/big-media-engines/src/media_files.rs
   # Keeps the source's own case in the temporary file name next to it.
   - crates/foundation/big-media-data/src/library/metadata.rs
-  # big-os-kit sits below big-media-engines and cannot call it.
-  - crates/foundation/big-os-kit/src/url.rs

@@ -4,14 +4,15 @@
 //! spawning); move and rename are filesystem ops done here, followed by a
 //! folder re-scan. All act on the current `selection` (batch) or a single path.
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use big_app_kit::file_dialogs::FilePicker;
-use big_os_kit::storage::{StagedFile, rename_no_replace};
-use big_relm4_components::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_data::staging::StagedFile;
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
+use big_os_kit::file_io::rename_no_replace;
 
 use super::{BrowserState, VideoBrowserSidebarOutput};
 use crate::i18n::{i18n, ni18n};
@@ -139,34 +140,41 @@ pub(super) fn move_to_folder(state: &Rc<BrowserState>, paths: Vec<String>) {
         return;
     };
     let state = state.clone();
-    FilePicker::new(i18n("Move to Folder")).select_folder(&window, move |dest| {
-        // File moves (incl. cross-device copy of large videos) run off-thread.
-        let state = state.clone();
-        let drain = big_os_kit::background::track_operation();
-        big_media_components::player_chrome::spawn_blocking_result(
-            move || {
-                let _drain = drain;
-                let mut moved = Vec::new();
-                let mut failed = 0_usize;
-                for src in &paths {
-                    match move_file(src, &dest) {
-                        Ok(to) => moved.push((src.clone(), to.to_string_lossy().into_owned())),
-                        Err(_) => failed += 1,
+    file_dialog::present(
+        Some(window.upcast_ref::<gtk::Window>()),
+        FileRequest::select_folder().titled(i18n("Move to Folder")),
+        move |answer| {
+            let Some(dest) = file_dialog::local_path(answer) else {
+                return;
+            };
+            // File moves (incl. cross-device copy of large videos) run off-thread.
+            let state = state.clone();
+            let drain = big_media_data::background::track_operation();
+            big_media_components::player_chrome::spawn_blocking_result(
+                move || {
+                    let _drain = drain;
+                    let mut moved = Vec::new();
+                    let mut failed = 0_usize;
+                    for src in &paths {
+                        match move_file(src, &dest) {
+                            Ok(to) => moved.push((src.clone(), to.to_string_lossy().into_owned())),
+                            Err(_) => failed += 1,
+                        }
                     }
-                }
-                (moved, failed)
-            },
-            move |(moved, failed): (Vec<(String, String)>, usize)| {
-                notify_move_failures(&state, moved.len(), failed);
-                if !moved.is_empty() {
-                    let _ = state
-                        .sender
-                        .output(VideoBrowserSidebarOutput::Renamed(moved));
-                }
-                state.refresh_current_folder();
-            },
-        );
-    });
+                    (moved, failed)
+                },
+                move |(moved, failed): (Vec<(String, String)>, usize)| {
+                    notify_move_failures(&state, moved.len(), failed);
+                    if !moved.is_empty() {
+                        let _ = state
+                            .sender
+                            .output(VideoBrowserSidebarOutput::Renamed(moved));
+                    }
+                    state.refresh_current_folder();
+                },
+            );
+        },
+    );
 }
 
 /// Rename a single file via a small dialog, then re-scan.
@@ -201,7 +209,7 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
             let old = old.clone();
             let dest = parent.join(&new_name);
             // Where the filesystem cannot refuse a replacing rename, this copies.
-            let drain = big_os_kit::background::track_operation();
+            let drain = big_media_data::background::track_operation();
             big_media_components::player_chrome::spawn_blocking_result(
                 move || {
                     let _drain = drain;

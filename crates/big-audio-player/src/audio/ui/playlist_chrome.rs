@@ -4,9 +4,9 @@
 //! (save-as, clear, open-files). The list's columns live in `track_list`.
 
 use adw::prelude::*;
-use big_app_kit::file_dialogs::FilePicker;
-use big_relm4_components::input::button_content::{BigButtonContentSpec, build_button};
-use big_relm4_components::layout::{
+use big_gtk_kit::file_dialog::{self, FileRequest};
+use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
+use big_media_widgets::layout::{
     name_prompt::{prompt_name, trimmed_name},
     toolbar_pane::{BigToolbarHeader, BigToolbarHeaderSpec},
 };
@@ -50,12 +50,13 @@ fn welcome_tip_specs() -> Vec<WelcomeTipSpec> {
 /// "N tracks · duration" when full) plus save-as / remove-duplicates / clear.
 /// Each button emits an intent (save-as opens an entry dialog first). Saved-
 /// playlist load, smart playlists, and import/export belong to the library
-/// panel, not the queue. Returns the bar and its header label (the panel owns
-/// the label so it can refresh the stats on every queue change).
+/// panel, not the queue. Returns the bar, its header label and the queue's
+/// actions (the panel refreshes the stats and the actions on every queue
+/// change).
 pub(super) fn build_toolbar(
     sender: &ComponentSender<PlaylistPanel>,
     split_view: &adw::OverlaySplitView,
-) -> (adw::HeaderBar, gtk::Label) {
+) -> (adw::HeaderBar, gtk::Label, gio::SimpleActionGroup) {
     // An AdwHeaderBar so the queue info shares the window's title row with the
     // controls. The sidebar header owns the left window buttons; this one owns
     // the right. Only the hamburger is exposed; every queue/settings action
@@ -75,18 +76,17 @@ pub(super) fn build_toolbar(
     );
 
     // A native menu: grouped, with each action's shortcut beside it.
-    let menu_button = big_relm4_components::feedback::tooltip::icon_menu_button(
-        "open-menu-symbolic",
-        &i18n("Main Menu"),
-        &["flat"],
-    );
-    big_relm4_components::feedback::popover_menu::set_menu_model(&menu_button, &main_menu());
+    let menu_button =
+        big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main Menu"), &["flat"]);
+    menu_button.set_popover(Some(
+        &big_relm4_components::layout::hamburger_menu::popover_menu(Some(main_menu().upcast_ref())),
+    ));
     menu_button.set_primary(true);
-    install_queue_menu_actions(&menu_button, sender);
+    let queue_actions = install_queue_menu_actions(&menu_button, sender);
     bar.pack_end(&menu_button);
 
     // While the sidebar is folded, this bar is the window's only title row.
-    let sidebar_button = big_relm4_components::feedback::tooltip::icon_toggle_button(
+    let sidebar_button = big_gtk_kit::tooltip::icon_toggle_button(
         "sidebar-show-symbolic",
         &i18n("Show Sidebar"),
         false,
@@ -107,7 +107,7 @@ pub(super) fn build_toolbar(
         .build();
     bar.pack_start(&sidebar_button);
 
-    (bar.into_root(), header_label)
+    (bar.into_root(), header_label, queue_actions)
 }
 
 /// The queue first, then the library, sound and tools, other screens and
@@ -150,8 +150,7 @@ fn main_menu() -> gio::Menu {
         (
             "audio-menu-app",
             vec![
-                (i18n("Appearance"), "win.show-appearance"),
-                (i18n("Settings"), "win.show-preferences"),
+                (i18n("Preferences"), "win.show-preferences"),
                 (i18n("Keyboard Shortcuts"), "win.show-shortcuts"),
                 (i18n("About"), "app.about"),
             ],
@@ -172,13 +171,13 @@ fn main_menu() -> gio::Menu {
 fn install_queue_menu_actions(
     menu_button: &gtk::MenuButton,
     sender: &ComponentSender<PlaylistPanel>,
-) {
+) -> gio::SimpleActionGroup {
     let actions = gio::SimpleActionGroup::new();
 
     {
         let out = sender.clone();
         let menu_button = menu_button.downgrade();
-        big_app_kit::desktop::install_action(&actions, "save-as-playlist", move || {
+        big_media_app::desktop::install_action(&actions, "save-as-playlist", move || {
             let parent = menu_button
                 .upgrade()
                 .and_then(|button| button.root())
@@ -188,13 +187,13 @@ fn install_queue_menu_actions(
     }
     {
         let out = sender.clone();
-        big_app_kit::desktop::install_action(&actions, "remove-duplicates", move || {
+        big_media_app::desktop::install_action(&actions, "remove-duplicates", move || {
             let _ = out.output(PlaylistPanelOutput::RemoveDuplicates);
         });
     }
     {
         let out = sender.clone();
-        big_app_kit::desktop::install_action(&actions, "clear", move || {
+        big_media_app::desktop::install_action(&actions, "clear", move || {
             let _ = out.output(PlaylistPanelOutput::ClearQueue {
                 confirmed: true,
                 with_undo: true,
@@ -203,6 +202,7 @@ fn install_queue_menu_actions(
     }
 
     menu_button.insert_action_group("queue", Some(&actions));
+    actions
 }
 
 fn prompt_queue_playlist_name(
@@ -380,12 +380,19 @@ fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
         open_files_button.connect_clicked(move |button| {
             let parent = button.root().and_downcast::<gtk::Window>();
             let out = out.clone();
-            FilePicker::open_files(i18n("Open Audio Files"))
-                .filter(
-                    &i18n("Audio Files"),
-                    big_media_components::media::files::AUDIO_EXTENSIONS,
-                )
-                .open_multiple_optional(parent.as_ref(), move |paths| {
+            file_dialog::present_multiple(
+                parent.as_ref(),
+                FileRequest::open_files()
+                    .titled(i18n("Open Audio Files"))
+                    .offering_suffixes(
+                        i18n("Audio Files"),
+                        big_media_components::media::files::AUDIO_EXTENSIONS,
+                    ),
+                move |answer| {
+                    let paths = file_dialog::local_paths(answer);
+                    if paths.is_empty() {
+                        return;
+                    }
                     let strs: Vec<String> = paths
                         .into_iter()
                         .map(|p| p.to_string_lossy().into_owned())
@@ -393,7 +400,8 @@ fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
                     if should_emit_open_audio_paths(&strs) {
                         let _ = out.output(PlaylistPanelOutput::OpenFiles(strs));
                     }
-                });
+                },
+            );
         });
     }
     container.append(&open_files_button);
@@ -452,7 +460,6 @@ mod tests {
             "queue.remove-duplicates",
             "queue.clear",
             "win.show-equalizer",
-            "win.show-appearance",
             "win.show-preferences",
             "win.trim-export",
             "win.convert",

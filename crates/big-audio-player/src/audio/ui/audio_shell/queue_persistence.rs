@@ -2,7 +2,7 @@
 //! the user's current queue for retry; normal window close can query that state.
 use super::*;
 use crate::db::queries_advanced::{QueueSession, load_queue_session, save_queue_session};
-use big_os_kit::deferred::{Phase, Status};
+use big_media_data::deferred::{Phase, Status};
 use std::sync::Mutex;
 
 #[derive(Default)]
@@ -143,7 +143,7 @@ impl QueuePersistence {
         drop(state);
         let _ = self.changes.try_send(());
         let owner = self.clone();
-        let admitted = big_os_kit::background::submit(move || {
+        let admitted = big_media_data::background::submit(move || {
             loop {
                 let (session, revision) = {
                     let state = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
@@ -314,7 +314,7 @@ mod tests {
             owner.replace(session(&format!("/{index}.flac")));
         }
         assert!(owner.unsaved());
-        assert!(big_os_kit::background::pending() > 0);
+        assert!(big_media_data::background::pending() > 0);
         drop(lock);
         wait_for_result(&owner);
         assert!(!owner.unsaved());

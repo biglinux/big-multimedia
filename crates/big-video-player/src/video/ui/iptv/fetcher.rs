@@ -5,13 +5,13 @@
 //! a worker thread and so the pure `provider_identifier` mapping is unit
 //! testable.
 
+use crate::media::iptv::keyring::{SecretService, Vault};
 use crate::media::iptv::{
     IptvChannel, IptvKind, IptvProvider, MAX_PLAYLIST_BYTES, PlaylistEntries, decode_playlist,
     parse_channel_list, read_playlist_text,
 };
 use crate::video::ui::iptv::{cache, xtream};
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
-use big_os_kit::keyring::{SecretService, Vault};
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::io;
@@ -75,7 +75,7 @@ pub fn channel_urls(
     url: &str,
     vault: &dyn Vault,
 ) -> io::Result<ChannelUrls> {
-    let unredacted = |text: &str| big_os_kit::url::redact_url(text) == text;
+    let unredacted = |text: &str| big_media_engines::url::redact_url(text) == text;
     Ok(match provider.resolved_source(vault)? {
         IptvKind::Xtream {
             username, password, ..
@@ -216,12 +216,9 @@ pub fn provider_identifier(provider: &IptvProvider) -> String {
 /// GET a playlist or API answer as text, in UTF-8 or else Latin-1.
 pub(super) fn fetch_text(url: &str, headers: &RequestHeaders<'_>) -> Result<String, FetchError> {
     let response = http_get_bytes_capped(url, headers, MAX_PLAYLIST_BYTES, PLAYLIST_TIMEOUT)
-        .map_err(|error| {
-            if error.contains("exceeded") {
-                FetchError::TooLarge
-            } else {
-                FetchError::Unreachable
-            }
+        .map_err(|error| match error {
+            big_os_kit::http_client::HttpError::BodyTooLarge(_) => FetchError::TooLarge,
+            _ => FetchError::Unreachable,
         })?;
     if response.status != 200 {
         return Err(FetchError::Status(response.status));

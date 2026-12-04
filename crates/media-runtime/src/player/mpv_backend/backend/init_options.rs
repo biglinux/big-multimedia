@@ -145,7 +145,7 @@ pub(super) fn apply_watch_later(
     subdir: &str,
     options: &str,
 ) -> Result<(), MpvError> {
-    if let Some(data_dir) = big_os_kit::xdg_dirs::data_dir()
+    if let Some(data_dir) = big_os_kit::settings::data_home_checked()
         && let Some(data_dir) = data_dir.to_str()
     {
         let watch_dir = format!("{data_dir}/{subdir}");

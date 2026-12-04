@@ -120,19 +120,19 @@ pub(super) fn evict_oldest(cache: &mut HashMap<String, CacheEntry>, count: usize
 /// `None` without a private cache directory: the cache then lives in memory only.
 fn meta_cache_path() -> Option<PathBuf> {
     Some(
-        big_os_kit::xdg_dirs::cache_dir()?
+        big_os_kit::settings::cache_home_checked()?
             .join(crate::config::video::CONFIG_DIR)
             .join("metadata_cache.json"),
     )
 }
 
 /// Far above what `MAX_CACHE_ENTRIES` entries take.
-const MAX_CACHE_FILE_BYTES: usize = 16 * 1024 * 1024;
+const MAX_CACHE_FILE_BYTES: u64 = 16 * 1024 * 1024;
 
 fn load_meta_cache_from_disk() -> HashMap<String, CacheEntry> {
     let Some(bytes) = meta_cache_path()
         .and_then(|path| {
-            big_os_kit::storage::read_regular_limited(&path, MAX_CACHE_FILE_BYTES).ok()
+            big_os_kit::file_io::read_bounded_if_exists(&path, MAX_CACHE_FILE_BYTES).ok()
         })
         .flatten()
     else {

@@ -37,7 +37,7 @@ struct View {
 }
 
 pub(super) fn show(parent: &gtk::Window, db: DbHandle, on_changed: impl Fn() + 'static) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder()
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Review Unavailable Files"))
         .content_width(640)
         .content_height(560)
@@ -133,7 +133,7 @@ pub(super) fn show(parent: &gtk::Window, db: DbHandle, on_changed: impl Fn() + '
     dialog.connect_closed(move |_| {
         cancel.store(true, Ordering::Release);
     });
-    dialog.present(Some(parent));
+    dialog.present();
     view.load(0);
 }
 
@@ -250,21 +250,10 @@ impl View {
                 "Their ratings and saved playlist links will be removed. Media files will not be deleted. A restored file or changed record cancels the whole selection.",
             )
         );
-        let confirm = big_gtk_kit::alert::Alert::builder()
-            .heading(i18n("Remove selected library records?"))
-            .body(body)
-            .build();
-        confirm.add_responses(&[
-            ("cancel", &i18n("Cancel")),
-            ("remove", &i18n("Remove Records")),
-        ]);
-        confirm.set_default_response(Some("cancel"));
-        confirm.set_close_response("cancel");
-        confirm.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
         self.busy(true);
         let view = self.clone();
-        confirm.connect_response(None, move |_, response| {
-            if response != "remove" || view.cancel.load(Ordering::Acquire) {
+        let answered = move |remove: bool| {
+            if !remove || view.cancel.load(Ordering::Acquire) {
                 view.busy(false);
                 return;
             }
@@ -298,8 +287,15 @@ impl View {
                     }
                 },
             );
-        });
-        confirm.present(Some(&parent));
+        };
+        big_relm4_components::feedback::confirm::confirm_destructive(
+            Some(&parent),
+            &i18n("Remove selected library records?"),
+            &body,
+            &i18n("Remove Records"),
+            &i18n("Cancel"),
+            answered,
+        );
     }
 }
 
