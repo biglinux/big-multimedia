@@ -1,18 +1,19 @@
 //! Writing a playlist to a file: the save picker and the result alert both
 //! players show.
 
-use big_app_kit::file_dialogs::FilePicker;
+use big_gtk_kit::file_dialog::FileRequest;
 use gtk::glib;
 
 use crate::i18n::i18n;
 use crate::media::playlist_scan::M3U_EXTENSIONS;
 
-/// Save picker titled `title` for one playlist, offered as `playlist.m3u8`
-/// and filtered to M3U files.
-pub fn playlist_save_picker(title: String) -> FilePicker {
-    FilePicker::save_file(title)
-        .initial_name("playlist.m3u8")
-        .filter(&i18n("M3U8 Playlist"), M3U_EXTENSIONS)
+/// The save question titled `title` for one playlist, offered as
+/// `playlist.m3u8` and filtered to M3U files.
+#[must_use]
+pub fn playlist_save_request(title: String) -> FileRequest {
+    FileRequest::save_file("playlist.m3u8")
+        .titled(title)
+        .offering_suffixes(i18n("M3U8 Playlist"), M3U_EXTENSIONS)
 }
 
 /// Alert body for one playlist written to a file, or not.

@@ -11,10 +11,11 @@ use std::rc::Rc;
 use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use crate::audio::library_grouping::LibraryGrouping;
+use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
 use crate::audio::ui::library_tree::{self, LibraryTreeHandle, LibraryTreeSnapshot};
 use crate::audio::ui::{library_dialogs, library_grouping_ui, library_io, library_tag_editor};
 use crate::db::models::{Track, WatchFolder};
+use crate::i18n::i18n;
 
 fn should_clear_tag_editor_handle(
     editor_track_id: i64,
@@ -28,7 +29,12 @@ fn should_clear_tag_editor_handle(
 #[derive(Debug)]
 pub enum LibraryPanelInput {
     /// Replace the whole left-pane tree (shell ran the group + atomic preload).
-    SetLibraryTree(LibraryTreeSnapshot),
+    SetLibraryTree {
+        /// The tree under the current grouping and filter.
+        tree: LibraryTreeSnapshot,
+        /// Whether the library holds any track, whatever the filter.
+        has_items: bool,
+    },
     /// Sync the grouping dropdown to the shell's restored preset (boot; no
     /// re-emit of `GroupingChanged`).
     SetGrouping(LibraryGrouping),
@@ -127,6 +133,10 @@ pub struct LibraryPanel {
     library_tree_handle: LibraryTreeHandle,
     /// Grouping dropdown + signal id, synced to the restored preset on boot.
     grouping_controls: library_grouping_ui::GroupingControls,
+    /// The tree, or in its place what an empty one means.
+    content: gtk::Stack,
+    empty: adw::StatusPage,
+    add_folder: gtk::Button,
     /// Weak handle to the currently open tag editor, used for async lookup
     /// results.
     tag_editor: Rc<RefCell<Option<library_tag_editor::TagEditorHandle>>>,
@@ -159,11 +169,29 @@ impl Component for LibraryPanel {
             .vexpand(true)
             .child(&tree_view)
             .build();
-        root.append(&tree_scroll);
+        let add_folder = gtk::Button::builder()
+            .label(i18n("Add Music Folder…"))
+            .action_name("win.add-folder")
+            .halign(gtk::Align::Center)
+            // The welcome beside it holds the window's main action.
+            .css_classes(["pill"])
+            .build();
+        let empty = adw::StatusPage::builder()
+            .icon_name("folder-music-symbolic")
+            .child(&add_folder)
+            .css_classes(["compact"])
+            .build();
+        let content = gtk::Stack::builder().vexpand(true).build();
+        content.add_named(&tree_scroll, Some("tree"));
+        content.add_named(&empty, Some("empty"));
+        root.append(&content);
 
         let model = Self {
             library_tree_handle,
             grouping_controls,
+            content,
+            empty,
+            add_folder,
             tag_editor: Rc::new(RefCell::new(None)),
         };
         ComponentParts { model, widgets: () }
@@ -172,7 +200,11 @@ impl Component for LibraryPanel {
     fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, root: &Self::Root) {
         let parent = root.root().and_downcast::<gtk::Window>();
         match message {
-            LibraryPanelInput::SetLibraryTree(data) => self.library_tree_handle.set_tree(data),
+            LibraryPanelInput::SetLibraryTree { tree, has_items } => {
+                let is_empty = tree.level0.is_empty();
+                self.library_tree_handle.set_tree(tree);
+                self.show_empty(is_empty, has_items);
+            }
             LibraryPanelInput::SetGrouping(grouping) => {
                 library_grouping_ui::select_grouping(&self.grouping_controls, &grouping);
             }
@@ -201,6 +233,36 @@ impl Component for LibraryPanel {
                 }
             }
         }
+    }
+}
+
+impl LibraryPanel {
+    /// Show the tree, or say why it is empty: no music yet, or none that
+    /// matches the filter.
+    fn show_empty(&self, is_empty: bool, has_items: bool) {
+        if !is_empty {
+            self.content.set_visible_child_name("tree");
+            return;
+        }
+        if has_items {
+            self.empty.set_title(&i18n("No Songs Match"));
+            // The date filter hides songs too, and new words alone would not
+            // bring them back.
+            let hint = if AgeFilter::from_index(self.grouping_controls.age.selected())
+                == AgeFilter::AllTime
+            {
+                i18n("Try other words in the filter.")
+            } else {
+                i18n("Try other words, or a longer period in the date filter.")
+            };
+            self.empty.set_description(Some(&hint));
+        } else {
+            self.empty.set_title(&i18n("No Music Yet"));
+            self.empty
+                .set_description(Some(&i18n("Add the folder where you keep your music.")));
+        }
+        self.add_folder.set_visible(!has_items);
+        self.content.set_visible_child_name("empty");
     }
 }
 

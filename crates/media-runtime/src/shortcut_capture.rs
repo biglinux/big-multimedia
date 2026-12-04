@@ -18,11 +18,11 @@ fn shortcut_capture_labels() -> big_media_widgets::input::shortcut_capture::BigS
 pub fn present_shortcuts_dialog(
     parent: &impl gtk::prelude::IsA<gtk::Window>,
     settings: &crate::settings::Settings,
-    shortcuts: &[big_app_kit::keybindings::ShortcutDef],
+    shortcuts: &[big_media_app::keybindings::ShortcutDef],
     categories: &[&str],
     describe: fn(&str) -> String,
 ) {
-    use big_app_kit::keybindings::{display_accel, key_to_accel_string, resolve_accels};
+    use big_media_app::keybindings::{display_accel, key_to_accel_string, resolve_accels};
     use big_media_widgets::input::shortcut_dialog::{
         BigShortcutCategory, BigShortcutDialog, BigShortcutDialogSpec,
         connect_shortcut_dialog_rebinds,
@@ -72,7 +72,7 @@ pub fn present_shortcuts_dialog(
 
 /// Each shortcut's row: its translated name and the key it is bound to now.
 fn shortcut_entries(
-    resolved: &[(&big_app_kit::keybindings::ShortcutDef, String)],
+    resolved: &[(&big_media_app::keybindings::ShortcutDef, String)],
 ) -> Vec<big_media_widgets::input::shortcut_dialog::BigShortcutEntry> {
     resolved
         .iter()
@@ -82,7 +82,7 @@ fn shortcut_entries(
                 i18n(shortcut.display_name),
                 shortcut.action,
                 shortcut.default_accel,
-                big_app_kit::keybindings::display_accel(accel),
+                big_media_app::keybindings::display_accel(accel),
             )
         })
         .collect()

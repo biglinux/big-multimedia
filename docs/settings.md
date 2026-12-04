@@ -121,11 +121,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `gpu-dumb-mode` | bool | `false` |  |
 | `custom-mpv-options` | string | empty |  |
 | `glsl-shaders` | string | empty |  |
-| `builtin-upscaler` | string | empty |  |
-| `shader-fsr-sharpness` | number | `0` | `0` reads as `0.2`. |
-| `shader-cas-sharpening` | number | `0` |  |
-| `anime4k-preset` | string | empty |  |
-| `neural-upscaler` | string | empty |  |
+| `builtin-upscaler` | string | empty | How a video smaller than the window is enlarged: `fsr`, `ravu` or `anime`; empty is off. |
 | `tone-mapping` | string | `auto` |  |
 | `target-peak` | integer | `0` |  |
 | `hdr-compute-peak` | bool | `false` |  |
@@ -203,7 +199,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-font-color` | string | `#FFFFFF` |  |
 | `ui-icon-color` | string | `#FFFFFF` |  |
 | `ui-menu-opacity` | number | `0.95` |  |
-| `ui-osd-shadow` | bool | `false` |  |
+| `ui-osd-shadow` | bool | `true` | Draws an outline around the bars' icons and text, so they read over bright video. |
 | `ui-show-audio-track` | bool | `true` |  |
 | `ui-show-fullscreen` | bool | `true` |  |
 | `ui-show-menu` | bool | `true` | Shows the Settings button in the video header. |
@@ -245,10 +241,8 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `appearance-window-width` | integer | `600` |  |
-| `appearance-window-height` | integer | `700` |  |
-| `audio-appearance-window-width` | integer | `500` |  |
-| `audio-appearance-window-height` | integer | `400` |  |
+| `preferences-window-width` | integer | `860` |  |
+| `preferences-window-height` | integer | `640` |  |
 
 ### Desktop integration and shortcuts
 

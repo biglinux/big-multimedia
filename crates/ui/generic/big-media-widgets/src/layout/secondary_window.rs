@@ -1,7 +1,6 @@
 //! Windows a player opens beside its main one.
 
-use adw::prelude::*;
-use relm4::{adw, gtk};
+use relm4::adw;
 
 /// A window a player opens beside its main one (shortcuts, equalizer, a
 /// library): `configure` sets its title, size and modality. Escape closes it,
@@ -12,19 +11,15 @@ pub fn secondary_window(
 ) -> adw::Window {
     #[expect(clippy::disallowed_methods, reason = "the owner builds the window")]
     let window = configure(adw::Window::builder()).build();
-    let keys = gtk::ShortcutController::new();
-    keys.add_shortcut(gtk::Shortcut::new(
-        gtk::ShortcutTrigger::parse_string("Escape"),
-        Some(gtk::NamedAction::new("window.close")),
-    ));
-    window.add_controller(keys);
+    big_relm4_components::input::window_keys::close_on_shortcut(&window, "Escape");
     window
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use relm4::gtk::glib;
+    use adw::prelude::*;
+    use relm4::gtk::{self, glib};
 
     #[test]
     #[ignore = "requires an isolated GTK session"]

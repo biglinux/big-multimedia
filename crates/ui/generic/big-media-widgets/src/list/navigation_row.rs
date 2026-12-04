@@ -6,9 +6,9 @@
 use adw::prelude::*;
 use relm4::gtk;
 
-use big_relm4_components::feedback::tooltip;
+use big_gtk_kit::tooltip;
 
-use super::row_core::{action_label_or_title, row_text};
+use super::row_core::{action_label_or_title, action_row, row_text};
 
 const DEFAULT_TRAILING_ICON: &str = "go-next-symbolic";
 
@@ -143,23 +143,13 @@ impl BigNavigationRow {
     #[must_use]
     pub fn new(spec: BigNavigationRowSpec) -> Self {
         let resolved = spec.resolved();
-        let mut builder = adw::ActionRow::builder()
-            .title(resolved.title.as_str())
-            .activatable(true);
-
-        if let Some(subtitle) = resolved.subtitle.as_deref() {
-            builder = builder.subtitle(subtitle);
-        }
-
-        let root = builder.build();
-
-        if let Some(icon_name) = resolved.prefix_icon_name.as_deref() {
-            let icon = gtk::Image::from_icon_name(icon_name);
-            if let Some(pixel_size) = resolved.prefix_icon_pixel_size {
-                icon.set_pixel_size(pixel_size);
-            }
-            root.add_prefix(&icon);
-        }
+        let root = action_row(
+            &resolved.title,
+            resolved.subtitle.as_deref(),
+            resolved.prefix_icon_name.as_deref(),
+            resolved.prefix_icon_pixel_size,
+        );
+        root.set_activatable(true);
 
         let action_button = tooltip::icon_button(
             resolved.trailing_icon_name.as_str(),

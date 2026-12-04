@@ -1,12 +1,9 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! The players' flat action popovers: a menu of explicit action rows.
-//!
-//! The contract is narrow: a native `GtkMenuButton` or button with explicit
-//! action rows; big-gtk-kit's `hamburger_menu` builds the richer menus. Apps provide labels and action
-//! IDs; the framework owns tooltip labels, popover behavior, and accessible
-//! action rows.
+//! The players' flat action popovers: an icon button that opens the rows of
+//! big-gtk-kit's `hamburger_menu::build_flat_action_popover`, and the same items
+//! as a `GMenuModel`.
 
 use relm4::gtk;
 use relm4::gtk::gio;
@@ -14,39 +11,7 @@ use relm4::gtk::prelude::*;
 
 const ACTION_POPOVER_QDATA_KEY: &str = "big-action-popover";
 
-#[path = "action_popover/action_row.rs"]
-mod action_row;
-
-use action_row::build_action_menu_row;
-
-/// One visible menu item bound to one detailed action name.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BigMenuActionItem {
-    /// User-visible item label.
-    pub label: String,
-    /// Detailed action name, for example `win.preferences` or `app.about`.
-    pub action: String,
-    /// Whether the row can be activated.
-    pub enabled: bool,
-    /// Optional symbolic icon shown before the label.
-    pub leading_icon_name: Option<String>,
-    /// Optional keyboard shortcut or trailing hint shown after the label.
-    pub shortcut_label: Option<String>,
-}
-
-impl BigMenuActionItem {
-    /// Create a menu item from a localized label and detailed action name.
-    #[must_use]
-    pub fn new(label: impl Into<String>, action: impl Into<String>) -> Self {
-        Self {
-            label: label.into(),
-            action: action.into(),
-            enabled: true,
-            leading_icon_name: None,
-            shortcut_label: None,
-        }
-    }
-}
+use big_relm4_components::layout::hamburger_menu::{BigMenuActionItem, build_flat_action_popover};
 
 /// Specification for a native hamburger menu button.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -133,46 +98,6 @@ pub fn build_flat_menu_model(items: &[BigMenuActionItem]) -> gio::Menu {
     menu
 }
 
-/// Replace a popover's child with flat named action rows. Build the popover
-/// with [`gtk::AccessibleRole::Group`]: GTK refuses a role set once an
-/// assistive technology has read the popover.
-pub fn populate_flat_action_popover(
-    popover: &gtk::Popover,
-    action_context: &impl IsA<gtk::Widget>,
-    items: &[BigMenuActionItem],
-) {
-    popover.add_css_class("menu");
-
-    let rows = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    rows.set_margin_top(6);
-    rows.set_margin_bottom(6);
-    rows.set_margin_start(6);
-    rows.set_margin_end(6);
-
-    for item in items {
-        rows.append(&build_action_menu_row(
-            action_context.as_ref(),
-            popover,
-            item,
-        ));
-    }
-
-    popover.set_child(Some(&rows));
-}
-
-/// Build a flat action popover with named action rows.
-#[must_use]
-pub fn build_flat_action_popover(
-    action_context: &impl IsA<gtk::Widget>,
-    items: &[BigMenuActionItem],
-) -> gtk::Popover {
-    let popover = gtk::Popover::builder()
-        .accessible_role(gtk::AccessibleRole::Group)
-        .build();
-    populate_flat_action_popover(&popover, action_context, items);
-    popover
-}
-
 /// Build an AT-SPI-actionable button that opens a flat action popover.
 #[must_use]
 pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActionPopoverButton {
@@ -181,11 +106,7 @@ pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActio
         .iter()
         .map(String::as_str)
         .collect::<Vec<_>>();
-    let button = big_relm4_components::feedback::tooltip::icon_button(
-        &spec.icon_name,
-        &spec.label,
-        &class_refs,
-    );
+    let button = big_gtk_kit::tooltip::icon_button(&spec.icon_name, &spec.label, &class_refs);
     let root = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     root.set_valign(gtk::Align::Center);
     root.append(&button);
@@ -233,19 +154,6 @@ pub fn attach_popover_to_button_with_parent(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    #[cfg_attr(miri, ignore)]
-    fn parse_detailed_action_preserves_string_target() {
-        let (action_name, target_value) = action_row::parse_detailed_action("fmsort.by::size")
-            .expect("detailed action with string target parses");
-
-        assert_eq!(action_name, "fmsort.by");
-        assert_eq!(
-            target_value.and_then(|value| value.str().map(str::to_owned)),
-            Some("size".to_owned())
-        );
-    }
 
     #[test]
     fn hamburger_spec_defaults_to_open_menu_icon() {

@@ -81,7 +81,7 @@ pub(super) fn wire_realize(
                     "The playback engine could not start: {error}. Check Settings → Advanced → mpv Options, then reopen the player.",
                 )
                 .replace("{error}", &e.to_string());
-                sender.input(VideoShellInput::EngineFailed(message));
+                let _ = sender.input_sender().send(VideoShellInput::EngineFailed(message));
                 return;
             }
         };

@@ -3,11 +3,12 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_gtk_kit::tooltip;
+use big_media_components::text::{decimal_text, parse_decimal_text};
 use big_media_data::i18n::i18n;
 use big_media_widgets::input::preference_cards::BigSpinRange;
 use big_media_widgets::input::spin_button::{BigSpinRow, BigSpinRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
-use big_relm4_components::feedback::tooltip;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use gtk::glib;
@@ -95,6 +96,13 @@ fn cut_range_group(
                 .digits(2)
                 .width_chars(7),
         );
+        // GTK writes decimals in the C numeric locale the players run with.
+        row.spin().connect_output(|spin| {
+            spin.set_text(&decimal_text(spin.value(), spin.digits() as usize));
+            glib::Propagation::Stop
+        });
+        row.spin()
+            .connect_input(|spin| Some(parse_decimal_text(&spin.text()).ok_or(())));
         row.row()
             .add_suffix(&playhead_button(&playhead, row.spin()));
         group.add(row.row());

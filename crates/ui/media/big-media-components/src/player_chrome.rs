@@ -83,16 +83,24 @@ pub const SPEED_PRESETS: &[f64] = &[1.0, 1.25, 1.50, 1.75, 2.0];
 pub const VOICE_PRESETS: &[f64] = &[0.0, 50.0, 70.0, 80.0, 90.0, 100.0];
 
 /// Trough gradient (accent → warning → error) wired internally; caller wires
-/// `value-changed` for mpv/settings/mute.
+/// `value-changed` for mpv/settings/mute. `title` heads the popover and
+/// `scale_label` names its slider.
 #[must_use]
 pub fn build_volume_popover(
     parent: &gtk::Box,
+    title: String,
+    scale_label: String,
     maximum_volume_percent: f64,
     initial_volume_percent: f64,
 ) -> (gtk::Popover, gtk::Scale) {
     let (popover, scale) = vertical_scale_popover(
         parent,
-        volume_scale_popover_spec(maximum_volume_percent, initial_volume_percent),
+        volume_scale_popover_spec(
+            title,
+            scale_label,
+            maximum_volume_percent,
+            initial_volume_percent,
+        ),
     );
     scale.add_css_class("volume-scale");
     scale.add_mark(
@@ -101,7 +109,7 @@ pub fn build_volume_popover(
         None,
     );
 
-    let trough = gtk::CssProvider::new();
+    let trough = big_gtk_kit::css::provider();
     let initial_color = volume_trough_color(initial_volume_percent, maximum_volume_percent);
     update_scale_trough(&trough, "volume-scale", &initial_color);
     big_gtk_kit::css::add_provider_for_widget_lifetime(
@@ -220,7 +228,7 @@ pub fn build_voice_popover(
     let (popover, column) =
         build_vertical_popover_shell(parent, &voice_spec.title, voice_spec.shell_spacing);
 
-    let scale = gtk::Scale::with_range(
+    let scale = big_gtk_kit::slider::with_range(
         gtk::Orientation::Vertical,
         voice_spec.scale_minimum_percent,
         voice_spec.scale_maximum_percent,
@@ -245,7 +253,7 @@ pub fn build_voice_popover(
     column.append(&scale);
     scroll_moves(parent, &scale, VOICE_SCROLL_PERCENT);
 
-    let trough = gtk::CssProvider::new();
+    let trough = big_gtk_kit::css::provider();
     let initial_color =
         voice_trough_color(voice_spec.initial_strength_percent, VOICE_MAXIMUM_PERCENT);
     update_scale_trough(&trough, "voice-scale", &initial_color);
@@ -306,10 +314,12 @@ pub fn build_voice_popover(
 }
 
 fn volume_scale_popover_spec(
+    title: String,
+    scale_label: String,
     maximum_volume_percent: f64,
     initial_volume_percent: f64,
 ) -> BigVerticalScalePopoverSpec {
-    BigVerticalScalePopoverSpec::new(i18n("Volume"), i18n("Volume level"))
+    BigVerticalScalePopoverSpec::new(title, scale_label)
         .range(
             VOLUME_MINIMUM_PERCENT,
             maximum_volume_percent,
@@ -416,6 +426,20 @@ pub fn volume_readout(volume: f64, muted: bool) -> String {
     }
 }
 
+/// Hold a [`volume_readout`] label at the width of its widest text, so muting
+/// does not move the controls beside it. Measured in the label's own font once
+/// it is shown, since its style sets that font.
+pub fn hold_volume_readout_width(label: &gtk::Label) {
+    label.connect_map(|label| {
+        let width = [i18n("No sound").as_str(), "100"]
+            .into_iter()
+            .map(|text| label.create_pango_layout(Some(text)).pixel_size().0)
+            .max()
+            .unwrap_or(-1);
+        label.set_size_request(width, -1);
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -450,7 +474,7 @@ mod tests {
 
     #[test]
     fn volume_popover_spec_exposes_accessible_scale_contract() {
-        let spec = volume_scale_popover_spec(150.0, 75.0);
+        let spec = volume_scale_popover_spec("Volume".into(), "Volume level".into(), 150.0, 75.0);
 
         assert_eq!(spec.title, "Volume");
         assert_eq!(spec.accessible_label, "Volume level");
@@ -468,22 +492,22 @@ mod tests {
     #[ignore = "requires an isolated GTK session"]
     fn volume_trough_follows_a_new_maximum() {
         gtk::init().expect("isolated GTK session");
-        let scale = gtk::Scale::with_range(gtk::Orientation::Vertical, 0.0, 150.0, 1.0);
+        let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Vertical, 0.0, 150.0, 1.0);
         scale.set_value(120.0);
-        let trough = gtk::CssProvider::new();
+        let trough = big_gtk_kit::css::provider();
         let color = volume_trough_color(120.0, 150.0);
         update_scale_trough(&trough, "volume-scale", &color);
         follow_volume_trough(&scale.adjustment(), trough.clone(), color);
 
         set_volume_maximum(&scale, 200.0);
 
-        let expected = gtk::CssProvider::new();
+        let expected = big_gtk_kit::css::provider();
         update_scale_trough(
             &expected,
             "volume-scale",
             &volume_trough_color(120.0, 200.0),
         );
-        let stale = gtk::CssProvider::new();
+        let stale = big_gtk_kit::css::provider();
         update_scale_trough(&stale, "volume-scale", &volume_trough_color(120.0, 150.0));
         assert_ne!(expected.to_str(), stale.to_str());
         assert_eq!(trough.to_str(), expected.to_str());

@@ -13,7 +13,7 @@ crates/
 ├── big-audio-player/        Audio player (binary)
 ├── media-runtime/           big-media-runtime: mpv engine, casting, probing, settings, translations
 ├── foundation/              big-media-allocator, big-audio-effects, big-media-engines, big-mpv-render, big-media-data
-├── app/                     big-app-kit, big-app-kit-core: actions, MPRIS, dialogs, shortcuts
+├── app/                     big-media-app, big-media-app-core: actions, MPRIS, dialogs, shortcuts
 └── ui/
     ├── generic/big-media-widgets        Relm4/libadwaita widgets beyond big-gtk-kit's components
     └── media/big-media-components       Media chrome, transport, metadata dialogs
@@ -38,10 +38,10 @@ module map and subprocess rules are in
 
 ## Conversion
 
-Neither player converts media on its own. Cut, Convert and Extract Audio open
-`big-video-converter-gui` or `big-audio-converter-gui` with the file and any
-marked cuts (`--segments=START-END,...`), through
-`big_media_runtime::converter_handoff`.
+Neither player converts media on its own. The video player's edit mode and the
+audio player's Trim & Export and Convert open `big-video-converter-gui` or
+`big-audio-converter-gui` with the file and the parts to keep
+(`--segments=START-END,...`), through `big_media_runtime::converter_handoff`.
 
 ## Translations
 

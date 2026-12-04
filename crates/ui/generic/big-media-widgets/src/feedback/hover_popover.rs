@@ -18,7 +18,7 @@ thread_local! {
 
 #[derive(Default)]
 struct CloseState {
-    source: RefCell<Option<glib::SourceId>>,
+    timer: big_gtk_kit::timer::OnceTimer,
     keyboard_focus: Cell<bool>,
 }
 
@@ -40,6 +40,11 @@ pub fn build_vertical_popover_shell(
     );
     popover.set_position(gtk::PositionType::Top);
     popover.set_autohide(false);
+    // GTK counts a shown popover's expanding content as the parent's own, so
+    // the box would widen while the popover is open and the popover would
+    // center on the wider box, away from the pointer.
+    popover.set_hexpand(false);
+    popover.set_vexpand(false);
     popover.update_property(&[gtk::accessible::Property::Label(title)]);
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, spacing);
@@ -235,9 +240,7 @@ fn popdown_all_others(current: &gtk::Popover, explicit_others: &[glib::WeakRef<g
 }
 
 fn cancel_pending_close(close_id: &PendingClose) {
-    if let Some(id) = close_id.source.borrow_mut().take() {
-        big_gtk_kit::source::remove(id);
-    }
+    close_id.timer.cancel();
 }
 
 fn schedule_popover_close(popover: &gtk::Popover, close_id: &PendingClose) {
@@ -247,11 +250,11 @@ fn schedule_popover_close(popover: &gtk::Popover, close_id: &PendingClose) {
     }
     let popover = popover.downgrade();
     let state = close_id.clone();
-    let id = glib::timeout_add_local_once(
+    // The timer forgets its source before this runs, so the unmap and focus
+    // signals of popdown may arm or cancel it again.
+    close_id.timer.arm(
         std::time::Duration::from_millis(DEFAULT_HOVER_CLOSE_DELAY_MS),
         move || {
-            // Clear before popdown: unmap/focus signals may re-enter this code.
-            state.source.borrow_mut().take();
             if !state.keyboard_focus.get()
                 && let Some(popover) = popover.upgrade()
             {
@@ -259,7 +262,6 @@ fn schedule_popover_close(popover: &gtk::Popover, close_id: &PendingClose) {
             }
         },
     );
-    close_id.source.borrow_mut().replace(id);
 }
 
 fn install_keyboard_access(
@@ -269,8 +271,7 @@ fn install_keyboard_access(
     state: &PendingClose,
 ) {
     // The control is the anchor's first focusable child: a label may come first.
-    let control = std::iter::successors(anchor.first_child(), gtk::Widget::next_sibling)
-        .find(gtk::Widget::is_focusable);
+    let control = big_gtk_kit::widget_tree::children(anchor).find(gtk::Widget::is_focusable);
     let description = crate::i18n::t("Press Alt+Down to adjust. Press Escape to close.");
     if let Some(control) = &control {
         control.update_property(&[gtk::accessible::Property::Description(&description)]);
@@ -303,22 +304,15 @@ fn install_keyboard_access(
                 cancel_pending_close(&state);
                 popdown_all_others(&popover, &others);
                 popover.popup();
-                focus_first(popover.upcast_ref());
+                // The slider of a scale popover comes first; Tab entered the
+                // video bar's volume popover at its Mute button.
+                big_relm4_components::layout::widget_container::focus_first_control(&popover);
                 return glib::Propagation::Stop;
             }
             glib::Propagation::Proceed
         });
         widget.add_controller(controller);
     }
-}
-
-/// Focus the first focusable descendant in child order, which puts a scale
-/// popover's slider first. Tab order entered the video bar's volume popover at
-/// its Mute button instead.
-fn focus_first(widget: &gtk::Widget) -> bool {
-    std::iter::successors(widget.first_child(), gtk::Widget::next_sibling)
-        .filter(|child| child.is_visible() && child.is_sensitive())
-        .any(|child| (child.is_focusable() && child.grab_focus()) || focus_first(&child))
 }
 
 #[cfg(test)]
@@ -331,6 +325,21 @@ mod tests {
         assert_eq!(next_cyclic_preset(1.0, &presets, 0.01), Some(1.25));
         assert_eq!(next_cyclic_preset(1.5, &presets, 0.01), Some(1.0));
         assert_eq!(next_cyclic_preset(2.0, &presets, 0.01), Some(1.0));
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn open_popover_leaves_parent_width() {
+        gtk::init().expect("isolated GTK session");
+        let parent = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let (popover, content) = build_vertical_popover_shell(&parent, "Voice", 0);
+        content.append(&gtk::Label::builder().hexpand(true).build());
+        let window = gtk::Window::builder().child(&parent).build();
+        window.present();
+        popover.popup();
+        assert!(popover.is_visible());
+        assert!(!parent.compute_expand(gtk::Orientation::Horizontal));
+        window.destroy();
     }
 
     #[test]

@@ -3,7 +3,7 @@ use std::path::Path;
 use crate::i18n::i18n;
 
 pub fn folder_display_name(path: &str) -> String {
-    big_app_kit::files::folder_display_name(path)
+    big_media_app::files::folder_display_name(path)
 }
 
 /// Returns `(display_name, full_path)` per ancestor up to `~` or `/`; up to

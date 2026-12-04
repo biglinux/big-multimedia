@@ -92,7 +92,7 @@ pub(crate) fn show_row_context_menu(
         i18n("Open Containing Folder"),
         &[],
         on_path(|_, path| {
-            big_app_kit::desktop::open_containing_folder(std::path::Path::new(&path));
+            big_media_app::desktop::open_containing_folder(std::path::Path::new(&path));
         }),
     );
 

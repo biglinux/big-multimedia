@@ -230,7 +230,7 @@ impl AudioShell {
             return;
         };
         let rec_dir = music_dir.join("Radio Recordings");
-        let safe_name = big_app_kit::files::sanitize_filename_stem_preserve_unicode(
+        let safe_name = big_media_app::files::sanitize_filename_stem_preserve_unicode(
             &self.radio_station_name,
             "radio",
         );
@@ -493,7 +493,7 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
     let folder_path = path.clone();
     let dialog_weak = dialog.downgrade();
     open_folder_button.connect_clicked(move |_| {
-        big_app_kit::desktop::open_containing_folder(&folder_path);
+        big_media_app::desktop::open_containing_folder(&folder_path);
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }
@@ -502,7 +502,7 @@ fn present_recording_saved_dialog(parent: &impl IsA<gtk::Widget>, path: PathBuf)
     let file_path = path;
     let dialog_weak = dialog.downgrade();
     footer.accept_button().connect_clicked(move |_| {
-        big_app_kit::desktop::open_file(&file_path);
+        big_media_app::desktop::open_file(&file_path);
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }

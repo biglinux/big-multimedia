@@ -216,7 +216,7 @@ fn run_expiry_action(action: &str) -> String {
             glib::timeout_add_local_once(ACTION_GRACE, || {
                 crate::settings::saving::after_writes(|| {
                     if let Err(error) =
-                        big_app_kit::desktop::BigSystemPowerAction::Suspend.spawn_detached()
+                        big_media_app::desktop::BigSystemPowerAction::Suspend.spawn_detached()
                     {
                         log::warn!("sleep timer: suspend failed: {error}");
                     }
@@ -228,7 +228,7 @@ fn run_expiry_action(action: &str) -> String {
             glib::timeout_add_local_once(ACTION_GRACE, || {
                 crate::settings::saving::after_writes(|| {
                     if let Err(error) =
-                        big_app_kit::desktop::BigSystemPowerAction::PowerOff.spawn_detached()
+                        big_media_app::desktop::BigSystemPowerAction::PowerOff.spawn_detached()
                     {
                         log::warn!("sleep timer: poweroff failed: {error}");
                     }

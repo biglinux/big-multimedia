@@ -1,7 +1,7 @@
 //! Audio-player keybinding table. Core types + helpers live in
-//! `big-app-kit`; this module owns only the `SHORTCUTS` data.
+//! `big-media-app`; this module owns only the `SHORTCUTS` data.
 
-pub use big_app_kit::keybindings::{
+pub use big_media_app::keybindings::{
     ShortcutDef, build_accel_map, display_accel, key_to_accel_string, resolve_accels,
 };
 

@@ -19,11 +19,11 @@ adw.workspace = true
 gtk.workspace = true
 relm4.workspace = true
 gettext-rs.workspace = true
-big-app-kit.workspace = true
+big-media-app.workspace = true
 # Direct dep on the display-free core so the GTK-free `zone_layout` model is
 # re-exported from `input::zone_layout` (the editor + runtime applier consume it
 # without the widget graph living in core).
-big-app-kit-core.workspace = true
+big-media-app-core.workspace = true
 
 [package.metadata.cargo-machete]
 ignored = ["gettext-rs"]  # imported as gettextrs in src/i18n.rs

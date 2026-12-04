@@ -162,6 +162,9 @@ windowcontrols button image {{
 popover > contents {{
   background: alpha(@popover_bg_color, {menu_op:.2});
 }}
+.settings-panel {{
+  background: alpha(@window_bg_color, {menu_op:.2});
+}}
 popover > arrow {{
   background: alpha(@popover_bg_color, {menu_op:.2});
 }}
@@ -172,16 +175,17 @@ button.adjustment-reset {{
   padding: 0 14px;
   font-weight: bold;
 }}
-.osd-header headerbar button.header-pill {{
+.osd-header headerbar button.header-pill,
+.osd-header headerbar menubutton.header-pill > button {{
   background: @accent_bg_color;
   color: @accent_fg_color;
   border-radius: 999px;
-  min-height: 24px;
+  min-height: 22px;
   padding: 0 10px;
   margin: 0 4px;
-  font-weight: bold;
 }}
-.osd-header headerbar button.header-pill:hover {{
+.osd-header headerbar button.header-pill:hover,
+.osd-header headerbar menubutton.header-pill > button:hover {{
   background: @accent_bg_color;
 }}
 ",
@@ -328,23 +332,17 @@ const SOUND_OFF_CSS: &str = "
 }
 ";
 
-/// The settings panel: a see-through card (no blur, no shadow, so it adds
-/// nothing per video frame) at 80%. What holds controls (blocks, lists,
-/// sliders) adds its own 0.55 alpha layer, 0.91 combined, so a slider's
-/// trough and fill keep about 3:1 over any video frame in both schemes; the
-/// card alone is too thin for that. Text straight on the card is at 90% even
-/// when secondary, which keeps it at 4.5:1 or more.
+/// The settings panel, as see-through as the menus: what holds controls adds
+/// its own 0.55 layer and secondary text stays at 90%, so both keep their
+/// contrast over any frame even when the menus are made much more see-through.
 const PANEL_CSS: &str = "
 .settings-panel {
-  background: alpha(@window_bg_color, 0.80);
   --dim-opacity: 90%;
   color: @window_fg_color;
   border: 1px solid alpha(@window_fg_color, 0.12);
   border-radius: 14px;
 }
 .settings-panel button.settings-block,
-.settings-panel button.settings-link,
-.settings-panel button.color-choice,
 .settings-panel button.recent-card,
 .settings-panel list.boxed-list,
 .settings-panel .panel-backed {
@@ -366,24 +364,8 @@ const PANEL_CSS: &str = "
 .settings-panel .block-state {
   font-weight: normal;
 }
-.settings-panel button.color-choice {
-  background-image: linear-gradient(alpha(@window_fg_color, 0.08), alpha(@window_fg_color, 0.08));
-  border-radius: 10px;
-  padding: 8px 10px;
-}
-.settings-panel button.color-choice:checked {
-  background: @accent_bg_color;
-  color: @accent_fg_color;
-}
 .settings-panel button.settings-link {
-  background-image: linear-gradient(alpha(@window_fg_color, 0.05), alpha(@window_fg_color, 0.05));
-  border-radius: 8px;
-  min-height: 30px;
-  padding: 2px 8px;
   font-weight: normal;
-}
-.settings-panel button.settings-link:hover {
-  background-image: linear-gradient(alpha(@window_fg_color, 0.12), alpha(@window_fg_color, 0.12));
 }
 .settings-panel.compact button.settings-block {
   min-height: 40px;
@@ -419,6 +401,20 @@ const PANEL_CSS: &str = "
 .settings-panel scale trough,
 .osd-controls scale trough {
   background-color: alpha(currentColor, 0.55);
+}
+/* While a level moves, the panel steps aside: only that row keeps a face. */
+.settings-panel.peek,
+.settings-panel.peek list.boxed-list {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.settings-panel.peek scrollbar {
+  opacity: 0;
+}
+.settings-panel.peek row.level-row.keep {
+  background-color: @window_bg_color;
+  border-radius: 12px;
 }
 ";
 

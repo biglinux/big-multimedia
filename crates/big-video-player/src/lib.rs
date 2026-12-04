@@ -20,6 +20,8 @@ static EMBED_BOOT: std::sync::Once = std::sync::Once::new();
 
 /// Wrap the player content (the shell's window-agnostic `gtk::Box` Root)
 /// in an application window with the standard geometry.
+// kept: the audio player's differs in title, geometry and class, and hides on
+// close while its tray icon is on where this one has a minimum size.
 fn build_player_window(
     app: &impl gtk::prelude::IsA<gtk::Application>,
     content: &gtk::Box,
@@ -123,25 +125,17 @@ pub fn run() -> gtk::glib::ExitCode {
 
     let app = video::app::Application::new();
     let maximized = video::app::launched_with(std::env::args_os(), "--maximized");
-    let shell: std::rc::Rc<
-        std::cell::RefCell<Option<relm4::Controller<video::ui::video_shell::VideoShell>>>,
-    > = std::rc::Rc::new(std::cell::RefCell::new(None));
-    let shell_for_activate = shell.clone();
-    app.connect_activate(move |app| {
-        if let Some(window) = app.active_window() {
-            window.present();
-            return;
-        }
+    big_media_runtime::app::open_window_once(&app, move |app| {
         let controller = video::ui::video_shell::VideoShell::builder()
             .launch(())
             .detach();
         let window = build_player_window(app, controller.widget());
-        big_media_runtime::app::log_active_renderer_once(&window);
+        big_relm4_components::renderer::log_active_renderer_once(&window);
         if maximized {
             window.maximize();
         }
         window.present();
-        *shell_for_activate.borrow_mut() = Some(controller);
+        controller
     });
     app.run()
 }
