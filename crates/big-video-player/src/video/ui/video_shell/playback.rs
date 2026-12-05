@@ -150,6 +150,7 @@ impl VideoShell {
             }
             PlayerEvent::TracksChanged(tracks) => {
                 self.controls.emit(VideoControlsBarInput::SetTracks(tracks));
+                self.tv_follow_tracks();
             }
             PlayerEvent::ChaptersChanged(chapters) => {
                 self.controls

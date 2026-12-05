@@ -5,7 +5,7 @@
 use std::rc::Rc;
 
 use super::{TvLink, TvMedia, saved_height};
-use crate::cast::daemon::{PlaybackStart, State};
+use crate::cast::daemon::{PlaybackStart, State, TvTracks};
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::Settings;
 
@@ -92,6 +92,7 @@ impl TvSession {
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: self.audio,
                 start: PlaybackStart::with_tv_sound(seconds, replaced, height),
+                tracks: TvTracks::of(mpv),
             },
         );
     }

@@ -19,7 +19,7 @@ use gtk::glib;
 
 use big_media_widgets::time::playback_time;
 
-use crate::cast::daemon::{Client, PlaybackStart, Receiver, State};
+use crate::cast::daemon::{Client, PlaybackStart, Receiver, State, TvTracks};
 use crate::i18n::i18n;
 use crate::settings::{Settings, keys};
 
@@ -44,6 +44,8 @@ pub struct TvMedia {
     pub title: String,
     pub audio: bool,
     pub start: PlaybackStart,
+    /// A local file's tracks; a stream plays its own.
+    pub tracks: TvTracks,
 }
 
 /// Told of every change the daemon reports.
@@ -64,6 +66,8 @@ pub struct TvLink {
     next_listener: Cell<u64>,
     /// The file or stream the running session was started with.
     source: RefCell<Option<String>>,
+    /// The tracks the running session was started with.
+    tracks: RefCell<Option<TvTracks>>,
     /// Moving the TV to another item: the old session ends before the new
     /// one starts, and that gap is not the TV being stopped.
     switching: Cell<bool>,
@@ -219,6 +223,12 @@ impl TvLink {
         self.source.borrow().clone()
     }
 
+    /// The tracks the TV was last started with; `None` for a stream, which
+    /// plays its own.
+    pub fn tracks(&self) -> Option<TvTracks> {
+        self.tracks.borrow().clone()
+    }
+
     pub fn take_failure(&self) -> Option<String> {
         self.failure.take()
     }
@@ -331,10 +341,17 @@ impl TvLink {
                 .await?;
         } else {
             client
-                .start(receiver, std::slice::from_ref(&media.source), media.start)
+                .start(
+                    receiver,
+                    std::slice::from_ref(&media.source),
+                    media.start,
+                    &media.tracks,
+                )
                 .await?;
         }
         self.source.replace(Some(media.source.clone()));
+        let file = !big_media_engines::url::is_http_url(&media.source);
+        self.tracks.replace(file.then(|| media.tracks.clone()));
         Ok(())
     }
 

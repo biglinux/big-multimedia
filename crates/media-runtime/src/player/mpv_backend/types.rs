@@ -26,28 +26,31 @@ pub struct TrackMetadata {
     pub external_filename: String,
 }
 
-/// Where FFmpeg reads an audio track: stream `0:a:{index}` of `file`, the
-/// external file mpv loaded it from, or of the open media when `None`.
+/// Where a track is read: the stream at `index` among the tracks of its type
+/// in `file`, the external file mpv loaded it from, or in the open media when
+/// `None`. For audio, the `0:a:{index}` FFmpeg reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AudioStream {
+pub struct TrackStream {
     pub file: Option<String>,
     pub index: usize,
 }
 
-impl AudioStream {
-    /// The selected audio track of `tracks`, mpv's track list, which keeps
-    /// each file's streams in their order: its place among the audio tracks
-    /// of its file. `None` with no audio track selected.
+impl TrackStream {
+    /// The selected track of `track_type` (mpv's `audio` or `sub`) in
+    /// `tracks`, mpv's track list, which keeps each file's streams in their
+    /// order: its place among the tracks of that type in its file. `None`
+    /// with no such track selected.
     #[must_use]
-    pub fn selected(tracks: &[TrackMetadata]) -> Option<Self> {
+    pub fn selected(tracks: &[TrackMetadata], track_type: &str) -> Option<Self> {
         let position = tracks
             .iter()
-            .position(|track| track.track_type == "audio" && track.selected)?;
+            .position(|track| track.track_type == track_type && track.selected)?;
         let chosen = &tracks[position];
         let index = tracks[..position]
             .iter()
             .filter(|track| {
-                track.track_type == "audio" && track.external_filename == chosen.external_filename
+                track.track_type == track_type
+                    && track.external_filename == chosen.external_filename
             })
             .count();
         Some(Self {
@@ -80,6 +83,8 @@ pub enum PlayerEvent {
     MuteChanged(bool),
     FileLoaded(String),
     EndFile(EndReason),
+    /// The track list, after a file loads, a track is added, or another audio
+    /// or subtitle track is chosen.
     TracksChanged(Vec<TrackMetadata>),
     ChaptersChanged(Vec<(f64, String)>),
     MetadataChanged(HashMap<String, String>),
@@ -204,7 +209,7 @@ impl AudioCacheProfile {
 
 #[cfg(test)]
 mod tests {
-    use super::{AudioStream, EndReason, TrackMetadata};
+    use super::{EndReason, TrackMetadata, TrackStream};
 
     fn track(kind: &str, selected: bool, external_filename: &str) -> TrackMetadata {
         TrackMetadata {
@@ -232,8 +237,8 @@ mod tests {
             track("audio", false, "/music/dub.opus"),
         ];
         assert_eq!(
-            AudioStream::selected(&tracks),
-            Some(AudioStream {
+            TrackStream::selected(&tracks, "audio"),
+            Some(TrackStream {
                 file: None,
                 index: 1
             })
@@ -245,14 +250,14 @@ mod tests {
             track("audio", true, "/music/dub.opus"),
         ];
         assert_eq!(
-            AudioStream::selected(&external),
-            Some(AudioStream {
+            TrackStream::selected(&external, "audio"),
+            Some(TrackStream {
                 file: Some("/music/dub.opus".to_owned()),
                 index: 0
             })
         );
         assert_eq!(
-            AudioStream::selected(&[video, track("audio", false, "")]),
+            TrackStream::selected(&[video, track("audio", false, "")], "audio"),
             None
         );
     }

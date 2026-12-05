@@ -70,6 +70,9 @@ impl PollState {
 const VOLUME_PROPERTIES: u64 = 0;
 /// `observe_property` group of the properties `poll_properties` reads.
 const PLAYBACK_PROPERTIES: u64 = 1;
+/// `observe_property` group of the chosen audio and subtitle tracks, which
+/// the track list reports.
+const TRACK_PROPERTIES: u64 = 2;
 
 pub struct MpvBackend {
     pub(in crate::player::mpv_backend) hwdec_before_filters: Mutex<Option<String>>,
@@ -210,7 +213,12 @@ impl MpvBackend {
             "paused-for-cache",
         ]
         .map(|property| (property, PLAYBACK_PROPERTIES));
-        for (property, group) in volume_properties.into_iter().chain(playback_properties) {
+        let track_properties = ["aid", "sid"].map(|property| (property, TRACK_PROPERTIES));
+        for (property, group) in volume_properties
+            .into_iter()
+            .chain(playback_properties)
+            .chain(track_properties)
+        {
             if let Err(error) = mpv.observe_property(property, group) {
                 log::error!("Cannot observe {property}: {error}");
             }
@@ -559,6 +567,11 @@ fn next_event(
                 poll.audio_reconfigured = true;
             }
             MpvEvent::PropertyChange(VOLUME_PROPERTIES) => poll.volume_changed = true,
+            MpvEvent::PropertyChange(TRACK_PROPERTIES) => {
+                if let Ok(tracks) = MpvBackend::get_track_list_locked(mpv) {
+                    return Some(PlayerEvent::TracksChanged(tracks));
+                }
+            }
             MpvEvent::PropertyChange(_) => poll.state_changed = true,
             MpvEvent::Seek => poll.seek_pending = true,
             MpvEvent::PlaybackRestart => {

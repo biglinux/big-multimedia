@@ -4,7 +4,7 @@
 use gio::prelude::*;
 use glib::variant::StaticVariantType;
 
-use crate::player::mpv_backend::MpvBackend;
+use crate::player::mpv_backend::{MpvBackend, TrackMetadata, TrackStream};
 
 const SERVICE: &str = "br.com.biglinux.BigNetScreen.Service";
 const PATH: &str = "/br/com/biglinux/BigNetScreen";
@@ -95,6 +95,63 @@ impl PlaybackStart {
     }
 }
 
+/// The tracks a TV is sent, as the player plays them: what BigNetScreen's
+/// `StartPlayer` takes as `(audio, subtitle, subtitle_file)`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TvTracks {
+    /// The audio track's place among the file's audio tracks, -1 for none.
+    audio: i32,
+    /// The subtitle track's place among the file's subtitle tracks, -1 for
+    /// none or for a subtitle file.
+    subtitle: i32,
+    /// The subtitle file mpv loaded beside the video; empty for none.
+    subtitle_file: String,
+}
+
+impl Default for TvTracks {
+    /// The first audio track and no subtitle.
+    fn default() -> Self {
+        Self {
+            audio: 0,
+            subtitle: -1,
+            subtitle_file: String::new(),
+        }
+    }
+}
+
+impl TvTracks {
+    /// The tracks `player` plays now. An audio file loaded beside the video
+    /// cannot be sent, so the TV plays the video's first audio track then.
+    pub fn of(player: &MpvBackend) -> Self {
+        Self::selected(&player.get_track_list())
+    }
+
+    fn selected(tracks: &[TrackMetadata]) -> Self {
+        let place = |stream: &TrackStream| i32::try_from(stream.index).unwrap_or(i32::MAX);
+        let audio = match TrackStream::selected(tracks, "audio") {
+            None => -1,
+            Some(stream) if stream.file.is_some() => 0,
+            Some(stream) => place(&stream),
+        };
+        let (subtitle, subtitle_file) = match TrackStream::selected(tracks, "sub") {
+            None => (-1, String::new()),
+            Some(TrackStream {
+                file: Some(file), ..
+            }) => (-1, file),
+            Some(stream) => (place(&stream), String::new()),
+        };
+        Self {
+            audio,
+            subtitle,
+            subtitle_file,
+        }
+    }
+
+    fn wire(&self) -> (i32, i32, &str) {
+        (self.audio, self.subtitle, &self.subtitle_file)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Receiver {
     pub id: String,
@@ -181,7 +238,7 @@ impl Client {
         if proxy
             .cached_property("PlayerApi")
             .and_then(|v| v.get::<u32>())
-            != Some(2)
+            != Some(3)
         {
             return Err(glib::Error::new(
                 gio::IOErrorEnum::NotSupported,
@@ -334,11 +391,13 @@ impl Client {
         self.call("KeepAlive", None).await.map(|_| ())
     }
 
+    /// Play `paths` on `receiver`; `tracks` are those of the first file.
     pub async fn start(
         &self,
         receiver: &str,
         paths: &[String],
         start: PlaybackStart,
+        tracks: &TvTracks,
     ) -> Result<String, glib::Error> {
         if paths.is_empty() || paths.len() > 1000 {
             return Err(glib::Error::new(
@@ -349,7 +408,7 @@ impl Client {
         let reply = self
             .call(
                 "StartPlayer",
-                Some(&(receiver, paths, start.wire()).to_variant()),
+                Some(&(receiver, paths, start.wire(), tracks.wire()).to_variant()),
             )
             .await?;
         reply
@@ -412,6 +471,50 @@ mod tests {
         }
     }
 
+    /// Oracle: BigNetScreen's `StartPlayer` contract, which counts places
+    /// among the file's own tracks of each type.
+    #[test]
+    fn tracks_sent_are_the_ones_playing() {
+        let track = |track_type: &str, selected: bool, file: &str| TrackMetadata {
+            id: 0,
+            track_type: track_type.into(),
+            title: String::new(),
+            lang: String::new(),
+            selected,
+            codec: String::new(),
+            external: !file.is_empty(),
+            external_filename: file.into(),
+        };
+        let second_audio_first_subtitle = [
+            track("video", true, ""),
+            track("audio", false, ""),
+            track("audio", true, ""),
+            track("sub", true, ""),
+            track("sub", false, ""),
+        ];
+        assert_eq!(
+            TvTracks::selected(&second_audio_first_subtitle).wire(),
+            (1, 0, "")
+        );
+        let silent_with_file = [
+            track("video", true, ""),
+            track("audio", false, ""),
+            track("sub", false, ""),
+            track("sub", true, "/films/film.srt"),
+        ];
+        assert_eq!(
+            TvTracks::selected(&silent_with_file).wire(),
+            (-1, -1, "/films/film.srt")
+        );
+        let dubbed = [
+            track("video", true, ""),
+            track("audio", false, ""),
+            track("audio", true, "/films/dub.opus"),
+        ];
+        assert_eq!(TvTracks::selected(&dubbed).wire(), (0, -1, ""));
+        assert_eq!(TvTracks::selected(&dubbed), TvTracks::default());
+    }
+
     #[test]
     #[ignore = "requires BIG_MEDIA_TEST_BNS_DAEMON and an isolated activation bus"]
     fn daemon_exposes_player_contract() {
@@ -468,7 +571,12 @@ mod tests {
                     assert_eq!(state.session_id, "");
                     assert!(
                         client
-                            .start("missing", &[], PlaybackStart::default())
+                            .start(
+                                "missing",
+                                &[],
+                                PlaybackStart::default(),
+                                &TvTracks::default()
+                            )
                             .await
                             .is_err()
                     );
