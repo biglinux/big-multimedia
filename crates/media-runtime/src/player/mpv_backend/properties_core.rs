@@ -77,9 +77,15 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property::<i64>("aid").unwrap_or(-1))
     }
 
+    /// Play track `id`; a negative id plays no sound, since mpv refuses a
+    /// negative track id.
     pub fn set_audio_track(&self, id: i64) {
         self.with_mpv(|m| {
-            m.set_property_logged("aid", id);
+            if id < 0 {
+                m.set_property_logged("aid", false);
+            } else {
+                m.set_property_logged("aid", id);
+            }
         });
     }
 

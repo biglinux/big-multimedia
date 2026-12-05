@@ -15,9 +15,15 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property::<i64>("secondary-sid").unwrap_or(-1))
     }
 
+    /// Show track `id`; a negative id shows no subtitle, since mpv refuses a
+    /// negative track id.
     pub fn set_subtitle_track(&self, id: i64) {
         self.with_mpv(|m| {
-            m.set_property_logged("sid", id);
+            if id < 0 {
+                m.set_property_logged("sid", false);
+            } else {
+                m.set_property_logged("sid", id);
+            }
         });
     }
 

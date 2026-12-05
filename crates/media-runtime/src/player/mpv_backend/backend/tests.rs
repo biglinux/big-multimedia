@@ -527,3 +527,25 @@ fn blank_chapter_title_falls_back() {
     );
     assert_eq!(chapter_title("Intro".to_string(), 0, "Chapter"), "Intro");
 }
+
+/// "Off" in the track menus: mpv refuses a negative track id.
+#[cfg(feature = "video")]
+#[test]
+fn negative_track_id_turns_the_track_off() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let subtitle = temp.path().join("caption.srt");
+    std::fs::write(&subtitle, "1\n00:00:00,000 --> 00:00:04,000\nHello\n").unwrap();
+    let (backend, rx) = null_output_backend("test-track-off");
+    let mut seen = Vec::new();
+    backend.load_file(&input, TargetSource::Person);
+    wait_for_event(&rx, &mut seen, "file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    assert!(backend.add_subtitle_file(subtitle.to_str().unwrap()));
+    let track = |property| backend.with_mpv(|mpv| mpv.get_property::<String>(property).unwrap());
+    assert_eq!((track("aid"), track("sid")), ("1".into(), "1".into()));
+    backend.set_audio_track(-1);
+    backend.set_subtitle_track(-1);
+    assert_eq!((track("aid"), track("sid")), ("no".into(), "no".into()));
+}
