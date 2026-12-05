@@ -113,7 +113,7 @@ pub(crate) fn present_audio_options(
         AudioPage::Equalizer => "equalizer",
         AudioPage::Sync => "sync",
     });
-    frame.present(parent, &i18n("Audio Options"), AUDIO_DIALOG_HEIGHT);
+    frame.present(parent, &i18n("Equalizer and Sync"), AUDIO_DIALOG_HEIGHT);
 }
 
 /// `page` in a scroller, so a short window scrolls it instead of cutting

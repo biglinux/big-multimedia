@@ -187,7 +187,7 @@ impl VideoControlsBar {
         list.append(&separator());
         list.append(&action_item(
             "preferences-other-symbolic",
-            &i18n("Audio Options…"),
+            &i18n("Equalizer and Sync…"),
             popover,
             {
                 let anchor = self.audio_track_menu_button.downgrade();

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-04 17:09-0300\n"
+"POT-Creation-Date: 2026-12-05 19:17-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3182,7 +3182,7 @@ msgid "Subtitle Options"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Audio Options"
+msgid "Equalizer and Sync"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
@@ -3756,7 +3756,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-msgid "Audio Options…"
+msgid "Equalizer and Sync…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs

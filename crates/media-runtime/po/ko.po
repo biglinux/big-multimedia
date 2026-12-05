@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-04 17:09-0300\n"
+"POT-Creation-Date: 2026-12-05 19:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3277,9 +3277,8 @@ msgid "Subtitle Options"
 msgstr "자막 파일"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-msgid "Audio Options"
-msgstr "오디오 출력"
+msgid "Equalizer and Sync"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #, fuzzy
@@ -3875,9 +3874,8 @@ msgstr "파일 가져오기…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#, fuzzy
-msgid "Audio Options…"
-msgstr "오디오 출력"
+msgid "Equalizer and Sync…"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, fuzzy
@@ -5997,6 +5995,14 @@ msgstr "자르기 시간 편집"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "이 구간 제거"
+
+#, fuzzy
+#~ msgid "Audio Options"
+#~ msgstr "오디오 출력"
+
+#, fuzzy
+#~ msgid "Audio Options…"
+#~ msgstr "오디오 출력"
 
 #~ msgid "Playback Bar"
 #~ msgstr "재생 막대"

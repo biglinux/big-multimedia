@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-04 17:09-0300\n"
+"POT-Creation-Date: 2026-12-05 19:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -729,7 +729,8 @@ msgstr "Δεν ήταν δυνατή η αφαίρεση του σταθμού."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
-msgstr "Ο σταθμός σταμάτησε να παίζει. Πατήστε «Αναπαραγωγή» για να δοκιμάσετε ξανά."
+msgstr ""
+"Ο σταθμός σταμάτησε να παίζει. Πατήστε «Αναπαραγωγή» για να δοκιμάσετε ξανά."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "There is no Music or home folder to save recordings in."
@@ -3370,9 +3371,8 @@ msgid "Subtitle Options"
 msgstr "Αρχεία υποτίτλων"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-msgid "Audio Options"
-msgstr "Έξοδος ήχου"
+msgid "Equalizer and Sync"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #, fuzzy
@@ -3975,9 +3975,8 @@ msgstr "Εισαγωγή αρχείου…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#, fuzzy
-msgid "Audio Options…"
-msgstr "Έξοδος ήχου"
+msgid "Equalizer and Sync…"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, fuzzy
@@ -6159,6 +6158,14 @@ msgstr "Επεξεργασία χρόνων αποκοπής"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Αφαίρεση αυτής της αποκοπής"
+
+#, fuzzy
+#~ msgid "Audio Options"
+#~ msgstr "Έξοδος ήχου"
+
+#, fuzzy
+#~ msgid "Audio Options…"
+#~ msgstr "Έξοδος ήχου"
 
 #~ msgid "Playback Bar"
 #~ msgstr "Γραμμή αναπαραγωγής"
