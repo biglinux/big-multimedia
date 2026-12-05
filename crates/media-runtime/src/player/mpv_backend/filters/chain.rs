@@ -3,7 +3,9 @@ use big_audio_effects::noise_reduction::{NoiseModel, lavfi_chain};
 use crate::player::mpv_backend::AudioEffects;
 
 /// EBU R128 streaming target (-16 LUFS, TP=-1.5). Use for live playback effects.
-const LOUDNORM_STREAMING: &str = "loudnorm=I=-16:TP=-1.5:LRA=11";
+/// loudnorm outputs at 192 kHz, its true-peak rate: the resampler brings the
+/// stream back to the rate the sound server runs at.
+const LOUDNORM_STREAMING: &str = "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000";
 
 /// Build the lavfi audio filter chain string from AudioEffects.
 /// Returns individual filter entries, joined with `,` into one lavfi graph.
