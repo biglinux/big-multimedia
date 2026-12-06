@@ -133,6 +133,7 @@ impl AudioShell {
                 // Sound has no subtitle to draw: a lyrics file mpv loads
                 // beside a song is not one for the TV.
                 tracks: TvTracks::default(),
+                subtitle_style: glib::VariantDict::new(None).end(),
             })
         };
         present_tv_dialog(&win, &self.tv, &self.settings, media, move || {

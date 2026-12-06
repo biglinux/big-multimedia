@@ -7,8 +7,9 @@ use glib::variant::StaticVariantType;
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata, TrackStream};
 
 const SERVICE: &str = "br.com.biglinux.BigNetScreen.Service";
-/// The `PlayerApi` whose `StartPlayer` also takes the tracks ([`TvTracks`]).
-const PLAYER_API_TRACKS: u32 = 3;
+/// The `PlayerApi` whose `StartPlayer` also takes the tracks ([`TvTracks`])
+/// and how subtitles look ([`tv_subtitle_style`]).
+const PLAYER_API_TRACKS: u32 = 4;
 /// The previous `PlayerApi`, released before the tracks: a TV plays the first
 /// audio track and no subtitle.
 const PLAYER_API_PLAIN: u32 = 2;
@@ -225,16 +226,47 @@ fn tv_reads_subtitle_file(path: &str) -> bool {
             .is_some_and(|extension| TV_SUBTITLE_EXTENSIONS.contains(&extension.as_str()))
 }
 
-/// `StartPlayer`'s arguments: with the tracks for [`PLAYER_API_TRACKS`],
-/// without them for [`PLAYER_API_PLAIN`].
+/// The player's subtitle look, for a TV to draw subtitles as the player
+/// does: BigNetScreen's `subtitle_style`, keyed as its `sub-*` settings.
+pub fn tv_subtitle_style(settings: &crate::settings::Settings) -> glib::Variant {
+    use crate::settings::keys;
+    let style = glib::VariantDict::new(None);
+    style.insert("font", settings.get_string(keys::SUB_FONT));
+    style.insert("size", settings.get_int(keys::SUBTITLE_FONT_SIZE));
+    style.insert("bold", settings.get_bool(keys::SUB_BOLD));
+    style.insert("color", settings.get_string(keys::SUB_COLOR));
+    let backdrop = match settings.get_string(keys::SUB_BORDER_STYLE).as_str() {
+        "background-box" | "opaque-box" => "box",
+        _ => "outline",
+    };
+    style.insert("backdrop", backdrop);
+    style.insert("outline-size", settings.get_double(keys::SUB_BORDER_SIZE));
+    style.insert("outline-color", settings.get_string(keys::SUB_BORDER_COLOR));
+    style.insert(
+        "shadow-offset",
+        settings.get_double(keys::SUB_SHADOW_OFFSET),
+    );
+    style.insert("shadow-color", settings.get_string(keys::SUB_SHADOW_COLOR));
+    style.insert("margin", settings.get_int(keys::SUB_MARGIN_Y));
+    style.end()
+}
+
+/// `StartPlayer`'s arguments: with the tracks and subtitle style for
+/// [`PLAYER_API_TRACKS`], without them for [`PLAYER_API_PLAIN`].
 fn start_player_args(
     receiver: &str,
     paths: &[String],
     start: PlaybackStart,
-    tracks: Option<&TvTracks>,
+    tracks: Option<(&TvTracks, &glib::Variant)>,
 ) -> glib::Variant {
     match tracks {
-        Some(tracks) => (receiver, paths, start.wire(), tracks.wire()).to_variant(),
+        Some((tracks, style)) => glib::Variant::tuple_from_iter([
+            receiver.to_variant(),
+            paths.to_variant(),
+            start.wire().to_variant(),
+            tracks.wire().to_variant(),
+            style.clone(),
+        ]),
         None => (receiver, paths, start.wire()).to_variant(),
     }
 }
@@ -490,7 +522,8 @@ impl Client {
         self.call("KeepAlive", None).await.map(|_| ())
     }
 
-    /// Play `paths` on `receiver`; `tracks` are those of the first file, sent
+    /// Play `paths` on `receiver`; `tracks` are those of the first file and
+    /// `subtitle_style` how its subtitle looks ([`tv_subtitle_style`]), sent
     /// when the daemon takes them ([`Self::sends_tracks`]).
     pub async fn start(
         &self,
@@ -498,6 +531,7 @@ impl Client {
         paths: &[String],
         start: PlaybackStart,
         tracks: &TvTracks,
+        subtitle_style: &glib::Variant,
     ) -> Result<String, glib::Error> {
         if paths.is_empty() || paths.len() > 1000 {
             return Err(glib::Error::new(
@@ -512,7 +546,7 @@ impl Client {
                     receiver,
                     paths,
                     start,
-                    self.sends_tracks.then_some(tracks),
+                    self.sends_tracks.then_some((tracks, subtitle_style)),
                 )),
             )
             .await?;
@@ -639,15 +673,41 @@ mod tests {
     }
 
     /// Oracle: the `StartPlayer` signatures of BigNetScreen's PlayerApi 2
-    /// and 3 (`dbus.rs`).
+    /// and 4 (`dbus.rs`).
     #[test]
     fn tracks_only_to_track_daemons() {
         let paths = ["/films/film.mkv".to_string()];
         let tracks = TvTracks::default();
-        let with = start_player_args("tv", &paths, PlaybackStart::default(), Some(&tracks));
+        let style = tv_subtitle_style(&crate::settings::Settings::memory_only());
+        let with = start_player_args(
+            "tv",
+            &paths,
+            PlaybackStart::default(),
+            Some((&tracks, &style)),
+        );
         let without = start_player_args("tv", &paths, PlaybackStart::default(), None);
-        assert_eq!(with.type_().as_str(), "(sas(dbdbu)(iis))");
+        assert_eq!(with.type_().as_str(), "(sas(dbdbu)(iis)a{sv})");
         assert_eq!(without.type_().as_str(), "(sas(dbdbu))");
+    }
+
+    /// Oracle: the keys and value types BigNetScreen's `SubtitleStyle::set`
+    /// takes, and the player's "Classic" defaults.
+    #[test]
+    fn subtitle_style_keys_match_the_daemon() {
+        let style = glib::VariantDict::new(Some(&tv_subtitle_style(
+            &crate::settings::Settings::memory_only(),
+        )));
+        let read = |key: &str| style.lookup_value(key, None).unwrap().to_string();
+        assert_eq!(read("size"), "36");
+        assert_eq!(read("color"), "'#FFFFFFFF'");
+        assert_eq!(read("backdrop"), "'outline'");
+        assert_eq!(read("outline-size"), "2.5");
+        assert_eq!(read("margin"), "22");
+        assert_eq!(read("bold"), "false");
+        assert_eq!(read("font"), "''");
+        assert_eq!(read("shadow-offset"), "0.0");
+        assert_eq!(read("outline-color"), "'#FF000000'");
+        assert_eq!(read("shadow-color"), "'#80000000'");
     }
 
     #[test]
@@ -710,7 +770,8 @@ mod tests {
                                 "missing",
                                 &[],
                                 PlaybackStart::default(),
-                                &TvTracks::default()
+                                &TvTracks::default(),
+                                &glib::VariantDict::new(None).end(),
                             )
                             .await
                             .is_err()

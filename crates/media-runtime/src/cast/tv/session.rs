@@ -101,6 +101,7 @@ impl TvSession {
                 audio: self.audio,
                 start: PlaybackStart::with_tv_sound(seconds, replaced, height),
                 tracks: TvTracks::of(mpv),
+                subtitle_style: crate::cast::daemon::tv_subtitle_style(&self.settings),
             },
         );
     }

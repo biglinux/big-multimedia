@@ -46,6 +46,8 @@ pub struct TvMedia {
     pub start: PlaybackStart,
     /// A local file's tracks; a stream plays its own.
     pub tracks: TvTracks,
+    /// How the subtitle looks ([`crate::cast::daemon::tv_subtitle_style`]).
+    pub subtitle_style: glib::Variant,
 }
 
 /// Told of every change the daemon reports.
@@ -347,6 +349,7 @@ impl TvLink {
                     std::slice::from_ref(&media.source),
                     media.start,
                     &media.tracks,
+                    &media.subtitle_style,
                 )
                 .await?;
         }
