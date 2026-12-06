@@ -130,9 +130,9 @@ impl AudioShell {
                 start: current
                     .as_deref()
                     .map_or_else(PlaybackStart::default, PlaybackStart::from_player),
-                tracks: current
-                    .as_deref()
-                    .map_or_else(TvTracks::default, TvTracks::of),
+                // Sound has no subtitle to draw: a lyrics file mpv loads
+                // beside a song is not one for the TV.
+                tracks: TvTracks::default(),
             })
         };
         present_tv_dialog(&win, &self.tv, &self.settings, media, move || {

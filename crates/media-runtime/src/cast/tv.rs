@@ -323,7 +323,8 @@ impl TvLink {
                 &i18n("BigNetScreen is unavailable"),
             )
         })?;
-        if big_media_engines::url::is_http_url(&media.source) {
+        let stream = big_media_engines::url::is_http_url(&media.source);
+        if stream {
             let content_type = if media.audio {
                 "audio/mpeg"
             } else {
@@ -350,9 +351,8 @@ impl TvLink {
                 .await?;
         }
         self.source.replace(Some(media.source.clone()));
-        let file = !big_media_engines::url::is_http_url(&media.source);
         self.tracks
-            .replace((file && client.sends_tracks()).then(|| media.tracks.clone()));
+            .replace((!stream && client.sends_tracks()).then(|| media.tracks.clone()));
         Ok(())
     }
 

@@ -12,6 +12,9 @@ const PLAYER_API_TRACKS: u32 = 3;
 /// The previous `PlayerApi`, released before the tracks: a TV plays the first
 /// audio track and no subtitle.
 const PLAYER_API_PLAIN: u32 = 2;
+/// The subtitle files BigNetScreen draws into the picture; `StartPlayer`
+/// refuses any other, and with it the whole start.
+const TV_SUBTITLE_EXTENSIONS: [&str; 7] = ["srt", "sub", "smi", "sami", "ssa", "ass", "vtt"];
 const PATH: &str = "/br/com/biglinux/BigNetScreen";
 const INTERFACE: &str = "br.com.biglinux.BigNetScreen1";
 
@@ -149,10 +152,10 @@ impl TvTracks {
             Some(stream) => place(&stream),
         };
         let (subtitle, subtitle_file) = match TrackStream::with_id(tracks, "sub", subtitle_id) {
-            None => (-1, String::new()),
             Some(TrackStream {
                 file: Some(file), ..
-            }) => (-1, file),
+            }) if tv_reads_subtitle_file(&file) => (-1, file),
+            None | Some(TrackStream { file: Some(_), .. }) => (-1, String::new()),
             Some(stream) => (place(&stream), String::new()),
         };
         Self {
@@ -164,23 +167,36 @@ impl TvTracks {
 
     /// Select in `player` the tracks `self` names, so [`Self::of`] reads
     /// them back: the player catching up with a TV plays what the TV plays.
+    /// A track the file lacks is left as it is: mpv keeps an `aid` of `no`
+    /// for every later file, so a silent clip must not turn the sound off.
     pub fn apply_to(&self, player: &MpvBackend) {
         let (audio, subtitle) = self.ids(&player.get_track_list());
-        player.set_audio_track(audio);
-        player.set_subtitle_track(subtitle);
+        if let Some(audio) = audio {
+            player.set_audio_track(audio);
+        }
+        if let Some(subtitle) = subtitle {
+            player.set_subtitle_track(subtitle);
+        } else if !self.subtitle_file.is_empty() {
+            // The subtitle file the TV draws, imported before the reload.
+            let loaded = player.add_subtitle_file(&self.subtitle_file);
+            if !loaded {
+                log::warn!("could not load the TV's subtitle file in the player");
+            }
+        }
     }
 
-    /// The mpv ids of the tracks `self` names in `tracks`, -1 for none.
-    fn ids(&self, tracks: &[TrackMetadata]) -> (i64, i64) {
-        let nth = |track_type: &str, place: i32| {
-            let place = usize::try_from(place).ok()?;
-            tracks
+    /// The mpv ids of the tracks `self` names in `tracks`: -1 for none,
+    /// `None` for a track `tracks` does not hold.
+    fn ids(&self, tracks: &[TrackMetadata]) -> (Option<i64>, Option<i64>) {
+        let nth = |track_type: &str, place: i32| match usize::try_from(place) {
+            Err(_) => Some(-1),
+            Ok(place) => tracks
                 .iter()
                 .filter(|track| track.track_type == track_type && !track.external)
                 .nth(place)
-                .map(|track| track.id)
+                .map(|track| track.id),
         };
-        let audio = nth("audio", self.audio).unwrap_or(-1);
+        let audio = nth("audio", self.audio);
         let subtitle = if self.subtitle_file.is_empty() {
             nth("sub", self.subtitle)
         } else {
@@ -191,12 +207,20 @@ impl TvTracks {
                 })
                 .map(|track| track.id)
         };
-        (audio, subtitle.unwrap_or(-1))
+        (audio, subtitle)
     }
 
     fn wire(&self) -> (i32, i32, &str) {
         (self.audio, self.subtitle, &self.subtitle_file)
     }
+}
+
+/// Whether BigNetScreen draws the subtitle file at `path`
+/// ([`TV_SUBTITLE_EXTENSIONS`], an absolute path).
+fn tv_reads_subtitle_file(path: &str) -> bool {
+    std::path::Path::new(path).is_absolute()
+        && big_media_engines::media_files::extension(path)
+            .is_some_and(|extension| TV_SUBTITLE_EXTENSIONS.contains(&extension.as_str()))
 }
 
 /// `StartPlayer`'s arguments: with the tracks for [`PLAYER_API_TRACKS`],
@@ -576,13 +600,16 @@ mod tests {
         ];
         let second_audio_main_second_subtitle = TvTracks::chosen(&film, 2, 2);
         assert_eq!(second_audio_main_second_subtitle.wire(), (1, 1, ""));
-        assert_eq!(second_audio_main_second_subtitle.ids(&film), (2, 2));
+        assert_eq!(
+            second_audio_main_second_subtitle.ids(&film),
+            (Some(2), Some(2))
+        );
         let silent_with_file = TvTracks::chosen(&film, -1, 3);
         assert_eq!(silent_with_file.wire(), (-1, -1, "/films/film.srt"));
-        assert_eq!(silent_with_file.ids(&film), (-1, 3));
+        assert_eq!(silent_with_file.ids(&film), (Some(-1), Some(3)));
         let no_subtitle = TvTracks::chosen(&film, 1, -1);
         assert_eq!(no_subtitle, TvTracks::default());
-        assert_eq!(no_subtitle.ids(&film), (1, -1));
+        assert_eq!(no_subtitle.ids(&film), (Some(1), Some(-1)));
 
         let dubbed = [
             track("video", 1, true, ""),
@@ -590,8 +617,19 @@ mod tests {
             track("audio", 2, true, "/films/dub.opus"),
         ];
         assert_eq!(TvTracks::chosen(&dubbed, 2, -1), TvTracks::default());
-        // Not loaded yet, or a video with no sound: the TV's own default.
+        // Not loaded yet, or a video with no sound: the TV's own default,
+        // and catching up with a TV leaves such a file's sound alone.
         assert_eq!(TvTracks::chosen(&[], -1, -1), TvTracks::default());
+        assert_eq!(TvTracks::default().ids(&[]), (None, Some(-1)));
+        // A subtitle file the TV cannot draw is not named: StartPlayer
+        // would refuse the start.
+        let lyrics = [
+            track("audio", 1, true, ""),
+            track("sub", 1, true, "/music/song.lrc"),
+        ];
+        assert_eq!(TvTracks::chosen(&lyrics, 1, 1), TvTracks::default());
+        let imported = TvTracks::chosen(&film, 1, 3);
+        assert_eq!(imported.ids(&film[..5]), (Some(1), None));
         assert_eq!(
             TvTracks::chosen(&[track("video", 1, true, "")], -1, -1),
             TvTracks::default()

@@ -38,8 +38,10 @@ impl VideoShell {
         }
         match self.tv_session.changed() {
             TvChange::Playing(state) => {
-                // A track chosen while the TV still switched files.
-                self.tv_follow_tracks();
+                // A track chosen while the TV still switched items.
+                if self.tv_session.switch_ended() {
+                    self.tv_follow_tracks();
+                }
                 let released = self.tv.released();
                 let here = self.tv_session.here();
                 self.tv_pill.set_visible(released || here);
