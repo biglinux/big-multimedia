@@ -7,6 +7,11 @@ use glib::variant::StaticVariantType;
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata, TrackStream};
 
 const SERVICE: &str = "br.com.biglinux.BigNetScreen.Service";
+/// The `PlayerApi` whose `StartPlayer` also takes the tracks ([`TvTracks`]).
+const PLAYER_API_TRACKS: u32 = 3;
+/// The previous `PlayerApi`, released before the tracks: a TV plays the first
+/// audio track and no subtitle.
+const PLAYER_API_PLAIN: u32 = 2;
 const PATH: &str = "/br/com/biglinux/BigNetScreen";
 const INTERFACE: &str = "br.com.biglinux.BigNetScreen1";
 
@@ -152,6 +157,20 @@ impl TvTracks {
     }
 }
 
+/// `StartPlayer`'s arguments: with the tracks for [`PLAYER_API_TRACKS`],
+/// without them for [`PLAYER_API_PLAIN`].
+fn start_player_args(
+    receiver: &str,
+    paths: &[String],
+    start: PlaybackStart,
+    tracks: Option<&TvTracks>,
+) -> glib::Variant {
+    match tracks {
+        Some(tracks) => (receiver, paths, start.wire(), tracks.wire()).to_variant(),
+        None => (receiver, paths, start.wire()).to_variant(),
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Receiver {
     pub id: String,
@@ -191,6 +210,8 @@ impl State {
 pub struct Client {
     proxy: gio::DBusProxy,
     daemon_owner: String,
+    /// The daemon's `StartPlayer` takes the tracks.
+    sends_tracks: bool,
 }
 
 fn invalid_reply() -> glib::Error {
@@ -235,16 +256,19 @@ impl Client {
             INTERFACE,
         )
         .await?;
-        if proxy
+        let sends_tracks = match proxy
             .cached_property("PlayerApi")
             .and_then(|v| v.get::<u32>())
-            != Some(3)
         {
-            return Err(glib::Error::new(
-                gio::IOErrorEnum::NotSupported,
-                &crate::i18n::i18n("Update BigNetScreen to use player controls"),
-            ));
-        }
+            Some(PLAYER_API_TRACKS) => true,
+            Some(PLAYER_API_PLAIN) => false,
+            _ => {
+                return Err(glib::Error::new(
+                    gio::IOErrorEnum::NotSupported,
+                    &crate::i18n::i18n("Update BigNetScreen to use player controls"),
+                ));
+            }
+        };
         let daemon_owner = proxy
             .name_owner()
             .ok_or_else(|| {
@@ -257,7 +281,14 @@ impl Client {
         Ok(Self {
             proxy,
             daemon_owner,
+            sends_tracks,
         })
+    }
+
+    /// Whether [`Self::start`] reaches the TV with the tracks; an older
+    /// daemon plays the first audio track and no subtitle.
+    pub fn sends_tracks(&self) -> bool {
+        self.sends_tracks
     }
 
     /// Cache notifications run on the main context that created the client.
@@ -391,7 +422,8 @@ impl Client {
         self.call("KeepAlive", None).await.map(|_| ())
     }
 
-    /// Play `paths` on `receiver`; `tracks` are those of the first file.
+    /// Play `paths` on `receiver`; `tracks` are those of the first file, sent
+    /// when the daemon takes them ([`Self::sends_tracks`]).
     pub async fn start(
         &self,
         receiver: &str,
@@ -408,7 +440,12 @@ impl Client {
         let reply = self
             .call(
                 "StartPlayer",
-                Some(&(receiver, paths, start.wire(), tracks.wire()).to_variant()),
+                Some(&start_player_args(
+                    receiver,
+                    paths,
+                    start,
+                    self.sends_tracks.then_some(tracks),
+                )),
             )
             .await?;
         reply
@@ -513,6 +550,18 @@ mod tests {
         ];
         assert_eq!(TvTracks::selected(&dubbed).wire(), (0, -1, ""));
         assert_eq!(TvTracks::selected(&dubbed), TvTracks::default());
+    }
+
+    /// Oracle: the `StartPlayer` signatures of BigNetScreen's PlayerApi 2
+    /// and 3 (`dbus.rs`).
+    #[test]
+    fn start_player_takes_the_tracks_only_where_the_daemon_does() {
+        let paths = ["/films/film.mkv".to_string()];
+        let tracks = TvTracks::default();
+        let with = start_player_args("tv", &paths, PlaybackStart::default(), Some(&tracks));
+        let without = start_player_args("tv", &paths, PlaybackStart::default(), None);
+        assert_eq!(with.type_().as_str(), "(sas(dbdbu)(iis))");
+        assert_eq!(without.type_().as_str(), "(sas(dbdbu))");
     }
 
     #[test]

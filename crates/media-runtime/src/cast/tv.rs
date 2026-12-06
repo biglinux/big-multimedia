@@ -224,7 +224,7 @@ impl TvLink {
     }
 
     /// The tracks the TV was last started with; `None` for a stream, which
-    /// plays its own.
+    /// plays its own, and for a daemon that takes no tracks.
     pub fn tracks(&self) -> Option<TvTracks> {
         self.tracks.borrow().clone()
     }
@@ -351,7 +351,8 @@ impl TvLink {
         }
         self.source.replace(Some(media.source.clone()));
         let file = !big_media_engines::url::is_http_url(&media.source);
-        self.tracks.replace(file.then(|| media.tracks.clone()));
+        self.tracks
+            .replace((file && client.sends_tracks()).then(|| media.tracks.clone()));
         Ok(())
     }
 
