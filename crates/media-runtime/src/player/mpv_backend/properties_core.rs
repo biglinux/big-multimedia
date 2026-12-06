@@ -77,6 +77,12 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property::<i64>("aid").unwrap_or(-1))
     }
 
+    /// The shown subtitle track's id, -1 for none. Read in both players:
+    /// what a TV is sent names it.
+    pub fn subtitle_track(&self) -> i64 {
+        self.with_mpv(|m| m.get_property::<i64>("sid").unwrap_or(-1))
+    }
+
     /// Play track `id`; a negative id plays no sound, since mpv refuses a
     /// negative track id.
     pub fn set_audio_track(&self, id: i64) {

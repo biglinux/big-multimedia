@@ -169,6 +169,7 @@ impl TvTracks {
     /// them back: the player catching up with a TV plays what the TV plays.
     /// A track the file lacks is left as it is: mpv keeps an `aid` of `no`
     /// for every later file, so a silent clip must not turn the sound off.
+    #[cfg(feature = "video")]
     pub fn apply_to(&self, player: &MpvBackend) {
         let (audio, subtitle) = self.ids(&player.get_track_list());
         if let Some(audio) = audio {
@@ -187,6 +188,7 @@ impl TvTracks {
 
     /// The mpv ids of the tracks `self` names in `tracks`: -1 for none,
     /// `None` for a track `tracks` does not hold.
+    #[cfg(any(feature = "video", test))]
     fn ids(&self, tracks: &[TrackMetadata]) -> (Option<i64>, Option<i64>) {
         let nth = |track_type: &str, place: i32| match usize::try_from(place) {
             Err(_) => Some(-1),
