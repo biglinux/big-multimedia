@@ -267,7 +267,7 @@ msgstr "곡 간 음량 맞추기"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "So you do not have to adjust the volume between songs"
-msgstr ""
+msgstr "노래마다 볼륨을 조절할 필요가 없습니다"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Level By"
@@ -275,7 +275,7 @@ msgstr "평준화 기준"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Uses the loudness stored in the files"
-msgstr ""
+msgstr "파일에 저장된 음량 정보를 사용합니다"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -304,13 +304,14 @@ msgstr "데시벨 단위입니다. 양수 값은 더 크게, 음수 값은 더 �
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
-msgstr ""
+msgstr "재생 중 볼륨 고르게 유지"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Works without stored loudness, but softens the contrast between loud and "
 "quiet parts"
 msgstr ""
+"저장된 음량 정보 없이도 작동하지만 큰 소리와 작은 소리의 차이가 줄어듭니다"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
@@ -377,7 +378,7 @@ msgstr "취침 타이머"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Mark cut point"
-msgstr "자르기 지점 표시"
+msgstr "구간 경계 표시"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Press Mark at the start and end of each cut"
@@ -494,7 +495,7 @@ msgstr "탐색 위치"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 msgid "Cut timeline"
-msgstr "자르기 타임라인"
+msgstr "구간 타임라인"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
@@ -586,7 +587,7 @@ msgstr "더 또렷한 목소리"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Trim & Export"
-msgstr "자르기 및 내보내기"
+msgstr "다듬기 및 내보내기"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
@@ -980,27 +981,27 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Add Music Folder…"
-msgstr ""
+msgstr "음악 폴더 추가…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
-msgstr ""
+msgstr "일치하는 노래 없음"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Try other words in the filter."
-msgstr ""
+msgstr "필터에 다른 단어를 입력해 보세요."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Try other words, or a longer period in the date filter."
-msgstr ""
+msgstr "다른 단어를 입력하거나 날짜 필터의 기간을 늘려 보세요."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Music Yet"
-msgstr ""
+msgstr "아직 음악 없음"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Add the folder where you keep your music."
-msgstr ""
+msgstr "음악을 보관하는 폴더를 추가하세요."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1837,7 +1838,7 @@ msgstr "하단 표시줄"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Edit Video"
-msgstr ""
+msgstr "비디오 편집"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -1890,11 +1891,11 @@ msgstr "오른쪽 패딩"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Customize Bar Shape"
-msgstr ""
+msgstr "컨트롤 바 모양 사용자 지정"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
-msgstr ""
+msgstr "모서리 둥글기, 바깥 여백 및 안쪽 여백"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Custom Button Size"
@@ -1929,13 +1930,12 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "최소화, 최대화, 닫기 버튼의 크기도 함께 변경합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Sharpness"
-msgstr "선명하게"
+msgstr "선명도"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Crisper edges and fine detail"
-msgstr ""
+msgstr "가장자리와 세부 묘사를 더 또렷하게 합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
@@ -1944,21 +1944,19 @@ msgstr "강도"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Too much draws bright outlines around edges"
-msgstr ""
+msgstr "너무 강하면 가장자리에 밝은 윤곽이 생깁니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Smooth Gradients"
-msgstr "가장자리 부드럽게"
+msgstr "그라데이션 부드럽게"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Removes the steps in skies and dark scenes"
-msgstr ""
+msgstr "하늘과 어두운 장면의 계단 현상을 없앱니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Fast"
-msgstr "더 빠르게"
+msgstr "빠름"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -1967,78 +1965,73 @@ msgstr "상세"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Cartoon and Anime"
-msgstr ""
+msgstr "만화 및 애니메이션"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Acts when the video is smaller than the window"
-msgstr ""
+msgstr "비디오가 창보다 작을 때 작동합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Not available: its files are not installed"
-msgstr ""
+msgstr "사용할 수 없음: 필요한 파일이 설치되어 있지 않습니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #, rust-format
 msgid "Acting now: {height}p enlarged {factor}×"
-msgstr ""
+msgstr "현재 작동 중: {height}p를 {factor}× 확대"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "No effect now: the video is not smaller than the window"
-msgstr ""
+msgstr "현재 효과 없음: 비디오가 창보다 작지 않습니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #, rust-format
 msgid "No effect now: it needs the video enlarged {least}× or more"
-msgstr ""
+msgstr "현재 효과 없음: 비디오를 {least}× 이상 확대해야 합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Small Video"
-msgstr "비디오"
+msgstr "작은 비디오"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Enlarge With"
-msgstr ""
+msgstr "확대 방식"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "strength"
 msgid "Light"
-msgstr "밝음"
+msgstr "약하게"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "strength"
 msgid "Medium"
-msgstr "미디어"
+msgstr "보통"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "strength"
 msgid "Strong"
-msgstr ""
+msgstr "강하게"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Improve the Picture"
-msgstr "사진 폴더 사용"
+msgstr "화질 개선"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Reduce Grain"
-msgstr ""
+msgstr "입자감 줄이기"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "For old videos or ones filmed in low light"
-msgstr ""
+msgstr "오래된 비디오나 어두운 곳에서 촬영한 비디오용"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#, fuzzy
 msgid "Uses more processing power while on"
-msgstr "프로세서를 덜 사용함"
+msgstr "켜져 있는 동안 처리 성능을 더 많이 사용합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "These effects use more processing power while on"
-msgstr ""
+msgstr "이 효과들은 켜져 있는 동안 처리 성능을 더 많이 사용합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -2058,36 +2051,32 @@ msgid "Color Negative"
 msgstr "컬러 네거티브"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Color Style"
-msgstr "색상 소스"
+msgstr "색상 스타일"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Black and White"
-msgstr "영화 같은 흑백"
+msgstr "흑백"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Artistic Effects"
-msgstr "효과"
+msgstr "예술 효과"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "비네팅"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Darkens the edges"
-msgstr "이미지 가장자리를 어둡게 합니다"
+msgstr "가장자리를 어둡게 합니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Mosaic"
-msgstr ""
+msgstr "모자이크"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "The picture in blocks"
-msgstr ""
+msgstr "화면을 블록 모양으로 나눕니다"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
@@ -2096,26 +2085,25 @@ msgstr "블록 크기"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "size"
 msgid "Small"
-msgstr ""
+msgstr "작게"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "size"
 msgid "Medium"
-msgstr "미디어"
+msgstr "보통"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "size"
 msgid "Large"
-msgstr ""
+msgstr "크게"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
-msgstr ""
+msgstr "흐림"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "A soft picture, out of focus"
-msgstr ""
+msgstr "초점이 맞지 않은 부드러운 화면"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
@@ -2123,29 +2111,26 @@ msgstr "모션 트레일"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "A trail that fades little by little"
-msgstr ""
+msgstr "조금씩 사라지는 잔상"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Length"
-msgstr "강도"
+msgstr "길이"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "length"
 msgid "Short"
-msgstr "단축키"
+msgstr "짧게"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "length"
 msgid "Medium"
-msgstr "미디어"
+msgstr "보통"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "length"
 msgid "Long"
-msgstr ""
+msgstr "길게"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2451,7 +2436,7 @@ msgstr "일반 색상 (SDR)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate and Mirror"
-msgstr ""
+msgstr "회전 및 반전"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotation"
@@ -2506,62 +2491,59 @@ msgid "Reset Crop"
 msgstr "자르기 초기화"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#, fuzzy
 msgid "No rotation"
-msgstr "라디오 방송국 없음"
+msgstr "회전 없음"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
-msgstr ""
+msgstr "원래 크기"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/ui/media/big-player-ui/src/preference_rows.rs
-#, fuzzy, rust-format
+#, rust-format
 msgid "{percent}%"
-msgstr "확대/축소 {percent}%"
+msgstr "{percent}%"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "확대/축소"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#, fuzzy
 msgid "Fill the Window"
 msgstr "창에 맞게 채우기"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Crops the black bars around the picture"
-msgstr ""
+msgstr "화면 주위의 검은 여백을 잘라 냅니다"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-#, fuzzy, rust-format
+#, rust-format
 msgid "Back to Normal: {setting}"
-msgstr "기본값으로 되돌리기"
+msgstr "기본값으로 되돌리기: {setting}"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "A little more"
-msgstr ""
+msgstr "조금 더"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-#, fuzzy
 msgid "More"
-msgstr "저음 강하게"
+msgstr "더"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Much more"
-msgstr ""
+msgstr "훨씬 더"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "A little less"
-msgstr ""
+msgstr "조금 덜"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Less"
-msgstr ""
+msgstr "덜"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Much less"
-msgstr ""
+msgstr "훨씬 덜"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
@@ -2578,7 +2560,7 @@ msgstr "색상"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "How strong the colors are"
-msgstr ""
+msgstr "색의 진하기"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Gamma"
@@ -2586,7 +2568,7 @@ msgstr "감마"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Lightens or darkens the shadows"
-msgstr ""
+msgstr "어두운 부분을 밝게 하거나 어둡게 합니다"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Hue"
@@ -2594,18 +2576,17 @@ msgstr "색조"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Turns every color around the wheel"
-msgstr ""
+msgstr "모든 색을 색상환을 따라 돌립니다"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Vivid"
-msgstr ""
+msgstr "비비드"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Cinema"
-msgstr ""
+msgstr "시네마"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#, fuzzy
 msgid "Brighter"
 msgstr "더 밝게"
 
@@ -2615,23 +2596,23 @@ msgstr "색온도"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "A little cooler"
-msgstr ""
+msgstr "조금 차갑게"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Cooler"
-msgstr ""
+msgstr "차갑게"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "A little warmer"
-msgstr ""
+msgstr "조금 따뜻하게"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Warmer"
-msgstr ""
+msgstr "따뜻하게"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
-msgstr ""
+msgstr "스타일"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -2848,22 +2829,23 @@ msgid ""
 "A color profile (ICC) made for your screen shows colors as they were meant "
 "to look"
 msgstr ""
+"화면에 맞게 만든 색상 프로필(ICC)을 사용하면 색을 원래 의도대로 표시합니다"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Screen Color Profile"
-msgstr ""
+msgstr "화면 색상 프로필"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Choose Profile File"
-msgstr ""
+msgstr "프로필 파일 선택"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Stop Using the Profile"
-msgstr ""
+msgstr "프로필 사용 중지"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Color profiles"
-msgstr ""
+msgstr "색상 프로필"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Rendering Intent"
@@ -2871,7 +2853,7 @@ msgstr "렌더링 의도"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Used only with a profile"
-msgstr ""
+msgstr "프로필이 있을 때만 사용됩니다"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Perceptual"
@@ -3061,15 +3043,15 @@ msgstr "기본 설정 복원…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Play the Next Video Automatically"
-msgstr ""
+msgstr "다음 비디오 자동 재생"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "When a video ends, the next one in the playlist starts"
-msgstr ""
+msgstr "비디오가 끝나면 재생 목록의 다음 비디오가 시작됩니다"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Each video stops on its last frame"
-msgstr ""
+msgstr "각 비디오가 마지막 프레임에서 멈춥니다"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Keep the last frame"
@@ -3077,7 +3059,7 @@ msgstr "마지막 프레임 유지"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Show the start screen"
-msgstr ""
+msgstr "시작 화면 표시"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/sleep_timer.rs
@@ -3118,7 +3100,7 @@ msgstr "스크린샷 폴더"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Bar Buttons"
-msgstr ""
+msgstr "컨트롤 바 버튼"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Advanced"
@@ -3140,7 +3122,7 @@ msgstr "선호 언어"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Open Subtitles Next to the Video"
-msgstr ""
+msgstr "비디오와 같은 위치의 자막 열기"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle files found in the same folder as the video"
@@ -3178,7 +3160,7 @@ msgstr "소리 설명 숨기기"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Also Hide Speaker Names and Text in Parentheses"
-msgstr ""
+msgstr "화자 이름과 괄호 안의 텍스트도 숨기기"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Removes more descriptions, but may also remove some dialogue"
@@ -3186,15 +3168,15 @@ msgstr "더 많은 설명을 제거하지만 일부 대사도 제거될 수 있�
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle Style…"
-msgstr ""
+msgstr "자막 스타일…"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Font, size, colors and position, beside a preview"
-msgstr ""
+msgstr "미리 보기를 보면서 글꼴, 크기, 색상, 위치 설정"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Quality and Performance"
-msgstr ""
+msgstr "품질 및 성능"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Picture Quality"
@@ -3240,27 +3222,27 @@ msgstr "그래픽 카드로 비디오를 디코딩하여 프로세서를 여유�
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Not used while Compatibility Mode has no graphics card"
-msgstr ""
+msgstr "호환 모드에서 그래픽 카드를 사용하지 않는 동안에는 사용되지 않습니다"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Use the Graphics Card"
-msgstr ""
+msgstr "그래픽 카드 사용"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Simple (no effects)"
-msgstr ""
+msgstr "단순(효과 없음)"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "No graphics card (slower)"
-msgstr ""
+msgstr "그래픽 카드 없음(느림)"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Compatibility Mode"
-msgstr ""
+msgstr "호환 모드"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "If the video fails, first turn off the graphics card above"
-msgstr ""
+msgstr "비디오가 재생되지 않으면 먼저 위의 그래픽 카드 옵션을 끄세요"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -3269,26 +3251,23 @@ msgstr "스타일"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Sync"
-msgstr ""
+msgstr "동기화"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitle Options"
-msgstr "자막 파일"
+msgstr "자막 옵션"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Equalizer and Sync"
-msgstr ""
+msgstr "이퀄라이저 및 동기화"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitle delay"
-msgstr "자막 스트림"
+msgstr "자막 지연"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitles on time"
-msgstr "자막 파일"
+msgstr "자막 싱크 맞음"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
@@ -3304,17 +3283,15 @@ msgstr "자막이 {seconds}초 빠름"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "For this video only. While you adjust, the video shows through."
-msgstr ""
+msgstr "이 비디오에만 적용됩니다. 조정하는 동안 비디오가 비쳐 보입니다."
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Sound delay"
-msgstr "소리"
+msgstr "소리 지연"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Sound on time"
-msgstr "사운드 시스템"
+msgstr "소리 싱크 맞음"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
@@ -3333,11 +3310,13 @@ msgid ""
 "Watch the lips of whoever speaks while you adjust: the video shows through. "
 "For this video only."
 msgstr ""
+"조정하는 동안 말하는 사람의 입 모양을 보세요. 비디오가 비쳐 보입니다. 이 비디"
+"오에만 적용됩니다."
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #, rust-format
 msgid "{delay} s"
-msgstr ""
+msgstr "{delay}초"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Earlier"
@@ -3355,98 +3334,96 @@ msgstr "초기화"
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr ""
+"“빠르게” 또는 “늦게” 쪽으로 끌거나, 스크롤하거나, 화살표 키를 사용하세요"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Click when you hear the line"
-msgstr ""
+msgstr "대사가 들릴 때 클릭하세요"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
-msgstr ""
+msgstr "먼저 Space 키를 눌러 비디오를 재생하세요"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Fix It by the Speech"
-msgstr ""
+msgstr "대사에 맞춰 조정"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "The subtitle comes after the speech"
-msgstr ""
+msgstr "자막이 대사보다 늦게 나옵니다"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Show the Next Line Now"
-msgstr ""
+msgstr "지금 다음 줄 표시"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "The subtitle comes before the speech"
-msgstr ""
+msgstr "자막이 대사보다 먼저 나옵니다"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Repeat the Last Line Now"
-msgstr ""
+msgstr "지금 마지막 줄 다시 표시"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
-#, fuzzy
 msgid "Other Color…"
-msgstr "윤곽선 색상"
+msgstr "다른 색상…"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "White"
-msgstr ""
+msgstr "흰색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Yellow"
-msgstr ""
+msgstr "노란색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Cyan"
-msgstr ""
+msgstr "청록색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Green"
-msgstr ""
+msgstr "초록색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Pink"
-msgstr ""
+msgstr "분홍색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Black"
-msgstr ""
+msgstr "검은색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Graphite"
-msgstr ""
+msgstr "그래파이트"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Dark Blue"
-msgstr "더 어둡게"
+msgstr "남색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through Black"
-msgstr ""
+msgstr "반투명 검은색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through Graphite"
-msgstr ""
+msgstr "반투명 그래파이트"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through White"
-msgstr ""
+msgstr "반투명 흰색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Nobody leaves here before sunrise."
-msgstr ""
+msgstr "해가 뜨기 전에는 아무도 여기서 못 나가."
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Back to the Classic Style"
-msgstr ""
+msgstr "클래식 스타일로 되돌리기"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Thickness"
-msgstr "윤곽선 두께"
+msgstr "두께"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Outline Color"
@@ -3458,23 +3435,20 @@ msgid "Background Color"
 msgstr "배경색"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Background Size"
-msgstr "배경 불투명도"
+msgstr "배경 크기"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Space around the text"
-msgstr "글자 뒤에 상자 표시"
+msgstr "글자 주위 여백"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Shadow"
-msgstr "그림자 색상"
+msgstr "그림자"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "How far the shadow falls"
-msgstr ""
+msgstr "그림자가 떨어지는 거리"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Text"
@@ -3486,12 +3460,11 @@ msgstr "글꼴"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Border"
-msgstr ""
+msgstr "테두리"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Position"
-msgstr "탐색 위치"
+msgstr "위치"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
@@ -3513,14 +3486,12 @@ msgid "Size"
 msgstr "크기"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Height"
-msgstr "오른쪽"
+msgstr "높이"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Distance from the bottom of the video"
-msgstr "아래쪽에서의 거리"
+msgstr "비디오 아래쪽에서의 거리"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Bold"
@@ -3531,33 +3502,28 @@ msgid "Thicker letters are easier to read"
 msgstr "굵은 글자가 읽기 더 쉽습니다"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Outline"
-msgstr "윤곽선 색상"
+msgstr "윤곽선"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Background"
-msgstr "배경색"
+msgstr "배경"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "Classic"
 msgstr "클래식"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "Dark Background"
-msgstr "앨범 아트 배경"
+msgstr "어두운 배경"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "With Shadow"
-msgstr ""
+msgstr "그림자 있음"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "High Contrast"
-msgstr "고대비 텍스트"
+msgstr "고대비"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play Next"
@@ -3848,64 +3814,58 @@ msgid "Seek preview"
 msgstr "탐색 미리 보기"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Subtitle…"
-msgstr "파일 가져오기…"
+msgstr "자막 가져오기…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Second Subtitle"
 msgstr "보조 자막"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#, fuzzy
 msgid "Subtitle Options…"
-msgstr "자막 파일"
+msgstr "자막 옵션…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Already the main subtitle"
-msgstr ""
+msgstr "이미 기본 자막입니다"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Audio…"
-msgstr "파일 가져오기…"
+msgstr "오디오 가져오기…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Equalizer and Sync…"
-msgstr ""
+msgstr "이퀄라이저 및 동기화…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgctxt "media track"
 msgid "Imported"
 msgstr "가져옴"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Subtitle"
-msgstr "다음 자막"
+msgstr "자막 가져오기"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "자막 파일"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Audio"
-msgstr "가져옴"
+msgstr "오디오 가져오기"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, rust-format
 msgid "Could not read “{file}” as a subtitle: choose another file."
-msgstr ""
+msgstr "“{file}”을(를) 자막으로 읽을 수 없습니다. 다른 파일을 선택하세요."
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, rust-format
 msgid "Could not read “{file}” as a sound track: choose another file."
 msgstr ""
+"“{file}”을(를) 오디오 트랙으로 읽을 수 없습니다. 다른 파일을 선택하세요."
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -3946,12 +3906,11 @@ msgstr "화면을 조정했습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Warmer picture"
-msgstr ""
+msgstr "따뜻한 화면"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
 msgid "Cooler picture"
-msgstr "색온도"
+msgstr "차가운 화면"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4167,84 +4126,87 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Give Up"
-msgstr ""
+msgstr "그만두기"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Cut Silences"
-msgstr ""
+msgstr "무음 구간 잘라내기"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "End the Cut Here"
-msgstr ""
+msgstr "여기서 구간 끝내기"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
-msgstr ""
+msgstr "구간 {number}의 시작: {time}. 끝나는 지점까지 재생하세요. O 키"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "New Cut"
-msgstr ""
+msgstr "새 구간"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "You can keep watching while the sound is analyzed"
-msgstr ""
+msgstr "소리를 분석하는 동안에도 계속 시청할 수 있습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Stop the video where the part begins, or drag over the pictures. Key I"
 msgstr ""
+"구간이 시작되는 곳에서 비디오를 멈추거나 화면 위를 끌어 이동하세요. I 키"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Key I"
-msgstr ""
+msgstr "I 키"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "Detecting… {percent}%"
-msgstr ""
+msgstr "감지 중… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "{count} cut to save"
 msgid_plural "{count} cuts to save"
-msgstr[0] ""
+msgstr[0] "저장할 구간 {count}개"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "{count} cut to remove"
 msgid_plural "{count} cuts to remove"
-msgstr[0] ""
+msgstr[0] "제거할 구간 {count}개"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Position in the whole video"
-msgstr ""
+msgstr "전체 비디오에서의 위치"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "The parts of the video to save, or to take out of it."
-msgstr ""
+msgstr "비디오에서 저장하거나 잘라 낼 부분입니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
 msgstr ""
+"표시된 구간이 없으므로 비디오 전체가 저장됩니다. 부분을 선택하려면 새 구간을 "
+"사용하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Save Only the Cuts"
-msgstr ""
+msgstr "구간만 저장"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Remove the Cuts"
-msgstr ""
+msgstr "구간 제거"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "What to do with the cuts"
-msgstr ""
+msgstr "구간 처리 방법"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 msgid "Cuts"
-msgstr ""
+msgstr "구간"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -4252,27 +4214,29 @@ msgid "The saved video will have {length}: the cut alone."
 msgid_plural ""
 "The saved video will have {length}: the {count} cuts, one after another."
 msgstr[0] ""
+"저장되는 비디오의 길이는 {length}입니다. 구간 {count}개를 차례로 이어 붙입니"
+"다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The saved video will have {length}, without this cut."
 msgid_plural "The saved video will have {length}, without these {count} cuts."
-msgstr[0] ""
+msgstr[0] "저장되는 비디오의 길이는 이 구간 {count}개를 뺀 {length}입니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
+msgstr[0] "{count}초"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{seconds} s"
-msgstr ""
+msgstr "{seconds}초"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Pauses Longer Than"
-msgstr ""
+msgstr "다음보다 긴 공백"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
@@ -4285,19 +4249,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Silences"
-msgstr ""
+msgstr "무음 구간 감지"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Analysis of the sound"
-msgstr ""
+msgstr "소리 분석"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Analyzing the video's sound…"
-msgstr ""
+msgstr "비디오의 소리를 분석하는 중…"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Again"
-msgstr ""
+msgstr "다시 감지"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
@@ -4305,249 +4269,256 @@ msgid ""
 "can take a while: the sound of the whole video is analyzed, and long videos "
 "take some minutes."
 msgstr ""
+"단어 사이의 공백을 찾아 말하는 부분을 각각 구간으로 표시합니다. 비디오 전체"
+"의 소리를 분석하므로 시간이 걸릴 수 있으며, 긴 비디오는 몇 분이 걸립니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "The cuts marked now are replaced by the ones found."
-msgstr ""
+msgstr "지금 표시된 구간은 찾은 구간으로 바뀝니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Finding silences needs the dpdfnet-native package."
-msgstr ""
+msgstr "무음 구간을 찾으려면 dpdfnet-native 패키지가 필요합니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} silence found."
 msgid_plural "{count} silences found."
-msgstr[0] ""
+msgstr[0] "무음 구간 {count}개를 찾았습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The speech became {count} cut."
 msgid_plural "The speech became {count} cuts."
-msgstr[0] ""
+msgstr[0] "말소리가 구간 {count}개로 나뉘었습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{elapsed} passed"
-msgstr ""
+msgstr "{elapsed} 경과"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{elapsed} passed, about {left} left"
-msgstr ""
+msgstr "{elapsed} 경과, 약 {left} 남음"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Cut {number}"
-msgstr ""
+msgstr "구간 {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Play {cut}"
-msgstr ""
+msgstr "{cut} 재생"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Delete {cut}"
-msgstr ""
+msgstr "{cut} 삭제"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Start"
-msgstr ""
+msgstr "시작"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
-msgstr ""
+msgstr "{cut} 시작: 한 프레임 앞당기기"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame later"
-msgstr ""
+msgstr "{cut} 시작: 한 프레임 늦추기"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "End"
-msgstr ""
+msgstr "끝"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}: one frame earlier"
-msgstr ""
+msgstr "{cut} 끝: 한 프레임 앞당기기"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}: one frame later"
-msgstr ""
+msgstr "{cut} 끝: 한 프레임 늦추기"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}"
-msgstr ""
+msgstr "{cut} 시작"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}"
-msgstr ""
+msgstr "{cut} 끝"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Press Enter to type a time"
-msgstr ""
+msgstr "Enter 키를 눌러 시간 입력"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Close Editor"
-msgstr ""
+msgstr "편집기 닫기"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Back to playing; the cuts stay for this video"
-msgstr ""
+msgstr "재생으로 돌아갑니다. 이 비디오의 구간은 유지됩니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Save…"
-msgstr ""
+msgstr "저장…"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 #, rust-format
 msgid "{change}: not in the saved video"
-msgstr ""
+msgstr "{change}: 저장되는 비디오에 포함되지 않음"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 #, rust-format
 msgid "{count} player change not in the saved video"
 msgid_plural "{count} player changes not in the saved video"
-msgstr[0] ""
+msgstr[0] "저장되는 비디오에 포함되지 않는 플레이어 변경 사항 {count}개"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "What to save"
-msgstr ""
+msgstr "저장할 내용"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Sound only"
-msgstr ""
+msgstr "소리만"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
-msgstr ""
+msgstr "포함되지 않음, 플레이어에서만 적용:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Continue in Audio Converter"
-msgstr ""
+msgstr "Audio Converter에서 계속"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Big Audio Converter opens with the sound to save; convert there. You can "
 "close it: the player keeps playing."
 msgstr ""
+"저장할 소리를 불러온 상태로 Big Audio Converter가 열립니다. 그곳에서 변환하세"
+"요. 닫아도 됩니다. 플레이어는 계속 재생됩니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
-msgstr ""
+msgstr "소리를 저장하려면 Big Audio Converter를 설치하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Continue in Video Converter"
-msgstr ""
+msgstr "Video Converter에서 계속"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Big Video Converter opens with the video and your edits; convert there. You "
 "can close it: the player keeps playing."
 msgstr ""
+"비디오와 편집 내용을 불러온 상태로 Big Video Converter가 열립니다. 그곳에서 "
+"변환하세요. 닫아도 됩니다. 플레이어는 계속 재생됩니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Video Converter to save the video."
-msgstr ""
+msgstr "비디오를 저장하려면 Big Video Converter를 설치하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Nothing is left to save: the cuts cover the whole video."
-msgstr ""
+msgstr "저장할 내용이 남아 있지 않습니다. 구간이 비디오 전체를 덮고 있습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Your changes go into the picture, so the video is made again: it takes "
 "longer."
 msgstr ""
+"변경 사항이 화면에 반영되므로 비디오를 다시 만들어야 하며 시간이 더 걸립니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
-msgstr ""
+msgstr "구간만"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Without the cuts"
-msgstr ""
+msgstr "구간 제외"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "From"
-msgstr ""
+msgstr "범위"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Whole video"
-msgstr ""
+msgstr "비디오 전체"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, from {start}–{end}"
-msgstr ""
+msgstr "새 비디오: {length}, {start}–{end} 구간"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, from {start}–{end}"
-msgstr ""
+msgstr "소리만: {length}, {start}–{end} 구간"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, without {start}–{end}"
-msgstr ""
+msgstr "새 비디오: {length}, {start}–{end} 제외"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, without {start}–{end}"
-msgstr ""
+msgstr "소리만: {length}, {start}–{end} 제외"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, {count} cut joined"
 msgid_plural "New video: {length}, {count} cuts joined"
-msgstr[0] ""
+msgstr[0] "새 비디오: {length}, 구간 {count}개 이어 붙임"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
-msgstr[0] ""
+msgstr[0] "소리만: {length}, 구간 {count}개 이어 붙임"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, without {count} cut"
 msgid_plural "New video: {length}, without {count} cuts"
-msgstr[0] ""
+msgstr[0] "새 비디오: {length}, 구간 {count}개 제외"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, without {count} cut"
 msgid_plural "Sound only: {length}, without {count} cuts"
-msgstr[0] ""
+msgstr[0] "소리만: {length}, 구간 {count}개 제외"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, the whole video"
-msgstr ""
+msgstr "새 비디오: {length}, 비디오 전체"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, the whole video"
-msgstr ""
+msgstr "소리만: {length}, 비디오 전체"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "The video changed before saving; nothing was sent"
-msgstr ""
+msgstr "저장하기 전에 비디오가 바뀌어 아무것도 보내지 않았습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Open a video file on this computer to edit it"
-msgstr ""
+msgstr "편집하려면 이 컴퓨터에 있는 비디오 파일을 여세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no length to edit"
-msgstr ""
+msgstr "이 비디오에는 편집할 길이가 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
@@ -4556,15 +4527,15 @@ msgstr "네트워크 스트림은 내보낼 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "The video file could not be read"
-msgstr ""
+msgstr "비디오 파일을 읽을 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "How to read the colors"
-msgstr ""
+msgstr "색상 해석 방법"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Saved with the video"
-msgstr ""
+msgstr "비디오와 함께 저장됨"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Update dpdfnet-native to find pauses."
@@ -4572,26 +4543,26 @@ msgstr "공백을 찾으려면 dpdfnet-native를 업데이트하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "FFmpeg reported a level that is not a number."
-msgstr ""
+msgstr "FFmpeg가 숫자가 아닌 레벨을 보고했습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
 msgid "Start of cut {number}"
-msgstr ""
+msgstr "구간 {number} 시작"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
 msgid "End of cut {number}"
-msgstr ""
+msgstr "구간 {number} 끝"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Stabilize the Picture"
-msgstr ""
+msgstr "화면 흔들림 보정"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
 msgid "Saving takes about twice as long"
-msgstr ""
+msgstr "저장 시간이 약 두 배 걸립니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
@@ -4601,7 +4572,7 @@ msgstr "화면"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Crop and Rotate"
-msgstr ""
+msgstr "자르기 및 회전"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Effects"
@@ -4614,27 +4585,27 @@ msgstr "소리"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Brightness, colors and ready-made looks."
-msgstr ""
+msgstr "밝기, 색상, 미리 만든 스타일."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Crop, turn and mirror the picture."
-msgstr ""
+msgstr "화면을 자르고, 회전하고, 반전합니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Make the picture cleaner or give it a look."
-msgstr ""
+msgstr "화면을 깨끗하게 하거나 분위기를 더합니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Shape the sound with the equalizer."
-msgstr ""
+msgstr "이퀄라이저로 소리를 다듬습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Steady a shaky picture."
-msgstr ""
+msgstr "흔들리는 화면을 안정시킵니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Edit tools"
-msgstr ""
+msgstr "편집 도구"
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
@@ -4690,7 +4661,7 @@ msgstr "변경됨"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Kept for every video"
-msgstr ""
+msgstr "모든 비디오에 유지됨"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back to Normal"
@@ -4829,6 +4800,8 @@ msgid ""
 "Choose a profile or drag the points. The arrow keys move the focused point "
 "too."
 msgstr ""
+"프로필을 선택하거나 점을 끌어 옮기세요. 포커스가 있는 점은 화살표 키로도 움직"
+"일 수 있습니다."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Join both sides in the filter"
@@ -5094,7 +5067,7 @@ msgstr "컨트롤이 다시 TV를 제어하며 플레이어는 일시 정지합�
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"
-msgstr ""
+msgstr "비디오를 변환기에 넘길 수 없습니다"
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not launch the converter"
@@ -5105,6 +5078,8 @@ msgid ""
 "Big Video Converter did not take the video: update it to save edits from the "
 "player"
 msgstr ""
+"Big Video Converter가 비디오를 받지 않았습니다. 플레이어에서 편집한 내용을 저"
+"장하려면 Big Video Converter를 업데이트하세요"
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -5332,7 +5307,7 @@ msgstr "{zone}, {count}개 중 {position}번째"
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{name}, always in this place"
-msgstr ""
+msgstr "{name}, 항상 이 위치에 있음"
 
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
@@ -5486,15 +5461,15 @@ msgstr "연한 분홍"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Theme"
-msgstr ""
+msgstr "테마"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Opaque"
-msgstr ""
+msgstr "불투명"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Transparent"
-msgstr ""
+msgstr "투명"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
@@ -5526,7 +5501,7 @@ msgstr "아이콘 및 텍스트 그림자"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Helps read the controls over bright scenes"
-msgstr ""
+msgstr "밝은 장면에서도 컨트롤을 알아보기 쉽게 합니다"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
@@ -5592,7 +5567,7 @@ msgstr "시작과 끝은 0.1초 이상 떨어져 있어야 합니다"
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit Cut"
-msgstr "자르기 편집"
+msgstr "구간 편집"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Apply"
@@ -5600,7 +5575,7 @@ msgstr "적용"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Cut Range"
-msgstr "자르기 범위"
+msgstr "구간 범위"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Use the clock buttons to copy the current playback position"
@@ -5753,7 +5728,7 @@ msgstr "RSS 피드 URL"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
-msgstr ""
+msgstr "카테고리"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -5961,7 +5936,7 @@ msgstr "표시"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Clear all cuts"
-msgstr "모든 자르기 구간 지우기"
+msgstr "모든 구간 지우기"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Play only the marked cuts"
@@ -5970,7 +5945,7 @@ msgstr "표시한 구간만 재생"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 #, rust-format
 msgid "Cut start: {t}. Mark the other end"
-msgstr "자르기 시작: {t} — 다른 쪽 끝을 표시하세요"
+msgstr "구간 시작: {t}. 다른 쪽 끝을 표시하세요"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark more cuts or export"
@@ -5986,11 +5961,11 @@ msgstr "표시한 구간을 내보냅니다"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Exit trim mode"
-msgstr "자르기 모드 종료"
+msgstr "다듬기 모드 종료"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit cut times"
-msgstr "자르기 시간 편집"
+msgstr "구간 시간 편집"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"

@@ -267,7 +267,7 @@ msgstr "Azonos hangerő a dalok között"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "So you do not have to adjust the volume between songs"
-msgstr ""
+msgstr "Így nem kell dalonként állítania a hangerőt"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Level By"
@@ -275,7 +275,7 @@ msgstr "Kiegyenlítés alapja"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Uses the loudness stored in the files"
-msgstr ""
+msgstr "A fájlokban tárolt hangosságértéket használja"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -305,13 +305,15 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
-msgstr ""
+msgstr "Egyenletes hangerő lejátszás közben"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Works without stored loudness, but softens the contrast between loud and "
 "quiet parts"
 msgstr ""
+"Tárolt hangosságérték nélkül is működik, de csökkenti a hangos és a halk "
+"részek közötti különbséget"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
@@ -1004,27 +1006,27 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Add Music Folder…"
-msgstr ""
+msgstr "Zenemappa hozzáadása…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
-msgstr ""
+msgstr "Nincs egyező dal"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Try other words in the filter."
-msgstr ""
+msgstr "Próbáljon más szavakat a szűrőben."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Try other words, or a longer period in the date filter."
-msgstr ""
+msgstr "Próbáljon más szavakat, vagy hosszabb időszakot a dátumszűrőben."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Music Yet"
-msgstr ""
+msgstr "Még nincs zene"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Add the folder where you keep your music."
-msgstr ""
+msgstr "Adja hozzá a mappát, ahol a zenéit tárolja."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1701,7 +1703,7 @@ msgstr "Panscan csökkentése"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Crop Video"
-msgstr "Videó vágása"
+msgstr "Videó körülvágása"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Volume Up"
@@ -1800,7 +1802,7 @@ msgstr "Fejezet, kiadás és legutóbbi fájlok"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Fullscreen, crop, aspect ratio"
-msgstr "Teljes képernyő, vágás, képarány"
+msgstr "Teljes képernyő, körülvágás, képarány"
 
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Volume and audio track switching"
@@ -1874,7 +1876,7 @@ msgstr "Alsó sáv"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Edit Video"
-msgstr ""
+msgstr "Videó szerkesztése"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -1928,11 +1930,11 @@ msgstr "Jobb oldali kitöltés"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Customize Bar Shape"
-msgstr ""
+msgstr "Vezérlősáv alakjának testreszabása"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
-msgstr ""
+msgstr "Sarokkerekítés, külső és belső margók"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Custom Button Size"
@@ -1967,13 +1969,12 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "A kis méret, nagy méret és bezárás gombok átméretezése is"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Sharpness"
-msgstr "Élesítés"
+msgstr "Élesség"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Crisper edges and fine detail"
-msgstr ""
+msgstr "Élesebb szélek és finom részletek"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
@@ -1982,21 +1983,19 @@ msgstr "Erősség"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Too much draws bright outlines around edges"
-msgstr ""
+msgstr "Túl erős beállításnál világos körvonalak jelennek meg a szélek körül"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Smooth Gradients"
-msgstr "Élsimítás"
+msgstr "Színátmenetek simítása"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Removes the steps in skies and dark scenes"
-msgstr ""
+msgstr "Eltünteti a lépcsőzést az égbolton és a sötét jelenetekben"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Fast"
-msgstr "Gyorsabb"
+msgstr "Gyors"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -2005,78 +2004,73 @@ msgstr "Részletes"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Cartoon and Anime"
-msgstr ""
+msgstr "Rajzfilm és anime"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Acts when the video is smaller than the window"
-msgstr ""
+msgstr "Akkor működik, ha a videó kisebb az ablaknál"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Not available: its files are not installed"
-msgstr ""
+msgstr "Nem érhető el: a fájljai nincsenek telepítve"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #, rust-format
 msgid "Acting now: {height}p enlarged {factor}×"
-msgstr ""
+msgstr "Most működik: {height}p, {factor}× nagyítással"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "No effect now: the video is not smaller than the window"
-msgstr ""
+msgstr "Most nincs hatása: a videó nem kisebb az ablaknál"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #, rust-format
 msgid "No effect now: it needs the video enlarged {least}× or more"
-msgstr ""
+msgstr "Most nincs hatása: legalább {least}× nagyítás szükséges"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Small Video"
-msgstr "Videó"
+msgstr "Kis videó"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Enlarge With"
-msgstr ""
+msgstr "Nagyítás módja"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "strength"
 msgid "Light"
-msgstr "Világos"
+msgstr "Enyhe"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "strength"
 msgid "Medium"
-msgstr "Média"
+msgstr "Közepes"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "strength"
 msgid "Strong"
-msgstr ""
+msgstr "Erős"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Improve the Picture"
-msgstr "A Képek mappa használata"
+msgstr "Képjavítás"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Reduce Grain"
-msgstr ""
+msgstr "Szemcsésség csökkentése"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "For old videos or ones filmed in low light"
-msgstr ""
+msgstr "Régi vagy gyenge fényben felvett videókhoz"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#, fuzzy
 msgid "Uses more processing power while on"
-msgstr "Kevésbé terheli a processzort"
+msgstr "Bekapcsolva több számítási teljesítményt igényel"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "These effects use more processing power while on"
-msgstr ""
+msgstr "Ezek az effektek bekapcsolva több számítási teljesítményt igényelnek"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -2096,36 +2090,32 @@ msgid "Color Negative"
 msgstr "Színnegatív"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Color Style"
-msgstr "Színforrás"
+msgstr "Színstílus"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Black and White"
-msgstr "Filmszerű fekete-fehér"
+msgstr "Fekete-fehér"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Artistic Effects"
-msgstr "Effektek"
+msgstr "Művészi effektek"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "Vignetta"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Darkens the edges"
-msgstr "A kép széleinek elsötétítése"
+msgstr "Elsötétíti a széleket"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Mosaic"
-msgstr ""
+msgstr "Mozaik"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "The picture in blocks"
-msgstr ""
+msgstr "A kép kockákra bontva"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
@@ -2134,26 +2124,25 @@ msgstr "Blokkméret"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "size"
 msgid "Small"
-msgstr ""
+msgstr "Kicsi"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "size"
 msgid "Medium"
-msgstr "Média"
+msgstr "Közepes"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "size"
 msgid "Large"
-msgstr ""
+msgstr "Nagy"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
-msgstr ""
+msgstr "Elmosás"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "A soft picture, out of focus"
-msgstr ""
+msgstr "Lágy, életlen kép"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
@@ -2161,29 +2150,26 @@ msgstr "Mozgásnyom"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "A trail that fades little by little"
-msgstr ""
+msgstr "Fokozatosan elhalványuló nyom"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Length"
-msgstr "Erősség"
+msgstr "Hossz"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "length"
 msgid "Short"
-msgstr "Billentyűparancsok"
+msgstr "Rövid"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "length"
 msgid "Medium"
-msgstr "Média"
+msgstr "Közepes"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "length"
 msgid "Long"
-msgstr ""
+msgstr "Hosszú"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2496,7 +2482,7 @@ msgstr "Egyszerű színek (SDR)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate and Mirror"
-msgstr ""
+msgstr "Forgatás és tükrözés"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotation"
@@ -2528,7 +2514,7 @@ msgstr "Függőleges"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Crop"
-msgstr "Vágás"
+msgstr "Körülvágás"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Left"
@@ -2548,65 +2534,62 @@ msgstr "Alul"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Reset Crop"
-msgstr "Vágás visszaállítása"
+msgstr "Körülvágás visszaállítása"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#, fuzzy
 msgid "No rotation"
-msgstr "Nincsenek rádióállomások"
+msgstr "Nincs forgatás"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
-msgstr ""
+msgstr "Eredeti méret"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/ui/media/big-player-ui/src/preference_rows.rs
-#, fuzzy, rust-format
+#, rust-format
 msgid "{percent}%"
-msgstr "Nagyítás {percent}%"
+msgstr "{percent}%"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "Nagyítás"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#, fuzzy
 msgid "Fill the Window"
 msgstr "Az ablak kitöltése"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Crops the black bars around the picture"
-msgstr ""
+msgstr "Levágja a kép körüli fekete sávokat"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-#, fuzzy, rust-format
+#, rust-format
 msgid "Back to Normal: {setting}"
-msgstr "Vissza a normálishoz"
+msgstr "Vissza a normálishoz: {setting}"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "A little more"
-msgstr ""
+msgstr "Kicsit több"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-#, fuzzy
 msgid "More"
-msgstr "Több mély"
+msgstr "Több"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Much more"
-msgstr ""
+msgstr "Sokkal több"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "A little less"
-msgstr ""
+msgstr "Kicsit kevesebb"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Less"
-msgstr ""
+msgstr "Kevesebb"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Much less"
-msgstr ""
+msgstr "Sokkal kevesebb"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
@@ -2623,7 +2606,7 @@ msgstr "Színek"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "How strong the colors are"
-msgstr ""
+msgstr "A színek erőssége"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Gamma"
@@ -2631,7 +2614,7 @@ msgstr "Gamma"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Lightens or darkens the shadows"
-msgstr ""
+msgstr "Világosítja vagy sötétíti az árnyékos részeket"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Hue"
@@ -2639,18 +2622,17 @@ msgstr "Árnyalat"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Turns every color around the wheel"
-msgstr ""
+msgstr "Minden színt elforgat a színkörön"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Vivid"
-msgstr ""
+msgstr "Élénk"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Cinema"
-msgstr ""
+msgstr "Mozi"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#, fuzzy
 msgid "Brighter"
 msgstr "Világosabb"
 
@@ -2660,23 +2642,23 @@ msgstr "Színhőmérséklet"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "A little cooler"
-msgstr ""
+msgstr "Kicsit hidegebb"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Cooler"
-msgstr ""
+msgstr "Hidegebb"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "A little warmer"
-msgstr ""
+msgstr "Kicsit melegebb"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Warmer"
-msgstr ""
+msgstr "Melegebb"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
-msgstr ""
+msgstr "Képstílus"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -2854,7 +2836,7 @@ msgstr "Tónusleképezés"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Clip"
-msgstr "Vágás"
+msgstr "Levágás"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Adapt to Each Scene"
@@ -2897,22 +2879,24 @@ msgid ""
 "A color profile (ICC) made for your screen shows colors as they were meant "
 "to look"
 msgstr ""
+"A képernyőjéhez készült színprofil (ICC) úgy jeleníti meg a színeket, "
+"ahogyan azokat szánták"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Screen Color Profile"
-msgstr ""
+msgstr "Képernyő színprofilja"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Choose Profile File"
-msgstr ""
+msgstr "Profilfájl kiválasztása"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Stop Using the Profile"
-msgstr ""
+msgstr "A profil használatának befejezése"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Color profiles"
-msgstr ""
+msgstr "Színprofilok"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Rendering Intent"
@@ -2920,7 +2904,7 @@ msgstr "Megjelenítési szándék"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Used only with a profile"
-msgstr ""
+msgstr "Csak profillal használatos"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Perceptual"
@@ -3112,15 +3096,15 @@ msgstr "Alapértelmezett beállítások visszaállítása…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Play the Next Video Automatically"
-msgstr ""
+msgstr "A következő videó automatikus lejátszása"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "When a video ends, the next one in the playlist starts"
-msgstr ""
+msgstr "Amikor egy videó véget ér, elindul a lejátszólista következő videója"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Each video stops on its last frame"
-msgstr ""
+msgstr "Minden videó az utolsó képkockáján áll meg"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Keep the last frame"
@@ -3128,7 +3112,7 @@ msgstr "Az utolsó képkocka megtartása"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Show the start screen"
-msgstr ""
+msgstr "Kezdőképernyő megjelenítése"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/sleep_timer.rs
@@ -3169,7 +3153,7 @@ msgstr "Képernyőképek mappája"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Bar Buttons"
-msgstr ""
+msgstr "Vezérlősáv gombjai"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Advanced"
@@ -3193,7 +3177,7 @@ msgstr "Előnyben részesített nyelvek"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Open Subtitles Next to the Video"
-msgstr ""
+msgstr "A videó melletti feliratok megnyitása"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle files found in the same folder as the video"
@@ -3233,7 +3217,7 @@ msgstr "Hangleírások elrejtése"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Also Hide Speaker Names and Text in Parentheses"
-msgstr ""
+msgstr "A beszélők nevének és a zárójeles szövegnek az elrejtése is"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Removes more descriptions, but may also remove some dialogue"
@@ -3241,15 +3225,15 @@ msgstr "Több leírást eltávolít, de néhány párbeszédet is eltávolíthat
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle Style…"
-msgstr ""
+msgstr "Feliratstílus…"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Font, size, colors and position, beside a preview"
-msgstr ""
+msgstr "Betűtípus, méret, színek és pozíció, előnézettel"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Quality and Performance"
-msgstr ""
+msgstr "Minőség és teljesítmény"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Picture Quality"
@@ -3299,26 +3283,28 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Not used while Compatibility Mode has no graphics card"
 msgstr ""
+"Nincs használatban, amíg a kompatibilitási mód nem használ videokártyát"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Use the Graphics Card"
-msgstr ""
+msgstr "Videokártya használata"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Simple (no effects)"
-msgstr ""
+msgstr "Egyszerű (effektek nélkül)"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "No graphics card (slower)"
-msgstr ""
+msgstr "Videokártya nélkül (lassabb)"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Compatibility Mode"
-msgstr ""
+msgstr "Kompatibilitási mód"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "If the video fails, first turn off the graphics card above"
 msgstr ""
+"Ha a videó nem indul el, először kapcsolja ki a fenti videokártya-beállítást"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -3327,26 +3313,23 @@ msgstr "Stílus"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Sync"
-msgstr ""
+msgstr "Szinkronizálás"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitle Options"
-msgstr "Feliratfájlok"
+msgstr "Feliratbeállítások"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Equalizer and Sync"
-msgstr ""
+msgstr "Hangszínszabályzó és szinkronizálás"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitle delay"
-msgstr "Feliratfolyam"
+msgstr "Felirat késleltetése"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitles on time"
-msgstr "Feliratfájlok"
+msgstr "A feliratok időzítése pontos"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
@@ -3362,17 +3345,15 @@ msgstr "A feliratok {seconds} mp-et sietnek"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "For this video only. While you adjust, the video shows through."
-msgstr ""
+msgstr "Csak erre a videóra vonatkozik. Beállítás közben a videó áttetszik."
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Sound delay"
-msgstr "Hang"
+msgstr "Hang késleltetése"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Sound on time"
-msgstr "Hangrendszer"
+msgstr "A hang időzítése pontos"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
@@ -3391,11 +3372,13 @@ msgid ""
 "Watch the lips of whoever speaks while you adjust: the video shows through. "
 "For this video only."
 msgstr ""
+"Beállítás közben figyelje a beszélő ajkait: a videó áttetszik. Csak erre a "
+"videóra vonatkozik."
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #, rust-format
 msgid "{delay} s"
-msgstr ""
+msgstr "{delay} mp"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Earlier"
@@ -3413,98 +3396,97 @@ msgstr "Visszaállítás"
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr ""
+"Húzza a Korábban vagy a Később felé, görgessen, vagy használja a "
+"nyílbillentyűket"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Click when you hear the line"
-msgstr ""
+msgstr "Kattintson, amikor meghallja a mondatot"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
-msgstr ""
+msgstr "Először nyomja meg a Szóköz billentyűt a videó lejátszásához"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Fix It by the Speech"
-msgstr ""
+msgstr "Igazítás a beszédhez"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "The subtitle comes after the speech"
-msgstr ""
+msgstr "A felirat a beszéd után jelenik meg"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Show the Next Line Now"
-msgstr ""
+msgstr "Következő sor megjelenítése most"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "The subtitle comes before the speech"
-msgstr ""
+msgstr "A felirat a beszéd előtt jelenik meg"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Repeat the Last Line Now"
-msgstr ""
+msgstr "Utolsó sor megismétlése most"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
-#, fuzzy
 msgid "Other Color…"
-msgstr "Körvonal színe"
+msgstr "Egyéb szín…"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "White"
-msgstr ""
+msgstr "Fehér"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Yellow"
-msgstr ""
+msgstr "Sárga"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Cyan"
-msgstr ""
+msgstr "Cián"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Green"
-msgstr ""
+msgstr "Zöld"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Pink"
-msgstr ""
+msgstr "Rózsaszín"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Black"
-msgstr ""
+msgstr "Fekete"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Graphite"
-msgstr ""
+msgstr "Grafit"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Dark Blue"
-msgstr "Sötétebb"
+msgstr "Sötétkék"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through Black"
-msgstr ""
+msgstr "Áttetsző fekete"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through Graphite"
-msgstr ""
+msgstr "Áttetsző grafit"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through White"
-msgstr ""
+msgstr "Áttetsző fehér"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Nobody leaves here before sunrise."
-msgstr ""
+msgstr "Napfelkelte előtt senki sem megy el innen."
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Back to the Classic Style"
-msgstr ""
+msgstr "Vissza a klasszikus stílushoz"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Thickness"
-msgstr "Körvonal vastagsága"
+msgstr "Vastagság"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Outline Color"
@@ -3516,23 +3498,20 @@ msgid "Background Color"
 msgstr "Háttérszín"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Background Size"
-msgstr "Háttér átlátszatlansága"
+msgstr "Háttér mérete"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Space around the text"
-msgstr "Doboz a szöveg mögött"
+msgstr "Térköz a szöveg körül"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Shadow"
-msgstr "Árnyék színe"
+msgstr "Árnyék"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "How far the shadow falls"
-msgstr ""
+msgstr "Az árnyék távolsága"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Text"
@@ -3544,12 +3523,11 @@ msgstr "Betűtípus"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Border"
-msgstr ""
+msgstr "Szegély"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Position"
-msgstr "Keresési pozíció"
+msgstr "Pozíció"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
@@ -3571,14 +3549,12 @@ msgid "Size"
 msgstr "Méret"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Height"
-msgstr "Jobb"
+msgstr "Magasság"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Distance from the bottom of the video"
-msgstr "Távolság az aljától"
+msgstr "Távolság a videó aljától"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Bold"
@@ -3589,33 +3565,28 @@ msgid "Thicker letters are easier to read"
 msgstr "A vastagabb betűk könnyebben olvashatók"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Outline"
-msgstr "Körvonal színe"
+msgstr "Körvonal"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Background"
-msgstr "Háttérszín"
+msgstr "Háttér"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "Classic"
 msgstr "Klasszikus"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "Dark Background"
-msgstr "Albumborító háttér"
+msgstr "Sötét háttér"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "With Shadow"
-msgstr ""
+msgstr "Árnyékkal"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "High Contrast"
-msgstr "Nagy kontrasztú szöveg"
+msgstr "Nagy kontraszt"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play Next"
@@ -3911,64 +3882,57 @@ msgid "Seek preview"
 msgstr "Keresési előnézet"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Subtitle…"
-msgstr "Fájl importálása…"
+msgstr "Felirat importálása…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Second Subtitle"
-msgstr "Másodlagos feliratok"
+msgstr "Második felirat"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#, fuzzy
 msgid "Subtitle Options…"
-msgstr "Feliratfájlok"
+msgstr "Feliratbeállítások…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Already the main subtitle"
-msgstr ""
+msgstr "Már ez a fő felirat"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Audio…"
-msgstr "Fájl importálása…"
+msgstr "Hang importálása…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Equalizer and Sync…"
-msgstr ""
+msgstr "Hangszínszabályzó és szinkronizálás…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgctxt "media track"
 msgid "Imported"
-msgstr "Importálva"
+msgstr "Importált"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Subtitle"
-msgstr "Következő felirat"
+msgstr "Felirat importálása"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "Feliratfájlok"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Audio"
-msgstr "Importálva"
+msgstr "Hang importálása"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, rust-format
 msgid "Could not read “{file}” as a subtitle: choose another file."
-msgstr ""
+msgstr "A(z) „{file}” nem olvasható be feliratként: válasszon másik fájlt."
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, rust-format
 msgid "Could not read “{file}” as a sound track: choose another file."
-msgstr ""
+msgstr "A(z) „{file}” nem olvasható be hangsávként: válasszon másik fájlt."
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -4010,12 +3974,11 @@ msgstr "Kép beállítva"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Warmer picture"
-msgstr ""
+msgstr "Melegebb kép"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
 msgid "Cooler picture"
-msgstr "Színhőmérséklet"
+msgstr "Hidegebb kép"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4238,117 +4201,124 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Give Up"
-msgstr ""
+msgstr "Elvetés"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Cut Silences"
-msgstr ""
+msgstr "Csendes részek kivágása"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "End the Cut Here"
-msgstr ""
+msgstr "Vágás befejezése itt"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
 msgstr ""
+"A(z) {number}. vágás kezdete: {time}. Játssza le odáig, ahol véget ér. O "
+"billentyű"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "New Cut"
-msgstr ""
+msgstr "Új vágás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "You can keep watching while the sound is analyzed"
-msgstr ""
+msgstr "Nézheti tovább a videót, amíg a hang elemzése tart"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Stop the video where the part begins, or drag over the pictures. Key I"
 msgstr ""
+"Állítsa meg a videót ott, ahol a rész kezdődik, vagy húzza végig a képeken. "
+"I billentyű"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Key I"
-msgstr ""
+msgstr "I billentyű"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "Detecting… {percent}%"
-msgstr ""
+msgstr "Észlelés… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "{count} cut to save"
 msgid_plural "{count} cuts to save"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} mentendő vágás"
+msgstr[1] "{count} mentendő vágás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "{count} cut to remove"
 msgid_plural "{count} cuts to remove"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} eltávolítandó vágás"
+msgstr[1] "{count} eltávolítandó vágás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Position in the whole video"
-msgstr ""
+msgstr "Pozíció a teljes videóban"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "The parts of the video to save, or to take out of it."
-msgstr ""
+msgstr "A videó mentendő vagy kivágandó részei."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
 msgstr ""
+"Nincs megjelölt vágás: a teljes videó mentésre kerül. Részek kijelöléséhez "
+"használja az Új vágás gombot."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Save Only the Cuts"
-msgstr ""
+msgstr "Csak a vágások mentése"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Remove the Cuts"
-msgstr ""
+msgstr "A vágások eltávolítása"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "What to do with the cuts"
-msgstr ""
+msgstr "Mi történjen a vágásokkal"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 msgid "Cuts"
-msgstr ""
+msgstr "Vágások"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The saved video will have {length}: the cut alone."
 msgid_plural ""
 "The saved video will have {length}: the {count} cuts, one after another."
-msgstr[0] ""
+msgstr[0] "A mentett videó hossza {length} lesz: csak ez a vágás."
 msgstr[1] ""
+"A mentett videó hossza {length} lesz: a(z) {count} vágás egymás után."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The saved video will have {length}, without this cut."
 msgid_plural "The saved video will have {length}, without these {count} cuts."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "A mentett videó hossza {length} lesz, e vágás nélkül."
+msgstr[1] "A mentett videó hossza {length} lesz, ezen {count} vágás nélkül."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} másodperc"
+msgstr[1] "{count} másodperc"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{seconds} s"
-msgstr ""
+msgstr "{seconds} mp"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Pauses Longer Than"
-msgstr ""
+msgstr "Ennél hosszabb szünetek"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
@@ -4361,19 +4331,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Silences"
-msgstr ""
+msgstr "Csendes részek észlelése"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Analysis of the sound"
-msgstr ""
+msgstr "A hang elemzése"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Analyzing the video's sound…"
-msgstr ""
+msgstr "A videó hangjának elemzése…"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Again"
-msgstr ""
+msgstr "Újbóli észlelés"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
@@ -4381,256 +4351,264 @@ msgid ""
 "can take a while: the sound of the whole video is analyzed, and long videos "
 "take some minutes."
 msgstr ""
+"Megkeresi a szavak közötti szüneteket, és minden beszédszakaszt vágásként "
+"jelöl meg. Eltarthat egy ideig: a teljes videó hangját elemzi, a hosszú "
+"videóknál ez néhány percig tart."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "The cuts marked now are replaced by the ones found."
-msgstr ""
+msgstr "A most megjelölt vágásokat a talált vágások váltják fel."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Finding silences needs the dpdfnet-native package."
-msgstr ""
+msgstr "A csendes részek kereséséhez a dpdfnet-native csomag szükséges."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} silence found."
 msgid_plural "{count} silences found."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} csendes részt talált."
+msgstr[1] "{count} csendes részt talált."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The speech became {count} cut."
 msgid_plural "The speech became {count} cuts."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "A beszédből {count} vágás lett."
+msgstr[1] "A beszédből {count} vágás lett."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{elapsed} passed"
-msgstr ""
+msgstr "{elapsed} telt el"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{elapsed} passed, about {left} left"
-msgstr ""
+msgstr "{elapsed} telt el, még kb. {left}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Cut {number}"
-msgstr ""
+msgstr "{number}. vágás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Play {cut}"
-msgstr ""
+msgstr "{cut} lejátszása"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Delete {cut}"
-msgstr ""
+msgstr "{cut} törlése"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Start"
-msgstr ""
+msgstr "Kezdet"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
-msgstr ""
+msgstr "{cut} kezdete: egy képkockával korábban"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame later"
-msgstr ""
+msgstr "{cut} kezdete: egy képkockával később"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "End"
-msgstr ""
+msgstr "Vég"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}: one frame earlier"
-msgstr ""
+msgstr "{cut} vége: egy képkockával korábban"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}: one frame later"
-msgstr ""
+msgstr "{cut} vége: egy képkockával később"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}"
-msgstr ""
+msgstr "{cut} kezdete"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}"
-msgstr ""
+msgstr "{cut} vége"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Press Enter to type a time"
-msgstr ""
+msgstr "Időpont beírásához nyomja meg az Enter billentyűt"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Close Editor"
-msgstr ""
+msgstr "Szerkesztő bezárása"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Back to playing; the cuts stay for this video"
-msgstr ""
+msgstr "Vissza a lejátszáshoz; a vágások megmaradnak ehhez a videóhoz"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Save…"
-msgstr ""
+msgstr "Mentés…"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 #, rust-format
 msgid "{change}: not in the saved video"
-msgstr ""
+msgstr "{change}: nem kerül bele a mentett videóba"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 #, rust-format
 msgid "{count} player change not in the saved video"
 msgid_plural "{count} player changes not in the saved video"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} lejátszóbeli módosítás nem kerül bele a mentett videóba"
+msgstr[1] "{count} lejátszóbeli módosítás nem kerül bele a mentett videóba"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "What to save"
-msgstr ""
+msgstr "Mentendő tartalom"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Sound only"
-msgstr ""
+msgstr "Csak hang"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
-msgstr ""
+msgstr "Nem kerül bele, csak a lejátszóban érvényes:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Continue in Audio Converter"
-msgstr ""
+msgstr "Folytatás az Audio Converterben"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Big Audio Converter opens with the sound to save; convert there. You can "
 "close it: the player keeps playing."
 msgstr ""
+"A Big Audio Converter a mentendő hanggal nyílik meg; az átalakítást ott "
+"végezze el. Bezárhatja: a lejátszó tovább játszik."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
-msgstr ""
+msgstr "A hang mentéséhez telepítse a Big Audio Convertert."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Continue in Video Converter"
-msgstr ""
+msgstr "Folytatás a Video Converterben"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Big Video Converter opens with the video and your edits; convert there. You "
 "can close it: the player keeps playing."
 msgstr ""
+"A Big Video Converter a videóval és a szerkesztéseivel nyílik meg; az "
+"átalakítást ott végezze el. Bezárhatja: a lejátszó tovább játszik."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Video Converter to save the video."
-msgstr ""
+msgstr "A videó mentéséhez telepítse a Big Video Convertert."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Nothing is left to save: the cuts cover the whole video."
-msgstr ""
+msgstr "Nem maradt mit menteni: a vágások lefedik a teljes videót."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Your changes go into the picture, so the video is made again: it takes "
 "longer."
 msgstr ""
+"A módosításai a képbe kerülnek, ezért a videó újrakészül: ez tovább tart."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
-msgstr ""
+msgstr "Csak a vágások"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Without the cuts"
-msgstr ""
+msgstr "A vágások nélkül"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "From"
-msgstr ""
+msgstr "Forrás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Whole video"
-msgstr ""
+msgstr "Teljes videó"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, from {start}–{end}"
-msgstr ""
+msgstr "Új videó: {length}, {start}–{end} között"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, from {start}–{end}"
-msgstr ""
+msgstr "Csak hang: {length}, {start}–{end} között"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, without {start}–{end}"
-msgstr ""
+msgstr "Új videó: {length}, {start}–{end} nélkül"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, without {start}–{end}"
-msgstr ""
+msgstr "Csak hang: {length}, {start}–{end} nélkül"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, {count} cut joined"
 msgid_plural "New video: {length}, {count} cuts joined"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Új videó: {length}, {count} összefűzött vágás"
+msgstr[1] "Új videó: {length}, {count} összefűzött vágás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Csak hang: {length}, {count} összefűzött vágás"
+msgstr[1] "Csak hang: {length}, {count} összefűzött vágás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, without {count} cut"
 msgid_plural "New video: {length}, without {count} cuts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Új videó: {length}, {count} vágás nélkül"
+msgstr[1] "Új videó: {length}, {count} vágás nélkül"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, without {count} cut"
 msgid_plural "Sound only: {length}, without {count} cuts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Csak hang: {length}, {count} vágás nélkül"
+msgstr[1] "Csak hang: {length}, {count} vágás nélkül"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, the whole video"
-msgstr ""
+msgstr "Új videó: {length}, a teljes videó"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, the whole video"
-msgstr ""
+msgstr "Csak hang: {length}, a teljes videó"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "The video changed before saving; nothing was sent"
-msgstr ""
+msgstr "A videó mentés előtt megváltozott; semmi sem lett elküldve"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Open a video file on this computer to edit it"
-msgstr ""
+msgstr "Szerkesztéshez nyisson meg egy videófájlt ezen a számítógépen"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no length to edit"
-msgstr ""
+msgstr "Ennek a videónak nincs szerkeszthető hossza"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
@@ -4639,15 +4617,15 @@ msgstr "Hálózati adatfolyam nem exportálható"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "The video file could not be read"
-msgstr ""
+msgstr "A videófájl nem olvasható"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "How to read the colors"
-msgstr ""
+msgstr "A színek értelmezése"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Saved with the video"
-msgstr ""
+msgstr "A videóval együtt mentve"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Update dpdfnet-native to find pauses."
@@ -4655,26 +4633,26 @@ msgstr "Frissítse a dpdfnet-native csomagot a szünetek kereséséhez."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "FFmpeg reported a level that is not a number."
-msgstr ""
+msgstr "Az FFmpeg olyan szintet jelentett, amely nem szám."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
 msgid "Start of cut {number}"
-msgstr ""
+msgstr "A(z) {number}. vágás kezdete"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
 msgid "End of cut {number}"
-msgstr ""
+msgstr "A(z) {number}. vágás vége"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Stabilize the Picture"
-msgstr ""
+msgstr "Képstabilizálás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
 msgid "Saving takes about twice as long"
-msgstr ""
+msgstr "A mentés körülbelül kétszer annyi ideig tart"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
@@ -4684,7 +4662,7 @@ msgstr "Kép"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Crop and Rotate"
-msgstr ""
+msgstr "Körülvágás és forgatás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Effects"
@@ -4697,27 +4675,27 @@ msgstr "Hang"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Brightness, colors and ready-made looks."
-msgstr ""
+msgstr "Fényerő, színek és kész képstílusok."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Crop, turn and mirror the picture."
-msgstr ""
+msgstr "A kép körülvágása, forgatása és tükrözése."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Make the picture cleaner or give it a look."
-msgstr ""
+msgstr "Tisztább kép vagy egyedi hangulat."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Shape the sound with the equalizer."
-msgstr ""
+msgstr "A hang formálása a hangszínszabályzóval."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Steady a shaky picture."
-msgstr ""
+msgstr "A remegő kép stabilizálása."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Edit tools"
-msgstr ""
+msgstr "Szerkesztőeszközök"
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
@@ -4773,7 +4751,7 @@ msgstr "Módosítva"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Kept for every video"
-msgstr ""
+msgstr "Minden videónál megmarad"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back to Normal"
@@ -4915,6 +4893,8 @@ msgid ""
 "Choose a profile or drag the points. The arrow keys move the focused point "
 "too."
 msgstr ""
+"Válasszon profilt, vagy húzza a pontokat. A kijelölt pont a "
+"nyílbillentyűkkel is mozgatható."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Join both sides in the filter"
@@ -5183,7 +5163,7 @@ msgstr "A vezérlők ismét a TV-t irányítják, a lejátszó pedig szünetel."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"
-msgstr ""
+msgstr "Nem sikerült átadni a videót az átalakítónak"
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not launch the converter"
@@ -5194,6 +5174,8 @@ msgid ""
 "Big Video Converter did not take the video: update it to save edits from the "
 "player"
 msgstr ""
+"A Big Video Converter nem fogadta a videót: frissítse, hogy menthesse a "
+"lejátszóban végzett szerkesztéseket"
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -5431,7 +5413,7 @@ msgstr "{zone}, {position}/{count}"
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{name}, always in this place"
-msgstr ""
+msgstr "{name}, mindig ezen a helyen"
 
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
@@ -5588,15 +5570,15 @@ msgstr "Világos rózsaszín"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Theme"
-msgstr ""
+msgstr "Téma"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Opaque"
-msgstr ""
+msgstr "Átlátszatlan"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Transparent"
-msgstr ""
+msgstr "Átlátszó"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
@@ -5628,7 +5610,7 @@ msgstr "Ikon- és szövegárnyék"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Helps read the controls over bright scenes"
-msgstr ""
+msgstr "Világos jeleneteknél is jól láthatóvá teszi a vezérlőket"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
@@ -5856,7 +5838,7 @@ msgstr "RSS-csatorna URL-je"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
-msgstr ""
+msgstr "Kategóriák"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -6079,7 +6061,7 @@ msgstr "Csak a megjelölt vágások lejátszása"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 #, rust-format
 msgid "Cut start: {t}. Mark the other end"
-msgstr "Vágás kezdete: {t} — jelölje meg a másik végét"
+msgstr "Vágás kezdete: {t}. Jelölje meg a másik végét"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark more cuts or export"
