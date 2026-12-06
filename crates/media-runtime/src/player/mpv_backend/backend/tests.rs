@@ -531,7 +531,7 @@ fn blank_chapter_title_falls_back() {
 /// "Off" in the track menus: mpv refuses a negative track id.
 #[cfg(feature = "video")]
 #[test]
-fn negative_track_id_turns_the_track_off() {
+fn negative_track_id_disables_track() {
     let temp = tempfile::tempdir().unwrap();
     let input = write_silence(temp.path());
     let subtitle = temp.path().join("caption.srt");

@@ -641,7 +641,7 @@ mod tests {
     /// Oracle: the `StartPlayer` signatures of BigNetScreen's PlayerApi 2
     /// and 3 (`dbus.rs`).
     #[test]
-    fn start_player_takes_the_tracks_only_where_the_daemon_does() {
+    fn tracks_only_to_track_daemons() {
         let paths = ["/films/film.mkv".to_string()];
         let tracks = TvTracks::default();
         let with = start_player_args("tv", &paths, PlaybackStart::default(), Some(&tracks));
