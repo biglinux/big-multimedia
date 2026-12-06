@@ -45,18 +45,33 @@ impl TrackStream {
         let position = tracks
             .iter()
             .position(|track| track.track_type == track_type && track.selected)?;
+        Some(Self::at(tracks, position))
+    }
+
+    /// The track `id` of `track_type` in `tracks`, read as [`Self::selected`]
+    /// reads it. mpv marks a second subtitle selected too, so the main one is
+    /// found by its id (`sid`). `None` when no such track exists.
+    #[must_use]
+    pub fn with_id(tracks: &[TrackMetadata], track_type: &str, id: i64) -> Option<Self> {
+        let position = tracks
+            .iter()
+            .position(|track| track.track_type == track_type && track.id == id)?;
+        Some(Self::at(tracks, position))
+    }
+
+    fn at(tracks: &[TrackMetadata], position: usize) -> Self {
         let chosen = &tracks[position];
         let index = tracks[..position]
             .iter()
             .filter(|track| {
-                track.track_type == track_type
+                track.track_type == chosen.track_type
                     && track.external_filename == chosen.external_filename
             })
             .count();
-        Some(Self {
+        Self {
             file: chosen.external.then(|| chosen.external_filename.clone()),
             index,
-        })
+        }
     }
 }
 

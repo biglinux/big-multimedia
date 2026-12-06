@@ -125,20 +125,30 @@ impl Default for TvTracks {
 }
 
 impl TvTracks {
-    /// The tracks `player` plays now. An audio file loaded beside the video
-    /// cannot be sent, so the TV plays the video's first audio track then.
+    /// The tracks `player` plays now: its main audio and subtitle, not the
+    /// second subtitle. An audio file loaded beside the video cannot be sent,
+    /// so the TV plays the video's first audio track then; so it does for a
+    /// file not loaded yet or with no sound, which have no audio track.
     pub fn of(player: &MpvBackend) -> Self {
-        Self::selected(&player.get_track_list())
+        Self::chosen(
+            &player.get_track_list(),
+            player.audio_track(),
+            player.subtitle_track(),
+        )
     }
 
-    fn selected(tracks: &[TrackMetadata]) -> Self {
+    /// The tracks `audio_id` and `subtitle_id` (mpv's `aid` and `sid`, -1 for
+    /// none) name in `tracks`.
+    fn chosen(tracks: &[TrackMetadata], audio_id: i64, subtitle_id: i64) -> Self {
         let place = |stream: &TrackStream| i32::try_from(stream.index).unwrap_or(i32::MAX);
-        let audio = match TrackStream::selected(tracks, "audio") {
-            None => -1,
+        let has_audio = tracks.iter().any(|track| track.track_type == "audio");
+        let audio = match TrackStream::with_id(tracks, "audio", audio_id) {
+            None if has_audio => -1,
+            None => 0,
             Some(stream) if stream.file.is_some() => 0,
             Some(stream) => place(&stream),
         };
-        let (subtitle, subtitle_file) = match TrackStream::selected(tracks, "sub") {
+        let (subtitle, subtitle_file) = match TrackStream::with_id(tracks, "sub", subtitle_id) {
             None => (-1, String::new()),
             Some(TrackStream {
                 file: Some(file), ..
@@ -150,6 +160,38 @@ impl TvTracks {
             subtitle,
             subtitle_file,
         }
+    }
+
+    /// Select in `player` the tracks `self` names, so [`Self::of`] reads
+    /// them back: the player catching up with a TV plays what the TV plays.
+    pub fn apply_to(&self, player: &MpvBackend) {
+        let (audio, subtitle) = self.ids(&player.get_track_list());
+        player.set_audio_track(audio);
+        player.set_subtitle_track(subtitle);
+    }
+
+    /// The mpv ids of the tracks `self` names in `tracks`, -1 for none.
+    fn ids(&self, tracks: &[TrackMetadata]) -> (i64, i64) {
+        let nth = |track_type: &str, place: i32| {
+            let place = usize::try_from(place).ok()?;
+            tracks
+                .iter()
+                .filter(|track| track.track_type == track_type && !track.external)
+                .nth(place)
+                .map(|track| track.id)
+        };
+        let audio = nth("audio", self.audio).unwrap_or(-1);
+        let subtitle = if self.subtitle_file.is_empty() {
+            nth("sub", self.subtitle)
+        } else {
+            tracks
+                .iter()
+                .find(|track| {
+                    track.track_type == "sub" && track.external_filename == self.subtitle_file
+                })
+                .map(|track| track.id)
+        };
+        (audio, subtitle.unwrap_or(-1))
     }
 
     fn wire(&self) -> (i32, i32, &str) {
@@ -512,8 +554,10 @@ mod tests {
     /// among the file's own tracks of each type.
     #[test]
     fn tracks_sent_are_the_ones_playing() {
-        let track = |track_type: &str, selected: bool, file: &str| TrackMetadata {
-            id: 0,
+        // mpv numbers each type's tracks from 1 and marks a second subtitle
+        // selected too.
+        let track = |track_type: &str, id: i64, selected: bool, file: &str| TrackMetadata {
+            id,
             track_type: track_type.into(),
             title: String::new(),
             lang: String::new(),
@@ -522,34 +566,36 @@ mod tests {
             external: !file.is_empty(),
             external_filename: file.into(),
         };
-        let second_audio_first_subtitle = [
-            track("video", true, ""),
-            track("audio", false, ""),
-            track("audio", true, ""),
-            track("sub", true, ""),
-            track("sub", false, ""),
+        let film = [
+            track("video", 1, true, ""),
+            track("audio", 1, false, ""),
+            track("audio", 2, true, ""),
+            track("sub", 1, true, ""),
+            track("sub", 2, true, ""),
+            track("sub", 3, false, "/films/film.srt"),
         ];
-        assert_eq!(
-            TvTracks::selected(&second_audio_first_subtitle).wire(),
-            (1, 0, "")
-        );
-        let silent_with_file = [
-            track("video", true, ""),
-            track("audio", false, ""),
-            track("sub", false, ""),
-            track("sub", true, "/films/film.srt"),
-        ];
-        assert_eq!(
-            TvTracks::selected(&silent_with_file).wire(),
-            (-1, -1, "/films/film.srt")
-        );
+        let second_audio_main_second_subtitle = TvTracks::chosen(&film, 2, 2);
+        assert_eq!(second_audio_main_second_subtitle.wire(), (1, 1, ""));
+        assert_eq!(second_audio_main_second_subtitle.ids(&film), (2, 2));
+        let silent_with_file = TvTracks::chosen(&film, -1, 3);
+        assert_eq!(silent_with_file.wire(), (-1, -1, "/films/film.srt"));
+        assert_eq!(silent_with_file.ids(&film), (-1, 3));
+        let no_subtitle = TvTracks::chosen(&film, 1, -1);
+        assert_eq!(no_subtitle, TvTracks::default());
+        assert_eq!(no_subtitle.ids(&film), (1, -1));
+
         let dubbed = [
-            track("video", true, ""),
-            track("audio", false, ""),
-            track("audio", true, "/films/dub.opus"),
+            track("video", 1, true, ""),
+            track("audio", 1, false, ""),
+            track("audio", 2, true, "/films/dub.opus"),
         ];
-        assert_eq!(TvTracks::selected(&dubbed).wire(), (0, -1, ""));
-        assert_eq!(TvTracks::selected(&dubbed), TvTracks::default());
+        assert_eq!(TvTracks::chosen(&dubbed, 2, -1), TvTracks::default());
+        // Not loaded yet, or a video with no sound: the TV's own default.
+        assert_eq!(TvTracks::chosen(&[], -1, -1), TvTracks::default());
+        assert_eq!(
+            TvTracks::chosen(&[track("video", 1, true, "")], -1, -1),
+            TvTracks::default()
+        );
     }
 
     /// Oracle: the `StartPlayer` signatures of BigNetScreen's PlayerApi 2

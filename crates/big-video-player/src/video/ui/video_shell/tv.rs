@@ -38,6 +38,8 @@ impl VideoShell {
         }
         match self.tv_session.changed() {
             TvChange::Playing(state) => {
+                // A track chosen while the TV still switched files.
+                self.tv_follow_tracks();
                 let released = self.tv.released();
                 let here = self.tv_session.here();
                 self.tv_pill.set_visible(released || here);
@@ -233,6 +235,10 @@ impl VideoShell {
         let (Some(mpv), Some(state)) = (self.mpv.borrow().clone(), self.tv.playing()) else {
             return;
         };
+        // The player loaded the file with its own default tracks.
+        if let Some(tracks) = self.tv.tracks() {
+            tracks.apply_to(&mpv);
+        }
         mpv.seek_absolute(state.position);
         mpv.play();
         self.on_tv_changed();
@@ -274,7 +280,7 @@ impl VideoShell {
     /// Another audio or subtitle track chosen in the player while the TV
     /// plays its file: the TV starts again from its point with them.
     pub(super) fn tv_follow_tracks(&mut self) {
-        if self.tv.switching() || !self.holds_the_tvs() {
+        if self.tv.switching() || self.tv_session.catching_up() || !self.holds_the_tvs() {
             return;
         }
         let (Some(mpv), Some(state)) = (self.mpv.borrow().clone(), self.tv.attached()) else {

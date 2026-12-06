@@ -122,6 +122,11 @@ impl TvSession {
         std::mem::take(&mut self.catch_up)
     }
 
+    /// Whether the player is loading the TV's file to catch up with it.
+    pub fn catching_up(&self) -> bool {
+        self.catch_up
+    }
+
     /// Whether the player plays along with the TV.
     pub fn here(&self) -> bool {
         self.here.is_some()
