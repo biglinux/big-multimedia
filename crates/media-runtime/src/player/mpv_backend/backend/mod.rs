@@ -213,7 +213,12 @@ impl MpvBackend {
             "paused-for-cache",
         ]
         .map(|property| (property, PLAYBACK_PROPERTIES));
-        let track_properties = ["aid", "sid"].map(|property| (property, TRACK_PROPERTIES));
+        // Only a picture's player follows the chosen tracks, for a TV.
+        let track_properties = if audio_only {
+            Vec::new()
+        } else {
+            vec![("aid", TRACK_PROPERTIES), ("sid", TRACK_PROPERTIES)]
+        };
         for (property, group) in volume_properties
             .into_iter()
             .chain(playback_properties)
