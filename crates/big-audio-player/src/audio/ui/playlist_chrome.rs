@@ -142,10 +142,7 @@ fn main_menu() -> gio::Menu {
         ),
         (
             "audio-menu-devices",
-            vec![
-                (i18n("Listen on a TV"), "win.show-cast"),
-                (i18n("Smartphone"), "win.show-smartphone"),
-            ],
+            vec![(i18n("Listen on a TV"), "win.show-cast")],
         ),
         (
             "audio-menu-app",
@@ -464,7 +461,6 @@ mod tests {
             "win.trim-export",
             "win.convert",
             "win.sleep-timer",
-            "win.show-smartphone",
             "win.show-shortcuts",
             "app.about",
         ] {

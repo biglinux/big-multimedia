@@ -412,7 +412,7 @@ impl Component for AudioShell {
         // GMenu references these). Cutting and converting happen in the audio
         // converter GUI: both are greyed out when it is not installed.
         let converter = converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER);
-        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 9] = [
+        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 8] = [
             ("add-folder", || AudioShellInput::ShowManageFolders, true),
             ("show-equalizer", || AudioShellInput::ShowEqualizer, true),
             (
@@ -421,7 +421,6 @@ impl Component for AudioShell {
                 true,
             ),
             ("show-cast", || AudioShellInput::ShowCast, true),
-            ("show-smartphone", || AudioShellInput::ShowSmartphone, true),
             ("sleep-timer", || AudioShellInput::ShowSleepTimer, true),
             (
                 "show-manage-playlists",

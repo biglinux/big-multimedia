@@ -9,8 +9,8 @@ cut timeline, and the audio player's radio, podcast, lyrics and download panels.
 - `cut_timeline`: the cut-marking timeline, drawing and pointer handling.
 - `media_list`: the recycling list the radio and podcast panels use.
 - Feature `audio-panels`: `playback_bar`, `radio_panel`, `podcast_panel`,
-  `lyrics_panel`, `download_panel`, `file_browser`, `smartphone` (the phone
-  remote dialog) and the audio trim bar. Only the audio player enables it.
+  `lyrics_panel`, `download_panel`, `file_browser` and the audio trim bar.
+  Only the audio player enables it.
 
 ## Where it fits
 

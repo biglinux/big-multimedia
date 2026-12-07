@@ -67,16 +67,6 @@ impl BigNavigationRowSpec {
         self
     }
 
-    /// Configure the `trailing_icon_name` setting and return the updated builder.
-    ///
-    /// The supplied `icon_name` overrides any previously stored value; chain
-    /// further `with_*` / setter calls to compose the full [`BigNavigationRowSpec`].
-    #[must_use]
-    pub fn trailing_icon_name(mut self, icon_name: impl Into<String>) -> Self {
-        self.trailing_icon_name = icon_name.into();
-        self
-    }
-
     /// Configure the `action_label` setting and return the updated builder.
     ///
     /// The supplied `label` overrides any previously stored value; chain

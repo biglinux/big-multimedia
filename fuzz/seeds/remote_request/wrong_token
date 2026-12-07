@@ -1,3 +1,0 @@
-GET /wrong-token/ HTTP/1.1
-Host: 192.168.1.5:8080
-

@@ -76,7 +76,7 @@ refresh the translation template.
 - [Settings and environment](docs/settings.md): `settings.conf`, every key and
   the environment variables.
 - [Persistence and recovery](docs/persistence-and-recovery.md): how saves,
-  credentials, the LAN remote and library scans behave when something fails.
+  credentials and library scans behave when something fails.
 - [Native library limits](docs/native-library-limits.md): GTK and libadwaita
   defects behind the `clippy.toml` bans.
 - [CONTRIBUTING.md](CONTRIBUTING.md): build, checks and the resource-lifetime

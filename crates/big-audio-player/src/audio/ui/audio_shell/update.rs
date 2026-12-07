@@ -75,12 +75,6 @@ impl AudioShell {
                     big_media_runtime::audio_effects::apply_voice_change(&self.settings, mpv);
                 }
             }
-            AudioShellInput::PlaybackRemote { command, permit } => {
-                if permit.is_live() {
-                    self.handle_playback(command, &sender);
-                }
-                // Drop releases bounded admission even when the session was revoked.
-            }
             AudioShellInput::Trim(out) => self.handle_trim(out),
             AudioShellInput::Files(out) => self.handle_files(out, &sender),
             AudioShellInput::Radio(out) => self.handle_radio(out, &sender),
@@ -266,15 +260,6 @@ impl AudioShell {
             AudioShellInput::ShowCast => self.show_tv_dialog(),
             AudioShellInput::TvChanged => self.on_tv_changed(),
             AudioShellInput::Tv(action) => self.on_tv_card(action),
-            AudioShellInput::ShowSmartphone => {
-                if let Some(win) = self.window() {
-                    crate::audio::ui::smartphone_dialog::present_smartphone(
-                        &win,
-                        sender.input_sender().clone(),
-                        self.mpris_state.clone(),
-                    );
-                }
-            }
             AudioShellInput::AppearanceChanged => {
                 crate::audio::ui::theming::apply_appearance(
                     &self.settings,

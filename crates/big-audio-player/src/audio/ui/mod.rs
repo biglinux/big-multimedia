@@ -7,8 +7,6 @@
 
 /// Relm4 root component (audio window + child panels + engine state).
 pub mod audio_shell;
-/// Cast (Chromecast) device-picker dialog.
-/// The library track list's context menu.
 /// Shared app-local library dialogs (add-to-playlist picker).
 mod library_dialogs;
 /// Grouping / age / search controls bar.
@@ -30,9 +28,6 @@ mod playlist_interactions;
 pub mod playlist_library_dialog;
 /// App-local playlist/queue panel (push-model; queue is shell-owned).
 pub mod playlist_panel;
-/// Keyboard-shortcuts viewer/rebind dialog.
-/// Smartphone web-remote dialog wiring.
-pub(crate) mod smartphone_dialog;
 /// Audio appearance application (palette + high-contrast CSS providers).
 pub(crate) mod theming;
 /// The drawn track lists of the queue and the library: columns, sorting, stars.

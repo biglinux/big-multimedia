@@ -20,10 +20,8 @@ fn navigation_row_escapes_text() {
 #[test]
 fn navigation_row_exposes_action() {
     let resolved = BigNavigationRowSpec::new("Audio Settings")
-        .trailing_icon_name("document-edit-symbolic")
         .action_label("Open audio settings")
         .resolved();
 
-    assert_eq!(resolved.trailing_icon_name, "document-edit-symbolic");
     assert_eq!(resolved.action_label, "Open audio settings");
 }

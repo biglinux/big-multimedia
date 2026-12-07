@@ -184,7 +184,7 @@ pub(super) fn transport_labels() -> BigAudioTransportLabels {
     }
 }
 
-/// Moving the volume, by drag, keyboard or phone, asks for sound: it unmutes,
+/// Moving the volume, by drag or keyboard, asks for sound: it unmutes,
 /// as the video player's slider does.
 fn set_volume_unmuted(mpv: &MpvBackend, volume: f64) -> AudioPlaybackBarInput {
     mpv.set_volume(volume);

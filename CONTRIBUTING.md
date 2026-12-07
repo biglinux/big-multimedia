@@ -196,18 +196,17 @@ TMPDIR="$dir" cargo test --locked -p big-player-ui --features audio-panels --lib
 ### Fuzzing
 
 `fuzz/` holds cargo-fuzz targets for the parsers that read bytes from the
-network or from files other programs write: the phone remote's requests,
-podcast feeds, Radio Browser replies, IPTV lists, playlist files, MP4 and
-Matroska durations and URLs; curl's headers are read, and fuzzed, in
-big-gtk-kit's `big-os-kit`. Each target asserts the parser's contract, not only
-that it survives. The package stays out of the workspace because libFuzzer
-needs nightly; it reaches private parsers through `fuzz_*` functions that exist
-only under `cfg(fuzzing)`.
+network or from files other programs write: podcast feeds, Radio Browser
+replies, IPTV lists, playlist files, MP4 and Matroska durations and URLs;
+curl's headers are read, and fuzzed, in big-gtk-kit's `big-os-kit`. Each target
+asserts the parser's contract, not only that it survives. The package stays out
+of the workspace because libFuzzer needs nightly; it reaches private parsers
+through `fuzz_*` functions that exist only under `cfg(fuzzing)`.
 Campaigns run by hand, never in the per-commit gate:
 
 ```sh
 cd fuzz
-cargo +nightly fuzz run -O remote_request corpus/remote_request seeds/remote_request -- -max_total_time=3600
+cargo +nightly fuzz run -O podcast_feed corpus/podcast_feed seeds/podcast_feed -- -max_total_time=3600
 ```
 
 `seeds/` holds small reviewed inputs; the grown corpus and crashes stay
