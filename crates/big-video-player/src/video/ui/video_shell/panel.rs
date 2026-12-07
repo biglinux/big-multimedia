@@ -304,6 +304,13 @@ pub(super) fn side_card(
         .transition_duration(150)
         .child(&card)
         .build();
+    // Closed by a vertical slide, the revealer keeps the card's width and the
+    // whole height between its margins: taking clicks then, it would cover
+    // what lies under it, such as the TV card's buttons.
+    revealer
+        .bind_property("reveal-child", &revealer, "can-target")
+        .sync_create()
+        .build();
     (card, scroller, revealer)
 }
 

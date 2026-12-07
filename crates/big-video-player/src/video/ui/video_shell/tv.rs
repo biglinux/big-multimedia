@@ -7,7 +7,7 @@
 
 use super::playback::seek_fraction;
 use super::*;
-use crate::cast::daemon::State;
+use crate::cast::daemon::{State, TvTracks};
 use crate::video::ui::iptv::fetcher::ChannelUrls;
 use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
 
@@ -38,6 +38,10 @@ impl VideoShell {
         }
         match self.tv_session.changed() {
             TvChange::Playing(state) => {
+                // A track chosen while the TV was still starting.
+                if self.tv_session.started() {
+                    self.tv_follow_tracks();
+                }
                 let released = self.tv.released();
                 let here = self.tv_session.here();
                 self.tv_pill.set_visible(released || here);
@@ -189,6 +193,7 @@ impl VideoShell {
             source,
             mpv.get_position(),
             Some(&state),
+            false,
         );
     }
 
@@ -233,6 +238,10 @@ impl VideoShell {
         let (Some(mpv), Some(state)) = (self.mpv.borrow().clone(), self.tv.playing()) else {
             return;
         };
+        // The player loaded the file with its own default tracks.
+        if let Some(tracks) = self.tv.tracks() {
+            tracks.apply_to(&mpv);
+        }
         mpv.seek_absolute(state.position);
         mpv.play();
         self.on_tv_changed();
@@ -269,6 +278,32 @@ impl VideoShell {
         if let Some(mpv) = mpv {
             self.tv_session.send_loaded(&mpv, mpv.get_current_file());
         }
+    }
+
+    /// Another audio or subtitle track chosen in the player while the TV
+    /// plays its file: the TV starts again from its point with them.
+    pub(super) fn tv_follow_tracks(&mut self) {
+        if self.tv.switching() || self.tv_session.catching_up() || !self.holds_the_tvs() {
+            return;
+        }
+        let (Some(mpv), Some(state)) = (self.mpv.borrow().clone(), self.tv.attached()) else {
+            return;
+        };
+        let (Some(sent), Some(source)) = (self.tv.tracks(), self.tv.source()) else {
+            return;
+        };
+        if sent == TvTracks::of(&mpv) {
+            return;
+        }
+        self.tv_session.send(
+            state.receiver_id.clone(),
+            &mpv,
+            source,
+            state.position,
+            Some(&state),
+            // A track chosen on a paused TV leaves it paused.
+            state.paused,
+        );
     }
 
     /// Seek the player to where the TV is, if it plays the same file.

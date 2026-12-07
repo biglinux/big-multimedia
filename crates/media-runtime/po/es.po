@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-04 17:09-0300\n"
+"POT-Creation-Date: 2026-12-05 19:17-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -267,7 +267,7 @@ msgstr "Mismo volumen entre canciones"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "So you do not have to adjust the volume between songs"
-msgstr ""
+msgstr "Para que no tengas que ajustar el volumen entre canciones"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Level By"
@@ -275,7 +275,7 @@ msgstr "Nivelar por"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Uses the loudness stored in the files"
-msgstr ""
+msgstr "Usa la sonoridad guardada en los archivos"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -306,13 +306,15 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
-msgstr ""
+msgstr "Volumen uniforme durante la reproducción"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Works without stored loudness, but softens the contrast between loud and "
 "quiet parts"
 msgstr ""
+"Funciona sin sonoridad guardada, pero suaviza el contraste entre las partes "
+"fuertes y las suaves"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
@@ -1010,27 +1012,28 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Add Music Folder…"
-msgstr ""
+msgstr "Añadir carpeta de música…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
-msgstr ""
+msgstr "Ninguna canción coincide"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Try other words in the filter."
-msgstr ""
+msgstr "Prueba con otras palabras en el filtro."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Try other words, or a longer period in the date filter."
 msgstr ""
+"Prueba con otras palabras o con un periodo más largo en el filtro de fecha."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Music Yet"
-msgstr ""
+msgstr "Aún no hay música"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Add the folder where you keep your music."
-msgstr ""
+msgstr "Añade la carpeta donde guardas tu música."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1881,7 +1884,7 @@ msgstr "Barra inferior"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Edit Video"
-msgstr ""
+msgstr "Editar vídeo"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -1934,11 +1937,11 @@ msgstr "Relleno derecho"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Customize Bar Shape"
-msgstr ""
+msgstr "Personalizar la forma de la barra"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Corner radius, margins and padding"
-msgstr ""
+msgstr "Radio de las esquinas, márgenes y relleno"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Custom Button Size"
@@ -1974,13 +1977,12 @@ msgstr ""
 "También cambia el tamaño de los botones de minimizar, maximizar y cerrar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Sharpness"
 msgstr "Nitidez"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Crisper edges and fine detail"
-msgstr ""
+msgstr "Bordes más definidos y detalles finos"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
@@ -1989,21 +1991,19 @@ msgstr "Intensidad"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Too much draws bright outlines around edges"
-msgstr ""
+msgstr "En exceso, dibuja contornos claros alrededor de los bordes"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Smooth Gradients"
-msgstr "Suavizar bordes"
+msgstr "Degradados suaves"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Removes the steps in skies and dark scenes"
-msgstr ""
+msgstr "Elimina los escalones en cielos y escenas oscuras"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Fast"
-msgstr "Más rápida"
+msgstr "Rápida"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #: crates/big-video-player/src/video/ui/preferences/video.rs
@@ -2012,78 +2012,74 @@ msgstr "Detallada"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Cartoon and Anime"
-msgstr ""
+msgstr "Dibujos animados y anime"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Acts when the video is smaller than the window"
-msgstr ""
+msgstr "Actúa cuando el vídeo es más pequeño que la ventana"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Not available: its files are not installed"
-msgstr ""
+msgstr "No disponible: sus archivos no están instalados"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #, rust-format
 msgid "Acting now: {height}p enlarged {factor}×"
-msgstr ""
+msgstr "Activo ahora: {height}p ampliado {factor}×"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "No effect now: the video is not smaller than the window"
-msgstr ""
+msgstr "Sin efecto ahora: el vídeo no es más pequeño que la ventana"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 #, rust-format
 msgid "No effect now: it needs the video enlarged {least}× or more"
-msgstr ""
+msgstr "Sin efecto ahora: necesita que el vídeo se amplíe {least}× o más"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#, fuzzy
 msgid "Small Video"
-msgstr "Vídeo"
+msgstr "Vídeo pequeño"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
 msgid "Enlarge With"
-msgstr ""
+msgstr "Ampliar con"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "strength"
 msgid "Light"
-msgstr "Claro"
+msgstr "Suave"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "strength"
 msgid "Medium"
-msgstr "Multimedia"
+msgstr "Media"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "strength"
 msgid "Strong"
-msgstr ""
+msgstr "Fuerte"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Improve the Picture"
-msgstr "Usar la carpeta Imágenes"
+msgstr "Mejorar la imagen"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Reduce Grain"
-msgstr ""
+msgstr "Reducir el grano"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "For old videos or ones filmed in low light"
-msgstr ""
+msgstr "Para vídeos antiguos o grabados con poca luz"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#, fuzzy
 msgid "Uses more processing power while on"
-msgstr "Exige menos al procesador"
+msgstr "Usa más potencia de procesamiento mientras está activado"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "These effects use more processing power while on"
 msgstr ""
+"Estos efectos usan más potencia de procesamiento mientras están activados"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -2103,36 +2099,32 @@ msgid "Color Negative"
 msgstr "Negativo de color"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Color Style"
-msgstr "Origen de los colores"
+msgstr "Estilo de color"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Black and White"
-msgstr "Blanco y negro cinematográfico"
+msgstr "Blanco y negro"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Artistic Effects"
-msgstr "Efectos"
+msgstr "Efectos artísticos"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Vignette"
 msgstr "Viñeta"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Darkens the edges"
-msgstr "Oscurece los bordes de la imagen"
+msgstr "Oscurece los bordes"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Mosaic"
-msgstr ""
+msgstr "Mosaico"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "The picture in blocks"
-msgstr ""
+msgstr "La imagen en bloques"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Block Size"
@@ -2141,26 +2133,25 @@ msgstr "Tamaño del bloque"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "size"
 msgid "Small"
-msgstr ""
+msgstr "Pequeño"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "size"
 msgid "Medium"
-msgstr "Multimedia"
+msgstr "Mediano"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "size"
 msgid "Large"
-msgstr ""
+msgstr "Grande"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
-msgstr ""
+msgstr "Desenfoque"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "A soft picture, out of focus"
-msgstr ""
+msgstr "Una imagen suave, desenfocada"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Motion Trail"
@@ -2168,29 +2159,26 @@ msgstr "Estela de movimiento"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "A trail that fades little by little"
-msgstr ""
+msgstr "Una estela que se desvanece poco a poco"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgid "Length"
-msgstr "Intensidad"
+msgstr "Longitud"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "length"
 msgid "Short"
-msgstr "Atajos"
+msgstr "Corta"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-#, fuzzy
 msgctxt "length"
 msgid "Medium"
-msgstr "Multimedia"
+msgstr "Media"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgctxt "length"
 msgid "Long"
-msgstr ""
+msgstr "Larga"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2503,7 +2491,7 @@ msgstr "Colores normales (SDR)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotate and Mirror"
-msgstr ""
+msgstr "Girar y reflejar"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Rotation"
@@ -2558,62 +2546,59 @@ msgid "Reset Crop"
 msgstr "Restablecer recorte"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#, fuzzy
 msgid "No rotation"
-msgstr "Sin emisoras de radio"
+msgstr "Sin rotación"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
-msgstr ""
+msgstr "Tamaño original"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/ui/media/big-player-ui/src/preference_rows.rs
-#, fuzzy, rust-format
+#, rust-format
 msgid "{percent}%"
-msgstr "Zoom {percent} %"
+msgstr "{percent} %"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "Zoom"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#, fuzzy
 msgid "Fill the Window"
 msgstr "Llenar la ventana"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Crops the black bars around the picture"
-msgstr ""
+msgstr "Recorta las barras negras alrededor de la imagen"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-#, fuzzy, rust-format
+#, rust-format
 msgid "Back to Normal: {setting}"
-msgstr "Volver a lo normal"
+msgstr "Volver a lo normal: {setting}"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "A little more"
-msgstr ""
+msgstr "Un poco más"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-#, fuzzy
 msgid "More"
-msgstr "Más graves"
+msgstr "Más"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Much more"
-msgstr ""
+msgstr "Mucho más"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "A little less"
-msgstr ""
+msgstr "Un poco menos"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Less"
-msgstr ""
+msgstr "Menos"
 
 #: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 msgid "Much less"
-msgstr ""
+msgstr "Mucho menos"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
@@ -2630,7 +2615,7 @@ msgstr "Colores"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "How strong the colors are"
-msgstr ""
+msgstr "La intensidad de los colores"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Gamma"
@@ -2638,7 +2623,7 @@ msgstr "Gamma"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Lightens or darkens the shadows"
-msgstr ""
+msgstr "Aclara u oscurece las sombras"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Hue"
@@ -2646,20 +2631,19 @@ msgstr "Matiz"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Turns every color around the wheel"
-msgstr ""
+msgstr "Gira todos los colores en la rueda cromática"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Vivid"
-msgstr ""
+msgstr "Vivo"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Cinema"
-msgstr ""
+msgstr "Cine"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-#, fuzzy
 msgid "Brighter"
-msgstr "Más claro"
+msgstr "Más luminoso"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
@@ -2667,23 +2651,23 @@ msgstr "Temperatura de color"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "A little cooler"
-msgstr ""
+msgstr "Un poco más frío"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Cooler"
-msgstr ""
+msgstr "Más frío"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "A little warmer"
-msgstr ""
+msgstr "Un poco más cálido"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Warmer"
-msgstr ""
+msgstr "Más cálido"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
-msgstr ""
+msgstr "Aspecto"
 
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
@@ -2906,22 +2890,24 @@ msgid ""
 "A color profile (ICC) made for your screen shows colors as they were meant "
 "to look"
 msgstr ""
+"Un perfil de color (ICC) creado para tu pantalla muestra los colores tal "
+"como debían verse"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Screen Color Profile"
-msgstr ""
+msgstr "Perfil de color de la pantalla"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Choose Profile File"
-msgstr ""
+msgstr "Elegir archivo de perfil"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Stop Using the Profile"
-msgstr ""
+msgstr "Dejar de usar el perfil"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Color profiles"
-msgstr ""
+msgstr "Perfiles de color"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Rendering Intent"
@@ -2929,7 +2915,7 @@ msgstr "Propósito de renderizado"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Used only with a profile"
-msgstr ""
+msgstr "Solo se usa con un perfil"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid "Perceptual"
@@ -3123,15 +3109,16 @@ msgstr "Restaurar la configuración predeterminada…"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Play the Next Video Automatically"
-msgstr ""
+msgstr "Reproducir el siguiente vídeo automáticamente"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "When a video ends, the next one in the playlist starts"
 msgstr ""
+"Cuando un vídeo termina, empieza el siguiente de la lista de reproducción"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Each video stops on its last frame"
-msgstr ""
+msgstr "Cada vídeo se detiene en su último fotograma"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Keep the last frame"
@@ -3139,7 +3126,7 @@ msgstr "Mantener el último fotograma"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 msgid "Show the start screen"
-msgstr ""
+msgstr "Mostrar la pantalla de inicio"
 
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/media-runtime/src/sleep_timer.rs
@@ -3180,7 +3167,7 @@ msgstr "Carpeta de capturas de pantalla"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Bar Buttons"
-msgstr ""
+msgstr "Botones de la barra"
 
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Advanced"
@@ -3204,7 +3191,7 @@ msgstr "Idiomas preferidos"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Open Subtitles Next to the Video"
-msgstr ""
+msgstr "Abrir los subtítulos junto al vídeo"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle files found in the same folder as the video"
@@ -3245,6 +3232,7 @@ msgstr "Ocultar descripciones de sonidos"
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Also Hide Speaker Names and Text in Parentheses"
 msgstr ""
+"Ocultar también los nombres de los hablantes y el texto entre paréntesis"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Removes more descriptions, but may also remove some dialogue"
@@ -3252,15 +3240,15 @@ msgstr "Elimina más descripciones, pero también puede eliminar algo de diálog
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Subtitle Style…"
-msgstr ""
+msgstr "Estilo de los subtítulos…"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Font, size, colors and position, beside a preview"
-msgstr ""
+msgstr "Tipo de letra, tamaño, colores y posición, junto a una vista previa"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Quality and Performance"
-msgstr ""
+msgstr "Calidad y rendimiento"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Picture Quality"
@@ -3311,26 +3299,27 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Not used while Compatibility Mode has no graphics card"
 msgstr ""
+"No se usa mientras el modo de compatibilidad esté en «Sin tarjeta gráfica»"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Use the Graphics Card"
-msgstr ""
+msgstr "Usar la tarjeta gráfica"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Simple (no effects)"
-msgstr ""
+msgstr "Simple (sin efectos)"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "No graphics card (slower)"
-msgstr ""
+msgstr "Sin tarjeta gráfica (más lento)"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "Compatibility Mode"
-msgstr ""
+msgstr "Modo de compatibilidad"
 
 #: crates/big-video-player/src/video/ui/preferences/video.rs
 msgid "If the video fails, first turn off the graphics card above"
-msgstr ""
+msgstr "Si el vídeo falla, desactiva primero la tarjeta gráfica de arriba"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -3339,27 +3328,23 @@ msgstr "Estilo"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Sync"
-msgstr ""
+msgstr "Sincronización"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitle Options"
-msgstr "Archivos de subtítulos"
+msgstr "Opciones de subtítulos"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-msgid "Audio Options"
-msgstr "Salida de audio"
+msgid "Equalizer and Sync"
+msgstr "Ecualizador y sincronización"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitle delay"
-msgstr "Flujo de subtítulos"
+msgstr "Retraso de los subtítulos"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Subtitles on time"
-msgstr "Archivos de subtítulos"
+msgstr "Subtítulos sincronizados"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
@@ -3375,17 +3360,15 @@ msgstr "Subtítulos {seconds} s adelantados"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "For this video only. While you adjust, the video shows through."
-msgstr ""
+msgstr "Solo para este vídeo. Mientras ajustas, el vídeo se ve por detrás."
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Sound delay"
-msgstr "Sonido"
+msgstr "Retraso del sonido"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
 msgid "Sound on time"
-msgstr "Sistema de sonido"
+msgstr "Sonido sincronizado"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
@@ -3404,11 +3387,13 @@ msgid ""
 "Watch the lips of whoever speaks while you adjust: the video shows through. "
 "For this video only."
 msgstr ""
+"Mira los labios de quien habla mientras ajustas: el vídeo se ve por detrás. "
+"Solo para este vídeo."
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 #, rust-format
 msgid "{delay} s"
-msgstr ""
+msgstr "{delay} s"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Earlier"
@@ -3425,99 +3410,96 @@ msgstr "Restablecer"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
-msgstr ""
+msgstr "Arrastra hacia Antes o Después, desplázate o usa las teclas de flecha"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Click when you hear the line"
-msgstr ""
+msgstr "Haz clic cuando oigas la frase"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
-msgstr ""
+msgstr "Pulsa Espacio para reproducir primero el vídeo"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Fix It by the Speech"
-msgstr ""
+msgstr "Corregir según el diálogo"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "The subtitle comes after the speech"
-msgstr ""
+msgstr "El subtítulo aparece después del diálogo"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Show the Next Line Now"
-msgstr ""
+msgstr "Mostrar ya la frase siguiente"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "The subtitle comes before the speech"
-msgstr ""
+msgstr "El subtítulo aparece antes del diálogo"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Repeat the Last Line Now"
-msgstr ""
+msgstr "Repetir ya la última frase"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
-#, fuzzy
 msgid "Other Color…"
-msgstr "Color del contorno"
+msgstr "Otro color…"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "White"
-msgstr ""
+msgstr "Blanco"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "Yellow"
-msgstr ""
+msgstr "Amarillo"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Cyan"
-msgstr ""
+msgstr "Cian"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Green"
-msgstr ""
+msgstr "Verde"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Pink"
-msgstr ""
+msgstr "Rosa"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Black"
-msgstr ""
+msgstr "Negro"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Graphite"
-msgstr ""
+msgstr "Grafito"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Dark Blue"
-msgstr "Más oscuro"
+msgstr "Azul oscuro"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through Black"
-msgstr ""
+msgstr "Negro translúcido"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through Graphite"
-msgstr ""
+msgstr "Grafito translúcido"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "See-Through White"
-msgstr ""
+msgstr "Blanco translúcido"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Nobody leaves here before sunrise."
-msgstr ""
+msgstr "Nadie sale de aquí antes del amanecer."
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Back to the Classic Style"
-msgstr ""
+msgstr "Volver al estilo clásico"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Thickness"
-msgstr "Grosor del contorno"
+msgstr "Grosor"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Outline Color"
@@ -3529,23 +3511,20 @@ msgid "Background Color"
 msgstr "Color de fondo"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Background Size"
-msgstr "Opacidad del fondo"
+msgstr "Tamaño del fondo"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Space around the text"
-msgstr "Cuadro detrás del texto"
+msgstr "Espacio alrededor del texto"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Shadow"
-msgstr "Color de la sombra"
+msgstr "Sombra"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "How far the shadow falls"
-msgstr ""
+msgstr "A qué distancia cae la sombra"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Text"
@@ -3557,12 +3536,11 @@ msgstr "Tipo de letra"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Border"
-msgstr ""
+msgstr "Borde"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Position"
-msgstr "Posición de búsqueda"
+msgstr "Posición"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
@@ -3584,14 +3562,12 @@ msgid "Size"
 msgstr "Tamaño"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Height"
-msgstr "Derecha"
+msgstr "Altura"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Distance from the bottom of the video"
-msgstr "Distancia desde el borde inferior"
+msgstr "Distancia desde la parte inferior del vídeo"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Bold"
@@ -3602,33 +3578,28 @@ msgid "Thicker letters are easier to read"
 msgstr "Las letras más gruesas son más fáciles de leer"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Outline"
-msgstr "Color del contorno"
+msgstr "Contorno"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-#, fuzzy
 msgid "Background"
-msgstr "Color de fondo"
+msgstr "Fondo"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "Classic"
-msgstr "Clásica"
+msgstr "Clásico"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "Dark Background"
-msgstr "Fondo con la carátula del álbum"
+msgstr "Fondo oscuro"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
 msgid "With Shadow"
-msgstr ""
+msgstr "Con sombra"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_style.rs
-#, fuzzy
 msgid "High Contrast"
-msgstr "Texto de alto contraste"
+msgstr "Alto contraste"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 msgid "Play Next"
@@ -3923,65 +3894,57 @@ msgid "Seek preview"
 msgstr "Vista previa de la búsqueda"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Subtitle…"
-msgstr "Importar archivo…"
+msgstr "Importar subtítulo…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Second Subtitle"
-msgstr "Subtítulos secundarios"
+msgstr "Segundo subtítulo"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#, fuzzy
 msgid "Subtitle Options…"
-msgstr "Archivos de subtítulos"
+msgstr "Opciones de subtítulos…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Already the main subtitle"
-msgstr ""
+msgstr "Ya es el subtítulo principal"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Audio…"
-msgstr "Importar archivo…"
+msgstr "Importar audio…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#, fuzzy
-msgid "Audio Options…"
-msgstr "Salida de audio"
+msgid "Equalizer and Sync…"
+msgstr "Ecualizador y sincronización…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgctxt "media track"
 msgid "Imported"
-msgstr "Importadas"
+msgstr "Importada"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Subtitle"
-msgstr "Subtítulo siguiente"
+msgstr "Importar subtítulo"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgid "Subtitle files"
 msgstr "Archivos de subtítulos"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#, fuzzy
 msgid "Import Audio"
-msgstr "Importadas"
+msgstr "Importar audio"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, rust-format
 msgid "Could not read “{file}” as a subtitle: choose another file."
-msgstr ""
+msgstr "No se pudo leer «{file}» como subtítulo: elige otro archivo."
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #, rust-format
 msgid "Could not read “{file}” as a sound track: choose another file."
-msgstr ""
+msgstr "No se pudo leer «{file}» como pista de sonido: elige otro archivo."
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Unmute"
@@ -4023,12 +3986,11 @@ msgstr "Imagen ajustada"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Warmer picture"
-msgstr ""
+msgstr "Imagen más cálida"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
 msgid "Cooler picture"
-msgstr "Temperatura de color"
+msgstr "Imagen más fría"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -4248,117 +4210,123 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Give Up"
-msgstr ""
+msgstr "Descartar"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Cut Silences"
-msgstr ""
+msgstr "Cortar silencios"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "End the Cut Here"
-msgstr ""
+msgstr "Terminar el corte aquí"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "Cut {number} begins at {time}. Let it play to where it ends. Key O"
 msgstr ""
+"El corte {number} empieza en {time}. Déjalo reproducirse hasta donde "
+"termina. Tecla O"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "New Cut"
-msgstr ""
+msgstr "Nuevo corte"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "You can keep watching while the sound is analyzed"
-msgstr ""
+msgstr "Puedes seguir viendo el vídeo mientras se analiza el sonido"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Stop the video where the part begins, or drag over the pictures. Key I"
 msgstr ""
+"Detén el vídeo donde empieza la parte o arrastra sobre las imágenes. Tecla I"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Key I"
-msgstr ""
+msgstr "Tecla I"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "Detecting… {percent}%"
-msgstr ""
+msgstr "Detectando… {percent} %"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "{count} cut to save"
 msgid_plural "{count} cuts to save"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} corte para guardar"
+msgstr[1] "{count} cortes para guardar"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #, rust-format
 msgid "{count} cut to remove"
 msgid_plural "{count} cuts to remove"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} corte para quitar"
+msgstr[1] "{count} cortes para quitar"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "Position in the whole video"
-msgstr ""
+msgstr "Posición en todo el vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "The parts of the video to save, or to take out of it."
-msgstr ""
+msgstr "Las partes del vídeo que se guardan o que se quitan de él."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "No cuts marked: the whole video is saved. Use New Cut to choose parts."
 msgstr ""
+"No hay cortes marcados: se guarda todo el vídeo. Usa Nuevo corte para elegir "
+"partes."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Save Only the Cuts"
-msgstr ""
+msgstr "Guardar solo los cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Remove the Cuts"
-msgstr ""
+msgstr "Quitar los cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "What to do with the cuts"
-msgstr ""
+msgstr "Qué hacer con los cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 msgid "Cuts"
-msgstr ""
+msgstr "Cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The saved video will have {length}: the cut alone."
 msgid_plural ""
 "The saved video will have {length}: the {count} cuts, one after another."
-msgstr[0] ""
+msgstr[0] "El vídeo guardado durará {length}: solo el corte."
 msgstr[1] ""
+"El vídeo guardado durará {length}: los {count} cortes, uno tras otro."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The saved video will have {length}, without this cut."
 msgid_plural "The saved video will have {length}, without these {count} cuts."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "El vídeo guardado durará {length}, sin este corte."
+msgstr[1] "El vídeo guardado durará {length}, sin estos {count} cortes."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} segundo"
+msgstr[1] "{count} segundos"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{seconds} s"
-msgstr ""
+msgstr "{seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Pauses Longer Than"
-msgstr ""
+msgstr "Pausas de más de"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
@@ -4371,19 +4339,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Silences"
-msgstr ""
+msgstr "Detectar silencios"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Analysis of the sound"
-msgstr ""
+msgstr "Análisis del sonido"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Analyzing the video's sound…"
-msgstr ""
+msgstr "Analizando el sonido del vídeo…"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Again"
-msgstr ""
+msgstr "Detectar de nuevo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
@@ -4391,256 +4359,265 @@ msgid ""
 "can take a while: the sound of the whole video is analyzed, and long videos "
 "take some minutes."
 msgstr ""
+"Busca las pausas entre palabras y marca cada tramo de habla como un corte. "
+"Puede tardar: se analiza el sonido de todo el vídeo y los vídeos largos "
+"tardan unos minutos."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "The cuts marked now are replaced by the ones found."
-msgstr ""
+msgstr "Los cortes marcados ahora se sustituyen por los encontrados."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Finding silences needs the dpdfnet-native package."
-msgstr ""
+msgstr "Para buscar silencios se necesita el paquete dpdfnet-native."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} silence found."
 msgid_plural "{count} silences found."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Se encontró {count} silencio."
+msgstr[1] "Se encontraron {count} silencios."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The speech became {count} cut."
 msgid_plural "The speech became {count} cuts."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "El habla se convirtió en {count} corte."
+msgstr[1] "El habla se convirtió en {count} cortes."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{elapsed} passed"
-msgstr ""
+msgstr "Transcurrido: {elapsed}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{elapsed} passed, about {left} left"
-msgstr ""
+msgstr "Transcurrido: {elapsed}, quedan unos {left}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Cut {number}"
-msgstr ""
+msgstr "Corte {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Play {cut}"
-msgstr ""
+msgstr "Reproducir {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Delete {cut}"
-msgstr ""
+msgstr "Eliminar {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Start"
-msgstr ""
+msgstr "Inicio"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
-msgstr ""
+msgstr "Inicio de {cut}: un fotograma antes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame later"
-msgstr ""
+msgstr "Inicio de {cut}: un fotograma después"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "End"
-msgstr ""
+msgstr "Fin"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}: one frame earlier"
-msgstr ""
+msgstr "Fin de {cut}: un fotograma antes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}: one frame later"
-msgstr ""
+msgstr "Fin de {cut}: un fotograma después"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}"
-msgstr ""
+msgstr "Inicio de {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "End of {cut}"
-msgstr ""
+msgstr "Fin de {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Press Enter to type a time"
-msgstr ""
+msgstr "Pulsa Intro para escribir un tiempo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Close Editor"
-msgstr ""
+msgstr "Cerrar el editor"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Back to playing; the cuts stay for this video"
-msgstr ""
+msgstr "Volver a la reproducción; los cortes se conservan para este vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 msgid "Save…"
-msgstr ""
+msgstr "Guardar…"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 #, rust-format
 msgid "{change}: not in the saved video"
-msgstr ""
+msgstr "{change}: no se incluye en el vídeo guardado"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 #, rust-format
 msgid "{count} player change not in the saved video"
 msgid_plural "{count} player changes not in the saved video"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} cambio del reproductor no incluido en el vídeo guardado"
+msgstr[1] "{count} cambios del reproductor no incluidos en el vídeo guardado"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "What to save"
-msgstr ""
+msgstr "Qué guardar"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Sound only"
-msgstr ""
+msgstr "Solo sonido"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
-msgstr ""
+msgstr "No incluido, solo en el reproductor:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Continue in Audio Converter"
-msgstr ""
+msgstr "Continuar en el conversor de audio"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Big Audio Converter opens with the sound to save; convert there. You can "
 "close it: the player keeps playing."
 msgstr ""
+"Big Audio Converter se abre con el sonido que quieres guardar; conviértelo "
+"allí. Puedes cerrarlo: el reproductor sigue reproduciendo."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
-msgstr ""
+msgstr "Instala Big Audio Converter para guardar el sonido."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Continue in Video Converter"
-msgstr ""
+msgstr "Continuar en el conversor de vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Big Video Converter opens with the video and your edits; convert there. You "
 "can close it: the player keeps playing."
 msgstr ""
+"Big Video Converter se abre con el vídeo y tus cambios; conviértelo allí. "
+"Puedes cerrarlo: el reproductor sigue reproduciendo."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Video Converter to save the video."
-msgstr ""
+msgstr "Instala Big Video Converter para guardar el vídeo."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Nothing is left to save: the cuts cover the whole video."
-msgstr ""
+msgstr "No queda nada que guardar: los cortes cubren todo el vídeo."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
 "Your changes go into the picture, so the video is made again: it takes "
 "longer."
 msgstr ""
+"Tus cambios se aplican a la imagen, así que el vídeo se vuelve a codificar: "
+"tarda más."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
-msgstr ""
+msgstr "Solo los cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Without the cuts"
-msgstr ""
+msgstr "Sin los cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "From"
-msgstr ""
+msgstr "Origen"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Whole video"
-msgstr ""
+msgstr "Todo el vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, from {start}–{end}"
-msgstr ""
+msgstr "Vídeo nuevo: {length}, tramo {start}–{end}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, from {start}–{end}"
-msgstr ""
+msgstr "Solo sonido: {length}, tramo {start}–{end}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, without {start}–{end}"
-msgstr ""
+msgstr "Vídeo nuevo: {length}, sin el tramo {start}–{end}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, without {start}–{end}"
-msgstr ""
+msgstr "Solo sonido: {length}, sin el tramo {start}–{end}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, {count} cut joined"
 msgid_plural "New video: {length}, {count} cuts joined"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Vídeo nuevo: {length}, {count} corte unido"
+msgstr[1] "Vídeo nuevo: {length}, {count} cortes unidos"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Solo sonido: {length}, {count} corte unido"
+msgstr[1] "Solo sonido: {length}, {count} cortes unidos"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, without {count} cut"
 msgid_plural "New video: {length}, without {count} cuts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Vídeo nuevo: {length}, sin {count} corte"
+msgstr[1] "Vídeo nuevo: {length}, sin {count} cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, without {count} cut"
 msgid_plural "Sound only: {length}, without {count} cuts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Solo sonido: {length}, sin {count} corte"
+msgstr[1] "Solo sonido: {length}, sin {count} cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "New video: {length}, the whole video"
-msgstr ""
+msgstr "Vídeo nuevo: {length}, todo el vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
 msgid "Sound only: {length}, the whole video"
-msgstr ""
+msgstr "Solo sonido: {length}, todo el vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "The video changed before saving; nothing was sent"
-msgstr ""
+msgstr "El vídeo cambió antes de guardarse; no se envió nada"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Open a video file on this computer to edit it"
-msgstr ""
+msgstr "Abre un archivo de vídeo de este equipo para editarlo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no length to edit"
-msgstr ""
+msgstr "Este vídeo no tiene una duración que se pueda editar"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
@@ -4649,15 +4626,15 @@ msgstr "No se puede exportar un flujo de red"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "The video file could not be read"
-msgstr ""
+msgstr "No se pudo leer el archivo de vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "How to read the colors"
-msgstr ""
+msgstr "Cómo interpretar los colores"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Saved with the video"
-msgstr ""
+msgstr "Se guarda con el vídeo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Update dpdfnet-native to find pauses."
@@ -4665,26 +4642,26 @@ msgstr "Actualiza dpdfnet-native para buscar pausas."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "FFmpeg reported a level that is not a number."
-msgstr ""
+msgstr "FFmpeg indicó un nivel que no es un número."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
 msgid "Start of cut {number}"
-msgstr ""
+msgstr "Inicio del corte {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
 msgid "End of cut {number}"
-msgstr ""
+msgstr "Fin del corte {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Stabilize the Picture"
-msgstr ""
+msgstr "Estabilizar la imagen"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tool_pages.rs
 msgid "Saving takes about twice as long"
-msgstr ""
+msgstr "Guardar tarda aproximadamente el doble"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
@@ -4694,7 +4671,7 @@ msgstr "Imagen"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Crop and Rotate"
-msgstr ""
+msgstr "Recortar y girar"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Effects"
@@ -4707,27 +4684,27 @@ msgstr "Sonido"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Brightness, colors and ready-made looks."
-msgstr ""
+msgstr "Brillo, colores y aspectos predefinidos."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Crop, turn and mirror the picture."
-msgstr ""
+msgstr "Recorta, gira y refleja la imagen."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Make the picture cleaner or give it a look."
-msgstr ""
+msgstr "Limpia la imagen o dale un estilo."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Shape the sound with the equalizer."
-msgstr ""
+msgstr "Moldea el sonido con el ecualizador."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Steady a shaky picture."
-msgstr ""
+msgstr "Estabiliza una imagen temblorosa."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 msgid "Edit tools"
-msgstr ""
+msgstr "Herramientas de edición"
 
 #: crates/big-video-player/src/video/ui/video_shell/export.rs
 msgid "No file is playing"
@@ -4783,7 +4760,7 @@ msgstr "Cambiado"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Kept for every video"
-msgstr ""
+msgstr "Se mantiene para todos los vídeos"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Back to Normal"
@@ -4927,6 +4904,8 @@ msgid ""
 "Choose a profile or drag the points. The arrow keys move the focused point "
 "too."
 msgstr ""
+"Elige un perfil o arrastra los puntos. Las teclas de flecha también mueven "
+"el punto seleccionado."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Join both sides in the filter"
@@ -5195,7 +5174,7 @@ msgstr "Los controles vuelven a manejar la TV y el reproductor se pausa."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"
-msgstr ""
+msgstr "No se pudo pasar el vídeo al conversor"
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not launch the converter"
@@ -5206,6 +5185,8 @@ msgid ""
 "Big Video Converter did not take the video: update it to save edits from the "
 "player"
 msgstr ""
+"Big Video Converter no aceptó el vídeo: actualízalo para guardar los cambios "
+"hechos en el reproductor"
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
@@ -5442,7 +5423,7 @@ msgstr "{zone}, {position} de {count}"
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
 msgid "{name}, always in this place"
-msgstr ""
+msgstr "{name}, siempre en este lugar"
 
 #: crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 #, rust-format
@@ -5600,15 +5581,15 @@ msgstr "Rosa claro"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Theme"
-msgstr ""
+msgstr "Tema"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Opaque"
-msgstr ""
+msgstr "Opaco"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Transparent"
-msgstr ""
+msgstr "Transparente"
 
 #: crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs
 msgid "Color Preset"
@@ -5640,7 +5621,7 @@ msgstr "Sombra de iconos y texto"
 
 #: crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 msgid "Helps read the controls over bright scenes"
-msgstr ""
+msgstr "Ayuda a leer los controles sobre escenas claras"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Even Volume"
@@ -5870,7 +5851,7 @@ msgstr "URL del feed RSS"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
-msgstr ""
+msgstr "Categorías"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -6113,6 +6094,14 @@ msgstr "Editar tiempos del corte"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Quitar este corte"
+
+#, fuzzy
+#~ msgid "Audio Options"
+#~ msgstr "Salida de audio"
+
+#, fuzzy
+#~ msgid "Audio Options…"
+#~ msgstr "Salida de audio"
 
 #~ msgid "Playback Bar"
 #~ msgstr "Barra de reproducción"

@@ -37,6 +37,9 @@ relm = "relm"
 Relm = "Relm"
 flate = "flate"
 unparented = "unparented"   # GTK: widget removed from its parent.
+# ISO 639-2 language codes in the track language table.
+fre = "fre"
+tha = "tha"
 seeked = "seeked"           # MPRIS spec "Seeked" D-Bus signal.
 caf = "caf"                 # Percent-encoded "café" in tests.
 zink = "zink"               # Mesa's OpenGL driver over Vulkan.

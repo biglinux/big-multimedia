@@ -19,7 +19,7 @@ use gtk::glib;
 
 use big_media_widgets::time::playback_time;
 
-use crate::cast::daemon::{Client, PlaybackStart, Receiver, State};
+use crate::cast::daemon::{Client, PlaybackStart, Receiver, State, TvTracks};
 use crate::i18n::i18n;
 use crate::settings::{Settings, keys};
 
@@ -44,6 +44,10 @@ pub struct TvMedia {
     pub title: String,
     pub audio: bool,
     pub start: PlaybackStart,
+    /// A local file's tracks; a stream plays its own.
+    pub tracks: TvTracks,
+    /// How the subtitle looks ([`crate::cast::daemon::tv_subtitle_style`]).
+    pub subtitle_style: glib::Variant,
 }
 
 /// Told of every change the daemon reports.
@@ -64,6 +68,10 @@ pub struct TvLink {
     next_listener: Cell<u64>,
     /// The file or stream the running session was started with.
     source: RefCell<Option<String>>,
+    /// The tracks the running session was started with.
+    tracks: RefCell<Option<TvTracks>>,
+    /// A start succeeded and no report has shown its session playing yet.
+    started: Cell<bool>,
     /// Moving the TV to another item: the old session ends before the new
     /// one starts, and that gap is not the TV being stopped.
     switching: Cell<bool>,
@@ -219,6 +227,12 @@ impl TvLink {
         self.source.borrow().clone()
     }
 
+    /// The tracks the TV was last started with; `None` for a stream, which
+    /// plays its own, and for a daemon that takes no tracks.
+    pub fn tracks(&self) -> Option<TvTracks> {
+        self.tracks.borrow().clone()
+    }
+
     pub fn take_failure(&self) -> Option<String> {
         self.failure.take()
     }
@@ -313,7 +327,8 @@ impl TvLink {
                 &i18n("BigNetScreen is unavailable"),
             )
         })?;
-        if big_media_engines::url::is_http_url(&media.source) {
+        let stream = big_media_engines::url::is_http_url(&media.source);
+        if stream {
             let content_type = if media.audio {
                 "audio/mpeg"
             } else {
@@ -331,11 +346,25 @@ impl TvLink {
                 .await?;
         } else {
             client
-                .start(receiver, std::slice::from_ref(&media.source), media.start)
+                .start(
+                    receiver,
+                    std::slice::from_ref(&media.source),
+                    media.start,
+                    &media.tracks,
+                    &media.subtitle_style,
+                )
                 .await?;
         }
         self.source.replace(Some(media.source.clone()));
+        self.tracks
+            .replace((!stream && client.sends_tracks()).then(|| media.tracks.clone()));
+        self.started.set(true);
         Ok(())
+    }
+
+    /// Whether a start succeeded since the last call.
+    pub fn take_started(&self) -> bool {
+        self.started.take()
     }
 
     /// Play `media` on `receiver` in place of whatever this player had there:
@@ -701,6 +730,8 @@ fn start_on(
         let result = link.start(&receiver, &media).await;
         if result.is_ok() {
             on_started();
+            // The daemon may report the session before its reply comes.
+            link.notify();
         }
         let Some(view) = view.upgrade() else {
             return;

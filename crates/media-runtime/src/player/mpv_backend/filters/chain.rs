@@ -3,16 +3,14 @@ use big_audio_effects::noise_reduction::{NoiseModel, lavfi_chain};
 use crate::player::mpv_backend::AudioEffects;
 
 /// EBU R128 streaming target (-16 LUFS, TP=-1.5). Use for live playback effects.
-const LOUDNORM_STREAMING: &str = "loudnorm=I=-16:TP=-1.5:LRA=11";
+/// loudnorm outputs at 192 kHz, its true-peak rate: the resampler brings the
+/// stream back to the rate the sound server runs at.
+const LOUDNORM_STREAMING: &str = "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000";
 
 /// Build the lavfi audio filter chain string from AudioEffects.
 /// Returns individual filter entries, joined with `,` into one lavfi graph.
 pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
     let mut filters = Vec::new();
-
-    if fx.normalize {
-        filters.push(LOUDNORM_STREAMING.to_string());
-    }
 
     if fx.nr_strength > 0.0 {
         // A missing plugin would fail the whole graph, silencing playback.
@@ -31,6 +29,12 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
         if gain.abs() > 0.1 {
             filters.push(format!("equalizer=f={freq}:t=o:w=1.0:g={gain}"));
         }
+    }
+
+    // Last, so the denoiser taking out music and noise or an equalizer boost
+    // leaves the loudness heard where it was.
+    if fx.normalize {
+        filters.push(LOUDNORM_STREAMING.to_string());
     }
 
     filters
@@ -86,6 +90,12 @@ mod tests {
         let chain = build_audio_filter_chain(&effects(true, 0.0, &[]));
         assert_eq!(chain.len(), 1);
         assert!(chain[0].contains("loudnorm"));
+    }
+
+    #[test]
+    fn loudnorm_follows_the_other_effects() {
+        let chain = build_audio_filter_chain(&effects(true, 0.5, &[(100.0, 3.0)]));
+        assert_eq!(chain.last().map(String::as_str), Some(LOUDNORM_STREAMING));
     }
 
     #[test]

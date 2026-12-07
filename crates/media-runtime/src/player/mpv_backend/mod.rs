@@ -10,8 +10,8 @@ mod types;
 
 pub use backend::{MpvBackend, MpvError};
 pub use types::{
-    AudioCacheProfile, AudioEffects, AudioMetadata, AudioStream, EndReason, PlayerEvent,
-    TargetSource, TrackMetadata,
+    AudioCacheProfile, AudioEffects, AudioMetadata, EndReason, PlayerEvent, TargetSource,
+    TrackMetadata, TrackStream,
 };
 
 #[cfg(feature = "video")]

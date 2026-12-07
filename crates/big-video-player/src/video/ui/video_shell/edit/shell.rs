@@ -8,7 +8,7 @@ use adw::prelude::*;
 use relm4::{Component, ComponentController, ComponentSender};
 
 use crate::i18n::i18n;
-use crate::player::mpv_backend::AudioStream;
+use crate::player::mpv_backend::TrackStream;
 use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
@@ -546,7 +546,7 @@ impl VideoShell {
             .as_ref()
             .map_or_else(Vec::new, |mpv| mpv.get_track_list());
         // With the sound turned off, the video's first audio track.
-        let stream = AudioStream::selected(&tracks).unwrap_or(AudioStream {
+        let stream = TrackStream::selected(&tracks, "audio").unwrap_or(TrackStream {
             file: None,
             index: 0,
         });

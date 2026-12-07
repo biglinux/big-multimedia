@@ -5,7 +5,7 @@
 use std::rc::Rc;
 
 use super::{TvLink, TvMedia, saved_height};
-use crate::cast::daemon::{PlaybackStart, State};
+use crate::cast::daemon::{PlaybackStart, State, TvTracks};
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::Settings;
 
@@ -37,6 +37,9 @@ pub struct TvSession {
     follow: Option<String>,
     /// Seek to the TV's point once its item loads in the player.
     catch_up: bool,
+    /// The last change is the first to show the TV playing what a start
+    /// sent, which holds the tracks of when the start was asked.
+    started: bool,
     /// Playing along with the TV: the mute the player had before.
     here: Option<bool>,
 }
@@ -51,6 +54,7 @@ impl TvSession {
             was_released: false,
             follow: None,
             catch_up: false,
+            started: false,
             here: None,
         }
     }
@@ -59,6 +63,7 @@ impl TvSession {
     pub fn changed(&mut self) -> TvChange {
         let playing = self.link.playing();
         let switching = self.link.switching();
+        self.started = playing.is_some() && self.link.take_started();
         let was_released = std::mem::replace(&mut self.was_released, self.link.released());
         let last = match &playing {
             Some(state) => self.last.replace(state.clone()),
@@ -69,8 +74,8 @@ impl TvSession {
     }
 
     /// Send `source` to `receiver` in place of what it plays, from `seconds`
-    /// with the sound of `replaced`, titled as mpv names it. The player pauses
-    /// so the two do not play over each other.
+    /// with the sound of `replaced`, titled as mpv names it, paused when
+    /// `paused`. The player pauses so the two do not play over each other.
     pub fn send(
         &self,
         receiver: String,
@@ -78,12 +83,18 @@ impl TvSession {
         source: String,
         seconds: f64,
         replaced: Option<&State>,
+        paused: bool,
     ) {
         mpv.pause();
-        let height = if self.audio {
-            0
+        // Sound alone sends no picture size, and no lyrics file as subtitles.
+        let (height, tracks, subtitle_style) = if self.audio {
+            (0, TvTracks::default(), glib::VariantDict::new(None).end())
         } else {
-            saved_height(&self.settings)
+            (
+                saved_height(&self.settings),
+                TvTracks::of(mpv),
+                crate::cast::daemon::tv_subtitle_style(&self.settings),
+            )
         };
         self.link.switch_to(
             receiver,
@@ -91,7 +102,12 @@ impl TvSession {
                 source,
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: self.audio,
-                start: PlaybackStart::with_tv_sound(seconds, replaced, height),
+                start: PlaybackStart {
+                    paused,
+                    ..PlaybackStart::with_tv_sound(seconds, replaced, height)
+                },
+                tracks,
+                subtitle_style,
             },
         );
     }
@@ -108,7 +124,7 @@ impl TvSession {
         let (Some(receiver), Some(source)) = (self.follow.take(), source) else {
             return;
         };
-        self.send(receiver, mpv, source, 0.0, self.last.as_ref());
+        self.send(receiver, mpv, source, 0.0, self.last.as_ref(), false);
     }
 
     /// Seek to the TV's point once its item loads in the player.
@@ -119,6 +135,17 @@ impl TvSession {
     /// Whether the item that loaded is the one to catch up with.
     pub fn take_catch_up(&mut self) -> bool {
         std::mem::take(&mut self.catch_up)
+    }
+
+    /// Whether the last change is the first to show the TV playing what a
+    /// start sent.
+    pub fn started(&self) -> bool {
+        self.started
+    }
+
+    /// Whether the player is loading the TV's file to catch up with it.
+    pub fn catching_up(&self) -> bool {
+        self.catch_up
     }
 
     /// Whether the player plays along with the TV.

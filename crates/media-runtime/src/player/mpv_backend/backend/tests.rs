@@ -527,3 +527,62 @@ fn blank_chapter_title_falls_back() {
     );
     assert_eq!(chapter_title("Intro".to_string(), 0, "Chapter"), "Intro");
 }
+
+/// "Off" in the track menus: mpv refuses a negative track id.
+#[cfg(feature = "video")]
+#[test]
+fn negative_track_id_disables_track() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let subtitle = temp.path().join("caption.srt");
+    std::fs::write(&subtitle, "1\n00:00:00,000 --> 00:00:04,000\nHello\n").unwrap();
+    let (backend, rx) = null_output_backend("test-track-off");
+    let mut seen = Vec::new();
+    backend.load_file(&input, TargetSource::Person);
+    wait_for_event(&rx, &mut seen, "file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    assert!(backend.add_subtitle_file(subtitle.to_str().unwrap()));
+    let track = |property| backend.with_mpv(|mpv| mpv.get_property::<String>(property).unwrap());
+    assert_eq!((track("aid"), track("sid")), ("1".into(), "1".into()));
+    backend.set_audio_track(-1);
+    backend.set_subtitle_track(-1);
+    assert_eq!((track("aid"), track("sid")), ("no".into(), "no".into()));
+}
+
+/// A picture's player reports a file's tracks again only once it holds them,
+/// never the empty list mpv has between two files.
+#[test]
+fn reload_reports_no_empty_tracks() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let mpv = MpvClient::with_initializer(|init| {
+        init.set_option("vo", "null")?;
+        init.set_option("ao", "null")
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-reload", "test-reload", false);
+    let mut all = Vec::new();
+    for _ in 0..2 {
+        let mut seen = Vec::new();
+        backend.load_file(&input, TargetSource::Person);
+        wait_for_event(&rx, &mut seen, "file loaded", |e| {
+            matches!(e, PlayerEvent::FileLoaded(_))
+        });
+        wait_for_event(
+            &rx,
+            &mut seen,
+            "tracks",
+            |e| matches!(e, PlayerEvent::TracksChanged(tracks) if !tracks.is_empty()),
+        );
+        all.append(&mut seen);
+    }
+    std::thread::sleep(Duration::from_millis(200));
+    all.extend(std::iter::from_fn(|| rx.try_recv().ok()));
+    assert!(
+        !all.iter()
+            .any(|e| matches!(e, PlayerEvent::TracksChanged(tracks) if tracks.is_empty())),
+        "{all:?}"
+    );
+}

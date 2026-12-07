@@ -145,6 +145,7 @@ impl AudioShell {
             self.current_file.clone(),
             mpv.get_position(),
             Some(&state),
+            false,
         );
     }
 

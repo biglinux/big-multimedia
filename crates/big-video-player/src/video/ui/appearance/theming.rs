@@ -306,28 +306,30 @@ button.adjustment-reset {{
 /// The volume control while no sound plays (muted or at 0): a pill in the
 /// theme's warning colors, after every palette rule so no customization
 /// dims it. Its text ("No sound") and shape say it too, not color alone.
+/// Only the pill's own children take them: its hover popover is a child of
+/// the same box and keeps its dark colors.
 const SOUND_OFF_CSS: &str = "
 .sound-off {
   background: @warning_bg_color;
   border-radius: 999px;
   padding-right: 8px;
 }
-.sound-off label,
-.sound-off button.osd-btn,
-.sound-off button.osd-btn:hover,
-.sound-off button.osd-btn:active {
+.sound-off > label,
+.sound-off > button.osd-btn,
+.sound-off > button.osd-btn:hover,
+.sound-off > button.osd-btn:active {
   color: @warning_fg_color;
   text-shadow: none;
 }
 /* The TV/PC mark beside the level, dimmed elsewhere: dimmed on the
    warning color it fell short of contrast. */
-.sound-off label.dim-label {
+.sound-off > label.dim-label {
   opacity: 1;
 }
-.sound-off .osd-value-label {
+.sound-off > .osd-value-label {
   font-weight: bold;
 }
-.sound-off .osd-btn image {
+.sound-off > .osd-btn image {
   -gtk-icon-shadow: none;
 }
 ";
