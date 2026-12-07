@@ -70,6 +70,8 @@ pub struct TvLink {
     source: RefCell<Option<String>>,
     /// The tracks the running session was started with.
     tracks: RefCell<Option<TvTracks>>,
+    /// A start succeeded and no report has shown its session playing yet.
+    started: Cell<bool>,
     /// Moving the TV to another item: the old session ends before the new
     /// one starts, and that gap is not the TV being stopped.
     switching: Cell<bool>,
@@ -356,7 +358,13 @@ impl TvLink {
         self.source.replace(Some(media.source.clone()));
         self.tracks
             .replace((!stream && client.sends_tracks()).then(|| media.tracks.clone()));
+        self.started.set(true);
         Ok(())
+    }
+
+    /// Whether a start succeeded since the last call.
+    pub fn take_started(&self) -> bool {
+        self.started.take()
     }
 
     /// Play `media` on `receiver` in place of whatever this player had there:
@@ -722,6 +730,8 @@ fn start_on(
         let result = link.start(&receiver, &media).await;
         if result.is_ok() {
             on_started();
+            // The daemon may report the session before its reply comes.
+            link.notify();
         }
         let Some(view) = view.upgrade() else {
             return;

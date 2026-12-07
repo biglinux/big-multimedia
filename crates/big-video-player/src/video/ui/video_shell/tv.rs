@@ -38,8 +38,8 @@ impl VideoShell {
         }
         match self.tv_session.changed() {
             TvChange::Playing(state) => {
-                // A track chosen while the TV was still switching items.
-                if self.tv_session.switch_ended() {
+                // A track chosen while the TV was still starting.
+                if self.tv_session.started() {
                     self.tv_follow_tracks();
                 }
                 let released = self.tv.released();

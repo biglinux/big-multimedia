@@ -37,10 +37,9 @@ pub struct TvSession {
     follow: Option<String>,
     /// Seek to the TV's point once its item loads in the player.
     catch_up: bool,
-    /// The link was switching items at the previous change.
-    was_switching: bool,
-    /// The last change ended a switch: the TV plays the new item.
-    switch_ended: bool,
+    /// The last change is the first to show the TV playing what a start
+    /// sent, which holds the tracks of when the start was asked.
+    started: bool,
     /// Playing along with the TV: the mute the player had before.
     here: Option<bool>,
 }
@@ -55,8 +54,7 @@ impl TvSession {
             was_released: false,
             follow: None,
             catch_up: false,
-            was_switching: false,
-            switch_ended: false,
+            started: false,
             here: None,
         }
     }
@@ -65,8 +63,7 @@ impl TvSession {
     pub fn changed(&mut self) -> TvChange {
         let playing = self.link.playing();
         let switching = self.link.switching();
-        let was_switching = std::mem::replace(&mut self.was_switching, switching);
-        self.switch_ended = was_switching && !switching && playing.is_some();
+        self.started = playing.is_some() && self.link.take_started();
         let was_released = std::mem::replace(&mut self.was_released, self.link.released());
         let last = match &playing {
             Some(state) => self.last.replace(state.clone()),
@@ -140,9 +137,10 @@ impl TvSession {
         std::mem::take(&mut self.catch_up)
     }
 
-    /// Whether the last change ended a switch to another item.
-    pub fn switch_ended(&self) -> bool {
-        self.switch_ended
+    /// Whether the last change is the first to show the TV playing what a
+    /// start sent.
+    pub fn started(&self) -> bool {
+        self.started
     }
 
     /// Whether the player is loading the TV's file to catch up with it.
