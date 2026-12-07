@@ -130,9 +130,8 @@ impl Default for TvTracks {
 
 impl TvTracks {
     /// The tracks `player` plays now: its main audio and subtitle, not the
-    /// second subtitle. An audio file loaded beside the video cannot be sent,
-    /// so the TV plays the video's first audio track then; so it does for a
-    /// file not loaded yet or with no sound, which have no audio track.
+    /// second subtitle. An external audio file, or a file with no audio track
+    /// yet, sends the first audio track.
     pub fn of(player: &MpvBackend) -> Self {
         Self::chosen(
             &player.get_track_list(),

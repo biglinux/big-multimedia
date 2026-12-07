@@ -3308,7 +3308,7 @@ msgstr "Opções de legenda"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Equalizer and Sync"
-msgstr "Equalizador e sincronização"
+msgstr "Equalizador e sincronia"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Subtitle delay"
@@ -3889,7 +3889,7 @@ msgstr "Importar áudio…"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 msgid "Equalizer and Sync…"
-msgstr "Equalizador e sincronização…"
+msgstr "Equalizador e sincronia…"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 msgctxt "media track"
