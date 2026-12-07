@@ -88,10 +88,15 @@ impl TvSession {
         replaced: Option<&State>,
     ) {
         mpv.pause();
-        let height = if self.audio {
-            0
+        // Sound alone sends no picture size, and no lyrics file as subtitles.
+        let (height, tracks, subtitle_style) = if self.audio {
+            (0, TvTracks::default(), glib::VariantDict::new(None).end())
         } else {
-            saved_height(&self.settings)
+            (
+                saved_height(&self.settings),
+                TvTracks::of(mpv),
+                crate::cast::daemon::tv_subtitle_style(&self.settings),
+            )
         };
         self.link.switch_to(
             receiver,
@@ -100,8 +105,8 @@ impl TvSession {
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: self.audio,
                 start: PlaybackStart::with_tv_sound(seconds, replaced, height),
-                tracks: TvTracks::of(mpv),
-                subtitle_style: crate::cast::daemon::tv_subtitle_style(&self.settings),
+                tracks,
+                subtitle_style,
             },
         );
     }
