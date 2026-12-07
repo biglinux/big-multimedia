@@ -77,8 +77,8 @@ impl TvSession {
     }
 
     /// Send `source` to `receiver` in place of what it plays, from `seconds`
-    /// with the sound of `replaced`, titled as mpv names it. The player pauses
-    /// so the two do not play over each other.
+    /// with the sound of `replaced`, titled as mpv names it, paused when
+    /// `paused`. The player pauses so the two do not play over each other.
     pub fn send(
         &self,
         receiver: String,
@@ -86,6 +86,7 @@ impl TvSession {
         source: String,
         seconds: f64,
         replaced: Option<&State>,
+        paused: bool,
     ) {
         mpv.pause();
         // Sound alone sends no picture size, and no lyrics file as subtitles.
@@ -104,7 +105,10 @@ impl TvSession {
                 source,
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: self.audio,
-                start: PlaybackStart::with_tv_sound(seconds, replaced, height),
+                start: PlaybackStart {
+                    paused,
+                    ..PlaybackStart::with_tv_sound(seconds, replaced, height)
+                },
                 tracks,
                 subtitle_style,
             },
@@ -123,7 +127,7 @@ impl TvSession {
         let (Some(receiver), Some(source)) = (self.follow.take(), source) else {
             return;
         };
-        self.send(receiver, mpv, source, 0.0, self.last.as_ref());
+        self.send(receiver, mpv, source, 0.0, self.last.as_ref(), false);
     }
 
     /// Seek to the TV's point once its item loads in the player.

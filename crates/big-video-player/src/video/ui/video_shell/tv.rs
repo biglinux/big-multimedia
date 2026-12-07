@@ -38,7 +38,7 @@ impl VideoShell {
         }
         match self.tv_session.changed() {
             TvChange::Playing(state) => {
-                // A track chosen while the TV still switched items.
+                // A track chosen while the TV was still switching items.
                 if self.tv_session.switch_ended() {
                     self.tv_follow_tracks();
                 }
@@ -193,6 +193,7 @@ impl VideoShell {
             source,
             mpv.get_position(),
             Some(&state),
+            false,
         );
     }
 
@@ -300,6 +301,8 @@ impl VideoShell {
             source,
             state.position,
             Some(&state),
+            // A track chosen on a paused TV leaves it paused.
+            state.paused,
         );
     }
 
