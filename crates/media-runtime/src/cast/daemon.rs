@@ -7,13 +7,13 @@ use glib::variant::StaticVariantType;
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata, TrackStream};
 
 const SERVICE: &str = "br.com.biglinux.BigNetScreen.Service";
-/// The `PlayerApi` whose `StartPlayer` also takes the tracks ([`TvTracks`])
-/// and how subtitles look ([`tv_subtitle_style`]).
+/// The `PlayerApi` with `StartPlayerWithTracks`, which also takes the tracks
+/// ([`TvTracks`]) and how subtitles look ([`tv_subtitle_style`]).
 const PLAYER_API_TRACKS: u32 = 4;
 /// The previous `PlayerApi`, released before the tracks: a TV plays the first
 /// audio track and no subtitle.
 const PLAYER_API_PLAIN: u32 = 2;
-/// The subtitle files BigNetScreen draws into the picture; `StartPlayer`
+/// The subtitle files BigNetScreen draws into the picture; `StartPlayerWithTracks`
 /// refuses any other, and with it the whole start.
 const TV_SUBTITLE_EXTENSIONS: [&str; 7] = ["srt", "sub", "smi", "sami", "ssa", "ass", "vtt"];
 const PATH: &str = "/br/com/biglinux/BigNetScreen";
@@ -105,7 +105,7 @@ impl PlaybackStart {
 }
 
 /// The tracks a TV is sent, as the player plays them: what BigNetScreen's
-/// `StartPlayer` takes as `(audio, subtitle, subtitle_file)`.
+/// `StartPlayerWithTracks` takes as `(audio, subtitle, subtitle_file)`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TvTracks {
     /// The audio track's place among the file's audio tracks, -1 for none.
@@ -250,8 +250,9 @@ pub fn tv_subtitle_style(settings: &crate::settings::Settings) -> glib::Variant 
     style.end()
 }
 
-/// `StartPlayer`'s arguments: with the tracks and subtitle style for
-/// [`PLAYER_API_TRACKS`], without them for [`PLAYER_API_PLAIN`].
+/// The start method's arguments: `StartPlayerWithTracks`'s, with the tracks
+/// and subtitle style, for [`PLAYER_API_TRACKS`]; `StartPlayer`'s without
+/// them for [`PLAYER_API_PLAIN`].
 fn start_player_args(
     receiver: &str,
     paths: &[String],
@@ -309,7 +310,7 @@ impl State {
 pub struct Client {
     proxy: gio::DBusProxy,
     daemon_owner: String,
-    /// The daemon's `StartPlayer` takes the tracks.
+    /// The daemon has `StartPlayerWithTracks`.
     sends_tracks: bool,
 }
 
@@ -538,9 +539,14 @@ impl Client {
                 &crate::i18n::i18n("Select between 1 and 1000 files"),
             ));
         }
+        let method = if self.sends_tracks {
+            "StartPlayerWithTracks"
+        } else {
+            "StartPlayer"
+        };
         let reply = self
             .call(
-                "StartPlayer",
+                method,
                 Some(&start_player_args(
                     receiver,
                     paths,
@@ -609,7 +615,7 @@ mod tests {
         }
     }
 
-    /// Oracle: BigNetScreen's `StartPlayer` contract, which counts places
+    /// Oracle: BigNetScreen's `StartPlayerWithTracks` contract, which counts places
     /// among the file's own tracks of each type.
     #[test]
     fn tracks_sent_are_the_ones_playing() {
@@ -656,7 +662,7 @@ mod tests {
         // and catching up with a TV leaves such a file's sound alone.
         assert_eq!(TvTracks::chosen(&[], -1, -1), TvTracks::default());
         assert_eq!(TvTracks::default().ids(&[]), (None, Some(-1)));
-        // A subtitle file the TV cannot draw is not named: StartPlayer
+        // A subtitle file the TV cannot draw is not named: StartPlayerWithTracks
         // would refuse the start.
         let lyrics = [
             track("audio", 1, true, ""),
@@ -671,8 +677,8 @@ mod tests {
         );
     }
 
-    /// Oracle: the `StartPlayer` signatures of BigNetScreen's PlayerApi 2
-    /// and 4 (`dbus.rs`).
+    /// Oracle: the signatures of BigNetScreen's `StartPlayer` and
+    /// `StartPlayerWithTracks` (`dbus.rs`).
     #[test]
     fn tracks_only_to_track_daemons() {
         let paths = ["/films/film.mkv".to_string()];
