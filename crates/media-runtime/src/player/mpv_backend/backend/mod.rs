@@ -572,9 +572,16 @@ fn next_event(
                 poll.audio_reconfigured = true;
             }
             MpvEvent::PropertyChange(VOLUME_PROPERTIES) => poll.volume_changed = true,
+            // Between two files the list is empty, and FileLoaded reports the
+            // next one. A list read later in the same pass replaces the one
+            // FileLoaded left pending, so the newest arrives last.
             MpvEvent::PropertyChange(TRACK_PROPERTIES) => {
-                if let Ok(tracks) = MpvBackend::get_track_list_locked(mpv) {
-                    return Some(PlayerEvent::TracksChanged(tracks));
+                if let Ok(tracks) = MpvBackend::get_track_list_locked(mpv)
+                    && !tracks.is_empty()
+                {
+                    poll.pending
+                        .retain(|event| !matches!(event, PlayerEvent::TracksChanged(_)));
+                    poll.pending.push(PlayerEvent::TracksChanged(tracks));
                 }
             }
             MpvEvent::PropertyChange(_) => poll.state_changed = true,

@@ -549,3 +549,40 @@ fn negative_track_id_disables_track() {
     backend.set_subtitle_track(-1);
     assert_eq!((track("aid"), track("sid")), ("no".into(), "no".into()));
 }
+
+/// A picture's player reports a file's tracks again only once it holds them,
+/// never the empty list mpv has between two files.
+#[test]
+fn reload_reports_no_empty_tracks() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let mpv = MpvClient::with_initializer(|init| {
+        init.set_option("vo", "null")?;
+        init.set_option("ao", "null")
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-reload", "test-reload", false);
+    let mut all = Vec::new();
+    for _ in 0..2 {
+        let mut seen = Vec::new();
+        backend.load_file(&input, TargetSource::Person);
+        wait_for_event(&rx, &mut seen, "file loaded", |e| {
+            matches!(e, PlayerEvent::FileLoaded(_))
+        });
+        wait_for_event(
+            &rx,
+            &mut seen,
+            "tracks",
+            |e| matches!(e, PlayerEvent::TracksChanged(tracks) if !tracks.is_empty()),
+        );
+        all.append(&mut seen);
+    }
+    std::thread::sleep(Duration::from_millis(200));
+    all.extend(std::iter::from_fn(|| rx.try_recv().ok()));
+    assert!(
+        !all.iter()
+            .any(|e| matches!(e, PlayerEvent::TracksChanged(tracks) if tracks.is_empty())),
+        "{all:?}"
+    );
+}
