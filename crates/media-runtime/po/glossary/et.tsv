@@ -21,7 +21,6 @@ Video Output	Videoväljund	catalog
 Audio Output	Heliväljund	catalog
 sidebar	külgriba	catalog: Toggle playlist sidebar
 lyrics	laulusõnad	catalog: Lyrics
-web remote	veebikaugjuhtimine	catalog: Web Remote
 scan	skannimine	catalog: Scanning library…
 register	formal plural imperative in messages, singular imperative on buttons	catalog: Lohistage / Laadi episoodid alla
 Return (key)	Enter	gtk40 keyboard label

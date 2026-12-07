@@ -20,7 +20,6 @@ Video Output	Videotulostus	catalog
 Audio Output	Äänitulostus	catalog
 sidebar	sivupalkki	catalog: Toggle playlist sidebar
 lyrics	sanoitukset	catalog: Lyrics
-web remote	verkkokauko-ohjain	catalog: Web Remote
 scan	tarkistus	catalog: Cancel scan, Scanning library…
 stream	virta	new
 Return (key)	Enter	common Finnish UI usage; gtk40 says Rivinvaihto
