@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -508,7 +508,6 @@ msgstr "Kesim zaman çizelgesi"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "Oynat"
 
@@ -516,7 +515,6 @@ msgstr "Oynat"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "Duraklat"
 
@@ -524,7 +522,6 @@ msgstr "Duraklat"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "Önceki"
 
@@ -532,7 +529,6 @@ msgstr "Önceki"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "Sonraki"
 
@@ -552,7 +548,6 @@ msgstr "Tekrarla"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Ses"
 
@@ -1198,11 +1193,6 @@ msgstr "Dönüştür…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "TV'de dinle"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "Akıllı telefon"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5866,116 +5856,6 @@ msgstr "İstasyon akış URL'si"
 msgid "Add"
 msgstr "Ekle"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Web uzaktan kumandası"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"Bu oynatıcıyı aynı ağdaki bir telefon veya tabletten denetlemek için açın. "
-"HTTP şifrelenmez: yalnızca güvendiğiniz özel bir ağda kullanın. Uzaktan "
-"kumandayı açmak için telefonun kamerasıyla QR kodunu tarayın."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Web uzaktan kumandasını etkinleştir"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "QR kodu"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "Web uzaktan kumandası kapalı."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"KDE Connect (Plasma, Android) veya GSConnect (GNOME) kuruluysa, "
-"eşleştirilmiş telefonunuz bu oynatıcı için ortam denetimlerini, parça "
-"bilgilerini ve ses düzeyini zaten gösterir — bizim tarafımızda ek kurulum "
-"gerekmez."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "Telefonunuza KDE Connect kurun"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"Bağlantıyı telefonun uygulama mağazasında açın. Bir kez eşleştirin — sonra "
-"ortam tuşları, bildirimler ve dosya paylaşımı iki yönlü çalışır."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "KDE Connect indirme sayfasını aç"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr "Yerel ağ bulunamadı. Bir ağa bağlanıp yeniden deneyin."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "Kodu telefonun kamerasıyla tarayın."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "Web uzaktan kumandası durdu: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "Sunucu başlatılamadı"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "tr"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "Uzaktan kumanda"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "Ortam"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "Oynatma ilerlemesi"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "Bağlanıyor…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "Bilgisayarınıza bağlandı"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "Bağlantı kesildi. Ağı denetleyin ve oynatıcıyı açık tutun."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"Yalnızca güvenilir bir yerel ağda kullanın. Bu HTTP bağlantısı "
-"şifrelenmemiştir."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "İşaretle"
@@ -6016,6 +5896,98 @@ msgstr "Kesim zamanlarını düzenle"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Bu kesimi kaldır"
+
+#~ msgid "Smartphone"
+#~ msgstr "Akıllı telefon"
+
+#~ msgid "Web Remote"
+#~ msgstr "Web uzaktan kumandası"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "Bu oynatıcıyı aynı ağdaki bir telefon veya tabletten denetlemek için "
+#~ "açın. HTTP şifrelenmez: yalnızca güvendiğiniz özel bir ağda kullanın. "
+#~ "Uzaktan kumandayı açmak için telefonun kamerasıyla QR kodunu tarayın."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Web uzaktan kumandasını etkinleştir"
+
+#~ msgid "QR Code"
+#~ msgstr "QR kodu"
+
+#~ msgid "Web remote is off."
+#~ msgstr "Web uzaktan kumandası kapalı."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "KDE Connect (Plasma, Android) veya GSConnect (GNOME) kuruluysa, "
+#~ "eşleştirilmiş telefonunuz bu oynatıcı için ortam denetimlerini, parça "
+#~ "bilgilerini ve ses düzeyini zaten gösterir — bizim tarafımızda ek kurulum "
+#~ "gerekmez."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "Telefonunuza KDE Connect kurun"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "Bağlantıyı telefonun uygulama mağazasında açın. Bir kez eşleştirin — "
+#~ "sonra ortam tuşları, bildirimler ve dosya paylaşımı iki yönlü çalışır."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "KDE Connect indirme sayfasını aç"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr "Yerel ağ bulunamadı. Bir ağa bağlanıp yeniden deneyin."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "Kodu telefonun kamerasıyla tarayın."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "Web uzaktan kumandası durdu: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "Sunucu başlatılamadı"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "tr"
+
+#~ msgid "Remote Control"
+#~ msgstr "Uzaktan kumanda"
+
+#~ msgid "Media"
+#~ msgstr "Ortam"
+
+#~ msgid "Playback progress"
+#~ msgstr "Oynatma ilerlemesi"
+
+#~ msgid "Connecting…"
+#~ msgstr "Bağlanıyor…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "Bilgisayarınıza bağlandı"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "Bağlantı kesildi. Ağı denetleyin ve oynatıcıyı açık tutun."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "Yalnızca güvenilir bir yerel ağda kullanın. Bu HTTP bağlantısı "
+#~ "şifrelenmemiştir."
 
 #, fuzzy
 #~ msgid "Audio Options"

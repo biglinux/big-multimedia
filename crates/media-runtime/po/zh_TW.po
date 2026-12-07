@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -500,7 +500,6 @@ msgstr "片段時間軸"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "播放"
 
@@ -508,7 +507,6 @@ msgstr "播放"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "暫停"
 
@@ -516,7 +514,6 @@ msgstr "暫停"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "上一個"
 
@@ -524,7 +521,6 @@ msgstr "上一個"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "下一個"
 
@@ -544,7 +540,6 @@ msgstr "重複播放"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "音量"
 
@@ -1169,11 +1164,6 @@ msgstr "轉換…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "在電視上收聽"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "智慧型手機"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5733,111 +5723,6 @@ msgstr "電台串流 URL"
 msgid "Add"
 msgstr "加入"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "網頁遙控"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"開啟後，可用同一網路中的手機或平板電腦控制此播放器。HTTP 未加密：請僅在可信任"
-"的私人網路中使用。用手機相機掃描 QR 碼即可開啟遙控頁面。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "啟用網頁遙控"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "QR 碼"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "網頁遙控已關閉。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"如果您已安裝 KDE Connect（Plasma、Android）或 GSConnect（GNOME），已配對的手"
-"機就會顯示此播放器的媒體控制、曲目資訊和音量——無需我們這邊做任何額外設定。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "在手機上安裝 KDE Connect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"在手機的應用程式商店中開啟該連結。只需配對一次，之後媒體鍵、通知和檔案分享即"
-"可雙向使用。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "開啟 KDE Connect 下載頁面"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr "找不到區域網路。請連上網路後再試一次。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "用手機相機掃描 QR 碼。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "網頁遙控已停止：{error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "無法啟動伺服器"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "zh-TW"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "遙控器"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "媒體"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "播放進度"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "正在連線…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "已連線到您的電腦"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "連線已中斷。請檢查網路並保持播放器開啟。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr "僅在可信任的區域網路中使用。此 HTTP 連線未加密。"
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "標記"
@@ -5878,6 +5763,94 @@ msgstr "編輯片段時間"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "移除此片段"
+
+#~ msgid "Smartphone"
+#~ msgstr "智慧型手機"
+
+#~ msgid "Web Remote"
+#~ msgstr "網頁遙控"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "開啟後，可用同一網路中的手機或平板電腦控制此播放器。HTTP 未加密：請僅在可"
+#~ "信任的私人網路中使用。用手機相機掃描 QR 碼即可開啟遙控頁面。"
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "啟用網頁遙控"
+
+#~ msgid "QR Code"
+#~ msgstr "QR 碼"
+
+#~ msgid "Web remote is off."
+#~ msgstr "網頁遙控已關閉。"
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "如果您已安裝 KDE Connect（Plasma、Android）或 GSConnect（GNOME），已配對的"
+#~ "手機就會顯示此播放器的媒體控制、曲目資訊和音量——無需我們這邊做任何額外設"
+#~ "定。"
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "在手機上安裝 KDE Connect"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "在手機的應用程式商店中開啟該連結。只需配對一次，之後媒體鍵、通知和檔案分享"
+#~ "即可雙向使用。"
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "開啟 KDE Connect 下載頁面"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr "找不到區域網路。請連上網路後再試一次。"
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "用手機相機掃描 QR 碼。"
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "網頁遙控已停止：{error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "無法啟動伺服器"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "zh-TW"
+
+#~ msgid "Remote Control"
+#~ msgstr "遙控器"
+
+#~ msgid "Media"
+#~ msgstr "媒體"
+
+#~ msgid "Playback progress"
+#~ msgstr "播放進度"
+
+#~ msgid "Connecting…"
+#~ msgstr "正在連線…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "已連線到您的電腦"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "連線已中斷。請檢查網路並保持播放器開啟。"
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr "僅在可信任的區域網路中使用。此 HTTP 連線未加密。"
 
 #, fuzzy
 #~ msgid "Audio Options"

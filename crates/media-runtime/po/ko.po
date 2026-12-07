@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -506,7 +506,6 @@ msgstr "구간 타임라인"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "재생"
 
@@ -514,7 +513,6 @@ msgstr "재생"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "일시 정지"
 
@@ -522,7 +520,6 @@ msgstr "일시 정지"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "이전"
 
@@ -530,7 +527,6 @@ msgstr "이전"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "다음"
 
@@ -550,7 +546,6 @@ msgstr "반복"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "볼륨"
 
@@ -1188,11 +1183,6 @@ msgstr "변환…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "TV에서 듣기"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "스마트폰"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5820,116 +5810,6 @@ msgstr "방송국 스트림 URL"
 msgid "Add"
 msgstr "추가"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "웹 리모컨"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"같은 네트워크의 휴대폰이나 태블릿에서 이 플레이어를 제어하려면 켜세요. HTTP"
-"는 암호화되지 않으므로 신뢰할 수 있는 사설 네트워크에서만 사용하세요. 휴대폰 "
-"카메라로 QR 코드를 스캔하면 리모컨이 열립니다."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "웹 리모컨 사용"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "QR 코드"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "웹 리모컨이 꺼져 있습니다."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"KDE Connect(Plasma, Android) 또는 GSConnect(GNOME)가 설치되어 있으면 페어링"
-"된 휴대폰에 이 플레이어의 미디어 컨트롤, 트랙 정보, 볼륨이 이미 표시됩니다. "
-"이쪽에서 따로 설정할 필요는 없습니다."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "휴대폰에 KDE Connect 설치"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"휴대폰의 앱 스토어에서 링크를 여세요. 한 번 페어링하면 미디어 키, 알림, 파일 "
-"공유가 양방향으로 작동합니다."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "KDE Connect 다운로드 페이지 열기"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"로컬 네트워크를 찾을 수 없습니다. 네트워크에 연결한 다음 다시 시도하세요."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "휴대폰 카메라로 코드를 스캔하세요."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "웹 리모컨이 중지되었습니다: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "서버를 시작할 수 없습니다"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "ko"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "리모컨"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "미디어"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "재생 진행률"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "연결 중…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "컴퓨터에 연결됨"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "연결이 끊어졌습니다. 네트워크를 확인하고 플레이어를 열어 두세요."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"신뢰할 수 있는 로컬 네트워크에서만 사용하세요. 이 HTTP 연결은 암호화되지 않습"
-"니다."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "표시"
@@ -5970,6 +5850,98 @@ msgstr "구간 시간 편집"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "이 구간 제거"
+
+#~ msgid "Smartphone"
+#~ msgstr "스마트폰"
+
+#~ msgid "Web Remote"
+#~ msgstr "웹 리모컨"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "같은 네트워크의 휴대폰이나 태블릿에서 이 플레이어를 제어하려면 켜세요. "
+#~ "HTTP는 암호화되지 않으므로 신뢰할 수 있는 사설 네트워크에서만 사용하세요. "
+#~ "휴대폰 카메라로 QR 코드를 스캔하면 리모컨이 열립니다."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "웹 리모컨 사용"
+
+#~ msgid "QR Code"
+#~ msgstr "QR 코드"
+
+#~ msgid "Web remote is off."
+#~ msgstr "웹 리모컨이 꺼져 있습니다."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "KDE Connect(Plasma, Android) 또는 GSConnect(GNOME)가 설치되어 있으면 페어"
+#~ "링된 휴대폰에 이 플레이어의 미디어 컨트롤, 트랙 정보, 볼륨이 이미 표시됩니"
+#~ "다. 이쪽에서 따로 설정할 필요는 없습니다."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "휴대폰에 KDE Connect 설치"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "휴대폰의 앱 스토어에서 링크를 여세요. 한 번 페어링하면 미디어 키, 알림, 파"
+#~ "일 공유가 양방향으로 작동합니다."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "KDE Connect 다운로드 페이지 열기"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "로컬 네트워크를 찾을 수 없습니다. 네트워크에 연결한 다음 다시 시도하세요."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "휴대폰 카메라로 코드를 스캔하세요."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "웹 리모컨이 중지되었습니다: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "서버를 시작할 수 없습니다"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "ko"
+
+#~ msgid "Remote Control"
+#~ msgstr "리모컨"
+
+#~ msgid "Media"
+#~ msgstr "미디어"
+
+#~ msgid "Playback progress"
+#~ msgstr "재생 진행률"
+
+#~ msgid "Connecting…"
+#~ msgstr "연결 중…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "컴퓨터에 연결됨"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "연결이 끊어졌습니다. 네트워크를 확인하고 플레이어를 열어 두세요."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "신뢰할 수 있는 로컬 네트워크에서만 사용하세요. 이 HTTP 연결은 암호화되지 "
+#~ "않습니다."
 
 #, fuzzy
 #~ msgid "Audio Options"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -514,7 +514,6 @@ msgstr "Шкала обрізання"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "Відтворити"
 
@@ -522,7 +521,6 @@ msgstr "Відтворити"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "Пауза"
 
@@ -530,7 +528,6 @@ msgstr "Пауза"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "Попередній"
 
@@ -538,7 +535,6 @@ msgstr "Попередній"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "Наступний"
 
@@ -558,7 +554,6 @@ msgstr "Повтор"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Гучність"
 
@@ -1217,11 +1212,6 @@ msgstr "Перетворити…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Слухати на телевізорі"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "Смартфон"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5941,118 +5931,6 @@ msgstr "URL потоку станції"
 msgid "Add"
 msgstr "Додати"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Вебпульт"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"Увімкніть, щоб керувати цим програвачем із телефона чи планшета в тій самій "
-"мережі. HTTP не шифрується: використовуйте лише довірену приватну мережу. "
-"Відскануйте QR-код камерою телефона, щоб відкрити пульт."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Увімкнути вебпульт"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "QR-код"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "Вебпульт вимкнено."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"Якщо у вас встановлено KDE Connect (Plasma, Android) або GSConnect (GNOME), "
-"ваш сполучений телефон уже показує елементи керування медіа, відомості про "
-"доріжку та гучність цього програвача — з нашого боку додаткове налаштування "
-"не потрібне."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "Встановіть KDE Connect на телефон"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"Відкрийте посилання в магазині застосунків телефона. Виконайте сполучення "
-"один раз — після цього медіаклавіші, сповіщення та обмін файлами працюють в "
-"обидва боки."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "Відкрити сторінку завантаження KDE Connect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"Локальну мережу не знайдено. Під’єднайтеся до мережі і повторіть спробу."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "Відскануйте код камерою телефона."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "Вебпульт зупинено: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "Не вдалося запустити сервер"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "uk"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "Пульт керування"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "Мультимедіа"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "Хід відтворення"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "З’єднання…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "З’єднано з вашим комп’ютером"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "З’єднання втрачено. Перевірте мережу й не закривайте програвач."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"Використовуйте лише в довіреній локальній мережі. Це HTTP-з’єднання не "
-"шифрується."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Позначити"
@@ -6093,6 +5971,100 @@ msgstr "Змінити час фрагментів"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Вилучити цей фрагмент"
+
+#~ msgid "Smartphone"
+#~ msgstr "Смартфон"
+
+#~ msgid "Web Remote"
+#~ msgstr "Вебпульт"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "Увімкніть, щоб керувати цим програвачем із телефона чи планшета в тій "
+#~ "самій мережі. HTTP не шифрується: використовуйте лише довірену приватну "
+#~ "мережу. Відскануйте QR-код камерою телефона, щоб відкрити пульт."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Увімкнути вебпульт"
+
+#~ msgid "QR Code"
+#~ msgstr "QR-код"
+
+#~ msgid "Web remote is off."
+#~ msgstr "Вебпульт вимкнено."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "Якщо у вас встановлено KDE Connect (Plasma, Android) або GSConnect "
+#~ "(GNOME), ваш сполучений телефон уже показує елементи керування медіа, "
+#~ "відомості про доріжку та гучність цього програвача — з нашого боку "
+#~ "додаткове налаштування не потрібне."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "Встановіть KDE Connect на телефон"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "Відкрийте посилання в магазині застосунків телефона. Виконайте сполучення "
+#~ "один раз — після цього медіаклавіші, сповіщення та обмін файлами працюють "
+#~ "в обидва боки."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "Відкрити сторінку завантаження KDE Connect"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "Локальну мережу не знайдено. Під’єднайтеся до мережі і повторіть спробу."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "Відскануйте код камерою телефона."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "Вебпульт зупинено: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "Не вдалося запустити сервер"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "uk"
+
+#~ msgid "Remote Control"
+#~ msgstr "Пульт керування"
+
+#~ msgid "Media"
+#~ msgstr "Мультимедіа"
+
+#~ msgid "Playback progress"
+#~ msgstr "Хід відтворення"
+
+#~ msgid "Connecting…"
+#~ msgstr "З’єднання…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "З’єднано з вашим комп’ютером"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "З’єднання втрачено. Перевірте мережу й не закривайте програвач."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "Використовуйте лише в довіреній локальній мережі. Це HTTP-з’єднання не "
+#~ "шифрується."
 
 #, fuzzy
 #~ msgid "Audio Options"

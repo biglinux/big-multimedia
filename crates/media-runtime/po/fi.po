@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -510,7 +510,6 @@ msgstr "Leikkausten aikajana"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "Toista"
 
@@ -518,7 +517,6 @@ msgstr "Toista"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "Tauko"
 
@@ -526,7 +524,6 @@ msgstr "Tauko"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "Edellinen"
 
@@ -534,7 +531,6 @@ msgstr "Edellinen"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "Seuraava"
 
@@ -554,7 +550,6 @@ msgstr "Toista uudelleen"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Äänenvoimakkuus"
 
@@ -1204,11 +1199,6 @@ msgstr "Muunna…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Kuuntele televisiossa"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "Älypuhelin"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5898,115 +5888,6 @@ msgstr "Aseman suoratoisto-URL"
 msgid "Add"
 msgstr "Lisää"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Verkkokauko-ohjain"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"Ota käyttöön ohjataksesi tätä soitinta puhelimesta tai tabletista samassa "
-"verkossa. HTTP ei ole salattu: käytä vain luotettua yksityistä verkkoa. Avaa "
-"kauko-ohjain skannaamalla QR-koodi puhelimen kameralla."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Ota verkkokauko-ohjain käyttöön"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "QR-koodi"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "Verkkokauko-ohjain on pois käytöstä."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"Jos KDE Connect (Plasma, Android) tai GSConnect (GNOME) on asennettu, "
-"pariliitetty puhelimesi näyttää jo median ohjaimet, kappaletiedot ja "
-"äänenvoimakkuuden tälle soittimelle – meidän puolellamme ei tarvita "
-"lisäasetuksia."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "Asenna KDE Connect puhelimeesi"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"Avaa linkki puhelimen sovelluskaupassa. Muodosta pariliitos kerran – sen "
-"jälkeen mediapainikkeet, ilmoitukset ja tiedostojen jako toimivat molempiin "
-"suuntiin."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "Avaa KDE Connectin lataussivu"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr "Paikallista verkkoa ei löytynyt. Yhdistä verkkoon ja yritä uudelleen."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "Skannaa koodi puhelimen kameralla."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "Verkkokauko-ohjain pysähtyi: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "Palvelinta ei voitu käynnistää"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "fi"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "Kaukosäädin"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "Media"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "Toiston edistyminen"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "Yhdistetään…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "Yhdistetty tietokoneeseesi"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "Yhteys katkesi. Tarkista verkko ja pidä soitin auki."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr "Käytä vain luotetussa lähiverkossa. Tämä HTTP-yhteys ei ole salattu."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Merkitse"
@@ -6047,6 +5928,99 @@ msgstr "Muokkaa leikkausaikoja"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Poista tämä leikkaus"
+
+#~ msgid "Smartphone"
+#~ msgstr "Älypuhelin"
+
+#~ msgid "Web Remote"
+#~ msgstr "Verkkokauko-ohjain"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "Ota käyttöön ohjataksesi tätä soitinta puhelimesta tai tabletista samassa "
+#~ "verkossa. HTTP ei ole salattu: käytä vain luotettua yksityistä verkkoa. "
+#~ "Avaa kauko-ohjain skannaamalla QR-koodi puhelimen kameralla."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Ota verkkokauko-ohjain käyttöön"
+
+#~ msgid "QR Code"
+#~ msgstr "QR-koodi"
+
+#~ msgid "Web remote is off."
+#~ msgstr "Verkkokauko-ohjain on pois käytöstä."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "Jos KDE Connect (Plasma, Android) tai GSConnect (GNOME) on asennettu, "
+#~ "pariliitetty puhelimesi näyttää jo median ohjaimet, kappaletiedot ja "
+#~ "äänenvoimakkuuden tälle soittimelle – meidän puolellamme ei tarvita "
+#~ "lisäasetuksia."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "Asenna KDE Connect puhelimeesi"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "Avaa linkki puhelimen sovelluskaupassa. Muodosta pariliitos kerran – sen "
+#~ "jälkeen mediapainikkeet, ilmoitukset ja tiedostojen jako toimivat "
+#~ "molempiin suuntiin."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "Avaa KDE Connectin lataussivu"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "Paikallista verkkoa ei löytynyt. Yhdistä verkkoon ja yritä uudelleen."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "Skannaa koodi puhelimen kameralla."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "Verkkokauko-ohjain pysähtyi: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "Palvelinta ei voitu käynnistää"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "fi"
+
+#~ msgid "Remote Control"
+#~ msgstr "Kaukosäädin"
+
+#~ msgid "Media"
+#~ msgstr "Media"
+
+#~ msgid "Playback progress"
+#~ msgstr "Toiston edistyminen"
+
+#~ msgid "Connecting…"
+#~ msgstr "Yhdistetään…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "Yhdistetty tietokoneeseesi"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "Yhteys katkesi. Tarkista verkko ja pidä soitin auki."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "Käytä vain luotetussa lähiverkossa. Tämä HTTP-yhteys ei ole salattu."
 
 #, fuzzy
 #~ msgid "Audio Options"

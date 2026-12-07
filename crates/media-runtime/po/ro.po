@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -512,7 +512,6 @@ msgstr "Cronologia tăierilor"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "Redă"
 
@@ -520,7 +519,6 @@ msgstr "Redă"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "Pauză"
 
@@ -528,7 +526,6 @@ msgstr "Pauză"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "Anterior"
 
@@ -536,7 +533,6 @@ msgstr "Anterior"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "Următor"
 
@@ -556,7 +552,6 @@ msgstr "Repetare"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Volum"
 
@@ -1218,11 +1213,6 @@ msgstr "Convertește…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Ascultă pe un televizor"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "Smartphone"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5961,120 +5951,6 @@ msgstr "URL-ul fluxului postului"
 msgid "Add"
 msgstr "Adaugă"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Telecomandă web"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"Activați pentru a controla acest player de pe un telefon sau o tabletă din "
-"aceeași rețea. HTTP nu este criptat: folosiți doar o rețea privată de "
-"încredere. Scanați codul QR cu camera telefonului pentru a deschide "
-"telecomanda."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Activează telecomanda web"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "Cod QR"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "Telecomanda web este dezactivată."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"Dacă aveți instalat KDE Connect (Plasma, Android) sau GSConnect (GNOME), "
-"telefonul asociat afișează deja comenzi media, informații despre piesă și "
-"volum pentru acest player - nu este nevoie de nicio configurare suplimentară "
-"din partea noastră."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "Instalați KDE Connect pe telefon"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"Deschideți linkul în magazinul de aplicații al telefonului. Asociați o "
-"singură dată - apoi tastele media, notificările și partajarea fișierelor "
-"funcționează în ambele sensuri."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "Deschide pagina de descărcare KDE Connect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"Nu s-a găsit nicio rețea locală. Conectați-vă la o rețea și încercați din "
-"nou."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "Scanați codul cu camera telefonului."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "Telecomanda web s-a oprit: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "Serverul nu a putut porni"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "ro"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "Telecomandă"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "Media"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "Progresul redării"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "Se conectează…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "Conectat la calculatorul dvs."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "Deconectat. Verificați rețeaua și lăsați playerul deschis."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"Folosiți numai într-o rețea locală de încredere. Această conexiune HTTP nu "
-"este criptată."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Marchează"
@@ -6115,6 +5991,102 @@ msgstr "Editează timpii tăierii"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Elimină această tăiere"
+
+#~ msgid "Smartphone"
+#~ msgstr "Smartphone"
+
+#~ msgid "Web Remote"
+#~ msgstr "Telecomandă web"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "Activați pentru a controla acest player de pe un telefon sau o tabletă "
+#~ "din aceeași rețea. HTTP nu este criptat: folosiți doar o rețea privată de "
+#~ "încredere. Scanați codul QR cu camera telefonului pentru a deschide "
+#~ "telecomanda."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Activează telecomanda web"
+
+#~ msgid "QR Code"
+#~ msgstr "Cod QR"
+
+#~ msgid "Web remote is off."
+#~ msgstr "Telecomanda web este dezactivată."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "Dacă aveți instalat KDE Connect (Plasma, Android) sau GSConnect (GNOME), "
+#~ "telefonul asociat afișează deja comenzi media, informații despre piesă și "
+#~ "volum pentru acest player - nu este nevoie de nicio configurare "
+#~ "suplimentară din partea noastră."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "Instalați KDE Connect pe telefon"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "Deschideți linkul în magazinul de aplicații al telefonului. Asociați o "
+#~ "singură dată - apoi tastele media, notificările și partajarea fișierelor "
+#~ "funcționează în ambele sensuri."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "Deschide pagina de descărcare KDE Connect"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "Nu s-a găsit nicio rețea locală. Conectați-vă la o rețea și încercați din "
+#~ "nou."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "Scanați codul cu camera telefonului."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "Telecomanda web s-a oprit: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "Serverul nu a putut porni"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "ro"
+
+#~ msgid "Remote Control"
+#~ msgstr "Telecomandă"
+
+#~ msgid "Media"
+#~ msgstr "Media"
+
+#~ msgid "Playback progress"
+#~ msgstr "Progresul redării"
+
+#~ msgid "Connecting…"
+#~ msgstr "Se conectează…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "Conectat la calculatorul dvs."
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "Deconectat. Verificați rețeaua și lăsați playerul deschis."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "Folosiți numai într-o rețea locală de încredere. Această conexiune HTTP "
+#~ "nu este criptată."
 
 #, fuzzy
 #~ msgid "Audio Options"

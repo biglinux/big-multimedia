@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -510,7 +510,6 @@ msgstr "カットのタイムライン"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "再生"
 
@@ -518,7 +517,6 @@ msgstr "再生"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "一時停止"
 
@@ -526,7 +524,6 @@ msgstr "一時停止"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "前へ"
 
@@ -534,7 +531,6 @@ msgstr "前へ"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "次へ"
 
@@ -554,7 +550,6 @@ msgstr "リピート"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "音量"
 
@@ -1206,11 +1201,6 @@ msgstr "変換…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "TV で聴く"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "スマートフォン"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5889,121 +5879,6 @@ msgstr "ステーションのストリーム URL"
 msgid "Add"
 msgstr "追加"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Web リモコン"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"同じネットワーク上のスマートフォンやタブレットからこのプレーヤーを操作するに"
-"は、オンにしてください。HTTP は暗号化されません。信頼できるプライベートネット"
-"ワークでのみ使用してください。スマートフォンのカメラで QR コードを読み取る"
-"と、リモコンが開きます。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Web リモコンを有効にする"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "QR コード"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "Web リモコンはオフです。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"KDE Connect (Plasma、Android) または GSConnect (GNOME) をインストールしている"
-"場合、ペアリング済みのスマートフォンにこのプレーヤーのメディアコントロール、"
-"トラック情報、音量がすでに表示されます。こちら側で追加の設定は必要ありませ"
-"ん。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "スマートフォンに KDE Connect をインストール"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"スマートフォンのアプリストアでリンクを開いてください。一度ペアリングすれば、"
-"メディアキー、通知、ファイル共有が双方向で使えます。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "KDE Connect のダウンロードページを開く"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"ローカルネットワークが見つかりません。ネットワークに接続して再試行してくださ"
-"い。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "スマートフォンのカメラでコードを読み取ってください。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "Web リモコンが停止しました: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "サーバーを起動できませんでした"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "ja"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "リモコン"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "メディア"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "再生の進行状況"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "接続中…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "コンピューターに接続しました"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr ""
-"接続が切れました。ネットワークを確認し、プレーヤーを開いたままにしてくださ"
-"い。"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"信頼できるローカルネットワークでのみ使用してください。この HTTP 接続は暗号化"
-"されていません。"
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "マーク"
@@ -6044,6 +5919,103 @@ msgstr "カットの時間を編集"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "このカットを削除"
+
+#~ msgid "Smartphone"
+#~ msgstr "スマートフォン"
+
+#~ msgid "Web Remote"
+#~ msgstr "Web リモコン"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "同じネットワーク上のスマートフォンやタブレットからこのプレーヤーを操作する"
+#~ "には、オンにしてください。HTTP は暗号化されません。信頼できるプライベート"
+#~ "ネットワークでのみ使用してください。スマートフォンのカメラで QR コードを読"
+#~ "み取ると、リモコンが開きます。"
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Web リモコンを有効にする"
+
+#~ msgid "QR Code"
+#~ msgstr "QR コード"
+
+#~ msgid "Web remote is off."
+#~ msgstr "Web リモコンはオフです。"
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "KDE Connect (Plasma、Android) または GSConnect (GNOME) をインストールして"
+#~ "いる場合、ペアリング済みのスマートフォンにこのプレーヤーのメディアコント"
+#~ "ロール、トラック情報、音量がすでに表示されます。こちら側で追加の設定は必要"
+#~ "ありません。"
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "スマートフォンに KDE Connect をインストール"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "スマートフォンのアプリストアでリンクを開いてください。一度ペアリングすれ"
+#~ "ば、メディアキー、通知、ファイル共有が双方向で使えます。"
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "KDE Connect のダウンロードページを開く"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "ローカルネットワークが見つかりません。ネットワークに接続して再試行してくだ"
+#~ "さい。"
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "スマートフォンのカメラでコードを読み取ってください。"
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "Web リモコンが停止しました: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "サーバーを起動できませんでした"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "ja"
+
+#~ msgid "Remote Control"
+#~ msgstr "リモコン"
+
+#~ msgid "Media"
+#~ msgstr "メディア"
+
+#~ msgid "Playback progress"
+#~ msgstr "再生の進行状況"
+
+#~ msgid "Connecting…"
+#~ msgstr "接続中…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "コンピューターに接続しました"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr ""
+#~ "接続が切れました。ネットワークを確認し、プレーヤーを開いたままにしてくださ"
+#~ "い。"
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "信頼できるローカルネットワークでのみ使用してください。この HTTP 接続は暗号"
+#~ "化されていません。"
 
 #, fuzzy
 #~ msgid "Audio Options"

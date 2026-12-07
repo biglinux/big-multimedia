@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -514,7 +514,6 @@ msgstr "Χρονολόγιο αποκοπής"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "Αναπαραγωγή"
 
@@ -522,7 +521,6 @@ msgstr "Αναπαραγωγή"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "Παύση"
 
@@ -530,7 +528,6 @@ msgstr "Παύση"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "Προηγούμενο"
 
@@ -538,7 +535,6 @@ msgstr "Προηγούμενο"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "Επόμενο"
 
@@ -558,7 +554,6 @@ msgstr "Επανάληψη"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Ένταση"
 
@@ -1227,11 +1222,6 @@ msgstr "Μετατροπή…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Ακρόαση σε τηλεόραση"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "Smartphone"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5999,121 +5989,6 @@ msgstr "URL ροής σταθμού"
 msgid "Add"
 msgstr "Προσθήκη"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Απομακρυσμένος έλεγχος μέσω web"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"Ενεργοποιήστε το για να ελέγχετε αυτήν την εφαρμογή από κινητό ή tablet στο "
-"ίδιο δίκτυο. Το HTTP δεν είναι κρυπτογραφημένο: χρησιμοποιήστε το μόνο σε "
-"αξιόπιστο ιδιωτικό δίκτυο. Σαρώστε τον κωδικό QR με την κάμερα του κινητού "
-"για να ανοίξετε τον απομακρυσμένο έλεγχο."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Ενεργοποίηση απομακρυσμένου ελέγχου μέσω web"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "Κωδικός QR"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "Ο απομακρυσμένος έλεγχος μέσω web είναι απενεργοποιημένος."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"Αν έχετε εγκατεστημένο το KDE Connect (Plasma, Android) ή το GSConnect "
-"(GNOME), το συζευγμένο κινητό σας εμφανίζει ήδη στοιχεία ελέγχου πολυμέσων, "
-"πληροφορίες κομματιού και ένταση για αυτήν την εφαρμογή — δεν χρειάζεται "
-"καμία πρόσθετη ρύθμιση από τη δική μας πλευρά."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "Εγκαταστήστε το KDE Connect στο κινητό σας"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"Ανοίξτε τον σύνδεσμο στο κατάστημα εφαρμογών του κινητού. Κάντε σύζευξη μία "
-"φορά — μετά, τα πλήκτρα πολυμέσων, οι ειδοποιήσεις και η κοινή χρήση αρχείων "
-"λειτουργούν και προς τις δύο κατευθύνσεις."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "Άνοιγμα της σελίδας λήψης του KDE Connect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"Δεν βρέθηκε τοπικό δίκτυο. Συνδεθείτε σε ένα δίκτυο και δοκιμάστε ξανά."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "Σαρώστε τον κωδικό με την κάμερα του κινητού."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "Ο απομακρυσμένος έλεγχος μέσω web σταμάτησε: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "Δεν ήταν δυνατή η εκκίνηση του διακομιστή"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "el"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "Τηλεχειριστήριο"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "Πολυμέσα"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "Πρόοδος αναπαραγωγής"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "Σύνδεση…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "Συνδέθηκε στον υπολογιστή σας"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr ""
-"Η σύνδεση διακόπηκε. Ελέγξτε το δίκτυο και κρατήστε την εφαρμογή "
-"αναπαραγωγής ανοιχτή."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"Χρησιμοποιήστε μόνο σε αξιόπιστο τοπικό δίκτυο. Αυτή η σύνδεση HTTP δεν "
-"είναι κρυπτογραφημένη."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Σήμανση"
@@ -6154,6 +6029,103 @@ msgstr "Επεξεργασία χρόνων αποκοπής"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Αφαίρεση αυτής της αποκοπής"
+
+#~ msgid "Smartphone"
+#~ msgstr "Smartphone"
+
+#~ msgid "Web Remote"
+#~ msgstr "Απομακρυσμένος έλεγχος μέσω web"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "Ενεργοποιήστε το για να ελέγχετε αυτήν την εφαρμογή από κινητό ή tablet "
+#~ "στο ίδιο δίκτυο. Το HTTP δεν είναι κρυπτογραφημένο: χρησιμοποιήστε το "
+#~ "μόνο σε αξιόπιστο ιδιωτικό δίκτυο. Σαρώστε τον κωδικό QR με την κάμερα "
+#~ "του κινητού για να ανοίξετε τον απομακρυσμένο έλεγχο."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Ενεργοποίηση απομακρυσμένου ελέγχου μέσω web"
+
+#~ msgid "QR Code"
+#~ msgstr "Κωδικός QR"
+
+#~ msgid "Web remote is off."
+#~ msgstr "Ο απομακρυσμένος έλεγχος μέσω web είναι απενεργοποιημένος."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "Αν έχετε εγκατεστημένο το KDE Connect (Plasma, Android) ή το GSConnect "
+#~ "(GNOME), το συζευγμένο κινητό σας εμφανίζει ήδη στοιχεία ελέγχου "
+#~ "πολυμέσων, πληροφορίες κομματιού και ένταση για αυτήν την εφαρμογή — δεν "
+#~ "χρειάζεται καμία πρόσθετη ρύθμιση από τη δική μας πλευρά."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "Εγκαταστήστε το KDE Connect στο κινητό σας"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "Ανοίξτε τον σύνδεσμο στο κατάστημα εφαρμογών του κινητού. Κάντε σύζευξη "
+#~ "μία φορά — μετά, τα πλήκτρα πολυμέσων, οι ειδοποιήσεις και η κοινή χρήση "
+#~ "αρχείων λειτουργούν και προς τις δύο κατευθύνσεις."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "Άνοιγμα της σελίδας λήψης του KDE Connect"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "Δεν βρέθηκε τοπικό δίκτυο. Συνδεθείτε σε ένα δίκτυο και δοκιμάστε ξανά."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "Σαρώστε τον κωδικό με την κάμερα του κινητού."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "Ο απομακρυσμένος έλεγχος μέσω web σταμάτησε: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "Δεν ήταν δυνατή η εκκίνηση του διακομιστή"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "el"
+
+#~ msgid "Remote Control"
+#~ msgstr "Τηλεχειριστήριο"
+
+#~ msgid "Media"
+#~ msgstr "Πολυμέσα"
+
+#~ msgid "Playback progress"
+#~ msgstr "Πρόοδος αναπαραγωγής"
+
+#~ msgid "Connecting…"
+#~ msgstr "Σύνδεση…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "Συνδέθηκε στον υπολογιστή σας"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr ""
+#~ "Η σύνδεση διακόπηκε. Ελέγξτε το δίκτυο και κρατήστε την εφαρμογή "
+#~ "αναπαραγωγής ανοιχτή."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "Χρησιμοποιήστε μόνο σε αξιόπιστο τοπικό δίκτυο. Αυτή η σύνδεση HTTP δεν "
+#~ "είναι κρυπτογραφημένη."
 
 #, fuzzy
 #~ msgid "Audio Options"
