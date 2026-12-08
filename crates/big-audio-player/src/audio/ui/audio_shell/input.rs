@@ -143,8 +143,6 @@ pub enum AudioShellInput {
     TvChanged,
     /// A button of the TV strip.
     Tv(big_media_runtime::cast::tv::TvCardAction),
-    /// Open the smartphone web-remote dialog (main menu).
-    ShowSmartphone,
     /// An Appearance preference changed: apply the palette and re-evaluate the
     /// album-art background.
     AppearanceChanged,
@@ -168,12 +166,6 @@ pub enum AudioShellInput {
     /// Import finished → `usize` tracks were matched and added.
     /// Tracks saved, and whether a playlist was cut at its entry cap.
     PlaylistImported(Result<(usize, bool), String>),
-    /// A transport command from the smartphone remote (worker thread); reuses
-    /// the normal playback handler.
-    PlaybackRemote {
-        command: AudioPlaybackBarOutput,
-        permit: crate::audio::ui::smartphone_dialog::RemoteActionPermit,
-    },
     /// Open the sleep-timer dialog (main menu).
     ShowSleepTimer,
     /// Open preferences bound to this shell's actual playback engine.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -502,7 +502,6 @@ msgstr "ציר זמן הקטעים"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "ניגון"
 
@@ -510,7 +509,6 @@ msgstr "ניגון"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "השהיה"
 
@@ -518,7 +516,6 @@ msgstr "השהיה"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "הקודם"
 
@@ -526,7 +523,6 @@ msgstr "הקודם"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "הבא"
 
@@ -546,7 +542,6 @@ msgstr "חזרה"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "עוצמת קול"
 
@@ -1184,11 +1179,6 @@ msgstr "המרה…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "האזנה בטלוויזיה"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "סמארטפון"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5863,112 +5853,6 @@ msgstr "כתובת זרם התחנה"
 msgid "Add"
 msgstr "הוספה"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "שלט רחוק באינטרנט"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"הפעילו כדי לשלוט בנגן זה מטלפון או מטאבלט באותה רשת. HTTP אינו מוצפן: השתמשו "
-"רק ברשת פרטית מהימנה. סרקו את קוד ה-QR במצלמת הטלפון כדי לפתוח את השלט."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "הפעלת שלט רחוק באינטרנט"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "קוד QR"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "השלט הרחוק באינטרנט כבוי."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"אם מותקן אצלכם KDE Connect (Plasma, Android) או GSConnect (GNOME), הטלפון "
-"המצומד שלכם כבר מציג פקדי מדיה, פרטי רצועה ועוצמת קול עבור נגן זה — אין צורך "
-"בהגדרה נוספת מצדנו."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "התקינו את KDE Connect בטלפון שלכם"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"פתחו את הקישור בחנות האפליקציות של הטלפון. בצעו צימוד פעם אחת — ואז מקשי "
-"מדיה, התראות ושיתוף קבצים פועלים בשני הכיוונים."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "פתיחת דף ההורדה של KDE Connect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr "לא נמצאה רשת מקומית. התחברו לרשת ונסו שוב."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "סרקו את הקוד במצלמת הטלפון."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "השלט הרחוק באינטרנט נעצר: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "לא ניתן היה להפעיל את השרת"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "he"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "שלט רחוק"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "מדיה"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "התקדמות הניגון"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "מתחבר…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "מחובר למחשב שלכם"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "החיבור נותק. בדקו את הרשת והשאירו את הנגן פתוח."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr "השתמשו רק ברשת מקומית מהימנה. חיבור HTTP זה אינו מוצפן."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "סימון"
@@ -6009,6 +5893,95 @@ msgstr "עריכת זמני הקטע"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "הסרת קטע זה"
+
+#~ msgid "Smartphone"
+#~ msgstr "סמארטפון"
+
+#~ msgid "Web Remote"
+#~ msgstr "שלט רחוק באינטרנט"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "הפעילו כדי לשלוט בנגן זה מטלפון או מטאבלט באותה רשת. HTTP אינו מוצפן: "
+#~ "השתמשו רק ברשת פרטית מהימנה. סרקו את קוד ה-QR במצלמת הטלפון כדי לפתוח את "
+#~ "השלט."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "הפעלת שלט רחוק באינטרנט"
+
+#~ msgid "QR Code"
+#~ msgstr "קוד QR"
+
+#~ msgid "Web remote is off."
+#~ msgstr "השלט הרחוק באינטרנט כבוי."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "אם מותקן אצלכם KDE Connect (Plasma, Android) או GSConnect (GNOME), הטלפון "
+#~ "המצומד שלכם כבר מציג פקדי מדיה, פרטי רצועה ועוצמת קול עבור נגן זה — אין "
+#~ "צורך בהגדרה נוספת מצדנו."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "התקינו את KDE Connect בטלפון שלכם"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "פתחו את הקישור בחנות האפליקציות של הטלפון. בצעו צימוד פעם אחת — ואז מקשי "
+#~ "מדיה, התראות ושיתוף קבצים פועלים בשני הכיוונים."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "פתיחת דף ההורדה של KDE Connect"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr "לא נמצאה רשת מקומית. התחברו לרשת ונסו שוב."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "סרקו את הקוד במצלמת הטלפון."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "השלט הרחוק באינטרנט נעצר: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "לא ניתן היה להפעיל את השרת"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "he"
+
+#~ msgid "Remote Control"
+#~ msgstr "שלט רחוק"
+
+#~ msgid "Media"
+#~ msgstr "מדיה"
+
+#~ msgid "Playback progress"
+#~ msgstr "התקדמות הניגון"
+
+#~ msgid "Connecting…"
+#~ msgstr "מתחבר…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "מחובר למחשב שלכם"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "החיבור נותק. בדקו את הרשת והשאירו את הנגן פתוח."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr "השתמשו רק ברשת מקומית מהימנה. חיבור HTTP זה אינו מוצפן."
 
 #, fuzzy
 #~ msgid "Audio Options"

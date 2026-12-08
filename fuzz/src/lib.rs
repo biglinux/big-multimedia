@@ -1,66 +1,12 @@
 //! Fuzz target bodies, one per parser of outside bytes; each `fuzz_targets/`
 //! adapter calls one of them.
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-
-use big_media_app_core::remote_control::{RemoteHandlers, StatusSnapshot, fuzz_respond};
 use big_media_runtime::media::iptv::{
     MAX_PLAYLIST_ENTRIES, decode_playlist, parse_channel_list, parse_m3u_content,
 };
 use big_media_engines::url::{
     ListOrigin, accepts_list_entry, filename_from_url_path, is_http_url, redact_url,
 };
-
-const TOKEN: &str = "fuzz-token-0123456789";
-
-/// A LAN request reaches a playback action only through `POST /<token>/`, and
-/// no reply carries the token unless the request did.
-pub fn remote_request(data: &[u8]) {
-    let fired = Arc::new(AtomicBool::new(false));
-    let action = |fired: &Arc<AtomicBool>| {
-        let fired = Arc::clone(fired);
-        Arc::new(move || {
-            fired.store(true, Ordering::Relaxed);
-            true
-        })
-    };
-    let volume_fired = Arc::clone(&fired);
-    let handlers = RemoteHandlers {
-        play_pause: action(&fired),
-        next: action(&fired),
-        prev: action(&fired),
-        set_volume: Arc::new(move |_| {
-            volume_fired.store(true, Ordering::Relaxed);
-            true
-        }),
-        status: Arc::new(|| StatusSnapshot {
-            playing: false,
-            title: String::new(),
-            artist: String::new(),
-            position_s: 0.0,
-            duration_s: 0.0,
-            volume: 50.0,
-        }),
-    };
-    let reply = fuzz_respond(data, TOKEN, &handlers);
-    assert!(
-        reply.starts_with(b"HTTP/1.1 "),
-        "reply without a status line"
-    );
-    let has_token = |bytes: &[u8]| bytes.windows(TOKEN.len()).any(|w| w == TOKEN.as_bytes());
-    assert!(
-        !has_token(&reply) || has_token(data),
-        "reply leaked the token"
-    );
-    if fired.load(Ordering::Relaxed) {
-        let route = format!("POST /{TOKEN}/");
-        assert!(
-            data.starts_with(route.as_bytes()),
-            "action ran off the token route"
-        );
-    }
-}
 
 /// Every episode a feed keeps has an address a network list may name.
 pub fn podcast_feed(data: &[u8]) {

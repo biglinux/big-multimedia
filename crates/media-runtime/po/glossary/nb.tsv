@@ -20,7 +20,6 @@ Video Output	Videoutgang	catalog
 Audio Output	Lydutgang	catalog
 sidebar	sidefelt	catalog: Toggle playlist sidebar
 lyrics	sangtekst	catalog: Lyrics
-web remote	nettfjernkontroll	catalog: Web Remote
 scan	skanning	catalog: Cancel scan
 Top bar / Bottom bar	topplinje / bunnlinje	new
 Return (key)	Enter	gtk40 keyboard label

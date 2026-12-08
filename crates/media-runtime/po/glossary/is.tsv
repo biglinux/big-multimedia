@@ -21,7 +21,6 @@ Video Output	Myndúttak	catalog
 Audio Output	Hljóðúttak	catalog
 sidebar	hliðarstika	catalog: Toggle playlist sidebar
 lyrics	textar	catalog: Lyrics
-web remote	vefstýring	catalog: Web Remote
 scan	skönnun	catalog: Cancel scan
 Paused	Í hléi	new; Pause is Hlé in catalog
 Return (key)	Enter	gtk40 keyboard label

@@ -25,8 +25,5 @@ pub mod mpris;
 pub mod tray;
 pub mod widgets;
 
-#[cfg(feature = "remote-control")]
-#[doc(inline)]
-pub use big_media_app_core::remote_control;
 #[doc(inline)]
 pub use big_media_app_core::{files, recent_files, zone_layout};

@@ -20,7 +20,6 @@ Video Output	Videoutmatning	catalog
 Audio Output	Ljudutgång	catalog
 sidebar	sidopanel	catalog: Toggle playlist sidebar
 lyrics	sångtext	catalog: Lyrics
-web remote	webbfjärrkontroll	catalog: Web Remote
 scan	skanning	catalog: Cancel scan
 Return (key)	Retur	gtk40 keyboard label
 Left / Right (keys)	Vänster / Höger	gtk40 keyboard label; catalog Alt+Upp style

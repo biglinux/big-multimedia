@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -507,7 +507,6 @@ msgstr "Časová osa výstřihů"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "Přehrát"
 
@@ -515,7 +514,6 @@ msgstr "Přehrát"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "Pozastavit"
 
@@ -523,7 +521,6 @@ msgstr "Pozastavit"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "Předchozí"
 
@@ -531,7 +528,6 @@ msgstr "Předchozí"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "Další"
 
@@ -551,7 +547,6 @@ msgstr "Opakovat"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Hlasitost"
 
@@ -1209,11 +1204,6 @@ msgstr "Převést…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Poslouchat na televizi"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "Chytrý telefon"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5910,116 +5900,6 @@ msgstr "URL proudu stanice"
 msgid "Add"
 msgstr "Přidat"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Webové dálkové ovládání"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"Zapněte, abyste mohli tento přehrávač ovládat z telefonu nebo tabletu ve "
-"stejné síti. HTTP není šifrováno: používejte jen důvěryhodnou soukromou síť. "
-"Naskenujte QR kód fotoaparátem telefonu a otevřete dálkový ovladač."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Povolit webové dálkové ovládání"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "QR kód"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "Webové dálkové ovládání je vypnuto."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"Pokud máte nainstalovaný KDE Connect (Plasma, Android) nebo GSConnect "
-"(GNOME), váš spárovaný telefon již zobrazuje ovládání médií, informace o "
-"skladbě a hlasitost tohoto přehrávače — z naší strany není potřeba žádné "
-"další nastavení."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "Nainstalujte si KDE Connect do telefonu"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"Otevřete odkaz v obchodě s aplikacemi na telefonu. Spárujte jednou — poté "
-"fungují multimediální klávesy, oznámení a sdílení souborů oběma směry."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "Otevřít stránku stahování KDE Connect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"Nebyla nalezena žádná místní síť. Připojte se k síti a zkuste to znovu."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "Naskenujte kód fotoaparátem telefonu."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "Webové dálkové ovládání bylo zastaveno: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "Server se nepodařilo spustit"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "cs"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "Dálkové ovládání"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "Média"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "Průběh přehrávání"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "Připojování…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "Připojeno k vašemu počítači"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "Odpojeno. Zkontrolujte síť a nechte přehrávač otevřený."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"Používejte jen v důvěryhodné místní síti. Toto připojení HTTP není šifrované."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Označit"
@@ -6060,6 +5940,99 @@ msgstr "Upravit časy výstřihu"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Odebrat tento výstřih"
+
+#~ msgid "Smartphone"
+#~ msgstr "Chytrý telefon"
+
+#~ msgid "Web Remote"
+#~ msgstr "Webové dálkové ovládání"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "Zapněte, abyste mohli tento přehrávač ovládat z telefonu nebo tabletu ve "
+#~ "stejné síti. HTTP není šifrováno: používejte jen důvěryhodnou soukromou "
+#~ "síť. Naskenujte QR kód fotoaparátem telefonu a otevřete dálkový ovladač."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Povolit webové dálkové ovládání"
+
+#~ msgid "QR Code"
+#~ msgstr "QR kód"
+
+#~ msgid "Web remote is off."
+#~ msgstr "Webové dálkové ovládání je vypnuto."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "Pokud máte nainstalovaný KDE Connect (Plasma, Android) nebo GSConnect "
+#~ "(GNOME), váš spárovaný telefon již zobrazuje ovládání médií, informace o "
+#~ "skladbě a hlasitost tohoto přehrávače — z naší strany není potřeba žádné "
+#~ "další nastavení."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "Nainstalujte si KDE Connect do telefonu"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "Otevřete odkaz v obchodě s aplikacemi na telefonu. Spárujte jednou — poté "
+#~ "fungují multimediální klávesy, oznámení a sdílení souborů oběma směry."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "Otevřít stránku stahování KDE Connect"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "Nebyla nalezena žádná místní síť. Připojte se k síti a zkuste to znovu."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "Naskenujte kód fotoaparátem telefonu."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "Webové dálkové ovládání bylo zastaveno: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "Server se nepodařilo spustit"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "cs"
+
+#~ msgid "Remote Control"
+#~ msgstr "Dálkové ovládání"
+
+#~ msgid "Media"
+#~ msgstr "Média"
+
+#~ msgid "Playback progress"
+#~ msgstr "Průběh přehrávání"
+
+#~ msgid "Connecting…"
+#~ msgstr "Připojování…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "Připojeno k vašemu počítači"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "Odpojeno. Zkontrolujte síť a nechte přehrávač otevřený."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "Používejte jen v důvěryhodné místní síti. Toto připojení HTTP není "
+#~ "šifrované."
 
 #, fuzzy
 #~ msgid "Audio Options"

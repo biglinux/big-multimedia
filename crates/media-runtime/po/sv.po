@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -511,7 +511,6 @@ msgstr "Klipptidslinje"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "Spela upp"
 
@@ -519,7 +518,6 @@ msgstr "Spela upp"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "Paus"
 
@@ -527,7 +525,6 @@ msgstr "Paus"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "Föregående"
 
@@ -535,7 +532,6 @@ msgstr "Föregående"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "Nästa"
 
@@ -555,7 +551,6 @@ msgstr "Upprepa"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Volym"
 
@@ -1202,11 +1197,6 @@ msgstr "Konvertera…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Lyssna på en TV"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "Smartphone"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5887,116 +5877,6 @@ msgstr "Stationens ström-URL"
 msgid "Add"
 msgstr "Lägg till"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Webbfjärrkontroll"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"Aktivera för att styra den här spelaren från en telefon eller surfplatta i "
-"samma nätverk. HTTP är inte krypterat: använd bara ett betrott privat "
-"nätverk. Skanna QR-koden med telefonens kamera för att öppna fjärrkontrollen."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Aktivera webbfjärrkontroll"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "QR-kod"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "Webbfjärrkontrollen är av."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"Om du har KDE Connect (Plasma, Android) eller GSConnect (GNOME) installerat "
-"visar din parkopplade telefon redan mediekontroller, spårinformation och "
-"volym för den här spelaren – ingen extra konfiguration behövs från vår sida."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "Installera KDE Connect på din telefon"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"Öppna länken i telefonens appbutik. Parkoppla en gång – därefter fungerar "
-"mediatangenter, aviseringar och fildelning åt båda hållen."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "Öppna nedladdningssidan för KDE Connect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"Inget lokalt nätverk hittades. Anslut till ett nätverk och försök igen."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "Skanna koden med telefonens kamera."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "Webbfjärrkontrollen stoppades: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "Det gick inte att starta servern"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "sv"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "Fjärrkontroll"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "Media"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "Uppspelningsförlopp"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "Ansluter…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "Ansluten till din dator"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "Frånkopplad. Kontrollera nätverket och håll spelaren öppen."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"Använd bara på ett betrott lokalt nätverk. Den här HTTP-anslutningen är inte "
-"krypterad."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Markera"
@@ -6037,6 +5917,100 @@ msgstr "Redigera klipptider"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Ta bort det här klippet"
+
+#~ msgid "Smartphone"
+#~ msgstr "Smartphone"
+
+#~ msgid "Web Remote"
+#~ msgstr "Webbfjärrkontroll"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "Aktivera för att styra den här spelaren från en telefon eller surfplatta "
+#~ "i samma nätverk. HTTP är inte krypterat: använd bara ett betrott privat "
+#~ "nätverk. Skanna QR-koden med telefonens kamera för att öppna "
+#~ "fjärrkontrollen."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Aktivera webbfjärrkontroll"
+
+#~ msgid "QR Code"
+#~ msgstr "QR-kod"
+
+#~ msgid "Web remote is off."
+#~ msgstr "Webbfjärrkontrollen är av."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "Om du har KDE Connect (Plasma, Android) eller GSConnect (GNOME) "
+#~ "installerat visar din parkopplade telefon redan mediekontroller, "
+#~ "spårinformation och volym för den här spelaren – ingen extra "
+#~ "konfiguration behövs från vår sida."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "Installera KDE Connect på din telefon"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "Öppna länken i telefonens appbutik. Parkoppla en gång – därefter fungerar "
+#~ "mediatangenter, aviseringar och fildelning åt båda hållen."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "Öppna nedladdningssidan för KDE Connect"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "Inget lokalt nätverk hittades. Anslut till ett nätverk och försök igen."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "Skanna koden med telefonens kamera."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "Webbfjärrkontrollen stoppades: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "Det gick inte att starta servern"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "sv"
+
+#~ msgid "Remote Control"
+#~ msgstr "Fjärrkontroll"
+
+#~ msgid "Media"
+#~ msgstr "Media"
+
+#~ msgid "Playback progress"
+#~ msgstr "Uppspelningsförlopp"
+
+#~ msgid "Connecting…"
+#~ msgstr "Ansluter…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "Ansluten till din dator"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "Frånkopplad. Kontrollera nätverket och håll spelaren öppen."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "Använd bara på ett betrott lokalt nätverk. Den här HTTP-anslutningen är "
+#~ "inte krypterad."
 
 #, fuzzy
 #~ msgid "Audio Options"

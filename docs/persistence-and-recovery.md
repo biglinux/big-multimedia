@@ -65,25 +65,6 @@ channel is on, never another; when none is, or the keyring keeps the
 password, the playlist does not open and the player says why. Recent files
 never take a stream.
 
-## LAN remote
-
-One nonblocking server thread owns at most 16 accepted sockets and 4 per IP.
-Headers are limited to 8,192 bytes/48 fields and an absolute 3-second deadline
-from acceptance. A slow drip never resets it. Responses have a 2-second write
-budget and bounded chunks; one slow peer cannot hold a per-client thread.
-Only complete HTTP/1.1 frames with required Host and unambiguous framing are
-accepted; bodies, transfer encoding, duplicate headers and Expect are refused.
-One response closes the connection. Additional/pipelined data are not dispatched.
-
-Exact random token, POST, the custom command header and origin restrictions remain
-mandatory. Authenticated commands are limited to 8/IP/second, 24 globally/second;
-rate history holds at most 64 peers. UI command admission is separately bounded
-and checks the same revoked flag again on GTK. Turning off/closing the dialog
-revokes immediately and wakes the loop; is_stopped is true only after listener and
-accepted clients close. A successful HTTP admission is not confirmed playback.
-HTTP remains plaintext, IPv4, opt-in and for a trusted LAN. This is not TLS,
-Internet remote access, pairing or universal denial-of-service protection.
-
 ## Unavailable files and scanning
 
 Library menu → Review unavailable files scans a fixed ID snapshot in bounded
@@ -127,6 +108,5 @@ termination and a host that bypasses these hooks remain outside the guarantee.
 
 ## Tests
 
-The Rust tests for deferred state, the remote server and unavailable
-records run with `cargo test`. They cover no GTK appearance, keyring or cast
-receiver behavior.
+The Rust tests for deferred state and unavailable records run with
+`cargo test`. They cover no GTK appearance, keyring or cast receiver behavior.

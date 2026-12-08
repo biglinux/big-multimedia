@@ -296,9 +296,6 @@ name = "big-media-app-core"
 version = "0.1.0"
 dependencies = [
  "big-os-kit",
- "libc",
- "log",
- "rustix",
  "serde_json",
 ]
 
@@ -392,7 +389,6 @@ dependencies = [
 name = "big-multimedia-fuzz"
 version = "0.0.0"
 dependencies = [
- "big-media-app-core",
  "big-media-data",
  "big-media-engines",
  "big-media-runtime",
@@ -431,7 +427,6 @@ dependencies = [
  "libadwaita",
  "log",
  "lru",
- "qrcode",
  "relm4",
  "serde_json",
 ]
@@ -1992,12 +1987,6 @@ checksum = "8fd00f0bb2e90d81d1044c2b32617f68fcb9fa3bb7640c23e9c748e53fb30934"
 dependencies = [
  "unicode-ident",
 ]
-
-[[package]]
-name = "qrcode"
-version = "0.14.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d68782463e408eb1e668cf6152704bd856c78c5b6417adaee3203d8f4c1fc9ec"
 
 [[package]]
 name = "qrcodegen"

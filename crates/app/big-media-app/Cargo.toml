@@ -21,14 +21,8 @@ log.workspace = true
 big-os-kit.workspace = true
 big-media-engines.workspace = true
 # Display-free contracts (specs, discovery-free helpers). Every module here is
-# re-exported so `big_media_app::<module>::…` paths stay unchanged; the
-# remote-control code lives there too, behind a forwarded feature.
+# re-exported so `big_media_app::<module>::…` paths stay unchanged.
 big-media-app-core.workspace = true
-
-# The LAN-bindable control server is opt-in and forwards to big-media-app-core.
-[features]
-default = []
-remote-control = ["big-media-app-core/remote-control"]
 
 [dev-dependencies]
 tempfile = "3"

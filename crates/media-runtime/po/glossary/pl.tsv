@@ -24,7 +24,6 @@ top bar	górny pasek	libadwaita
 bottom bar	dolny pasek	libadwaita
 Paused	Wstrzymane	gtk40
 try again, retry	spróbuj ponownie	catalog
-web remote	zdalne sterowanie przez sieć	catalog
 playback engine	mechanizm odtwarzania	new term
 entry (playlist)	pozycja	new term
 reopen the player	otwórz ponownie odtwarzacz	catalog

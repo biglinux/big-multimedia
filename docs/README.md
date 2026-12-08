@@ -15,7 +15,7 @@ Guides for people who run, configure or change the Big Multimedia players.
 - [Workspace architecture](architecture.md): the crates and how they depend on
   each other, the converter handoff and the translation template.
 - [Persistence and recovery](persistence-and-recovery.md): save lanes, the
-  keyring, the LAN remote and library scans.
+  keyring and library scans.
 - [Native library limits](native-library-limits.md): GTK and libadwaita defects
   and the `clippy.toml` bans that keep them out.
 - [Media runtime architecture](../crates/media-runtime/ARCHITECTURE.md): the

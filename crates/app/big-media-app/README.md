@@ -14,17 +14,12 @@ pickers come from big-gtk-kit's `big_gtk_kit::file_dialog`.
 - `mpris`: MPRIS2 D-Bus service.
 - `tray`: system tray icon (StatusNotifierItem) with a menu.
 - `widgets`: file drag-and-drop helpers.
-- Re-exported: `files`, `recent_files`, `zone_layout`, `remote_control`
-  (feature `remote-control`).
-
-## Features
-
-- `remote-control`: local HTTP remote-control endpoint.
+- Re-exported: `files`, `recent_files`, `zone_layout`.
 
 ## Validate a change
 
 ```sh
-cargo test --locked -p big-media-app --all-features
+cargo test --locked -p big-media-app
 ```
 
 The `#[ignore]`d tray test needs a session bus of its own;

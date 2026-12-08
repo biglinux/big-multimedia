@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-05 19:17-0300\n"
+"POT-Creation-Date: 2026-12-07 19:42-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -514,7 +514,6 @@ msgstr "Línea de tiempo de cortes"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Play"
 msgstr "Reproducir"
 
@@ -522,7 +521,6 @@ msgstr "Reproducir"
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
 #: crates/media-runtime/src/cast/tv.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Pause"
 msgstr "Pausar"
 
@@ -530,7 +528,6 @@ msgstr "Pausar"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Previous"
 msgstr "Anterior"
 
@@ -538,7 +535,6 @@ msgstr "Anterior"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Next"
 msgstr "Siguiente"
 
@@ -558,7 +554,6 @@ msgstr "Repetir"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/text.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
 msgid "Volume"
 msgstr "Volumen"
 
@@ -1222,11 +1217,6 @@ msgstr "Convertir…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Escuchar en una TV"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Smartphone"
-msgstr "Teléfono inteligente"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -5943,117 +5933,6 @@ msgstr "URL del flujo de la emisora"
 msgid "Add"
 msgstr "Añadir"
 
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web Remote"
-msgstr "Control remoto web"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Turn on to control this player from a phone or tablet on the same network. "
-"HTTP is not encrypted: use only a trusted private network. Scan the QR code "
-"with the phone's camera to open the remote."
-msgstr ""
-"Actívalo para controlar este reproductor desde un teléfono o tableta en la "
-"misma red. HTTP no está cifrado: usa solo una red privada de confianza. "
-"Escanea el código QR con la cámara del teléfono para abrir el control remoto."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Enable Web Remote"
-msgstr "Activar el control remoto web"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "QR Code"
-msgstr "Código QR"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Web remote is off."
-msgstr "El control remoto web está desactivado."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "KDE Connect / GSConnect"
-msgstr "KDE Connect / GSConnect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
-"your paired phone already shows media controls, track information and volume "
-"for this player - no extra setup is required on our side."
-msgstr ""
-"Si tienes instalado KDE Connect (Plasma, Android) o GSConnect (GNOME), tu "
-"teléfono emparejado ya muestra controles multimedia, información de la pista "
-"y volumen de este reproductor; no hace falta ninguna configuración adicional "
-"por nuestra parte."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Install KDE Connect on Your Phone"
-msgstr "Instala KDE Connect en tu teléfono"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Open the link on the phone's app store. Pair once - then media keys, "
-"notifications and file sharing work both ways."
-msgstr ""
-"Abre el enlace en la tienda de aplicaciones del teléfono. Empareja una vez; "
-"después, las teclas multimedia, las notificaciones y el uso compartido de "
-"archivos funcionan en ambos sentidos."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Open KDE Connect Download Page"
-msgstr "Abrir la página de descarga de KDE Connect"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "No local network found. Connect to a network and try again."
-msgstr ""
-"No se encontró ninguna red local. Conéctate a una red e inténtalo de nuevo."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Scan the code with the phone's camera."
-msgstr "Escanea el código con la cámara del teléfono."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-#, rust-format
-msgid "Web remote stopped: {error}"
-msgstr "El control remoto web se detuvo: {error}"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Could not start server"
-msgstr "No se pudo iniciar el servidor"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgctxt "BCP 47 language tag of this translation"
-msgid "en"
-msgstr "es"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Remote Control"
-msgstr "Control remoto"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Media"
-msgstr "Multimedia"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Playback progress"
-msgstr "Progreso de la reproducción"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connecting…"
-msgstr "Conectando…"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Connected to your computer"
-msgstr "Conectado a tu equipo"
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid "Disconnected. Check the network and keep the player open."
-msgstr "Desconectado. Comprueba la red y mantén abierto el reproductor."
-
-#: crates/ui/media/big-player-ui/src/smartphone/dialog.rs
-msgid ""
-"Use only on a trusted local network. This HTTP connection is not encrypted."
-msgstr ""
-"Úsalo solo en una red local de confianza. Esta conexión HTTP no está cifrada."
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Marcar"
@@ -6094,6 +5973,102 @@ msgstr "Editar tiempos del corte"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Quitar este corte"
+
+#~ msgid "Smartphone"
+#~ msgstr "Teléfono inteligente"
+
+#~ msgid "Web Remote"
+#~ msgstr "Control remoto web"
+
+#~ msgid ""
+#~ "Turn on to control this player from a phone or tablet on the same "
+#~ "network. HTTP is not encrypted: use only a trusted private network. Scan "
+#~ "the QR code with the phone's camera to open the remote."
+#~ msgstr ""
+#~ "Actívalo para controlar este reproductor desde un teléfono o tableta en "
+#~ "la misma red. HTTP no está cifrado: usa solo una red privada de "
+#~ "confianza. Escanea el código QR con la cámara del teléfono para abrir el "
+#~ "control remoto."
+
+#~ msgid "Enable Web Remote"
+#~ msgstr "Activar el control remoto web"
+
+#~ msgid "QR Code"
+#~ msgstr "Código QR"
+
+#~ msgid "Web remote is off."
+#~ msgstr "El control remoto web está desactivado."
+
+#~ msgid "KDE Connect / GSConnect"
+#~ msgstr "KDE Connect / GSConnect"
+
+#~ msgid ""
+#~ "If you have KDE Connect (Plasma, Android) or GSConnect (GNOME) installed, "
+#~ "your paired phone already shows media controls, track information and "
+#~ "volume for this player - no extra setup is required on our side."
+#~ msgstr ""
+#~ "Si tienes instalado KDE Connect (Plasma, Android) o GSConnect (GNOME), tu "
+#~ "teléfono emparejado ya muestra controles multimedia, información de la "
+#~ "pista y volumen de este reproductor; no hace falta ninguna configuración "
+#~ "adicional por nuestra parte."
+
+#~ msgid "Install KDE Connect on Your Phone"
+#~ msgstr "Instala KDE Connect en tu teléfono"
+
+#~ msgid ""
+#~ "Open the link on the phone's app store. Pair once - then media keys, "
+#~ "notifications and file sharing work both ways."
+#~ msgstr ""
+#~ "Abre el enlace en la tienda de aplicaciones del teléfono. Empareja una "
+#~ "vez; después, las teclas multimedia, las notificaciones y el uso "
+#~ "compartido de archivos funcionan en ambos sentidos."
+
+#~ msgid "Open KDE Connect Download Page"
+#~ msgstr "Abrir la página de descarga de KDE Connect"
+
+#~ msgid "No local network found. Connect to a network and try again."
+#~ msgstr ""
+#~ "No se encontró ninguna red local. Conéctate a una red e inténtalo de "
+#~ "nuevo."
+
+#~ msgid "Scan the code with the phone's camera."
+#~ msgstr "Escanea el código con la cámara del teléfono."
+
+#, rust-format
+#~ msgid "Web remote stopped: {error}"
+#~ msgstr "El control remoto web se detuvo: {error}"
+
+#~ msgid "Could not start server"
+#~ msgstr "No se pudo iniciar el servidor"
+
+#~ msgctxt "BCP 47 language tag of this translation"
+#~ msgid "en"
+#~ msgstr "es"
+
+#~ msgid "Remote Control"
+#~ msgstr "Control remoto"
+
+#~ msgid "Media"
+#~ msgstr "Multimedia"
+
+#~ msgid "Playback progress"
+#~ msgstr "Progreso de la reproducción"
+
+#~ msgid "Connecting…"
+#~ msgstr "Conectando…"
+
+#~ msgid "Connected to your computer"
+#~ msgstr "Conectado a tu equipo"
+
+#~ msgid "Disconnected. Check the network and keep the player open."
+#~ msgstr "Desconectado. Comprueba la red y mantén abierto el reproductor."
+
+#~ msgid ""
+#~ "Use only on a trusted local network. This HTTP connection is not "
+#~ "encrypted."
+#~ msgstr ""
+#~ "Úsalo solo en una red local de confianza. Esta conexión HTTP no está "
+#~ "cifrada."
 
 #, fuzzy
 #~ msgid "Audio Options"
