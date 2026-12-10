@@ -49,35 +49,54 @@ fn resolve_blurred_wallpaper() -> Option<PathBuf> {
     ensure_blurred(&source)
 }
 
-/// Best-effort active-wallpaper detection across the desktops BigLinux ships /
-/// runs on: **BigShell first** (its `shell.json` is authoritative when the
-/// player runs inside a BigShell session, directly or as a big-host module),
-/// then KDE Plasma, then GNOME. `None` on anything else.
+/// The desktops whose wallpaper the idle background can show.
+#[derive(Debug, PartialEq)]
+enum Desktop {
+    BigShell,
+    Plasma,
+    Gnome,
+    Other,
+}
+
+/// The desktop `desktops`, a value of `XDG_CURRENT_DESKTOP`, names. One machine
+/// keeps the settings of every desktop it ran, so the session decides whose
+/// wallpaper is on screen, not which settings file exists.
+fn running_desktop(desktops: &str) -> Desktop {
+    let named = |desktop: &str| desktops.split(':').any(|name| name == desktop);
+    if big_os_kit::compositor_session::names_big_compositor(desktops) {
+        Desktop::BigShell
+    } else if named("KDE") {
+        Desktop::Plasma
+    } else if named("GNOME") {
+        Desktop::Gnome
+    } else {
+        Desktop::Other
+    }
+}
+
+/// The running desktop's wallpaper; on another desktop, Plasma's or GNOME's
+/// if either is set.
 fn detect_wallpaper() -> Option<PathBuf> {
-    detect_bigshell_wallpaper()
-        .or_else(detect_plasma_wallpaper)
-        .or_else(detect_gnome_wallpaper)
+    let desktops = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
+    match running_desktop(&desktops) {
+        Desktop::BigShell => detect_bigshell_wallpaper(),
+        Desktop::Plasma => detect_plasma_wallpaper(),
+        Desktop::Gnome => detect_gnome_wallpaper(),
+        Desktop::Other => detect_plasma_wallpaper().or_else(detect_gnome_wallpaper),
+    }
 }
 
 /// BigShell's own wallpaper, mirroring `big_shell_core::config::resolve_wallpaper`
-/// so the idle background matches what the BigShell desktop actually renders.
-/// Checked first (before Plasma/GNOME) so a video opened on the BigShell desktop
-/// matches the shell, not Plasma's stale default.
-///
-/// Resolution, in order: the explicit `wallpaper.image_path` from
-/// `~/.config/big-shell/shell.json` when set + present, otherwise BigShell's
-/// system-wallpaper default, since a default config leaves `image_path` null.
-/// Returns `None` only when
-/// `shell.json` is absent (not a BigShell session) so the Plasma/GNOME
-/// detectors still run there.
+/// so the idle background matches what the BigShell desktop actually renders:
+/// the explicit `wallpaper.image_path` from `~/.config/big-shell/shell.json`
+/// when set and present, otherwise BigShell's system-wallpaper default, which a
+/// missing file or a null `image_path` leaves in force.
 fn detect_bigshell_wallpaper() -> Option<PathBuf> {
     let config = big_os_kit::settings::config_home_checked()?
         .join("big-shell")
         .join("shell.json");
-    // shell.json absent → not a BigShell session → let the other detectors run.
-    let text = std::fs::read_to_string(&config).ok()?;
-
-    if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text)
+    if let Ok(text) = std::fs::read_to_string(&config)
+        && let Ok(value) = serde_json::from_str::<serde_json::Value>(&text)
         && let Some(raw) = value
             .get("wallpaper")
             .and_then(|w| w.get("image_path"))
@@ -228,13 +247,15 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
         source.as_os_str().as_encoded_bytes(),
         &mtime.to_le_bytes(),
     ]);
-    // A prefix apart from the `wallpaper-blur-` files, which are swept below.
+    // A prefix apart from the older `wallpaper-blur-` and `wallpaper-colours-`
+    // files, which are swept below.
     let name = format!("wallpaper-colors-{key:016x}.png");
     if let Ok(entries) = std::fs::read_dir(&cache_dir) {
         for entry in entries.flatten() {
             let old = entry.file_name();
             let old = old.to_string_lossy();
             if old.starts_with("wallpaper-blur-")
+                || old.starts_with("wallpaper-colours-")
                 || (old.starts_with("wallpaper-colors-") && *old != name)
             {
                 let _ = std::fs::remove_file(entry.path());
@@ -410,6 +431,21 @@ mod tests {
                 ["-protocol_whitelist", "file,pipe", "-i"],
                 "{argv:?}"
             );
+        }
+    }
+
+    /// Values as the sessions set them: big-compositor's session file, Plasma's,
+    /// Ubuntu's GNOME and Cinnamon's.
+    #[test]
+    fn session_picks_wallpaper_desktop() {
+        for (desktops, desktop) in [
+            ("big-compositor:big", Desktop::BigShell),
+            ("KDE", Desktop::Plasma),
+            ("ubuntu:GNOME", Desktop::Gnome),
+            ("X-Cinnamon", Desktop::Other),
+            ("", Desktop::Other),
+        ] {
+            assert_eq!(running_desktop(desktops), desktop, "{desktops:?}");
         }
     }
 
