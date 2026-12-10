@@ -215,6 +215,16 @@ impl Component for AudioShell {
                     stack.set_visible_child_name(&target);
                 }
             });
+            // A page shown from elsewhere (the welcome's Radio button) lights
+            // its tab, so the tabs never name another page than the one shown.
+            let button = tab_button.downgrade();
+            view_stack.connect_visible_child_name_notify(move |stack| {
+                if let Some(button) = button.upgrade()
+                    && stack.visible_child_name().as_deref() == Some(name)
+                {
+                    button.set_active(true);
+                }
+            });
             tab_bar.append(&tab_button);
         }
         let sidebar_header = BigToolbarHeader::with_title_widget(
@@ -554,6 +564,8 @@ impl Component for AudioShell {
                 library_filter: String::new(),
                 library_age: 0,
                 library_generation: LibraryGeneration::default(),
+                view_stack,
+                music_folder_read: false,
                 scan_slot: library_scan_engine::ScanSlot::default(),
                 library_queries: library_generation::LatestMailbox::default(),
                 current_file: String::new(),
@@ -578,6 +590,10 @@ impl Component for AudioShell {
         big_media_app::containment::contain_embedded_update(root, "player-audio", || {
             self.handle_shell_input(message, sender);
             self.publish_mpris_snapshot();
+            // Nothing to play or pause: the bar would offer controls that do nothing.
+            self.playback_bar
+                .widget()
+                .set_visible(!self.queue.is_empty() || !self.current_file.is_empty());
         });
     }
 }

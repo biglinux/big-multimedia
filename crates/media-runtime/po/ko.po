@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 16:21-0300\n"
+"POT-Creation-Date: 2026-12-10 19:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -403,6 +403,7 @@ msgid "Files"
 msgstr "파일"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Podcasts"
 msgstr "팟캐스트"
 
@@ -809,16 +810,6 @@ msgid "Scan incomplete"
 msgstr "스캔이 완료되지 않음"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "트랙 {count}개를 가져왔습니다"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Library updated"
-msgstr "라이브러리가 업데이트되었습니다"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The operation was incomplete. Imported tracks were kept; check the folder "
 "and try again."
@@ -842,6 +833,12 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "재생 목록을 열 수 없습니다. 다시 시도하세요."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#, rust-format
+msgid "{count} track imported"
+msgid_plural "{count} tracks imported"
+msgstr[0] "트랙 {count}개를 가져왔습니다"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -937,6 +934,8 @@ msgid "Add Folder"
 msgstr "폴더 추가"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Select Music Folder"
 msgstr "음악 폴더 선택"
 
@@ -987,8 +986,9 @@ msgstr ""
 "할 수 있습니다"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add Music Folder…"
-msgstr "음악 폴더 추가…"
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose Folder…"
+msgstr "폴더 선택…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -1007,8 +1007,8 @@ msgid "No Music Yet"
 msgstr "아직 음악 없음"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add the folder where you keep your music."
-msgstr "음악을 보관하는 폴더를 추가하세요."
+msgid "Songs from the folders you choose appear here."
+msgstr "선택한 폴더의 곡이 여기에 표시됩니다."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1138,18 +1138,6 @@ msgid_plural "{count} tracks · {duration}"
 msgstr[0] "트랙 {count}개 · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drag and drop files to create a playlist"
-msgstr "파일을 끌어다 놓아 재생 목록 만들기"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Use the Music tab on the left to browse your library"
-msgstr "왼쪽의 음악 탭에서 라이브러리를 둘러볼 수 있습니다"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Explore Radio and Podcasts in the sidebar tabs"
-msgstr "사이드바 탭에서 라디오와 팟캐스트를 살펴보세요"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -1221,13 +1209,16 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "왼쪽에서 팟캐스트를 선택하면 해당 에피소드가 대기열에 추가됩니다."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop Tracks Here"
-msgstr "여기에 트랙 놓기"
+msgid "Play All"
+msgstr "모두 재생"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or double-click a track in the library, or select it and press Return."
-msgstr ""
-"또는 라이브러리에서 트랙을 두 번 클릭하거나, 선택한 다음 Enter 키를 누르세요."
+msgid "Or drag music into this window."
+msgstr "또는 이 창으로 음악을 끌어다 놓으세요."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "라이브러리에서 곡을 선택하세요"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listening to the radio"
@@ -1242,21 +1233,40 @@ msgid "Play the List"
 msgstr "목록 재생"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Welcome to Big Audio Player"
-msgstr "Big Audio Player에 오신 것을 환영합니다"
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "음악 {count}곡을 찾았습니다"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"{folder} 폴더에 있습니다. 이 폴더를 사용하면 음악이 항상 여기에 표시되며, 파"
+"일 몇 개를 열어 지금 바로 들을 수도 있습니다."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "{folder} 폴더 사용"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "음악은 어디에 있나요?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid ""
-"Open music files to play them now, or add your music folder in the Music "
-"tab.\n"
-"Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
 msgstr ""
-"음악 파일을 열어 바로 재생하거나, 음악 탭에서 음악 폴더를 추가하세요.\n"
-"지원 형식: MP3, FLAC, OGG, M4A, OPUS, WAV 등."
+"음악을 보관하는 폴더를 선택하면 항상 여기에 표시되며, 파일 몇 개를 열어 지금 "
+"바로 들을 수도 있습니다."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "파일 열기"
+msgid "Open Files…"
+msgstr "파일 열기…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open Audio Files"
@@ -1268,8 +1278,8 @@ msgid "Audio Files"
 msgstr "오디오 파일"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick Tips"
-msgstr "빠른 팁"
+msgid "Listen to Radio"
+msgstr "라디오 듣기"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Remove from Queue"
@@ -1415,6 +1425,10 @@ msgstr "에피소드를 불러오는 중…"
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "불러오는 중…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+msgid "Drop to Play"
+msgstr "놓아서 재생"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -5863,6 +5877,50 @@ msgstr "구간 시간 편집"
 msgid "Remove this cut"
 msgstr "이 구간 제거"
 
+#~ msgid "Library updated"
+#~ msgstr "라이브러리가 업데이트되었습니다"
+
+#~ msgid "Drop Tracks Here"
+#~ msgstr "여기에 트랙 놓기"
+
+#~ msgid ""
+#~ "Or double-click a track in the library, or select it and press Return."
+#~ msgstr ""
+#~ "또는 라이브러리에서 트랙을 두 번 클릭하거나, 선택한 다음 Enter 키를 누르세"
+#~ "요."
+
+#~ msgid "Add Music Folder…"
+#~ msgstr "음악 폴더 추가…"
+
+#~ msgid "Add the folder where you keep your music."
+#~ msgstr "음악을 보관하는 폴더를 추가하세요."
+
+#~ msgid "Drag and drop files to create a playlist"
+#~ msgstr "파일을 끌어다 놓아 재생 목록 만들기"
+
+#~ msgid "Use the Music tab on the left to browse your library"
+#~ msgstr "왼쪽의 음악 탭에서 라이브러리를 둘러볼 수 있습니다"
+
+#~ msgid "Explore Radio and Podcasts in the sidebar tabs"
+#~ msgstr "사이드바 탭에서 라디오와 팟캐스트를 살펴보세요"
+
+#~ msgid "Welcome to Big Audio Player"
+#~ msgstr "Big Audio Player에 오신 것을 환영합니다"
+
+#~ msgid ""
+#~ "Open music files to play them now, or add your music folder in the Music "
+#~ "tab.\n"
+#~ "Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+#~ msgstr ""
+#~ "음악 파일을 열어 바로 재생하거나, 음악 탭에서 음악 폴더를 추가하세요.\n"
+#~ "지원 형식: MP3, FLAC, OGG, M4A, OPUS, WAV 등."
+
+#~ msgid "Open Files"
+#~ msgstr "파일 열기"
+
+#~ msgid "Quick Tips"
+#~ msgstr "빠른 팁"
+
 #~ msgid "Smartphone"
 #~ msgstr "스마트폰"
 
@@ -6701,9 +6759,6 @@ msgstr "이 구간 제거"
 
 #~ msgid "Podcast"
 #~ msgstr "팟캐스트"
-
-#~ msgid "or use ＋ to add from the library"
-#~ msgstr "또는 ＋를 사용하여 라이브러리에서 추가"
 
 #~ msgid "Screenshot queue is full; wait for pending captures"
 #~ msgstr ""

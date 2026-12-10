@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 16:21-0300\n"
+"POT-Creation-Date: 2026-12-10 19:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -407,6 +407,7 @@ msgid "Files"
 msgstr "Tiedostot"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Podcasts"
 msgstr "Podcastit"
 
@@ -817,17 +818,6 @@ msgid "Scan incomplete"
 msgstr "Tarkistus jäi kesken"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "{count} kappale tuotu"
-msgstr[1] "{count} kappaletta tuotu"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Library updated"
-msgstr "Kirjasto päivitetty"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The operation was incomplete. Imported tracks were kept; check the folder "
 "and try again."
@@ -850,6 +840,13 @@ msgstr "Soittolistaa ei voitu muuttaa. Aiempi soittolista säilytettiin."
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "Soittolistoja ei voitu avata. Yritä uudelleen."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#, rust-format
+msgid "{count} track imported"
+msgid_plural "{count} tracks imported"
+msgstr[0] "{count} kappale tuotu"
+msgstr[1] "{count} kappaletta tuotu"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -948,6 +945,8 @@ msgid "Add Folder"
 msgstr "Lisää kansio"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Select Music Folder"
 msgstr "Valitse musiikkikansio"
 
@@ -1002,8 +1001,9 @@ msgstr ""
 "lisäämättä niitä kirjastoon"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add Music Folder…"
-msgstr "Lisää musiikkikansio…"
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose Folder…"
+msgstr "Valitse kansio…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -1022,8 +1022,8 @@ msgid "No Music Yet"
 msgstr "Ei vielä musiikkia"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add the folder where you keep your music."
-msgstr "Lisää kansio, jossa säilytät musiikkiasi."
+msgid "Songs from the folders you choose appear here."
+msgstr "Valitsemiesi kansioiden kappaleet näkyvät tässä."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1155,18 +1155,6 @@ msgstr[0] "{count} kappale · {duration}"
 msgstr[1] "{count} kappaletta · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drag and drop files to create a playlist"
-msgstr "Luo soittolista vetämällä ja pudottamalla tiedostoja"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Use the Music tab on the left to browse your library"
-msgstr "Selaa kirjastoasi vasemman reunan Musiikki-välilehdellä"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Explore Radio and Podcasts in the sidebar tabs"
-msgstr "Tutustu radioon ja podcasteihin sivupalkin välilehdillä"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -1238,14 +1226,16 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Valitse podcast vasemmalta lisätäksesi sen jaksot jonoon."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop Tracks Here"
-msgstr "Pudota kappaleet tähän"
+msgid "Play All"
+msgstr "Toista kaikki"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or double-click a track in the library, or select it and press Return."
-msgstr ""
-"Tai kaksoisnapsauta kappaletta kirjastossa, tai valitse se ja paina Enter-"
-"näppäintä."
+msgid "Or drag music into this window."
+msgstr "Tai vedä musiikkia tähän ikkunaan."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "Valitse kappale kirjastosta"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listening to the radio"
@@ -1260,22 +1250,41 @@ msgid "Play the List"
 msgstr "Toista luettelo"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Welcome to Big Audio Player"
-msgstr "Tervetuloa Big Audio Playeriin"
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "Löysimme {count} kappaleen"
+msgstr[1] "Löysimme {count} kappaletta"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"Kansiossasi {folder}. Käytä sitä, niin musiikkisi näkyy aina täällä, tai "
+"avaa muutama tiedosto kuunnellaksesi heti."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "Käytä kansiota {folder}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "Missä musiikkisi on?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid ""
-"Open music files to play them now, or add your music folder in the Music "
-"tab.\n"
-"Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
 msgstr ""
-"Avaa musiikkitiedostoja toistaaksesi ne heti, tai lisää musiikkikansiosi "
-"Musiikki-välilehdellä.\n"
-"Tuetut muodot: MP3, FLAC, OGG, M4A, OPUS, WAV ja muita."
+"Valitse kansio, jossa säilytät musiikkiasi, niin se näkyy aina täällä, tai "
+"avaa muutama tiedosto kuunnellaksesi heti."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Avaa tiedostoja"
+msgid "Open Files…"
+msgstr "Avaa tiedostoja…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open Audio Files"
@@ -1287,8 +1296,8 @@ msgid "Audio Files"
 msgstr "Äänitiedostot"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick Tips"
-msgstr "Pikavinkit"
+msgid "Listen to Radio"
+msgstr "Kuuntele radiota"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Remove from Queue"
@@ -1434,6 +1443,10 @@ msgstr "Ladataan jaksoja…"
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Ladataan…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+msgid "Drop to Play"
+msgstr "Pudota toistaaksesi"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -5942,6 +5955,51 @@ msgstr "Muokkaa leikkausaikoja"
 msgid "Remove this cut"
 msgstr "Poista tämä leikkaus"
 
+#~ msgid "Library updated"
+#~ msgstr "Kirjasto päivitetty"
+
+#~ msgid "Drop Tracks Here"
+#~ msgstr "Pudota kappaleet tähän"
+
+#~ msgid ""
+#~ "Or double-click a track in the library, or select it and press Return."
+#~ msgstr ""
+#~ "Tai kaksoisnapsauta kappaletta kirjastossa, tai valitse se ja paina Enter-"
+#~ "näppäintä."
+
+#~ msgid "Add Music Folder…"
+#~ msgstr "Lisää musiikkikansio…"
+
+#~ msgid "Add the folder where you keep your music."
+#~ msgstr "Lisää kansio, jossa säilytät musiikkiasi."
+
+#~ msgid "Drag and drop files to create a playlist"
+#~ msgstr "Luo soittolista vetämällä ja pudottamalla tiedostoja"
+
+#~ msgid "Use the Music tab on the left to browse your library"
+#~ msgstr "Selaa kirjastoasi vasemman reunan Musiikki-välilehdellä"
+
+#~ msgid "Explore Radio and Podcasts in the sidebar tabs"
+#~ msgstr "Tutustu radioon ja podcasteihin sivupalkin välilehdillä"
+
+#~ msgid "Welcome to Big Audio Player"
+#~ msgstr "Tervetuloa Big Audio Playeriin"
+
+#~ msgid ""
+#~ "Open music files to play them now, or add your music folder in the Music "
+#~ "tab.\n"
+#~ "Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+#~ msgstr ""
+#~ "Avaa musiikkitiedostoja toistaaksesi ne heti, tai lisää musiikkikansiosi "
+#~ "Musiikki-välilehdellä.\n"
+#~ "Tuetut muodot: MP3, FLAC, OGG, M4A, OPUS, WAV ja muita."
+
+#~ msgid "Open Files"
+#~ msgstr "Avaa tiedostoja"
+
+#~ msgid "Quick Tips"
+#~ msgstr "Pikavinkit"
+
 #~ msgid "Smartphone"
 #~ msgstr "Älypuhelin"
 
@@ -6809,9 +6867,6 @@ msgstr "Poista tämä leikkaus"
 
 #~ msgid "Podcast"
 #~ msgstr "Podcast"
-
-#~ msgid "or use ＋ to add from the library"
-#~ msgstr "tai lisää kirjastosta painikkeella ＋"
 
 #~ msgid "Screenshot queue is full; wait for pending captures"
 #~ msgstr "Kuvakaappausjono on täynnä; odota keskeneräisiä kaappauksia"

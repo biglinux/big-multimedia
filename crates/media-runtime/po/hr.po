@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 16:21-0300\n"
+"POT-Creation-Date: 2026-12-10 19:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -407,6 +407,7 @@ msgid "Files"
 msgstr "Datoteke"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Podcasts"
 msgstr "Podcasti"
 
@@ -827,18 +828,6 @@ msgid "Scan incomplete"
 msgstr "Skeniranje nije dovršeno"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "Uvezena {count} pjesma"
-msgstr[1] "Uvezene {count} pjesme"
-msgstr[2] "Uvezeno {count} pjesama"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Library updated"
-msgstr "Biblioteka je ažurirana"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The operation was incomplete. Imported tracks were kept; check the folder "
 "and try again."
@@ -863,6 +852,14 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "Popise za reprodukciju nije bilo moguće otvoriti. Pokušajte ponovno."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#, rust-format
+msgid "{count} track imported"
+msgid_plural "{count} tracks imported"
+msgstr[0] "Uvezena {count} pjesma"
+msgstr[1] "Uvezene {count} pjesme"
+msgstr[2] "Uvezeno {count} pjesama"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -960,6 +957,8 @@ msgid "Add Folder"
 msgstr "Dodaj mapu"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Select Music Folder"
 msgstr "Odaberi mapu glazbe"
 
@@ -1013,8 +1012,9 @@ msgstr ""
 "dodavanja u biblioteku"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add Music Folder…"
-msgstr "Dodaj mapu s glazbom…"
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose Folder…"
+msgstr "Odaberi mapu…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -1033,8 +1033,8 @@ msgid "No Music Yet"
 msgstr "Još nema glazbe"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add the folder where you keep your music."
-msgstr "Dodajte mapu u kojoj držite glazbu."
+msgid "Songs from the folders you choose appear here."
+msgstr "Ovdje se prikazuju pjesme iz mapa koje odaberete."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1168,18 +1168,6 @@ msgstr[1] "{count} pjesme · {duration}"
 msgstr[2] "{count} pjesama · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drag and drop files to create a playlist"
-msgstr "Povucite i ispustite datoteke za stvaranje popisa za reprodukciju"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Use the Music tab on the left to browse your library"
-msgstr "Koristite karticu Glazba s lijeve strane za pregledavanje biblioteke"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Explore Radio and Podcasts in the sidebar tabs"
-msgstr "Istražite Radio i Podcaste na karticama bočne trake"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -1253,13 +1241,16 @@ msgstr ""
 "čekanja."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop Tracks Here"
-msgstr "Ispustite pjesme ovdje"
+msgid "Play All"
+msgstr "Reproduciraj sve"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or double-click a track in the library, or select it and press Return."
-msgstr ""
-"Ili dvaput kliknite pjesmu u biblioteci ili je odaberite i pritisnite Enter."
+msgid "Or drag music into this window."
+msgstr "Ili povucite glazbu u ovaj prozor."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "Odaberite pjesmu iz biblioteke"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listening to the radio"
@@ -1274,22 +1265,42 @@ msgid "Play the List"
 msgstr "Reproduciraj popis"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Welcome to Big Audio Player"
-msgstr "Dobrodošli u Big Audio Player"
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "Pronašli smo {count} pjesmu"
+msgstr[1] "Pronašli smo {count} pjesme"
+msgstr[2] "Pronašli smo {count} pjesama"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"U vašoj mapi {folder}. Koristite je kako bi se vaša glazba uvijek "
+"prikazivala ovdje ili otvorite nekoliko datoteka i slušajte odmah."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "Koristi mapu {folder}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "Gdje je vaša glazba?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid ""
-"Open music files to play them now, or add your music folder in the Music "
-"tab.\n"
-"Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
 msgstr ""
-"Otvorite glazbene datoteke da biste ih odmah reproducirali ili dodajte svoju "
-"mapu s glazbom na kartici Glazba.\n"
-"Podržani formati: MP3, FLAC, OGG, M4A, OPUS, WAV i drugi."
+"Odaberite mapu u kojoj držite glazbu kako bi se uvijek prikazivala ovdje ili "
+"otvorite nekoliko datoteka i slušajte odmah."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Otvori datoteke"
+msgid "Open Files…"
+msgstr "Otvori datoteke…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open Audio Files"
@@ -1301,8 +1312,8 @@ msgid "Audio Files"
 msgstr "Audio datoteke"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick Tips"
-msgstr "Brzi savjeti"
+msgid "Listen to Radio"
+msgstr "Slušaj radio"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Remove from Queue"
@@ -1450,6 +1461,10 @@ msgstr "Učitavanje epizoda…"
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Učitavanje…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+msgid "Drop to Play"
+msgstr "Ispustite za reprodukciju"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -5974,6 +5989,52 @@ msgstr "Uredi vremena rezova"
 msgid "Remove this cut"
 msgstr "Ukloni ovaj rez"
 
+#~ msgid "Library updated"
+#~ msgstr "Biblioteka je ažurirana"
+
+#~ msgid "Drop Tracks Here"
+#~ msgstr "Ispustite pjesme ovdje"
+
+#~ msgid ""
+#~ "Or double-click a track in the library, or select it and press Return."
+#~ msgstr ""
+#~ "Ili dvaput kliknite pjesmu u biblioteci ili je odaberite i pritisnite "
+#~ "Enter."
+
+#~ msgid "Add Music Folder…"
+#~ msgstr "Dodaj mapu s glazbom…"
+
+#~ msgid "Add the folder where you keep your music."
+#~ msgstr "Dodajte mapu u kojoj držite glazbu."
+
+#~ msgid "Drag and drop files to create a playlist"
+#~ msgstr "Povucite i ispustite datoteke za stvaranje popisa za reprodukciju"
+
+#~ msgid "Use the Music tab on the left to browse your library"
+#~ msgstr ""
+#~ "Koristite karticu Glazba s lijeve strane za pregledavanje biblioteke"
+
+#~ msgid "Explore Radio and Podcasts in the sidebar tabs"
+#~ msgstr "Istražite Radio i Podcaste na karticama bočne trake"
+
+#~ msgid "Welcome to Big Audio Player"
+#~ msgstr "Dobrodošli u Big Audio Player"
+
+#~ msgid ""
+#~ "Open music files to play them now, or add your music folder in the Music "
+#~ "tab.\n"
+#~ "Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+#~ msgstr ""
+#~ "Otvorite glazbene datoteke da biste ih odmah reproducirali ili dodajte "
+#~ "svoju mapu s glazbom na kartici Glazba.\n"
+#~ "Podržani formati: MP3, FLAC, OGG, M4A, OPUS, WAV i drugi."
+
+#~ msgid "Open Files"
+#~ msgstr "Otvori datoteke"
+
+#~ msgid "Quick Tips"
+#~ msgstr "Brzi savjeti"
+
 #~ msgid "Smartphone"
 #~ msgstr "Pametni telefon"
 
@@ -6836,9 +6897,6 @@ msgstr "Ukloni ovaj rez"
 
 #~ msgid "Podcast"
 #~ msgstr "Podcast"
-
-#~ msgid "or use ＋ to add from the library"
-#~ msgstr "ili koristite ＋ za dodavanje iz biblioteke"
 
 #~ msgid "Screenshot queue is full; wait for pending captures"
 #~ msgstr ""

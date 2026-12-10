@@ -202,6 +202,11 @@ pub struct AudioShell {
     library_age: u32,
     /// Discards superseded library queries before work and before presentation.
     library_generation: LibraryGeneration,
+    /// The sidebar's pages (Music, Files, Radio, Podcasts); its tab buttons
+    /// follow the page shown.
+    view_stack: gtk::Stack,
+    /// The first-run look for the music folder ran in this session.
+    music_folder_read: bool,
     /// At most one import owned by this shell; dropping the shell cancels it.
     scan_slot: library_scan_engine::ScanSlot,
     library_queries: library_generation::LatestMailbox<library_store::TreeRequest>,

@@ -56,6 +56,9 @@ pub enum LibraryPanelInput {
     },
     /// Open the watch-folder manager (shell resolved the folder list).
     ShowManageFolders(Vec<WatchFolder>),
+    /// Whether the queue shows the first-run welcome, which then speaks for
+    /// an empty library too.
+    SetWelcomeShown(bool),
 }
 
 /// Intents the library panel emits for the shell to act on.
@@ -133,10 +136,20 @@ pub struct LibraryPanel {
     library_tree_handle: LibraryTreeHandle,
     /// Grouping dropdown + signal id, synced to the restored preset on boot.
     grouping_controls: library_grouping_ui::GroupingControls,
+    /// Grouping, filter, folder and period controls; hidden while the
+    /// library is empty, as they have nothing to act on.
+    grouping_bar: gtk::Widget,
     /// The tree, or in its place what an empty one means.
     content: gtk::Stack,
     empty: adw::StatusPage,
-    add_folder: gtk::Button,
+    /// Offered on the empty library page when no welcome beside offers it.
+    choose_folder: gtk::Button,
+    /// The library holds a track, whatever the filter.
+    has_items: bool,
+    /// The tree under the filter shows nothing.
+    tree_empty: bool,
+    /// The queue's first-run welcome is on screen.
+    welcome_shown: bool,
     /// Weak handle to the currently open tag editor, used for async lookup
     /// results.
     tag_editor: Rc<RefCell<Option<library_tag_editor::TagEditorHandle>>>,
@@ -169,29 +182,51 @@ impl Component for LibraryPanel {
             .vexpand(true)
             .child(&tree_view)
             .build();
-        let add_folder = gtk::Button::builder()
-            .label(i18n("Add Music Folder…"))
-            .action_name("win.add-folder")
+        let choose_folder = gtk::Button::builder()
+            .label(i18n("Choose Folder…"))
             .halign(gtk::Align::Center)
-            // The welcome beside it holds the window's main action.
             .css_classes(["pill"])
             .build();
+        {
+            let out = sender;
+            choose_folder.connect_clicked(move |button| {
+                let parent = button.root().and_downcast::<gtk::Window>();
+                let out = out.clone();
+                big_gtk_kit::file_dialog::present(
+                    parent.as_ref(),
+                    big_gtk_kit::file_dialog::FileRequest::select_folder()
+                        .titled(i18n("Select Music Folder")),
+                    move |answer| {
+                        if let Some(path) = big_gtk_kit::file_dialog::local_path(answer) {
+                            let _ = out.output(LibraryPanelOutput::AddWatchFolder { path });
+                        }
+                    },
+                );
+            });
+        }
         let empty = adw::StatusPage::builder()
             .icon_name("folder-music-symbolic")
-            .child(&add_folder)
+            .child(&choose_folder)
             .css_classes(["compact"])
             .build();
         let content = gtk::Stack::builder().vexpand(true).build();
         content.add_named(&tree_scroll, Some("tree"));
         content.add_named(&empty, Some("empty"));
+        // While the welcome beside speaks for the empty library, this column
+        // stays quiet instead of repeating it.
+        content.add_named(&gtk::Box::new(gtk::Orientation::Vertical, 0), Some("quiet"));
         root.append(&content);
 
         let model = Self {
             library_tree_handle,
             grouping_controls,
+            grouping_bar,
             content,
             empty,
-            add_folder,
+            choose_folder,
+            has_items: false,
+            tree_empty: true,
+            welcome_shown: false,
             tag_editor: Rc::new(RefCell::new(None)),
         };
         ComponentParts { model, widgets: () }
@@ -201,9 +236,14 @@ impl Component for LibraryPanel {
         let parent = root.root().and_downcast::<gtk::Window>();
         match message {
             LibraryPanelInput::SetLibraryTree { tree, has_items } => {
-                let is_empty = tree.level0.is_empty();
+                self.tree_empty = tree.level0.is_empty();
+                self.has_items = has_items;
                 self.library_tree_handle.set_tree(tree);
-                self.show_empty(is_empty, has_items);
+                self.show_empty();
+            }
+            LibraryPanelInput::SetWelcomeShown(shown) => {
+                self.welcome_shown = shown;
+                self.show_empty();
             }
             LibraryPanelInput::SetGrouping(grouping) => {
                 library_grouping_ui::select_grouping(&self.grouping_controls, &grouping);
@@ -239,12 +279,18 @@ impl Component for LibraryPanel {
 impl LibraryPanel {
     /// Show the tree, or say why it is empty: no music yet, or none that
     /// matches the filter.
-    fn show_empty(&self, is_empty: bool, has_items: bool) {
-        if !is_empty {
+    fn show_empty(&self) {
+        self.grouping_bar.set_visible(self.has_items);
+        if !self.tree_empty {
             self.content.set_visible_child_name("tree");
             return;
         }
-        if has_items {
+        if !self.has_items && self.welcome_shown {
+            self.content.set_visible_child_name("quiet");
+            return;
+        }
+        self.choose_folder.set_visible(!self.has_items);
+        if self.has_items {
             self.empty.set_title(&i18n("No Songs Match"));
             // The date filter hides songs too, and new words alone would not
             // bring them back.
@@ -258,10 +304,10 @@ impl LibraryPanel {
             self.empty.set_description(Some(&hint));
         } else {
             self.empty.set_title(&i18n("No Music Yet"));
-            self.empty
-                .set_description(Some(&i18n("Add the folder where you keep your music.")));
+            self.empty.set_description(Some(&i18n(
+                "Songs from the folders you choose appear here.",
+            )));
         }
-        self.add_folder.set_visible(!has_items);
         self.content.set_visible_child_name("empty");
     }
 }
