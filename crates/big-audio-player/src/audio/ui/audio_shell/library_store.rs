@@ -1,4 +1,7 @@
 use super::*;
+use big_media_components::media::files::is_audio_file;
+use big_media_components::playlist_order::natural_path_cmp;
+use std::sync::atomic::AtomicBool;
 
 pub(super) struct TreeRequest {
     db: DbHandle,
@@ -227,8 +230,10 @@ impl AudioShell {
         );
     }
 
-    /// Resolve dropped/opened paths to library tracks off-thread, then insert
-    /// them via `DroppedResolved` (the async result can't borrow `self`).
+    /// Resolve dropped/opened paths off-thread and insert them via
+    /// `DroppedResolved` (the async result can't borrow `self`): a library
+    /// track as the library holds it, another file as an external track whose
+    /// tags load after it is queued.
     pub(super) fn resolve_and_insert(
         &self,
         insert_pos: usize,
@@ -238,28 +243,202 @@ impl AudioShell {
         let Some(db) = self.writer() else {
             return;
         };
-        let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            move |conn| {
-                let mut tracks = Vec::new();
-                for path in &paths {
-                    tracks.extend(queries::get_track_by_path(conn, path)?);
-                }
-                big_media_runtime::Result::Ok(tracks)
-            },
-            move |tracks| match tracks {
-                Ok(tracks) if tracks.is_empty() => {}
-                Ok(tracks) => {
-                    let _ = input.send(AudioShellInput::DroppedResolved { insert_pos, tracks });
-                }
-                Err(error) => {
-                    log::warn!("library tracks could not be read: {error}");
-                    let _ = input.send(AudioShellInput::Notify(i18n(
-                        "The library could not be read. The queue was not changed.",
-                    )));
-                }
+        let sender = sender.clone();
+        // Folders and playlists are read before the library lock is taken.
+        spawn_blocking_result(
+            move || expand_paths(paths),
+            move |expanded| {
+                let notice = expanded.notice();
+                let files = expanded.files;
+                spawn_db_query(
+                    db,
+                    move |conn| {
+                        let mut tracks = Vec::with_capacity(files.len());
+                        for path in files {
+                            let track = queries::get_track_by_path(conn, &path)?;
+                            tracks.push(track.unwrap_or_else(|| Track::new_external_path(path)));
+                        }
+                        big_media_runtime::Result::Ok(tracks)
+                    },
+                    move |tracks| {
+                        let tracks = match tracks {
+                            Ok(tracks) => tracks,
+                            Err(error) => {
+                                log::warn!("library tracks could not be read: {error}");
+                                let _ = sender.input_sender().send(AudioShellInput::Notify(i18n(
+                                    "The library could not be read. The queue was not changed.",
+                                )));
+                                return;
+                            }
+                        };
+                        if let Some(notice) = notice {
+                            let _ = sender.input_sender().send(AudioShellInput::Notify(notice));
+                        }
+                        if tracks.is_empty() {
+                            return;
+                        }
+                        let external: Vec<String> = tracks
+                            .iter()
+                            .filter(|track| track.id == 0)
+                            .map(|track| track.file_path.clone())
+                            .collect();
+                        let queued = sender
+                            .input_sender()
+                            .send(AudioShellInput::DroppedResolved { insert_pos, tracks })
+                            .is_ok();
+                        if queued && !external.is_empty() {
+                            Self::load_external_metadata(external, &sender);
+                        }
+                    },
+                );
             },
         );
+    }
+}
+
+/// What a drop or an open names, read off the main loop.
+#[derive(Debug, Default, PartialEq)]
+struct ExpandedPaths {
+    /// The files to queue, in the order named.
+    files: Vec<String>,
+    /// Names of the folders that hold no audio file.
+    empty_folders: Vec<String>,
+    /// A playlist could not be read.
+    playlist_failed: bool,
+    /// A playlist listed more entries than were kept.
+    truncated: bool,
+    /// Playlist entries left out as neither a stream nor a usable file.
+    skipped: usize,
+}
+
+impl ExpandedPaths {
+    /// What the person is told about the paths that added nothing.
+    fn notice(&self) -> Option<String> {
+        if self.playlist_failed {
+            return Some(i18n(
+                "The playlist could not be read safely. Check its format and permissions.",
+            ));
+        }
+        match self.empty_folders.as_slice() {
+            [] => left_out_notice(self.truncated, self.skipped),
+            [folder] => Some(i18n("No songs in “{folder}”").replace("{folder}", folder)),
+            folders => Some(
+                ni18n(
+                    "No songs in {count} folder",
+                    "No songs in {count} folders",
+                    folders.len() as u64,
+                )
+                .replace("{count}", &folders.len().to_string()),
+            ),
+        }
+    }
+}
+
+/// `paths` with each folder replaced by the audio files under it, in natural
+/// order, by the walk the library scan uses, and each playlist by its
+/// entries. Another file is kept only when it is audio. A file name that is
+/// not UTF-8 is left out, as the drop refuses one.
+fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
+    let mut expanded = ExpandedPaths::default();
+    for path in paths {
+        if crate::media::playlist::is_playlist_file(&path) {
+            match crate::media::playlist::parse_playlist_file(Path::new(&path)) {
+                Ok(list) => {
+                    expanded.truncated |= list.truncated;
+                    expanded.skipped += list.skipped;
+                    expanded.files.extend(list.entries);
+                }
+                Err(error) => {
+                    log::warn!("the playlist could not be read: {error}");
+                    expanded.playlist_failed = true;
+                }
+            }
+            continue;
+        }
+        if !Path::new(&path).is_dir() {
+            if is_audio_file(&path) {
+                expanded.files.push(path);
+            }
+            continue;
+        }
+        let files = &mut expanded.files;
+        let start = files.len();
+        let walked = crate::library::scanner::visit_audio_files_cancellable(
+            &path,
+            &AtomicBool::new(false),
+            |file| {
+                if let Some(file) = file.to_str() {
+                    files.push(file.to_owned());
+                }
+                Ok(())
+            },
+        );
+        if let Err(error) = walked {
+            log::warn!("the folder was read in part: {error}");
+        }
+        if files.len() == start {
+            let name = Path::new(&path)
+                .file_name()
+                .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned());
+            expanded.empty_folders.push(name);
+        }
+        files[start..].sort_by(|a, b| natural_path_cmp(a, b));
+    }
+    expanded
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ExpandedPaths, expand_paths};
+    use std::fs;
+
+    #[test]
+    fn drop_paths_expand_in_order() -> std::io::Result<()> {
+        let root = tempfile::tempdir()?;
+        let album = root.path().join("album");
+        fs::create_dir_all(album.join("zz"))?;
+        fs::create_dir(root.path().join("scans"))?;
+        for name in [
+            "album/track 10.ogg",
+            "album/track 2.ogg",
+            "album/cover.jpg",
+            "album/zz/inner.mp3",
+            "scans/cover.jpg",
+        ] {
+            fs::write(root.path().join(name), [])?;
+        }
+        let list = root.path().join("list.m3u");
+        fs::write(
+            &list,
+            "#EXTM3U\nalbum/zz/inner.mp3\nhttps://radio.example/live\n",
+        )?;
+        let text = |path: &std::path::Path| path.to_str().expect("UTF-8 path").to_owned();
+        let album = text(&album);
+
+        let expanded = expand_paths(vec![
+            "/nonexistent/song.flac".to_owned(),
+            "/nonexistent/notes.txt".to_owned(),
+            album.clone(),
+            text(&root.path().join("scans")),
+            text(&list),
+            text(&root.path().join("missing.m3u")),
+        ]);
+
+        let expected = ExpandedPaths {
+            files: vec![
+                "/nonexistent/song.flac".to_owned(),
+                format!("{album}/track 2.ogg"),
+                format!("{album}/track 10.ogg"),
+                format!("{album}/zz/inner.mp3"),
+                format!("{album}/zz/inner.mp3"),
+                "https://radio.example/live".to_owned(),
+            ],
+            empty_folders: vec!["scans".to_owned()],
+            playlist_failed: true,
+            truncated: false,
+            skipped: 0,
+        };
+        assert_eq!(expanded, expected);
+        Ok(())
     }
 }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-07 19:42-0300\n"
+"POT-Creation-Date: 2026-12-10 16:21-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -453,6 +453,26 @@ msgstr ""
 msgid "The library could not be read. The queue was not changed."
 msgstr "A könyvtárat nem sikerült beolvasni. A várólista nem változott."
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid ""
+"The playlist could not be read safely. Check its format and permissions."
+msgstr ""
+"A lejátszólistát nem sikerült biztonságosan beolvasni. Ellenőrizze a "
+"formátumát és az engedélyeket."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#, rust-format
+msgid "No songs in “{folder}”"
+msgstr "Nincs zene ebben a mappában: „{folder}”"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#, rust-format
+msgid "No songs in {count} folder"
+msgid_plural "No songs in {count} folders"
+msgstr[0] "{count} mappában nincs zene"
+msgstr[1] "{count} mappában nincs zene"
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid ""
 "This folder name cannot yet be stored in the library. No path was changed or "
@@ -841,13 +861,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "A lejátszólistákat nem sikerült megnyitni. Próbálja újra."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"The playlist could not be read safely. Check its format and permissions."
-msgstr ""
-"A lejátszólistát nem sikerült biztonságosan beolvasni. Ellenőrizze a "
-"formátumát és az engedélyeket."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""

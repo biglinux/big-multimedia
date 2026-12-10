@@ -519,6 +519,19 @@ impl Component for PlaylistPanel {
         let content = gtk::Overlay::new();
         content.set_child(Some(&page));
         content.add_overlay(&radio_card.root);
+        // Takes the files dropped where the list is not: its empty and
+        // loading pages replace it, and the column header sits above it.
+        {
+            let (store, out) = (store.downgrade(), sender.clone());
+            big_media_app::widgets::add_file_drop_target(&content, move |paths| {
+                let Some(store) = store.upgrade() else {
+                    return false;
+                };
+                let insert_pos = store.n_items() as usize;
+                let _ = out.output(PlaylistPanelOutput::DropPaths { insert_pos, paths });
+                true
+            });
+        }
         root.set_content(Some(&content));
 
         let model = Self {
