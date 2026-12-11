@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 19:49-0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 19:15-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -48,6 +48,7 @@ msgstr "Wróć do poprzedniego utworu w uruchomionym odtwarzaczu"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Next Track"
 msgstr "Następny utwór"
 
@@ -61,6 +62,7 @@ msgstr "Odtwarzanie"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Previous Track"
 msgstr "Poprzedni utwór"
 
@@ -111,6 +113,9 @@ msgid "Toggle Shuffle"
 msgstr "Przełącz odtwarzanie losowe"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Queue"
 msgstr "Kolejka"
 
@@ -271,12 +276,12 @@ msgid "So you do not have to adjust the volume between songs"
 msgstr "Aby nie trzeba było regulować głośności między utworami"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Level By"
-msgstr "Wyrównuj według"
+msgid "Match Volume By"
+msgstr "Wyrównuj głośność według"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Uses the loudness stored in the files"
-msgstr "Używa informacji o głośności zapisanych w plikach"
+msgid "Uses the volume information saved in the songs"
+msgstr "Używa informacji o głośności zapisanych w utworach"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -296,32 +301,31 @@ msgid "Per Album"
 msgstr "Albumu"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Leveling Boost"
-msgstr "Wzmocnienie wyrównywania"
+msgid "Extra Volume"
+msgstr "Dodatkowa głośność"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "In decibels; positive values play louder, negative softer"
-msgstr "W decybelach; wartości dodatnie odtwarzają głośniej, ujemne ciszej"
+msgid "Positive values play louder and negative ones softer, in decibels"
+msgstr "Wartości dodatnie odtwarzają głośniej, a ujemne ciszej, w decybelach"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
 msgstr "Wyrównuj głośność podczas odtwarzania"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Works without stored loudness, but softens the contrast between loud and "
-"quiet parts"
-msgstr ""
-"Działa bez zapisanych informacji o głośności, ale zmniejsza kontrast między "
-"głośnymi i cichymi momentami"
+msgid "Works with any song, but brings loud and quiet parts closer together"
+msgstr "Działa z każdym utworem, ale zbliża do siebie głośne i ciche fragmenty"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
 msgstr "Bez przerw między utworami"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Albums recorded as one continuous piece play without pauses"
-msgstr "Albumy nagrane jako jedna ciągła całość są odtwarzane bez przerw"
+msgid ""
+"Albums made to play without breaks, such as live ones, play straight through"
+msgstr ""
+"Albumy tworzone do odtwarzania bez przerw, na przykład koncertowe, grają "
+"płynnie"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
@@ -346,10 +350,64 @@ msgid "Icon in the System Tray"
 msgstr "Ikona w zasobniku systemowym"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "A one-color icon that follows the panel theme, with playback controls"
+msgid "Playback controls in a small icon near the clock"
+msgstr "Sterowanie odtwarzaniem w małej ikonie przy zegarze"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Reset…"
+msgstr "Przywróć domyślne…"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Nothing to Reset"
+msgstr "Nie ma czego przywracać"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "The player is already as on its first use."
+msgstr "Odtwarzacz jest już taki jak przy pierwszym użyciu."
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/media-runtime/src/media/playlist_export.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
+msgid "Close"
+msgstr "Zamknij"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Reset the Player?"
+msgstr "Przywrócić odtwarzacz do stanu początkowego?"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Choose what is deleted. The player closes and opens again. Your music files "
+"stay where they are."
 msgstr ""
-"Jednokolorowa ikona dopasowana do motywu panelu, z przyciskami sterowania "
-"odtwarzaniem"
+"Wybierz, co ma zostać usunięte. Odtwarzacz zamknie się i otworzy ponownie. "
+"Twoje pliki muzyczne pozostaną tam, gdzie są."
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Delete"
+msgstr "Usuń"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Anuluj"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -369,6 +427,68 @@ msgstr "Dźwięk"
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Appearance"
 msgstr "Wygląd"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Music Folders and Library"
+msgstr "Foldery muzyki i biblioteka"
+
+#: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
+msgid "Playlists"
+msgstr "Listy odtwarzania"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Saved Stations"
+msgstr "Zapisane stacje"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Podcast Subscriptions"
+msgstr "Subskrypcje podcastów"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "History"
+msgstr "Historia"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Volume, equalizer, appearance and keyboard shortcuts"
+msgstr "Głośność, korektor, wygląd i skróty klawiszowe"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "The folders you chose and their songs, with ratings and play counts"
+msgstr "Wybrane foldery i ich utwory wraz z ocenami i liczbą odtworzeń"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Yours and the smart ones"
+msgstr "Twoje i inteligentne"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Stations saved from Radio"
+msgstr "Stacje zapisane z Radia"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Podcasts you follow"
+msgstr "Obserwowane podcasty"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Songs and episodes waiting to play"
+msgstr "Utwory i odcinki czekające na odtworzenie"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Recent files, play counts and where each song stopped"
+msgstr ""
+"Ostatnie pliki, liczba odtworzeń i miejsce, w którym zatrzymał się każdy "
+"utwór"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
+#, rust-format
+msgid "Now playing: {title}"
+msgstr "Teraz odtwarzane: {title}"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -420,6 +540,8 @@ msgstr "Okładka albumu"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-audio-player/src/lib.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "Big Audio Player"
 msgstr "Big Audio Player"
 
@@ -476,12 +598,8 @@ msgstr[1] "Brak muzyki w {count} folderach"
 msgstr[2] "Brak muzyki w {count} folderach"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-msgid ""
-"This folder name cannot yet be stored in the library. No path was changed or "
-"imported."
-msgstr ""
-"Nazwa tego folderu nie może jeszcze zostać zapisana w bibliotece. Nie "
-"zmieniono ani nie zaimportowano żadnej ścieżki."
+msgid "No song appears twice in the queue."
+msgstr "Żaden utwór nie występuje w kolejce dwa razy."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The playlist could not be saved."
@@ -609,6 +727,11 @@ msgid "Clearer Voice"
 msgstr "Wyraźniejszy głos"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Voice"
+msgstr "Głos"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Trim & Export"
 msgstr "Przytnij i wyeksportuj"
@@ -662,12 +785,6 @@ msgstr "Eksportuj listę odtwarzania"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlist"
 msgstr "Importuj listę odtwarzania"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
-msgid "Playlists"
-msgstr "Listy odtwarzania"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -791,16 +908,6 @@ msgstr "Folder"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Open Folder"
 msgstr "Otwórz folder"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-#: crates/media-runtime/src/media/playlist_export.rs
-#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
-msgid "Close"
-msgstr "Zamknij"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1028,6 +1135,14 @@ msgid "Try other words, or a longer period in the date filter."
 msgstr "Spróbuj użyć innych słów lub dłuższego okresu w filtrze daty."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Your Songs Will Show Here"
+msgstr "Tutaj pojawią się twoje utwory"
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Once you choose your music folder."
+msgstr "Gdy wybierzesz swój folder z muzyką."
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Music Yet"
 msgstr "Brak muzyki"
 
@@ -1040,20 +1155,6 @@ msgstr "Tutaj pojawiają się utwory z wybranych folderów."
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Track Info"
 msgstr "Informacje o utworze"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Anuluj"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -1167,14 +1268,6 @@ msgstr[1] "{count} utwory · {duration}"
 msgstr[2] "{count} utworów · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
-msgid "Playlist"
-msgstr "Lista odtwarzania"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -1248,18 +1341,6 @@ msgstr "Albo przeciągnij muzykę do tego okna."
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Choose a Song from the Library"
 msgstr "Wybierz utwór z biblioteki"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Listening to the radio"
-msgstr "Słuchasz radia"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "The list is not playing."
-msgstr "Lista nie jest odtwarzana."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the List"
-msgstr "Odtwórz listę"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #, rust-format
@@ -1347,11 +1428,6 @@ msgstr "Usuń trwale"
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Skip trash: cannot be undone"
 msgstr "Pomiń kosz — nie można cofnąć"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete"
-msgstr "Usuń"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
@@ -1448,6 +1524,22 @@ msgstr "Usunąć listę odtwarzania?"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "Spowoduje to trwałe usunięcie „{name}”."
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#, rust-format
+msgid "{count} episode · {duration}"
+msgid_plural "{count} episodes · {duration}"
+msgstr[0] "{count} odcinek · {duration}"
+msgstr[1] "{count} odcinki · {duration}"
+msgstr[2] "{count} odcinków · {duration}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#, rust-format
+msgid "{count} episode"
+msgid_plural "{count} episodes"
+msgstr[0] "{count} odcinek"
+msgstr[1] "{count} odcinki"
+msgstr[2] "{count} odcinków"
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Loading episodes…"
@@ -1628,6 +1720,8 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Lokalizacja zdalna lub nieobsługiwana — nie można tu usunąć"
 
 #: crates/big-video-player/src/lib.rs
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "Big Video Player"
 msgstr "Big Video Player"
 
@@ -1719,10 +1813,12 @@ msgid "Crop Video"
 msgstr "Przytnij wideo"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume Up"
 msgstr "Zwiększ głośność"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume Down"
 msgstr "Zmniejsz głośność"
 
@@ -1852,6 +1948,7 @@ msgstr "Pliki i lista odtwarzania"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Play / Pause"
 msgstr "Odtwórz / Wstrzymaj"
 
@@ -2557,12 +2654,6 @@ msgstr "Bez obrotu"
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
 msgstr "Oryginalny rozmiar"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/ui/media/big-player-ui/src/preference_rows.rs
-#, rust-format
-msgid "{percent}%"
-msgstr "{percent}%"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
@@ -3652,6 +3743,12 @@ msgid "Got it"
 msgstr "Rozumiem"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
+msgid "Playlist"
+msgstr "Lista odtwarzania"
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Load folder…"
 msgstr "Wczytaj folder…"
 
@@ -4341,6 +4438,10 @@ msgid "Pauses Longer Than"
 msgstr "Pauzy dłuższe niż"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Silences Longer Than"
+msgstr "Pauzy dłuższe niż"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4509,11 +4610,13 @@ msgstr "Kontynuuj w Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
-"Big Audio Converter opens with the sound to save; convert there. You can "
-"close it: the player keeps playing."
+"Big Audio Converter opens with the sound to save. Converting there saves a "
+"new file and keeps the original, unless you turned on deleting originals in "
+"it. You can close it: the player keeps playing."
 msgstr ""
-"Big Audio Converter otworzy się z dźwiękiem do zapisania; tam przeprowadź "
-"konwersję. Możesz go zamknąć: odtwarzacz nadal będzie odtwarzać."
+"Big Audio Converter otwiera się z dźwiękiem do zapisania. Konwersja w nim "
+"zapisuje nowy plik i zachowuje oryginał, chyba że masz w nim włączone "
+"usuwanie oryginałów. Możesz go zamknąć: odtwarzacz gra dalej."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -4525,11 +4628,13 @@ msgstr "Kontynuuj w Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
-"Big Video Converter opens with the video and your edits; convert there. You "
-"can close it: the player keeps playing."
+"Big Video Converter opens with the video and your edits. Converting there "
+"saves a new file and keeps the original, unless you turned on deleting "
+"originals in it. You can close it: the player keeps playing."
 msgstr ""
-"Big Video Converter otworzy się z wideo i twoimi zmianami; tam przeprowadź "
-"konwersję. Możesz go zamknąć: odtwarzacz nadal będzie odtwarzać."
+"Big Video Converter otwiera się z filmem i Twoimi zmianami. Konwersja w nim "
+"zapisuje nowy plik i zachowuje oryginał, chyba że masz w nim włączone "
+"usuwanie oryginałów. Możesz go zamknąć: odtwarzacz gra dalej."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Video Converter to save the video."
@@ -4655,8 +4760,8 @@ msgid "Saved with the video"
 msgstr "Zapisywane razem z wideo"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Update dpdfnet-native to find pauses."
-msgstr "Zaktualizuj dpdfnet-native, aby wyszukiwać pauzy."
+msgid "Update dpdfnet-native to find silences."
+msgstr "Zaktualizuj dpdfnet-native, aby wykrywać pauzy."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "FFmpeg reported a level that is not a number."
@@ -4890,18 +4995,22 @@ msgid "More treble"
 msgstr "Więcej tonów wysokich"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Pop"
 msgstr "Pop"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Rock"
 msgstr "Rock"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Jazz"
 msgstr "Jazz"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Classical"
 msgstr "Klasyczny"
 
@@ -4910,6 +5019,7 @@ msgid "Voices"
 msgstr "Głosy"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Electronic"
 msgstr "Elektroniczny"
 
@@ -4926,8 +5036,12 @@ msgstr ""
 "klawiszami strzałek."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Join both sides in the filter"
-msgstr "Połącz oba kanały w filtrze"
+msgid "Same Voice in Every Speaker"
+msgstr "Ten sam głos w każdym głośniku"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Uses less processor, but the sound is no longer stereo"
+msgstr "Mniej obciąża procesor, ale dźwięk przestaje być stereo"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4980,8 +5094,8 @@ msgid "Very strict"
 msgstr "Bardzo rygorystyczne"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice detection"
-msgstr "Wykrywanie głosu"
+msgid "Voice Sensitivity"
+msgstr "Czułość na głos"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5535,6 +5649,19 @@ msgid "Intensity"
 msgstr "Intensywność"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Clearer Voice: On"
+msgstr "Wyraźniejszy głos: włączony"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Clearer Voice: Off"
+msgstr "Wyraźniejszy głos: wyłączony"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
+msgstr "{percent}%"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
 msgstr "Bez dźwięku"
 
@@ -5881,6 +6008,138 @@ msgstr "Adres URL kanału RSS"
 msgid "Categories"
 msgstr "Kategorie"
 
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "News"
+msgstr "Wiadomości"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Talk"
+msgstr "Rozmowy"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Dance"
+msgstr "Dance"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Hits"
+msgstr "Przeboje"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Oldies"
+msgstr "Złote przeboje"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Hip-Hop"
+msgstr "Hip-hop"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "80s"
+msgstr "Lata 80."
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "90s"
+msgstr "Lata 90."
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Country"
+msgstr "Country"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Top 40"
+msgstr "Top 40"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Classic Rock"
+msgstr "Rock klasyczny"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Blues"
+msgstr "Blues"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "House"
+msgstr "House"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Metal"
+msgstr "Metal"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Reggae"
+msgstr "Reggae"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Latin"
+msgstr "Latino"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Folk"
+msgstr "Folk"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Ambient"
+msgstr "Ambient"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Indie"
+msgstr "Indie"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Soul"
+msgstr "Soul"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Punk"
+msgstr "Punk"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "R&B"
+msgstr "R&B"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Alternative"
+msgstr "Alternatywa"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Christian"
+msgstr "Chrześcijański"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Reggaeton"
+msgstr "Reggaeton"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "World Music"
+msgstr "Muzyka świata"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "MPB"
+msgstr "MPB"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Sertanejo"
+msgstr "Sertanejo"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Gospel"
+msgstr "Gospel"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Forró"
+msgstr "Forró"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Samba"
+msgstr "Samba"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Pagode"
+msgstr "Pagode"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Flashback"
+msgstr "Nostalgia"
+
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
 msgstr "Moje stacje"
@@ -6011,6 +6270,204 @@ msgstr "Edytuj czasy cięcia"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Usuń to cięcie"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Music Player"
+msgstr "Odtwarzacz muzyki"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Music and audio player for BigLinux"
+msgstr "Odtwarzacz muzyki i dźwięku dla BigLinux"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
+msgstr "dźwięk;muzyka;odtwarzacz;radio;podcasty;"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "Video Player"
+msgstr "Odtwarzacz wideo"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Hardware-accelerated video player for BigLinux"
+msgstr "Odtwarzacz wideo z akceleracją sprzętową dla BigLinux"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
+msgstr "wideo;odtwarzacz;film;tv;napisy;"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "New Window"
+msgstr "Nowe okno"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Big Audio Player is a libadwaita music and audio player built in Rust on top "
+"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
+"and WAV files, keeps a music library with playlists and a play queue, plays "
+"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
+"media keys and the desktop."
+msgstr ""
+"Big Audio Player to odtwarzacz muzyki i dźwięku z libadwaita, napisany w "
+"języku Rust na bazie wspólnych komponentów BigLinux. Odtwarza pliki MP3, "
+"FLAC, OGG Vorbis, Opus, AAC i WAV, prowadzi bibliotekę muzyczną z listami "
+"odtwarzania i kolejką odtwarzania, odtwarza radio internetowe i podcasty, "
+"wyświetla teksty utworów oraz udostępnia sterowanie MPRIS dla klawiszy "
+"multimedialnych i pulpitu."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "audio"
+msgstr "dźwięk"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "music"
+msgstr "muzyka"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "player"
+msgstr "odtwarzacz"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Main window playing a track"
+msgstr "Okno główne podczas odtwarzania utworu"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Plays music files, internet radio and podcasts, keeps a music library with "
+"playlists and a play queue, and shows lyrics."
+msgstr ""
+"Odtwarza pliki muzyczne, radio internetowe i podcasty, prowadzi bibliotekę "
+"muzyczną z listami odtwarzania i kolejką odtwarzania oraz wyświetla teksty "
+"utworów."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
+"integration."
+msgstr ""
+"Pierwsze wydanie w Rust z interfejsem libadwaita, obsługą MPRIS i integracją "
+"z pulpitem BigLinux."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Big Video Player is a libadwaita video player built in Rust on top of mpv "
+"and the shared BigLinux components. It supports hardware-accelerated "
+"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+"Common containers include MP4, MKV, WebM, MOV, and AVI."
+msgstr ""
+"Big Video Player to odtwarzacz wideo z libadwaita, napisany w języku Rust na "
+"bazie mpv i wspólnych komponentów BigLinux. Obsługuje dekodowanie z "
+"akceleracją sprzętową przez VAAPI, VDPAU i NVDEC, sterowanie MPRIS oraz "
+"ścieżki napisów. Do popularnych kontenerów należą MP4, MKV, WebM, MOV i AVI."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "video"
+msgstr "wideo"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "movie"
+msgstr "film"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "film"
+msgstr "film"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Main window playing a video"
+msgstr "Okno główne podczas odtwarzania filmu"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Plays videos and playlists with hardware-accelerated decoding, subtitles, "
+"chapters and upscaling filters."
+msgstr ""
+"Odtwarza filmy i listy odtwarzania ze sprzętowym dekodowaniem, napisami, "
+"rozdziałami i filtrami zwiększającymi rozdzielczość."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
+"BigLinux desktop integration."
+msgstr ""
+"Pierwsze wydanie w Rust z interfejsem libadwaita, silnikiem mpv, "
+"dekodowaniem sprzętowym i integracją z pulpitem BigLinux."
+
+#~ msgid "After you choose the folder beside this list."
+#~ msgstr "Gdy wybierzesz folder obok tej listy."
+
+#~ msgid "Cut"
+#~ msgstr "Przytnij"
+
+#~ msgid ""
+#~ "This folder name cannot yet be stored in the library. No path was changed "
+#~ "or imported."
+#~ msgstr ""
+#~ "Nazwa tego folderu nie może jeszcze zostać zapisana w bibliotece. Nie "
+#~ "zmieniono ani nie zaimportowano żadnej ścieżki."
+
+#, rust-format
+#~ msgid ""
+#~ "{count} file was left out: its name has characters the system cannot "
+#~ "read. Rename it to add it: {path}"
+#~ msgid_plural ""
+#~ "{count} files were left out: their names have characters the system "
+#~ "cannot read. Rename them to add them, starting with {path}"
+#~ msgstr[0] ""
+#~ "Pominięto {count} plik: jego nazwa zawiera znaki, których system nie "
+#~ "potrafi odczytać. Zmień nazwę, aby go dodać: {path}"
+#~ msgstr[1] ""
+#~ "Pominięto {count} pliki: ich nazwy zawierają znaki, których system nie "
+#~ "potrafi odczytać. Zmień nazwy, aby je dodać, zaczynając od {path}"
+#~ msgstr[2] ""
+#~ "Pominięto {count} plików: ich nazwy zawierają znaki, których system nie "
+#~ "potrafi odczytać. Zmień nazwy, aby je dodać, zaczynając od {path}"
+
+#~ msgid "Level By"
+#~ msgstr "Wyrównuj według"
+
+#~ msgid "Leveling Boost"
+#~ msgstr "Wzmocnienie wyrównywania"
+
+#~ msgid ""
+#~ "Works without stored loudness, but softens the contrast between loud and "
+#~ "quiet parts"
+#~ msgstr ""
+#~ "Działa bez zapisanych informacji o głośności, ale zmniejsza kontrast "
+#~ "między głośnymi i cichymi momentami"
+
+#~ msgid "Albums recorded as one continuous piece play without pauses"
+#~ msgstr "Albumy nagrane jako jedna ciągła całość są odtwarzane bez przerw"
+
+#~ msgid ""
+#~ "A one-color icon that follows the panel theme, with playback controls"
+#~ msgstr ""
+#~ "Jednokolorowa ikona dopasowana do motywu panelu, z przyciskami sterowania "
+#~ "odtwarzaniem"
+
+#~ msgid "Join both sides in the filter"
+#~ msgstr "Połącz oba kanały w filtrze"
+
+#~ msgid "Voice detection"
+#~ msgstr "Wykrywanie głosu"
+
+#~ msgid "Songs from playlists you keep stay in them"
+#~ msgstr "Utwory z zachowanych list odtwarzania pozostaną na nich"
+
+#~ msgid "Listening to the radio"
+#~ msgstr "Słuchasz radia"
+
+#~ msgid "The list is not playing."
+#~ msgstr "Lista nie jest odtwarzana."
+
+#~ msgid "Play the List"
+#~ msgstr "Odtwórz listę"
 
 #~ msgid "Library updated"
 #~ msgstr "Biblioteka zaktualizowana"
@@ -6169,9 +6626,6 @@ msgstr "Usuń to cięcie"
 #~ "Używa głośności zapisanej w plikach, aby nie trzeba było regulować jej "
 #~ "między utworami"
 
-#~ msgid "Settings"
-#~ msgstr "Ustawienia"
-
 #~ msgid "Layout"
 #~ msgstr "Układ"
 
@@ -6291,9 +6745,6 @@ msgstr "Usuń to cięcie"
 
 #~ msgid "GPU sharpening (unsharp mask)"
 #~ msgstr "Wyostrzanie na GPU (maska wyostrzająca)"
-
-#~ msgid "Amount"
-#~ msgstr "Ilość"
 
 #~ msgid "GPU Upscaling Shaders"
 #~ msgstr "Shadery powiększania na GPU"
@@ -6622,9 +7073,6 @@ msgstr "Usuń to cięcie"
 
 #~ msgid "Audio only when a voice is detected"
 #~ msgstr "Dźwięk tylko po wykryciu głosu"
-
-#~ msgid "Voice"
-#~ msgstr "Głos"
 
 #~ msgid "Even Out Loudness"
 #~ msgstr "Wyrównaj głośność"
