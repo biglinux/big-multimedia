@@ -87,6 +87,11 @@ fn bounded_track(row: &rusqlite::Row<'_>) -> rusqlite::Result<Track> {
 /// Examine at most 2048 rows and return at most 100 unavailable records. A fixed
 /// high-water id keeps a review finite while new tracks are being imported.
 /// Results preserve prior ratings and playlist memberships for CAS at removal.
+///
+/// # Errors
+///
+/// The review is cancelled, the library stays locked past the wait, or
+/// SQLite refuses a query.
 pub fn page(
     db: &DbHandle,
     after: i64,
@@ -160,6 +165,12 @@ pub fn page(
 /// and their playlist/queue relationships are rechecked before the first DELETE.
 /// Changed metadata, a restored file, a cancellation or SQL error rolls back the
 /// whole selection. The in-memory playback queue is left running.
+///
+/// # Errors
+///
+/// The selection is empty, over 100 or repeats a record; a record changed or
+/// its file is back; the removal is cancelled; the library stays locked past
+/// the wait; or SQLite refuses a statement.
 pub fn remove_reviewed(
     db: &DbHandle,
     selected: &[ReviewItem],
@@ -227,7 +238,8 @@ pub fn remove_reviewed(
     tx.commit()?;
     Ok(selected.len())
 }
-#[cfg(all(test, feature = "library"))]
+#[cfg(test)]
+#[cfg(feature = "library")]
 mod tests {
     use super::*;
     use std::sync::{Arc, Mutex};

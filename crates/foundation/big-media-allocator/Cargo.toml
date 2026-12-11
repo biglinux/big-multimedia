@@ -17,3 +17,6 @@ links = "big_media_allocator"
 [dependencies]
 libc.workspace = true
 tikv-jemalloc-sys.workspace = true
+
+[lints]
+workspace = true

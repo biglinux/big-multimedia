@@ -63,6 +63,8 @@ pub(crate) struct MpvClient {
 // SAFETY: libmpv client handles are documented for cross-thread client API
 // use; mutable access is still serialized by `MpvBackend`'s Mutex.
 unsafe impl Send for MpvClient {}
+// SAFETY: as for Send: a shared reference reaches the handle only through the
+// cross-thread client API, and mutation is serialized by that Mutex.
 unsafe impl Sync for MpvClient {}
 
 impl MpvClient {

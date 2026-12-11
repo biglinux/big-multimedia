@@ -131,7 +131,7 @@ const TRACK_LANGUAGES: [(&str, &str, &str, &str); 44] = [
 
 /// The language a track's tag names (`pt`, `por`, `pt-BR`, `ger`), in the
 /// person's language through the iso-codes catalog; a region follows in
-/// parentheses. `None` for a tag outside [`TRACK_LANGUAGES`].
+/// parentheses. `None` for a tag outside `TRACK_LANGUAGES`.
 #[must_use]
 pub fn language_name(tag: &str) -> Option<String> {
     let (base, region) = match tag.split_once(['-', '_']) {

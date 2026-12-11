@@ -3,6 +3,11 @@ use rusqlite::{Connection, params};
 use crate::db::models::Track;
 use crate::db::queries::{row_to_track, track_columns};
 
+/// The queue saved before queues were named, in its order.
+///
+/// # Errors
+///
+/// SQLite refuses the query or a row does not decode.
 pub fn load_queue(conn: &Connection) -> crate::Result<Vec<Track>> {
     let mut stmt = conn.prepare(concat!(
         "SELECT ",
@@ -35,6 +40,11 @@ pub struct QueueSession {
 ///
 /// Runs at the connection's `synchronous = NORMAL`: a WAL commit is not synced,
 /// so a power cut may lose the latest queue, never the database.
+///
+/// # Errors
+///
+/// A queue's current index or a track's duration is out of range, or SQLite
+/// refuses a statement; nothing is saved then.
 pub fn save_queue_session(conn: &Connection, session: &QueueSession) -> crate::Result<()> {
     let transaction = conn.unchecked_transaction()?;
     for (name, queue) in [("music", &session.music), ("podcasts", &session.podcasts)] {
@@ -84,6 +94,11 @@ pub fn save_queue_session(conn: &Connection, session: &QueueSession) -> crate::R
     Ok(())
 }
 
+/// The saved music and podcast queues, each with its current index.
+///
+/// # Errors
+///
+/// A saved current index is out of range, or SQLite refuses a query.
 pub fn load_queue_session(conn: &Connection) -> crate::Result<QueueSession> {
     use rusqlite::OptionalExtension;
     let transaction = conn.unchecked_transaction()?;

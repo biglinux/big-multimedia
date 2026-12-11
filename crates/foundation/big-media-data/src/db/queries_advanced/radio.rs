@@ -2,6 +2,11 @@ use rusqlite::{Connection, params};
 
 use crate::db::models::RadioStation;
 
+/// Save a station at the end of the list, ignoring one already saved.
+///
+/// # Errors
+///
+/// SQLite refuses a statement.
 pub fn insert_radio_station(
     conn: &Connection,
     name: &str,
@@ -21,6 +26,11 @@ pub fn insert_radio_station(
     Ok(conn.last_insert_rowid())
 }
 
+/// The saved stations in their order; a row that does not decode is skipped.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
 pub fn get_all_radio_stations(conn: &Connection) -> crate::Result<Vec<RadioStation>> {
     let mut stmt = conn.prepare(
         "SELECT id, name, url, favicon, group_name FROM radio_stations ORDER BY position, id",
@@ -37,6 +47,11 @@ pub fn get_all_radio_stations(conn: &Connection) -> crate::Result<Vec<RadioStati
     Ok(stations)
 }
 
+/// Delete the saved station with `station_id`.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn delete_radio_station(conn: &Connection, station_id: i64) -> crate::Result<()> {
     conn.execute(
         "DELETE FROM radio_stations WHERE id = ?1",

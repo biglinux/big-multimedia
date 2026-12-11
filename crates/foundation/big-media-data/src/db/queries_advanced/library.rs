@@ -4,6 +4,10 @@ use crate::db::models::Track;
 use crate::db::queries::{row_to_track, track_columns};
 
 /// Backs the "All Tracks" tree node.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
 pub fn get_library_track_count(
     conn: &Connection,
     filter_text: &str,
@@ -22,6 +26,11 @@ pub fn get_library_track_count(
 }
 
 /// Backs leaf nodes and the detail panel.
+///
+/// # Errors
+///
+/// A parent filter names a column that cannot be grouped, or SQLite refuses
+/// the query.
 pub fn get_library_tracks(
     conn: &Connection,
     parent_filters: &[(&str, &str)],
@@ -47,6 +56,11 @@ pub fn get_library_tracks(
 }
 
 /// Albums with >1 distinct artist (compilations).
+///
+/// # Errors
+///
+/// A parent filter names a column that cannot be grouped, or SQLite refuses
+/// the query.
 pub fn get_compilation_albums(
     conn: &Connection,
     filter_text: &str,

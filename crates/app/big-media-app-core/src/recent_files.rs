@@ -51,6 +51,11 @@ impl RecentStore {
         self.try_load(kind).unwrap_or_default()
     }
     /// Bounded regular-file read with explicit errors; never erase malformed history.
+    ///
+    /// # Errors
+    ///
+    /// `kind` is not a plain name, or the history cannot be read, is not UTF-8,
+    /// holds a line that does not parse or exceeds 10 000 entries.
     pub fn try_load(&self, kind: &str) -> Result<Vec<RecentEntry>, String> {
         self.validate(kind)?;
         let Some(bytes) =
@@ -86,6 +91,11 @@ impl RecentStore {
     /// Move `file_path` to the top of the `kind` history, dropping the oldest
     /// entries past the limit. Only existing local files are recorded: streams,
     /// disc URIs and vanished paths do not canonicalize and are skipped.
+    ///
+    /// # Errors
+    ///
+    /// `kind` is not a plain name, the path is not UTF-8, the folder cannot be
+    /// created, the history is busy or cannot be read, or the save fails.
     pub fn add(&self, file_path: &str, kind: &str, timestamp: u64) -> Result<(), String> {
         self.validate(kind)?;
         let Ok(canonical) = fs::canonicalize(file_path) else {
@@ -122,6 +132,11 @@ impl RecentStore {
     }
 
     /// Empty the `kind` history.
+    ///
+    /// # Errors
+    ///
+    /// `kind` is not a plain name, the folder cannot be created, the history is
+    /// busy, or the save fails.
     pub fn clear(&self, kind: &str) -> Result<(), String> {
         self.validate(kind)?;
         fs::create_dir_all(&self.state_dir).map_err(|_| "Could not create recent directory")?;

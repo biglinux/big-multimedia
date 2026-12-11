@@ -14,10 +14,22 @@ pub const MAX_SECRET_BYTES: usize = 7900;
 /// Injectable boundary so tests never touch a real user's keyring.
 pub trait Vault {
     /// Store one immutable item under a fresh [`big_os_kit::random::random_hex_id`].
+    ///
+    /// # Errors
+    ///
+    /// The keyring refuses or cannot be reached.
     fn store(&self, scope: &str, id: &str, value: &[u8]) -> io::Result<()>;
     /// Retrieve exactly the referenced item. Absence is not a plaintext fallback.
+    ///
+    /// # Errors
+    ///
+    /// The item is absent, or the keyring refuses or cannot be reached.
     fn lookup(&self, scope: &str, id: &str) -> io::Result<Vec<u8>>;
     /// Remove only the referenced item, not all items in a scope.
+    ///
+    /// # Errors
+    ///
+    /// The keyring refuses or cannot be reached.
     fn clear(&self, scope: &str, id: &str) -> io::Result<()>;
 }
 /// System libsecret bridge. Exits after a bounded supervised operation.

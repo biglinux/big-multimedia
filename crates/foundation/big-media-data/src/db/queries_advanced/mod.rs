@@ -14,5 +14,6 @@ pub use smart_playlists::{get_most_played, get_never_played, get_recently_added}
 
 // Advanced query tests exercise rusqlite against an in-memory SQLite database.
 // Miri cannot execute libsqlite3 FFI, so the ordinary test gate owns this coverage.
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod tests;

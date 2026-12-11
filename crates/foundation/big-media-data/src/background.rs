@@ -80,6 +80,11 @@ static WRITES: Lane = OnceLock::new();
 static SERVICES: Lane = OnceLock::new();
 
 /// Admit a short disk transaction without blocking the caller.
+///
+/// # Errors
+///
+/// The lane's worker could not start, its queue is full (`WouldBlock`), or
+/// it stopped.
 pub fn submit(job: impl FnOnce() + Send + 'static) -> io::Result<()> {
     admit(&WRITES, "media-persistence", 64, Box::new(job))
 }
@@ -87,6 +92,11 @@ pub fn submit(job: impl FnOnce() + Send + 'static) -> io::Result<()> {
 /// Admit a bounded operation that may wait long, such as keyring access or a
 /// library check, on a separate serial lane. Not for continuous playback or
 /// HTTP polling.
+///
+/// # Errors
+///
+/// The lane's worker could not start, its queue is full (`WouldBlock`), or
+/// it stopped.
 pub fn submit_service(job: impl FnOnce() + Send + 'static) -> io::Result<()> {
     admit(&SERVICES, "media-long-tasks", 8, Box::new(job))
 }

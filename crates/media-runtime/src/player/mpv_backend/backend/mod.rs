@@ -119,6 +119,8 @@ pub struct MpvBackend {
 // Arc<Mutex<MpvClient>>; mpv_command_async, the call made on it off the lock, is
 // thread-safe.
 unsafe impl Send for MpvBackend {}
+// SAFETY: as for Send: the one call a shared reference makes on
+// raw_mpv_handle without the lock, mpv_command_async, is thread-safe.
 unsafe impl Sync for MpvBackend {}
 
 /// mpv calls this from its own threads whenever it queues an event.
@@ -133,6 +135,10 @@ impl MpvBackend {
     /// Create a new MpvBackend using vo=libmpv for render API integration.
     /// `custom_options` are applied during initialization (e.g. "cache=yes,demuxer-max-bytes=512MiB")
     /// `audio_output` sets the audio driver (e.g. "pipewire", "pulse", "" for auto)
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot be created or refuses an option.
     pub fn new(
         sender: async_channel::Sender<PlayerEvent>,
         custom_options: &str,
@@ -163,6 +169,10 @@ impl MpvBackend {
     }
 
     /// Create an audio engine using the saved output driver (empty means auto).
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot be created or refuses an option.
     pub fn new_audio_only_with_output(
         sender: async_channel::Sender<PlayerEvent>,
         audio_output: &str,
@@ -753,5 +763,6 @@ impl Drop for MpvBackend {
     }
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod tests;

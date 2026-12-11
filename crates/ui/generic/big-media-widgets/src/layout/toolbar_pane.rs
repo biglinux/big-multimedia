@@ -172,7 +172,7 @@ impl BigToolbarHeader {
             }
             label
         });
-        let root = build_header_root(&spec, title_label.as_ref().map(|label| label.upcast_ref()));
+        let root = build_header_root(&spec, title_label.as_ref().map(Cast::upcast_ref));
         Self { root }
     }
 

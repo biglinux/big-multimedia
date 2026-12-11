@@ -82,6 +82,12 @@ pub(crate) fn decoded_rows<T>(
     Ok(decoded)
 }
 
+/// Open the library database read-write, creating and migrating it as needed.
+///
+/// # Errors
+///
+/// No configuration directory is known, its folder cannot be created, or
+/// SQLite cannot open or migrate the library.
 pub fn open_database() -> crate::Result<DbHandle> {
     let db_path = db_path()?;
     if let Some(parent) = db_path.parent() {
@@ -106,6 +112,10 @@ pub fn open_database() -> crate::Result<DbHandle> {
 }
 
 /// Read-only WAL connection; concurrent reads don't block the writer.
+///
+/// # Errors
+///
+/// No configuration directory is known, or SQLite cannot open the library.
 pub fn open_read_connection() -> crate::Result<DbHandle> {
     let db_path = db_path()?;
     let conn = Connection::open_with_flags(

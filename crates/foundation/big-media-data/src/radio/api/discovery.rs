@@ -115,7 +115,7 @@ pub(super) fn radio_browser_get_with_fallback(path: &str, servers: &[String]) ->
             Ok(response) if response.status == 200 => match String::from_utf8(response.bytes) {
                 Ok(body) => return Some(body),
                 Err(_) => {
-                    debug!("[radio] server {server} sent text that is not UTF-8, trying next")
+                    debug!("[radio] server {server} sent text that is not UTF-8, trying next");
                 }
             },
             Ok(response) => debug!(
@@ -150,7 +150,7 @@ mod tests {
     #[test]
     fn rotate_servers_preserves_elements() {
         let original = vec!["a".to_string(), "b".to_string(), "c".to_string()];
-        let rotated = rotate_servers(original.clone());
+        let rotated = rotate_servers(original);
         assert_eq!(rotated.len(), 3);
         assert!(rotated.contains(&"a".to_string()));
         assert!(rotated.contains(&"b".to_string()));

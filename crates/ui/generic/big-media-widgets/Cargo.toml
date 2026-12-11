@@ -27,3 +27,6 @@ big-media-app-core.workspace = true
 
 [package.metadata.cargo-machete]
 ignored = ["gettext-rs"]  # imported as gettextrs in src/i18n.rs
+
+[lints]
+workspace = true

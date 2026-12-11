@@ -1,5 +1,10 @@
 use rusqlite::{Connection, params};
 
+/// Store the track's rating, clamped to 0..=5.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn update_track_rating(conn: &Connection, track_id: i64, rating: i32) -> crate::Result<()> {
     conn.execute(
         "UPDATE tracks SET rating = ?1 WHERE id = ?2",
@@ -20,7 +25,10 @@ pub struct TrackMetadataUpdate<'a> {
 }
 
 /// Empty strings stored as NULL (caller passes `None` for empties).
-#[allow(clippy::needless_pass_by_value)]
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn update_track_metadata(
     conn: &Connection,
     track_id: i64,

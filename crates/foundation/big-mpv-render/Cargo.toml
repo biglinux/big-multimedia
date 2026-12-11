@@ -13,3 +13,6 @@ keywords = ["mpv", "render", "video", "biglinux", "gtk4"]
 categories = ["multimedia::video"]
 
 [dependencies]
+
+[lints]
+workspace = true

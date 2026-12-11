@@ -607,10 +607,7 @@ pub fn tv_page(
         let view = view.clone();
         move |_| attach(&view)
     });
-    root.connect_unmap({
-        let view = view.clone();
-        move |_| detach(&view)
-    });
+    root.connect_unmap(move |_| detach(&view));
     link.connect();
     root.upcast()
 }

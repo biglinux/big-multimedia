@@ -14,3 +14,6 @@ categories = ["config"]
 [dependencies]
 serde_json.workspace = true
 big-os-kit.workspace = true
+
+[lints]
+workspace = true

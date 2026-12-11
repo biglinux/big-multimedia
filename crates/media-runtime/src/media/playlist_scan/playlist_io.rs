@@ -129,6 +129,11 @@ pub const M3U_EXTENSIONS: &[&str] = &["m3u8", "m3u"];
 /// Worker-only export. Never overwrite an existing user document and never
 /// report success from an ignored filesystem error. Embedded newlines in paths
 /// cannot be represented faithfully in M3U and are rejected.
+///
+/// # Errors
+///
+/// `items` holds too many entries or a line break, the list exceeds 16 MiB,
+/// or the file cannot be written or published.
 pub fn write_m3u(path: &Path, items: &[String]) -> Result<()> {
     const MAX_BYTES: usize = 16 * 1024 * 1024;
     if items.len() > MAX_PLAYLIST_ENTRIES {

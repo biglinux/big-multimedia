@@ -8,10 +8,19 @@ use crate::db::models::Track;
 use crate::error::{Error, Result};
 use crate::media_probe::{LOCAL_INPUT_PROTOCOLS, input_protocols, probe_json};
 
+/// Probe the file at `path` for its tags and stream details.
+///
+/// # Errors
+///
+/// ffprobe cannot read the file.
 pub fn read_track_metadata(path: &str) -> Result<Track> {
     read_track_metadata_cancellable(path, &AtomicBool::new(false))
 }
 /// Worker-only metadata probe bounded by the shared process supervisor.
+///
+/// # Errors
+///
+/// The probe is cancelled or ffprobe cannot read the file.
 pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Result<Track> {
     if cancelled.load(Ordering::Acquire) {
         return Err(Error::Cancelled);
@@ -110,6 +119,11 @@ pub struct TagEdits {
 const TAG_REWRITE_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// Blocking; rewrites the file through ffmpeg and renames it into place.
+///
+/// # Errors
+///
+/// The temporary file cannot be created, ffmpeg fails, or the rewritten file
+/// cannot be written out or renamed over the original.
 pub fn write_track_tags(path: &str, edits: &TagEdits) -> Result<()> {
     let source = Path::new(path);
     let parent = source

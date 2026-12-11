@@ -167,7 +167,7 @@ impl OffloadRenderer {
     }
 
     /// Allocates at exact pixel size: rounding produces a black right/bottom
-    /// margin in the GdkGLTexture path (NVIDIA): coords [0,1] map to the full
+    /// margin in the GdkGLTexture path (NVIDIA): coords `[0, 1]` map to the full
     /// backing texture, and GL textures don't support stride-based cropping
     /// the way DMA-BUF does.
     fn prepare_slot(&self, index: usize, texture: u32, width: i32, height: i32) -> bool {
