@@ -18,6 +18,15 @@ pub fn load_recent_for(kind: &str) -> Vec<RecentEntry> {
     store().map_or_else(Vec::new, |store| store.load(kind))
 }
 
+/// Forget every recent file of `kind`; without a state directory none was kept.
+///
+/// # Errors
+///
+/// The history is busy or cannot be written.
+pub fn clear_recent_for(kind: &str) -> Result<(), String> {
+    store().map_or(Ok(()), |store| store.clear(kind))
+}
+
 /// Record `path` as just opened, on a worker thread (file lock + atomic write).
 pub fn add_recent_async(kind: &'static str, path: String) {
     let Some(store) = store() else {

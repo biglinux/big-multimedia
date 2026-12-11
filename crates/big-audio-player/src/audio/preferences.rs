@@ -10,9 +10,11 @@ use big_player_ui::appearance::create_audio_colors_page;
 use big_player_ui::audio_preferences::create_music_audio_page;
 use big_player_ui::preferences_window::{PreferencesCategory, show_preferences_window};
 
+use crate::audio::reset::{self, RESET_ACTION, ResetChoice, ResetPart};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
+use big_media_components::player_chrome::spawn_blocking_result;
 use big_player_ui::preference_rows::{add_combo_row, add_spin_double_row, add_switch_row};
 
 /// What the shell does when a desktop-integration switch changes, so the
@@ -168,6 +170,125 @@ fn playback_group(
     playback_group
 }
 
+/// Reset, where the player can reopen itself: standalone, not inside a host
+/// application.
+fn reset_group(parent: &gtk::Window) -> Option<adw::PreferencesGroup> {
+    let app = parent.application()?;
+    app.lookup_action(RESET_ACTION)?;
+    let app = app.downgrade();
+    let row = adw::ButtonRow::builder().title(i18n("Reset…")).build();
+    // `css_classes` in a builder would replace the row's own style classes.
+    row.add_css_class("destructive-action");
+    // The Preferences window has no application of its own.
+    row.connect_activated(move |row| {
+        let Some(window) = row.root().and_downcast::<gtk::Window>() else {
+            return;
+        };
+        let app = app.clone();
+        spawn_blocking_result(reset::stored_parts, move |stored| {
+            if let Some(app) = app.upgrade() {
+                ask_what_to_reset(&window, app, stored);
+            }
+        });
+    });
+    let group = adw::PreferencesGroup::new();
+    group.add(&row);
+    Some(group)
+}
+
+/// One check per `stored` part, none checked: the person picks what goes, and
+/// Reset stays off until they do.
+fn ask_what_to_reset(window: &gtk::Window, app: gtk::Application, stored: Vec<ResetPart>) {
+    if stored.is_empty() {
+        let alert = big_gtk_kit::alert::Alert::new(
+            Some(window),
+            Some(&i18n("Nothing to Reset")),
+            Some(&i18n("The player is already as on its first use.")),
+        );
+        alert.add_response("close", &i18n("Close"));
+        alert.present();
+        return;
+    }
+    let (list, checks) = reset_choices(&stored);
+    let chosen: Vec<_> = checks.clone();
+    let alert = big_relm4_components::feedback::confirm::confirm_destructive(
+        Some(window),
+        &i18n("Reset the Player?"),
+        &i18n(
+            "Choose what is deleted. The player closes and opens again. Your music files stay where they are.",
+        ),
+        // The verb names what this button does: the checked items go.
+        &i18n("Delete"),
+        &i18n("Cancel"),
+        move |confirmed| {
+            if !confirmed {
+                return;
+            }
+            let chosen = chosen
+                .iter()
+                .filter(|(_, check)| check.is_active())
+                .map(|(part, _)| *part)
+                .collect();
+            let choice = ResetChoice::for_chosen(chosen, &stored);
+            app.activate_action(RESET_ACTION, Some(&choice.to_parameter().to_variant()));
+        },
+    );
+    alert.set_extra_child(Some(&list));
+    // Wide, each row keeps its subtitle on one line and the list fits a
+    // 720 px screen.
+    alert.set_prefer_wide_layout(true);
+    enable_verb_while_checked(&alert, &checks);
+}
+
+/// The list of `stored` parts, each with its unchecked check.
+fn reset_choices(stored: &[ResetPart]) -> (gtk::ListBox, Vec<(ResetPart, gtk::CheckButton)>) {
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    let mut checks = Vec::with_capacity(stored.len());
+    for &part in stored {
+        let check = gtk::CheckButton::builder()
+            .valign(gtk::Align::Center)
+            .build();
+        let row = adw::ActionRow::builder()
+            .title(part.title())
+            .subtitle(part.subtitle())
+            .activatable_widget(&check)
+            .build();
+        row.add_prefix(&check);
+        // One Tab stop per choice: the check, which says its name and state.
+        row.set_focusable(false);
+        list.append(&row);
+        checks.push((part, check));
+    }
+    (list, checks)
+}
+
+/// Keep `alert`'s verb off while none of `checks` is checked.
+fn enable_verb_while_checked(alert: &adw::AlertDialog, checks: &[(ResetPart, gtk::CheckButton)]) {
+    // The verb's response id in big_relm4_components' confirm.
+    const VERB: &str = "go";
+    alert.set_response_enabled(VERB, false);
+    let checked = Rc::new(std::cell::Cell::new(0_usize));
+    let weak = alert.downgrade();
+    for (_, check) in checks {
+        let checked = Rc::clone(&checked);
+        let weak = weak.clone();
+        check.connect_toggled(move |check| {
+            let count = if check.is_active() {
+                checked.get() + 1
+            } else {
+                checked.get().saturating_sub(1)
+            };
+            checked.set(count);
+            if let Some(alert) = weak.upgrade() {
+                alert.set_response_enabled(VERB, count > 0);
+            }
+        });
+    }
+}
+
 /// Present the Preferences window over `parent` at Music. `toggles`,
 /// `volume_max_changed` and `appearance_changed` fire when their preference
 /// changes, so the shell applies it without a restart.
@@ -180,6 +301,9 @@ pub fn show_preferences(
     appearance_changed: impl Fn() + 'static,
 ) {
     let music_page = create_music_page(settings, mpv, toggles);
+    if let Some(group) = reset_group(parent) {
+        music_page.add(&group);
+    }
     let appearance_changed: Rc<dyn Fn()> = Rc::new(appearance_changed);
     let appearance_page = create_audio_colors_page(settings, &appearance_changed);
     let audio_actions = big_media_runtime::audio_effects::audio_preference_actions(

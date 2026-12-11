@@ -1,6 +1,8 @@
 //! SQLite database layer: schema migrations, track/playlist/podcast CRUD,
 //! and advanced search/filter queries.
 
+/// What the audio player's reset can forget of the library.
+pub mod forget;
 pub mod fts;
 pub mod models;
 pub mod queries;

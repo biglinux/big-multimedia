@@ -19,4 +19,6 @@ mod mpris_state;
 pub mod preferences;
 /// Pure (GTK-free) snapshot-based queue undo/redo.
 mod queue_undo;
+/// Reset: forget what the person chose of all the player stored, and reopen.
+pub(crate) mod reset;
 pub mod ui;

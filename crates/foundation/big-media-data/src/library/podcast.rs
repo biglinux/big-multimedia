@@ -196,6 +196,24 @@ fn load_subscriptions_from(path: PathBuf) -> Result<Subscriptions> {
 
 const TITLE_CACHE_FILE: &str = "podcast-title-cache.json";
 
+/// Delete the subscription list and the feed titles kept for it. A file
+/// already absent counts as deleted.
+///
+/// # Errors
+/// Returns the error of a file that exists and could not be deleted.
+pub fn forget_subscriptions() -> std::io::Result<()> {
+    for name in [SUBSCRIPTIONS_FILE, TITLE_CACHE_FILE] {
+        let Some(path) = state_path(name) else {
+            continue;
+        };
+        match std::fs::remove_file(path) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 /// `[feed_url, title]` pairs, oldest first.
 fn read_titles() -> Vec<(String, String)> {
     read_state(TITLE_CACHE_FILE)
