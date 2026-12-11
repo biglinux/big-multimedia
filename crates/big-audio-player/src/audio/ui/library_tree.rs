@@ -1,10 +1,10 @@
 //! Left-pane library tree for the `LibraryPanel` (push-model).
 //!
 //! A `gtk::ListView` over a `gtk::TreeListModel` whose root is a
-//! `gio::ListStore` of [`BrowserNode`]. The shell runs the full group+preload
-//! query once and pushes the ENTIRE tree as pure (non-GTK) [`LibraryTreeSnapshot`]
+//! `gio::ListStore` of [`BrowserNode`](crate::audio::browser_node::BrowserNode). The shell runs the full group+preload
+//! query once and pushes the ENTIRE tree as pure (non-GTK) [`LibraryTreeSnapshot`](crate::audio::ui::library_tree::LibraryTreeSnapshot)
 //! via `SetLibraryTree`; the `TreeListModel` create-func then builds each child
-//! `gio::ListStore` synchronously from the preloaded [`LibraryTreeNode`]
+//! `gio::ListStore` synchronously from the preloaded [`LibraryTreeNode`](crate::audio::ui::library_tree::LibraryTreeNode)
 //! children (never a DB hit on expand; atomic preload is the generation guard).
 //!
 //! Row activation emits `LibraryPanelOutput::NodeSelected`; the shell resolves

@@ -252,7 +252,6 @@ fn build_transform_group(
         move |_| apply_rotation(0)
     });
     rotate_right.connect_clicked({
-        let rotation = rotation.clone();
         let apply_rotation = apply_rotation.clone();
         move |_| apply_rotation(rotation.get() + 90)
     });

@@ -316,7 +316,7 @@ impl Component for RadioPanel {
             }
             RadioPanelInput::SearchQueryChanged(query) => {
                 self.search_debounce.cancel();
-                self.filter = query.clone();
+                self.filter.clone_from(&query);
                 if query.is_empty() {
                     self.search_gen = self.search_gen.wrapping_add(1);
                     self.explore_data.clear();
@@ -381,7 +381,7 @@ impl RadioPanel {
         set.extend(self.stations.iter().map(|station| station.url.clone()));
     }
 
-    /// Build the combined [`MediaRow`] list (My Stations + Explore sections) and
+    /// Build the combined [`MediaRow`](crate::media_list::MediaRow) list (My Stations + Explore sections) and
     /// swap it into the view; toggle the empty/loading state.
     fn rebuild_list(&self) {
         let rows = self.build_rows();

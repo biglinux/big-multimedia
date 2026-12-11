@@ -33,8 +33,7 @@ mod imp {
     impl ObjectImpl for CutTimeline {
         fn constructed(&self) {
             self.parent_constructed();
-            self.obj()
-                .connect_has_focus_notify(|timeline| timeline.queue_draw());
+            self.obj().connect_has_focus_notify(WidgetExt::queue_draw);
         }
     }
 

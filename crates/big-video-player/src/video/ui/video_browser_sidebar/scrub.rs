@@ -58,7 +58,6 @@ pub(super) fn wire_card_hover(state: &Rc<BrowserState>, card: &gtk::Box, picture
 
     motion.connect_leave({
         let picture = picture.downgrade();
-        let scrub_state = scrub_state.clone();
         move |_| {
             if let Some(picture) = picture.upgrade()
                 && let Some(original) = scrub_state.borrow().original.clone()

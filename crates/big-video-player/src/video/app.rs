@@ -96,7 +96,10 @@ pub(crate) fn launched_with(
 }
 
 impl Application {
-    #[allow(clippy::new_without_default)]
+    #[expect(
+        clippy::new_without_default,
+        reason = "building the application registers it with the session"
+    )]
     pub fn new() -> Self {
         let mut flags = gio::ApplicationFlags::HANDLES_OPEN;
         if launched_with(std::env::args_os(), "--new-window") {

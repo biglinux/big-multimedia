@@ -98,7 +98,7 @@ impl Component for FileBrowser {
         // Monotonic scan generation: each populate_dir bumps it so a slow scan
         // superseded by a newer navigation (incl. A→B→A back to the same dir)
         // drops its result instead of double-appending to the store.
-        let scan_gen = Rc::new(Cell::new(0u64));
+        let scan_gen = Rc::new(Cell::new(0_u64));
 
         let path_label = gtk::Label::builder()
             .xalign(0.0)
@@ -187,13 +187,12 @@ impl Component for FileBrowser {
             &sender,
         );
 
-        let filter_ref = filter.clone();
         filter_entry.connect_search_changed(glib::clone!(
             #[strong] // strong: Rc filter-text data, so no widget⇄closure cycle
             filter_text,
             move |entry| {
                 filter_text.replace(entry.text().trim().to_lowercase());
-                filter_ref.changed(gtk::FilterChange::Different);
+                filter.changed(gtk::FilterChange::Different);
             }
         ));
 
@@ -286,7 +285,10 @@ fn build_list_view(selection: &gtk::SingleSelection) -> gtk::ListView {
 }
 
 /// Wire row activation: folders navigate in-place, files emit `PlayFile`.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each argument is a widget or state the activation reaches"
+)]
 fn wire_activate(
     list_view: &gtk::ListView,
     filter_model: &gtk::FilterListModel,

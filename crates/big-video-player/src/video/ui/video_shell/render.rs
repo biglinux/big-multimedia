@@ -38,7 +38,10 @@ pub(super) struct VideoRealizeOptions {
 /// whatever window hosts it.
 // Unrelated GTK widgets, render-context slots, sender, and options: no
 // cohesive group to fold into a param struct without hiding the wiring.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each argument is a widget or state the wiring reaches"
+)]
 pub(super) fn wire_realize(
     realize_host: &impl IsA<gtk::Widget>,
     main_overlay: &gtk::Overlay,
@@ -174,7 +177,10 @@ pub(super) fn wire_realize(
 /// Wire the mpv render path: offload (DMA-BUF/GraphicsOffload) when available,
 /// GLArea fallback otherwise. Mirrors `init_render_context*` + `on_gl_render`.
 // The same unrelated wiring as `wire_realize`, plus where to say it failed.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each argument is a widget or state the wiring reaches"
+)]
 fn wire_render(
     mpv: &Arc<MpvBackend>,
     gl_area: &gtk::GLArea,

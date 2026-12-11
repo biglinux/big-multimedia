@@ -198,7 +198,10 @@ glib::wrapper! {
 }
 
 impl Application {
-    #[allow(clippy::new_without_default)]
+    #[expect(
+        clippy::new_without_default,
+        reason = "building the application registers it with the session"
+    )]
     pub fn new() -> Self {
         let app: Self = glib::Object::builder()
             .property("application-id", config::audio::APP_ID)

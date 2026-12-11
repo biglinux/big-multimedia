@@ -25,3 +25,6 @@ big-os-kit.workspace = true
 # Pure parsers (radio-browser, media file-type knowledge) re-exported by this
 # crate live in the GTK-free engines leaf.
 big-media-engines = { workspace = true, features = ["radio-browser"] }
+
+[lints]
+workspace = true

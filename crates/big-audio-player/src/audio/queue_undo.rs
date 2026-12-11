@@ -81,7 +81,7 @@ mod tests {
         let v0 = vec![track(1)];
         let v1 = vec![track(1), track(2)];
         h.snapshot(v0.clone()); // editing v0 → v1
-        assert_eq!(ids(&h.undo(v1.clone())), Some(vec![1]));
+        assert_eq!(ids(&h.undo(v1)), Some(vec![1]));
         assert_eq!(ids(&h.redo(v0.clone())), Some(vec![1, 2]));
         assert_eq!(ids(&h.undo(v0)), Some(vec![1]));
     }
@@ -109,7 +109,7 @@ mod tests {
         history.snapshot(vec![blank.clone()]);
         history.snapshot(vec![blank.clone(), track(1)]);
         history.undo(vec![blank.clone(), track(1), track(2)]);
-        let mut tagged = blank.clone();
+        let mut tagged = blank;
         tagged.title = Some("Title from file".into());
         tagged.duration_secs = 120.0;
         history.resolve_metadata(&std::collections::HashMap::from([(

@@ -132,9 +132,8 @@ impl Component for DownloadQueuePanel {
             &["circular"],
         );
         close_button.set_has_frame(false);
-        let s = sender.clone();
         close_button.connect_clicked(move |_| {
-            let _ = s.input_sender().send(DownloadQueueInput::Hide);
+            let _ = sender.input_sender().send(DownloadQueueInput::Hide);
         });
         header.append(&close_button);
 
@@ -159,7 +158,7 @@ impl Component for DownloadQueuePanel {
 
         ComponentParts {
             model: Self {
-                revealer: root.clone(),
+                revealer: root,
                 list_box,
                 tasks: Vec::new(),
                 timer: None,

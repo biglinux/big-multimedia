@@ -174,11 +174,11 @@ fn extract_card(grid_cell: &gtk::ListItem) -> Option<CardWidgets> {
     let mut select_check = None;
     for w in big_gtk_kit::widget_tree::children(&overlay) {
         match w.widget_name().as_str() {
-            "placeholder-icon" => placeholder = w.clone().downcast::<gtk::Image>().ok(),
-            "badge" => badge = w.clone().downcast::<gtk::Label>().ok(),
-            "play-icon" => play_icon = w.clone().downcast::<gtk::Image>().ok(),
-            "folder-icon" => folder_icon = w.clone().downcast::<gtk::Image>().ok(),
-            "select-check" => select_check = w.clone().downcast::<gtk::Image>().ok(),
+            "placeholder-icon" => placeholder = w.downcast::<gtk::Image>().ok(),
+            "badge" => badge = w.downcast::<gtk::Label>().ok(),
+            "play-icon" => play_icon = w.downcast::<gtk::Image>().ok(),
+            "folder-icon" => folder_icon = w.downcast::<gtk::Image>().ok(),
+            "select-check" => select_check = w.downcast::<gtk::Image>().ok(),
             _ => {}
         }
     }

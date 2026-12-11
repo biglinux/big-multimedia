@@ -37,3 +37,6 @@ lru = "0.18"
 # Explore/favicon disk-cache JSON (de)serialization.
 serde_json = "1"
 # XDG cache dir for the favicon disk cache.
+
+[lints]
+workspace = true

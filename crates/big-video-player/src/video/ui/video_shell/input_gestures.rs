@@ -261,8 +261,6 @@ pub(super) fn wire_video_input(
         // window capture is a window⇄gesture cycle that pins the whole
         // window after close.
         let content = content.downgrade();
-        let drag_start = drag_start.clone();
-        let move_started = move_started.clone();
         drag.connect_drag_update(move |gesture, dx, dy| {
             let Some(window) = content
                 .upgrade()

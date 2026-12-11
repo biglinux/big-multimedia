@@ -1,6 +1,6 @@
 //! Audio-player appearance application. Reads the `audio-ui-*` settings and
 //! pushes the resulting palette + high-contrast CSS into the shell's two
-//! [`CssSlot`]s. Kept app-local because the palette keys are audio-specific (the
+//! [`CssSlot`](big_media_widgets::theme::CssSlot)s. Kept app-local because the palette keys are audio-specific (the
 //! video player keeps a separate set).
 
 use big_media_widgets::theme::{CssSlot, HIGH_CONTRAST_CSS};

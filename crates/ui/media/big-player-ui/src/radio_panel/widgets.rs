@@ -1,4 +1,4 @@
-//! Stateless widget builders for [`RadioPanel`](super::RadioPanel): toolbar,
+//! Stateless widget builders for [`RadioPanel`]: toolbar,
 //! empty-state, loading skeleton, per-row action buttons + now-playing
 //! indicator, async favicon loader, and the add-station dialog.
 //! All `pub(super)`, called from the `Component` impl and the row builders.
@@ -428,7 +428,7 @@ pub(super) fn present_add_dialog(root: &gtk::Box, sender: &ComponentSender<Radio
     let s = sender.clone();
     let dialog_weak = dialog.downgrade();
     let name_entry_for_accept = name_entry.clone();
-    let url_entry_for_accept = url_entry.clone();
+    let url_entry_for_accept = url_entry;
     footer.accept_button().connect_clicked(move |_| {
         let Some(station) = accepted_radio_station_form(
             &name_entry_for_accept.text(),

@@ -15,7 +15,8 @@ use big_media_components::surface::{
     BigMediaChrome, BigMediaChromePlacement, BigMediaOverlayStack, MediaNotice, create_media_root,
     toggle_surface_fullscreened,
 };
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 use big_media_widgets::layout::action_popover::build_flat_menu_model;
 use big_media_widgets::layout::action_popover::{
     BigHamburgerMenuSpec, build_flat_action_popover_button,
@@ -580,14 +581,14 @@ impl Component for VideoShell {
         super::idle_wallpaper::spawn_apply(idle_bg.clone());
 
         // mpv option strings, read once.
-        let mut custom_mpv_options = settings.get_string(keys::CUSTOM_MPV_OPTIONS).clone();
+        let mut custom_mpv_options = settings.get_string(keys::CUSTOM_MPV_OPTIONS);
         if settings.get_bool(keys::GPU_DUMB_MODE) {
             if !custom_mpv_options.is_empty() {
                 custom_mpv_options.push(',');
             }
             custom_mpv_options.push_str("gpu-dumb-mode=yes");
         }
-        let audio_output = settings.get_string(keys::AUDIO_OUTPUT).clone();
+        let audio_output = settings.get_string(keys::AUDIO_OUTPUT);
         let initial_volume = settings.video_volume_percent();
 
         let fast_render_context_slot: FastRenderContextSlot = Rc::new(RefCell::new(None));
@@ -610,7 +611,7 @@ impl Component for VideoShell {
                 audio_output,
                 initial_volume,
                 volume_max: i64::from(settings.volume_max_percent()),
-                render_mode: settings.get_string(keys::RENDER_MODE).clone(),
+                render_mode: settings.get_string(keys::RENDER_MODE),
                 settings: settings.clone(),
                 notice: notice.clone(),
             },
@@ -636,7 +637,7 @@ impl Component for VideoShell {
             content: root.downgrade(),
             settings: settings.clone(),
             mpv: mpv.clone(),
-            gl_area: gl_area.clone(),
+            gl_area,
             playlist_panel: playlist_panel.revealer.downgrade(),
             aspect: Cell::new(0.0),
             resizing: Cell::new(false),
@@ -970,7 +971,8 @@ impl Drop for VideoShell {
     }
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 fn build_open_menu_model() -> gio::Menu {
     build_flat_menu_model(&open_menu_items())
 }

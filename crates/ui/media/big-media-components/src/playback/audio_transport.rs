@@ -20,7 +20,10 @@ use relm4::gtk;
 use super::cut_timeline::CutTimeline;
 
 /// Translated tooltip/accessible labels for the audio transport controls.
-#[allow(missing_docs)]
+#[expect(
+    missing_docs,
+    reason = "each field is named for the text or state it holds"
+)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigAudioTransportLabels {
     pub seek: String,
@@ -50,7 +53,10 @@ pub struct BigAudioTransportLabels {
 /// Use [`BigAudioTransportSpec::new`] for the full player bar; clear
 /// [`include_voice`](Self::include_voice) when no noise-reduction backend is
 /// available so the voice control is omitted.
-#[allow(missing_docs)]
+#[expect(
+    missing_docs,
+    reason = "each field is named for the text or state it holds"
+)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigAudioTransportSpec {
     pub labels: BigAudioTransportLabels,

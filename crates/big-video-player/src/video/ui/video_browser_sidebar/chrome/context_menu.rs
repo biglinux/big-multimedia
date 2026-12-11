@@ -33,10 +33,9 @@ pub(crate) fn show_row_context_menu(
             state.current_path.replace(Some(path));
             state.recompute_pos();
             state.update_highlight();
-            state
+            let _ = state
                 .sender
-                .output(VideoBrowserSidebarOutput::PlayFromList { paths, start })
-                .ok();
+                .output(VideoBrowserSidebarOutput::PlayFromList { paths, start });
         }),
     );
 
@@ -45,10 +44,9 @@ pub(crate) fn show_row_context_menu(
         i18n("Play Next"),
         &[],
         on_path(|state, path| {
-            state
+            let _ = state
                 .sender
-                .output(VideoBrowserSidebarOutput::PlayNext { path, now: false })
-                .ok();
+                .output(VideoBrowserSidebarOutput::PlayNext { path, now: false });
         }),
     );
 
@@ -59,10 +57,9 @@ pub(crate) fn show_row_context_menu(
             i18n("Add to Playlist"),
             &[],
             on_path(|state, path| {
-                state
+                let _ = state
                     .sender
-                    .output(VideoBrowserSidebarOutput::Enqueue(vec![path]))
-                    .ok();
+                    .output(VideoBrowserSidebarOutput::Enqueue(vec![path]));
             }),
         );
         menu.append_button(
@@ -74,10 +71,9 @@ pub(crate) fn show_row_context_menu(
             i18n("Move to Trash"),
             &[],
             on_path(|state, path| {
-                state
+                let _ = state
                     .sender
-                    .output(VideoBrowserSidebarOutput::TrashFiles(vec![path]))
-                    .ok();
+                    .output(VideoBrowserSidebarOutput::TrashFiles(vec![path]));
             }),
         );
     } else {
@@ -111,8 +107,7 @@ pub(crate) fn remove_from_queue(state: &Rc<BrowserState>, path: &str) {
     };
     state.recompute_pos();
     state.rebuild();
-    state
+    let _ = state
         .sender
-        .output(VideoBrowserSidebarOutput::RemoveEntry(removed))
-        .ok();
+        .output(VideoBrowserSidebarOutput::RemoveEntry(removed));
 }

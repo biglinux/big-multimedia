@@ -1,7 +1,5 @@
 //! Copyable media file metadata dialog.
 
-#![allow(clippy::needless_borrows_for_generic_args)]
-
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -21,7 +19,7 @@ type OpenContainingFolderCallback = Rc<dyn Fn(PathBuf)>;
 type CopyableMetadataLines = BigDetailLines;
 
 /// Translated labels rendered by the media file information dialog.
-#[allow(missing_docs)]
+#[expect(missing_docs, reason = "each field is named for the text it holds")]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigMediaFileMetadataDialogLabels {
     pub title: String,
@@ -77,7 +75,7 @@ impl BigMediaFileMetadataDialogLabels {
 ///
 /// Build with [`BigMediaFileMetadataDialogSpec::new`] then chain the `.media_metadata`,
 /// `.duration_secs`, and `.open_folder` builders to enrich the dialog.
-#[allow(missing_docs)]
+#[expect(missing_docs, reason = "each field is named for the text it holds")]
 #[derive(Clone)]
 pub struct BigMediaFileMetadataDialogSpec {
     pub file_path: PathBuf,
@@ -172,8 +170,7 @@ fn append_basic_group(
     let filename = spec
         .file_path
         .file_name()
-        .map(|name| name.to_string_lossy().to_string())
-        .unwrap_or_default();
+        .map_or_default(|name| name.to_string_lossy().to_string());
     copyable_metadata_lines.push_line(filename.clone());
 
     let group = BigPreferencesGroupSpec::new(&filename).build();

@@ -259,7 +259,6 @@ fn filter_recent(
     search.connect_search_changed({
         let grid = grid.downgrade();
         let empty = empty.downgrade();
-        let names = names.clone();
         move |search| {
             let Some(grid) = grid.upgrade() else {
                 return;
