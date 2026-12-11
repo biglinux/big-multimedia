@@ -19,50 +19,77 @@ cd "$ROOT"
 
 # Source trees that own user-visible strings in the shared domain.
 SOURCES=(
-  crates/media-runtime/src
-  crates/big-video-player/src
-  crates/big-audio-player/src
-  crates/ui/generic/big-media-widgets/src
-  crates/ui/media/big-media-components/src
-  crates/ui/media/big-player-ui/src
+	crates/media-runtime/src
+	crates/big-video-player/src
+	crates/big-audio-player/src
+	crates/ui/generic/big-media-widgets/src
+	crates/ui/media/big-media-components/src
+	crates/ui/media/big-player-ui/src
 )
 
 # Fail loudly if a tree is missing rather than silently dropping its strings.
 for dir in "${SOURCES[@]}"; do
-  if [[ ! -d "$dir" ]]; then
-    echo "error: missing source tree '$dir'; run from the big-multimedia workspace" >&2
-    exit 1
-  fi
+	if [[ ! -d "$dir" ]]; then
+		echo "error: missing source tree '$dir'; run from the big-multimedia workspace" >&2
+		exit 1
+	fi
 done
 
 # The C collation keeps the file order, and so the POT, the same on every machine.
 candidates="$(mktemp)"
 trap 'rm -f "$candidates"' EXIT
-find "${SOURCES[@]}" -name '*.rs' -not -path '*/target/*' | LC_ALL=C sort > "$candidates"
+find "${SOURCES[@]}" -name '*.rs' -not -path '*/target/*' | LC_ALL=C sort >"$candidates"
 
 # File names without lines: a line reference moves on every edit of its file
 # and rewrites all the catalogs.
 xgettext \
-  --add-location=file \
-  --language=Rust \
-  --keyword=i18n \
-  --keyword=ni18n:1,2 \
-  --keyword=pi18n:1c,2 \
-  --keyword=text \
-  --keyword=ptext:1c,2 \
-  --keyword=t \
-  --keyword=gettext_noop \
-  --from-code=UTF-8 \
-  --package-name=big-media-runtime \
-  --package-version=0.1.0 \
-  --copyright-holder="BigLinux" \
-  --msgid-bugs-address="https://github.com/biglinux/big-multimedia/issues" \
-  --output="$HERE/big-media-runtime.pot" \
-  --directory="$ROOT" \
-  --files-from="$candidates"
+	--add-location=file \
+	--language=Rust \
+	--keyword=i18n \
+	--keyword=ni18n:1,2 \
+	--keyword=pi18n:1c,2 \
+	--keyword=text \
+	--keyword=ptext:1c,2 \
+	--keyword=t \
+	--keyword=gettext_noop \
+	--from-code=UTF-8 \
+	--package-name=big-media-runtime \
+	--package-version=0.1.0 \
+	--copyright-holder="BigLinux" \
+	--msgid-bugs-address="https://github.com/biglinux/big-multimedia/issues" \
+	--output="$HERE/big-media-runtime.pot" \
+	--directory="$ROOT" \
+	--files-from="$candidates"
+
+# The desktop entries and AppStream files are English only: the package
+# builds their translated copies from this catalog (msgfmt --desktop, --xml).
+# AppStream's own rules name the keywords and the developer; the older AppData
+# rules gettext picks by itself do not.
+METAINFO_ITS=/usr/share/gettext/its/metainfo.its
+if [[ ! -f "$METAINFO_ITS" ]]; then
+	echo "error: $METAINFO_ITS is missing; install appstream" >&2
+	exit 1
+fi
+xgettext \
+	--add-location=file \
+	--from-code=UTF-8 \
+	--join-existing \
+	--output="$HERE/big-media-runtime.pot" \
+	--directory="$ROOT" \
+	crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop \
+	crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+xgettext \
+	--add-location=file \
+	--from-code=UTF-8 \
+	--its="$METAINFO_ITS" \
+	--join-existing \
+	--output="$HERE/big-media-runtime.pot" \
+	--directory="$ROOT" \
+	crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml \
+	crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 
 awk '/^#: / { for (i = 2; i <= NF; i++) print $i }' \
-  "$HERE/big-media-runtime.pot" | LC_ALL=C sort -u > "$HERE/POTFILES.in"
+	"$HERE/big-media-runtime.pot" | LC_ALL=C sort -u >"$HERE/POTFILES.in"
 
 echo "POT regenerated: $HERE/big-media-runtime.pot"
-echo "Files: $(wc -l < "$HERE/POTFILES.in")  Unique msgids: $(grep -c '^msgid ' "$HERE/big-media-runtime.pot")"
+echo "Files: $(wc -l <"$HERE/POTFILES.in")  Unique msgids: $(grep -c '^msgid ' "$HERE/big-media-runtime.pot")"
