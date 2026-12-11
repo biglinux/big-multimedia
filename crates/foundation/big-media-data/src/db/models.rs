@@ -137,8 +137,25 @@ impl Track {
 // The playback-queue primitive lives in the GTK-free engines leaf; `Track` is
 // local to this crate, so the `QueueEntry` impl belongs here (orphan rule).
 impl big_media_engines::queue::QueueEntry for Track {
-    fn queue_key(&self) -> &str {
-        &self.file_path
+    /// The same song is the same title by the same artist, whichever file or
+    /// album holds it. A file missing either tag, and a stream (a podcast
+    /// episode), is only itself.
+    fn queue_key(&self) -> std::borrow::Cow<'_, str> {
+        let tag = |value: &Option<String>| {
+            value
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .map(str::to_lowercase)
+        };
+        match (tag(&self.title), tag(&self.artist)) {
+            (Some(title), Some(artist))
+                if !big_media_engines::url::is_stream_uri(&self.file_path) =>
+            {
+                std::borrow::Cow::Owned(format!("{title}\u{1f}{artist}"))
+            }
+            _ => std::borrow::Cow::Borrowed(&self.file_path),
+        }
     }
 }
 
@@ -168,6 +185,45 @@ pub struct RadioStation {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Oracle: a real queue held one song from five albums, which a person
+    /// calls duplicates; files with no title are different songs.
+    #[test]
+    fn same_song_is_one_entry() {
+        use big_media_engines::queue::QueueEntry;
+        let studio = make_track(
+            Some("Aluga-se"),
+            Some("Camisa de Vênus"),
+            Some("1983"),
+            180.0,
+            "/a/01.mp3",
+        );
+        let live = make_track(
+            Some("aluga-se "),
+            Some("camisa de vênus"),
+            Some("Ao Vivo"),
+            240.0,
+            "/b/07.mp3",
+        );
+        let other = make_track(
+            Some("Aluga-se"),
+            Some("Raul Seixas"),
+            None,
+            200.0,
+            "/c/03.mp3",
+        );
+        let untagged = make_track(None, None, None, 60.0, "/d/x.mp3");
+        let untagged_too = make_track(None, None, None, 60.0, "/d/y.mp3");
+        let no_artist = make_track(Some("Track 01"), None, None, 60.0, "/e/01.mp3");
+        let no_artist_too = make_track(Some("Track 01"), None, None, 60.0, "/f/01.mp3");
+        let episode = make_track(Some("Trailer"), Some("Show"), None, 60.0, "https://a/1.mp3");
+        let episode_too = make_track(Some("Trailer"), Some("Show"), None, 60.0, "https://a/2.mp3");
+        assert_eq!(studio.queue_key(), live.queue_key());
+        assert_ne!(studio.queue_key(), other.queue_key());
+        assert_ne!(untagged.queue_key(), untagged_too.queue_key());
+        assert_ne!(no_artist.queue_key(), no_artist_too.queue_key());
+        assert_ne!(episode.queue_key(), episode_too.queue_key());
+    }
 
     fn make_track(
         title: Option<&str>,
