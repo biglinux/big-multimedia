@@ -528,3 +528,9 @@ dialog.track-options.peek .sync-card {
 .look-brighter {
   filter: brightness(1.12) saturate(1.05);
 }
+
+/* The theme marks a focused slider with a hairline the keyboard user misses. */
+scale:focus-visible > trough > slider {
+  outline: 2px solid @accent_color;
+  outline-offset: 2px;
+}

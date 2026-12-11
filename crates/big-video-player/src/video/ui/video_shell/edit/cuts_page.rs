@@ -287,7 +287,7 @@ impl SilenceSection {
             }
         });
         let length_row = adw::ActionRow::builder()
-            .title(i18n("Pauses Longer Than"))
+            .title(i18n("Silences Longer Than"))
             .activatable(false)
             .build();
         length_row.add_suffix(&lengths);

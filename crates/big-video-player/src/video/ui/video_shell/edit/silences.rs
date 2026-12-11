@@ -76,7 +76,7 @@ impl fmt::Display for SearchError {
                 formatter.write_str(&i18n("Finding silences needs the dpdfnet-native package."))
             }
             Self::OldDenoiser => {
-                formatter.write_str(&i18n("Update dpdfnet-native to find pauses."))
+                formatter.write_str(&i18n("Update dpdfnet-native to find silences."))
             }
             Self::BadLevel => {
                 formatter.write_str(&i18n("FFmpeg reported a level that is not a number."))

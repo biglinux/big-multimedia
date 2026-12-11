@@ -116,7 +116,7 @@ impl SaveForm {
             (
                 i18n("Continue in Audio Converter"),
                 i18n(
-                    "Big Audio Converter opens with the sound to save; convert there. You can close it: the player keeps playing.",
+                    "Big Audio Converter opens with the sound to save. Converting there saves a new file and keeps the original, unless you turned on deleting originals in it. You can close it: the player keeps playing.",
                 ),
                 i18n("Install Big Audio Converter to save the sound."),
             )
@@ -124,7 +124,7 @@ impl SaveForm {
             (
                 i18n("Continue in Video Converter"),
                 i18n(
-                    "Big Video Converter opens with the video and your edits; convert there. You can close it: the player keeps playing.",
+                    "Big Video Converter opens with the video and your edits. Converting there saves a new file and keeps the original, unless you turned on deleting originals in it. You can close it: the player keeps playing.",
                 ),
                 i18n("Install Big Video Converter to save the video."),
             )
