@@ -29,6 +29,13 @@ On BigLinux the players come from the official repositories:
 sudo pacman -S big-video-player big-audio-player
 ```
 
+Then open Big Video Player or Big Audio Player from the applications menu,
+or open a video or a song with it from the file manager.
+
+## For developers
+
+### Packages
+
 Each player has its own recipe:
 [`big-audio-player/PKGBUILD`](big-audio-player/PKGBUILD) and
 [`big-video-player/PKGBUILD`](big-video-player/PKGBUILD). Build tools that
@@ -39,7 +46,7 @@ the ones you choose. Inside a checkout, either recipe builds the working tree:
 cd big-video-player && makepkg -si
 ```
 
-## Build from source
+### Build from source
 
 You need the Rust toolchain pinned in
 [`rust-toolchain.toml`](rust-toolchain.toml), GTK 4.22 or newer, libadwaita
@@ -54,7 +61,7 @@ cargo run --locked -p big-audio-player
 [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks a change must pass and how
 to run the widget tests without a window reaching your desktop.
 
-## Workspace
+### Workspace
 
 | Directory | What it holds |
 |---|---|
@@ -70,7 +77,7 @@ to run the widget tests without a window reaching your desktop.
 on each other, how the players hand media to the converters and how to
 refresh the translation template.
 
-## Documentation
+### Documentation
 
 - [docs/](docs/README.md): the index of the guides below.
 - [Settings and environment](docs/settings.md): `settings.conf`, every key and
