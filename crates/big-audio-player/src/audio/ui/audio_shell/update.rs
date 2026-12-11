@@ -78,6 +78,12 @@ impl AudioShell {
             AudioShellInput::Trim(out) => self.handle_trim(out),
             AudioShellInput::Files(out) => self.handle_files(out, &sender),
             AudioShellInput::Radio(out) => self.handle_radio(out, &sender),
+            AudioShellInput::StationIconLoaded { url, icon } => {
+                if self.is_stream && self.current_file == url {
+                    self.radio_station_icon = Some(icon);
+                    self.sync_now_playing_card();
+                }
+            }
             AudioShellInput::RadioRecordingPrepared {
                 generation,
                 source,
@@ -133,8 +139,7 @@ impl AudioShell {
                 } else {
                     String::new()
                 };
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetStatus(status));
+                self.set_bar_status(status);
             }
             AudioShellInput::ScanFinished(complete) => {
                 let status = if complete {
@@ -144,15 +149,21 @@ impl AudioShell {
                         "The operation was incomplete. Imported tracks were kept; check the folder and try again.",
                     )
                 };
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetStatus(status));
+                self.set_bar_status(status);
                 self.rebuild_library_tree(&sender);
                 self.refresh_playlist_dialog_entries(&sender);
             }
             AudioShellInput::Player(event) => self.handle_player_event(event, &sender),
             AudioShellInput::DroppedResolved { insert_pos, tracks } => {
+                // A drop among podcast episodes goes to the end of the music
+                // queue: the place it was dropped is in the other list.
+                let left_podcasts = self.leave_podcast_mode();
                 self.snapshot_queue();
-                let base = drop_insert_base(insert_pos, self.queue.len());
+                let base = if left_podcasts {
+                    self.queue.len()
+                } else {
+                    drop_insert_base(insert_pos, self.queue.len())
+                };
                 for (offset, track) in tracks.into_iter().enumerate() {
                     self.queue.insert_at(drop_insert_index(base, offset), track);
                 }
@@ -168,9 +179,9 @@ impl AudioShell {
             AudioShellInput::RebuildLibraryTree => self.rebuild_library_tree(&sender),
             AudioShellInput::LibraryTreeFailed { generation } => {
                 if self.library_generation.is_current(generation) {
-                    self.playback_bar.emit(AudioPlaybackBarInput::SetStatus(i18n(
+                    self.set_bar_status(i18n(
                         "The library could not be read. Previous results were kept; try searching again.",
-                    )));
+                    ));
                 }
             }
             AudioShellInput::LibraryTreeResolved {
@@ -185,7 +196,9 @@ impl AudioShell {
                     });
                     self.playlist
                         .emit(PlaylistPanelInput::SetLibraryHasItems(has_items));
-                    if !has_items && !self.music_folder_read {
+                    // Counted once, for the welcome an empty library and an
+                    // empty queue show; the saved queue is restored by now.
+                    if !has_items && self.queue.is_empty() && !self.music_folder_read {
                         self.music_folder_read = true;
                         Self::read_music_folder(&sender);
                     }
@@ -293,6 +306,7 @@ impl AudioShell {
             AudioShellInput::PlaylistTracksForQueue(tracks) => {
                 if should_replace_queue_with(tracks.len()) {
                     self.cancel_pending_opens();
+                    self.leave_podcast_mode();
                     self.snapshot_queue();
                     self.queue.set_tracks(tracks);
                     self.queue.jump_to(0);

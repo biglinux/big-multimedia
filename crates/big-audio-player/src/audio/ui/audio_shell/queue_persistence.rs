@@ -50,7 +50,12 @@ impl QueuePersistence {
                     break;
                 };
                 let state = state.lock().unwrap_or_else(PoisonError::into_inner);
-                if let Some(cause) = &state.open_failure {
+                banner.set_revealed(state.failed);
+                // A hidden banner keeps no text: screen readers read it anyway.
+                if !state.failed {
+                    banner.set_title("");
+                    banner.set_button_label(None);
+                } else if let Some(cause) = &state.open_failure {
                     banner.set_title(
                         &i18n("The music library could not be opened: {}").replace("{}", cause),
                     );
@@ -61,7 +66,6 @@ impl QueuePersistence {
                     ));
                     banner.set_button_label(Some(&i18n("Retry Saving")));
                 }
-                banner.set_revealed(state.failed);
             }
         });
     }

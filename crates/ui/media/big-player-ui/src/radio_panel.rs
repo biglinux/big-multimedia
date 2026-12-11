@@ -25,11 +25,55 @@ use relm4::{Component, ComponentParts, ComponentSender};
 use crate::favicon_cache::{load_explore_cache, save_explore_cache};
 use crate::media_list::MediaListView;
 use big_media_data::db::models::RadioStation;
+use big_media_data::i18n::gettext_noop;
 use big_media_data::radio::RadioExploreEntry;
 
 /// The radio icon, shipped in the audio resources (`icons/scalable/actions`)
 /// so it is symbolic and takes the palette's text color in every icon theme.
 pub const RADIO_ICON: &str = "big-radio-symbolic";
+
+/// Radio Browser genre tags and their names on screen: the genre filter lists
+/// them, and a station's row names those of its tags found here.
+const GENRES: [(&str, &str); 38] = [
+    ("pop", gettext_noop("Pop")),
+    ("rock", gettext_noop("Rock")),
+    ("news", gettext_noop("News")),
+    ("classical", gettext_noop("Classical")),
+    ("talk", gettext_noop("Talk")),
+    ("dance", gettext_noop("Dance")),
+    ("hits", gettext_noop("Hits")),
+    ("oldies", gettext_noop("Oldies")),
+    ("jazz", gettext_noop("Jazz")),
+    ("electronic", gettext_noop("Electronic")),
+    ("hip hop", gettext_noop("Hip-Hop")),
+    ("80s", gettext_noop("80s")),
+    ("90s", gettext_noop("90s")),
+    ("country", gettext_noop("Country")),
+    ("top 40", gettext_noop("Top 40")),
+    ("classic rock", gettext_noop("Classic Rock")),
+    ("blues", gettext_noop("Blues")),
+    ("house", gettext_noop("House")),
+    ("metal", gettext_noop("Metal")),
+    ("reggae", gettext_noop("Reggae")),
+    ("latin", gettext_noop("Latin")),
+    ("folk", gettext_noop("Folk")),
+    ("ambient", gettext_noop("Ambient")),
+    ("indie", gettext_noop("Indie")),
+    ("soul", gettext_noop("Soul")),
+    ("punk", gettext_noop("Punk")),
+    ("r&b", gettext_noop("R&B")),
+    ("alternative", gettext_noop("Alternative")),
+    ("christian", gettext_noop("Christian")),
+    ("reggaeton", gettext_noop("Reggaeton")),
+    ("world", gettext_noop("World Music")),
+    ("mpb", gettext_noop("MPB")),
+    ("sertanejo", gettext_noop("Sertanejo")),
+    ("gospel", gettext_noop("Gospel")),
+    ("forró", gettext_noop("Forró")),
+    ("samba", gettext_noop("Samba")),
+    ("pagode", gettext_noop("Pagode")),
+    ("flashback", gettext_noop("Flashback")),
+];
 
 mod methods;
 mod widgets;
@@ -95,6 +139,8 @@ pub enum RadioPanelOutput {
         url: String,
         /// Station display name.
         name: String,
+        /// The station's icon, empty when it has none.
+        favicon: String,
     },
     /// Start recording the current stream.
     RecordStream,
@@ -339,8 +385,8 @@ impl Component for RadioPanel {
             },
             RadioPanelInput::LoadPopular => self.start_query(QueryKind::Popular, &sender),
             RadioPanelInput::PlayClicked(url) => {
-                let name = self.station_name(&url);
-                let _ = sender.output(RadioPanelOutput::PlayStation { url, name });
+                let (name, favicon) = self.station(&url);
+                let _ = sender.output(RadioPanelOutput::PlayStation { url, name, favicon });
             }
             RadioPanelInput::DeleteStationByUrl(url) => {
                 if let Some(station) = self.stations.iter().find(|s| s.url == url) {

@@ -158,6 +158,13 @@ pub struct AudioShell {
     voice_active: std::rc::Rc<big_media_runtime::audio_effects::VoiceStrength>,
     /// Name of the currently-playing radio station (for recording filenames).
     radio_station_name: String,
+    /// The speed the person chose; a station plays at 1× and files at this.
+    chosen_speed: f64,
+    /// The playback bar shows a status line, so it stays visible with nothing
+    /// to play.
+    bar_status_shown: std::cell::Cell<bool>,
+    /// The playing station's icon once fetched; the radio icon stands in.
+    radio_station_icon: Option<gtk::gdk::Texture>,
     /// Destination of the in-progress radio recording (None = not recording).
     recording_path: Option<PathBuf>,
     recording_generation: u64,

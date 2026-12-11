@@ -32,8 +32,8 @@ const PLAYER_SCALE_HEIGHT_REQUEST: i32 = 200;
 const TROUGH_STYLE_PROVIDER_PRIORITY_OFFSET: u32 = 2;
 const VOLUME_MINIMUM_PERCENT: f64 = 0.0;
 const VOLUME_STEP_PERCENT: f64 = 1.0;
-/// One mouse-wheel notch over the volume control.
-const VOLUME_SCROLL_PERCENT: f64 = 5.0;
+/// One mouse-wheel notch over the volume control, or one press of − or +.
+const VOLUME_NUDGE_PERCENT: f64 = 5.0;
 const VOLUME_REFERENCE_MARK_PERCENT: f64 = 100.0;
 const SPEED_MINIMUM_MULTIPLIER: f64 = 0.25;
 const SPEED_MAXIMUM_MULTIPLIER: f64 = 4.0;
@@ -119,8 +119,36 @@ pub fn build_volume_popover(
     );
     follow_volume_trough(&scale.adjustment(), trough, initial_color);
 
-    scroll_moves(parent, &scale, VOLUME_SCROLL_PERCENT);
+    add_volume_nudges(&popover, &scale);
+    scroll_moves(parent, &scale, VOLUME_NUDGE_PERCENT);
     (popover, scale)
+}
+
+/// Plus above the slider and minus below it, for those who would rather press
+/// than drag.
+fn add_volume_nudges(popover: &gtk::Popover, scale: &gtk::Scale) {
+    let Some(content) = popover.child().and_downcast::<gtk::Box>() else {
+        return;
+    };
+    let nudge = |icon_name: &str, name: String, step: f64| {
+        let button = big_gtk_kit::tooltip::icon_button(icon_name, &name, &["flat", "circular"]);
+        button.set_halign(gtk::Align::Center);
+        let scale = scale.downgrade();
+        button.connect_clicked(move |_| {
+            if let Some(scale) = scale.upgrade() {
+                scale.set_value(scale.value() + step);
+            }
+        });
+        button
+    };
+    let louder = nudge("list-add-symbolic", i18n("Volume Up"), VOLUME_NUDGE_PERCENT);
+    let softer = nudge(
+        "list-remove-symbolic",
+        i18n("Volume Down"),
+        -VOLUME_NUDGE_PERCENT,
+    );
+    content.insert_child_after(&louder, scale.prev_sibling().as_ref());
+    content.insert_child_after(&softer, Some(scale));
 }
 
 /// Recolor `trough` when the value or the top of `adjustment` moves. The
@@ -172,8 +200,9 @@ fn scroll_moves(parent: &gtk::Box, scale: &gtk::Scale, step: f64) {
     parent.add_controller(scroll);
 }
 
-/// `speed_button` toggles the popover or cycles [`SPEED_PRESETS`] when visible.
-/// Updates `speed_label` ("1,5×") and invokes `on_speed_changed`.
+/// `speed_button` opens the popover, or cycles [`SPEED_PRESETS`] while it is
+/// open, so a click never changes the speed out of sight. Updates
+/// `speed_label` ("1,5×") and invokes `on_speed_changed`.
 pub fn build_speed_popover(
     parent: &gtk::Box,
     speed_button: &gtk::Button,
@@ -197,15 +226,19 @@ pub fn build_speed_popover(
         });
     }
 
-    // Click always cycles the presets (the slider is reached by hovering the
-    // control, like the voice/volume controls). `set_value` fires the scale's
-    // `value_changed` handler, which updates the label and the mpv speed.
+    // `set_value` fires the scale's `value_changed` handler, which updates the
+    // label and the mpv speed.
     {
+        let speed_popover = popover.clone();
         let speed_scale = scale;
         speed_button.connect_clicked(move |_| {
-            let current_speed = speed_scale.value();
-            if let Some(next_speed) = next_speed_preset(current_speed) {
-                speed_scale.set_value(next_speed);
+            if speed_popover.is_visible() {
+                let current_speed = speed_scale.value();
+                if let Some(next_speed) = next_speed_preset(current_speed) {
+                    speed_scale.set_value(next_speed);
+                }
+            } else {
+                speed_popover.popup();
             }
         });
     }
@@ -213,9 +246,10 @@ pub fn build_speed_popover(
     popover
 }
 
-/// Layout: title → vertical slider → value label → `settings`. Trough + both
-/// labels (in-popover + `voice_label`) auto-update. `on_value_changed` gets
-/// the 0–100 pct.
+/// Layout: title → vertical slider → value label → `settings`. The trough and
+/// the value label follow the slider; `voice_button` and its word
+/// `voice_label` take the accent color while the voice is on.
+/// `on_value_changed` gets the 0–100 pct.
 pub fn build_voice_popover(
     parent: &gtk::Box,
     voice_button: &gtk::Button,
@@ -269,10 +303,15 @@ pub fn build_voice_popover(
     val_label.add_css_class("dim-label");
     column.append(&val_label);
 
-    voice_label.set_label(&initial_text);
+    mark_voice_on(
+        voice_button,
+        voice_label,
+        voice_spec.initial_strength_percent > 0.0,
+    );
 
     {
-        let external_voice_label = voice_label.clone();
+        let voice_button = voice_button.clone();
+        let voice_label = voice_label.clone();
         scale.connect_value_changed(move |scale| {
             let voice_strength = scale.value();
             let color = voice_trough_color(voice_strength, VOICE_MAXIMUM_PERCENT);
@@ -282,7 +321,7 @@ pub fn build_voice_popover(
             }
             let text = voice_strength_label_text(voice_strength);
             val_label.set_label(&text);
-            external_voice_label.set_label(&text);
+            mark_voice_on(&voice_button, &voice_label, voice_strength > 0.0);
             on_value_changed(voice_strength);
         });
     }
@@ -384,6 +423,27 @@ fn speed_label_text(speed: f64) -> String {
     format!("{}×", speed_multiplier_text(speed))
 }
 
+/// The accent color, and for a screen reader the button's name, say whether the
+/// voice is on. The name, since the description holds the keyboard hint.
+fn mark_voice_on(voice_button: &gtk::Button, voice_label: &gtk::Label, on: bool) {
+    let name = if on {
+        i18n("Clearer Voice: On")
+    } else {
+        i18n("Clearer Voice: Off")
+    };
+    voice_button.update_property(&[gtk::accessible::Property::Label(&name)]);
+    for widget in [
+        voice_button.upcast_ref::<gtk::Widget>(),
+        voice_label.upcast_ref(),
+    ] {
+        if on {
+            widget.add_css_class("accent");
+        } else {
+            widget.remove_css_class("accent");
+        }
+    }
+}
+
 fn voice_strength_label_text(strength_percent: f64) -> String {
     format!("{strength_percent:.0}")
 }
@@ -415,6 +475,12 @@ pub fn volume_icon_name(volume: f64, muted: bool) -> &'static str {
     }
 }
 
+/// `value` as a whole percentage, the sign placed as the locale writes it.
+#[must_use]
+pub fn percent_text(value: f64) -> String {
+    i18n("{percent}%").replace("{percent}", &format!("{value:.0}"))
+}
+
 /// Text beside a volume control at `volume` percent: the level, or "No sound"
 /// while muted or at 0, so silence is said in words and not by the icon alone.
 #[must_use]
@@ -422,7 +488,7 @@ pub fn volume_readout(volume: f64, muted: bool) -> String {
     if muted || volume <= 0.0 {
         i18n("No sound")
     } else {
-        format!("{volume:.0}")
+        percent_text(volume)
     }
 }
 
@@ -431,8 +497,8 @@ pub fn volume_readout(volume: f64, muted: bool) -> String {
 /// it is shown, since its style sets that font.
 pub fn hold_volume_readout_width(label: &gtk::Label) {
     label.connect_map(|label| {
-        let width = [i18n("No sound").as_str(), "100"]
-            .into_iter()
+        let width = [i18n("No sound"), percent_text(100.0)]
+            .iter()
             .map(|text| label.create_pango_layout(Some(text)).pixel_size().0)
             .max()
             .unwrap_or(-1);
@@ -446,7 +512,7 @@ mod tests {
 
     #[test]
     fn volume_readout_says_silence() {
-        assert_eq!(volume_readout(80.4, false), "80");
+        assert_eq!(volume_readout(80.4, false), "80%");
         assert_eq!(volume_readout(80.0, true), "No sound");
         assert_eq!(volume_readout(0.0, false), "No sound");
     }

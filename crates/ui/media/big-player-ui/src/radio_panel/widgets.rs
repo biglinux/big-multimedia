@@ -206,40 +206,10 @@ pub(super) fn build_toolbar() -> (gtk::Box, gtk::SearchEntry, gtk::DropDown, gtk
     toolbar.append(&search_entry);
 
     let filter_row = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-    let genre_items = gtk::StringList::new(&[
-        &i18n("All Genres"),
-        "pop",
-        "rock",
-        "news",
-        "classical",
-        "talk",
-        "dance",
-        "hits",
-        "oldies",
-        "jazz",
-        "electronic",
-        "hip hop",
-        "80s",
-        "90s",
-        "country",
-        "top 40",
-        "classic rock",
-        "blues",
-        "house",
-        "metal",
-        "reggae",
-        "latin",
-        "folk",
-        "ambient",
-        "indie",
-        "soul",
-        "punk",
-        "r&b",
-        "alternative",
-        "christian",
-        "reggaeton",
-        "world",
-    ]);
+    let genre_items = gtk::StringList::new(&[&i18n("All Genres")]);
+    for (_, name) in super::GENRES {
+        genre_items.append(&i18n(name));
+    }
     let genre_dropdown = big_relm4_components::input::dropdown::build_drop_down(
         gtk::DropDown::builder()
             .model(&genre_items)
@@ -280,17 +250,16 @@ pub(super) fn wire_toolbar(
             let _ = s.input_sender().send(RadioPanelInput::GenreSelected(None));
             return;
         }
-        let genre = dropdown
-            .model()
-            .and_then(|model| {
-                model
-                    .downcast_ref::<gtk::StringList>()
-                    .and_then(|list| list.string(idx).map(|v| v.to_string()))
-            })
-            .unwrap_or_default();
+        // The list shows each genre's name; the search takes its tag.
+        let Some((tag, _)) = usize::try_from(idx - 1)
+            .ok()
+            .and_then(|at| super::GENRES.get(at))
+        else {
+            return;
+        };
         let _ = s
             .input_sender()
-            .send(RadioPanelInput::GenreSelected(Some(genre)));
+            .send(RadioPanelInput::GenreSelected(Some((*tag).to_owned())));
     });
     let s = sender.clone();
     add_button.connect_clicked(move |_| {

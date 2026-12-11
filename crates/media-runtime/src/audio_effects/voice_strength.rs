@@ -35,13 +35,12 @@ const REBUILD_AFTER_SLIDER_REST: Duration = Duration::from_millis(600);
 /// command, then written into the chain once the slider rests: mpv rebuilds
 /// the chain from its text on every seek, loop and file, which would
 /// otherwise restore the strength the text last held.
-/// Returns the new `is_active`.
 pub fn handle_voice_strength_changed(
     settings: &Settings,
     mpv: Option<&Arc<MpvBackend>>,
     pct: f64,
     state: &Rc<VoiceStrength>,
-) -> bool {
+) {
     let strength = pct / 100.0;
     let _ = settings.put_double(keys::NOISE_STRENGTH, strength);
 
@@ -49,7 +48,7 @@ pub fn handle_voice_strength_changed(
     let was_active = state.active.replace(is_active);
     state.rebuild.cancel();
     let Some(mpv) = mpv else {
-        return is_active;
+        return;
     };
     if was_active != is_active {
         audio_effects::apply_voice_change(settings, mpv);
@@ -64,5 +63,4 @@ pub fn handle_voice_strength_changed(
             }
         });
     }
-    is_active
 }

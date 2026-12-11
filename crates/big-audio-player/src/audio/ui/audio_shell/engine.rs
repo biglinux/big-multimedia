@@ -97,9 +97,8 @@ impl AudioShell {
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = secs;
                 if !tv {
-                    self.playback_bar.emit(AudioPlaybackBarInput::SetDuration(
-                        time::playback_time(secs),
-                    ));
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::SetDuration(secs));
                 }
                 self.feed_trim_duration(secs);
             }

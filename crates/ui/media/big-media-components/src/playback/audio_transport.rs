@@ -42,6 +42,8 @@ pub struct BigAudioTransportLabels {
     pub pc_mark: String,
     pub speed: String,
     pub voice: String,
+    /// The word beside the voice button; [`Self::voice`] names it in full.
+    pub voice_word: String,
     pub trim_export: String,
     pub lyrics: String,
     pub status: String,
@@ -101,6 +103,7 @@ pub struct BigAudioTransport {
     seek_bar: gtk::Scale,
     cut_timeline: CutTimeline,
     bar_stack: gtk::Stack,
+    seek_row: gtk::Box,
     position_label: gtk::Inscription,
     duration_label: gtk::Label,
     volume_hover_box: gtk::Box,
@@ -127,6 +130,7 @@ pub struct BigAudioTransport {
     trim_export_button: gtk::Button,
     shuffle_button: gtk::ToggleButton,
     repeat_button: gtk::ToggleButton,
+    repeat_icon: gtk::Image,
     lyrics_button: gtk::ToggleButton,
     blur_bg: gtk::Picture,
 }
@@ -185,21 +189,34 @@ impl BigAudioTransport {
             .build();
 
         // start: volume / speed / voice
-        let (volume_hover_box, volume_button, volume_label) =
-            build_hover_control("audio-volume-high-symbolic", &labels.volume, "100", 3);
+        let full_volume = crate::player_chrome::percent_text(100.0);
+        let (volume_hover_box, volume_button, volume_label) = build_hover_control(
+            "audio-volume-high-symbolic",
+            &labels.volume,
+            &full_volume,
+            3,
+        );
         crate::player_chrome::hold_volume_readout_width(&volume_label);
         let volume_mark = sound_mark(&labels.tv_mark);
         volume_mark.set_visible(false);
         volume_hover_box.prepend(&volume_mark);
-        let (pc_volume_hover_box, pc_volume_button, pc_volume_label) =
-            build_hover_control("audio-volume-high-symbolic", &labels.pc_volume, "100", 3);
+        let (pc_volume_hover_box, pc_volume_button, pc_volume_label) = build_hover_control(
+            "audio-volume-high-symbolic",
+            &labels.pc_volume,
+            &full_volume,
+            3,
+        );
         crate::player_chrome::hold_volume_readout_width(&pc_volume_label);
         pc_volume_hover_box.prepend(&sound_mark(&labels.pc_mark));
         pc_volume_hover_box.set_visible(false);
         let (speed_hover_box, speed_button, speed_label) =
             build_hover_control("power-profile-performance-symbolic", &labels.speed, "1×", 5);
-        let (voice_hover_box, voice_button, voice_label) =
-            build_hover_control("audio-input-microphone-symbolic", &labels.voice, "0", 3);
+        let (voice_hover_box, voice_button, voice_label) = build_hover_control(
+            "avatar-default-symbolic",
+            &labels.voice,
+            &labels.voice_word,
+            -1,
+        );
         let start_box = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .spacing(2)
@@ -235,7 +252,7 @@ impl BigAudioTransport {
         center_box.append(&next_button);
         controls_row.set_center_widget(Some(&center_box));
 
-        // end: trim-export / shuffle / repeat / lyrics
+        // end: trim-export / shuffle / repeat / lyrics, named by their tooltips
         let trim_export_button =
             tooltip::icon_button("edit-cut-symbolic", &labels.trim_export, &[]);
         trim_export_button.set_has_frame(false);
@@ -246,15 +263,19 @@ impl BigAudioTransport {
             &[],
         );
         shuffle_button.set_has_frame(false);
-        let repeat_button = tooltip::icon_toggle_button(
-            "media-playlist-repeat-symbolic",
-            &labels.repeat,
+        let repeat_icon = gtk::Image::from_icon_name("media-playlist-repeat-symbolic");
+        let repeat_button = gtk::ToggleButton::builder()
+            .child(&repeat_icon)
+            .has_frame(false)
+            .build();
+        tooltip::name_control(&repeat_button, &labels.repeat);
+        // Lyrics are words shown along the music, as subtitles are along a video.
+        let lyrics_button = tooltip::icon_toggle_button(
+            "media-view-subtitles-symbolic",
+            &labels.lyrics,
             false,
             &[],
         );
-        repeat_button.set_has_frame(false);
-        let lyrics_button =
-            tooltip::icon_toggle_button("format-text-italic-symbolic", &labels.lyrics, false, &[]);
         lyrics_button.set_has_frame(false);
         let end_box = gtk::Box::builder()
             .spacing(4)
@@ -294,6 +315,7 @@ impl BigAudioTransport {
             seek_bar,
             cut_timeline,
             bar_stack,
+            seek_row,
             position_label,
             duration_label,
             volume_hover_box,
@@ -318,6 +340,7 @@ impl BigAudioTransport {
             trim_export_button,
             shuffle_button,
             repeat_button,
+            repeat_icon,
             lyrics_button,
             blur_bg,
         }
@@ -352,6 +375,21 @@ impl BigAudioTransport {
         self.bar_stack
             .set_visible_child_name(if visible { "cut" } else { "seek" });
         self.cut_timeline.queue_draw();
+    }
+
+    /// A live stream has no length, pace or order: hide the seek row, speed,
+    /// cut, shuffle and repeat while one plays.
+    pub fn set_live(&self, live: bool) {
+        self.seek_row.set_visible(!live);
+        self.speed_hover_box.set_visible(!live);
+        self.trim_export_button.set_visible(!live);
+        self.shuffle_button.set_visible(!live);
+        self.repeat_button.set_visible(!live);
+    }
+
+    /// Show the repeat mode's icon on the repeat button.
+    pub fn set_repeat_icon(&self, icon_name: &str) {
+        self.repeat_icon.set_icon_name(Some(icon_name));
     }
 
     /// Borrow the elapsed-position label.
@@ -584,7 +622,8 @@ fn build_seek_row(
             .hexpand(true)
             .adjustment(&adjustment),
     );
-    big_gtk_kit::tooltip::name_control(&seek_bar, &labels.seek);
+    // No tooltip: the hover popover shows the time under the pointer.
+    seek_bar.update_property(&[gtk::accessible::Property::Label(&labels.seek)]);
     let cut_timeline = CutTimeline::new(&labels.cut_timeline);
     cut_timeline.set_tooltip_text(Some(&labels.cut_timeline));
     let bar_stack = gtk::Stack::builder().hexpand(true).build();

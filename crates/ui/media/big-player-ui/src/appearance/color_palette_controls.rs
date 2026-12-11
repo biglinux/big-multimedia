@@ -9,7 +9,7 @@ use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonS
 use gtk::gdk;
 use std::rc::Rc;
 
-use crate::preference_rows::percent_text;
+use big_media_components::player_chrome::percent_text;
 
 pub(super) struct ColorPreset {
     pub(super) bg: &'static str,

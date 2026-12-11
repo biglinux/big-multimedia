@@ -29,6 +29,7 @@ impl AudioShell {
             }
             LibraryPanelOutput::PlayTrack(track) => {
                 // "Play": append, then jump to it and start immediately.
+                self.leave_podcast_mode();
                 self.snapshot_queue();
                 self.queue.add_track(track);
                 self.queue.jump_to(self.queue.len().saturating_sub(1));
@@ -36,6 +37,7 @@ impl AudioShell {
                 self.commit_queue();
             }
             LibraryPanelOutput::EnqueueTrack(track) => {
+                self.leave_podcast_mode();
                 self.snapshot_queue();
                 self.queue.add_track(track);
                 self.play_if_idle();
@@ -93,7 +95,6 @@ impl AudioShell {
                 self.queue.jump_to(index);
                 self.play_current();
             }
-            PlaylistPanelOutput::PlayQueue => self.play_current(),
             PlaylistPanelOutput::RemoveTracks { mut indices } => {
                 self.snapshot_queue();
                 // Highest first, once each, so earlier removals keep the rest valid.
@@ -122,8 +123,12 @@ impl AudioShell {
             }
             PlaylistPanelOutput::RemoveDuplicates => {
                 self.snapshot_queue();
-                self.queue.remove_duplicates();
+                let removed = self.queue.remove_duplicates();
                 self.commit_queue();
+                // A list that does not change would read as a button that failed.
+                if removed == 0 {
+                    self.set_bar_status(i18n("No song appears twice in the queue."));
+                }
             }
             PlaylistPanelOutput::RateTrack { id, rating } => self.persist_rating(id, rating),
             PlaylistPanelOutput::SaveQueueAsPlaylist { name } => {

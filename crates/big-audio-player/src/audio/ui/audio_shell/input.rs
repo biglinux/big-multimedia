@@ -28,6 +28,11 @@ pub enum AudioShellInput {
     Files(FileBrowserOutput),
     /// An intent emitted by the radio panel.
     Radio(RadioPanelOutput),
+    /// The icon of the station streaming from `url` was fetched.
+    StationIconLoaded {
+        url: String,
+        icon: gtk::gdk::Texture,
+    },
     /// Recording directory prepared off the GTK thread; stale requests are ignored.
     RadioRecordingPrepared {
         generation: u64,

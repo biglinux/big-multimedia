@@ -541,6 +541,9 @@ impl Component for AudioShell {
                 np_artist,
                 np_album,
                 radio_station_name: String::new(),
+                radio_station_icon: None,
+                chosen_speed: 1.0,
+                bar_status_shown: std::cell::Cell::new(false),
                 recording_path: None,
                 recording_generation: 0,
                 radio_retry: super::sources::RadioRetry::default(),
@@ -590,10 +593,13 @@ impl Component for AudioShell {
         big_media_app::containment::contain_embedded_update(root, "player-audio", || {
             self.handle_shell_input(message, sender);
             self.publish_mpris_snapshot();
-            // Nothing to play or pause: the bar would offer controls that do nothing.
-            self.playback_bar
-                .widget()
-                .set_visible(!self.queue.is_empty() || !self.current_file.is_empty());
+            // Nothing to play or pause: the bar would offer controls that do
+            // nothing, unless it carries a status line.
+            self.playback_bar.widget().set_visible(
+                !self.queue.is_empty()
+                    || !self.current_file.is_empty()
+                    || self.bar_status_shown.get(),
+            );
         });
     }
 }

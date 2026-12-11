@@ -343,6 +343,14 @@ impl AudioShell {
         spawn_blocking_result(
             || {
                 let folder = super::sources::music_dir()?;
+                // xdg-user-dirs names the home folder when ~/Music is gone:
+                // offering it would import every sound under hidden folders.
+                if !folder.is_dir()
+                    || folder.parent().is_none()
+                    || big_os_kit::settings::home_dir() == Some(folder.clone())
+                {
+                    return None;
+                }
                 let mut songs = 0_u64;
                 let walked = crate::library::scanner::visit_audio_files_cancellable(
                     &big_media_engines::url::path_text(&folder),

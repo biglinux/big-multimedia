@@ -259,9 +259,7 @@ impl AudioShell {
         let _ = bar.send(AudioPlaybackBarInput::SetPosition(time::playback_time(
             state.position,
         )));
-        let _ = bar.send(AudioPlaybackBarInput::SetDuration(time::playback_time(
-            state.duration,
-        )));
+        let _ = bar.send(AudioPlaybackBarInput::SetDuration(state.duration));
         if state.duration > 0.0 {
             let _ = bar.send(AudioPlaybackBarInput::SetSeekValue(
                 state.position / state.duration * 100.0,
@@ -287,9 +285,7 @@ impl AudioShell {
         let _ = bar.send(AudioPlaybackBarInput::SetPosition(time::playback_time(
             position,
         )));
-        let _ = bar.send(AudioPlaybackBarInput::SetDuration(time::playback_time(
-            self.duration_secs,
-        )));
+        let _ = bar.send(AudioPlaybackBarInput::SetDuration(self.duration_secs));
         if self.duration_secs > 0.0 {
             let _ = bar.send(AudioPlaybackBarInput::SetSeekValue(
                 position / self.duration_secs * 100.0,

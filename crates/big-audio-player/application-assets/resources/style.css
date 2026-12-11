@@ -151,6 +151,21 @@ viewswitcher > button:hover:not(:checked) {
     border-radius: 8px;
 }
 
+/* A station row's padding sits on its content, which the list marks while
+   the station plays: the mark then covers the row as a selection does. */
+.sidebar-pane .media-list > row {
+    padding: 0;
+}
+
+.sidebar-pane .media-list-row {
+    padding: 2px 6px;
+    border-radius: 8px;
+}
+
+.sidebar-pane .media-list-row.radio-now-playing {
+    background: alpha(@accent_bg_color, 0.14);
+}
+
 /* Now Playing sidebar bottom: hover effect */
 #sidebar_now_playing {
     border-radius: 8px;
@@ -307,22 +322,6 @@ popover scale.vertical:not(.volume-scale):not(.voice-scale) highlight {
     background: @accent_bg_color;
 }
 
-/* ─── Voice button active indicator ─── */
-.voice-active {
-    color: @accent_bg_color;
-}
-
-/* ─── Radio now-playing row highlight ─── */
-.radio-now-playing,
-.navigation-sidebar > row.radio-now-playing {
-    background: alpha(@accent_bg_color, 0.12);
-    font-weight: 600;
-}
-
-.radio-now-playing image {
-    color: @accent_bg_color;
-}
-
 /* Playback buttons: subtle */
 .playback-bar button.flat,
 .playback-bar button:not(.suggested-action) {
@@ -393,7 +392,7 @@ paned > separator {
 /* ─── High Contrast ─── */
 @media (prefers-contrast: more) {
     .sidebar-pane listview > row:selected,
-    .radio-now-playing {
+    .media-list-row.radio-now-playing {
         outline: 2px solid @accent_bg_color;
         outline-offset: -2px;
     }
@@ -433,15 +432,6 @@ paned > separator {
     box-shadow: none;
 }
 
-/* Card over the list while a radio station plays. */
-.radio-now-playing {
-    padding: 28px 48px 24px;
-    border-radius: 18px;
-    background-color: var(--popover-bg-color);
-    color: var(--popover-fg-color);
-    box-shadow: 0 4px 18px alpha(black, 0.22), 0 0 0 1px alpha(black, 0.06);
-}
-
 /* ── Download manager panel ── */
 .download-panel-row progressbar trough {
     min-height: 6px;
@@ -471,4 +461,10 @@ paned > separator {
     font-size: 1.9em;
     font-weight: 800;
     font-feature-settings: "tnum";
+}
+
+/* The theme marks a focused slider with a hairline the keyboard user misses. */
+scale:focus-visible > trough > slider {
+  outline: 2px solid @accent_color;
+  outline-offset: 2px;
 }

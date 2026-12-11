@@ -122,7 +122,7 @@ impl AudioShell {
                     self.playback_bar
                         .emit(AudioPlaybackBarInput::SetPosition("0:00".into()));
                     self.playback_bar
-                        .emit(AudioPlaybackBarInput::SetDuration("0:00".into()));
+                        .emit(AudioPlaybackBarInput::SetDuration(0.0));
                     self.playback_bar
                         .emit(AudioPlaybackBarInput::SetSeekValue(0.0));
                 }

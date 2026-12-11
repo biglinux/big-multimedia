@@ -44,13 +44,38 @@ impl AudioShell {
         } else {
             PlaybackStatus::Stopped
         };
-        let current = (playback != PlaybackStatus::Stopped)
-            .then(|| self.queue.current_index())
-            .flatten();
+        // A podcast episode can play on while the music queue shows.
+        let current = (playback != PlaybackStatus::Stopped
+            && self
+                .queue
+                .current()
+                .is_some_and(|track| track.file_path == self.current_file))
+        .then(|| self.queue.current_index())
+        .flatten();
         self.playlist.emit(PlaylistPanelInput::SetPlaying {
             idx: current,
             playback,
         });
+    }
+
+    /// Show `text` on the playback bar's status line; empty clears it.
+    pub(super) fn set_bar_status(&self, text: String) {
+        self.bar_status_shown.set(!text.is_empty());
+        self.playback_bar
+            .emit(AudioPlaybackBarInput::SetStatus(text));
+    }
+
+    /// Tell a screen reader what started, through the window: GTK drops an
+    /// announcement from an unmapped widget, and the now-playing card is
+    /// hidden until something plays and with the sidebar folded.
+    pub(super) fn announce_now_playing(&self, title: &str) {
+        let Some(window) = self.view_stack.root() else {
+            return;
+        };
+        window.announce(
+            &i18n("Now playing: {title}").replace("{title}", title),
+            gtk::AccessibleAnnouncementPriority::Medium,
+        );
     }
 
     /// Refresh the sidebar-bottom now-playing card from the current track (or a
@@ -65,8 +90,12 @@ impl AudioShell {
             self.np_title.set_label(&self.radio_station_name);
             self.np_artist.set_label(&i18n("Radio"));
             self.np_album.set_visible(false);
-            self.np_art
-                .set_icon_name(Some(big_player_ui::radio_panel::RADIO_ICON));
+            match &self.radio_station_icon {
+                Some(icon) => self.np_art.set_paintable(Some(icon)),
+                None => self
+                    .np_art
+                    .set_icon_name(Some(big_player_ui::radio_panel::RADIO_ICON)),
+            }
             return;
         }
         let Some(track) = self.queue.current() else {

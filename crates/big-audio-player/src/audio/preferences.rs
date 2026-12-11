@@ -49,8 +49,8 @@ fn leveling_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Pr
     let m = mpv.cloned();
     let leveling_row = add_combo_row(
         &leveling_group,
-        &i18n("Level By"),
-        &i18n("Uses the loudness stored in the files"),
+        &i18n("Match Volume By"),
+        &i18n("Uses the volume information saved in the songs"),
         &[&i18n("Off"), &i18n("Per Song"), &i18n("Per Album")],
         &MpvBackend::REPLAYGAIN_MODES,
         keys::REPLAYGAIN,
@@ -66,8 +66,8 @@ fn leveling_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Pr
         let mpv = mpv.cloned();
         add_spin_double_row(
             &leveling_group,
-            &i18n("Leveling Boost"),
-            &i18n("In decibels; positive values play louder, negative softer"),
+            &i18n("Extra Volume"),
+            &i18n("Positive values play louder and negative ones softer, in decibels"),
             keys::REPLAYGAIN_PREAMP,
             -15.0,
             15.0,
@@ -102,9 +102,7 @@ fn add_live_leveler_row(
     add_switch_row(
         group,
         &i18n("Even Volume While Playing"),
-        &i18n(
-            "Works without stored loudness, but softens the contrast between loud and quiet parts",
-        ),
+        &i18n("Works with any song, but brings loud and quiet parts closer together"),
         keys::AUDIO_NORMALIZE,
         settings,
         move |_| {
@@ -128,7 +126,7 @@ fn playback_group(
     add_switch_row(
         &playback_group,
         &i18n("No Gaps Between Songs"),
-        &i18n("Albums recorded as one continuous piece play without pauses"),
+        &i18n("Albums made to play without breaks, such as live ones, play straight through"),
         keys::GAPLESS_AUDIO,
         settings,
         move |active| {
@@ -162,7 +160,7 @@ fn playback_group(
     add_switch_row(
         &playback_group,
         &i18n("Icon in the System Tray"),
-        &i18n("A one-color icon that follows the panel theme, with playback controls"),
+        &i18n("Playback controls in a small icon near the clock"),
         keys::TRAY_ICON,
         settings,
         toggles.tray_icon,

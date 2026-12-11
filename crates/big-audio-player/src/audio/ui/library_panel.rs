@@ -212,9 +212,6 @@ impl Component for LibraryPanel {
         let content = gtk::Stack::builder().vexpand(true).build();
         content.add_named(&tree_scroll, Some("tree"));
         content.add_named(&empty, Some("empty"));
-        // While the welcome beside speaks for the empty library, this column
-        // stays quiet instead of repeating it.
-        content.add_named(&gtk::Box::new(gtk::Orientation::Vertical, 0), Some("quiet"));
         root.append(&content);
 
         let model = Self {
@@ -285,11 +282,10 @@ impl LibraryPanel {
             self.content.set_visible_child_name("tree");
             return;
         }
-        if !self.has_items && self.welcome_shown {
-            self.content.set_visible_child_name("quiet");
-            return;
-        }
-        self.choose_folder.set_visible(!self.has_items);
+        // The welcome beside offers the folder; this column only says where
+        // the songs will be.
+        self.choose_folder
+            .set_visible(!self.has_items && !self.welcome_shown);
         if self.has_items {
             self.empty.set_title(&i18n("No Songs Match"));
             // The date filter hides songs too, and new words alone would not
@@ -302,6 +298,12 @@ impl LibraryPanel {
                 i18n("Try other words, or a longer period in the date filter.")
             };
             self.empty.set_description(Some(&hint));
+        } else if self.welcome_shown {
+            // The welcome beside may already count songs on disk: say where
+            // they will show, not that there are none.
+            self.empty.set_title(&i18n("Your Songs Will Show Here"));
+            self.empty
+                .set_description(Some(&i18n("Once you choose your music folder.")));
         } else {
             self.empty.set_title(&i18n("No Music Yet"));
             self.empty.set_description(Some(&i18n(
