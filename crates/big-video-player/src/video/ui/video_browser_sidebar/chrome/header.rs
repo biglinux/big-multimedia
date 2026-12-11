@@ -116,7 +116,7 @@ pub(crate) fn pick_folder(state: &Rc<BrowserState>) {
                 return;
             };
             state.mode.set(SidebarMode::Files);
-            state.navigate_to_folder(&folder.to_string_lossy());
+            state.navigate_to_folder(&big_media_engines::url::path_text(&folder));
         },
     );
 }
@@ -140,7 +140,7 @@ pub(crate) fn add_files(state: &Rc<BrowserState>) {
             }
             let added: Vec<String> = paths
                 .into_iter()
-                .map(|p| p.to_string_lossy().into_owned())
+                .map(|p| big_media_engines::url::path_text(&p).into_owned())
                 .collect();
             if added.is_empty() {
                 return;

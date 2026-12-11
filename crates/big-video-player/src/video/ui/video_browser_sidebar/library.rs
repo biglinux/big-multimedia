@@ -58,8 +58,9 @@ fn default_folders() -> Vec<String> {
     .into_iter()
     .flatten()
     {
-        let dir = dir.to_string_lossy().into_owned();
-        if Path::new(&dir).is_dir() && !found.contains(&dir) {
+        let is_dir = dir.is_dir();
+        let dir = big_media_engines::url::path_text(&dir).into_owned();
+        if is_dir && !found.contains(&dir) {
             found.push(dir);
         }
     }
@@ -93,7 +94,7 @@ fn drives() -> Vec<String> {
         .flatten()
         .map(|entry| entry.path())
         .filter(|path| path.is_dir())
-        .map(|path| path.to_string_lossy().into_owned())
+        .map(|path| big_media_engines::url::path_text(&path).into_owned())
         .collect();
     drives.sort();
     drives
@@ -108,23 +109,26 @@ pub(super) fn is_place(settings: &crate::settings::Settings, dir: &str) -> bool 
 }
 
 fn is_under(path: &str, dir: &str) -> bool {
-    let dir = dir.trim_end_matches('/');
-    path.strip_prefix(dir)
-        .is_some_and(|rest| rest.starts_with('/'))
+    let (path, dir) = (
+        big_media_engines::url::media_path(path),
+        big_media_engines::url::media_path(dir),
+    );
+    path != dir && path.starts_with(&dir)
 }
 
 fn place_name(dir: &str) -> String {
-    if home_dir().as_deref() == Some(Path::new(dir)) {
+    let path = big_media_engines::url::media_path(dir);
+    if home_dir().as_deref() == Some(&*path) {
         return i18n("Home folder");
     }
-    Path::new(dir).file_name().map_or_else(
+    path.file_name().map_or_else(
         || dir.to_string(),
         |name| name.to_string_lossy().into_owned(),
     )
 }
 
 fn place_icon(dir: &str) -> &'static str {
-    let path = Path::new(dir);
+    let path = &*big_media_engines::url::media_path(dir);
     if home_dir().as_deref() == Some(path) {
         "user-home-symbolic"
     } else if user_dir(UserDir::Videos).as_deref() == Some(path) {
@@ -336,7 +340,7 @@ fn search(
     let query = query.to_lowercase();
     for dir in rest {
         let files = scanned.entry(dir.clone()).or_insert_with(|| {
-            playlist::scan_folder_recursive(Path::new(dir))
+            playlist::scan_folder_recursive(&big_media_engines::url::media_path(dir))
                 .files
                 .into_iter()
                 .filter(|path| playlist::is_video_file(path))
@@ -607,7 +611,7 @@ fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: 
 /// A found video: its picture, name and folder. A click plays it right after
 /// the current one; + adds it to the end of the playlist.
 fn result_row(state: &Rc<BrowserState>, path: &str) -> adw::ActionRow {
-    let folder = Path::new(path)
+    let folder = big_media_engines::url::media_path(path)
         .parent()
         .map_or_default(|parent| parent.to_string_lossy().into_owned());
     let row = adw::ActionRow::builder()
@@ -753,7 +757,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
                     let Some(folder) = big_gtk_kit::file_dialog::local_path(answer) else {
                         return;
                     };
-                    let folder = folder.to_string_lossy().into_owned();
+                    let folder = big_media_engines::url::path_text(&folder).into_owned();
                     let mut kept = folders(&state.settings);
                     if !kept.contains(&folder) {
                         kept.push(folder);

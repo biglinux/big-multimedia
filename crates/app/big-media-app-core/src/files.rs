@@ -3,8 +3,6 @@
 
 //! Filename sanitizing and display-name helpers.
 
-use std::path::Path;
-
 /// Turn arbitrary display text or an URL into a bounded filename stem.
 #[must_use]
 pub fn safe_filename_stem(input: &str, max_len: usize, fallback: &str) -> String {
@@ -61,20 +59,24 @@ pub fn sanitize_filename_stem_preserve_unicode(input: &str, fallback: &str) -> S
 /// falls back to the raw input when no stem is recoverable.
 #[must_use]
 pub fn file_stem_display_name(path: &str) -> String {
-    Path::new(path).file_stem().map_or_else(
-        || path.to_string(),
-        |name| name.to_string_lossy().to_string(),
-    )
+    big_media_engines::url::media_path(path)
+        .file_stem()
+        .map_or_else(
+            || path.to_string(),
+            |name| name.to_string_lossy().to_string(),
+        )
 }
 
 /// Return the basename of `path` for use as a folder label; falls back
 /// to the raw input for roots like `"/"`.
 #[must_use]
 pub fn folder_display_name(path: &str) -> String {
-    Path::new(path).file_name().map_or_else(
-        || path.to_string(),
-        |name| name.to_string_lossy().to_string(),
-    )
+    big_media_engines::url::media_path(path)
+        .file_name()
+        .map_or_else(
+            || path.to_string(),
+            |name| name.to_string_lossy().to_string(),
+        )
 }
 
 #[cfg(test)]

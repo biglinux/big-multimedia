@@ -22,7 +22,8 @@ pub fn probe_metadata_cached(path: &str) -> Option<VideoMeta> {
     if big_media_engines::url::is_stream_uri(path) {
         return None;
     }
-    let current_mtime = big_os_kit::file_io::modified_secs(std::path::Path::new(path)).unwrap_or(0);
+    let current_mtime =
+        big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
     if let Some(entry) = meta_cache().lock().ok()?.get(path).cloned()
         && entry.mtime == current_mtime
         && (entry.meta.codec.is_some() || entry.meta.resolution.is_some())

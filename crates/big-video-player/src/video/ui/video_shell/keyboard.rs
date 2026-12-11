@@ -250,7 +250,8 @@ pub(super) fn paste_and_play(root: &gtk::Box, sender: &ComponentSender<VideoShel
         let text = text.trim();
         let target = super::dialogs::accepted_open_url(text).or_else(|| {
             let path = gtk::gio::File::for_commandline_arg(text).path()?;
-            path.is_file().then(|| path.to_string_lossy().into_owned())
+            path.is_file()
+                .then(|| big_media_engines::url::path_text(&path).into_owned())
         });
         if let Some(target) = target {
             let _ = sender

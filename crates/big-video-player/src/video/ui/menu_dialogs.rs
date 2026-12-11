@@ -89,9 +89,10 @@ impl VideoShell {
             return;
         }
         let settings = self.settings_handle();
-        let chosen = std::path::PathBuf::from(
-            settings.get_string(crate::settings::keys::SCREENSHOT_DIRECTORY),
-        );
+        let chosen = big_media_engines::url::media_path(
+            &settings.get_string(crate::settings::keys::SCREENSHOT_DIRECTORY),
+        )
+        .into_owned();
         let Some(directory) = chosen
             .is_absolute()
             .then_some(chosen)

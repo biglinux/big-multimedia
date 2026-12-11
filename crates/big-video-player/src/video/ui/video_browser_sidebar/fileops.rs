@@ -152,7 +152,10 @@ pub(super) fn move_to_folder(state: &Rc<BrowserState>, paths: Vec<String>) {
                     let mut failed = 0_usize;
                     for src in &paths {
                         match move_file(src, &dest) {
-                            Ok(to) => moved.push((src.clone(), to.to_string_lossy().into_owned())),
+                            Ok(to) => moved.push((
+                                src.clone(),
+                                big_media_engines::url::path_text(&to).into_owned(),
+                            )),
                             Err(_) => failed += 1,
                         }
                     }
@@ -177,7 +180,7 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
     let Some(window) = state.window() else {
         return;
     };
-    let old = PathBuf::from(path);
+    let old = big_media_engines::url::media_path(path).into_owned();
     let Some(parent) = old.parent().map(Path::to_path_buf) else {
         return;
     };
@@ -219,8 +222,8 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
                     match result {
                         Ok(()) => {
                             let renamed = (
-                                old.to_string_lossy().into_owned(),
-                                dest.to_string_lossy().into_owned(),
+                                big_media_engines::url::path_text(&old).into_owned(),
+                                big_media_engines::url::path_text(&dest).into_owned(),
                             );
                             let _ = state
                                 .sender
@@ -256,7 +259,7 @@ fn accepted_rename_name(input: &str) -> Option<String> {
 /// Move `src` into `dest_dir`, keeping its name and never replacing a file
 /// there; the path it has now.
 fn move_file(src: &str, dest_dir: &Path) -> std::io::Result<PathBuf> {
-    let src_path = Path::new(src);
+    let src_path = &*big_media_engines::url::media_path(src);
     let name = src_path
         .file_name()
         .ok_or_else(|| std::io::Error::other("no file name"))?;

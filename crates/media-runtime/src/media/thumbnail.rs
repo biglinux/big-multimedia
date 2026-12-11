@@ -25,7 +25,8 @@ fn thumbnail_cache_dir(cache_root: &Path) -> Option<PathBuf> {
 
 /// `path + mtime` so renames or edits invalidate the cached thumb.
 fn thumb_hash(path: &str) -> String {
-    let mtime = big_os_kit::file_io::modified_secs(Path::new(path)).unwrap_or(0);
+    let mtime =
+        big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
     format!(
         "{:016x}",
         big_os_kit::stable_hash::hash(&[path.as_bytes(), &mtime.to_le_bytes()])

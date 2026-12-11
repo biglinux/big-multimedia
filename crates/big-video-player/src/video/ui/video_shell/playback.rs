@@ -560,7 +560,9 @@ impl VideoShell {
                 use big_media_runtime::media::playlist;
                 paths
                     .into_iter()
-                    .filter(|p| playlist::trash_file(std::path::Path::new(p)).is_ok())
+                    .filter(|p| {
+                        playlist::trash_file(&big_media_engines::url::media_path(p)).is_ok()
+                    })
                     .collect::<Vec<String>>()
             },
             move |trashed: Vec<String>| {
@@ -586,7 +588,9 @@ impl VideoShell {
                             let mut failed = 0_u64;
                             for path in &to_restore {
                                 if let Err(error) =
-                                    playlist::restore_from_trash(std::path::Path::new(path))
+                                    playlist::restore_from_trash(&big_media_engines::url::media_path(
+                                        path,
+                                    ))
                                 {
                                     log::warn!(
                                         "restoring {} from the trash failed: {error}",

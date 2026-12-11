@@ -256,11 +256,8 @@ fn path_row(
         let parent = button.root().and_downcast::<gtk::Window>();
         let save = save.clone();
         file_dialog::present(parent.as_ref(), request(), move |answer| {
-            // The setting holds text; a path that is not UTF-8 cannot be stored.
-            if let Some(path) = file_dialog::local_path(answer)
-                && let Some(path) = path.to_str()
-            {
-                save(path);
+            if let Some(path) = file_dialog::local_path(answer) {
+                save(&big_media_engines::url::path_text(&path));
             }
         });
     });

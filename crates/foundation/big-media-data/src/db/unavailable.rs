@@ -4,7 +4,6 @@ use super::{DbHandle, models::Track, queries};
 use crate::{Error, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 use std::collections::HashSet;
-use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 const CHUNK: usize = 128;
 const MAX_CHECKED: usize = 2048;
@@ -41,10 +40,11 @@ fn stop(cancel: &AtomicBool) -> Result<()> {
 }
 /// Native paths only. Remote media is not "missing" and is not deletable here.
 pub fn availability(path: &str) -> Availability {
-    if !Path::new(path).is_absolute() {
+    let path = big_media_engines::url::media_path(path);
+    if !path.is_absolute() {
         return Availability::NotLocal;
     }
-    match std::fs::metadata(path) {
+    match std::fs::metadata(&path) {
         Ok(meta) if meta.is_file() => Availability::Present,
         Ok(_) => Availability::NotRegular,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Availability::Missing,

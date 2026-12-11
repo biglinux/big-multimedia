@@ -214,7 +214,7 @@ fn load_playlist_file(state: &Rc<BrowserState>) {
                 return;
             };
             let _ = sender.output(VideoBrowserSidebarOutput::OpenPlaylist(
-                path.to_string_lossy().into_owned(),
+                big_media_engines::url::path_text(&path).into_owned(),
             ));
         },
     );

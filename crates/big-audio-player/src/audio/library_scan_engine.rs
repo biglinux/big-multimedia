@@ -11,7 +11,7 @@ use std::sync::PoisonError;
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, MutexGuard};
-/// Live counters contain no media names and need no UI-thread mutex.
+/// Live counters need no UI-thread mutex.
 #[derive(Debug, Default)]
 pub struct ScanControl {
     pub cancelled: AtomicBool,
@@ -102,7 +102,7 @@ pub(crate) fn scan_folder_cancellable(
     if cancelled.load(Ordering::Acquire) {
         return Err("Scan cancelled".into());
     }
-    if !std::fs::metadata(folder)
+    if !std::fs::metadata(big_media_engines::url::media_path(folder))
         .map_err(|_| "Folder is unavailable")?
         .is_dir()
     {
@@ -115,21 +115,19 @@ pub(crate) fn scan_folder_cancellable(
     let mut pending: Vec<String> = Vec::with_capacity(64);
     scanner::visit_audio_files_cancellable(folder, cancelled, |path| {
         control.examined.fetch_add(1, Ordering::Relaxed);
-        let path = path
-            .to_str()
-            .ok_or_else(|| std::io::Error::other("Non-UTF-8 path cannot be imported losslessly"))?;
+        let path = big_media_engines::url::path_text(path);
         let exists: bool = {
             let conn = lock_db(db, cancelled).map_err(std::io::Error::other)?;
             conn.query_row(
                 "SELECT EXISTS(SELECT 1 FROM tracks WHERE file_path=?1)",
-                [path],
+                [&path],
                 |r| r.get(0),
             )?
         };
         if exists {
             return Ok(());
         }
-        pending.push(path.to_owned());
+        pending.push(path.into_owned());
         if pending.len() == 64 {
             import_scan_batch(db, &pending, control)?;
             pending.clear();
@@ -372,6 +370,42 @@ mod tests {
 
         drop(conn);
         scan_dir.close()?;
+        Ok(())
+    }
+
+    /// Guards: regression: the library keeps a name in an older encoding, as a
+    /// `file://` URI, and the rest of the scan goes on.
+    #[test]
+    fn older_encoding_name_is_imported() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        use std::os::unix::ffi::OsStrExt;
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        // An album folder named in the DOS code page: 0xE4 is "õ" there.
+        let album = scan_dir
+            .path()
+            .join(std::ffi::OsStr::from_bytes(b"Batalh\xe4es"));
+        fs::create_dir(&album)?;
+        fs::write(album.join("song.wav"), silent_wav_file_bytes(800))?;
+        let readable = scan_dir.path().join("readable.wav");
+        fs::write(&readable, silent_wav_file_bytes(800))?;
+
+        let control = ScanControl::default();
+        scan_folder_cancellable(&db, &scan_dir.path().to_string_lossy(), &control)?;
+        let report = control.report();
+        assert_eq!(report.imported, 2);
+        assert!(!report.failed);
+        let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut paths = queries::get_all_file_paths(&conn)?;
+        paths.sort();
+        let song = album.join("song.wav");
+        assert_eq!(
+            paths,
+            [
+                readable.to_string_lossy().into_owned(),
+                big_media_engines::url::path_text(&song).into_owned(),
+            ]
+        );
+        assert_eq!(big_media_engines::url::media_path(&paths[1]), song);
         Ok(())
     }
 

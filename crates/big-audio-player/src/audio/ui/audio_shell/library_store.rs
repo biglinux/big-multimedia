@@ -345,7 +345,7 @@ impl AudioShell {
                 let folder = super::sources::music_dir()?;
                 let mut songs = 0_u64;
                 let walked = crate::library::scanner::visit_audio_files_cancellable(
-                    &folder.to_string_lossy(),
+                    &big_media_engines::url::path_text(&folder),
                     &AtomicBool::new(false),
                     |_| {
                         songs += 1;
@@ -366,13 +366,14 @@ impl AudioShell {
 
 /// `paths` with each folder replaced by the audio files under it, in natural
 /// order, by the walk the library scan uses, and each playlist by its
-/// entries. Another file is kept only when it is audio. A file name that is
-/// not UTF-8 is left out, as the drop refuses one.
+/// entries. Another file is kept only when it is audio.
 fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
     let mut expanded = ExpandedPaths::default();
     for path in paths {
         if crate::media::playlist::is_playlist_file(&path) {
-            match crate::media::playlist::parse_playlist_file(Path::new(&path)) {
+            match crate::media::playlist::parse_playlist_file(&big_media_engines::url::media_path(
+                &path,
+            )) {
                 Ok(list) => {
                     expanded.truncated |= list.truncated;
                     expanded.skipped += list.skipped;
@@ -385,7 +386,7 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
             }
             continue;
         }
-        if !Path::new(&path).is_dir() {
+        if !big_media_engines::url::media_path(&path).is_dir() {
             if is_audio_file(&path) {
                 expanded.files.push(path);
             }
@@ -397,9 +398,7 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
             &path,
             &AtomicBool::new(false),
             |file| {
-                if let Some(file) = file.to_str() {
-                    files.push(file.to_owned());
-                }
+                files.push(big_media_engines::url::path_text(file).into_owned());
                 Ok(())
             },
         );
@@ -407,7 +406,7 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
             log::warn!("the folder was read in part: {error}");
         }
         if files.len() == start {
-            let name = Path::new(&path)
+            let name = big_media_engines::url::media_path(&path)
                 .file_name()
                 .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned());
             expanded.empty_folders.push(name);

@@ -35,9 +35,10 @@ impl BrowserState {
         let state = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let probe = folder.clone();
-            let exists = gio::spawn_blocking(move || std::path::Path::new(&probe).is_dir())
-                .await
-                .unwrap_or(false);
+            let exists =
+                gio::spawn_blocking(move || big_media_engines::url::media_path(&probe).is_dir())
+                    .await
+                    .unwrap_or(false);
             if let Some(state) = state.upgrade()
                 && exists
                 && state.scan_generation.get() == generation
@@ -78,7 +79,7 @@ impl BrowserState {
             // from the cache instead of doing a blocking `read_dir` on the loop.
             let (scan, subfolders) = gio::spawn_blocking(move || {
                 use crate::media::playlist;
-                let path = std::path::Path::new(&folder_clone);
+                let path = &*big_media_engines::url::media_path(&folder_clone);
                 let mut scan = if recursive {
                     playlist::scan_folder_recursive(path)
                 } else {
@@ -131,7 +132,9 @@ impl BrowserState {
         glib::spawn_future_local(async move {
             let scanned_folder = folder.clone();
             let subfolders = gio::spawn_blocking(move || {
-                crate::media::playlist::list_subfolders(std::path::Path::new(&folder))
+                crate::media::playlist::list_subfolders(&big_media_engines::url::media_path(
+                    &folder,
+                ))
             })
             .await
             .unwrap_or_default();

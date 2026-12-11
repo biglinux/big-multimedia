@@ -105,13 +105,22 @@ impl Track {
     }
 
     #[must_use]
-    pub fn display_title(&self) -> &str {
-        self.title.as_deref().unwrap_or_else(|| {
-            std::path::Path::new(&self.file_path)
+    pub fn display_title(&self) -> std::borrow::Cow<'_, str> {
+        if let Some(title) = &self.title {
+            return title.into();
+        }
+        match big_media_engines::url::media_path(&self.file_path) {
+            std::borrow::Cow::Borrowed(path) => path
                 .file_stem()
-                .and_then(|s| s.to_str())
+                .and_then(|stem| stem.to_str())
                 .unwrap_or(&self.file_path)
-        })
+                .into(),
+            // A name in an older encoding, kept as a `file://` URI.
+            std::borrow::Cow::Owned(path) => path.file_stem().map_or_else(
+                || self.file_path.as_str().into(),
+                |stem| stem.to_string_lossy().into_owned().into(),
+            ),
+        }
     }
 
     #[must_use]

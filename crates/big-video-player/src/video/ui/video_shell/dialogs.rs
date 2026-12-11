@@ -233,7 +233,7 @@ impl VideoShell {
                 }
                 let strs: Vec<String> = paths
                     .into_iter()
-                    .map(|p| p.to_string_lossy().into_owned())
+                    .map(|p| big_media_engines::url::path_text(&p).into_owned())
                     .collect();
                 if !strs.is_empty() {
                     let _ = sender.send(VideoShellInput::OpenFiles(strs));

@@ -71,19 +71,52 @@ pub fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
     drop_target
 }
 
-/// The dropped files as text, the form the players open: `None` for a drop
-/// with no file, or with a name that is not UTF-8, which a lossy conversion
-/// would turn into another file's name.
+/// The dropped files as text, the form the players open
+/// ([`big_media_engines::url::path_text`]): `None` for a drop with no file.
 #[must_use]
 pub fn drop_text_paths(value: &glib::Value) -> Option<Vec<String>> {
     let paths = drop_paths_from_value(value);
     if paths.is_empty() {
         return None;
     }
-    paths
-        .into_iter()
-        .map(|path| path.into_os_string().into_string().ok())
-        .collect()
+    Some(
+        paths
+            .into_iter()
+            .map(|path| {
+                big_media_engines::url::path_text(&recover_replaced_names(path)).into_owned()
+            })
+            .collect(),
+    )
+}
+
+/// The file `path` names when its source (Qt's Dolphin) wrote U+FFFD for name
+/// bytes in an older encoding: each such name becomes the one entry of its
+/// folder that reads the same, and `path` stays as it is when that is not one.
+fn recover_replaced_names(path: PathBuf) -> PathBuf {
+    let replaced = |name: &std::ffi::OsStr| name.to_string_lossy().contains('\u{fffd}');
+    if !replaced(path.as_os_str()) || path.exists() {
+        return path;
+    }
+    let mut found = PathBuf::new();
+    for component in path.components() {
+        let name = component.as_os_str();
+        if replaced(name) && !found.join(name).exists() {
+            let shown = name.to_string_lossy();
+            let mut matches = std::fs::read_dir(&found)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|entry| entry.file_name())
+                .filter(|entry| entry.to_string_lossy() == shown);
+            match (matches.next(), matches.next()) {
+                (Some(entry), None) => found.push(entry),
+                _ => return path,
+            }
+        } else {
+            found.push(name);
+        }
+    }
+    found
 }
 
 /// Attach a copy-action drop target to `widget` that forwards the dropped
@@ -139,16 +172,39 @@ mod tests {
         );
     }
 
+    /// Guards: regression: Dolphin drags a name in an older encoding with U+FFFD
+    /// in place of its bytes, which names no file.
     #[test]
     #[cfg_attr(miri, ignore)]
-    fn text_drop_refuses_name_not_utf8() {
-        assert_eq!(
-            drop_text_paths(&"file:///tmp/a.mp3".to_value()),
-            Some(vec!["/tmp/a.mp3".to_string()])
-        );
+    fn replaced_name_finds_its_file() {
+        use std::os::unix::ffi::OsStrExt as _;
+        let dir = tempfile::tempdir().unwrap();
+        let album = dir
+            .path()
+            .join(std::ffi::OsStr::from_bytes(b"Batalh\xe4es"));
+        std::fs::create_dir(&album).unwrap();
+        std::fs::write(album.join("1.mp3"), b"").unwrap();
+        let dragged = dir.path().join("Batalh\u{fffd}es/1.mp3");
+        assert_eq!(recover_replaced_names(dragged.clone()), album.join("1.mp3"));
+
+        // Two names that read the same: neither is guessed.
+        std::fs::create_dir(
+            dir.path()
+                .join(std::ffi::OsStr::from_bytes(b"Batalh\xf5es")),
+        )
+        .unwrap();
+        assert_eq!(recover_replaced_names(dragged.clone()), dragged);
+    }
+
+    #[test]
+    #[cfg_attr(miri, ignore)]
+    fn text_drop_keeps_older_encoding() {
         assert_eq!(
             drop_text_paths(&"file:///tmp/a.mp3\nfile:///tmp/b%FF.mp3".to_value()),
-            None
+            Some(vec![
+                "/tmp/a.mp3".to_string(),
+                "file:///tmp/b%FF.mp3".to_string()
+            ])
         );
     }
 

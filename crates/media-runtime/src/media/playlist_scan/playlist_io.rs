@@ -42,8 +42,8 @@ pub fn parse_playlist_file(path: &Path) -> io::Result<PlaylistEntries<String>> {
     };
     let base = path.parent().unwrap_or(Path::new("/"));
     let accepted = |line: &str| {
-        resolve_playlist_entry(base, line)
-            .filter(|entry| accepts_list_entry(entry, ListOrigin::LocalFile))
+        let entry = resolve_playlist_entry(base, line);
+        accepts_list_entry(&entry, ListOrigin::LocalFile).then_some(entry)
     };
     let mut result = PlaylistEntries {
         truncated,
@@ -111,16 +111,13 @@ fn pls_lines(content: &str) -> io::Result<(Vec<&str>, bool)> {
 }
 
 /// `entry` as mpv would open it: a stream URI or an absolute path as it is, a
-/// `file://` URI as its path, anything else joined to `base`.
-fn resolve_playlist_entry(base: &Path, entry: &str) -> Option<String> {
+/// `file://` URI as its path text, anything else joined to `base`.
+fn resolve_playlist_entry(base: &Path, entry: &str) -> String {
     if is_stream_uri(entry) || entry.starts_with('/') {
-        return Some(entry.to_owned());
+        return entry.to_owned();
     }
-    local_path(entry)
-        .unwrap_or_else(|| base.join(entry))
-        .into_os_string()
-        .into_string()
-        .ok()
+    let path = local_path(entry).unwrap_or_else(|| base.join(entry));
+    big_media_engines::url::path_text(&path).into_owned()
 }
 
 /// Extensions of the files [`write_m3u`] writes, offered by export pickers.

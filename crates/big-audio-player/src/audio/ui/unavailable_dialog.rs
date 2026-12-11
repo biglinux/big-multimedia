@@ -317,7 +317,7 @@ fn review_row(list: &gtk::ListBox, item: &ReviewItem) -> gtk::CheckButton {
     row.append(&check);
     let text = gtk::Box::new(gtk::Orientation::Vertical, 3);
     text.set_hexpand(true);
-    let title = gtk::Label::new(Some(item.track.display_title()));
+    let title = gtk::Label::new(Some(&item.track.display_title()));
     title.set_xalign(0.0);
     title.set_ellipsize(pango::EllipsizeMode::End);
     text.append(&title);

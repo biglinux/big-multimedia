@@ -87,10 +87,15 @@ fn build_general_group(
     let group = BigPreferencesGroupSpec::new(i18n("General")).build();
 
     if !file_path.is_empty() {
-        group.add(&media_detail_row(&i18n("File"), file_path, lines));
+        let shown = big_media_engines::url::media_path(file_path);
+        group.add(&media_detail_row(
+            &i18n("File"),
+            &shown.to_string_lossy(),
+            lines,
+        ));
         let group = group.downgrade();
         let lines = lines.clone();
-        gtk::gio::File::for_path(file_path).query_info_async(
+        gtk::gio::File::for_path(big_media_engines::url::media_path(file_path)).query_info_async(
             "standard::size",
             gtk::gio::FileQueryInfoFlags::NONE,
             gtk::glib::Priority::DEFAULT,

@@ -7,7 +7,6 @@
 //! take.
 
 use big_gtk_kit::tooltip;
-use std::path::Path;
 
 use adw::prelude::*;
 
@@ -243,10 +242,11 @@ fn abbreviate_home(path: &str) -> String {
     let Some(home) = big_os_kit::settings::home_dir() else {
         return path.to_string();
     };
-    match Path::new(path).strip_prefix(&home) {
+    let path = big_media_engines::url::media_path(path);
+    match path.strip_prefix(&home) {
         Ok(rest) if rest.as_os_str().is_empty() => "~".to_string(),
         Ok(rest) => format!("~/{}", rest.display()),
-        Err(_) => path.to_string(),
+        Err(_) => path.display().to_string(),
     }
 }
 

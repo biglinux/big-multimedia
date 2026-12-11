@@ -25,14 +25,14 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
     if cancelled.load(Ordering::Acquire) {
         return Err(Error::Cancelled);
     }
-    let file_path = Path::new(path);
+    let file_path = big_media_engines::url::media_path(path);
     let probe = probe_json(path, cancelled)?;
 
-    let file_meta = fs::metadata(file_path).ok();
+    let file_meta = fs::metadata(&file_path).ok();
     let file_size = file_meta.as_ref().map(|m| m.len() as i64);
 
     let format_str =
-        big_media_engines::media_files::extension(file_path).map(|ext| ext.to_uppercase());
+        big_media_engines::media_files::extension(&file_path).map(|ext| ext.to_uppercase());
 
     let audio = first_audio_stream(&probe);
     let duration_secs = probe_number(&probe["format"]["duration"])
@@ -125,7 +125,7 @@ const TAG_REWRITE_TIMEOUT: Duration = Duration::from_secs(600);
 /// The temporary file cannot be created, ffmpeg fails, or the rewritten file
 /// cannot be written out or renamed over the original.
 pub fn write_track_tags(path: &str, edits: &TagEdits) -> Result<()> {
-    let source = Path::new(path);
+    let source = &*big_media_engines::url::media_path(path);
     let parent = source
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -193,7 +193,8 @@ fn album_art(path: &str, cancelled: &AtomicBool, try_embedded: bool) -> Option<V
         return Some(data);
     }
 
-    let dir = std::path::Path::new(path).parent()?;
+    let file = big_media_engines::url::media_path(path);
+    let dir = file.parent()?;
     const COVER_NAMES: &[&str] = &[
         "cover", "Cover", "folder", "Folder", "front", "Front", "album", "Album", "albumart",
         "AlbumArt", "thumb", "Thumb",
@@ -218,7 +219,8 @@ fn album_art(path: &str, cancelled: &AtomicBool, try_embedded: bool) -> Option<V
 
 /// External `.lrc` sidecar wins over embedded lyrics when both exist.
 pub fn extract_lyrics(path: &str) -> Option<String> {
-    let lrc_path = Path::new(path).with_extension(big_media_engines::media_files::LYRICS_EXTENSION);
+    let lrc_path = big_media_engines::url::media_path(path)
+        .with_extension(big_media_engines::media_files::LYRICS_EXTENSION);
     if let Ok(Some(bytes)) = big_os_kit::file_io::read_bounded_if_exists(&lrc_path, 1024 * 1024)
         && let Ok(content) = String::from_utf8(bytes)
         && !content.trim().is_empty()
@@ -314,9 +316,9 @@ fn embedded_art_spec(path: &str) -> BigSubprocessSpec {
         .program("ffmpeg")
         .args(["-nostdin", "-hide_banner", "-loglevel", "error"])
         .args(input_protocols(path))
+        .arg("-i")
+        .arg(big_media_engines::url::media_path(path).as_os_str())
         .args([
-            "-i",
-            path,
             "-map",
             "0:v:0",
             "-frames:v",

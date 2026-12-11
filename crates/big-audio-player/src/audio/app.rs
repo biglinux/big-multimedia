@@ -37,7 +37,10 @@ pub(crate) fn open_paths_message(paths: Vec<String>) -> Option<AudioShellInput> 
 fn open_files_message(files: &[gio::File]) -> Option<AudioShellInput> {
     let paths: Vec<String> = files
         .iter()
-        .filter_map(|file| file.path().map(|path| path.to_string_lossy().into_owned()))
+        .filter_map(|file| {
+            file.path()
+                .map(|path| big_media_engines::url::path_text(&path).into_owned())
+        })
         .collect();
     open_paths_message(paths)
 }

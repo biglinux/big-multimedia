@@ -40,8 +40,8 @@ fn probe_spec(path: &str) -> BigSubprocessSpec {
             "-show_format",
             // A file name starting with `-` must not read as a flag.
             "--",
-            path,
         ])
+        .arg(big_media_engines::url::media_path(path).as_os_str())
         .timeout(Duration::from_secs(30))
         .build()
 }

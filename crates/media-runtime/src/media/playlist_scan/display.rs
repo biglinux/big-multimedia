@@ -9,7 +9,7 @@ pub fn folder_display_name(path: &str) -> String {
 /// Returns `(display_name, full_path)` per ancestor up to `~` or `/`; up to
 /// `/` when no absolute home folder is known.
 pub fn breadcrumb_segments(folder: &str) -> Vec<(String, String)> {
-    let path = Path::new(folder);
+    let path = big_media_engines::url::media_path(folder);
     let home = big_os_kit::settings::home_dir();
     let mut segments = Vec::new();
     let mut current = path.to_path_buf();
@@ -24,7 +24,10 @@ pub fn breadcrumb_segments(folder: &str) -> Vec<(String, String)> {
                 |name| name.to_string_lossy().to_string(),
             )
         };
-        segments.push((name, current.to_string_lossy().to_string()));
+        segments.push((
+            name,
+            big_media_engines::url::path_text(&current).into_owned(),
+        ));
 
         if at_home || current == Path::new("/") {
             break;

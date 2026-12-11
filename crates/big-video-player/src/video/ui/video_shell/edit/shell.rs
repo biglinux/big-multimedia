@@ -188,7 +188,7 @@ impl VideoShell {
         self.edit
             .bar
             .strip
-            .set_file(Some(path.to_string_lossy().into_owned()));
+            .set_file(Some(big_media_engines::url::path_text(&path).into_owned()));
         self.osd.show_and_schedule_hide();
         self.relayout_edit();
         self.show_edit();

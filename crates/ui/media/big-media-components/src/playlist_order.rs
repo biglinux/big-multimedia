@@ -6,7 +6,6 @@
 //! Pure functions that sort playlists and apply permutations to them.
 
 use std::cmp::Ordering;
-use std::path::Path;
 
 /// Compare names the way people read them: ignoring case, and with runs of
 /// digits compared as numbers, so "Episode 2" comes before "Episode 10".
@@ -77,12 +76,13 @@ pub fn natural_path_cmp(a: &str, b: &str) -> Ordering {
 pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
     match sort_key {
         "date" => sort_paths_by_metadata_key(paths, descending, |path| {
-            std::fs::metadata(path)
+            std::fs::metadata(big_media_engines::url::media_path(path))
                 .and_then(|metadata| metadata.modified())
                 .unwrap_or(std::time::UNIX_EPOCH)
         }),
         "size" => sort_paths_by_metadata_key(paths, descending, |path| {
-            std::fs::metadata(path).map_or(0, |metadata| metadata.len())
+            std::fs::metadata(big_media_engines::url::media_path(path))
+                .map_or(0, |metadata| metadata.len())
         }),
         _ => {
             paths.sort_by(|a, b| natural_cmp(&display_stem(a), &display_stem(b)));
@@ -140,10 +140,12 @@ fn sort_paths_by_metadata_key<T: Ord>(
 }
 
 fn display_stem(path: &str) -> String {
-    Path::new(path).file_stem().map_or_else(
-        || path.to_string(),
-        |name| name.to_string_lossy().to_string(),
-    )
+    big_media_engines::url::media_path(path)
+        .file_stem()
+        .map_or_else(
+            || path.to_string(),
+            |name| name.to_string_lossy().to_string(),
+        )
 }
 
 #[cfg(test)]
