@@ -42,7 +42,7 @@ relm4 = { version = "0.11.0", features = ["libadwaita"] }
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-gettext-rs = { version = "0.8", features = ["gettext-system"] }
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
 glib = "0.22"
 gio = "0.22"
 libc = "0.2"
@@ -60,11 +60,11 @@ big-mpv-render = { path = "crates/foundation/big-mpv-render", version = "0.1.0" 
 big-media-runtime = { path = "crates/media-runtime", version = "2.0.0", default-features = false }
 big-player-ui = { path = "crates/ui/media/big-player-ui", version = "0.1.0" }
 # The crates of big-gtk-kit, all at one revision.
-big-gtk-kit = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f919f2dd124c4af143b93a828934fac897" }
-big-item-view = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f919f2dd124c4af143b93a828934fac897" }
-big-os-kit = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f919f2dd124c4af143b93a828934fac897" }
-big-relm4-components = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f919f2dd124c4af143b93a828934fac897" }
-big-image = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f919f2dd124c4af143b93a828934fac897" }
+big-gtk-kit = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3" }
+big-item-view = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3" }
+big-os-kit = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3" }
+big-relm4-components = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3" }
+big-image = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3" }
 
 [workspace.lints.rust]
 # An API its library replaced: read the docs of the locked version for the successor.
@@ -184,4 +184,4 @@ relm4 = { path = "third_party/relm4" }
 # lets a pool start its loaders at a nice value (its
 # third_party/glycin/BIGLINUX-PATCH.md), and big-image, under the kit's
 # big-relm4-components, calls what only the copy has.
-glycin = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f919f2dd124c4af143b93a828934fac897" }
+glycin = { git = "https://github.com/biglinux/big-gtk-kit", rev = "4ba760b43a160d1eb28f1af0b6c0ab3a5c076ce3" }
