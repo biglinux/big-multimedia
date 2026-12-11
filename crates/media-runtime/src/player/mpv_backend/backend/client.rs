@@ -184,6 +184,23 @@ impl MpvClient {
         T::get(mpv_handle, name.as_c_str())
     }
 
+    /// Hold mpv at its `name` hook until [`Self::continue_hook`] answers the
+    /// [`MpvEvent::Hook`] it raises.
+    pub(crate) fn add_hook(&self, name: &str) -> Result<()> {
+        let handle = self.mpv_handle()?;
+        let name = CString::new(name)?;
+        // SAFETY: the handle is live and name lives through this call.
+        check_mpv(unsafe { mpv_sys::mpv_hook_add(handle.as_ptr(), 0, name.as_ptr(), 0) })
+    }
+
+    /// Let mpv go on past the hook whose [`MpvEvent::Hook`] carried `id`;
+    /// called once per such event, on the handle that added the hook.
+    pub(crate) fn continue_hook(&self, id: u64) -> Result<()> {
+        let handle = self.mpv_handle()?;
+        // SAFETY: the handle is live and registered the hook that raised `id`.
+        check_mpv(unsafe { mpv_sys::mpv_hook_continue(handle.as_ptr(), id) })
+    }
+
     /// Report changes of `name` as [`MpvEvent::PropertyChange`] carrying `group`.
     pub(crate) fn observe_property(&self, name: &str, group: u64) -> Result<()> {
         let handle = self.mpv_handle()?;
@@ -417,6 +434,10 @@ pub(crate) enum MpvEvent {
     },
     Seek,
     PlaybackRestart,
+    /// A hook added with [`MpvClient::add_hook`]; mpv waits for `id`.
+    Hook {
+        id: u64,
+    },
     Other,
 }
 
@@ -461,6 +482,11 @@ fn map_event(event: &mpv_sys::mpv_event) -> Option<Result<MpvEvent>> {
         mpv_sys::mpv_event_id_MPV_EVENT_PLAYBACK_RESTART => Ok(MpvEvent::PlaybackRestart),
         mpv_sys::mpv_event_id_MPV_EVENT_END_FILE => Ok(map_end_file_event(event.data)),
         mpv_sys::mpv_event_id_MPV_EVENT_SHUTDOWN => Ok(MpvEvent::Shutdown),
+        mpv_sys::mpv_event_id_MPV_EVENT_HOOK if !event.data.is_null() => {
+            // SAFETY: MPV_EVENT_HOOK carries `mpv_event_hook`, checked non-null.
+            let hook = unsafe { &*event.data.cast::<mpv_sys::mpv_event_hook>() };
+            Ok(MpvEvent::Hook { id: hook.id })
+        }
         mpv_sys::mpv_event_id_MPV_EVENT_PROPERTY_CHANGE => {
             Ok(MpvEvent::PropertyChange(event.reply_userdata))
         }
