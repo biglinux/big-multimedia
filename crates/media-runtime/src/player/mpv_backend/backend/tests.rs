@@ -518,6 +518,32 @@ fn resume_at_end_starts_over() {
     assert!(!backend.get_property_bool("eof-reached"));
 }
 
+/// Guards: regression: the start-over check also cleared a `start` the
+/// person set, with resume off.
+#[test]
+fn start_kept_without_resume() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_audio_only_options(init)?;
+        init.set_option("ao", "null")?;
+        init.set_option("start", "3.5")
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-start", "test start", true);
+    backend.set_save_position(false);
+
+    backend.load_audio_paused(&input, TargetSource::Person, AudioCacheProfile::Music, true);
+    let mut seen = Vec::new();
+    wait_for_event(&rx, &mut seen, "file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    wait_until("start reached", || {
+        backend.get_property_f64("time-pos") >= 3.4
+    });
+}
+
 /// A lavfi graph whose `ametadata` filter creates `written` once mpv opens it.
 fn file_writing_graph(written: &std::path::Path) -> String {
     format!(
