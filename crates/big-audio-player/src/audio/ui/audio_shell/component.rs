@@ -594,10 +594,11 @@ impl Component for AudioShell {
             self.handle_shell_input(message, sender);
             self.publish_mpris_snapshot();
             // Nothing to play or pause: the bar would offer controls that do
-            // nothing, unless it carries a status line.
+            // nothing, unless it drives a TV or carries a status line.
             self.playback_bar.widget().set_visible(
                 !self.queue.is_empty()
                     || !self.current_file.is_empty()
+                    || self.tv.attached().is_some()
                     || self.bar_status_shown.get(),
             );
         });
