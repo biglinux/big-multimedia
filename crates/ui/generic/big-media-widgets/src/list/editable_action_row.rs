@@ -117,6 +117,7 @@ impl BigEditableActionRow {
             None,
         );
         row.set_activatable(true);
+        big_gtk_kit::list::offer_activation(&row);
 
         let edit_button =
             tooltip::icon_button("document-edit-symbolic", &resolved.edit_label, &["flat"]);

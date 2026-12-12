@@ -178,6 +178,7 @@ fn reset_group(parent: &gtk::Window) -> Option<adw::PreferencesGroup> {
     // `css_classes` in a builder would replace the row's own style classes.
     row.add_css_class("destructive-action");
     // The Preferences window has no application of its own.
+    big_gtk_kit::list::offer_activation(&row);
     row.connect_activated(move |row| {
         let Some(window) = row.root().and_downcast::<gtk::Window>() else {
             return;

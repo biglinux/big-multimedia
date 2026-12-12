@@ -140,6 +140,7 @@ impl BigNavigationRow {
             resolved.prefix_icon_pixel_size,
         );
         root.set_activatable(true);
+        big_gtk_kit::list::offer_activation(&root);
 
         let action_button = tooltip::icon_button(
             resolved.trailing_icon_name.as_str(),
