@@ -346,6 +346,10 @@ fn frame_spec(file: &str, time: f64, width: i32, height: i32) -> BigSubprocessSp
         .arg("-i")
         .arg(big_media_engines::url::media_path(file).as_os_str())
         .args([
+            // That keyframe's timestamp lies before `-ss`; constant-rate
+            // output would drop it and emit nothing.
+            "-fps_mode",
+            "passthrough",
             "-frames:v",
             "1",
             "-an",
@@ -471,6 +475,37 @@ mod tests {
                 "red pixels"
             );
         }
+    }
+
+    /// Guards: regression: a time past a video's last keyframe gave no frame.
+    #[test]
+    fn strip_frame_past_last_keyframe() {
+        let dir = tempfile::tempdir().expect("strip fixtures");
+        let clip = dir.path().join("red.mkv");
+        let made = std::process::Command::new("ffmpeg")
+            .args(["-loglevel", "error", "-f", "lavfi", "-i"])
+            .arg("color=c=red:s=64x36:r=25:d=2")
+            .args(["-c:v", "mpeg4", "-g", "1000"])
+            .arg(&clip)
+            .status()
+            .expect("run ffmpeg");
+        assert!(made.success(), "make a clip with one keyframe");
+        let clip = clip.to_str().unwrap();
+        let (tx, rx) = async_channel::bounded(4);
+        let frames = StripFrames::new(tx);
+        frames.request(clip, vec![1.5]);
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        let frame = loop {
+            if let Ok(frame) = rx.try_recv() {
+                break frame;
+            }
+            assert!(std::time::Instant::now() < deadline, "no strip frame");
+            std::thread::sleep(Duration::from_millis(10));
+        };
+        assert!(
+            frame.rgb_data[STRIP_STRIDE * 27 + 48 * 3] > 200,
+            "red pixels"
+        );
     }
 
     #[test]

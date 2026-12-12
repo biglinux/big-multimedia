@@ -202,13 +202,14 @@ fn scroll_moves(parent: &gtk::Box, scale: &gtk::Scale, step: f64) {
 
 /// `speed_button` opens the popover, or cycles [`SPEED_PRESETS`] while it is
 /// open, so a click never changes the speed out of sight. Updates
-/// `speed_label` ("1,5×") and invokes `on_speed_changed`.
+/// `speed_label` ("1,5×") and invokes `on_speed_changed`, also for a value
+/// set on the returned scale.
 pub fn build_speed_popover(
     parent: &gtk::Box,
     speed_button: &gtk::Button,
     speed_label: &gtk::Label,
     on_speed_changed: impl Fn(f64) + 'static,
-) -> gtk::Popover {
+) -> (gtk::Popover, gtk::Scale) {
     let (popover, scale) = vertical_scale_popover(parent, speed_scale_popover_spec());
     scale.add_mark(
         SPEED_REFERENCE_MARK_MULTIPLIER,
@@ -230,7 +231,7 @@ pub fn build_speed_popover(
     // label and the mpv speed.
     {
         let speed_popover = popover.clone();
-        let speed_scale = scale;
+        let speed_scale = scale.clone();
         speed_button.connect_clicked(move |_| {
             if speed_popover.is_visible() {
                 let current_speed = speed_scale.value();
@@ -243,7 +244,7 @@ pub fn build_speed_popover(
         });
     }
 
-    popover
+    (popover, scale)
 }
 
 /// Layout: title → vertical slider → value label → `settings`. The trough and

@@ -94,6 +94,34 @@ impl<T: QueueEntry> PlayQueue<T> {
         }
     }
 
+    /// Put the tracks in `order`, where `order[i]` is the position of the
+    /// track that moves to `i`; the current track stays current. Changes
+    /// nothing and returns `false` when `order` is not a permutation of the
+    /// queue's positions.
+    pub fn reorder(&mut self, order: &[usize]) -> bool {
+        let mut seen = vec![false; self.tracks.len()];
+        let is_permutation = order.len() == self.tracks.len()
+            && order.iter().all(|&from| {
+                seen.get_mut(from)
+                    .is_some_and(|seen| !std::mem::replace(seen, true))
+            });
+        if !is_permutation {
+            return false;
+        }
+        let mut slots: Vec<Option<T>> = self.tracks.drain(..).map(Some).collect();
+        self.tracks = order
+            .iter()
+            .filter_map(|&from| slots.get_mut(from).and_then(Option::take))
+            .collect();
+        self.current_index = self
+            .current_index
+            .and_then(|current| order.iter().position(|&from| from == current));
+        if self.shuffle {
+            self.regenerate_shuffle();
+        }
+        true
+    }
+
     /// Append `track` to the end of the queue.
     pub fn add_track(&mut self, track: T) {
         self.tracks.push(track);
@@ -681,5 +709,32 @@ mod tests {
         queue.move_track(3, 0); // from > cur && to <= cur -> cur + 1.
         assert_eq!(queue.current_index(), Some(2));
         assert_eq!(queue.current().unwrap().id, 1);
+    }
+
+    #[test]
+    fn reorder_keeps_current_track() {
+        let mut queue = PlayQueue::new();
+        queue.set_tracks(tracks(4));
+        queue.jump_to(1);
+        assert!(queue.reorder(&[3, 1, 0, 2]));
+        let ids: Vec<usize> = queue.tracks().iter().map(|track| track.id).collect();
+        assert_eq!(ids, [3, 1, 0, 2]);
+        assert_eq!(queue.current().unwrap().id, 1);
+        assert!(queue.reorder(&[2, 0, 3, 1]));
+        assert_eq!(queue.current().unwrap().id, 1);
+        assert_eq!(queue.current_index(), Some(3));
+    }
+
+    #[test]
+    fn reorder_refuses_non_permutation() {
+        let mut queue = PlayQueue::new();
+        queue.set_tracks(tracks(3));
+        queue.jump_to(2);
+        for order in [&[0, 1][..], &[0, 1, 1], &[0, 1, 3], &[0, 1, 2, 3]] {
+            assert!(!queue.reorder(order), "{order:?}");
+        }
+        let ids: Vec<usize> = queue.tracks().iter().map(|track| track.id).collect();
+        assert_eq!(ids, [0, 1, 2]);
+        assert_eq!(queue.current_index(), Some(2));
     }
 }

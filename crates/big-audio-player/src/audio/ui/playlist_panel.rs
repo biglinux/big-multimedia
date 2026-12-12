@@ -202,10 +202,10 @@ pub enum PlaylistPanelOutput {
         to: usize,
     },
     /// User sorted by a column header: commit the visible order as the new
-    /// queue (the shell replaces the queue with `tracks` + records undo).
+    /// queue order (the shell reorders the queue + records undo).
     CommitSortedOrder {
-        /// Tracks in the new (sorted) visible order.
-        tracks: Vec<Track>,
+        /// The queue position of each row, in the new (sorted) order.
+        order: Vec<usize>,
     },
     /// Persist a new rating for a track (0–5 stars).
     RateTrack {
@@ -739,20 +739,21 @@ fn on_list_event(
     match event {
         // The queue takes the order the heading asks for.
         ListEvent::Sorted(column, way) => {
-            let mut tracks: Vec<Track> = (0..store.n_items())
-                .filter_map(|i| store.item(i))
-                .filter_map(|item| track_of(&item).map(|track| track.clone()))
-                .collect();
-            tracks.sort_by(|a, b| {
-                let order = column.compare(a, b);
+            let items: Vec<glib::Object> =
+                (0..store.n_items()).filter_map(|i| store.item(i)).collect();
+            let tracks: Vec<_> = items.iter().filter_map(track_of).collect();
+            let mut order: Vec<usize> = (0..tracks.len()).collect();
+            order.sort_by(|&a, &b| {
+                let by_column = column.compare(&tracks[a], &tracks[b]);
                 if way == gtk::SortType::Descending {
-                    order.reverse()
+                    by_column.reverse()
                 } else {
-                    order
+                    by_column
                 }
             });
-            if !tracks.is_empty() {
-                let _ = out.output(PlaylistPanelOutput::CommitSortedOrder { tracks });
+            // Already in that order: nothing to undo or save.
+            if !order.is_sorted() {
+                let _ = out.output(PlaylistPanelOutput::CommitSortedOrder { order });
             }
         }
         ListEvent::Widths(spec) => {

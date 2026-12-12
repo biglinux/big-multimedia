@@ -100,7 +100,9 @@ fn install_categories(
     let mut entries = Vec::with_capacity(categories.len());
     for category in categories {
         stack.add_child(&category.page);
-        list.append(&sidebar_row(&category.title, category.icon_name));
+        let row = sidebar_row(&category.title, category.icon_name);
+        big_gtk_kit::list::offer_activation(&row);
+        list.append(&row);
         entries.push((category.page, category.title));
     }
     layout.set_sidebar(

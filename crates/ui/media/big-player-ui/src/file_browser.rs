@@ -26,6 +26,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::browser_node::{BrowserNode, BrowserNodeKind};
 use big_media_components::player_chrome::spawn_blocking_result;
+use big_media_components::playlist_order::natural_cmp;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 
@@ -491,7 +492,7 @@ fn populate_dir(
 
 /// Blocking directory walk run off the main thread: returns
 /// `(name, path, is_dir)` for each visible sub-folder and media file, folders
-/// first then case-insensitive alphabetical.
+/// first, then in [`natural_cmp`] order.
 fn scan_dir_entries(dir: &Path, is_media_file: fn(&str) -> bool) -> Vec<(String, String, bool)> {
     let mut entries: Vec<(String, PathBuf, bool)> = Vec::new();
     if let Ok(read) = std::fs::read_dir(dir) {
@@ -509,10 +510,7 @@ fn scan_dir_entries(dir: &Path, is_media_file: fn(&str) -> bool) -> Vec<(String,
         }
     }
 
-    entries.sort_by(|a, b| {
-        b.2.cmp(&a.2)
-            .then_with(|| a.0.to_lowercase().cmp(&b.0.to_lowercase()))
-    });
+    entries.sort_by(|a, b| b.2.cmp(&a.2).then_with(|| natural_cmp(&a.0, &b.0)));
 
     entries
         .into_iter()
@@ -524,4 +522,24 @@ fn scan_dir_entries(dir: &Path, is_media_file: fn(&str) -> bool) -> Vec<(String,
             )
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::scan_dir_entries;
+
+    #[test]
+    fn folders_then_natural_order() {
+        let dir = tempfile::tempdir().expect("temporary folder");
+        for name in ["faixa 10.mp3", "Faixa 2.mp3", "notes.txt", ".hidden.mp3"] {
+            std::fs::write(dir.path().join(name), b"").expect("write a file");
+        }
+        std::fs::create_dir(dir.path().join("z album")).expect("create a folder");
+        let names: Vec<_> =
+            scan_dir_entries(dir.path(), big_media_engines::media_files::is_audio_file)
+                .into_iter()
+                .map(|(name, _, _)| name)
+                .collect();
+        assert_eq!(names, ["z album", "Faixa 2.mp3", "faixa 10.mp3"]);
+    }
 }

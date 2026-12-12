@@ -124,6 +124,7 @@ impl LookPage {
         let restore = adw::ButtonRow::builder()
             .title(i18n("Back to the Classic Style"))
             .build();
+        big_gtk_kit::list::offer_activation(&restore);
         restore.connect_activated(on_page(weak, |page, _: &adw::ButtonRow| {
             page.change(|style| {
                 style.font.clear();

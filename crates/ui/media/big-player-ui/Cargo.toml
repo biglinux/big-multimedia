@@ -38,5 +38,8 @@ lru = "0.19"
 serde_json = "1"
 # XDG cache dir for the favicon disk cache.
 
+[dev-dependencies]
+tempfile = "3"
+
 [lints]
 workspace = true

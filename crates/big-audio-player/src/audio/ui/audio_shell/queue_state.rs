@@ -199,10 +199,10 @@ impl AudioShell {
         )
     }
 
-    /// Move the queue past the loaded file; false at the queue's end, where
-    /// an episode beside the songs stays beside them.
+    /// Move the queue past the loaded file; false when there is nothing to
+    /// move to, and what plays keeps playing.
     pub(super) fn step_forward(&mut self) -> bool {
-        let moved = step_forward(&mut self.queue, self.episode_beside_songs);
+        let moved = step_forward(&mut self.queue, self.episode_beside_songs || self.is_stream);
         if moved {
             self.episode_beside_songs = false;
         }
@@ -551,11 +551,11 @@ fn loaded_track<'a>(
     podcasts.and_then(|(tracks, _)| tracks.iter().find(|track| track.file_path == loaded))
 }
 
-/// Move `queue` past the loaded file: an episode beside the songs hands over
-/// to the current song, anything else to the entry after it. False when there
-/// is none.
-fn step_forward(queue: &mut PlayQueue, episode_beside_songs: bool) -> bool {
-    if episode_beside_songs {
+/// Move `queue` past the loaded file: one outside the queue (an episode
+/// beside the songs, a station) hands over to the current song, a queue entry
+/// to the entry after it. False when there is none.
+fn step_forward(queue: &mut PlayQueue, loaded_outside_queue: bool) -> bool {
+    if loaded_outside_queue {
         queue.current().is_some()
     } else {
         queue.advance().is_some()

@@ -43,15 +43,16 @@ fn admits(source: TargetSource, target: &str) -> bool {
 }
 
 impl MpvBackend {
-    pub(super) fn queue_command(
+    pub(super) fn queue_command<A: AsRef<std::ffi::OsStr>>(
         &self,
         command: &str,
-        arguments: &[&str],
+        arguments: &[A],
     ) -> Result<(), super::MpvError> {
+        use std::os::unix::ffi::OsStrExt as _;
         let mut strings = Vec::with_capacity(arguments.len() + 1);
         strings.push(CString::new(command)?);
         for arg in arguments {
-            strings.push(CString::new(*arg)?);
+            strings.push(CString::new(arg.as_ref().as_bytes())?);
         }
         let mut args: Vec<*const std::os::raw::c_char> =
             strings.iter().map(|s| s.as_ptr()).collect();
@@ -117,7 +118,7 @@ impl MpvBackend {
         // at once. Commands run in order, so the delete follows that save.
         let finished = self.with_mpv(|mpv| {
             super::backend::resume_would_end_at_once(mpv)
-                .then(|| mpv.get_property::<String>("path").ok())
+                .then(|| mpv.get_property::<std::ffi::OsString>("path").ok())
                 .flatten()
         });
         self.loading.store(true, Ordering::Relaxed);
@@ -231,7 +232,7 @@ impl MpvBackend {
         let _ = self.queue_command("cycle", &["pause"]);
     }
     pub fn stop(&self) {
-        let _ = self.queue_command("stop", &[]);
+        let _ = self.queue_command::<&str>("stop", &[]);
     }
     pub fn seek(&self, seconds: f64) {
         if seconds.is_finite() {
@@ -364,14 +365,15 @@ impl MpvBackend {
         });
     }
 
-    /// Playlist entries in mpv's current (possibly shuffled) order.
+    /// Playlist entries in mpv's current (possibly shuffled) order; one mpv
+    /// cannot name is empty, so positions stay mpv's.
     pub fn get_playlist_paths(&self) -> Vec<String> {
         self.with_mpv(|m| {
             let count = m.get_property::<i64>("playlist-count").unwrap_or(0);
             (0..count)
-                .filter_map(|index| {
-                    m.get_property::<String>(&format!("playlist/{index}/filename"))
-                        .ok()
+                .map(|index| {
+                    super::backend::file_name(m, &format!("playlist/{index}/filename"))
+                        .unwrap_or_default()
                 })
                 .collect()
         })
@@ -380,10 +382,7 @@ impl MpvBackend {
     /// The file of one playlist entry, in mpv's current order: one property
     /// read where [`Self::get_playlist_paths`] reads them all.
     pub fn get_playlist_entry(&self, index: usize) -> Option<String> {
-        self.with_mpv(|m| {
-            m.get_property::<String>(&format!("playlist/{index}/filename"))
-                .ok()
-        })
+        self.with_mpv(|m| super::backend::file_name(m, &format!("playlist/{index}/filename")))
     }
 
     pub fn get_playlist_pos(&self) -> i64 {
@@ -442,7 +441,7 @@ impl MpvBackend {
 
     /// Go back to where the last seek started.
     pub fn revert_seek(&self) {
-        let _ = self.queue_command("revert-seek", &[]);
+        let _ = self.queue_command::<&str>("revert-seek", &[]);
     }
 
     /// Seek to the start of the next (`1`) or previous (`-1`) subtitle line.

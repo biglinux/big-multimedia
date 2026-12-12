@@ -611,9 +611,7 @@ fn next_event(
             MpvEvent::FileLoaded => {
                 loading.store(false, Ordering::Relaxed);
                 poll.reset_on_load();
-                let title = mpv
-                    .get_property::<String>("media-title")
-                    .unwrap_or_default();
+                let title = media_title(mpv).unwrap_or_default();
                 if let Ok(tracks) = MpvBackend::get_track_list_locked(mpv) {
                     poll.pending.push(PlayerEvent::TracksChanged(tracks));
                 }
@@ -704,7 +702,7 @@ fn poll_properties(
         poll.last_rate = Some(rate);
         events.push(PlayerEvent::RateChanged(rate));
     }
-    if let Ok(title) = mpv.get_property::<String>("media-title")
+    if let Some(title) = media_title(mpv)
         && !title.is_empty()
         && title != poll.last_title
     {
@@ -767,6 +765,21 @@ fn start_over_if_resumed_at_end(mpv: &MpvClient) {
     {
         mpv.set_property_logged("file-local-options/start", "none");
     }
+}
+
+/// The file name mpv holds in `property` (`path`, `playlist/N/filename`): a
+/// name that is not UTF-8 as its [`big_media_engines::url::path_text`]
+/// `file://` URI.
+pub(in crate::player::mpv_backend) fn file_name(mpv: &MpvClient, property: &str) -> Option<String> {
+    let name = mpv.get_property::<std::ffi::OsString>(property).ok()?;
+    Some(big_media_engines::url::path_text(std::path::Path::new(&name)).into_owned())
+}
+
+/// mpv's `media-title`: the file name when the file has no title, which need
+/// not be UTF-8.
+pub(in crate::player::mpv_backend) fn media_title(mpv: &MpvClient) -> Option<String> {
+    let title = mpv.get_property::<std::ffi::OsString>("media-title").ok()?;
+    Some(title.to_string_lossy().into_owned())
 }
 
 /// Resume is on and the loaded file is at its end, so a position saved now

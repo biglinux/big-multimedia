@@ -472,6 +472,7 @@ dependencies = [
  "lru",
  "relm4",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

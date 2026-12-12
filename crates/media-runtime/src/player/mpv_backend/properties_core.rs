@@ -37,11 +37,13 @@ impl MpvBackend {
     }
 
     pub fn get_media_title(&self) -> Option<String> {
-        self.with_mpv(|m| m.get_property::<String>("media-title").ok())
+        self.with_mpv(super::backend::media_title)
     }
 
+    /// The loaded file or address, a name that is not UTF-8 as its
+    /// [`big_media_engines::url::path_text`] `file://` URI.
     pub fn get_current_file(&self) -> Option<String> {
-        self.with_mpv(|m| m.get_property::<String>("path").ok())
+        self.with_mpv(|m| super::backend::file_name(m, "path"))
     }
 
     pub fn is_paused(&self) -> bool {

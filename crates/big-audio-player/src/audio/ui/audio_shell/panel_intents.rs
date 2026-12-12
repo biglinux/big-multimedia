@@ -110,10 +110,12 @@ impl AudioShell {
                 self.queue.move_track(from, to);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::CommitSortedOrder { tracks } => {
-                self.snapshot_queue();
-                self.queue.set_tracks(tracks);
-                self.commit_queue();
+            PlaylistPanelOutput::CommitSortedOrder { order } => {
+                let before = self.queue.tracks().to_vec();
+                if self.queue.reorder(&order) {
+                    self.history.snapshot(before);
+                    self.commit_queue();
+                }
             }
             PlaylistPanelOutput::ClearQueue { .. } => {
                 self.cancel_pending_opens();

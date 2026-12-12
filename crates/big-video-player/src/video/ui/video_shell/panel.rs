@@ -769,6 +769,7 @@ impl VideoShell {
             }
             if let Some(action) = adjustment.section_action() {
                 row.set_activatable(true);
+                big_gtk_kit::list::offer_activation(&row);
                 row.connect_activated(move |row| {
                     let _ = row.activate_action(action, None);
                 });
@@ -936,6 +937,7 @@ fn chapters_page(mpv: &MpvBackend, sender: &ComponentSender<VideoShell>) -> gtk:
             row.add_prefix(&gtk::Image::from_icon_name("media-playback-start-symbolic"));
         }
         let sender = sender.clone();
+        big_gtk_kit::list::offer_activation(&row);
         row.connect_activated(move |_| {
             let _ = sender
                 .input_sender()

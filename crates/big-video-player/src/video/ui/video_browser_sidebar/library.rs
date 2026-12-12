@@ -401,6 +401,7 @@ pub(super) fn build_places(state: &Rc<BrowserState>) {
         {
             let state = state.clone();
             let dir = dir.clone();
+            big_gtk_kit::list::offer_activation(&row);
             row.connect_activated(move |_| state.navigate_to_folder(&dir));
         }
         list.append(&row);
@@ -413,6 +414,7 @@ pub(super) fn build_places(state: &Rc<BrowserState>) {
     choose.add_prefix(&gtk::Image::from_icon_name("folder-new-symbolic"));
     {
         let state = state.clone();
+        big_gtk_kit::list::offer_activation(&choose);
         choose.connect_activated(move |_| {
             state.customizing.set(true);
             state.rebuild();
@@ -643,6 +645,7 @@ fn result_row(state: &Rc<BrowserState>, path: &str) -> adw::ActionRow {
     {
         let state = state.clone();
         let path = path.to_string();
+        big_gtk_kit::list::offer_activation(&row);
         row.connect_activated(move |_| {
             let _ = state.sender.output(VideoBrowserSidebarOutput::PlayNext {
                 path: path.clone(),
@@ -744,6 +747,7 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
     add.add_prefix(&gtk::Image::from_icon_name("list-add-symbolic"));
     {
         let state = state.clone();
+        big_gtk_kit::list::offer_activation(&add);
         add.connect_activated(move |_| {
             let Some(window) = state.window() else {
                 return;
