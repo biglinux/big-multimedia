@@ -199,12 +199,12 @@ impl AudioShell {
         )
     }
 
-    /// Move the queue past the loaded file; false at its end.
+    /// Move the queue past the loaded file, which an episode beside the
+    /// songs stops being; false at the queue's end.
     pub(super) fn step_forward(&mut self) -> bool {
-        step_forward(
-            &mut self.queue,
-            std::mem::take(&mut self.episode_beside_songs),
-        )
+        let beside = self.episode_beside_songs;
+        self.episode_beside_songs = false;
+        step_forward(&mut self.queue, beside)
     }
 
     /// Record the pre-edit queue snapshot. Call before a user-initiated queue
@@ -341,6 +341,7 @@ impl AudioShell {
         self.queue.set_tracks(tracks);
         if let Some(index) = selected {
             self.queue.jump_to(index);
+            self.episode_beside_songs = false;
         } else if !self.is_stream && !self.current_file.is_empty() && !self.episode_beside_songs {
             if self.queue.is_empty() {
                 self.handle_mpris_command(MprisCommand::Stop, sender);

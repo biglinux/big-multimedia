@@ -38,11 +38,17 @@ impl AudioShell {
                         .replace("{file}", &name),
                 );
                 let failed = self.queue.current_index();
-                let beside = self.episode_beside_songs;
-                if self.failed_loads < self.queue.len()
-                    && self.step_forward()
-                    && (beside || self.queue.current_index() != failed)
-                {
+                // An episode beside the songs is no queue entry: the song
+                // after it gets its turn, whatever failed before.
+                let next = if self.episode_beside_songs {
+                    self.failed_loads = 0;
+                    self.step_forward()
+                } else {
+                    self.failed_loads < self.queue.len()
+                        && self.queue.advance().is_some()
+                        && self.queue.current_index() != failed
+                };
+                if next {
                     self.play_current();
                     self.sync_current_to_panels();
                 } else {
