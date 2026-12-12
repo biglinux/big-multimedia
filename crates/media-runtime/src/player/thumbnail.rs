@@ -343,9 +343,9 @@ fn frame_spec(file: &str, time: f64, width: i32, height: i32) -> BigSubprocessSp
             &format!("{time:.3}"),
         ])
         .args(input_protocols(file))
+        .arg("-i")
+        .arg(big_media_engines::url::media_path(file).as_os_str())
         .args([
-            "-i",
-            file,
             "-frames:v",
             "1",
             "-an",
@@ -417,12 +417,25 @@ mod tests {
 
     #[test]
     fn preview_input_keeps_its_protocols() {
-        for (input, protocols) in [
-            ("/videos/concat:a|b.mp4", "file,pipe"),
-            ("https://h/live.m3u8", input_protocols("https://h")[1]),
+        for (input, opened, protocols) in [
+            (
+                "/videos/concat:a|b.mp4",
+                "/videos/concat:a|b.mp4",
+                "file,pipe",
+            ),
+            (
+                "file:///videos/B%E4.mp4",
+                "/videos/B\u{fffd}.mp4",
+                "file,pipe",
+            ),
+            (
+                "https://h/live.m3u8",
+                "https://h/live.m3u8",
+                input_protocols("https://h")[1],
+            ),
         ] {
             let argv = preview_frame_spec(input, 1.0).try_resolved().unwrap().argv;
-            let input_at = argv.iter().position(|arg| arg == input).unwrap();
+            let input_at = argv.iter().position(|arg| arg == opened).unwrap();
             assert_eq!(
                 argv[input_at - 3..input_at],
                 ["-protocol_whitelist", protocols, "-i"],

@@ -37,7 +37,7 @@ fn thumb_hash(path: &str) -> String {
 /// Spec: `$XDG_CACHE_HOME/thumbnails/{size}/{md5(file URI)}.png`, the URI
 /// percent-encoded.
 fn find_freedesktop_thumbnail(cache_root: &Path, video_path: &str) -> Option<PathBuf> {
-    let uri = glib::filename_to_uri(video_path, None).ok()?;
+    let uri = glib::filename_to_uri(big_media_engines::url::media_path(video_path), None).ok()?;
     let checksum = glib::compute_checksum_for_string(glib::ChecksumType::Md5, &uri)?;
     let filename = format!("{checksum}.png");
     let base = cache_root.join("thumbnails");
@@ -66,8 +66,8 @@ fn duration_probe_spec(video_path: &str) -> BigSubprocessSpec {
             "csv=p=0",
             // A file name starting with `-` must not read as a flag.
             "--",
-            video_path,
         ])
+        .arg(big_media_engines::url::media_path(video_path).as_os_str())
         .build()
 }
 
@@ -77,9 +77,9 @@ fn card_frame_spec(video_path: &str, seek_secs: f64, output: &Path) -> BigSubpro
         .program("ffmpeg")
         .args(["-ss", &format!("{seek_secs:.2}")])
         .args(input_protocols(video_path))
+        .arg("-i")
+        .arg(big_media_engines::url::media_path(video_path).as_os_str())
         .args([
-            "-i",
-            video_path,
             "-frames:v",
             "1",
             "-update",
@@ -265,18 +265,22 @@ mod tests {
 
     #[test]
     fn local_videos_open_only_files() {
-        let input = "/videos/concat:a|b.mp4";
-        for spec in [
-            duration_probe_spec(input),
-            card_frame_spec(input, 1.0, Path::new("/cache/.x.png")),
+        for (input, opened) in [
+            ("/videos/concat:a|b.mp4", "/videos/concat:a|b.mp4"),
+            ("file:///videos/B%E4.mp4", "/videos/B\u{fffd}.mp4"),
         ] {
-            let argv = spec.try_resolved().unwrap().argv;
-            let whitelist_at = argv
-                .windows(2)
-                .position(|pair| pair == ["-protocol_whitelist", "file,pipe"])
-                .unwrap_or(usize::MAX);
-            let input_at = argv.iter().position(|arg| arg == input).unwrap();
-            assert!(whitelist_at < input_at, "{argv:?}");
+            for spec in [
+                duration_probe_spec(input),
+                card_frame_spec(input, 1.0, Path::new("/cache/.x.png")),
+            ] {
+                let argv = spec.try_resolved().unwrap().argv;
+                let whitelist_at = argv
+                    .windows(2)
+                    .position(|pair| pair == ["-protocol_whitelist", "file,pipe"])
+                    .unwrap_or(usize::MAX);
+                let input_at = argv.iter().position(|arg| arg == opened).unwrap();
+                assert!(whitelist_at < input_at, "{argv:?}");
+            }
         }
     }
 
