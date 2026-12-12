@@ -346,8 +346,8 @@ fn frame_spec(file: &str, time: f64, width: i32, height: i32) -> BigSubprocessSp
         .arg("-i")
         .arg(big_media_engines::url::media_path(file).as_os_str())
         .args([
-            // Keeps that keyframe, whose time lies before `-ss`, which the
-            // default constant-rate output drops and then has none to give.
+            // That keyframe's timestamp lies before `-ss`; constant-rate
+            // output would drop it and emit nothing.
             "-fps_mode",
             "passthrough",
             "-frames:v",

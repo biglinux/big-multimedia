@@ -162,7 +162,7 @@ impl MediaListRowModel {
     }
 }
 
-/// CSS class marking a realized item row (used to find rows for highlight).
+/// CSS class of an item row, for the stylesheet.
 const ROW_CLASS: &str = "media-list-row";
 /// CSS class applied to the currently-playing row.
 const NOW_PLAYING_CLASS: &str = "radio-now-playing";
@@ -233,10 +233,10 @@ impl MediaListView {
     /// A row listed in two sections (a saved station also in Explore) keeps
     /// it in the focused row's section.
     pub fn set_items(&self, rows: Vec<MediaRow>) {
-        let position = self.focused_row().and_then(|focused| {
+        let position = self.focused_key().and_then(|(id, tag)| {
             rows.iter()
-                .position(|row| row.id == focused.id && row.tag == focused.tag)
-                .or_else(|| rows.iter().position(|row| row.id == focused.id))
+                .position(|row| row.id == id && row.tag == tag)
+                .or_else(|| rows.iter().position(|row| row.id == id))
         });
         let media_row_models: Vec<MediaListRowModel> =
             rows.into_iter().map(MediaListRowModel::new).collect();
@@ -249,10 +249,11 @@ impl MediaListView {
         }
     }
 
-    /// The item row holding the keyboard focus, if one does.
-    fn focused_row(&self) -> Option<MediaRow> {
+    /// The id and tag of the item row holding the keyboard focus, if one does.
+    fn focused_key(&self) -> Option<(String, u32)> {
         let focus = self.widget.root()?.focus()?;
-        self.list_items
+        let model = self
+            .list_items
             .borrow()
             .iter()
             .filter_map(glib::WeakRef::upgrade)
@@ -263,9 +264,11 @@ impl MediaListView {
                     .is_some_and(|cell| focus == cell || focus.is_ancestor(&cell))
             })?
             .item()
-            .and_downcast::<MediaListRowModel>()
-            .map(|model| model.row())
+            .and_downcast::<MediaListRowModel>()?;
+        let row = model.imp().row.borrow();
+        row.as_ref()
             .filter(|row| !row.is_header())
+            .map(|row| (row.id.clone(), row.tag))
     }
 
     /// Number of rows currently in the model.
@@ -284,7 +287,12 @@ impl MediaListView {
     /// only (no rebuild, no full-tree walk).
     pub fn set_now_playing(&self, id: &str) {
         id.clone_into(&mut self.now_playing.borrow_mut());
-        for row in realized_rows(&self.widget) {
+        let list_items = self.list_items.borrow();
+        let rows = list_items
+            .iter()
+            .filter_map(glib::WeakRef::upgrade)
+            .filter_map(|list_item| list_item.child().and_downcast::<gtk::Box>());
+        for row in rows {
             let playing = !id.is_empty() && row.widget_name() == id;
             toggle_class(&row, NOW_PLAYING_CLASS, playing);
         }
@@ -514,25 +522,6 @@ fn set_initials(image: &gtk::Image, text: &str, size: i32) {
 
 fn bytes_to_texture(image_bytes: &[u8], size: i32) -> Option<gdk::Texture> {
     big_media_components::media::images::bytes_to_thumbnail(image_bytes, size.max(1))
-}
-
-/// Realized item rows under a `ListView` (only the ~visible ones exist).
-fn realized_rows(view: &gtk::Widget) -> Vec<gtk::Box> {
-    let mut rows = Vec::new();
-    collect_rows(view, &mut rows);
-    rows
-}
-
-fn collect_rows(widget: &gtk::Widget, rows: &mut Vec<gtk::Box>) {
-    if let Some(row) = widget.downcast_ref::<gtk::Box>()
-        && row.has_css_class(ROW_CLASS)
-    {
-        rows.push(row.clone());
-        return;
-    }
-    for current in big_gtk_kit::widget_tree::children(widget) {
-        collect_rows(&current, rows);
-    }
 }
 
 fn toggle_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
