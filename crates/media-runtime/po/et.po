@@ -4407,10 +4407,6 @@ msgid "{seconds} s"
 msgstr "{seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Pausid pikemad kui"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Vaiksed kohad, pikemad kui"
 
@@ -6341,6 +6337,9 @@ msgid ""
 msgstr ""
 "Esimene Rusti väljalase libadwaita liidese, mpv taustaprogrammi, "
 "riistvaralise dekodeerimise ja BigLinuxi töölauaga integreerimisega."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Pausid pikemad kui"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Kui olete valinud kausta selle loendi kõrval."

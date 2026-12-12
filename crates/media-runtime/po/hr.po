@@ -4443,10 +4443,6 @@ msgid "{seconds} s"
 msgstr "{seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Stanke dulje od"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Stanke dulje od"
 
@@ -6399,6 +6395,9 @@ msgid ""
 msgstr ""
 "Prvo izdanje u Rustu sa sučeljem libadwaita, mpv pozadinskim sustavom, "
 "hardverskim dekodiranjem i integracijom s radnom površinom BigLinuxa."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Stanke dulje od"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Nakon što odaberete mapu pokraj ovog popisa."

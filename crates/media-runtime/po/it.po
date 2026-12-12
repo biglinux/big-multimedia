@@ -4442,10 +4442,6 @@ msgid "{seconds} s"
 msgstr "{seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Pause più lunghe di"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Silenzi più lunghi di"
 
@@ -6398,6 +6394,9 @@ msgid ""
 msgstr ""
 "Prima versione in Rust con interfaccia libadwaita, backend mpv, decodifica "
 "hardware e integrazione con il desktop BigLinux."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Pause più lunghe di"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Dopo che avrai scelto la cartella accanto a questo elenco."

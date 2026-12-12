@@ -4421,10 +4421,6 @@ msgid "{seconds} s"
 msgstr "{seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Taukojen vähimmäispituus"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Hiljaiset kohdat yli"
 
@@ -6365,6 +6361,9 @@ msgstr ""
 "Ensimmäinen Rust-julkaisu libadwaita-käyttöliittymällä, mpv-"
 "taustajärjestelmällä, laitteistodekoodauksella ja BigLinux-"
 "työpöytäintegraatiolla."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Taukojen vähimmäispituus"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Kun olet valinnut kansion tämän luettelon vierestä."

@@ -4488,10 +4488,6 @@ msgid "{seconds} s"
 msgstr "{seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Παύσεις μεγαλύτερες από"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Σιωπές μεγαλύτερες από"
 
@@ -6466,6 +6462,9 @@ msgid ""
 msgstr ""
 "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
 "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Παύσεις μεγαλύτερες από"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Αφού επιλέξετε τον φάκελο δίπλα σε αυτή τη λίστα."

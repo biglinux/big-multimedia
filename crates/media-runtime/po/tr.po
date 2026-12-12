@@ -4396,10 +4396,6 @@ msgid "{seconds} s"
 msgstr "{seconds} sn"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Şu süreden uzun duraklamalar"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Şu süreden uzun sessizlikler"
 
@@ -6330,6 +6326,9 @@ msgid ""
 msgstr ""
 "libadwaita arayüzü, mpv arka ucu, donanımsal kod çözme ve BigLinux masaüstü "
 "bütünleşmesiyle ilk Rust sürümü."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Şu süreden uzun duraklamalar"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Bu listenin yanındaki klasörü seçtiğinizde."

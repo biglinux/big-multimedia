@@ -4389,10 +4389,6 @@ msgid "{seconds} s"
 msgstr "{seconds} שנ׳"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "הפסקות ארוכות מ-"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "קטעי שקט ארוכים מ-"
 
@@ -6332,6 +6328,9 @@ msgid ""
 msgstr ""
 "מהדורה ראשונה ב־Rust עם ממשק libadwaita, מנוע mpv, פענוח חומרה ושילוב בשולחן "
 "העבודה של BigLinux."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "הפסקות ארוכות מ-"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "אחרי שתבחרו את התיקייה שליד הרשימה הזאת."

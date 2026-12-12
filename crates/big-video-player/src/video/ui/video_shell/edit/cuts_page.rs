@@ -272,7 +272,7 @@ impl SilenceSection {
             );
         }
         lengths.update_property(&[gtk::accessible::Property::Label(&i18n(
-            "Pauses Longer Than",
+            "Silences Longer Than",
         ))]);
         lengths.connect_active_name_notify({
             let act = Rc::clone(act);

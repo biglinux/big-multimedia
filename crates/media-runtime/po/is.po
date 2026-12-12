@@ -4417,10 +4417,6 @@ msgid "{seconds} s"
 msgstr "{seconds} sek."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Hlé lengri en"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Þagnir lengri en"
 
@@ -6361,6 +6357,9 @@ msgid ""
 msgstr ""
 "Fyrsta útgáfa í Rust með libadwaita-viðmóti, mpv-bakenda, vélbúnaðarafkóðun "
 "og samþættingu við BigLinux-skjáborðið."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Hlé lengri en"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Eftir að þú velur möppuna við hliðina á þessum lista."

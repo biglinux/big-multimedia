@@ -4359,10 +4359,6 @@ msgid "{seconds} s"
 msgstr "{seconds}초"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "다음보다 긴 공백"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "다음보다 긴 무음"
 
@@ -6278,6 +6274,9 @@ msgid ""
 msgstr ""
 "libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
 "Rust 최초 릴리스입니다."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "다음보다 긴 공백"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "이 목록 옆에서 폴더를 선택하면 표시됩니다."

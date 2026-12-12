@@ -4294,10 +4294,6 @@ msgid "{seconds} s"
 msgstr "{seconds} 秒"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "停顿长于"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "静音时长超过"
 
@@ -6183,6 +6179,9 @@ msgid ""
 msgstr ""
 "首个 Rust 版本，包含 libadwaita 界面、mpv 后端、硬件解码以及与 BigLinux 桌面"
 "的集成。"
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "停顿长于"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "在此列表旁边选择文件夹后显示。"

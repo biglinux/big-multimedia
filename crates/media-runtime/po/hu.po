@@ -4448,10 +4448,6 @@ msgid "{seconds} s"
 msgstr "{seconds} mp"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Ennél hosszabb szünetek"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Ennél hosszabb csendes részek"
 
@@ -6400,6 +6396,9 @@ msgid ""
 msgstr ""
 "Első Rust-kiadás libadwaita felülettel, mpv háttérrendszerrel, hardveres "
 "dekódolással és BigLinux asztali integrációval."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Ennél hosszabb szünetek"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Miután kiválasztotta a mappát a lista mellett."

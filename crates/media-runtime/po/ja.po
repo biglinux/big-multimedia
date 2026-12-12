@@ -4413,10 +4413,6 @@ msgid "{seconds} s"
 msgstr "{seconds} 秒"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "次の長さを超える間"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "次の長さを超える無音"
 
@@ -6347,6 +6343,9 @@ msgid ""
 msgstr ""
 "libadwaita の UI、mpv バックエンド、ハードウェアデコード、BigLinux デスクトッ"
 "プとの統合を備えた、Rust による最初のリリースです。"
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "次の長さを超える間"
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "この一覧の横でフォルダーを選ぶと表示されます。"
