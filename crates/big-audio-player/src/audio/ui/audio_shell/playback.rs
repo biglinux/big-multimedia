@@ -85,7 +85,10 @@ impl AudioShell {
             }
             AudioPlaybackBarOutput::SpeedChanged(speed) => {
                 self.chosen_speed = speed;
-                if let Some(mpv) = &self.mpv {
+                // A station stays at 1x: faster, a live stream runs dry.
+                if !self.is_stream
+                    && let Some(mpv) = &self.mpv
+                {
                     mpv.set_speed(speed);
                 }
             }
