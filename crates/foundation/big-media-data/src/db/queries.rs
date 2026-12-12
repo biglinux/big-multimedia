@@ -501,6 +501,7 @@ mod tests {
     /// Guards: concurrency: a commit refused after `RETURNING` gave the
     /// id is reported, not lost.
     #[test]
+    #[cfg(feature = "library")]
     fn insert_reports_refused_commit() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("library.db");
