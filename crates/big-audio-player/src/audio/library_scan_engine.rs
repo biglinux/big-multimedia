@@ -241,7 +241,10 @@ pub(crate) fn watch_folder_paths_cancellable(
             return Err("Scan cancelled".into());
         }
         let path = path.map_err(|_| "Could not read watch folders")?;
-        if result.len() == 1024 || path.len() > 4096 {
+        // The limit is the folder's, not its percent-encoded text's.
+        if result.len() == 1024
+            || big_media_engines::url::media_path(&path).as_os_str().len() > 4096
+        {
             return Err("Watch-folder safety limit exceeded".into());
         }
         result.push(path);
@@ -433,6 +436,20 @@ mod tests {
         );
 
         scan_dir.close()?;
+        Ok(())
+    }
+
+    /// Guards: regression: the limit measured a folder's percent-encoded text,
+    /// up to three times its name's length, and refused every later scan.
+    #[test]
+    fn encoded_watch_folder_within_limit() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let db = memory_library_db()?;
+        let folder = format!("file:///{}", "%FF".repeat(1400));
+        {
+            let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+            queries::add_watch_folder(&conn, &folder)?;
+        }
+        assert_eq!(watch_folder_paths_blocking(&db)?, [folder]);
         Ok(())
     }
 
