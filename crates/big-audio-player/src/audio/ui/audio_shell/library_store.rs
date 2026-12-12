@@ -193,13 +193,16 @@ impl AudioShell {
         );
     }
 
-    /// Resolve an activated browse-tree node to its tracks off-thread, then
-    /// append them to the queue (+ play when idle) via `NodeTracksResolved`.
+    /// Resolve a browse-tree node to its tracks off-thread, then append them
+    /// via `NodeTracksResolved`, playing the first when idle. `play_all`
+    /// ignores the sidebar's search and age filter and plays at once, even over
+    /// a radio station.
     pub(super) fn resolve_node_and_enqueue(
         &self,
         kind: u32,
         key: String,
         secondary: String,
+        play_all: bool,
         sender: &ComponentSender<Self>,
     ) {
         let Some(db) = self.reader() else {
@@ -207,8 +210,14 @@ impl AudioShell {
         };
         let node_kind = library_query::kind_from_u32(kind);
         let grouping = self.library_grouping.clone();
-        let filter = self.library_filter.clone();
-        let age = AgeFilter::from_index(self.library_age).seconds_ago();
+        let (filter, age) = if play_all {
+            (String::new(), None)
+        } else {
+            (
+                self.library_filter.clone(),
+                AgeFilter::from_index(self.library_age).seconds_ago(),
+            )
+        };
         let input = sender.input_sender().clone();
         spawn_db_query(
             db,
@@ -219,7 +228,10 @@ impl AudioShell {
             },
             move |tracks| match tracks {
                 Ok(tracks) => {
-                    let _ = input.send(AudioShellInput::NodeTracksResolved(tracks));
+                    let _ = input.send(AudioShellInput::NodeTracksResolved {
+                        tracks,
+                        play_now: play_all,
+                    });
                 }
                 Err(error) => {
                     log::warn!("library tracks could not be read: {error}");

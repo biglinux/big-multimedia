@@ -175,7 +175,9 @@ impl AudioShell {
                 }
                 self.commit_queue();
             }
-            AudioShellInput::NodeTracksResolved(tracks) => self.enqueue_tracks(tracks),
+            AudioShellInput::NodeTracksResolved { tracks, play_now } => {
+                self.enqueue_tracks(tracks, play_now);
+            }
             AudioShellInput::RebuildLibraryTree => self.rebuild_library_tree(&sender),
             AudioShellInput::LibraryTreeFailed { generation } => {
                 if self.library_generation.is_current(generation) {

@@ -154,8 +154,8 @@ impl AudioShell {
     }
 
     /// Append a node's tracks to the queue, starting playback from the first new
-    /// one when idle (the Music-tab activate-to-enqueue behavior).
-    pub(super) fn enqueue_tracks(&mut self, tracks: Vec<Track>) {
+    /// one when idle (the Music-tab activate-to-enqueue behavior) or `play_now`.
+    pub(super) fn enqueue_tracks(&mut self, tracks: Vec<Track>, play_now: bool) {
         if tracks.is_empty() {
             return;
         }
@@ -165,7 +165,7 @@ impl AudioShell {
         for track in tracks {
             self.queue.add_track(track);
         }
-        if !self.is_playing || self.current_file.is_empty() {
+        if play_now || !self.is_playing || self.current_file.is_empty() {
             self.queue.jump_to(start);
             self.play_current();
         }

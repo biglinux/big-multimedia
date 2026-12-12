@@ -12,7 +12,7 @@ impl AudioShell {
                 key,
                 secondary,
                 depth: _,
-            } => self.resolve_node_and_enqueue(kind, key, secondary, sender),
+            } => self.resolve_node_and_enqueue(kind, key, secondary, false, sender),
             LibraryPanelOutput::GroupingChanged(grouping) => {
                 self.settings
                     .put_string(keys::LIBRARY_GROUPING, &grouping.serialize());
@@ -166,6 +166,7 @@ impl AudioShell {
                 big_player_ui::browser_node::BrowserNodeKind::All as u32,
                 String::new(),
                 String::new(),
+                true,
                 sender,
             ),
             PlaylistPanelOutput::OpenFiles(paths) => {
