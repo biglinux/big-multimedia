@@ -181,7 +181,11 @@ impl AudioShell {
                 }
             }
             MprisCommand::SetRate(rate) => {
-                if let Some(mpv) = &self.mpv {
+                self.chosen_speed = rate;
+                // A station stays at 1x: faster, a live stream runs dry.
+                if !self.is_stream
+                    && let Some(mpv) = &self.mpv
+                {
                     mpv.set_speed(rate);
                 }
             }
