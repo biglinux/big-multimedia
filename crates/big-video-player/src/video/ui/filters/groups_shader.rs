@@ -45,7 +45,7 @@ pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
         Some(i18n("Too much draws bright outlines around edges")),
         &SHARPNESS,
         percent,
-        |value| super::groups_vf::strength_text(SHARPNESS.level(value)),
+        |value| format!("{value:.0}"),
     );
     expander.add_row(&row.root);
 

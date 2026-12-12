@@ -1,6 +1,6 @@
-//! A level set with a slider and said in words, with an undo that shows only
-//! away from normal. While its slider moves, the settings panel steps aside
-//! so the video shows: every widget but the row goes see-through.
+//! A level set with a slider and shown beside its title, with an undo that
+//! shows only away from normal. While its slider moves, the settings panel
+//! steps aside so the video shows: every widget but the row goes see-through.
 
 use std::rc::Rc;
 use std::time::Duration;
@@ -27,8 +27,8 @@ pub(crate) struct LevelSpec {
     pub range: (f64, f64, f64),
     pub normal: f64,
     pub initial: f64,
-    /// The level in words.
-    pub words: fn(f64) -> String,
+    /// The level as shown: a number, or words such as "Original size".
+    pub value_text: fn(f64) -> String,
 }
 
 impl LevelRow {
@@ -70,7 +70,7 @@ impl LevelRow {
             .build();
         root.update_property(&[gtk::accessible::Property::Label(&spec.title)]);
 
-        let (normal, words) = (spec.normal, spec.words);
+        let (normal, value_text) = (spec.normal, spec.value_text);
         // Held by the adjustment, which the slider holds: weak, or a cycle.
         let show = glib::clone!(
             #[weak]
@@ -81,7 +81,7 @@ impl LevelRow {
             undo,
             move |adjustment: &gtk::Adjustment| {
                 let level = adjustment.value();
-                let text = words(level);
+                let text = value_text(level);
                 value.set_label(&text);
                 scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
                 let changed = (level - normal).abs() > adjustment.step_increment() / 2.0;
@@ -105,7 +105,7 @@ impl LevelRow {
     }
 }
 
-/// The row's first line: title and subtitle, the undo, and the level in words
+/// The row's first line: title and subtitle, the undo, and the level as shown
 /// at the row's end, where it stays whether the undo shows or not.
 fn heading_line(spec: &LevelSpec) -> (gtk::Box, gtk::Label, gtk::Button) {
     let titles = gtk::Box::builder()
@@ -156,17 +156,9 @@ pub(crate) fn level_list<'a>(rows: impl IntoIterator<Item = &'a LevelRow>) -> gt
     list
 }
 
-/// Words for a level from -100 to 100 around 0.
-pub(crate) fn level_words(level: f64) -> String {
-    match level.round() as i64 {
-        0 => i18n("Normal"),
-        1..=25 => i18n("A little more"),
-        26..=60 => i18n("More"),
-        61.. => i18n("Much more"),
-        -25..=-1 => i18n("A little less"),
-        -60..=-26 => i18n("Less"),
-        _ => i18n("Much less"),
-    }
+/// A level as the whole number it stands at: "-25", "0", "40".
+pub(crate) fn whole_number(level: f64) -> String {
+    (level.round() as i64).to_string()
 }
 
 /// While the person moves `row`'s slider, by pointer or keys, the settings
@@ -227,17 +219,12 @@ fn set_aside(row: &gtk::ListBoxRow, aside: bool) {
 
 #[cfg(test)]
 mod tests {
-    use super::level_words;
+    use super::whole_number;
 
     #[test]
-    fn levels_said_in_words() {
-        assert_eq!(level_words(0.0), "Normal");
-        assert_eq!(level_words(0.4), "Normal");
-        assert_eq!(level_words(10.0), "A little more");
-        assert_eq!(level_words(35.0), "More");
-        assert_eq!(level_words(100.0), "Much more");
-        assert_eq!(level_words(-25.0), "A little less");
-        assert_eq!(level_words(-60.0), "Less");
-        assert_eq!(level_words(-61.0), "Much less");
+    fn levels_shown_as_whole_numbers() {
+        for (level, shown) in [(0.0, "0"), (-0.4, "0"), (24.6, "25"), (-100.0, "-100")] {
+            assert_eq!(whole_number(level), shown, "{level}");
+        }
     }
 }

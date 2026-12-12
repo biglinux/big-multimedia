@@ -1,5 +1,5 @@
 //! The settings panel's "Picture" page: ready-made looks over the current
-//! frame, then brightness and color as levels said in words.
+//! frame, then brightness and color as levels.
 
 use std::rc::Rc;
 use std::sync::Arc;
@@ -8,7 +8,7 @@ use adw::prelude::*;
 use gtk::{gdk, glib};
 
 use super::SLIDER_DEBOUNCE;
-use super::level_row::{LevelRow, LevelSpec, level_list, level_words};
+use super::level_row::{LevelRow, LevelSpec, level_list, whole_number};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use big_media_runtime::i18n::gettext_noop;
@@ -71,7 +71,7 @@ impl Level {
             range: (-100.0, 100.0, 1.0),
             normal: 0.0,
             initial: initial as f64,
-            words: level_words,
+            value_text: whole_number,
         }
     }
 }
@@ -151,7 +151,7 @@ fn temperature_row(mpv: &Arc<MpvBackend>) -> LevelRow {
         range: (-100.0, 100.0, 1.0),
         normal: 0.0,
         initial: temperature_position(&mpv.get_vf()),
-        words: temperature_words,
+        value_text: whole_number,
     });
     let mpv = Arc::clone(mpv);
     connect_debounced_adjustment(&row.adjustment, SLIDER_DEBOUNCE, move |position| {
@@ -165,17 +165,6 @@ fn temperature_row(mpv: &Arc<MpvBackend>) -> LevelRow {
         }
     });
     row
-}
-
-/// A temperature position (-100 warm to 100 cool) in words.
-fn temperature_words(position: f64) -> String {
-    match position.round() as i64 {
-        0 => i18n("Normal"),
-        1..=40 => i18n("A little cooler"),
-        41.. => i18n("Cooler"),
-        -40..=-1 => i18n("A little warmer"),
-        _ => i18n("Warmer"),
-    }
 }
 
 /// The looks as tiles over the levels' `adjustments`: picking one sets every
@@ -275,14 +264,6 @@ fn look_tile(name: &str, class: &str, still: Option<&gdk::Paintable>) -> gtk::To
 #[cfg(test)]
 mod tests {
     use super::{LOOKS, matching_look};
-
-    #[test]
-    fn temperature_said_by_direction() {
-        assert_eq!(super::temperature_words(0.0), "Normal");
-        assert_eq!(super::temperature_words(-20.0), "A little warmer");
-        assert_eq!(super::temperature_words(-100.0), "Warmer");
-        assert_eq!(super::temperature_words(41.0), "Cooler");
-    }
 
     #[test]
     fn looks_match_only_themselves() {

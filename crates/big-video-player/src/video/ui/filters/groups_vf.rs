@@ -10,11 +10,11 @@ use adw::prelude::*;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use super::filter_specs::{
-    BLOCK_SIZE, BLUR, GRAIN_STRENGTH, Level, TRAIL, active_vf_graph, hqdn3d_vf, pixelize_vf,
+    BLOCK_SIZE, BLUR, GRAIN_STRENGTH, TRAIL, active_vf_graph, hqdn3d_vf, pixelize_vf,
     vf_graph_number, vf_graph_param,
 };
 use super::vf_row::{VfFilterSpec, build_vf_expander_row};
-use crate::i18n::{i18n, pi18n};
+use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use big_media_runtime::converter_handoff::JobEffect;
 
@@ -52,15 +52,6 @@ pub(crate) fn job_effect(entry: &str) -> Option<JobEffect> {
     }
 }
 
-/// The word for a strength.
-pub(super) fn strength_text(level: Level) -> String {
-    match level {
-        Level::Low => pi18n("strength", "Light"),
-        Level::Medium => pi18n("strength", "Medium"),
-        Level::High => pi18n("strength", "Strong"),
-    }
-}
-
 /// A dimmed line under a group's rows.
 fn note_label(text: &str) -> gtk::Label {
     gtk::Label::builder()
@@ -92,7 +83,7 @@ pub(super) fn build_improve_group(
             slider_title: i18n("Strength"),
             slider_subtitle: Some(i18n("Uses more processing power while on")),
             slider: GRAIN_STRENGTH,
-            words: |value| strength_text(GRAIN_STRENGTH.level(value)),
+            value_text: |value| format!("{value:.1}"),
             format_vf: hqdn3d_vf,
         },
     ));
@@ -226,11 +217,7 @@ pub(super) fn build_effects_group(
             subtitle: i18n("The picture in blocks"),
             slider_title: i18n("Block Size"),
             slider: BLOCK_SIZE,
-            words: |value| match BLOCK_SIZE.level(value) {
-                Level::Low => pi18n("size", "Small"),
-                Level::Medium => pi18n("size", "Medium"),
-                Level::High => pi18n("size", "Large"),
-            },
+            value_text: |value| format!("{value:.0}"),
             format_vf: pixelize_vf,
             slider_subtitle: None,
         },
@@ -241,7 +228,7 @@ pub(super) fn build_effects_group(
             subtitle: i18n("A soft picture, out of focus"),
             slider_title: i18n("Strength"),
             slider: BLUR,
-            words: |value| strength_text(BLUR.level(value)),
+            value_text: |value| format!("{value:.1}"),
             format_vf: |sigma| format!("gblur=sigma={sigma:.1}"),
             slider_subtitle: None,
         },
@@ -252,11 +239,7 @@ pub(super) fn build_effects_group(
             subtitle: i18n("A trail that fades little by little"),
             slider_title: i18n("Length"),
             slider: TRAIL,
-            words: |value| match TRAIL.level(value) {
-                Level::Low => pi18n("length", "Short"),
-                Level::Medium => pi18n("length", "Medium"),
-                Level::High => pi18n("length", "Long"),
-            },
+            value_text: |value| format!("{value:.2}"),
             format_vf: |decay| format!("lagfun=decay={decay:.2}"),
             slider_subtitle: None,
         },
