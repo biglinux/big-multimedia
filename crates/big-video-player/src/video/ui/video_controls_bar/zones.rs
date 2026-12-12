@@ -309,7 +309,6 @@ pub(super) fn build_start_box(
     let voice_popover = build_voice_popover(
         &voice_box,
         &voice_button,
-        &voice_label,
         initial_noise_reduction_percent,
         {
             let settings = settings.clone();

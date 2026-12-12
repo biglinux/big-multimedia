@@ -619,7 +619,6 @@ fn build_hover_popovers(
     let voice_popover = build_voice_popover(
         transport.voice_hover_box(),
         transport.voice_button(),
-        transport.voice_label(),
         initial_voice_pct,
         move |pct| {
             let _ = s_value.output(AudioPlaybackBarOutput::VoiceChanged(pct));

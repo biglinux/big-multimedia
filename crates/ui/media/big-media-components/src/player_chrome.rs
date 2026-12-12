@@ -248,13 +248,12 @@ pub fn build_speed_popover(
 }
 
 /// Layout: title → vertical slider → value label → `settings`. The trough and
-/// the value label follow the slider; `voice_button` and its word
-/// `voice_label` take the accent color while the voice is on.
+/// the value label follow the slider; `parent`, the box of `voice_button` and
+/// its word, stands out in the accent color while the voice is on.
 /// `on_value_changed` gets the 0–100 pct.
 pub fn build_voice_popover(
     parent: &gtk::Box,
     voice_button: &gtk::Button,
-    voice_label: &gtk::Label,
     initial_strength_percent: f64,
     on_value_changed: impl Fn(f64) + 'static,
     settings: &impl IsA<gtk::Widget>,
@@ -304,15 +303,20 @@ pub fn build_voice_popover(
     val_label.add_css_class("dim-label");
     column.append(&val_label);
 
+    // Above the players' own sheets (the video player's theme is USER + 1),
+    // which color their bar's buttons and words.
+    big_gtk_kit::css::install(VOICE_ON_CSS, gtk::STYLE_PROVIDER_PRIORITY_USER + 2);
+    parent.add_css_class("voice-control");
     mark_voice_on(
+        parent,
         voice_button,
-        voice_label,
         voice_spec.initial_strength_percent > 0.0,
     );
 
     {
         let voice_button = voice_button.clone();
-        let voice_label = voice_label.clone();
+        // Weak: the popover, and so this handler, lives under `parent`.
+        let parent = parent.downgrade();
         scale.connect_value_changed(move |scale| {
             let voice_strength = scale.value();
             let color = voice_trough_color(voice_strength, VOICE_MAXIMUM_PERCENT);
@@ -322,7 +326,9 @@ pub fn build_voice_popover(
             }
             let text = voice_strength_label_text(voice_strength);
             val_label.set_label(&text);
-            mark_voice_on(&voice_button, &voice_label, voice_strength > 0.0);
+            if let Some(parent) = parent.upgrade() {
+                mark_voice_on(&parent, &voice_button, voice_strength > 0.0);
+            }
             on_value_changed(voice_strength);
         });
     }
@@ -426,22 +432,30 @@ fn speed_label_text(speed: f64) -> String {
 
 /// The accent color, and for a screen reader the button's name, say whether the
 /// voice is on. The name, since the description holds the keyboard hint.
-fn mark_voice_on(voice_button: &gtk::Button, voice_label: &gtk::Label, on: bool) {
+/// The voice control while the voice is on: the accent color behind the
+/// icon and word, in the window's background color, ringed in the warning
+/// color.
+const VOICE_ON_CSS: &str = "
+.voice-control { border-radius: 999px; padding-right: 8px; }
+.voice-control.voice-on {
+  background-color: @accent_bg_color;
+  box-shadow: inset 0 0 0 1px @warning_color;
+}
+.voice-control.voice-on > button,
+.voice-control.voice-on > label { color: @window_bg_color; }
+";
+
+fn mark_voice_on(voice_box: &gtk::Box, voice_button: &gtk::Button, on: bool) {
     let name = if on {
         i18n("Clearer Voice: On")
     } else {
         i18n("Clearer Voice: Off")
     };
     voice_button.update_property(&[gtk::accessible::Property::Label(&name)]);
-    for widget in [
-        voice_button.upcast_ref::<gtk::Widget>(),
-        voice_label.upcast_ref(),
-    ] {
-        if on {
-            widget.add_css_class("accent");
-        } else {
-            widget.remove_css_class("accent");
-        }
+    if on {
+        voice_box.add_css_class("voice-on");
+    } else {
+        voice_box.remove_css_class("voice-on");
     }
 }
 
