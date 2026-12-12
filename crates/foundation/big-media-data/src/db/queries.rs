@@ -67,7 +67,8 @@ pub(super) use track_columns;
 /// SQLite refuses the statement.
 pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
     // Upsert keeps date_added across re-scans; INSERT OR REPLACE would reset it.
-    conn.execute(
+    // RETURNING gives the updated row's id, which last_insert_rowid() does not.
+    let id = conn.query_row(
         "INSERT INTO tracks
             (file_path, title, artist, album, album_artist, track_number, disc_number,
              year, genre, duration_secs, file_size, bitrate, sample_rate, channels,
@@ -89,7 +90,8 @@ pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
              channels = excluded.channels,
              format = excluded.format,
              art_hash = excluded.art_hash,
-             modified_at = excluded.modified_at",
+             modified_at = excluded.modified_at
+         RETURNING id",
         params![
             t.file_path,
             t.title,
@@ -109,8 +111,9 @@ pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
             t.art_hash,
             t.modified_at,
         ],
+        |row| row.get(0),
     )?;
-    Ok(conn.last_insert_rowid())
+    Ok(id)
 }
 
 /// Delete the track with `track_id`.
@@ -478,6 +481,16 @@ mod tests {
             .expect("inserted track");
         assert_eq!(stored.id, id);
         assert_eq!(stored.title.as_deref(), Some("Test Song"));
+    }
+
+    #[test]
+    fn rescan_returns_updated_id() {
+        let conn = setup_db();
+        let first = insert_track(&conn, &sample_track("/music/a.mp3")).unwrap();
+        insert_track(&conn, &sample_track("/music/b.mp3")).unwrap();
+        let mut retagged = sample_track("/music/a.mp3");
+        retagged.title = Some("Retagged".into());
+        assert_eq!(insert_track(&conn, &retagged).unwrap(), first);
     }
 
     #[test]
