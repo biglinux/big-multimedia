@@ -181,14 +181,11 @@ impl AudioShell {
                     mpv.set_volume((volume * 100.0).clamp(0.0, volume_max));
                 }
             }
+            // Through the bar's speed control, which shows it and answers
+            // with SpeedChanged.
             MprisCommand::SetRate(rate) => {
-                self.chosen_speed = rate;
-                // A station stays at 1x: faster, a live stream runs dry.
-                if !self.is_stream
-                    && let Some(mpv) = &self.mpv
-                {
-                    mpv.set_speed(rate);
-                }
+                self.playback_bar
+                    .emit(AudioPlaybackBarInput::SetSpeed(rate));
             }
             MprisCommand::SetLoopStatus(mode) => {
                 self.queue.set_repeat(match mode {

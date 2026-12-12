@@ -205,7 +205,10 @@ impl VideoShell {
                         let volume_max = f64::from(self.settings.volume_max_percent());
                         mpv.set_volume((volume * 100.0).clamp(0.0, volume_max));
                     }
-                    MprisCommand::SetRate(rate) => mpv.set_speed(rate),
+                    // The bar's speed control shows it and sets mpv's speed.
+                    MprisCommand::SetRate(rate) => {
+                        self.controls.emit(VideoControlsBarInput::SetSpeed(rate));
+                    }
                     MprisCommand::SetLoopStatus(status) => self.set_loop_mode(match status {
                         LoopStatus::Track => "file",
                         LoopStatus::Playlist => "playlist",

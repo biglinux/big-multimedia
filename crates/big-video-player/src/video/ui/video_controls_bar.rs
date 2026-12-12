@@ -105,6 +105,8 @@ pub enum VideoControlsBarInput {
     SetVolume(f64),
     /// Mirror an external mixer mute change onto the volume button icon.
     SetMuted(bool),
+    /// Show a speed set from outside the bar (MPRIS), and play at it.
+    SetSpeed(f64),
     /// Whose volume the control moves: the TV's while a TV has the controls.
     SetVolumeOfTv(bool),
     /// The Maximum Volume preference changed: the sliders' new top (percent).
@@ -149,6 +151,8 @@ pub struct VideoControlsBar {
     volume: zones::VolumeControl,
     /// The PC's own volume, shown beside the TV's while the player plays along.
     pc_volume: zones::VolumeControl,
+    /// Its value changes set mpv's speed.
+    speed_scale: gtk::Scale,
     /// Guard so programmatic scrub updates do not echo as user seek intents.
     suppress_seek: Rc<std::cell::Cell<bool>>,
     /// When the user last moved the seek bar: position ticks leave it alone
@@ -311,6 +315,7 @@ impl Component for VideoControlsBar {
             volume_zone,
             speed_box,
             voice_box,
+            speed_scale,
             hover_popovers,
             readout_labels,
             volume,
@@ -403,6 +408,7 @@ impl Component for VideoControlsBar {
             audio_track_menu_popover: end_widgets.audio_track_menu_popover,
             volume,
             pc_volume,
+            speed_scale,
             suppress_seek,
             user_seek_at,
             mpv: init.mpv,
@@ -479,6 +485,7 @@ impl Component for VideoControlsBar {
                 self.volume.scale.set_value(volume);
                 self.volume.suppress.set(false);
             }
+            VideoControlsBarInput::SetSpeed(speed) => self.speed_scale.set_value(speed),
             VideoControlsBarInput::SetMuted(muted) => {
                 self.volume.sound.show(muted, self.volume.scale.value());
             }
