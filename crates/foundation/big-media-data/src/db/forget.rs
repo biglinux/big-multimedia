@@ -75,6 +75,29 @@ pub fn delete_parts(conn: &mut Connection, parts: LibraryParts) -> crate::Result
     if parts.play_history {
         tx.execute_batch("UPDATE tracks SET play_count = 0, last_played = NULL;")?;
     }
+    // A queue saved before queues were named lists library rows: kept as
+    // paths, it outlives them, as a named queue does.
+    if parts.library && !parts.queue {
+        let named: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM playback_queues WHERE name = 'music')",
+            [],
+            |row| row.get(0),
+        )?;
+        if !named {
+            tx.execute_batch(
+                "INSERT INTO playback_queues (name, current_position)
+                     SELECT 'music', 0
+                     WHERE EXISTS (SELECT 1 FROM queue_tracks qt JOIN tracks t ON t.id = qt.track_id
+                                   WHERE length(t.file_path) > 0);
+                 INSERT INTO playback_queue_items
+                     (queue_name, position, file_path, track_id, title, artist, album, duration_secs)
+                     SELECT 'music', ROW_NUMBER() OVER (ORDER BY qt.position) - 1, t.file_path, 0,
+                            t.title, t.artist, t.album, max(coalesce(t.duration_secs, 0), 0)
+                     FROM queue_tracks qt JOIN tracks t ON t.id = qt.track_id
+                     WHERE length(t.file_path) > 0;",
+            )?;
+        }
+    }
     if parts.library {
         tx.execute_batch(
             "DELETE FROM watch_folders;
@@ -183,6 +206,57 @@ mod tests {
         assert_eq!(count(&conn, "playlist_tracks"), 1);
         // Nothing of the library is left to offer again.
         assert!(!library_contents(&conn).expect("read").library);
+    }
+
+    /// Guards: persisted format: the legacy queue survives a library reset.
+    #[test]
+    fn library_reset_keeps_legacy_queue() {
+        let mut conn = library_with_everything();
+        conn.execute_batch(
+            "DELETE FROM playback_queue_items;
+             DELETE FROM playback_queues;
+             INSERT INTO queue_tracks (position, track_id) VALUES (1, 1);",
+        )
+        .expect("legacy queue only");
+        delete_parts(
+            &mut conn,
+            LibraryParts {
+                library: true,
+                ..LibraryParts::default()
+            },
+        )
+        .expect("forget");
+        let session = crate::db::queries_advanced::load_queue_session(&conn).expect("load");
+        let paths: Vec<&str> = session
+            .music
+            .tracks
+            .iter()
+            .map(|track| track.file_path.as_str())
+            .collect();
+        assert_eq!(paths, ["/music/loose.ogg", "/music/kept.ogg"]);
+        assert_eq!(session.music.current, Some(0));
+    }
+
+    /// Guards: persisted format: a music queue the person emptied stays empty
+    /// through a library reset, whatever the legacy table still holds.
+    #[test]
+    fn library_reset_keeps_emptied_queue() {
+        let mut conn = library_with_everything();
+        conn.execute_batch(
+            "DELETE FROM playback_queue_items;
+             UPDATE playback_queues SET current_position = NULL;",
+        )
+        .expect("emptied named queue");
+        delete_parts(
+            &mut conn,
+            LibraryParts {
+                library: true,
+                ..LibraryParts::default()
+            },
+        )
+        .expect("forget");
+        let session = crate::db::queries_advanced::load_queue_session(&conn).expect("load");
+        assert!(session.music.tracks.is_empty());
     }
 
     #[test]
