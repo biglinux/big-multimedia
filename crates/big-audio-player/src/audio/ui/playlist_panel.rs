@@ -744,14 +744,15 @@ fn on_list_event(
             let tracks: Vec<_> = items.iter().filter_map(track_of).collect();
             let mut order: Vec<usize> = (0..tracks.len()).collect();
             order.sort_by(|&a, &b| {
-                let order = column.compare(&tracks[a], &tracks[b]);
+                let by_column = column.compare(&tracks[a], &tracks[b]);
                 if way == gtk::SortType::Descending {
-                    order.reverse()
+                    by_column.reverse()
                 } else {
-                    order
+                    by_column
                 }
             });
-            if !order.is_empty() {
+            // Already in that order: nothing to undo or save.
+            if !order.is_sorted() {
                 let _ = out.output(PlaylistPanelOutput::CommitSortedOrder { order });
             }
         }
