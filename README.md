@@ -3,7 +3,6 @@
 The video and music players of [BigLinux](https://www.biglinux.com.br), built
 with GTK 4, libadwaita and mpv.
 
-[![Build Package](https://github.com/biglinux/big-multimedia/actions/workflows/build-package.yml/badge.svg)](https://github.com/biglinux/big-multimedia/actions/workflows/build-package.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 ![Big Video Player playing the Sintel trailer, with its header and control bar showing](docs/screenshots/video-player-main.png)
