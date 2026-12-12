@@ -199,12 +199,14 @@ impl AudioShell {
         )
     }
 
-    /// Move the queue past the loaded file, which an episode beside the
-    /// songs stops being; false at the queue's end.
+    /// Move the queue past the loaded file; false at the queue's end, where
+    /// an episode beside the songs stays beside them.
     pub(super) fn step_forward(&mut self) -> bool {
-        let beside = self.episode_beside_songs;
-        self.episode_beside_songs = false;
-        step_forward(&mut self.queue, beside)
+        let moved = step_forward(&mut self.queue, self.episode_beside_songs);
+        if moved {
+            self.episode_beside_songs = false;
+        }
+        moved
     }
 
     /// Record the pre-edit queue snapshot. Call before a user-initiated queue
