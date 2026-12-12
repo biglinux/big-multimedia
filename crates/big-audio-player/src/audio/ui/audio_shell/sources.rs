@@ -178,7 +178,9 @@ impl AudioShell {
                 self.episode_beside_songs = false;
                 self.is_playing = true;
                 self.is_stream = true;
-                self.playback_bar.emit(AudioPlaybackBarInput::SetLive(true));
+                if self.tv.attached().is_none() {
+                    self.playback_bar.emit(AudioPlaybackBarInput::SetLive(true));
+                }
                 self.announce_now_playing(&name);
                 self.radio_station_name = name;
                 self.radio_station_icon = None;
