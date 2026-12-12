@@ -136,7 +136,7 @@ pub fn local_path(value: &str) -> Option<std::path::PathBuf> {
 }
 
 /// URI path without authority, query or fragment. Does not decode path bytes.
-/// A bare authority such as https://radio.mp3 has an empty path, not an MP3 file.
+/// A bare authority such as `https://radio.mp3` has an empty path, not an MP3 file.
 #[must_use]
 pub fn uri_path(value: &str) -> &str {
     let clean = &value[..value.find(['?', '#']).unwrap_or(value.len())];
@@ -359,7 +359,7 @@ mod tests {
         for round in 0..2000 {
             let mut url = String::from("https://host/path?page=2");
             let mut secrets = Vec::new();
-            for pair in 0..1 + next_random(&mut state) % 4 {
+            for pair in 0..=(next_random(&mut state) % 4) {
                 let key =
                     SENSITIVE_QUERY_KEYS[next_random(&mut state) % SENSITIVE_QUERY_KEYS.len()];
                 let secret = format!("Qz{round}x{pair}y{}", next_random(&mut state));

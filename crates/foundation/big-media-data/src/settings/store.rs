@@ -191,7 +191,11 @@ impl Settings {
     }
 
     #[inline]
-    #[allow(unused_variables, clippy::unused_self)]
+    #[allow(
+        unused_variables,
+        clippy::unused_self,
+        reason = "the check runs only in debug builds"
+    )]
     fn debug_check_key(&self, key: &str) {
         #[cfg(debug_assertions)]
         {
@@ -393,15 +397,12 @@ impl Settings {
     /// Whether any live settings owner has edits not confirmed as durable.
     /// In a single-process host this covers all mounted players.
     pub fn any_unsaved() -> bool {
-        let refs = OBSERVED
-            .get()
-            .map(|items| {
-                items
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner)
-                    .clone()
-            })
-            .unwrap_or_default();
+        let refs = OBSERVED.get().map_or_default(|items| {
+            items
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .clone()
+        });
         refs.iter().filter_map(Weak::upgrade).any(|owner| {
             let state = owner
                 .read()
@@ -426,6 +427,10 @@ impl Settings {
     /// Non-blocking, coalesced admission. User-visible status remains Pending /
     /// Saving until the actual disk transaction completes. A dropped dialog does
     /// not cancel an admitted write. No mutex guarding GUI state spans disk I/O.
+    ///
+    /// # Errors
+    ///
+    /// The save cannot be queued on the persistence worker.
     pub fn request_flush(&self) -> io::Result<()> {
         {
             let mut inner = self
@@ -484,6 +489,11 @@ impl Settings {
     /// saved since this one loaded: the file as found keeps every key this
     /// process did not change, and this process takes those values in memory.
     /// A file that does not parse is left untouched.
+    ///
+    /// # Errors
+    ///
+    /// The settings were loaded from no readable file, or the file cannot be
+    /// locked, read, parsed or replaced.
     pub fn try_flush(&self) -> io::Result<()> {
         let disk_lock = self
             .inner

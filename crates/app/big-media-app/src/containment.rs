@@ -69,12 +69,11 @@ pub fn contain_embedded_update(
 /// stack unwinds, so the shared state stays usable afterwards (at worst with a
 /// half-applied update).
 pub fn guard<R>(context: &str, body: impl FnOnce() -> R) -> Option<R> {
-    match catch_unwind(AssertUnwindSafe(body)) {
-        Ok(value) => Some(value),
-        Err(_) => {
-            log::error!("contained a panic in `{context}`; action skipped");
-            None
-        }
+    if let Ok(value) = catch_unwind(AssertUnwindSafe(body)) {
+        Some(value)
+    } else {
+        log::error!("contained a panic in `{context}`; action skipped");
+        None
     }
 }
 
@@ -96,7 +95,10 @@ mod tests {
             let mut value = cell.borrow_mut();
             *value += 1;
             panic!("widget bug");
-            #[allow(unreachable_code)]
+            #[expect(
+                unreachable_code,
+                reason = "the closure needs a value type even though it panics first"
+            )]
             *value
         });
         assert_eq!(outcome, None);

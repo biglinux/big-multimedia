@@ -236,6 +236,11 @@ impl MpvBackend {
     /// Queue a PNG screenshot into private staging. Call off the GTK thread:
     /// staging setup performs filesystem I/O. The backend retains resources
     /// through cancellation until a terminal receipt or native termination.
+    ///
+    /// # Errors
+    ///
+    /// The target folder cannot take the file, the window closed, as many
+    /// screenshots as the backend holds are pending, or mpv refuses the command.
     pub fn screenshot_to_file_async(
         &self,
         target: &std::path::Path,
@@ -244,7 +249,6 @@ impl MpvBackend {
         use super::ScreenshotRequestError;
         let stage = big_media_data::staging::StagedFile::new(target)
             .map_err(ScreenshotRequestError::Folder)?;
-        let command = CString::new("screenshot-to-file").expect("literal");
         let path = stage
             .path()
             .to_str()
@@ -254,11 +258,10 @@ impl MpvBackend {
                     "the folder name is not valid UTF-8",
                 ))
             })?;
-        let mode = CString::new("video").expect("literal");
         let mut args = [
-            command.as_ptr(),
+            c"screenshot-to-file".as_ptr(),
             path.as_ptr(),
-            mode.as_ptr(),
+            c"video".as_ptr(),
             std::ptr::null(),
         ];
         let id = self

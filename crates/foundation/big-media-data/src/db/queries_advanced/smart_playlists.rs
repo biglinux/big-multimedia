@@ -3,6 +3,11 @@ use rusqlite::{Connection, params};
 use crate::db::models::Track;
 use crate::db::queries::{row_to_track, track_columns};
 
+/// Up to `limit` tracks played at least once, most played first.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
 pub fn get_most_played(conn: &Connection, limit: u32) -> crate::Result<Vec<Track>> {
     let mut stmt = conn.prepare(concat!(
         "SELECT ",
@@ -15,6 +20,11 @@ pub fn get_most_played(conn: &Connection, limit: u32) -> crate::Result<Vec<Track
     Ok(tracks)
 }
 
+/// Up to `limit` tracks, most recently added first.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
 pub fn get_recently_added(conn: &Connection, limit: u32) -> crate::Result<Vec<Track>> {
     let mut stmt = conn.prepare(concat!(
         "SELECT ",
@@ -27,6 +37,11 @@ pub fn get_recently_added(conn: &Connection, limit: u32) -> crate::Result<Vec<Tr
     Ok(tracks)
 }
 
+/// Up to `limit` tracks never played, by title.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
 pub fn get_never_played(conn: &Connection, limit: u32) -> crate::Result<Vec<Track>> {
     let mut stmt = conn.prepare(concat!(
         "SELECT ",

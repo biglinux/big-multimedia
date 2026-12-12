@@ -5,7 +5,6 @@ use crate::db::queries_advanced::{get_most_played, get_never_played, get_recentl
 
 /// Insert a track with control over the fields the play-statistics queries filter
 /// and sort on. Other columns get harmless defaults.
-#[allow(clippy::too_many_arguments)] // test fixture: explicit columns read clearer than a struct
 fn insert_full(
     conn: &Connection,
     id: i64,

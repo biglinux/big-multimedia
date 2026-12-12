@@ -5,6 +5,11 @@ use std::path::Path;
 
 /// Cancellation is checked between directory entries; a kernel filesystem call
 /// itself is not forcibly interruptible by this cooperative API.
+///
+/// # Errors
+///
+/// `folder` is not a directory, the walk is cancelled or cannot read an
+/// entry, or `visit` fails.
 pub fn visit_audio_files_cancellable(
     folder: &str,
     cancelled: &std::sync::atomic::AtomicBool,

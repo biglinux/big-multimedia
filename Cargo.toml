@@ -66,6 +66,108 @@ big-os-kit = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f91
 big-relm4-components = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f919f2dd124c4af143b93a828934fac897" }
 big-image = { git = "https://github.com/biglinux/big-gtk-kit", rev = "de6ae1f919f2dd124c4af143b93a828934fac897" }
 
+[workspace.lints.rust]
+# An API its library replaced: read the docs of the locked version for the successor.
+deprecated = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+dead_code = "warn"
+unused_imports = "warn"
+unused_variables = "warn"
+unused_mut = "warn"
+unreachable_code = "warn"
+unreachable_patterns = "warn"
+trivial_numeric_casts = "warn"
+# cargo-fuzz sets cfg(fuzzing) for the entry points the fuzz targets call.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
+
+[workspace.lints.cargo]
+# A dependency nothing uses, build scripts' included.
+unused_dependencies = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+# Sample, pixel and time arithmetic converts between widths on purpose.
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+cast_possible_wrap = "allow"
+doc_markdown = "allow"
+wildcard_imports = "allow"
+similar_names = "allow"
+many_single_char_names = "allow"
+# GTK setup code declares helpers next to the widgets they serve.
+items_after_statements = "allow"
+option_if_let_else = "allow"
+needless_pass_by_value = "allow"
+format_push_string = "allow"
+too_many_lines = "allow"
+struct_excessive_bools = "allow"
+fn_params_excessive_bools = "allow"
+clone_on_ref_ptr = "allow"
+ref_option = "allow"
+# Float equality compares stored preset values exactly.
+float_cmp = "allow"
+use_debug = "allow"
+unnecessary_debug_formatting = "allow"
+large_stack_arrays = "allow"
+implicit_hasher = "allow"
+missing_fields_in_debug = "allow"
+# `assert!(x.is_empty())` reads plainer than the `assert_eq!` against a typed
+# empty array this lint asks for.
+assert_is_empty = "allow"
+
+# Stubs and leftovers: code that compiles and does nothing it claims.
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+# `process::exit` outside `main` runs no destructors: return an error up to `main`.
+exit = "deny"
+undocumented_unsafe_blocks = "deny"
+# A `SAFETY:` comment on safe code claims an invariant nothing relies on.
+unnecessary_safety_comment = "deny"
+not_unsafe_ptr_arg_deref = "deny"
+ptr_as_ptr = "warn"
+# `expect` states the invariant; `?` reports a failure that can happen.
+unwrap_used = "deny"
+# An `#[allow]` or `#[expect]` says why, so the next reader can judge it.
+allow_attributes_without_reason = "deny"
+
+# A discarded error, a lock held through an `if let`, an `Instant` that panics.
+unused_result_ok = "warn"
+significant_drop_in_scrutinee = "warn"
+unchecked_time_subtraction = "warn"
+read_zero_byte_vec = "warn"
+path_buf_push_overwrite = "warn"
+debug_assert_with_mut_call = "warn"
+unused_peekable = "warn"
+
+# Work done for nothing.
+redundant_clone = "warn"
+implicit_clone = "warn"
+cloned_instead_of_copied = "warn"
+inefficient_to_string = "warn"
+unnecessary_join = "warn"
+manual_instant_elapsed = "warn"
+large_futures = "warn"
+cast_lossless = "warn"
+rc_buffer = "warn"
+rc_mutex = "warn"
+verbose_file_reads = "warn"
+unseparated_literal_suffix = "warn"
+# once_cell and lazy_static where std's LazyLock and OnceLock serve.
+non_std_lazy_statics = "warn"
+
+# The `# Errors` and `# Panics` sections a public item's doc owes its caller.
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+
+# Tests that say why they are skipped, what panic they expect, and no `test_` prefix.
+ignore_without_reason = "warn"
+should_panic_without_expect = "warn"
+redundant_test_prefix = "warn"
+
 [profile.release]
 opt-level = 3
 lto = "fat"

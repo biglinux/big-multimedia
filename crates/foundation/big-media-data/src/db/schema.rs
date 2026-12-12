@@ -26,6 +26,11 @@ const MIGRATIONS: &[&str] = &[
      CREATE INDEX IF NOT EXISTS idx_queue_tracks_track ON queue_tracks(track_id);",
 ];
 
+/// Create the library's tables and bring an older schema up to date.
+///
+/// # Errors
+///
+/// SQLite refuses a schema statement.
 pub fn run_migrations(conn: &Connection) -> crate::Result<()> {
     conn.execute_batch(
         "
@@ -195,7 +200,8 @@ fn apply_versioned_migrations(conn: &Connection) -> crate::Result<()> {
 
 // These tests exercise rusqlite against an in-memory SQLite database. Miri
 // cannot execute libsqlite3 FFI, so the ordinary test gate owns this coverage.
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod tests {
     use super::*;
     use rusqlite::Connection;

@@ -60,7 +60,7 @@ fn drop_paths_from_value(value: &glib::Value) -> Vec<PathBuf> {
 ///
 /// The returned target reports the supplied [`gdk::DragAction`] and recognizes
 /// `gio::File`, `gdk::FileList`, and plain string drops. Pair with
-/// [`drop_paths_from_value`] to extract paths from the drop signal.
+/// [`drop_text_paths`] to read the paths from the drop signal.
 pub fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
     let drop_target = gtk::DropTarget::builder().actions(action).build();
     drop_target.set_types(&[

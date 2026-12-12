@@ -63,6 +63,11 @@ struct ThumbnailState {
 }
 
 impl ThumbnailGenerator {
+    /// Start the worker that decodes preview frames into `result_sender`.
+    ///
+    /// # Panics
+    ///
+    /// The worker thread cannot be started.
     pub fn new(result_sender: async_channel::Sender<ThumbnailResult>) -> Self {
         let (req_tx, req_rx) = async_channel::bounded::<Option<ThumbnailRequest>>(1);
         let cancelled = Arc::new(AtomicBool::new(false));
@@ -229,6 +234,11 @@ pub struct StripFrames {
 }
 
 impl StripFrames {
+    /// Start the worker that decodes strip frames into `results`.
+    ///
+    /// # Panics
+    ///
+    /// The worker thread cannot be started.
     pub fn new(results: async_channel::Sender<StripFrame>) -> Self {
         let (sender, requests) = async_channel::bounded::<StripRequest>(1);
         let cancelled = Arc::new(AtomicBool::new(false));

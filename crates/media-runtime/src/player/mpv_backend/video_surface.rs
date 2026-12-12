@@ -102,6 +102,12 @@ pub fn install_best_backend(
     backend
 }
 
+/// Create mpv's OpenGL render context for `gl_area`, or for the offload
+/// renderer when that is the backend.
+///
+/// # Errors
+///
+/// The GLArea has a GL error, or mpv cannot create the render context.
 pub fn create_render_context<F>(
     mpv: &std::sync::Arc<MpvBackend>,
     backend: Option<&VideoBackend>,
@@ -186,7 +192,7 @@ pub fn render_glarea_frame(
 fn install_glarea_update_callback(render_context: &mut FastRenderContext, gl_area: &gtk::GLArea) {
     let render_pending = Arc::new(AtomicBool::new(false));
     let gl_send_weak = glib::SendWeakRef::from(gl_area.downgrade());
-    let pending = render_pending.clone();
+    let pending = render_pending;
 
     render_context.set_update_callback(move || {
         if !pending.swap(true, Ordering::AcqRel) {

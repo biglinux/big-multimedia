@@ -323,6 +323,10 @@ fn invalid_reply() -> glib::Error {
 
 impl Client {
     /// Check installation/activation without starting discovery or a daemon.
+    ///
+    /// # Errors
+    ///
+    /// The session bus cannot be reached or answers out of form.
     pub async fn available() -> Result<bool, glib::Error> {
         let bus = gio::DBusProxy::for_bus_future(
             gio::BusType::Session,
@@ -346,6 +350,11 @@ impl Client {
     }
 
     /// Call when the user opens sharing. D-Bus activates an installed daemon.
+    ///
+    /// # Errors
+    ///
+    /// The daemon cannot be reached, is too old for player controls, or has no
+    /// owner on the bus.
     pub async fn connect() -> Result<Self, glib::Error> {
         let proxy = gio::DBusProxy::for_bus_future(
             gio::BusType::Session,
@@ -418,6 +427,11 @@ impl Client {
         self.proxy.name_owner().as_deref() == Some(&self.daemon_owner)
     }
 
+    /// The receivers and players the daemon last published.
+    ///
+    /// # Errors
+    ///
+    /// The daemon has exited, or its properties are missing or out of form.
     pub fn state(&self) -> Result<State, glib::Error> {
         if !self.alive() {
             return Err(glib::Error::new(
@@ -512,12 +526,21 @@ impl Client {
             .await
     }
 
+    /// Ask the daemon to look for receivers again.
+    ///
+    /// # Errors
+    ///
+    /// The daemon cannot be reached or refuses the call.
     pub async fn rescan(&self) -> Result<(), glib::Error> {
         self.call("Rescan", None).await.map(|_| ())
     }
 
     /// Keeps the daemon's discovery running while a picker is open (it
     /// exits after a few idle minutes otherwise).
+    ///
+    /// # Errors
+    ///
+    /// The daemon cannot be reached or refuses the call.
     pub async fn keep_alive(&self) -> Result<(), glib::Error> {
         self.call("KeepAlive", None).await.map(|_| ())
     }
@@ -525,6 +548,11 @@ impl Client {
     /// Play `paths` on `receiver`; `tracks` are those of the first file and
     /// `subtitle_style` how its subtitle looks ([`tv_subtitle_style`]), sent
     /// when the daemon takes them ([`Self::sends_tracks`]).
+    ///
+    /// # Errors
+    ///
+    /// `paths` holds no file or more than 1000, or the daemon refuses the call or
+    /// answers out of form.
     pub async fn start(
         &self,
         receiver: &str,
@@ -562,6 +590,10 @@ impl Client {
     }
 
     /// Play an HTTP(S) stream (online video, radio) on `receiver`.
+    ///
+    /// # Errors
+    ///
+    /// The daemon refuses the call or answers out of form.
     pub async fn start_url(
         &self,
         receiver: &str,
@@ -583,6 +615,11 @@ impl Client {
             .ok_or_else(invalid_reply)
     }
 
+    /// Send `command` with `value` to the player `id` on the TV.
+    ///
+    /// # Errors
+    ///
+    /// The daemon cannot be reached or refuses the command.
     pub async fn control(&self, id: &str, command: &str, value: f64) -> Result<(), glib::Error> {
         self.call(
             "ControlPlayer",

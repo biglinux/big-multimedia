@@ -33,6 +33,10 @@ impl FastRenderContext {
     /// `mpv` must be valid, non-null and outlive the returned context. The exact
     /// creation GL context must be current for every call and destruction unless
     /// the GTK integration installs a context scope before exposing this wrapper.
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot create the OpenGL render context.
     pub unsafe fn new(mpv: *mut mpv_sys::mpv_handle) -> Result<Self> {
         // SAFETY: the caller upholds this function's contract.
         unsafe { Self::new_with_wayland_display(mpv, None, false) }
@@ -41,6 +45,10 @@ impl FastRenderContext {
     /// # Safety
     /// `mpv` must be a valid, non-null mpv handle that outlives the returned
     /// context. `wl_display`, when set, must stay valid for the render context.
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot create the OpenGL render context.
     pub unsafe fn new_with_wayland_display(
         mpv: *mut mpv_sys::mpv_handle,
         wl_display: Option<*mut c_void>,
@@ -159,9 +167,12 @@ impl FastRenderContext {
                 std::ptr::null_mut(),
             );
         });
-        self.update_callback = Some(Box::new(UpdateCallback(Box::new(callback))));
-        let userdata =
-            std::ptr::from_mut(self.update_callback.as_mut().expect("installed").as_mut()).cast();
+        let installed = self
+            .update_callback
+            .insert(Box::new(UpdateCallback(Box::new(callback))));
+        let userdata = std::ptr::from_mut(installed.as_mut()).cast();
+        // SAFETY: `userdata` points into the box just stored in self, which
+        // outlives the registration: Drop or the next call detaches it first.
         self.with_current(|| unsafe {
             mpv_sys::mpv_render_context_set_update_callback(
                 self.render_context,
@@ -231,6 +242,10 @@ pub struct SwRenderContext {
 impl SwRenderContext {
     /// # Safety
     /// `mpv` must be a valid, non-null mpv handle that outlives the context.
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot create the software render context.
     pub unsafe fn new(mpv: *mut mpv_sys::mpv_handle) -> Result<Self> {
         let api_type = b"sw\0";
         let mut params = [
@@ -317,12 +332,10 @@ impl SwRenderContext {
                 std::ptr::null_mut(),
             );
         }
-        self.update_callback = Some(Box::new(UpdateCallback(Box::new(callback))));
-        let userdata = self
+        let installed = self
             .update_callback
-            .as_mut()
-            .expect("callback just installed");
-        let userdata = std::ptr::from_mut(userdata.as_mut()).cast();
+            .insert(Box::new(UpdateCallback(Box::new(callback))));
+        let userdata = std::ptr::from_mut(installed.as_mut()).cast();
         // SAFETY: registration can invoke the callback immediately. The
         // allocation is already owned by self and lives until unregistration.
         unsafe {
@@ -381,8 +394,10 @@ unsafe fn create_mpv_render_context(
     Ok(render_context)
 }
 
-/// SAFETY: userdata points to the sized allocation retained by its context.
-/// The callback is detached before dropping that allocation.
+/// # Safety
+///
+/// `userdata` points to the sized allocation retained by its context; the
+/// callback is detached before dropping that allocation.
 unsafe extern "C" fn update_wrapper(userdata: *mut c_void) {
     // A panic may not cross the C ABI boundary (release uses panic=abort).
     // SAFETY: see the function's contract above.

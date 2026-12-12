@@ -56,3 +56,6 @@ radio = [
 [package.metadata.cargo-machete]
 # `gettext-rs` is imported as `gettextrs`, which cargo-machete cannot match.
 ignored = ["gettext-rs", "big-media-engines"]
+
+[lints]
+workspace = true

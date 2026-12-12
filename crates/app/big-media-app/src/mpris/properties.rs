@@ -93,12 +93,15 @@ fn method_command(
     params: &Variant,
     state: &PlayerState,
 ) -> Result<Option<C>, &'static str> {
-    let playing = state.status == PlaybackStatus::Playing;
+    // PlayPause stands for Pause while playing, and for Play otherwise.
+    let method = match method {
+        "PlayPause" if state.status == PlaybackStatus::Playing => "Pause",
+        "PlayPause" => "Play",
+        other => other,
+    };
     let without_args = match method {
         "Play" => Some(state.can_play.then_some(C::Play)),
         "Pause" => Some(state.can_pause.then_some(C::Pause)),
-        "PlayPause" if playing => Some(state.can_pause.then_some(C::Pause)),
-        "PlayPause" => Some(state.can_play.then_some(C::Play)),
         "Stop" => Some(Some(C::Stop)),
         "Next" => Some(state.can_next.then_some(C::Next)),
         "Previous" => Some(state.can_prev.then_some(C::Previous)),

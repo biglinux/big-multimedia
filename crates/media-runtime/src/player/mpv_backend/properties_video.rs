@@ -348,7 +348,8 @@ mod tests {
     }
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod flip_tests {
     use super::MpvBackend;
 

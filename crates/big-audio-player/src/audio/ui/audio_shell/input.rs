@@ -70,12 +70,12 @@ pub enum AudioShellInput {
         control: Arc<library_scan_engine::ScanControl>,
         report: library_scan_engine::ScanReport,
     },
-    /// Dropped/opened paths resolved to library tracks (async DB result) →
-    /// insert into the queue at `insert_pos`.
+    /// Dropped/opened paths resolved to tracks (async DB result) → insert
+    /// into the queue at `insert_pos`.
     DroppedResolved {
         /// Queue index to insert at.
         insert_pos: usize,
-        /// Resolved tracks (paths not in the library are dropped).
+        /// Library tracks, and external tracks for audio files outside it.
         tracks: Vec<Track>,
     },
     /// A browse-tree node resolved to its tracks (async DB result) → append to

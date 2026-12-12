@@ -118,8 +118,13 @@ pub fn apply_color_scheme(color_source: &str, custom_bg: (u8, u8, u8)) {
     let scheme = match color_source {
         COLOR_SOURCE_LIGHT => adw::ColorScheme::ForceLight,
         COLOR_SOURCE_DARK | COLOR_SOURCE_GRADIENT => adw::ColorScheme::ForceDark,
-        COLOR_SOURCE_CUSTOM if is_dark(custom_bg) => adw::ColorScheme::ForceDark,
-        COLOR_SOURCE_CUSTOM => adw::ColorScheme::ForceLight,
+        COLOR_SOURCE_CUSTOM => {
+            if is_dark(custom_bg) {
+                adw::ColorScheme::ForceDark
+            } else {
+                adw::ColorScheme::ForceLight
+            }
+        }
         _ => adw::ColorScheme::Default,
     };
     adw::StyleManager::default().set_color_scheme(scheme);

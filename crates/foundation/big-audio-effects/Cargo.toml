@@ -13,3 +13,6 @@ keywords = ["audio", "equalizer", "ladspa", "dsp", "biglinux"]
 categories = ["multimedia::audio"]
 
 [dependencies]
+
+[lints]
+workspace = true

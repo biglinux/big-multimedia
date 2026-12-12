@@ -118,7 +118,7 @@ pub(super) fn apply_playback_options(init: &MpvInitializer) -> Result<(), MpvErr
 }
 
 /// Audio-only variant: no video output, with the demuxer cache of
-/// [`AudioCacheProfile::Music`]. Loads switch the profile through
+/// [`AudioCacheProfile::Music`](crate::player::mpv_backend::AudioCacheProfile::Music). Loads switch the profile through
 /// [`super::MpvBackend::set_audio_cache_profile`].
 pub(super) fn apply_audio_only_options(init: &MpvInitializer) -> Result<(), MpvError> {
     apply_shared_options(init)?;
@@ -168,7 +168,8 @@ pub(super) fn apply_custom_options(init: &MpvInitializer, opts: &[(String, Strin
     }
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod tests {
     use crate::player::mpv_backend::MpvBackend;
 

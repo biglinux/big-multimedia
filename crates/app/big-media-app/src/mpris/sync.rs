@@ -15,6 +15,8 @@ pub(super) struct Publisher {
     pub(super) desktop_uri: String,
     pub(super) taskbar: Rc<Cell<bool>>,
     previous: RefCell<Option<PlayerState>>,
+    /// The launcher progress last sent; `None` until the first is sent.
+    #[expect(clippy::option_option, reason = "the progress sent is itself optional")]
     sent_launcher: Cell<Option<Option<f64>>>,
     /// The once-a-second tick, only while playing: it publishes every change
     /// then, the taskbar progress included, so a player sending ten position

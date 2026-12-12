@@ -192,8 +192,6 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
     let key_ctrl = gtk::EventControllerKey::new();
     {
         let captured_binding = captured_binding.clone();
-        let current_display = current_display.clone();
-        let validation_label = validation_label.clone();
         let key_to_binding = key_to_binding.clone();
         let format_binding = format_binding.clone();
         let validate_binding = validate_binding.clone();

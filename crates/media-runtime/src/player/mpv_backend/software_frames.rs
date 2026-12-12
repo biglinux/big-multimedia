@@ -67,6 +67,10 @@ impl Default for SoftwareFramePool {
 impl SoftwareFramePool {
     /// `Ok(None)` applies backpressure; a later release wakes the UI. Allocation
     /// occurs only while growing/reconfiguring a free slot, never a busy one.
+    ///
+    /// # Errors
+    ///
+    /// A slot cannot grow to `len` bytes.
     pub fn acquire(
         &self,
         len: usize,

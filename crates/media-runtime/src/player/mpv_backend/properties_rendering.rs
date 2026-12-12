@@ -113,6 +113,10 @@ impl MpvBackend {
     /// render-context lifetime. The creation GL context must be current for
     /// render API calls and teardown. A raw native pointer cannot be accepted
     /// through a safe API merely because the mpv handle itself is retained.
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot create the OpenGL render context.
     pub unsafe fn create_fast_render_context_with_wayland_display(
         self: &std::sync::Arc<Self>,
         wl_display: Option<*mut std::ffi::c_void>,
@@ -146,6 +150,10 @@ impl MpvBackend {
     }
 
     /// Software fallback, retaining the C mpv handle for the context lifetime.
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot create the software render context.
     pub fn create_sw_render_context(
         self: &std::sync::Arc<Self>,
     ) -> crate::error::Result<super::fast_render::SwRenderContext> {

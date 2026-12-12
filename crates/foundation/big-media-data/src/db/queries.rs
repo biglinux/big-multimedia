@@ -60,6 +60,11 @@ macro_rules! track_columns {
 }
 pub(super) use track_columns;
 
+/// Insert `t`, or update the row with its path, and return the row id.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
     // Upsert keeps date_added across re-scans; INSERT OR REPLACE would reset it.
     conn.execute(
@@ -108,11 +113,21 @@ pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
     Ok(conn.last_insert_rowid())
 }
 
+/// Delete the track with `track_id`.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn delete_track(conn: &Connection, track_id: i64) -> crate::Result<()> {
     conn.execute("DELETE FROM tracks WHERE id = ?1", params![track_id])?;
     Ok(())
 }
 
+/// The library track stored at `path`, if any.
+///
+/// # Errors
+///
+/// SQLite refuses the query or the row does not decode.
 pub fn get_track_by_path(conn: &Connection, path: &str) -> crate::Result<Option<Track>> {
     let mut stmt = conn.prepare(concat!(
         "SELECT ",
@@ -123,12 +138,22 @@ pub fn get_track_by_path(conn: &Connection, path: &str) -> crate::Result<Option<
     Ok(track)
 }
 
+/// Every track path in the library; a row that does not decode is skipped.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
 pub fn get_all_file_paths(conn: &Connection) -> crate::Result<Vec<String>> {
     let mut stmt = conn.prepare("SELECT file_path FROM tracks")?;
     let paths: Vec<String> = crate::db::decoded_rows(stmt.query_map([], |row| row.get(0))?)?;
     Ok(paths)
 }
 
+/// Add `path` to the watched folders, ignoring one already there.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn add_watch_folder(conn: &Connection, path: &str) -> crate::Result<i64> {
     conn.execute(
         "INSERT OR IGNORE INTO watch_folders (path) VALUES (?1)",
@@ -137,6 +162,11 @@ pub fn add_watch_folder(conn: &Connection, path: &str) -> crate::Result<i64> {
     Ok(conn.last_insert_rowid())
 }
 
+/// The watched folders, by path.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
 pub fn get_watch_folders(conn: &Connection) -> crate::Result<Vec<WatchFolder>> {
     let mut stmt = conn.prepare("SELECT id, path, enabled FROM watch_folders ORDER BY path")?;
     let folders = crate::db::decoded_rows(stmt.query_map([], |row| {
@@ -149,6 +179,11 @@ pub fn get_watch_folders(conn: &Connection) -> crate::Result<Vec<WatchFolder>> {
     Ok(folders)
 }
 
+/// Remove the watched folder with `folder_id`.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn remove_watch_folder(conn: &Connection, folder_id: i64) -> crate::Result<()> {
     conn.execute(
         "DELETE FROM watch_folders WHERE id = ?1",
@@ -165,6 +200,10 @@ pub(crate) fn create_playlist(conn: &Connection, name: &str) -> crate::Result<i6
 /// Create a whole playlist in one transaction: all tracks, or no new playlist.
 /// Duplicate ids in a queue are collapsed in first-occurrence order because the
 /// persisted playlist schema permits one entry per track. No nested transaction.
+///
+/// # Errors
+///
+/// SQLite refuses a statement, such as an id with no track; nothing is kept.
 pub fn create_playlist_with_tracks(
     conn: &Connection,
     name: &str,
@@ -190,6 +229,10 @@ pub fn create_playlist_with_tracks(
 }
 
 /// Returns (track_count, total_duration_secs) for a playlist.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
 pub fn get_playlist_stats(conn: &Connection, playlist_id: i64) -> crate::Result<(i64, f64)> {
     let row = conn.query_row(
         "SELECT COUNT(*), COALESCE(SUM(t.duration_secs), 0) \
@@ -201,6 +244,11 @@ pub fn get_playlist_stats(conn: &Connection, playlist_id: i64) -> crate::Result<
     Ok(row)
 }
 
+/// Every saved playlist, by name.
+///
+/// # Errors
+///
+/// SQLite refuses the query or a row does not decode.
 pub fn get_all_playlists(conn: &Connection) -> crate::Result<Vec<Playlist>> {
     let mut stmt = conn.prepare("SELECT id, name, created_at FROM playlists ORDER BY name")?;
     let playlists = stmt
@@ -215,6 +263,11 @@ pub fn get_all_playlists(conn: &Connection) -> crate::Result<Vec<Playlist>> {
     Ok(playlists)
 }
 
+/// Append the track to the end of the playlist.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn add_track_to_playlist(
     conn: &Connection,
     playlist_id: i64,
@@ -229,6 +282,11 @@ pub fn add_track_to_playlist(
     Ok(())
 }
 
+/// The playlist's tracks in their order.
+///
+/// # Errors
+///
+/// SQLite refuses the query or a row does not decode.
 pub fn get_playlist_tracks(conn: &Connection, playlist_id: i64) -> crate::Result<Vec<Track>> {
     let mut stmt = conn.prepare(concat!(
         "SELECT ",
@@ -244,6 +302,11 @@ pub fn get_playlist_tracks(conn: &Connection, playlist_id: i64) -> crate::Result
     Ok(tracks)
 }
 
+/// Rename the playlist.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
 pub fn rename_playlist(conn: &Connection, playlist_id: i64, new_name: &str) -> crate::Result<()> {
     conn.execute(
         "UPDATE playlists SET name = ?1 WHERE id = ?2",
@@ -252,6 +315,11 @@ pub fn rename_playlist(conn: &Connection, playlist_id: i64, new_name: &str) -> c
     Ok(())
 }
 
+/// Delete the playlist and its entries in one transaction.
+///
+/// # Errors
+///
+/// SQLite refuses a statement; nothing is deleted then.
 pub fn delete_playlist(conn: &Connection, playlist_id: i64) -> crate::Result<()> {
     let tx = conn.unchecked_transaction()?;
     tx.execute(
@@ -265,7 +333,8 @@ pub fn delete_playlist(conn: &Connection, playlist_id: i64) -> crate::Result<()>
 
 // These tests exercise rusqlite against an in-memory SQLite database. Miri
 // cannot execute libsqlite3 FFI, so the ordinary test gate owns this coverage.
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod tests {
     use super::*;
     use crate::db::schema;
@@ -468,7 +537,7 @@ mod playlist_atomicity_tests {
     #[test]
     fn invalid_track_rolls_back_playlist() {
         let conn = database();
-        assert!(create_playlist_with_tracks(&conn, "Failed", &[1, 999999]).is_err());
+        assert!(create_playlist_with_tracks(&conn, "Failed", &[1, 999_999]).is_err());
         assert!(get_all_playlists(&conn).unwrap().is_empty());
         let count: i64 = conn
             .query_row("SELECT COUNT(*) FROM playlist_tracks", [], |r| r.get(0))

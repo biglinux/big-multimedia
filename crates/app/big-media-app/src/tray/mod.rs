@@ -252,7 +252,7 @@ fn export_menu(
             match handle_menu_method(&items.borrow(), method, &params, &mut clicked) {
                 Ok(reply) => invocation.return_value(reply.as_ref()),
                 Err(message) => {
-                    invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", message)
+                    invocation.return_dbus_error("org.freedesktop.DBus.Error.InvalidArgs", message);
                 }
             }
             for action in clicked {

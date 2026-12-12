@@ -204,6 +204,11 @@ pub fn boot_player(resource_bundles: &[&'static [u8]]) {
     }
 }
 
+/// Register a GResource bundle compiled into the program.
+///
+/// # Panics
+///
+/// `resource_bytes` is not a compiled GResource bundle.
 pub fn register_resource_bytes(resource_bytes: &'static [u8]) {
     let resource_blob = glib::Bytes::from_static(resource_bytes);
     let resource = gio::Resource::from_data(&resource_blob).expect("Failed to load resources");

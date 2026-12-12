@@ -26,13 +26,13 @@ pub fn breadcrumb_segments(folder: &str) -> Vec<(String, String)> {
         };
         segments.push((name, current.to_string_lossy().to_string()));
 
-        if at_home || current.parent().is_none() || current == Path::new("/") {
+        if at_home || current == Path::new("/") {
             break;
         }
-        current = current
-            .parent()
-            .expect("guarded by is_none check above")
-            .to_path_buf();
+        let Some(parent) = current.parent() else {
+            break;
+        };
+        current = parent.to_path_buf();
     }
 
     segments.reverse();

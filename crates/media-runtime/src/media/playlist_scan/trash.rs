@@ -13,6 +13,10 @@ use crate::error::{Error, Result};
 const ORIGINAL_PATH: &CStr = c"trash::orig-path";
 
 /// Move `path` to the trash.
+///
+/// # Errors
+///
+/// GIO cannot move the file to the trash.
 pub fn trash_file(path: &Path) -> Result<()> {
     #[expect(
         clippy::disallowed_methods,
@@ -24,6 +28,11 @@ pub fn trash_file(path: &Path) -> Result<()> {
 
 /// Put back the item most recently trashed from `original_path`, refusing to
 /// replace a file that is there now.
+///
+/// # Errors
+///
+/// The trash cannot be read, holds no item from `original_path`, or the item
+/// cannot be moved back.
 pub fn restore_from_trash(original_path: &Path) -> Result<()> {
     let gio_error = |error: glib::Error| Error::internal(error.to_string());
     let children = gio::File::for_uri("trash:///")

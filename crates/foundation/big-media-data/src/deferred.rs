@@ -5,7 +5,7 @@
 //! a power cut is acceptable, a sync per edit is not.
 use big_os_kit::{file_io, storage};
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 /// Per-document allocation/read limit. Larger user documents need their own policy.
@@ -51,7 +51,7 @@ pub type Merge = fn(Option<&[u8]>, &[u8], Option<&[u8]>) -> Option<Vec<u8>>;
 /// Shared persistence owner. Workers retain it until completion, independent of widgets.
 #[derive(Clone)]
 pub struct Document {
-    path: Arc<PathBuf>,
+    path: Arc<Path>,
     state: Arc<Mutex<State>>,
     merge: Option<Merge>,
 }
@@ -69,8 +69,7 @@ static OBSERVED: std::sync::OnceLock<Mutex<Vec<std::sync::Weak<Mutex<State>>>>> 
 pub fn any_unsaved() -> bool {
     let refs = OBSERVED
         .get()
-        .map(|items| items.lock().unwrap_or_else(PoisonError::into_inner).clone())
-        .unwrap_or_default();
+        .map_or_default(|items| items.lock().unwrap_or_else(PoisonError::into_inner).clone());
     refs.iter()
         .filter_map(std::sync::Weak::upgrade)
         .any(|owner| {
@@ -85,7 +84,7 @@ impl Document {
         let blocked = !path.is_absolute() || expected.as_ref().is_some_and(|v| v.len() > MAX_BYTES);
         let document = Self {
             merge: None,
-            path: Arc::new(path),
+            path: Arc::from(path),
             state: Arc::new(Mutex::new(State {
                 desired: expected.clone(),
                 expected,
@@ -148,6 +147,11 @@ impl Document {
     }
     /// Record validated bytes and admit an asynchronous save. Newer edits replace
     /// only the pending bytes, never the currently running transaction's snapshot.
+    ///
+    /// # Errors
+    ///
+    /// `bytes` exceed the limit, the revision counter is exhausted, or
+    /// [`Self::retry`] fails.
     pub fn replace(&self, bytes: Vec<u8>) -> io::Result<()> {
         if bytes.len() > MAX_BYTES {
             self.reject_update();
@@ -185,6 +189,11 @@ impl Document {
 
     /// Retry a failed save. Never rebases onto an external writer's content
     /// without a [`Merge`]: a conflict then needs an explicit reload.
+    ///
+    /// # Errors
+    ///
+    /// The last update was rejected, the state on disk is blocked until a
+    /// reload, or the save cannot be queued.
     pub fn retry(&self) -> io::Result<()> {
         let settled = {
             let mut s = self.state.lock().unwrap_or_else(PoisonError::into_inner);
