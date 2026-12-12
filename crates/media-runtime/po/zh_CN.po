@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 16:21-0300\n"
+"POT-Creation-Date: 2026-12-10 19:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -403,6 +403,7 @@ msgid "Files"
 msgstr "文件"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Podcasts"
 msgstr "播客"
 
@@ -799,16 +800,6 @@ msgid "Scan incomplete"
 msgstr "扫描未完成"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "已导入 {count} 首曲目"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Library updated"
-msgstr "资料库已更新"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The operation was incomplete. Imported tracks were kept; check the folder "
 "and try again."
@@ -827,6 +818,12 @@ msgstr "无法更改播放列表。已保留之前的播放列表。"
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "无法打开播放列表。请重试。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#, rust-format
+msgid "{count} track imported"
+msgid_plural "{count} tracks imported"
+msgstr[0] "已导入 {count} 首曲目"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -920,6 +917,8 @@ msgid "Add Folder"
 msgstr "添加文件夹"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Select Music Folder"
 msgstr "选择音乐文件夹"
 
@@ -968,8 +967,9 @@ msgid ""
 msgstr "• 使用“文件”标签页可播放任意文件夹中的文件，无需将其添加到资料库"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add Music Folder…"
-msgstr "添加音乐文件夹…"
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose Folder…"
+msgstr "选择文件夹…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -988,8 +988,8 @@ msgid "No Music Yet"
 msgstr "尚无音乐"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add the folder where you keep your music."
-msgstr "添加存放音乐的文件夹。"
+msgid "Songs from the folders you choose appear here."
+msgstr "您选择的文件夹中的歌曲会显示在这里。"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1119,18 +1119,6 @@ msgid_plural "{count} tracks · {duration}"
 msgstr[0] "{count} 首曲目 · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drag and drop files to create a playlist"
-msgstr "拖放文件以创建播放列表"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Use the Music tab on the left to browse your library"
-msgstr "使用左侧的“音乐”标签页浏览您的资料库"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Explore Radio and Podcasts in the sidebar tabs"
-msgstr "在侧边栏标签页中探索电台和播客"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -1202,12 +1190,16 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "在左侧选择一个播客，即可将其单集加入队列。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop Tracks Here"
-msgstr "将曲目拖放到此处"
+msgid "Play All"
+msgstr "全部播放"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or double-click a track in the library, or select it and press Return."
-msgstr "或者在资料库中双击曲目，或选中曲目后按回车键。"
+msgid "Or drag music into this window."
+msgstr "或将音乐拖到此窗口。"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "从音乐库中选择一首歌曲"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listening to the radio"
@@ -1222,21 +1214,39 @@ msgid "Play the List"
 msgstr "播放此列表"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Welcome to Big Audio Player"
-msgstr "欢迎使用 Big Audio Player"
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "找到 {count} 首歌曲"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"在您的“{folder}”文件夹中。使用它，您的音乐就会一直显示在这里；也可以打开几个"
+"文件立即收听。"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "使用“{folder}”文件夹"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "您的音乐在哪里？"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid ""
-"Open music files to play them now, or add your music folder in the Music "
-"tab.\n"
-"Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
 msgstr ""
-"打开音乐文件即可立即播放，或在“音乐”标签页中添加您的音乐文件夹。\n"
-"支持的格式：MP3、FLAC、OGG、M4A、OPUS、WAV 等。"
+"选择您存放音乐的文件夹，音乐就会一直显示在这里；也可以打开几个文件立即收听。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "打开文件"
+msgid "Open Files…"
+msgstr "打开文件…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open Audio Files"
@@ -1248,8 +1258,8 @@ msgid "Audio Files"
 msgstr "音频文件"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick Tips"
-msgstr "快速提示"
+msgid "Listen to Radio"
+msgstr "收听电台"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Remove from Queue"
@@ -1395,6 +1405,10 @@ msgstr "正在加载单集…"
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "正在加载…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+msgid "Drop to Play"
+msgstr "松开以播放"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -5774,6 +5788,48 @@ msgstr "编辑片段时间"
 msgid "Remove this cut"
 msgstr "移除此片段"
 
+#~ msgid "Library updated"
+#~ msgstr "资料库已更新"
+
+#~ msgid "Drop Tracks Here"
+#~ msgstr "将曲目拖放到此处"
+
+#~ msgid ""
+#~ "Or double-click a track in the library, or select it and press Return."
+#~ msgstr "或者在资料库中双击曲目，或选中曲目后按回车键。"
+
+#~ msgid "Add Music Folder…"
+#~ msgstr "添加音乐文件夹…"
+
+#~ msgid "Add the folder where you keep your music."
+#~ msgstr "添加存放音乐的文件夹。"
+
+#~ msgid "Drag and drop files to create a playlist"
+#~ msgstr "拖放文件以创建播放列表"
+
+#~ msgid "Use the Music tab on the left to browse your library"
+#~ msgstr "使用左侧的“音乐”标签页浏览您的资料库"
+
+#~ msgid "Explore Radio and Podcasts in the sidebar tabs"
+#~ msgstr "在侧边栏标签页中探索电台和播客"
+
+#~ msgid "Welcome to Big Audio Player"
+#~ msgstr "欢迎使用 Big Audio Player"
+
+#~ msgid ""
+#~ "Open music files to play them now, or add your music folder in the Music "
+#~ "tab.\n"
+#~ "Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+#~ msgstr ""
+#~ "打开音乐文件即可立即播放，或在“音乐”标签页中添加您的音乐文件夹。\n"
+#~ "支持的格式：MP3、FLAC、OGG、M4A、OPUS、WAV 等。"
+
+#~ msgid "Open Files"
+#~ msgstr "打开文件"
+
+#~ msgid "Quick Tips"
+#~ msgstr "快速提示"
+
 #~ msgid "Smartphone"
 #~ msgstr "智能手机"
 
@@ -6573,9 +6629,6 @@ msgstr "移除此片段"
 
 #~ msgid "Podcast"
 #~ msgstr "播客"
-
-#~ msgid "or use ＋ to add from the library"
-#~ msgstr "或使用 ＋ 从资料库添加"
 
 #~ msgid "Screenshot queue is full; wait for pending captures"
 #~ msgstr "截图队列已满；请等待待处理的截图完成"

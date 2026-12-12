@@ -145,10 +145,9 @@ pub(crate) fn add_files(state: &Rc<BrowserState>) {
             if added.is_empty() {
                 return;
             }
-            state
+            let _ = state
                 .sender
-                .output(VideoBrowserSidebarOutput::Enqueue(added))
-                .ok();
+                .output(VideoBrowserSidebarOutput::Enqueue(added));
         },
     );
 }

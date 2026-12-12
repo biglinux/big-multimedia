@@ -441,7 +441,7 @@ fn track_items(
             );
         }
         let accessible_name = if detail.is_empty() {
-            name.clone()
+            name
         } else {
             format!("{name}, {detail}")
         };

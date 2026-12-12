@@ -418,14 +418,19 @@ paned > separator {
     }
 }
 
-/* ─── Audio welcome / empty-playlist state ─── */
-.audio-welcome {
-    padding: 32px 24px;
+/* What dropping on the empty queue does, over the page it covers. */
+.drop-page {
+    background-color: @window_bg_color;
+    background-image: linear-gradient(alpha(@accent_bg_color, 0.08), alpha(@accent_bg_color, 0.08));
 }
 
-.audio-welcome .title-2 {
-    font-weight: 600;
-    margin-bottom: 2px;
+/* The queue while files are dragged over it. */
+.queue-content:drop(active) {
+    outline: 2px dashed @accent_bg_color;
+    outline-offset: -12px;
+    background: alpha(@accent_bg_color, 0.08);
+    /* The dashed line replaces the theme's solid drop line. */
+    box-shadow: none;
 }
 
 /* Card over the list while a radio station plays. */

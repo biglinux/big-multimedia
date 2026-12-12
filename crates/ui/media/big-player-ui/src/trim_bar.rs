@@ -16,7 +16,7 @@ use big_media_widgets::input::button_content::{BigButtonContentSpec, build_butto
 use crate::cut_list::{Cut, CutList};
 
 /// The words of a [`TrimBar`], in the player's language.
-#[allow(missing_docs)]
+#[expect(missing_docs, reason = "each field is named for the text it holds")]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TrimBarLabels {
     pub mark: String,

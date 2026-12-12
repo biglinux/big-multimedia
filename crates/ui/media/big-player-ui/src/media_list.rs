@@ -240,7 +240,7 @@ impl MediaListView {
     /// Set the now-playing id and refresh the highlight on the realized rows
     /// only (no rebuild, no full-tree walk).
     pub fn set_now_playing(&self, id: &str) {
-        *self.now_playing.borrow_mut() = id.to_owned();
+        id.clone_into(&mut self.now_playing.borrow_mut());
         for row in realized_rows(&self.widget) {
             let playing = !id.is_empty() && row.widget_name() == id;
             toggle_class(&row, NOW_PLAYING_CLASS, playing);

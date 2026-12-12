@@ -40,7 +40,10 @@ pub(super) fn build_seek_preview(anchor: &gtk::Widget) -> (gtk::Popover, gtk::Pi
 /// hides it.
 // Nine unrelated GTK handles + shared state cells; bundling them into a struct
 // would only rename the fan-out, not reduce it.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each argument is a widget or state the hover reaches"
+)]
 pub(super) fn wire_seek_hover(
     anchor: &gtk::Widget,
     popover: &gtk::Popover,

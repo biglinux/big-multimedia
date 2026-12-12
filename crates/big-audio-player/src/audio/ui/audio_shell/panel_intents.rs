@@ -54,14 +54,7 @@ impl AudioShell {
             LibraryPanelOutput::CreatePlaylistWithTrack { name, track_id } => {
                 self.create_playlist_with_track(name, track_id, sender);
             }
-            LibraryPanelOutput::AddWatchFolder { path } => {
-                match path.to_str() {
-                    Some(path) => self.scan_folder(path.to_owned(), sender),
-                    None => self.notify(&i18n(
-                        "This folder name cannot yet be stored in the library. No path was changed or imported.",
-                    )),
-                }
-            }
+            LibraryPanelOutput::AddWatchFolder { path } => self.add_music_folder(&path, sender),
             LibraryPanelOutput::ReviewUnavailable => {
                 if let Some(parent) = self.window()
                     && let Some(db) = self.writer()
@@ -155,6 +148,17 @@ impl AudioShell {
             PlaylistPanelOutput::DropPaths { insert_pos, paths } => {
                 self.resolve_and_insert(insert_pos, paths, sender);
             }
+            PlaylistPanelOutput::AddMusicFolder(path) => self.add_music_folder(&path, sender),
+            PlaylistPanelOutput::ShowTab(page) => self.view_stack.set_visible_child_name(page),
+            PlaylistPanelOutput::WelcomeShown(shown) => {
+                self.library.emit(LibraryPanelInput::SetWelcomeShown(shown));
+            }
+            PlaylistPanelOutput::PlayAll => self.resolve_node_and_enqueue(
+                big_player_ui::browser_node::BrowserNodeKind::All as u32,
+                String::new(),
+                String::new(),
+                sender,
+            ),
             PlaylistPanelOutput::OpenFiles(paths) => {
                 self.resolve_and_insert(self.queue.len(), paths, sender);
             }
@@ -165,6 +169,19 @@ impl AudioShell {
             PlaylistPanelOutput::DownloadEpisodes(episodes) => {
                 self.download_episodes(episodes, sender);
             }
+        }
+    }
+
+    /// Watch `folder` and scan it into the library, shown on the Music page.
+    fn add_music_folder(&self, folder: &Path, sender: &ComponentSender<Self>) {
+        match folder.to_str() {
+            Some(folder) => {
+                self.view_stack.set_visible_child_name("music");
+                self.scan_folder(folder.to_owned(), sender);
+            }
+            None => self.notify(&i18n(
+                "This folder name cannot yet be stored in the library. No path was changed or imported.",
+            )),
         }
     }
 

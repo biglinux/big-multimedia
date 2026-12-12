@@ -251,7 +251,8 @@ pub(crate) fn watch_folder_paths_cancellable(
     Ok(result)
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod tests {
     use super::*;
     use crate::db::models::Track;

@@ -501,9 +501,9 @@ mod tests {
         };
         let changes = [
             Adjustment::SourceColors(1),
-            effects.clone(),
+            effects,
             unknown.clone(),
-            picture.clone(),
+            picture,
             speed.clone(),
             equalizer.clone(),
             Adjustment::SleepTimer(60),

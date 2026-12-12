@@ -377,9 +377,9 @@ impl BrowserState {
             let offset = self.folder_entry_count.get();
             store.splice(offset + low as u32, (high - low + 1) as u32, &rows);
         }
-        self.sender
-            .output(VideoBrowserSidebarOutput::MoveEntry { path, to })
-            .ok();
+        let _ = self
+            .sender
+            .output(VideoBrowserSidebarOutput::MoveEntry { path, to });
     }
 
     /// Re-run the active view filter (after a chip or search change).
@@ -559,9 +559,9 @@ impl BrowserState {
                 self.current_path.replace(Some(path));
                 self.recompute_pos();
                 self.update_highlight();
-                self.sender
-                    .output(VideoBrowserSidebarOutput::PlayFromList { paths, start: idx })
-                    .ok();
+                let _ = self
+                    .sender
+                    .output(VideoBrowserSidebarOutput::PlayFromList { paths, start: idx });
             }
         }
     }

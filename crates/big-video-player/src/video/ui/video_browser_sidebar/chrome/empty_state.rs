@@ -18,10 +18,9 @@ pub(crate) fn build_playlist_empty_state(state: &Rc<BrowserState>) {
     let folder = pill_button(&i18n("Choose From a Folder"), &["pill"], {
         let state = state.clone();
         move || {
-            state
+            let _ = state
                 .sender
-                .output(VideoBrowserSidebarOutput::ShowTab(SidebarMode::Files))
-                .ok();
+                .output(VideoBrowserSidebarOutput::ShowTab(SidebarMode::Files));
         }
     });
     build_status_page(

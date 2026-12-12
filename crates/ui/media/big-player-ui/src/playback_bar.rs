@@ -147,7 +147,7 @@ pub struct AudioPlaybackBar {
     /// Guards programmatic toggle/slider updates from re-emitting intents.
     updating: Rc<Cell<bool>>,
     /// Hover popovers kept alive for the lifetime of the bar.
-    _popovers: Vec<gtk::Popover>,
+    popovers: Vec<gtk::Popover>,
 }
 
 /// Map a [`RepeatMode`] to its toggle (active, icon-name) indicator pair.
@@ -249,7 +249,7 @@ impl Component for AudioPlaybackBar {
                 volume_scale,
                 pc_volume_scale,
                 updating,
-                _popovers: popovers,
+                popovers,
             },
             widgets: (),
         }
@@ -352,9 +352,9 @@ impl Component for AudioPlaybackBar {
                 };
                 // The volume popover's heading is its content's first child.
                 if let Some(title) = self
-                    ._popovers
+                    .popovers
                     .first()
-                    .and_then(|popover| popover.child())
+                    .and_then(gtk::Popover::child)
                     .and_then(|content| content.first_child())
                     .and_downcast::<gtk::Label>()
                 {

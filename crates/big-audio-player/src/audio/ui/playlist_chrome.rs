@@ -13,37 +13,14 @@ use big_media_widgets::layout::{
 use gtk::gio;
 use relm4::ComponentSender;
 
-use crate::i18n::i18n;
+use crate::i18n::{i18n, ni18n};
 
 use super::playlist_library_dialog::save_queue_prompt_spec;
-use super::playlist_panel::{PlaylistPanel, PlaylistPanelOutput};
+use super::playlist_panel::{FoundMusic, PlaylistPanel, PlaylistPanelOutput};
 use big_player_ui::radio_panel::RADIO_ICON;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct WelcomeTipSpec {
-    icon_name: &'static str,
-    text: String,
-}
 
 fn should_emit_open_audio_paths(file_paths: &[String]) -> bool {
     !file_paths.is_empty()
-}
-
-fn welcome_tip_specs() -> Vec<WelcomeTipSpec> {
-    vec![
-        WelcomeTipSpec {
-            icon_name: "list-add-symbolic",
-            text: i18n("Drag and drop files to create a playlist"),
-        },
-        WelcomeTipSpec {
-            icon_name: "emblem-music-symbolic",
-            text: i18n("Use the Music tab on the left to browse your library"),
-        },
-        WelcomeTipSpec {
-            icon_name: RADIO_ICON,
-            text: i18n("Explore Radio and Podcasts in the sidebar tabs"),
-        },
-    ]
 }
 
 /// Queue toolbar: a left-aligned header label (playlist name when empty,
@@ -224,14 +201,16 @@ fn prompt_queue_playlist_name(
 pub(super) fn build_empty_state(
     podcasts: bool,
     library_has_items: bool,
+    found_music: Option<&FoundMusic>,
+    split_view: Option<&adw::OverlaySplitView>,
     sender: &ComponentSender<PlaylistPanel>,
 ) -> gtk::Widget {
     if podcasts {
         build_podcast_hint().upcast()
     } else if library_has_items {
-        build_drop_hint().upcast()
+        build_choose_song(sender).upcast()
     } else {
-        build_welcome(sender).upcast()
+        build_welcome(found_music, split_view, sender).upcast()
     }
 }
 
@@ -245,14 +224,31 @@ fn build_podcast_hint() -> adw::StatusPage {
         .build()
 }
 
-/// Library populated but queue empty: the ways a library track gets here.
-fn build_drop_hint() -> adw::StatusPage {
+/// Library filled but queue empty: pick one song beside, or play them all.
+fn build_choose_song(sender: &ComponentSender<PlaylistPanel>) -> adw::StatusPage {
+    let play_all = gtk::Button::builder()
+        .label(i18n("Play All"))
+        .halign(gtk::Align::Center)
+        .css_classes(["pill", "suggested-action"])
+        .build();
+    let out = sender.clone();
+    play_all.connect_clicked(move |_| {
+        let _ = out.output(PlaylistPanelOutput::PlayAll);
+    });
+    let drag_hint = gtk::Label::builder()
+        .label(i18n("Or drag music into this window."))
+        .css_classes(["caption", "dimmed"])
+        .build();
+    let child = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(12)
+        .build();
+    child.append(&play_all);
+    child.append(&drag_hint);
     adw::StatusPage::builder()
-        .icon_name("list-add-symbolic")
-        .title(i18n("Drop Tracks Here"))
-        .description(i18n(
-            "Or double-click a track in the library, or select it and press Return.",
-        ))
+        .icon_name("folder-music-symbolic")
+        .title(i18n("Choose a Song from the Library"))
+        .child(&child)
         .vexpand(true)
         .build()
 }
@@ -324,57 +320,77 @@ pub(super) fn build_radio_card(sender: &ComponentSender<PlaylistPanel>) -> Radio
     }
 }
 
-/// First run (empty library + empty queue): welcome with an Open Files action
-/// (emits `OpenFiles`) and a few orientation tips.
-fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
-    let container = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .halign(gtk::Align::Center)
-        .valign(gtk::Align::Center)
-        .spacing(6)
-        .vexpand(true)
-        .build();
-    container.add_css_class("audio-welcome");
+/// First run (empty library and empty queue): the music folder found on this
+/// computer, or a question for it, and the other ways to start listening.
+fn build_welcome(
+    found: Option<&FoundMusic>,
+    split_view: Option<&adw::OverlaySplitView>,
+    sender: &ComponentSender<PlaylistPanel>,
+) -> adw::StatusPage {
+    let (title, description, choose_label) = match found {
+        Some(found) => {
+            let folder = found.folder.file_name().map_or_else(
+                || found.folder.to_string_lossy().into_owned(),
+                |name| name.to_string_lossy().into_owned(),
+            );
+            (
+                ni18n(
+                    "We Found {count} Song",
+                    "We Found {count} Songs",
+                    found.songs,
+                )
+                .replace("{count}", &found.songs.to_string()),
+                i18n(
+                    "In your {folder} folder. Use it so your music always shows up here, \
+                     or open a few files to listen now.",
+                )
+                .replace("{folder}", &folder),
+                i18n("Use the {folder} Folder").replace("{folder}", &folder),
+            )
+        }
+        None => (
+            i18n("Where Is Your Music?"),
+            i18n(
+                "Choose the folder where you keep your music so it always shows up here, \
+                 or open a few files to listen now.",
+            ),
+            i18n("Choose Folder…"),
+        ),
+    };
 
-    let icon = gtk::Image::builder()
-        .icon_name("emblem-music-symbolic")
-        .pixel_size(64)
-        .margin_bottom(8)
+    let choose = gtk::Button::builder()
+        .label(&choose_label)
+        .css_classes(["pill", "suggested-action"])
         .build();
-    icon.add_css_class("dim-label");
-    container.append(&icon);
-
-    let title = gtk::Label::builder()
-        .label(i18n("Welcome to Big Audio Player"))
-        .halign(gtk::Align::Center)
-        .build();
-    title.add_css_class("title-2");
-    container.append(&title);
-
-    let subtitle = gtk::Label::builder()
-        .label(i18n(
-            "Open music files to play them now, or add your music folder in the Music tab.\n\
-             Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more.",
-        ))
-        .wrap(true)
-        .justify(gtk::Justification::Center)
-        .halign(gtk::Align::Center)
-        .max_width_chars(48)
-        .margin_top(4)
-        .build();
-    subtitle.add_css_class("body");
-    container.append(&subtitle);
-
-    let open_files_button = build_button(
-        &BigButtonContentSpec::new("document-open-symbolic", i18n("Open Files"))
-            .accessible_label(i18n("Open Files"))
-            .css_classes(["suggested-action", "pill"]),
-    );
-    open_files_button.set_halign(gtk::Align::Center);
-    open_files_button.set_margin_top(18);
     {
         let out = sender.clone();
-        open_files_button.connect_clicked(move |button| {
+        let folder = found.map(|found| found.folder.clone());
+        choose.connect_clicked(move |button| {
+            if let Some(folder) = &folder {
+                let _ = out.output(PlaylistPanelOutput::AddMusicFolder(folder.clone()));
+                return;
+            }
+            let parent = button.root().and_downcast::<gtk::Window>();
+            let out = out.clone();
+            file_dialog::present(
+                parent.as_ref(),
+                FileRequest::select_folder().titled(i18n("Select Music Folder")),
+                move |answer| {
+                    if let Some(path) = file_dialog::local_path(answer) {
+                        let _ = out.output(PlaylistPanelOutput::AddMusicFolder(path));
+                    }
+                },
+            );
+        });
+    }
+
+    let open_files = gtk::Button::builder()
+        .label(i18n("Open Files…"))
+        .css_classes(["pill"])
+        .build();
+    {
+        let out = sender.clone();
+        open_files.connect_clicked(move |button| {
             let parent = button.root().and_downcast::<gtk::Window>();
             let out = out.clone();
             file_dialog::present_multiple(
@@ -386,63 +402,84 @@ fn build_welcome(sender: &ComponentSender<PlaylistPanel>) -> gtk::Box {
                         big_media_components::media::files::AUDIO_EXTENSIONS,
                     ),
                 move |answer| {
-                    let paths = file_dialog::local_paths(answer);
-                    if paths.is_empty() {
-                        return;
-                    }
-                    let strs: Vec<String> = paths
+                    let paths: Vec<String> = file_dialog::local_paths(answer)
                         .into_iter()
-                        .map(|p| p.to_string_lossy().into_owned())
+                        .map(|path| path.to_string_lossy().into_owned())
                         .collect();
-                    if should_emit_open_audio_paths(&strs) {
-                        let _ = out.output(PlaylistPanelOutput::OpenFiles(strs));
+                    if should_emit_open_audio_paths(&paths) {
+                        let _ = out.output(PlaylistPanelOutput::OpenFiles(paths));
                     }
                 },
             );
         });
     }
-    container.append(&open_files_button);
 
-    let tips_box = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
+    let actions = gtk::Box::builder()
+        .spacing(12)
         .halign(gtk::Align::Center)
-        .spacing(4)
-        .margin_top(28)
+        .build();
+    actions.append(&choose);
+    actions.append(&open_files);
+
+    let drag_hint = gtk::Label::builder()
+        .label(i18n("Or drag music into this window."))
+        .css_classes(["caption", "dimmed"])
         .build();
 
-    let tips_header = gtk::Label::builder()
-        .label(i18n("Quick Tips"))
-        .halign(gtk::Align::Start)
+    let listen_now = gtk::Box::builder()
+        .spacing(8)
+        .homogeneous(true)
+        .halign(gtk::Align::Center)
+        .margin_top(12)
         .build();
-    tips_header.add_css_class("heading");
-    tips_box.append(&tips_header);
-
-    for tip in welcome_tip_specs() {
-        let row = gtk::Box::builder()
-            .orientation(gtk::Orientation::Horizontal)
-            .spacing(8)
-            .build();
-        row.append(
-            &gtk::Image::builder()
-                .icon_name(tip.icon_name)
-                .pixel_size(16)
-                .build(),
-        );
-        let tip_label = gtk::Label::builder()
-            .label(&tip.text)
-            .wrap(true)
-            .xalign(0.0)
-            .build();
-        tip_label.add_css_class("caption");
-        row.append(&tip_label);
-        tips_box.append(&row);
+    for (icon, label, tab) in [
+        (RADIO_ICON, i18n("Listen to Radio"), "radio"),
+        (
+            "microphone-sensitivity-high-symbolic",
+            i18n("Podcasts"),
+            "podcast",
+        ),
+    ] {
+        let button = build_button(&BigButtonContentSpec::new(icon, &label));
+        let out = sender.clone();
+        let split_view = split_view.map(glib::prelude::ObjectExt::downgrade);
+        button.connect_clicked(move |_| {
+            // Shown only while the sidebar is hidden: the page opens in it.
+            if let Some(split_view) = split_view.as_ref().and_then(glib::WeakRef::upgrade) {
+                split_view.set_show_sidebar(true);
+            }
+            let _ = out.output(PlaylistPanelOutput::ShowTab(tab));
+        });
+        listen_now.append(&button);
     }
-    container.append(&tips_box);
+    // The sidebar's own tabs offer them while it shows.
+    if let Some(split_view) = split_view {
+        split_view
+            .bind_property("show-sidebar", &listen_now, "visible")
+            .invert_boolean()
+            .sync_create()
+            .build();
+    }
 
-    container
+    let child = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(12)
+        .build();
+    child.append(&actions);
+    child.append(&drag_hint);
+    child.append(&listen_now);
+
+    adw::StatusPage::builder()
+        .icon_name(crate::config::audio::ICON_NAME)
+        .title(title)
+        .description(description)
+        .child(&child)
+        .vexpand(true)
+        .build()
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod tests {
     use super::*;
 
@@ -482,27 +519,5 @@ mod tests {
         assert!(should_emit_open_audio_paths(&[
             "/music/song.flac".to_string()
         ]));
-    }
-
-    #[test]
-    fn welcome_tips_keep_order() {
-        let tips = welcome_tip_specs();
-
-        assert_eq!(
-            tips.iter()
-                .map(|tip| (tip.icon_name, tip.text.as_str()))
-                .collect::<Vec<_>>(),
-            vec![
-                (
-                    "list-add-symbolic",
-                    "Drag and drop files to create a playlist",
-                ),
-                (
-                    "emblem-music-symbolic",
-                    "Use the Music tab on the left to browse your library",
-                ),
-                (RADIO_ICON, "Explore Radio and Podcasts in the sidebar tabs",),
-            ]
-        );
     }
 }

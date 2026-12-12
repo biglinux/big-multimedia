@@ -80,7 +80,6 @@ pub fn combo_row(
 }
 
 /// Append an integer-valued [`adw::SpinRow`] over `[min, max]` with step `step`.
-#[allow(clippy::too_many_arguments)]
 pub fn spin_int_row(
     group: &adw::PreferencesGroup,
     title: &str,
@@ -96,7 +95,10 @@ pub fn spin_int_row(
 }
 
 /// Append a floating-point [`adw::SpinRow`] showing `digits` decimal places.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each argument is one property of the row"
+)]
 pub fn spin_double_row(
     group: &adw::PreferencesGroup,
     title: &str,

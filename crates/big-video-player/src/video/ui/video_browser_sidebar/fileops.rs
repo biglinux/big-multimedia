@@ -53,10 +53,9 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
         "camera-video-symbolic",
         &i18n("Send to converter"),
         |state, sel| {
-            state
+            let _ = state
                 .sender
-                .output(VideoBrowserSidebarOutput::SendToConverter(sel))
-                .ok();
+                .output(VideoBrowserSidebarOutput::SendToConverter(sel));
         },
     ));
     actions.append(&batch_button(
@@ -70,10 +69,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
         "list-add-symbolic",
         &i18n("Add to Playlist"),
         |state, sel| {
-            state
-                .sender
-                .output(VideoBrowserSidebarOutput::Enqueue(sel))
-                .ok();
+            let _ = state.sender.output(VideoBrowserSidebarOutput::Enqueue(sel));
         },
     ));
     actions.append(&batch_button(
@@ -81,10 +77,9 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
         "user-trash-symbolic",
         &i18n("Move to Trash"),
         |state, sel| {
-            state
+            let _ = state
                 .sender
-                .output(VideoBrowserSidebarOutput::TrashFiles(sel))
-                .ok();
+                .output(VideoBrowserSidebarOutput::TrashFiles(sel));
         },
     ));
 
@@ -227,26 +222,21 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
                                 old.to_string_lossy().into_owned(),
                                 dest.to_string_lossy().into_owned(),
                             );
-                            state
+                            let _ = state
                                 .sender
-                                .output(VideoBrowserSidebarOutput::Renamed(vec![renamed]))
-                                .ok();
+                                .output(VideoBrowserSidebarOutput::Renamed(vec![renamed]));
                             state.refresh_current_folder();
                             reply.close();
                         }
                         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
-                            state
-                                .sender
-                                .output(VideoBrowserSidebarOutput::Notify(i18n(
-                                    "A file with that name already exists",
-                                )))
-                                .ok();
+                            let _ = state.sender.output(VideoBrowserSidebarOutput::Notify(i18n(
+                                "A file with that name already exists",
+                            )));
                         }
                         Err(_) => {
-                            state
+                            let _ = state
                                 .sender
-                                .output(VideoBrowserSidebarOutput::Notify(i18n("Rename failed")))
-                                .ok();
+                                .output(VideoBrowserSidebarOutput::Notify(i18n("Rename failed")));
                         }
                     }
                 },
@@ -329,10 +319,9 @@ fn notify_move_failures(state: &Rc<BrowserState>, moved: usize, failed: usize) {
     )
     .replace("{failed}", &failed.to_string())
     .replace("{total}", &total.to_string());
-    state
+    let _ = state
         .sender
-        .output(VideoBrowserSidebarOutput::Notify(notification_message))
-        .ok();
+        .output(VideoBrowserSidebarOutput::Notify(notification_message));
 }
 
 impl BrowserState {

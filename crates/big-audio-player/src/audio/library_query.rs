@@ -292,7 +292,8 @@ fn build_library_tree_snapshot(
     try_build_library_tree_snapshot(conn, grouping, filter, age).expect("valid test fixture")
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
+#[cfg(not(miri))]
 mod tests {
     use super::*;
     use crate::db::queries::insert_track;

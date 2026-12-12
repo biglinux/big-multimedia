@@ -167,7 +167,7 @@ pub(super) fn show_track_context_menu(
         }
         {
             let out = sender.clone();
-            let fp = first_track.file_path.clone();
+            let fp = first_track.file_path;
             menu.append_button(i18n("Show in File Manager"), &[], move || {
                 let _ = out.output(PlaylistPanelOutput::RevealInFileManager(fp.clone()));
             });

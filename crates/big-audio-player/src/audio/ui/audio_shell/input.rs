@@ -84,6 +84,9 @@ pub enum AudioShellInput {
     /// Rebuild the library tree from the current grouping/filter/age (boot +
     /// after a grouping/search/age change).
     RebuildLibraryTree,
+    /// The first-run look for the music folder ended: the folder and its
+    /// count of audio files, `None` when it holds none or does not exist.
+    MusicFolderRead(Option<crate::audio::ui::playlist_panel::FoundMusic>),
     LibraryTreeFailed {
         generation: u64,
     },

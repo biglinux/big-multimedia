@@ -4,7 +4,7 @@
 //! How a media track is named in a menu.
 //!
 //! Pure: no I/O and no translation. Callers pass the language already named
-//! in the person's language and the words of [`TrackLabelText`].
+//! in the person's language and the words of [`TrackLabelText`](crate::track_labels::TrackLabelText).
 
 /// Translated words [`name_tracks`] uses.
 #[derive(Debug, Clone, Copy)]

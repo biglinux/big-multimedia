@@ -1,4 +1,5 @@
 use super::*;
+use crate::audio::ui::playlist_panel::FoundMusic;
 use big_media_components::media::files::is_audio_file;
 use big_media_components::playlist_order::natural_path_cmp;
 use std::sync::atomic::AtomicBool;
@@ -331,6 +332,35 @@ impl ExpandedPaths {
                 .replace("{count}", &folders.len().to_string()),
             ),
         }
+    }
+}
+
+impl AudioShell {
+    /// Count the audio files in the person's music folder off the main loop,
+    /// for the first-run welcome to offer it.
+    pub(super) fn read_music_folder(sender: &ComponentSender<Self>) {
+        let input = sender.input_sender().clone();
+        spawn_blocking_result(
+            || {
+                let folder = super::sources::music_dir()?;
+                let mut songs = 0_u64;
+                let walked = crate::library::scanner::visit_audio_files_cancellable(
+                    &folder.to_string_lossy(),
+                    &AtomicBool::new(false),
+                    |_| {
+                        songs += 1;
+                        Ok(())
+                    },
+                );
+                if let Err(error) = walked {
+                    log::warn!("the music folder was read in part: {error}");
+                }
+                (songs > 0).then_some(FoundMusic { folder, songs })
+            },
+            move |found| {
+                let _ = input.send(AudioShellInput::MusicFolderRead(found));
+            },
+        );
     }
 }
 

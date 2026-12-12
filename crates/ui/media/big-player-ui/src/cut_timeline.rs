@@ -253,7 +253,6 @@ pub fn wire_cut_timeline_interaction(
         });
     }
     {
-        let drag_state = drag_state.clone();
         let cut_segments = cut_segments.clone();
         let on_segment_adjusted = on_segment_adjusted.clone();
         drag.connect_drag_end(move |gesture, _, _| {

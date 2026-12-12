@@ -7,10 +7,10 @@
 //! track#/disc#/comment) plus an optional MusicBrainz lookup button.
 //!
 //! Push model: the dialog never touches the DB, mpv, or network. Save emits
-//! [`LibraryPanelOutput::WriteTags`]; the shell does the off-thread file write +
+//! [`LibraryPanelOutput::WriteTags`](crate::audio::ui::library_panel::LibraryPanelOutput::WriteTags); the shell does the off-thread file write +
 //! DB row update + queue/view refresh. The MusicBrainz button emits
-//! [`LibraryPanelOutput::MusicBrainzLookup`]; the shell does the blocking lookup
-//! and pushes the result back through [`LibraryPanelInput::MusicBrainzLookupResolved`].
+//! [`LibraryPanelOutput::MusicBrainzLookup`](crate::audio::ui::library_panel::LibraryPanelOutput::MusicBrainzLookup); the shell does the blocking lookup
+//! and pushes the result back through [`LibraryPanelInput::MusicBrainzLookupResolved`](crate::audio::ui::library_panel::LibraryPanelInput::MusicBrainzLookupResolved).
 //! The art read still runs off-thread.
 
 mod spec;

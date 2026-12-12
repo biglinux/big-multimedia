@@ -78,7 +78,6 @@ impl ChannelListView {
         let build_suffix = {
             let favorites = favorites.clone();
             let starrable = starrable.clone();
-            let sender = sender.clone();
             move |row: &MediaRow| -> Vec<gtk::Widget> {
                 if row.header.is_some() || row.id.is_empty() {
                     return Vec::new();

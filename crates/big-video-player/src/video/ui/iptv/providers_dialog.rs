@@ -89,7 +89,6 @@ pub(super) fn present_providers_dialog(
 
     rebuild_list(&list, &store, &keyring_note);
 
-    let sender = sender.clone();
     dialog.connect_closed(move |_| {
         let _ = sender
             .input_sender()

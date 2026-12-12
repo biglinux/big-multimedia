@@ -248,7 +248,7 @@ impl Component for VideoControlsBar {
         {
             let sender = sender.clone();
             position_button.connect_clicked(move |_| {
-                sender.output(VideoControlsBarOutput::GotoTimeClicked).ok();
+                let _ = sender.output(VideoControlsBarOutput::GotoTimeClicked);
             });
         }
         seek_row.append(&position_button);
@@ -340,7 +340,7 @@ impl Component for VideoControlsBar {
         center.set_end_widget(Some(&end_widgets.end_box));
         let button_layout = ButtonLayoutWidgets {
             start_zone: start_box,
-            center_zone: controls_center.clone(),
+            center_zone: controls_center,
             end_zone: end_widgets.end_box,
             volume_box: volume_zone,
             speed_box,

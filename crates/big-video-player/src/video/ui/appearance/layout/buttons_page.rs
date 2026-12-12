@@ -4,7 +4,7 @@
 //! The video player owns only the SPEC (its 14 controls + the
 //! top/bottom bars) and the SETTINGS mapping; the editor widget is shared.
 //!
-//! The runtime applier ([`super::super::super::video_controls_bar::zones`]) reads
+//! The runtime applier (`video_controls_bar::zones`) reads
 //! the same `ui-zone-*` / `ui-show-*` keys.
 
 use std::rc::Rc;

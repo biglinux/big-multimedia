@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 16:21-0300\n"
+"POT-Creation-Date: 2026-12-10 19:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -408,6 +408,7 @@ msgid "Files"
 msgstr "Файли"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Podcasts"
 msgstr "Подкасти"
 
@@ -830,18 +831,6 @@ msgid "Scan incomplete"
 msgstr "Сканування не завершено"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "Імпортовано {count} доріжку"
-msgstr[1] "Імпортовано {count} доріжки"
-msgstr[2] "Імпортовано {count} доріжок"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Library updated"
-msgstr "Бібліотеку оновлено"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The operation was incomplete. Imported tracks were kept; check the folder "
 "and try again."
@@ -864,6 +853,14 @@ msgstr "Не вдалося змінити список відтворення. 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "Не вдалося відкрити списки відтворення. Повторіть спробу."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#, rust-format
+msgid "{count} track imported"
+msgid_plural "{count} tracks imported"
+msgstr[0] "Імпортовано {count} доріжку"
+msgstr[1] "Імпортовано {count} доріжки"
+msgstr[2] "Імпортовано {count} доріжок"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -961,6 +958,8 @@ msgid "Add Folder"
 msgstr "Додати теку"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Select Music Folder"
 msgstr "Вибір музичної теки"
 
@@ -1014,8 +1013,9 @@ msgstr ""
 "не додаючи їх до бібліотеки"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add Music Folder…"
-msgstr "Додати теку з музикою…"
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose Folder…"
+msgstr "Вибрати теку…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -1034,8 +1034,8 @@ msgid "No Music Yet"
 msgstr "Музики ще немає"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add the folder where you keep your music."
-msgstr "Додайте теку, у якій зберігається ваша музика."
+msgid "Songs from the folders you choose appear here."
+msgstr "Тут з'являться пісні з тек, які ви виберете."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1169,18 +1169,6 @@ msgstr[1] "{count} доріжки · {duration}"
 msgstr[2] "{count} доріжок · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drag and drop files to create a playlist"
-msgstr "Перетягніть файли, щоб створити список відтворення"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Use the Music tab on the left to browse your library"
-msgstr "Використовуйте вкладку «Музика» ліворуч, щоб переглядати бібліотеку"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Explore Radio and Podcasts in the sidebar tabs"
-msgstr "Відкрийте для себе радіо та подкасти на вкладках бічної панелі"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -1252,13 +1240,16 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Виберіть подкаст ліворуч, щоб поставити його випуски в чергу."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop Tracks Here"
-msgstr "Перетягніть доріжки сюди"
+msgid "Play All"
+msgstr "Відтворити все"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or double-click a track in the library, or select it and press Return."
-msgstr ""
-"Або двічі клацніть доріжку в бібліотеці чи виберіть її і натисніть Enter."
+msgid "Or drag music into this window."
+msgstr "Або перетягніть музику в це вікно."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "Виберіть пісню з бібліотеки"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listening to the radio"
@@ -1273,22 +1264,42 @@ msgid "Play the List"
 msgstr "Відтворити список"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Welcome to Big Audio Player"
-msgstr "Ласкаво просимо до Big Audio Player"
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "Знайдено {count} пісню"
+msgstr[1] "Знайдено {count} пісні"
+msgstr[2] "Знайдено {count} пісень"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"У вашій теці {folder}. Використовуйте її, щоб музика завжди була тут, або "
+"відкрийте кілька файлів, щоб послухати зараз."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "Використати теку {folder}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "Де ваша музика?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid ""
-"Open music files to play them now, or add your music folder in the Music "
-"tab.\n"
-"Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
 msgstr ""
-"Відкрийте музичні файли, щоб одразу їх відтворити, або додайте теку з "
-"музикою на вкладці «Музика».\n"
-"Підтримувані формати: MP3, FLAC, OGG, M4A, OPUS, WAV та інші."
+"Виберіть теку, де зберігаєте музику, щоб вона завжди була тут, або відкрийте "
+"кілька файлів, щоб послухати зараз."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Відкрити файли"
+msgid "Open Files…"
+msgstr "Відкрити файли…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open Audio Files"
@@ -1300,8 +1311,8 @@ msgid "Audio Files"
 msgstr "Аудіофайли"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick Tips"
-msgstr "Короткі поради"
+msgid "Listen to Radio"
+msgstr "Слухати радіо"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Remove from Queue"
@@ -1449,6 +1460,10 @@ msgstr "Завантаження випусків…"
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Завантаження…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+msgid "Drop to Play"
+msgstr "Відпустіть, щоб відтворити"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -5986,6 +6001,50 @@ msgstr "Змінити час фрагментів"
 msgid "Remove this cut"
 msgstr "Вилучити цей фрагмент"
 
+#~ msgid "Library updated"
+#~ msgstr "Бібліотеку оновлено"
+
+#~ msgid "Drop Tracks Here"
+#~ msgstr "Перетягніть доріжки сюди"
+
+#~ msgid ""
+#~ "Or double-click a track in the library, or select it and press Return."
+#~ msgstr ""
+#~ "Або двічі клацніть доріжку в бібліотеці чи виберіть її і натисніть Enter."
+
+#~ msgid "Add Music Folder…"
+#~ msgstr "Додати теку з музикою…"
+
+#~ msgid "Add the folder where you keep your music."
+#~ msgstr "Додайте теку, у якій зберігається ваша музика."
+
+#~ msgid "Drag and drop files to create a playlist"
+#~ msgstr "Перетягніть файли, щоб створити список відтворення"
+
+#~ msgid "Use the Music tab on the left to browse your library"
+#~ msgstr "Використовуйте вкладку «Музика» ліворуч, щоб переглядати бібліотеку"
+
+#~ msgid "Explore Radio and Podcasts in the sidebar tabs"
+#~ msgstr "Відкрийте для себе радіо та подкасти на вкладках бічної панелі"
+
+#~ msgid "Welcome to Big Audio Player"
+#~ msgstr "Ласкаво просимо до Big Audio Player"
+
+#~ msgid ""
+#~ "Open music files to play them now, or add your music folder in the Music "
+#~ "tab.\n"
+#~ "Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+#~ msgstr ""
+#~ "Відкрийте музичні файли, щоб одразу їх відтворити, або додайте теку з "
+#~ "музикою на вкладці «Музика».\n"
+#~ "Підтримувані формати: MP3, FLAC, OGG, M4A, OPUS, WAV та інші."
+
+#~ msgid "Open Files"
+#~ msgstr "Відкрити файли"
+
+#~ msgid "Quick Tips"
+#~ msgstr "Короткі поради"
+
 #~ msgid "Smartphone"
 #~ msgstr "Смартфон"
 
@@ -6853,9 +6912,6 @@ msgstr "Вилучити цей фрагмент"
 
 #~ msgid "Podcast"
 #~ msgstr "Подкаст"
-
-#~ msgid "or use ＋ to add from the library"
-#~ msgstr "або скористайтеся ＋, щоб додати з бібліотеки"
 
 #~ msgid "Screenshot queue is full; wait for pending captures"
 #~ msgstr "Черга знімків екрана заповнена; зачекайте на завершення поточних"

@@ -96,8 +96,12 @@ pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
 /// Apply `permutation` to `playlist_entries` in place using a cycle-following swap.
 ///
 /// `permutation[i]` is the *source* index of the element that should end up
-/// at position `i`. `permutation` must be a valid permutation of
-/// `0..playlist_entries.len()`; out-of-range indices cause a panic.
+/// at position `i`.
+///
+/// # Panics
+///
+/// `permutation` is shorter than `playlist_entries` or names an index
+/// outside it.
 pub fn apply_permutation(playlist_entries: &mut [String], permutation: &[usize]) {
     assert!(
         permutation.len() >= playlist_entries.len(),

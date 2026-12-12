@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 16:21-0300\n"
+"POT-Creation-Date: 2026-12-10 19:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -404,6 +404,7 @@ msgid "Files"
 msgstr "Súbory"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Podcasts"
 msgstr "Podcasty"
 
@@ -825,18 +826,6 @@ msgid "Scan incomplete"
 msgstr "Prehľadávanie nedokončené"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "Importovaná {count} skladba"
-msgstr[1] "Importované {count} skladby"
-msgstr[2] "Importovaných {count} skladieb"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Library updated"
-msgstr "Knižnica bola aktualizovaná"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The operation was incomplete. Imported tracks were kept; check the folder "
 "and try again."
@@ -861,6 +850,14 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "Zoznamy skladieb sa nepodarilo otvoriť. Skúste to znova."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#, rust-format
+msgid "{count} track imported"
+msgid_plural "{count} tracks imported"
+msgstr[0] "Importovaná {count} skladba"
+msgstr[1] "Importované {count} skladby"
+msgstr[2] "Importovaných {count} skladieb"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -958,6 +955,8 @@ msgid "Add Folder"
 msgstr "Pridať priečinok"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Select Music Folder"
 msgstr "Vybrať priečinok s hudbou"
 
@@ -1011,8 +1010,9 @@ msgstr ""
 "pridania do knižnice"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add Music Folder…"
-msgstr "Pridať priečinok s hudbou…"
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose Folder…"
+msgstr "Vybrať priečinok…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -1031,8 +1031,8 @@ msgid "No Music Yet"
 msgstr "Zatiaľ žiadna hudba"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add the folder where you keep your music."
-msgstr "Pridajte priečinok, v ktorom máte hudbu."
+msgid "Songs from the folders you choose appear here."
+msgstr "Tu sa zobrazia skladby z priečinkov, ktoré vyberiete."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1166,18 +1166,6 @@ msgstr[1] "{count} skladby · {duration}"
 msgstr[2] "{count} skladieb · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drag and drop files to create a playlist"
-msgstr "Presunutím súborov sem vytvoríte zoznam skladieb"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Use the Music tab on the left to browse your library"
-msgstr "Knižnicu si môžete prezerať na karte Hudba vľavo"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Explore Radio and Podcasts in the sidebar tabs"
-msgstr "Preskúmajte Rádio a Podcasty na kartách v bočnom paneli"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -1249,14 +1237,16 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Vyberte podcast vľavo a jeho epizódy sa zaradia do fronty."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop Tracks Here"
-msgstr "Sem presuňte skladby"
+msgid "Play All"
+msgstr "Prehrať všetko"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or double-click a track in the library, or select it and press Return."
-msgstr ""
-"Alebo na skladbu v knižnici dvakrát kliknite, prípadne ju vyberte a stlačte "
-"Enter."
+msgid "Or drag music into this window."
+msgstr "Alebo presuňte hudbu do tohto okna."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "Vyberte skladbu z knižnice"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listening to the radio"
@@ -1271,22 +1261,42 @@ msgid "Play the List"
 msgstr "Prehrať zoznam"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Welcome to Big Audio Player"
-msgstr "Víta vás Big Audio Player"
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "Našli sme {count} skladbu"
+msgstr[1] "Našli sme {count} skladby"
+msgstr[2] "Našli sme {count} skladieb"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"Vo vašom priečinku {folder}. Použite ho, aby sa vaša hudba vždy zobrazovala "
+"tu, alebo otvorte niekoľko súborov a počúvajte hneď."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "Použiť priečinok {folder}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "Kde máte hudbu?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid ""
-"Open music files to play them now, or add your music folder in the Music "
-"tab.\n"
-"Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
 msgstr ""
-"Otvorte hudobné súbory a hneď ich prehrajte, alebo pridajte svoj hudobný "
-"priečinok na karte Hudba.\n"
-"Podporované formáty: MP3, FLAC, OGG, M4A, OPUS, WAV a ďalšie."
+"Vyberte priečinok, kde máte hudbu, aby sa vždy zobrazovala tu, alebo otvorte "
+"niekoľko súborov a počúvajte hneď."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Otvoriť súbory"
+msgid "Open Files…"
+msgstr "Otvoriť súbory…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open Audio Files"
@@ -1298,8 +1308,8 @@ msgid "Audio Files"
 msgstr "Zvukové súbory"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick Tips"
-msgstr "Rýchle tipy"
+msgid "Listen to Radio"
+msgstr "Počúvať rádio"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Remove from Queue"
@@ -1447,6 +1457,10 @@ msgstr "Načítavajú sa epizódy…"
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Načítava sa…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+msgid "Drop to Play"
+msgstr "Pustite na prehratie"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -5979,6 +5993,51 @@ msgstr "Upraviť časy strihov"
 msgid "Remove this cut"
 msgstr "Odstrániť tento strih"
 
+#~ msgid "Library updated"
+#~ msgstr "Knižnica bola aktualizovaná"
+
+#~ msgid "Drop Tracks Here"
+#~ msgstr "Sem presuňte skladby"
+
+#~ msgid ""
+#~ "Or double-click a track in the library, or select it and press Return."
+#~ msgstr ""
+#~ "Alebo na skladbu v knižnici dvakrát kliknite, prípadne ju vyberte a "
+#~ "stlačte Enter."
+
+#~ msgid "Add Music Folder…"
+#~ msgstr "Pridať priečinok s hudbou…"
+
+#~ msgid "Add the folder where you keep your music."
+#~ msgstr "Pridajte priečinok, v ktorom máte hudbu."
+
+#~ msgid "Drag and drop files to create a playlist"
+#~ msgstr "Presunutím súborov sem vytvoríte zoznam skladieb"
+
+#~ msgid "Use the Music tab on the left to browse your library"
+#~ msgstr "Knižnicu si môžete prezerať na karte Hudba vľavo"
+
+#~ msgid "Explore Radio and Podcasts in the sidebar tabs"
+#~ msgstr "Preskúmajte Rádio a Podcasty na kartách v bočnom paneli"
+
+#~ msgid "Welcome to Big Audio Player"
+#~ msgstr "Víta vás Big Audio Player"
+
+#~ msgid ""
+#~ "Open music files to play them now, or add your music folder in the Music "
+#~ "tab.\n"
+#~ "Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+#~ msgstr ""
+#~ "Otvorte hudobné súbory a hneď ich prehrajte, alebo pridajte svoj hudobný "
+#~ "priečinok na karte Hudba.\n"
+#~ "Podporované formáty: MP3, FLAC, OGG, M4A, OPUS, WAV a ďalšie."
+
+#~ msgid "Open Files"
+#~ msgstr "Otvoriť súbory"
+
+#~ msgid "Quick Tips"
+#~ msgstr "Rýchle tipy"
+
 #~ msgid "Smartphone"
 #~ msgstr "Smartfón"
 
@@ -6845,9 +6904,6 @@ msgstr "Odstrániť tento strih"
 
 #~ msgid "Podcast"
 #~ msgstr "Podcast"
-
-#~ msgid "or use ＋ to add from the library"
-#~ msgstr "alebo pridajte z knižnice pomocou ＋"
 
 #~ msgid "Screenshot queue is full; wait for pending captures"
 #~ msgstr ""

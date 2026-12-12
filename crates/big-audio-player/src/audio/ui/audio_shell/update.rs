@@ -123,28 +123,29 @@ impl AudioShell {
                 // An import changes which tracks a playlist can offer, so the
                 // open dialog goes stale exactly as it does after `ScanFinished`.
                 self.refresh_playlist_dialog_entries(&sender);
-                // The bar has room for two short lines; the dialog says the rest.
+                // A clean import shows in the library itself, so it clears the
+                // "Scanning" line; the bar keeps a short line for a scan that
+                // did not end well.
                 let status = if report.cancelled {
                     i18n("Scan cancelled")
                 } else if report.failed {
                     i18n("Scan incomplete")
                 } else {
-                    ni18n(
-                        "{count} track imported",
-                        "{count} tracks imported",
-                        report.imported as u64,
-                    )
-                    .replace("{count}", &report.imported.to_string())
+                    String::new()
                 };
                 self.playback_bar
                     .emit(AudioPlaybackBarInput::SetStatus(status));
             }
             AudioShellInput::ScanFinished(complete) => {
-                self.playback_bar.emit(AudioPlaybackBarInput::SetStatus(if complete {
-                    i18n("Library updated")
+                let status = if complete {
+                    String::new()
                 } else {
-                    i18n("The operation was incomplete. Imported tracks were kept; check the folder and try again.")
-                }));
+                    i18n(
+                        "The operation was incomplete. Imported tracks were kept; check the folder and try again.",
+                    )
+                };
+                self.playback_bar
+                    .emit(AudioPlaybackBarInput::SetStatus(status));
                 self.rebuild_library_tree(&sender);
                 self.refresh_playlist_dialog_entries(&sender);
             }
@@ -184,7 +185,14 @@ impl AudioShell {
                     });
                     self.playlist
                         .emit(PlaylistPanelInput::SetLibraryHasItems(has_items));
+                    if !has_items && !self.music_folder_read {
+                        self.music_folder_read = true;
+                        Self::read_music_folder(&sender);
+                    }
                 }
+            }
+            AudioShellInput::MusicFolderRead(found) => {
+                self.playlist.emit(PlaylistPanelInput::SetFoundMusic(found));
             }
             AudioShellInput::PlaylistMutationFinished(success) => {
                 if success {

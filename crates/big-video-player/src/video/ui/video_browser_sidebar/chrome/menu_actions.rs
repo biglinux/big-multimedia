@@ -27,10 +27,9 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
         {
             let state = state.clone();
             move |on| {
-                state
+                let _ = state
                     .sender
-                    .output(VideoBrowserSidebarOutput::SetShuffle(on))
-                    .ok();
+                    .output(VideoBrowserSidebarOutput::SetShuffle(on));
             }
         },
     );
@@ -46,10 +45,9 @@ pub(crate) fn install_menu_actions(state: &Rc<BrowserState>, group: &gio::Simple
         move |action, target| {
             if let Some(mode) = target.and_then(glib::Variant::get::<String>) {
                 action.set_state(&mode.to_variant());
-                state
+                let _ = state
                     .sender
-                    .output(VideoBrowserSidebarOutput::SetLoopMode(mode))
-                    .ok();
+                    .output(VideoBrowserSidebarOutput::SetLoopMode(mode));
             }
         }
     });
@@ -172,7 +170,7 @@ fn clear_playlist(state: &Rc<BrowserState>) {
     state.queue.replace(Vec::new());
     state.recompute_pos();
     state.rebuild();
-    state.sender.output(VideoBrowserSidebarOutput::Clear).ok();
+    let _ = state.sender.output(VideoBrowserSidebarOutput::Clear);
 }
 
 /// Save the current play queue to an `.m3u8` (overflow menu action).
@@ -215,11 +213,9 @@ fn load_playlist_file(state: &Rc<BrowserState>) {
             let Some(path) = file_dialog::local_path(answer) else {
                 return;
             };
-            sender
-                .output(VideoBrowserSidebarOutput::OpenPlaylist(
-                    path.to_string_lossy().into_owned(),
-                ))
-                .ok();
+            let _ = sender.output(VideoBrowserSidebarOutput::OpenPlaylist(
+                path.to_string_lossy().into_owned(),
+            ));
         },
     );
 }

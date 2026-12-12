@@ -1,9 +1,23 @@
 //! Progress reflects committed imports; closing the dialog requests cancellation.
+//! A scan that ends cleanly within a second shows nothing, as the library
+//! filling in says it; one that runs longer shows its progress and closes on
+//! a clean end; a skip, a failure or a cancellation stays on screen.
 use crate::audio::library_scan_engine::ScanControl;
 use crate::i18n::i18n;
 use adw::prelude::*;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use std::sync::{Arc, atomic::Ordering};
+
+/// Wait before showing a scan, so a quick clean one never flashes a dialog.
+const SHOW_AFTER: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// The scan finished with every file imported: nothing to report.
+fn ended_clean(control: &ScanControl) -> bool {
+    control.finished.load(Ordering::Acquire)
+        && !control.cancelled.load(Ordering::Acquire)
+        && !control.failed.load(Ordering::Acquire)
+        && control.skipped.load(Ordering::Acquire) == 0
+}
 
 pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
     let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
@@ -84,6 +98,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
             revoke.cancelled.store(true, Ordering::Release);
         }
     });
+    let waiting = control.clone();
     let weak_status = status.downgrade();
     let weak_counts = StatLabels {
         examined: examined.downgrade(),
@@ -156,6 +171,12 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
                 i18n("Cancel Scan")
             });
             cancel.set_sensitive(finished || !cancelled);
+            if ended_clean(&control) {
+                if let Some(dialog) = dialog.upgrade() {
+                    dialog.close();
+                }
+                return glib::ControlFlow::Break;
+            }
             if finished {
                 cancel.add_css_class("suggested-action");
                 let (icon, class) = if cancelled {
@@ -191,7 +212,11 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
             big_gtk_kit::source::remove(timer);
         }
     });
-    dialog.present();
+    glib::timeout_add_local_once(SHOW_AFTER, move || {
+        if !ended_clean(&waiting) {
+            dialog.present();
+        }
+    });
 }
 
 /// One count under the status: a large number over its name.
@@ -238,5 +263,36 @@ impl StatLabels {
             imported: self.imported.upgrade()?,
             skipped: self.skipped.upgrade()?,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ended_clean;
+    use crate::audio::library_scan_engine::ScanControl;
+    use std::sync::atomic::Ordering;
+
+    /// Only a finished scan with nothing skipped, failed or cancelled passes
+    /// without a dialog.
+    #[test]
+    fn only_clean_scans_stay_silent() {
+        for (finished, cancelled, failed, skipped, clean) in [
+            (true, false, false, 0, true),
+            (false, false, false, 0, false),
+            (true, true, false, 0, false),
+            (true, false, true, 0, false),
+            (true, false, false, 2, false),
+        ] {
+            let control = ScanControl::default();
+            control.finished.store(finished, Ordering::Release);
+            control.cancelled.store(cancelled, Ordering::Release);
+            control.failed.store(failed, Ordering::Release);
+            control.skipped.store(skipped, Ordering::Release);
+            assert_eq!(
+                ended_clean(&control),
+                clean,
+                "finished={finished} cancelled={cancelled} failed={failed} skipped={skipped}"
+            );
+        }
     }
 }

@@ -1,7 +1,7 @@
 //! Grouping/age/search controls bar above the library tree (push-model).
 //!
 //! Three controls, left to right: a grouping-preset `DropDown`
-//! ([`LibraryGrouping::presets`]), an age-filter `DropDown` ([`AgeFilter::all`]),
+//! ([`LibraryGrouping::presets`](crate::audio::library_grouping::LibraryGrouping::presets)), an age-filter `DropDown` ([`AgeFilter::all`](crate::audio::library_grouping::AgeFilter::all)),
 //! and a debounced `SearchEntry`. Each emits an `Output` intent; the shell owns
 //! the query + tree rebuild; this bar never touches the DB. The grouping model
 //! ([`crate::audio::library_grouping`]) is reused; search uses GTK’s single debounce

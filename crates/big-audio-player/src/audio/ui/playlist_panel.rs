@@ -15,6 +15,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use big_media_app::mpris::PlaybackStatus;
@@ -148,6 +149,8 @@ pub enum PlaylistPanelInput {
     /// Whether the library has any tracks; picks the empty-queue placeholder
     /// (drop hint vs. first-run welcome).
     SetLibraryHasItems(bool),
+    /// The music folder the first-run welcome offers, once it has been read.
+    SetFoundMusic(Option<FoundMusic>),
     /// Restore saved column widths (`key=width,…`), pushed by the shell at
     /// construction. Suppresses the persist echo while applying.
     ApplyColumnWidths(String),
@@ -235,11 +238,29 @@ pub enum PlaylistPanelOutput {
     },
     /// First-run "Open Files" picker chose audio files; shell imports + plays.
     OpenFiles(Vec<String>),
+    /// The first-run welcome chose this folder for the library.
+    AddMusicFolder(PathBuf),
+    /// Show this sidebar page (`"radio"`, `"podcast"`).
+    ShowTab(&'static str),
+    /// Queue every library track the sidebar lists and play the first.
+    PlayAll,
+    /// The first-run welcome appeared or left; it speaks for an empty
+    /// library while it shows.
+    WelcomeShown(bool),
     /// Persist the queue column widths (`key=width,…`); the shell writes the
     /// settings key. Debounced to one emission per resize gesture.
     PersistColumnWidths(String),
     /// Play the list's current entry instead of the radio.
     PlayQueue,
+}
+
+/// The person's music folder and how many audio files it holds.
+#[derive(Clone, Debug)]
+pub struct FoundMusic {
+    /// The music folder `user-dirs.dirs` names, else `~/Music`.
+    pub folder: PathBuf,
+    /// Audio files found under it.
+    pub songs: u64,
 }
 
 /// Relm4 playlist/queue panel component.
@@ -262,6 +283,13 @@ pub struct PlaylistPanel {
     playlist_name: String,
     /// Library-has-tracks flag; picks the empty-queue placeholder variant.
     library_has_items: bool,
+    /// The music folder the welcome offers; `None` until read or when absent.
+    found_music: Option<FoundMusic>,
+    /// The window's split view; the welcome offers Radio and Podcasts while
+    /// its sidebar, which holds them, is hidden.
+    split_view: glib::WeakRef<adw::OverlaySplitView>,
+    /// The first-run welcome is on screen, as last told to the shell.
+    welcome_shown: Cell<bool>,
     /// The queue holds podcast episodes; picks the empty-queue placeholder.
     podcasts: bool,
     /// Until the saved queue arrives, an empty queue shows loading instead.
@@ -316,6 +344,17 @@ impl PlaylistPanel {
             .set_visible(!empty && !self.loading_episodes);
         // Nothing to play, save, sort out or clear in an empty list.
         self.radio_card.play_list.set_visible(!empty);
+        // The welcome names what comes next; a "Playlist" title over it names
+        // a list that does not exist yet.
+        let welcome = empty
+            && !self.restoring
+            && !self.loading_episodes
+            && !self.podcasts
+            && !self.library_has_items;
+        self.header_label.set_visible(!welcome);
+        if self.welcome_shown.replace(welcome) != welcome {
+            let _ = sender.output(PlaylistPanelOutput::WelcomeShown(welcome));
+        }
         for name in self.queue_actions.list_actions() {
             if let Some(action) = self
                 .queue_actions
@@ -338,8 +377,13 @@ impl PlaylistPanel {
             loading.set_paintable(Some(&adw::SpinnerPaintable::new(Some(&loading))));
             self.scroll.set_child(Some(&loading));
         } else if empty {
-            let placeholder =
-                playlist_chrome::build_empty_state(self.podcasts, self.library_has_items, sender);
+            let placeholder = playlist_chrome::build_empty_state(
+                self.podcasts,
+                self.library_has_items,
+                self.found_music.as_ref(),
+                self.split_view.upgrade().as_ref(),
+                sender,
+            );
             self.scroll.set_child(Some(&placeholder));
         } else {
             let view: gtk::Widget = self.list.view.clone().upcast();
@@ -517,8 +561,35 @@ impl Component for PlaylistPanel {
         root.add_top_bar(&toolbar);
         let radio_card = playlist_chrome::build_radio_card(&sender);
         let content = gtk::Overlay::new();
+        content.add_css_class("queue-content");
         content.set_child(Some(&page));
         content.add_overlay(&radio_card.root);
+        // Over an empty queue a drag says what dropping does; over the list
+        // the row it would land at says it instead.
+        let drop_page = adw::StatusPage::builder()
+            .icon_name("list-add-symbolic")
+            .title(i18n("Drop to Play"))
+            .css_classes(["drop-page"])
+            .can_target(false)
+            .visible(false)
+            .build();
+        content.add_overlay(&drop_page);
+        {
+            let motion = gtk::DropControllerMotion::new();
+            let (page, store) = (drop_page.downgrade(), store.downgrade());
+            motion.connect_enter(move |_, _, _| {
+                if let (Some(page), Some(store)) = (page.upgrade(), store.upgrade()) {
+                    page.set_visible(store.n_items() == 0);
+                }
+            });
+            let page = drop_page.downgrade();
+            motion.connect_leave(move |_| {
+                if let Some(page) = page.upgrade() {
+                    page.set_visible(false);
+                }
+            });
+            content.add_controller(motion);
+        }
         // Takes the files dropped where the list is not: its empty and
         // loading pages replace it, and the column header sits above it.
         {
@@ -544,6 +615,9 @@ impl Component for PlaylistPanel {
             playback,
             playlist_name: String::new(),
             library_has_items: false,
+            found_music: None,
+            split_view: split_view.downgrade(),
+            welcome_shown: Cell::new(false),
             podcasts: false,
             restoring: true,
             loading_episodes: false,
@@ -630,6 +704,12 @@ impl Component for PlaylistPanel {
             PlaylistPanelInput::SetLibraryHasItems(has_items) => {
                 self.library_has_items = has_items;
                 // Refresh only matters while the placeholder is visible.
+                if should_refresh_empty_placeholder(self.store.n_items()) {
+                    self.refresh_empty_state(&sender);
+                }
+            }
+            PlaylistPanelInput::SetFoundMusic(found) => {
+                self.found_music = found;
                 if should_refresh_empty_placeholder(self.store.n_items()) {
                     self.refresh_empty_state(&sender);
                 }

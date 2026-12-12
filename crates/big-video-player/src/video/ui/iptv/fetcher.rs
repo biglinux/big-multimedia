@@ -229,6 +229,11 @@ pub(super) fn fetch_text(url: &str, headers: &RequestHeaders<'_>) -> Result<Stri
 /// Resolve a provider to its channel list over the network (or local file),
 /// caching the raw playlist on success. Synchronous and blocking, reads the
 /// keyring: call from a worker thread.
+///
+/// # Errors
+///
+/// The keyring does not give the password back, the list cannot be fetched
+/// or read ([`FetchError`] says how), or it holds no channel.
 pub fn fetch_provider_channels(
     provider: &IptvProvider,
     provider_id: &str,

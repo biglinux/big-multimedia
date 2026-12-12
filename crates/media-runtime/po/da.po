@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 16:21-0300\n"
+"POT-Creation-Date: 2026-12-10 19:49-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -405,6 +405,7 @@ msgid "Files"
 msgstr "Filer"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Podcasts"
 msgstr "Podcasts"
 
@@ -823,17 +824,6 @@ msgid "Scan incomplete"
 msgstr "Scanning ikke fuldført"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "{count} nummer importeret"
-msgstr[1] "{count} numre importeret"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Library updated"
-msgstr "Biblioteket opdateret"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The operation was incomplete. Imported tracks were kept; check the folder "
 "and try again."
@@ -858,6 +848,13 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "Afspilningslister kunne ikke åbnes. Prøv igen."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#, rust-format
+msgid "{count} track imported"
+msgid_plural "{count} tracks imported"
+msgstr[0] "{count} nummer importeret"
+msgstr[1] "{count} numre importeret"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -954,6 +951,8 @@ msgid "Add Folder"
 msgstr "Tilføj mappe"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Select Music Folder"
 msgstr "Vælg musikmappe"
 
@@ -1008,8 +1007,9 @@ msgstr ""
 "tilføje dem til biblioteket"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add Music Folder…"
-msgstr "Tilføj musikmappe…"
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose Folder…"
+msgstr "Vælg mappe…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -1028,8 +1028,8 @@ msgid "No Music Yet"
 msgstr "Ingen musik endnu"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
-msgid "Add the folder where you keep your music."
-msgstr "Tilføj mappen, hvor du har din musik."
+msgid "Songs from the folders you choose appear here."
+msgstr "Sange fra de mapper, du vælger, vises her."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/view.rs
@@ -1161,18 +1161,6 @@ msgstr[0] "{count} nummer · {duration}"
 msgstr[1] "{count} numre · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drag and drop files to create a playlist"
-msgstr "Træk og slip filer for at oprette en afspilningsliste"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Use the Music tab on the left to browse your library"
-msgstr "Brug fanen Musik til venstre for at gennemse dit bibliotek"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Explore Radio and Podcasts in the sidebar tabs"
-msgstr "Udforsk Radio og Podcasts i fanerne i sidepanelet"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
@@ -1244,14 +1232,16 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Vælg en podcast til venstre for at sætte dens afsnit i kø."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Drop Tracks Here"
-msgstr "Slip numre her"
+msgid "Play All"
+msgstr "Afspil alle"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Or double-click a track in the library, or select it and press Return."
-msgstr ""
-"Eller dobbeltklik på et nummer i biblioteket, eller markér det, og tryk på "
-"Retur."
+msgid "Or drag music into this window."
+msgstr "Eller træk musik ind i dette vindue."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Choose a Song from the Library"
+msgstr "Vælg en sang fra biblioteket"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listening to the radio"
@@ -1266,22 +1256,41 @@ msgid "Play the List"
 msgstr "Afspil listen"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Welcome to Big Audio Player"
-msgstr "Velkommen til Big Audio Player"
+#, rust-format
+msgid "We Found {count} Song"
+msgid_plural "We Found {count} Songs"
+msgstr[0] "Vi fandt {count} sang"
+msgstr[1] "Vi fandt {count} sange"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid ""
+"In your {folder} folder. Use it so your music always shows up here, or open "
+"a few files to listen now."
+msgstr ""
+"I din mappe {folder}. Brug den, så din musik altid vises her, eller åbn "
+"nogle filer for at lytte nu."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, rust-format
+msgid "Use the {folder} Folder"
+msgstr "Brug mappen {folder}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Where Is Your Music?"
+msgstr "Hvor er din musik?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid ""
-"Open music files to play them now, or add your music folder in the Music "
-"tab.\n"
-"Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+"Choose the folder where you keep your music so it always shows up here, or "
+"open a few files to listen now."
 msgstr ""
-"Åbn musikfiler for at afspille dem nu, eller tilføj din musikmappe under "
-"fanen Musik.\n"
-"Understøttede formater: MP3, FLAC, OGG, M4A, OPUS, WAV og flere."
+"Vælg den mappe, hvor du har din musik, så den altid vises her, eller åbn "
+"nogle filer for at lytte nu."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files"
-msgstr "Åbn filer"
+msgid "Open Files…"
+msgstr "Åbn filer…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Open Audio Files"
@@ -1293,8 +1302,8 @@ msgid "Audio Files"
 msgstr "Lydfiler"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Quick Tips"
-msgstr "Hurtige tips"
+msgid "Listen to Radio"
+msgstr "Lyt til radio"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Remove from Queue"
@@ -1441,6 +1450,10 @@ msgstr "Indlæser afsnit…"
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Indlæser…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+msgid "Drop to Play"
+msgstr "Slip for at afspille"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -5937,6 +5950,51 @@ msgstr "Redigér kliptider"
 msgid "Remove this cut"
 msgstr "Fjern dette klip"
 
+#~ msgid "Library updated"
+#~ msgstr "Biblioteket opdateret"
+
+#~ msgid "Drop Tracks Here"
+#~ msgstr "Slip numre her"
+
+#~ msgid ""
+#~ "Or double-click a track in the library, or select it and press Return."
+#~ msgstr ""
+#~ "Eller dobbeltklik på et nummer i biblioteket, eller markér det, og tryk "
+#~ "på Retur."
+
+#~ msgid "Add Music Folder…"
+#~ msgstr "Tilføj musikmappe…"
+
+#~ msgid "Add the folder where you keep your music."
+#~ msgstr "Tilføj mappen, hvor du har din musik."
+
+#~ msgid "Drag and drop files to create a playlist"
+#~ msgstr "Træk og slip filer for at oprette en afspilningsliste"
+
+#~ msgid "Use the Music tab on the left to browse your library"
+#~ msgstr "Brug fanen Musik til venstre for at gennemse dit bibliotek"
+
+#~ msgid "Explore Radio and Podcasts in the sidebar tabs"
+#~ msgstr "Udforsk Radio og Podcasts i fanerne i sidepanelet"
+
+#~ msgid "Welcome to Big Audio Player"
+#~ msgstr "Velkommen til Big Audio Player"
+
+#~ msgid ""
+#~ "Open music files to play them now, or add your music folder in the Music "
+#~ "tab.\n"
+#~ "Supported formats: MP3, FLAC, OGG, M4A, OPUS, WAV and more."
+#~ msgstr ""
+#~ "Åbn musikfiler for at afspille dem nu, eller tilføj din musikmappe under "
+#~ "fanen Musik.\n"
+#~ "Understøttede formater: MP3, FLAC, OGG, M4A, OPUS, WAV og flere."
+
+#~ msgid "Open Files"
+#~ msgstr "Åbn filer"
+
+#~ msgid "Quick Tips"
+#~ msgstr "Hurtige tips"
+
 #~ msgid "Smartphone"
 #~ msgstr "Smartphone"
 
@@ -6805,9 +6863,6 @@ msgstr "Fjern dette klip"
 
 #~ msgid "Podcast"
 #~ msgstr "Podcast"
-
-#~ msgid "or use ＋ to add from the library"
-#~ msgstr "eller brug ＋ til at tilføje fra biblioteket"
 
 #~ msgid "Screenshot queue is full; wait for pending captures"
 #~ msgstr "Skærmbilledekøen er fuld; vent på ventende optagelser"
