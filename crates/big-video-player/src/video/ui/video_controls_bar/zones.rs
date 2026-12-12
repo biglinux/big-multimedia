@@ -144,6 +144,8 @@ pub(super) struct StartBoxWidgets {
     pub(super) speed_box: gtk::Box,
     pub(super) voice_box: gtk::Box,
     pub(super) speed_scale: gtk::Scale,
+    /// Set while the scale shows mpv's speed, so it is not written back.
+    pub(super) speed_suppress: Rc<std::cell::Cell<bool>>,
     pub(super) hover_popovers: Vec<gtk::Popover>,
     pub(super) readout_labels: [gtk::Label; 4],
     /// The player's volume, the TV's while a TV has the controls.
@@ -284,11 +286,15 @@ pub(super) fn build_start_box(
     voice_box.append(&voice_label);
     start_box.append(&voice_box);
 
+    let speed_suppress = Rc::new(std::cell::Cell::new(false));
     let (speed_popover, speed_scale) =
         build_speed_popover(&speed_box, &speed_button, &speed_label, {
             let mpv = mpv.clone();
+            let suppress = speed_suppress.clone();
             move |speed| {
-                if let Some(mpv) = mpv.borrow().as_ref() {
+                if !suppress.get()
+                    && let Some(mpv) = mpv.borrow().as_ref()
+                {
                     mpv.set_speed(speed);
                 }
             }
@@ -351,6 +357,7 @@ pub(super) fn build_start_box(
         speed_box,
         voice_box,
         speed_scale,
+        speed_suppress,
         hover_popovers: vec![
             volume.popover.clone(),
             pc_volume.popover.clone(),

@@ -151,8 +151,10 @@ pub struct VideoControlsBar {
     volume: zones::VolumeControl,
     /// The PC's own volume, shown beside the TV's while the player plays along.
     pc_volume: zones::VolumeControl,
-    /// The speed control: setting its value sets mpv's speed.
+    /// The speed control: moving it sets mpv's speed.
     speed_scale: gtk::Scale,
+    /// Set while the scale shows mpv's speed, so it is not written back.
+    speed_suppress: Rc<Cell<bool>>,
     /// Guard so programmatic scrub updates do not echo as user seek intents.
     suppress_seek: Rc<std::cell::Cell<bool>>,
     /// When the user last moved the seek bar: position ticks leave it alone
@@ -316,6 +318,7 @@ impl Component for VideoControlsBar {
             speed_box,
             voice_box,
             speed_scale,
+            speed_suppress,
             hover_popovers,
             readout_labels,
             volume,
@@ -409,6 +412,7 @@ impl Component for VideoControlsBar {
             volume,
             pc_volume,
             speed_scale,
+            speed_suppress,
             suppress_seek,
             user_seek_at,
             mpv: init.mpv,
@@ -485,7 +489,13 @@ impl Component for VideoControlsBar {
                 self.volume.scale.set_value(volume);
                 self.volume.suppress.set(false);
             }
-            VideoControlsBarInput::SetSpeed(speed) => self.speed_scale.set_value(speed),
+            VideoControlsBarInput::SetSpeed(speed) => {
+                // Shown only: a queued value written back could undo a newer
+                // key press.
+                self.speed_suppress.set(true);
+                self.speed_scale.set_value(speed);
+                self.speed_suppress.set(false);
+            }
             VideoControlsBarInput::SetMuted(muted) => {
                 self.volume.sound.show(muted, self.volume.scale.value());
             }
