@@ -277,7 +277,8 @@ fn build_welcome(
                     "In your {folder} folder. Use it so your music always shows up here, \
                      or open a few files to listen now.",
                 )
-                .replace("{folder}", &folder),
+                // The description is Pango markup; the button label is not.
+                .replace("{folder}", &gtk::glib::markup_escape_text(&folder)),
                 i18n("Use the {folder} Folder").replace("{folder}", &folder),
             )
         }
