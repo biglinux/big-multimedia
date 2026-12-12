@@ -216,7 +216,9 @@ impl AudioShell {
             .clone();
         let present = track_id.is_some();
         let operational = self.mpv.is_some();
-        let song_after_episode = self.episode_beside_songs && !self.queue.is_empty();
+        // An episode beside the songs or a station hands over to the queue's song.
+        let song_after_outside =
+            (self.episode_beside_songs || self.is_stream) && !self.queue.is_empty();
         let entry_after_current = self.queue.len() > 1
             && (self.queue.shuffle()
                 || self.queue.repeat() == RepeatMode::All
@@ -224,7 +226,7 @@ impl AudioShell {
                     .queue
                     .current_index()
                     .is_some_and(|i| i + 1 < self.queue.len()));
-        let can_next = !self.is_stream && (song_after_episode || entry_after_current);
+        let can_next = song_after_outside || (!self.is_stream && entry_after_current);
         let (title, artist, album) = if self.is_stream {
             (
                 self.radio_station_name.clone(),

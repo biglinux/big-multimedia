@@ -199,8 +199,8 @@ impl AudioShell {
         )
     }
 
-    /// Move the queue past the loaded file; false at the queue's end, where
-    /// an episode beside the songs or a station keeps playing.
+    /// Move the queue past the loaded file; false when there is nothing to
+    /// move to, and what plays keeps playing.
     pub(super) fn step_forward(&mut self) -> bool {
         let moved = step_forward(&mut self.queue, self.episode_beside_songs || self.is_stream);
         if moved {
