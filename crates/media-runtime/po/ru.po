@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 00:08-0300\n"
+"POT-Creation-Date: 2026-12-12 01:28-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6301,7 +6301,7 @@ msgstr "Проигрыватель музыки и аудио для BigLinux"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
-msgstr "аудио;музыка;проигрыватель;радио;подкасты;"
+msgstr "аудио;музыка;проигрыватель;радио;подкасты;mpris;mp3;flac;ogg;"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "Video Player"
@@ -6314,7 +6314,7 @@ msgstr "Видеопроигрыватель с аппаратным ускор�
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
-msgstr "видео;проигрыватель;фильм;тв;субтитры;"
+msgstr "видео;проигрыватель;фильм;тв;субтитры;mpv;mpris;vaapi;"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "New Window"

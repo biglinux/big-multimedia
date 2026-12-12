@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 00:08-0300\n"
+"POT-Creation-Date: 2026-12-12 01:28-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6070,7 +6070,7 @@ msgstr "适用于 BigLinux 的音乐和音频播放器"
 
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
-msgstr "音频;音乐;播放器;电台;播客;"
+msgstr "音频;音乐;播放器;电台;播客;mpris;mp3;flac;ogg;"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "Video Player"
@@ -6083,7 +6083,7 @@ msgstr "适用于 BigLinux 的硬件加速视频播放器"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
-msgstr "视频;播放器;电影;电视;字幕;"
+msgstr "视频;播放器;电影;电视;字幕;mpv;mpris;vaapi;"
 
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 msgid "New Window"
