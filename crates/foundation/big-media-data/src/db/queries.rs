@@ -68,7 +68,7 @@ pub(super) use track_columns;
 pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
     // Upsert keeps date_added across re-scans; INSERT OR REPLACE would reset it.
     // RETURNING gives the updated row's id, which last_insert_rowid() does not.
-    let id = conn.query_row(
+    let mut statement = conn.prepare(
         "INSERT INTO tracks
             (file_path, title, artist, album, album_artist, track_number, disc_number,
              year, genre, duration_secs, file_size, bitrate, sample_rate, channels,
@@ -92,27 +92,32 @@ pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
              art_hash = excluded.art_hash,
              modified_at = excluded.modified_at
          RETURNING id",
-        params![
-            t.file_path,
-            t.title,
-            t.artist,
-            t.album,
-            t.album_artist,
-            t.track_number,
-            t.disc_number,
-            t.year,
-            t.genre,
-            t.duration_secs,
-            t.file_size,
-            t.bitrate,
-            t.sample_rate,
-            t.channels,
-            t.format,
-            t.art_hash,
-            t.modified_at,
-        ],
-        |row| row.get(0),
     )?;
+    let mut rows = statement.query(params![
+        t.file_path,
+        t.title,
+        t.artist,
+        t.album,
+        t.album_artist,
+        t.track_number,
+        t.disc_number,
+        t.year,
+        t.genre,
+        t.duration_secs,
+        t.file_size,
+        t.bitrate,
+        t.sample_rate,
+        t.channels,
+        t.format,
+        t.art_hash,
+        t.modified_at,
+    ])?;
+    let id = rows
+        .next()?
+        .ok_or(rusqlite::Error::QueryReturnedNoRows)?
+        .get(0)?;
+    // The row commits, or fails to, only when the statement runs to its end.
+    while rows.next()?.is_some() {}
     Ok(id)
 }
 
@@ -491,6 +496,28 @@ mod tests {
         let mut retagged = sample_track("/music/a.mp3");
         retagged.title = Some("Retagged".into());
         assert_eq!(insert_track(&conn, &retagged).unwrap(), first);
+    }
+
+    /// Guards: concurrency: a commit refused after `RETURNING` gave the
+    /// id is reported, not lost.
+    #[test]
+    fn insert_reports_refused_commit() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        let writer = Connection::open(&path).unwrap();
+        schema::run_migrations(&writer).unwrap();
+        writer.busy_timeout(std::time::Duration::ZERO).unwrap();
+        let reader = Connection::open(&path).unwrap();
+        reader
+            .execute_batch("BEGIN; SELECT count(*) FROM tracks;")
+            .unwrap();
+        assert!(insert_track(&writer, &sample_track("/music/a.mp3")).is_err());
+        reader.execute_batch("COMMIT").unwrap();
+        assert!(
+            get_track_by_path(&writer, "/music/a.mp3")
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]
