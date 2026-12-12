@@ -106,13 +106,24 @@ impl Settings {
         Self::new(crate::config::video::CONFIG_DIR)
     }
 
-    /// Stores at `~/.config/<app_name>/settings.conf`.
+    /// Stores at [`Self::file_path`].
     #[must_use]
     pub fn new(app_name: &str) -> Self {
-        let Some(config_dir) = big_os_kit::settings::config_home_checked() else {
+        let Some(path) = Self::file_path(app_name) else {
             return Self::memory_only();
         };
-        Self::from_path(config_dir.join(app_name).join("settings.conf"))
+        Self::from_path(path)
+    }
+
+    /// `~/.config/<app_name>/settings.conf`, or nothing without a private
+    /// configuration directory.
+    #[must_use]
+    pub fn file_path(app_name: &str) -> Option<PathBuf> {
+        Some(
+            big_os_kit::settings::config_home_checked()?
+                .join(app_name)
+                .join("settings.conf"),
+        )
     }
 
     /// Isolated unsaved state; cannot silently fall back to a shared temp path.

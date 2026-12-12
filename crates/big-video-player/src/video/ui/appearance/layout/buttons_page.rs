@@ -87,7 +87,7 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
     OsdControl {
         id: "voice",
         label: gettext_noop("Clearer Voice"),
-        icon: "audio-input-microphone-symbolic",
+        icon: "avatar-default-symbolic",
         bar: "bottom",
         placement: ZonePlacement::Start,
         show: keys::UI_SHOW_VOICE,

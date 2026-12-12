@@ -46,12 +46,18 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
     }
 }
 
-/// [`natural_cmp`] folder by folder, so the files of a folder stay together
-/// ahead of a sibling folder whose name merely sorts between them.
+/// [`natural_cmp`] folder by folder over the files `a` and `b` name
+/// ([`big_media_engines::url::media_path`]), so the files of a folder stay
+/// together ahead of a sibling folder whose name merely sorts between them.
 #[must_use]
 pub fn natural_path_cmp(a: &str, b: &str) -> Ordering {
-    let mut left = a.split('/');
-    let mut right = b.split('/');
+    let (a_path, b_path) = (
+        big_media_engines::url::media_path(a),
+        big_media_engines::url::media_path(b),
+    );
+    let (a_name, b_name) = (a_path.to_string_lossy(), b_path.to_string_lossy());
+    let mut left = a_name.split('/');
+    let mut right = b_name.split('/');
     loop {
         match (left.next(), right.next()) {
             (None, None) => return a.cmp(b),
@@ -100,8 +106,8 @@ pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
 ///
 /// # Panics
 ///
-/// `permutation` is shorter than `playlist_entries` or names an index
-/// outside it.
+/// `permutation` is shorter than `playlist_entries`, or one of its first
+/// `playlist_entries.len()` indices is outside it.
 pub fn apply_permutation(playlist_entries: &mut [String], permutation: &[usize]) {
     assert!(
         permutation.len() >= playlist_entries.len(),
@@ -216,6 +222,10 @@ mod tests {
             paths,
             ["/m/a/x.mkv", "/m/a/y.mkv", "/m/a b/x.mkv", "/m/a2/x.mkv"]
         );
+        // A name that is not UTF-8 travels as a URI and sorts by the file it names.
+        let mut paths = vec!["/m/track 2.wav", "file:///m/track%201%FF.wav"];
+        paths.sort_by(|a, b| natural_path_cmp(a, b));
+        assert_eq!(paths, ["file:///m/track%201%FF.wav", "/m/track 2.wav"]);
     }
 
     #[test]

@@ -273,10 +273,9 @@ pub(super) fn build_start_box(
 
     // Clearer voice.
     let voice_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let voice_button = osd_button("audio-input-microphone-symbolic", &i18n("Clearer Voice"));
+    let voice_button = osd_button("avatar-default-symbolic", &i18n("Clearer Voice"));
     let voice_label = gtk::Label::builder()
-        .label("0")
-        .width_chars(6)
+        .label(i18n("Voice"))
         .xalign(0.0)
         .css_classes(["osd-value-label"])
         .build();

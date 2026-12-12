@@ -93,7 +93,10 @@ pub fn drop_text_paths(value: &glib::Value) -> Option<Vec<String>> {
 /// bytes in an older encoding: each such name becomes the one entry of its
 /// folder that reads the same, and `path` stays as it is when that is not one.
 fn recover_replaced_names(path: PathBuf) -> PathBuf {
-    let replaced = |name: &std::ffi::OsStr| name.to_string_lossy().contains('\u{fffd}');
+    // Only text Dolphin wrote holds U+FFFD; bytes that are not UTF-8 came
+    // from the file's own name.
+    let replaced =
+        |name: &std::ffi::OsStr| name.to_str().is_some_and(|name| name.contains('\u{fffd}'));
     if !replaced(path.as_os_str()) || path.exists() {
         return path;
     }
@@ -194,6 +197,11 @@ mod tests {
         )
         .unwrap();
         assert_eq!(recover_replaced_names(dragged.clone()), dragged);
+
+        // A missing name that is not UTF-8 is the file's own, not a stand-in.
+        let missing = album.join(std::ffi::OsStr::from_bytes(b"b\xff.mp3"));
+        std::fs::write(album.join(std::ffi::OsStr::from_bytes(b"b\xfe.mp3")), b"").unwrap();
+        assert_eq!(recover_replaced_names(missing.clone()), missing);
     }
 
     #[test]

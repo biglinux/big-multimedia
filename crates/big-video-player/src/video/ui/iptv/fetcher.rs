@@ -233,7 +233,8 @@ pub(super) fn fetch_text(url: &str, headers: &RequestHeaders<'_>) -> Result<Stri
 /// # Errors
 ///
 /// The keyring does not give the password back, the list cannot be fetched
-/// or read ([`FetchError`] says how), or it holds no channel.
+/// or read ([`FetchError`] says how), or it holds no entry at all. A list
+/// whose every entry was skipped returns no channel and its skipped count.
 pub fn fetch_provider_channels(
     provider: &IptvProvider,
     provider_id: &str,

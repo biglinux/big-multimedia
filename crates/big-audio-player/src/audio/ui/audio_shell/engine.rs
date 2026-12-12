@@ -12,7 +12,7 @@ impl AudioShell {
         match event {
             // Radio streams never auto-advance the music queue.
             PlayerEvent::EndFile(EndReason::Eof) if !self.is_stream => {
-                if self.queue.advance().is_some() {
+                if self.step_forward() {
                     self.play_current();
                     self.sync_current_to_panels();
                 } else {
@@ -38,10 +38,17 @@ impl AudioShell {
                         .replace("{file}", &name),
                 );
                 let failed = self.queue.current_index();
-                if self.failed_loads < self.queue.len()
-                    && self.queue.advance().is_some()
-                    && self.queue.current_index() != failed
-                {
+                // An episode beside the songs is no queue entry: the song
+                // after it gets its turn, whatever failed before.
+                let next = if self.episode_beside_songs {
+                    self.failed_loads = 0;
+                    self.step_forward()
+                } else {
+                    self.failed_loads < self.queue.len()
+                        && self.queue.advance().is_some()
+                        && self.queue.current_index() != failed
+                };
+                if next {
                     self.play_current();
                     self.sync_current_to_panels();
                 } else {
@@ -97,9 +104,8 @@ impl AudioShell {
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = secs;
                 if !tv {
-                    self.playback_bar.emit(AudioPlaybackBarInput::SetDuration(
-                        time::playback_time(secs),
-                    ));
+                    self.playback_bar
+                        .emit(AudioPlaybackBarInput::SetDuration(secs));
                 }
                 self.feed_trim_duration(secs);
             }

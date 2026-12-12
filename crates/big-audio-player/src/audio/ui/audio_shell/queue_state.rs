@@ -55,11 +55,16 @@ impl AudioShell {
         let Some(path) = self.queue.current().map(|track| track.file_path.clone()) else {
             return;
         };
+        self.episode_beside_songs = false;
         self.mpris_state.invalidate();
         self.current_file.clone_from(&path);
         if self.is_stream {
             self.is_stream = false;
-            self.playlist.emit(PlaylistPanelInput::SetStream(None));
+            self.playback_bar
+                .emit(AudioPlaybackBarInput::SetLive(false));
+            if let Some(mpv) = &self.mpv {
+                mpv.set_speed(self.chosen_speed);
+            }
             self.radio.emit(RadioPanelInput::NowPlayingChanged {
                 url: String::new(),
                 is_stream: false,
@@ -93,6 +98,14 @@ impl AudioShell {
                 profile,
                 status == PlaybackStatus::Paused,
             );
+        }
+        if status == PlaybackStatus::Playing
+            && let Some(title) = self
+                .queue
+                .current()
+                .map(|track| track.display_title().into_owned())
+        {
+            self.announce_now_playing(&title);
         }
         self.sync_now_playing();
     }
@@ -142,21 +155,58 @@ impl AudioShell {
     }
 
     /// Append a node's tracks to the queue, starting playback from the first new
-    /// one when idle (the Music-tab activate-to-enqueue behavior).
-    pub(super) fn enqueue_tracks(&mut self, tracks: Vec<Track>) {
+    /// one when idle (the Music-tab activate-to-enqueue behavior) or `play_now`.
+    pub(super) fn enqueue_tracks(&mut self, tracks: Vec<Track>, play_now: bool) {
         if tracks.is_empty() {
             return;
         }
+        self.leave_podcast_mode();
         self.snapshot_queue();
         let start = self.queue.len();
         for track in tracks {
             self.queue.add_track(track);
         }
-        if !self.is_playing || self.current_file.is_empty() {
+        if play_now || !self.is_playing || self.current_file.is_empty() {
             self.queue.jump_to(start);
             self.play_current();
         }
         self.commit_queue();
+    }
+
+    /// Put the music queue back before songs join the list, so they never land
+    /// among podcast episodes. A playing episode keeps playing until something
+    /// else starts. True when the queue changed.
+    pub(super) fn leave_podcast_mode(&mut self) -> bool {
+        let left = restore_music_queue(
+            &mut self.podcast_mode,
+            &mut self.queue,
+            &mut self.saved_music_queue,
+            &mut self.saved_podcast_queue,
+        );
+        if left && !self.is_stream && !self.current_file.is_empty() {
+            self.episode_beside_songs = true;
+        }
+        left
+    }
+
+    /// The track the player has loaded, an episode beside the songs included.
+    pub(super) fn loaded_track(&self) -> Option<&Track> {
+        loaded_track(
+            &self.queue,
+            self.saved_podcast_queue.as_ref(),
+            &self.current_file,
+            self.episode_beside_songs,
+        )
+    }
+
+    /// Move the queue past the loaded file; false at the queue's end, where
+    /// an episode beside the songs stays beside them.
+    pub(super) fn step_forward(&mut self) -> bool {
+        let moved = step_forward(&mut self.queue, self.episode_beside_songs);
+        if moved {
+            self.episode_beside_songs = false;
+        }
+        moved
     }
 
     /// Record the pre-edit queue snapshot. Call before a user-initiated queue
@@ -227,6 +277,10 @@ impl AudioShell {
         resolved: Vec<String>,
         sender: &ComponentSender<Self>,
     ) {
+        if resolved.is_empty() {
+            return;
+        }
+        let left_podcasts = self.leave_podcast_mode();
         let queued: Vec<&str> = self
             .queue
             .tracks()
@@ -251,8 +305,10 @@ impl AudioShell {
             self.queue.jump_to(target);
             self.play_current();
         }
-        if !added.is_empty() {
+        if !added.is_empty() || left_podcasts {
             self.commit_queue();
+        }
+        if !added.is_empty() {
             Self::load_external_metadata(added, sender);
         }
     }
@@ -278,6 +334,7 @@ impl AudioShell {
         let selected = tracks
             .iter()
             .position(|track| track.file_path == self.current_file);
+        let cursor = self.queue.current().map(|track| track.file_path.clone());
         let status = *self
             .mpris_state
             .status
@@ -286,7 +343,8 @@ impl AudioShell {
         self.queue.set_tracks(tracks);
         if let Some(index) = selected {
             self.queue.jump_to(index);
-        } else if !self.is_stream && !self.current_file.is_empty() {
+            self.episode_beside_songs = false;
+        } else if !self.is_stream && !self.current_file.is_empty() && !self.episode_beside_songs {
             if self.queue.is_empty() {
                 self.handle_mpris_command(MprisCommand::Stop, sender);
                 self.current_file.clear();
@@ -295,6 +353,14 @@ impl AudioShell {
             } else {
                 self.play_current_as(status);
             }
+        } else if let Some(index) = cursor.and_then(|path| {
+            self.queue
+                .tracks()
+                .iter()
+                .position(|track| track.file_path == path)
+        }) {
+            // The song a station or an episode beside the songs hands over to.
+            self.queue.jump_to(index);
         }
         self.commit_queue();
     }
@@ -429,6 +495,27 @@ pub(super) fn swap_queue_for_tab(
     true
 }
 
+/// Stashes the podcast queue and puts the music one back, when podcasts fill
+/// `queue`; true when it did.
+fn restore_music_queue(
+    podcast_mode: &mut bool,
+    queue: &mut PlayQueue,
+    saved_music: &mut Option<StashedQueue>,
+    saved_podcast: &mut Option<StashedQueue>,
+) -> bool {
+    if !*podcast_mode {
+        return false;
+    }
+    *saved_podcast = Some(stash(queue));
+    *podcast_mode = false;
+    let (tracks, current) = saved_music.take().unwrap_or_default();
+    queue.set_tracks(tracks);
+    if let Some(index) = current {
+        queue.jump_to(index);
+    }
+    true
+}
+
 /// What the transport holds once a tab switch put the other queue on screen.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum LoadedAfterSwap {
@@ -447,6 +534,31 @@ pub(super) fn loaded_after_swap(queue: &PlayQueue, loaded: &str) -> LoadedAfterS
         Some(track) if track.file_path == loaded => LoadedAfterSwap::Keep,
         Some(_) => LoadedAfterSwap::Select,
         None => LoadedAfterSwap::Clear,
+    }
+}
+
+/// The track the player has `loaded`: `queue`'s current one, or, with an
+/// episode beside the songs, that episode in the stashed `podcasts`.
+fn loaded_track<'a>(
+    queue: &'a PlayQueue,
+    podcasts: Option<&'a StashedQueue>,
+    loaded: &str,
+    episode_beside_songs: bool,
+) -> Option<&'a Track> {
+    if !episode_beside_songs {
+        return queue.current();
+    }
+    podcasts.and_then(|(tracks, _)| tracks.iter().find(|track| track.file_path == loaded))
+}
+
+/// Move `queue` past the loaded file: an episode beside the songs hands over
+/// to the current song, anything else to the entry after it. False when there
+/// is none.
+fn step_forward(queue: &mut PlayQueue, episode_beside_songs: bool) -> bool {
+    if episode_beside_songs {
+        queue.current().is_some()
+    } else {
+        queue.advance().is_some()
     }
 }
 
@@ -567,6 +679,71 @@ mod podcast_queue_tests {
         assert!(switch("music", &mut queue));
         assert_eq!(titles(&queue), ["Song A", "Song B", "Song C"]);
         assert_eq!(queue.current_index(), Some(2));
+    }
+
+    #[test]
+    fn songs_put_the_music_queue_back() {
+        let mut queue = music_queue();
+        queue.jump_to(2);
+        let (mut podcast_mode, mut saved_music, mut saved_podcast) = (false, None, None);
+        assert!(!restore_music_queue(
+            &mut podcast_mode,
+            &mut queue,
+            &mut saved_music,
+            &mut saved_podcast,
+        ));
+        assert_eq!(titles(&queue), ["Song A", "Song B", "Song C"]);
+        assert!(saved_podcast.is_none());
+
+        start_podcast_queue(
+            &mut podcast_mode,
+            &mut queue,
+            &mut saved_music,
+            podcast_episode_tracks("Feed", episodes(3)),
+        );
+        queue.jump_to(1);
+        assert!(restore_music_queue(
+            &mut podcast_mode,
+            &mut queue,
+            &mut saved_music,
+            &mut saved_podcast,
+        ));
+        assert!(!podcast_mode);
+        assert_eq!(titles(&queue), ["Song A", "Song B", "Song C"]);
+        assert_eq!(queue.current_index(), Some(2));
+        let (episodes, current) = saved_podcast.expect("podcast queue stashed");
+        assert_eq!(episodes.len(), 3);
+        assert_eq!(current, Some(1));
+    }
+
+    /// Guards: regression: a song queued while an episode plays starts when
+    /// the episode ends, and MPRIS names the episode until then.
+    #[test]
+    fn queued_song_follows_playing_episode() {
+        let (mut podcast_mode, mut saved_music, mut saved_podcast) = (false, None, None);
+        let mut queue = PlayQueue::new();
+        start_podcast_queue(
+            &mut podcast_mode,
+            &mut queue,
+            &mut saved_music,
+            podcast_episode_tracks("Feed", episodes(2)),
+        );
+        let episode = "https://feed/0.mp3";
+        assert!(restore_music_queue(
+            &mut podcast_mode,
+            &mut queue,
+            &mut saved_music,
+            &mut saved_podcast,
+        ));
+        queue.add_track(Track::new_external_path("/music/C.mp3".to_string()));
+        let loaded = loaded_track(&queue, saved_podcast.as_ref(), episode, true);
+        assert_eq!(loaded.map(|track| track.file_path.as_str()), Some(episode));
+        assert!(step_forward(&mut queue, true));
+        assert_eq!(
+            queue.current().map(|track| track.file_path.as_str()),
+            Some("/music/C.mp3")
+        );
+        assert!(!step_forward(&mut queue, false));
     }
 
     /// A restored session stashes the podcast queue even when it is empty.

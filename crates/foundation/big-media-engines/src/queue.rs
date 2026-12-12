@@ -1,6 +1,7 @@
 //! Generic playback queue for ordered, shuffled, and repeated media lists.
 
-use std::collections::HashSet;
+use std::borrow::Cow;
+use std::collections::HashMap;
 
 /// Repeat behavior for [`PlayQueue::advance`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -16,8 +17,8 @@ pub enum RepeatMode {
 
 /// Item identity used by [`PlayQueue::remove_duplicates`].
 pub trait QueueEntry {
-    /// Return the comparison key for duplicate detection.
-    fn queue_key(&self) -> &str;
+    /// Two items with the same key are the same item for duplicate removal.
+    fn queue_key(&self) -> Cow<'_, str>;
 }
 
 /// Music-library play queue with ordering, shuffle, and repeat.
@@ -30,12 +31,13 @@ pub trait QueueEntry {
 /// # Examples
 ///
 /// ```
+/// use std::borrow::Cow;
 /// use big_media_engines::queue::{PlayQueue, QueueEntry, RepeatMode};
 ///
 /// #[derive(Clone)]
 /// struct Track { path: String }
 /// impl QueueEntry for Track {
-///     fn queue_key(&self) -> &str { &self.path }
+///     fn queue_key(&self) -> Cow<'_, str> { Cow::Borrowed(&self.path) }
 /// }
 ///
 /// let mut q = PlayQueue::new();
@@ -301,27 +303,45 @@ impl<T: QueueEntry> PlayQueue<T> {
         }
     }
 
-    /// Identity = `QueueEntry::queue_key`. First occurrence wins.
+    /// Keep one item per [`QueueEntry::queue_key`]: the current one where it
+    /// has copies, else the first. Returns how many went.
     pub fn remove_duplicates(&mut self) -> usize {
-        let current_key = self.current().map(QueueEntry::queue_key).map(str::to_owned);
-        let mut seen = HashSet::new();
-        let mut kept = Vec::with_capacity(self.tracks.len());
-        let mut removed = 0_usize;
-
-        for track in self.tracks.drain(..) {
-            if seen.insert(track.queue_key().to_owned()) {
-                kept.push(track);
-            } else {
-                removed += 1;
-            }
+        let keys: Vec<String> = self
+            .tracks
+            .iter()
+            .map(|track| track.queue_key().into_owned())
+            .collect();
+        let mut keeper: HashMap<&str, usize> = HashMap::new();
+        for (index, key) in keys.iter().enumerate() {
+            keeper.entry(key.as_str()).or_insert(index);
         }
+        if let Some(current) = self.current_index
+            && let Some(key) = keys.get(current)
+        {
+            keeper.insert(key.as_str(), current);
+        }
+        let keep: Vec<bool> = keys
+            .iter()
+            .enumerate()
+            .map(|(index, key)| keeper.get(key.as_str()) == Some(&index))
+            .collect();
 
+        let current = self.current_index;
+        let mut kept = Vec::with_capacity(self.tracks.len());
+        let mut new_current = None;
+        let mut removed = 0_usize;
+        for (index, (track, keep)) in self.tracks.drain(..).zip(keep).enumerate() {
+            if !keep {
+                removed += 1;
+                continue;
+            }
+            if current == Some(index) {
+                new_current = Some(kept.len());
+            }
+            kept.push(track);
+        }
         self.tracks = kept;
-        self.current_index = current_key.as_deref().and_then(|key| {
-            self.tracks
-                .iter()
-                .position(|track| track.queue_key() == key)
-        });
+        self.current_index = new_current;
 
         if self.shuffle {
             self.regenerate_shuffle();
@@ -406,8 +426,8 @@ mod tests {
     }
 
     impl QueueEntry for TestTrack {
-        fn queue_key(&self) -> &str {
-            &self.path
+        fn queue_key(&self) -> Cow<'_, str> {
+            Cow::Borrowed(&self.path)
         }
     }
 
@@ -509,6 +529,28 @@ mod tests {
         assert_eq!(queue.remove_duplicates(), 1);
         assert_eq!(queue.tracks().len(), 2);
         assert_eq!(queue.current().unwrap().id, 2);
+    }
+
+    /// Guards: regression: the playing copy must stay, or the queue points
+    /// at another file than the one playing.
+    #[test]
+    fn remove_duplicates_keeps_playing_copy() {
+        let track = |id, path: &str| TestTrack {
+            id,
+            path: path.to_string(),
+        };
+        let mut queue = PlayQueue::new();
+        queue.set_tracks(vec![
+            track(1, "/same"),
+            track(2, "/other"),
+            track(3, "/same"),
+        ]);
+        queue.jump_to(2);
+
+        assert_eq!(queue.remove_duplicates(), 1);
+        let ids: Vec<usize> = queue.tracks().iter().map(|t| t.id).collect();
+        assert_eq!(ids, [2, 3]);
+        assert_eq!(queue.current().unwrap().id, 3);
     }
 
     #[test]

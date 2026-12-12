@@ -126,7 +126,7 @@ pub fn nr_settings_panel(
     panel.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
     let mono = switch_line(
-        &i18n("Join both sides in the filter"),
+        &i18n("Same Voice in Every Speaker"),
         settings.get_bool(keys::NOISE_MONO),
     );
     {
@@ -138,6 +138,16 @@ pub fn nr_settings_panel(
         });
     }
     panel.append(&mono.0);
+    panel.append(
+        &gtk::Label::builder()
+            .label(i18n(
+                "Uses less processor, but the sound is no longer stereo",
+            ))
+            .xalign(0.0)
+            .wrap(true)
+            .css_classes(["caption", "dim-label"])
+            .build(),
+    );
     append_voice_only(&panel, settings, &on_change);
     panel
 }
@@ -247,7 +257,7 @@ fn append_voice_only(
     let (heading, level_name, scale) = voice_detection_controls(level, &names);
     let detection = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
-        .sensitive(voice_only.1.is_active())
+        .visible(voice_only.1.is_active())
         .build();
     detection.append(&heading);
     detection.append(&scale);
@@ -259,7 +269,7 @@ fn append_voice_only(
         voice_only.1.connect_active_notify(move |switch| {
             let _ = s.put_bool(keys::NOISE_VOICE_ONLY, switch.is_active());
             if let Some(detection) = detection.upgrade() {
-                detection.set_sensitive(switch.is_active());
+                detection.set_visible(switch.is_active());
             }
             on_change();
         });
@@ -295,7 +305,7 @@ pub fn voice_level_names() -> [String; 5] {
     ]
 }
 
-/// The "Voice detection" heading, which names `level` (1 to 5) from `names`,
+/// The "Voice Sensitivity" heading, which names `level` (1 to 5) from `names`,
 /// and its five-step scale.
 #[must_use]
 pub fn voice_detection_controls(
@@ -309,7 +319,7 @@ pub fn voice_detection_controls(
     let heading = gtk::Box::builder().spacing(12).build();
     heading.append(
         &gtk::Label::builder()
-            .label(i18n("Voice detection"))
+            .label(i18n("Voice Sensitivity"))
             .xalign(0.0)
             .hexpand(true)
             .build(),
@@ -322,7 +332,7 @@ pub fn voice_detection_controls(
     for mark in 1..=5 {
         scale.add_mark(f64::from(mark), gtk::PositionType::Bottom, None);
     }
-    scale.update_property(&[gtk::accessible::Property::Label(&i18n("Voice detection"))]);
+    scale.update_property(&[gtk::accessible::Property::Label(&i18n("Voice Sensitivity"))]);
     (heading, level_name, scale)
 }
 

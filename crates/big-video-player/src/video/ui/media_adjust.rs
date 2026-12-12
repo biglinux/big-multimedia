@@ -11,6 +11,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use adw::prelude::*;
+use big_media_components::player_chrome::percent_text;
 use big_media_widgets::input::debounce::connect_debounced_adjustment;
 use big_media_widgets::input::preference_cards::BigSpinRange;
 use big_media_widgets::input::spin_button::accessible_spin_button;
@@ -423,7 +424,7 @@ fn zoom_words(zoom: f64) -> String {
     if zoom.abs() < 0.05 {
         i18n("Original size")
     } else {
-        i18n("{percent}%").replace("{percent}", &format!("{:.0}", 2_f64.powf(zoom) * 100.0))
+        percent_text(2_f64.powf(zoom) * 100.0)
     }
 }
 
@@ -432,7 +433,7 @@ fn fill_words(fill: f64) -> String {
     if fill.abs() < 0.05 {
         i18n("Off")
     } else {
-        i18n("{percent}%").replace("{percent}", &format!("{:.0}", fill * 100.0))
+        percent_text(fill * 100.0)
     }
 }
 

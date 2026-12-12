@@ -49,7 +49,7 @@ impl AudioShell {
                     if repeat == RepeatMode::One {
                         self.queue.set_repeat(RepeatMode::None);
                     }
-                    let moved = self.queue.advance().is_some();
+                    let moved = self.step_forward();
                     self.queue.set_repeat(repeat);
                     moved
                 };
@@ -97,6 +97,7 @@ impl AudioShell {
             }
             MprisCommand::Stop => {
                 self.radio_retry.stop();
+                self.episode_beside_songs = false;
                 self.is_playing = false;
                 self.duration_secs = 0.0;
                 self.mpris_state.invalidate();
@@ -122,7 +123,7 @@ impl AudioShell {
                     self.playback_bar
                         .emit(AudioPlaybackBarInput::SetPosition("0:00".into()));
                     self.playback_bar
-                        .emit(AudioPlaybackBarInput::SetDuration("0:00".into()));
+                        .emit(AudioPlaybackBarInput::SetDuration(0.0));
                     self.playback_bar
                         .emit(AudioPlaybackBarInput::SetSeekValue(0.0));
                 }
@@ -181,7 +182,11 @@ impl AudioShell {
                 }
             }
             MprisCommand::SetRate(rate) => {
-                if let Some(mpv) = &self.mpv {
+                self.chosen_speed = rate;
+                // A station stays at 1x: faster, a live stream runs dry.
+                if !self.is_stream
+                    && let Some(mpv) = &self.mpv
+                {
                     mpv.set_speed(rate);
                 }
             }
@@ -214,21 +219,22 @@ impl AudioShell {
             .clone();
         let present = track_id.is_some();
         let operational = self.mpv.is_some();
-        let can_next = !self.is_stream
-            && self.queue.len() > 1
+        let song_after_episode = self.episode_beside_songs && !self.queue.is_empty();
+        let entry_after_current = self.queue.len() > 1
             && (self.queue.shuffle()
                 || self.queue.repeat() == RepeatMode::All
                 || self
                     .queue
                     .current_index()
                     .is_some_and(|i| i + 1 < self.queue.len()));
+        let can_next = !self.is_stream && (song_after_episode || entry_after_current);
         let (title, artist, album) = if self.is_stream {
             (
                 self.radio_station_name.clone(),
                 i18n("Radio"),
                 String::new(),
             )
-        } else if let Some(track) = self.queue.current() {
+        } else if let Some(track) = self.loaded_track() {
             (
                 track.display_title().into_owned(),
                 track.display_artist().to_owned(),

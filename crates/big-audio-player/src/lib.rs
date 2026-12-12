@@ -4,6 +4,9 @@
 //! modules. The thin [`main`](../big_audio_player/index.html) binary calls
 //! [`run`]; multicall hosts (big-host, big-modules) embed the player through
 //! [`open_in_application`] and [`open_paths`].
+//!
+//! - `resources`: the player shell's GTK resource bundle.
+//! - [`audio`]: the player shell, its dialogs and panels.
 
 // Linked for the C allocation functions it defines; nothing calls it by name.
 use big_media_allocator as _;
@@ -110,9 +113,13 @@ pub fn open_paths(paths: Vec<String>) {
 /// application. Returns the process exit code.
 #[must_use]
 pub fn run() -> gtk::glib::ExitCode {
+    let reset = audio::reset::take_restart_marker();
     big_media_runtime::app::init_logging(
         "big_media_runtime=info,big_audio_player=info,lofty=error,glycin=error",
     );
+    if let Some(value) = reset {
+        audio::reset::forget_marked(&value);
+    }
     // GL instead of GTK's default Vulkan: less memory at startup for the same
     // CPU while scrolling the library. A renderer the session exports still wins.
     big_media_runtime::app::use_gl_renderer(false);
@@ -141,5 +148,9 @@ pub fn run() -> gtk::glib::ExitCode {
         build_player_window(app, controller.widget()).present();
         controller
     });
-    app.run()
+    let exit_code = app.run();
+    if let Some(choice) = app.take_reset_choice() {
+        return audio::reset::restart(&choice);
+    }
+    exit_code
 }

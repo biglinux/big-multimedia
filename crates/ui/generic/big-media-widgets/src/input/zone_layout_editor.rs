@@ -37,10 +37,10 @@ type ChangeCallback = Box<dyn Fn(&ZoneLayout)>;
 const EDITOR_CSS: &str = "
 .zle-frame { border-radius: 10px; border: 1px solid alpha(@borders, 0.5); }
 .zle-layout { background: #1a1a1e; min-height: 120px; }
-.zle-bar { background: rgba(42,42,48,0.9); padding: 4px 8px; min-height: 34px; }
+.zle-bar { background: rgba(42,42,48,0.9); padding: 4px 1px; min-height: 34px; }
 .zle-seek { margin: 2px 8px 0; opacity: 0.4; }
 .zle-zone {
-    min-height: 28px; min-width: 36px; padding: 2px 4px; border-radius: 6px;
+    min-height: 28px; min-width: 36px; padding: 2px; border-radius: 6px;
     border: 1.5px dashed alpha(white, 0.18); transition: all 200ms ease;
 }
 .zle-zone-active { border-color: @accent_color; background: alpha(@accent_color, 0.18); border-style: solid; }

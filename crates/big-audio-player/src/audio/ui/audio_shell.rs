@@ -134,6 +134,9 @@ pub struct AudioShell {
     saved_music_queue: Option<(Vec<Track>, Option<usize>)>,
     /// Podcast queue stashed on leaving the podcast tab (restored on return).
     saved_podcast_queue: Option<(Vec<Track>, Option<usize>)>,
+    /// The loaded episode plays on after songs replaced the podcast queue on
+    /// screen, so the queue's current entry is the song that follows it.
+    episode_beside_songs: bool,
     queue: PlayQueue,
     queue_persistence: queue_persistence::QueuePersistence,
     /// Set by the first `QueueRestored`, which also brings the database handles.
@@ -158,6 +161,13 @@ pub struct AudioShell {
     voice_active: std::rc::Rc<big_media_runtime::audio_effects::VoiceStrength>,
     /// Name of the currently-playing radio station (for recording filenames).
     radio_station_name: String,
+    /// The speed the person chose; a station plays at 1× and files at this.
+    chosen_speed: f64,
+    /// The playback bar shows a status line, so it stays visible with nothing
+    /// to play.
+    bar_status_shown: std::cell::Cell<bool>,
+    /// The playing station's icon once fetched; the radio icon stands in.
+    radio_station_icon: Option<gtk::gdk::Texture>,
     /// Destination of the in-progress radio recording (None = not recording).
     recording_path: Option<PathBuf>,
     recording_generation: u64,

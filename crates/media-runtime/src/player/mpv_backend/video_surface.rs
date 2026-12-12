@@ -190,9 +190,8 @@ pub fn render_glarea_frame(
 }
 
 fn install_glarea_update_callback(render_context: &mut FastRenderContext, gl_area: &gtk::GLArea) {
-    let render_pending = Arc::new(AtomicBool::new(false));
+    let pending = Arc::new(AtomicBool::new(false));
     let gl_send_weak = glib::SendWeakRef::from(gl_area.downgrade());
-    let pending = render_pending;
 
     render_context.set_update_callback(move || {
         if !pending.swap(true, Ordering::AcqRel) {

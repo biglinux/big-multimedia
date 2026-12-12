@@ -221,12 +221,15 @@ impl AudioShell {
         if self.tv.switching() {
             return false;
         }
-        let moved = if forward {
-            self.queue.advance()
+        // The hand-over is the episode's, and only while the TV plays it.
+        let moved = if forward && self.holds_the_tvs() {
+            self.step_forward()
+        } else if forward {
+            self.queue.advance().is_some()
         } else {
-            self.queue.previous()
+            self.queue.previous().is_some()
         };
-        if moved.is_none() {
+        if !moved {
             return false;
         }
         self.tv_session.follow_next(receiver);
@@ -255,13 +258,14 @@ impl AudioShell {
     fn show_tv_in_transport(&self, state: &State) {
         let bar = self.playback_bar.sender();
         let _ = bar.send(AudioPlaybackBarInput::SetVolumeOfTv(true));
+        let _ = bar.send(AudioPlaybackBarInput::SetLive(
+            self.holds_the_tvs() && self.is_stream,
+        ));
         self.show_paused(state.paused);
         let _ = bar.send(AudioPlaybackBarInput::SetPosition(time::playback_time(
             state.position,
         )));
-        let _ = bar.send(AudioPlaybackBarInput::SetDuration(time::playback_time(
-            state.duration,
-        )));
+        let _ = bar.send(AudioPlaybackBarInput::SetDuration(state.duration));
         if state.duration > 0.0 {
             let _ = bar.send(AudioPlaybackBarInput::SetSeekValue(
                 state.position / state.duration * 100.0,
@@ -281,15 +285,14 @@ impl AudioShell {
         };
         let bar = self.playback_bar.sender();
         let _ = bar.send(AudioPlaybackBarInput::SetVolumeOfTv(false));
+        let _ = bar.send(AudioPlaybackBarInput::SetLive(self.is_stream));
         let position = mpv.get_position();
         let volume = mpv.get_volume();
         self.show_paused(mpv.is_paused());
         let _ = bar.send(AudioPlaybackBarInput::SetPosition(time::playback_time(
             position,
         )));
-        let _ = bar.send(AudioPlaybackBarInput::SetDuration(time::playback_time(
-            self.duration_secs,
-        )));
+        let _ = bar.send(AudioPlaybackBarInput::SetDuration(self.duration_secs));
         if self.duration_secs > 0.0 {
             let _ = bar.send(AudioPlaybackBarInput::SetSeekValue(
                 position / self.duration_secs * 100.0,

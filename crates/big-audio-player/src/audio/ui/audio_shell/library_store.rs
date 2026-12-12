@@ -193,13 +193,16 @@ impl AudioShell {
         );
     }
 
-    /// Resolve an activated browse-tree node to its tracks off-thread, then
-    /// append them to the queue (+ play when idle) via `NodeTracksResolved`.
+    /// Resolve a browse-tree node to its tracks off-thread, then append them
+    /// via `NodeTracksResolved`, playing the first when idle. `play_all`
+    /// ignores the sidebar's search and age filter and plays at once, even over
+    /// a radio station.
     pub(super) fn resolve_node_and_enqueue(
         &self,
         kind: u32,
         key: String,
         secondary: String,
+        play_all: bool,
         sender: &ComponentSender<Self>,
     ) {
         let Some(db) = self.reader() else {
@@ -207,8 +210,14 @@ impl AudioShell {
         };
         let node_kind = library_query::kind_from_u32(kind);
         let grouping = self.library_grouping.clone();
-        let filter = self.library_filter.clone();
-        let age = AgeFilter::from_index(self.library_age).seconds_ago();
+        let (filter, age) = if play_all {
+            (String::new(), None)
+        } else {
+            (
+                self.library_filter.clone(),
+                AgeFilter::from_index(self.library_age).seconds_ago(),
+            )
+        };
         let input = sender.input_sender().clone();
         spawn_db_query(
             db,
@@ -219,7 +228,10 @@ impl AudioShell {
             },
             move |tracks| match tracks {
                 Ok(tracks) => {
-                    let _ = input.send(AudioShellInput::NodeTracksResolved(tracks));
+                    let _ = input.send(AudioShellInput::NodeTracksResolved {
+                        tracks,
+                        play_now: play_all,
+                    });
                 }
                 Err(error) => {
                     log::warn!("library tracks could not be read: {error}");
@@ -304,6 +316,8 @@ struct ExpandedPaths {
     files: Vec<String>,
     /// Names of the folders that hold no audio file.
     empty_folders: Vec<String>,
+    /// Name of the first folder the walk could not read to the end.
+    unreadable_folder: Option<String>,
     /// A playlist could not be read.
     playlist_failed: bool,
     /// A playlist listed more entries than were kept.
@@ -313,12 +327,18 @@ struct ExpandedPaths {
 }
 
 impl ExpandedPaths {
-    /// What the person is told about the paths that added nothing.
+    /// What the person is told about the paths that added nothing or only part.
     fn notice(&self) -> Option<String> {
         if self.playlist_failed {
             return Some(i18n(
                 "The playlist could not be read safely. Check its format and permissions.",
             ));
+        }
+        if let Some(folder) = &self.unreadable_folder {
+            return Some(
+                i18n("“{folder}” could not be read in full. Check its permissions.")
+                    .replace("{folder}", folder),
+            );
         }
         match self.empty_folders.as_slice() {
             [] => left_out_notice(self.truncated, self.skipped),
@@ -343,6 +363,14 @@ impl AudioShell {
         spawn_blocking_result(
             || {
                 let folder = super::sources::music_dir()?;
+                // xdg-user-dirs names the home folder when ~/Music is gone:
+                // offering it would import every sound under hidden folders.
+                if !folder.is_dir()
+                    || folder.parent().is_none()
+                    || big_os_kit::settings::home_dir() == Some(folder.clone())
+                {
+                    return None;
+                }
                 let mut songs = 0_u64;
                 let walked = crate::library::scanner::visit_audio_files_cancellable(
                     &big_media_engines::url::path_text(&folder),
@@ -402,16 +430,19 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
                 Ok(())
             },
         );
+        files[start..].sort_by(|a, b| natural_path_cmp(a, b));
+        let found_none = files.len() == start;
+        let name = || {
+            big_media_engines::url::media_path(&path)
+                .file_name()
+                .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned())
+        };
         if let Err(error) = walked {
             log::warn!("the folder was read in part: {error}");
+            expanded.unreadable_folder.get_or_insert_with(name);
+        } else if found_none {
+            expanded.empty_folders.push(name());
         }
-        if files.len() == start {
-            let name = big_media_engines::url::media_path(&path)
-                .file_name()
-                .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned());
-            expanded.empty_folders.push(name);
-        }
-        files[start..].sort_by(|a, b| natural_path_cmp(a, b));
     }
     expanded
 }
@@ -420,6 +451,7 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
 mod tests {
     use super::{ExpandedPaths, expand_paths};
     use std::fs;
+    use std::os::unix::fs::PermissionsExt;
 
     #[test]
     fn drop_paths_expand_in_order() -> std::io::Result<()> {
@@ -427,6 +459,9 @@ mod tests {
         let album = root.path().join("album");
         fs::create_dir_all(album.join("zz"))?;
         fs::create_dir(root.path().join("scans"))?;
+        let locked = root.path().join("locked");
+        fs::create_dir(&locked)?;
+        fs::write(locked.join("hidden.ogg"), [])?;
         for name in [
             "album/track 10.ogg",
             "album/track 2.ogg",
@@ -443,15 +478,18 @@ mod tests {
         )?;
         let text = |path: &std::path::Path| path.to_str().expect("UTF-8 path").to_owned();
         let album = text(&album);
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000))?;
 
         let expanded = expand_paths(vec![
             "/nonexistent/song.flac".to_owned(),
             "/nonexistent/notes.txt".to_owned(),
             album.clone(),
             text(&root.path().join("scans")),
+            text(&locked),
             text(&list),
             text(&root.path().join("missing.m3u")),
         ]);
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755))?;
 
         let expected = ExpandedPaths {
             files: vec![
@@ -463,6 +501,7 @@ mod tests {
                 "https://radio.example/live".to_owned(),
             ],
             empty_folders: vec!["scans".to_owned()],
+            unreadable_folder: Some("locked".to_owned()),
             playlist_failed: true,
             truncated: false,
             skipped: 0,

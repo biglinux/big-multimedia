@@ -83,7 +83,7 @@ impl AudioShell {
         if self.is_stream {
             return;
         }
-        let Some(track) = self.queue.current() else {
+        let Some(track) = self.loaded_track() else {
             return;
         };
         let path = track.file_path.clone();

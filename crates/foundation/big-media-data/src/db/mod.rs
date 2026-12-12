@@ -1,6 +1,8 @@
 //! SQLite database layer: schema migrations, track/playlist/podcast CRUD,
 //! and advanced search/filter queries.
 
+/// What the audio player's reset can forget of the library.
+pub mod forget;
 pub mod fts;
 pub mod models;
 pub mod queries;
@@ -160,11 +162,15 @@ fn library_path(config_dir: Option<PathBuf>, app_id: &str) -> crate::Result<Path
 }
 
 /// Resolve the library database path using the `BIG_MEDIA_DB_APP_ID`
-/// env var, falling back to [`DEFAULT_APP_ID`] when unset / empty.
+/// env var, falling back to `big-audio-player` when unset or empty.
 ///
 /// Reads the env var at every call so test harnesses can swap it via
 /// `std::env::set_var` without restarting the process.
-fn db_path() -> crate::Result<PathBuf> {
+///
+/// # Errors
+///
+/// Neither `XDG_CONFIG_HOME` nor `HOME` is an absolute path.
+pub fn db_path() -> crate::Result<PathBuf> {
     let app_id = std::env::var("BIG_MEDIA_DB_APP_ID")
         .ok()
         .filter(|s| !s.is_empty())

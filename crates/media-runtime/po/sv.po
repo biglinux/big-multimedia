@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 19:49-0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 01:28-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -47,6 +47,7 @@ msgstr "Gå tillbaka till föregående spår i den körande spelaren"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Next Track"
 msgstr "Nästa spår"
 
@@ -60,6 +61,7 @@ msgstr "Uppspelning"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Previous Track"
 msgstr "Föregående spår"
 
@@ -110,6 +112,9 @@ msgid "Toggle Shuffle"
 msgstr "Växla blandning"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Queue"
 msgstr "Kö"
 
@@ -270,12 +275,12 @@ msgid "So you do not have to adjust the volume between songs"
 msgstr "Så att du slipper justera volymen mellan låtarna"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Level By"
-msgstr "Utjämna per"
+msgid "Match Volume By"
+msgstr "Jämna ut volymen per"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Uses the loudness stored in the files"
-msgstr "Använder ljudnivån som finns sparad i filerna"
+msgid "Uses the volume information saved in the songs"
+msgstr "Använder volymuppgifterna som sparats i låtarna"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -295,33 +300,32 @@ msgid "Per Album"
 msgstr "Per album"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Leveling Boost"
-msgstr "Utjämningsförstärkning"
+msgid "Extra Volume"
+msgstr "Extra volym"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "In decibels; positive values play louder, negative softer"
-msgstr "I decibel; positiva värden spelar högre, negativa lägre"
+msgid "Positive values play louder and negative ones softer, in decibels"
+msgstr "Positiva värden spelar högre och negativa lägre, i decibel"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
 msgstr "Jämn volym under uppspelning"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Works without stored loudness, but softens the contrast between loud and "
-"quiet parts"
+msgid "Works with any song, but brings loud and quiet parts closer together"
 msgstr ""
-"Fungerar utan sparad ljudnivå, men minskar kontrasten mellan starka och "
-"svaga partier"
+"Fungerar med alla låtar, men för höga och låga partier närmare varandra"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
 msgstr "Inga luckor mellan låtar"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Albums recorded as one continuous piece play without pauses"
+msgid ""
+"Albums made to play without breaks, such as live ones, play straight through"
 msgstr ""
-"Album som är inspelade som ett sammanhängande stycke spelas utan pauser"
+"Album som är gjorda för att spelas utan avbrott, som liveinspelningar, "
+"spelas rakt igenom"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
@@ -345,8 +349,65 @@ msgid "Icon in the System Tray"
 msgstr "Ikon i systemfältet"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "A one-color icon that follows the panel theme, with playback controls"
-msgstr "En enfärgad ikon som följer panelens tema, med uppspelningskontroller"
+msgid "Playback controls in a small icon near the clock"
+msgstr "Uppspelningskontroller i en liten ikon vid klockan"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Reset…"
+msgstr "Återställ…"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Nothing to Reset"
+msgstr "Inget att återställa"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "The player is already as on its first use."
+msgstr "Spelaren är redan som första gången den användes."
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/media-runtime/src/media/playlist_export.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
+msgid "Close"
+msgstr "Stäng"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Reset the Player?"
+msgstr "Återställa spelaren?"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Choose what is deleted. The player closes and opens again. Your music files "
+"stay where they are."
+msgstr ""
+"Välj vad som raderas. Spelaren stängs och öppnas igen. Dina musikfiler "
+"stannar där de är."
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Delete"
+msgstr "Ta bort"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Avbryt"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -366,6 +427,66 @@ msgstr "Ljud"
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Appearance"
 msgstr "Utseende"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Settings"
+msgstr "Inställningar"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Music Folders and Library"
+msgstr "Musikmappar och bibliotek"
+
+#: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
+msgid "Playlists"
+msgstr "Spellistor"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Saved Stations"
+msgstr "Sparade stationer"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Podcast Subscriptions"
+msgstr "Poddprenumerationer"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "History"
+msgstr "Historik"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Volume, equalizer, appearance and keyboard shortcuts"
+msgstr "Volym, equalizer, utseende och tangentbordsgenvägar"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "The folders you chose and their songs, with ratings and play counts"
+msgstr "Mapparna du valde och deras låtar, med betyg och antal spelningar"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Yours and the smart ones"
+msgstr "Dina och de smarta"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Stations saved from Radio"
+msgstr "Stationer sparade från Radio"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Podcasts you follow"
+msgstr "Poddar du följer"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Songs and episodes waiting to play"
+msgstr "Låtar och avsnitt som väntar på att spelas"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Recent files, play counts and where each song stopped"
+msgstr "Senaste filer, antal uppspelningar och var varje låt stannade"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
+#, rust-format
+msgid "Now playing: {title}"
+msgstr "Spelas nu: {title}"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -417,12 +538,20 @@ msgstr "Albumomslag"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-audio-player/src/lib.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "Big Audio Player"
 msgstr "Big Audio Player"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Select a song to start"
 msgstr "Välj en låt för att börja"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "En del av det du valde att återställa kunde inte tas bort. Spelarens logg anger varje objekt som blev kvar."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -463,6 +592,11 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format
+msgid "“{folder}” could not be read in full. Check its permissions."
+msgstr "”{folder}” kunde inte läsas helt. Kontrollera mappens behörigheter."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#, rust-format
 msgid "No songs in “{folder}”"
 msgstr "Ingen musik i ”{folder}”"
 
@@ -474,12 +608,8 @@ msgstr[0] "Ingen musik i {count} mapp"
 msgstr[1] "Ingen musik i {count} mappar"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-msgid ""
-"This folder name cannot yet be stored in the library. No path was changed or "
-"imported."
-msgstr ""
-"Det här mappnamnet kan ännu inte lagras i biblioteket. Ingen sökväg ändrades "
-"eller importerades."
+msgid "No song appears twice in the queue."
+msgstr "Ingen låt förekommer två gånger i kön."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The playlist could not be saved."
@@ -606,6 +736,11 @@ msgid "Clearer Voice"
 msgstr "Tydligare röst"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Voice"
+msgstr "Röst"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Trim & Export"
 msgstr "Beskär och exportera"
@@ -659,12 +794,6 @@ msgstr "Exportera spellista"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlist"
 msgstr "Importera spellista"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
-msgid "Playlists"
-msgstr "Spellistor"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -783,16 +912,6 @@ msgstr "Mapp"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Open Folder"
 msgstr "Öppna mapp"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-#: crates/media-runtime/src/media/playlist_export.rs
-#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
-msgid "Close"
-msgstr "Stäng"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1016,6 +1135,14 @@ msgid "Try other words, or a longer period in the date filter."
 msgstr "Prova andra ord eller en längre period i datumfiltret."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Your Songs Will Show Here"
+msgstr "Dina låtar visas här"
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Once you choose your music folder."
+msgstr "När du har valt din musikmapp."
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Music Yet"
 msgstr "Ingen musik än"
 
@@ -1028,20 +1155,6 @@ msgstr "Låtar från mapparna du väljer visas här."
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Track Info"
 msgstr "Spårinformation"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Avbryt"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -1153,14 +1266,6 @@ msgstr[0] "{count} spår · {duration}"
 msgstr[1] "{count} spår · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
-msgid "Playlist"
-msgstr "Spellista"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -1234,18 +1339,6 @@ msgstr "Eller dra musik till det här fönstret."
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Choose a Song from the Library"
 msgstr "Välj en låt från biblioteket"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Listening to the radio"
-msgstr "Du lyssnar på radio"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "The list is not playing."
-msgstr "Listan spelas inte upp."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the List"
-msgstr "Spela upp listan"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #, rust-format
@@ -1332,11 +1425,6 @@ msgstr "Ta bort permanent"
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Skip trash: cannot be undone"
 msgstr "Hoppa över papperskorgen – kan inte ångras"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete"
-msgstr "Ta bort"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
@@ -1434,6 +1522,20 @@ msgstr "Ta bort spellista?"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "Detta tar bort ”{name}” permanent."
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#, rust-format
+msgid "{count} episode · {duration}"
+msgid_plural "{count} episodes · {duration}"
+msgstr[0] "{count} avsnitt · {duration}"
+msgstr[1] "{count} avsnitt · {duration}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#, rust-format
+msgid "{count} episode"
+msgid_plural "{count} episodes"
+msgstr[0] "{count} avsnitt"
+msgstr[1] "{count} avsnitt"
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Loading episodes…"
@@ -1612,6 +1714,8 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Fjärrplats eller plats som inte stöds – kan inte tas bort här"
 
 #: crates/big-video-player/src/lib.rs
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "Big Video Player"
 msgstr "Big Video Player"
 
@@ -1705,10 +1809,12 @@ msgid "Crop Video"
 msgstr "Beskär video"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume Up"
 msgstr "Höj volymen"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume Down"
 msgstr "Sänk volymen"
 
@@ -1838,6 +1944,7 @@ msgstr "Filer och spellista"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Play / Pause"
 msgstr "Spela upp / Pausa"
 
@@ -2544,12 +2651,6 @@ msgid "Original size"
 msgstr "Originalstorlek"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/ui/media/big-player-ui/src/preference_rows.rs
-#, rust-format
-msgid "{percent}%"
-msgstr "{percent} %"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "Zoom"
 
@@ -3158,6 +3259,18 @@ msgstr "Knappar i fältet"
 msgid "Advanced"
 msgstr "Avancerat"
 
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Name Cannot Be Used"
+msgstr "Namnet kan inte användas"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid ""
+"This name, or the name of a folder that holds it, uses an older text "
+"encoding. Rename it in the file manager, then choose it again."
+msgstr ""
+"Det här namnet, eller namnet på en mapp som innehåller det, använder en "
+"äldre textkodning. Byt namn i filhanteraren och välj det sedan igen."
+
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
 msgstr "Språk och filer"
@@ -3626,6 +3739,12 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Got it"
 msgstr "Uppfattat"
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
+msgid "Playlist"
+msgstr "Spellista"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Load folder…"
@@ -4189,7 +4308,7 @@ msgstr "Kassera"
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Cut Silences"
-msgstr "Klipp bort tystnad"
+msgstr "Klipp bort tysta partier"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 msgid "End the Cut Here"
@@ -4298,8 +4417,8 @@ msgid "{seconds} s"
 msgstr "{seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
-msgstr "Pauser längre än"
+msgid "Silences Longer Than"
+msgstr "Tysta partier längre än"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
@@ -4312,7 +4431,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Silences"
-msgstr "Identifiera tystnad"
+msgstr "Identifiera tysta partier"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Analysis of the sound"
@@ -4343,7 +4462,7 @@ msgstr "De klipp som är markerade nu ersätts av dem som hittas."
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Finding silences needs the dpdfnet-native package."
-msgstr "Paketet dpdfnet-native behövs för att hitta tystnad."
+msgstr "Paketet dpdfnet-native behövs för att hitta tysta partier."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -4468,11 +4587,14 @@ msgstr "Fortsätt i Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
-"Big Audio Converter opens with the sound to save; convert there. You can "
-"close it: the player keeps playing."
+"Big Audio Converter opens with the sound to save. Converting there saves a "
+"new file and keeps the original, unless you turned on deleting originals in "
+"it. You can close it: the player keeps playing."
 msgstr ""
-"Big Audio Converter öppnas med ljudet som ska sparas; konvertera där. Du kan "
-"stänga det: spelaren fortsätter spela."
+"Big Audio Converter öppnas med ljudet som ska sparas. Konvertering där "
+"sparar en ny fil och behåller originalet, om du inte har slagit på "
+"borttagning av original där. Du kan stänga det: spelaren fortsätter att "
+"spela."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -4484,11 +4606,14 @@ msgstr "Fortsätt i Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
-"Big Video Converter opens with the video and your edits; convert there. You "
-"can close it: the player keeps playing."
+"Big Video Converter opens with the video and your edits. Converting there "
+"saves a new file and keeps the original, unless you turned on deleting "
+"originals in it. You can close it: the player keeps playing."
 msgstr ""
-"Big Video Converter öppnas med videon och dina redigeringar; konvertera där. "
-"Du kan stänga det: spelaren fortsätter spela."
+"Big Video Converter öppnas med videon och dina redigeringar. Konvertering "
+"där sparar en ny fil och behåller originalet, om du inte har slagit på "
+"borttagning av original där. Du kan stänga det: spelaren fortsätter att "
+"spela."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Video Converter to save the video."
@@ -4609,8 +4734,8 @@ msgid "Saved with the video"
 msgstr "Sparas med videon"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Update dpdfnet-native to find pauses."
-msgstr "Uppdatera dpdfnet-native för att hitta pauser."
+msgid "Update dpdfnet-native to find silences."
+msgstr "Uppdatera dpdfnet-native för att hitta tysta partier."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "FFmpeg reported a level that is not a number."
@@ -4841,18 +4966,22 @@ msgid "More treble"
 msgstr "Mer diskant"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Pop"
 msgstr "Pop"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Rock"
 msgstr "Rock"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Jazz"
 msgstr "Jazz"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Classical"
 msgstr "Klassisk"
 
@@ -4861,6 +4990,7 @@ msgid "Voices"
 msgstr "Röster"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Electronic"
 msgstr "Elektronisk"
 
@@ -4877,8 +5007,12 @@ msgstr ""
 "har fokus."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Join both sides in the filter"
-msgstr "Slå ihop båda kanalerna i filtret"
+msgid "Same Voice in Every Speaker"
+msgstr "Samma röst i alla högtalare"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Uses less processor, but the sound is no longer stereo"
+msgstr "Använder mindre processor, men ljudet är inte längre stereo"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4931,8 +5065,8 @@ msgid "Very strict"
 msgstr "Mycket sträng"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice detection"
-msgstr "Röstidentifiering"
+msgid "Voice Sensitivity"
+msgstr "Röstkänslighet"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5138,6 +5272,15 @@ msgstr "Styr TV:n"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The controls drive the TV again, and the player pauses."
 msgstr "Kontrollerna styr TV:n igen och spelaren pausar."
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter cannot open this video: its name, or the name of a "
+"folder that holds it, uses an older text encoding. Rename it, then try again."
+msgstr ""
+"Big Video Converter kan inte öppna den här videon: dess namn, eller namnet "
+"på en mapp som innehåller den, använder en äldre textkodning. Byt namn och "
+"försök sedan igen."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"
@@ -5469,6 +5612,19 @@ msgstr "Uppspelningshastighet"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Intensitet"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Clearer Voice: On"
+msgstr "Tydligare röst: på"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Clearer Voice: Off"
+msgstr "Tydligare röst: av"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
+msgstr "{percent} %"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
@@ -5812,6 +5968,138 @@ msgstr "URL till RSS-flöde"
 msgid "Categories"
 msgstr "Kategorier"
 
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "News"
+msgstr "Nyheter"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Talk"
+msgstr "Prat"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Dance"
+msgstr "Dance"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Hits"
+msgstr "Hits"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Oldies"
+msgstr "Oldies"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Hip-Hop"
+msgstr "Hip-Hop"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "80s"
+msgstr "80-tal"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "90s"
+msgstr "90-tal"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Country"
+msgstr "Country"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Top 40"
+msgstr "Top 40"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Classic Rock"
+msgstr "Klassisk rock"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Blues"
+msgstr "Blues"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "House"
+msgstr "House"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Metal"
+msgstr "Metal"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Reggae"
+msgstr "Reggae"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Latin"
+msgstr "Latin"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Folk"
+msgstr "Folk"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Ambient"
+msgstr "Ambient"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Indie"
+msgstr "Indie"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Soul"
+msgstr "Soul"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Punk"
+msgstr "Punk"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "R&B"
+msgstr "R&B"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Alternative"
+msgstr "Alternativ"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Christian"
+msgstr "Kristen"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Reggaeton"
+msgstr "Reggaeton"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "World Music"
+msgstr "Världsmusik"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "MPB"
+msgstr "MPB"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Sertanejo"
+msgstr "Sertanejo"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Gospel"
+msgstr "Gospel"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Forró"
+msgstr "Forró"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Samba"
+msgstr "Samba"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Pagode"
+msgstr "Pagode"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Flashback"
+msgstr "Flashback"
+
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
 msgstr "Mina stationer"
@@ -5943,6 +6231,202 @@ msgstr "Redigera klipptider"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Ta bort det här klippet"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Music Player"
+msgstr "Musikspelare"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Music and audio player for BigLinux"
+msgstr "Musik- och ljudspelare för BigLinux"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
+msgstr "ljud;musik;spelare;radio;poddar;mpris;mp3;flac;ogg;"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "Video Player"
+msgstr "Videospelare"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Hardware-accelerated video player for BigLinux"
+msgstr "Maskinvaruaccelererad videospelare för BigLinux"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
+msgstr "video;spelare;film;tv;undertexter;mpv;mpris;vaapi;"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "New Window"
+msgstr "Nytt fönster"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Big Audio Player is a libadwaita music and audio player built in Rust on top "
+"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
+"and WAV files, keeps a music library with playlists and a play queue, plays "
+"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
+"media keys and the desktop."
+msgstr ""
+"Big Audio Player är en musik- och ljudspelare med libadwaita, skriven i Rust "
+"ovanpå BigLinux delade komponenter. Den spelar upp MP3-, FLAC-, OGG Vorbis-, "
+"Opus-, AAC- och WAV-filer, håller ordning på ett musikbibliotek med "
+"spellistor och en uppspelningskö, spelar internetradio och poddar, visar "
+"låttexter och erbjuder MPRIS-kontroller för mediatangenter och skrivbordet."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "audio"
+msgstr "ljud"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "music"
+msgstr "musik"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "player"
+msgstr "spelare"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Main window playing a track"
+msgstr "Huvudfönstret medan ett spår spelas upp"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Plays music files, internet radio and podcasts, keeps a music library with "
+"playlists and a play queue, and shows lyrics."
+msgstr ""
+"Spelar upp musikfiler, internetradio och poddar, håller ordning på ett "
+"musikbibliotek med spellistor och en uppspelningskö och visar låttexter."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
+"integration."
+msgstr ""
+"Första Rust-utgåvan med libadwaita-gränssnitt, MPRIS-stöd och integrering "
+"med BigLinux-skrivbordet."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Big Video Player is a libadwaita video player built in Rust on top of mpv "
+"and the shared BigLinux components. It supports hardware-accelerated "
+"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+"Common containers include MP4, MKV, WebM, MOV, and AVI."
+msgstr ""
+"Big Video Player är en videospelare med libadwaita, skriven i Rust ovanpå "
+"mpv och BigLinux delade komponenter. Den stöder maskinvaruaccelererad "
+"avkodning via VAAPI, VDPAU och NVDEC, MPRIS-kontroller och undertextspår. "
+"Vanliga behållare är bland annat MP4, MKV, WebM, MOV och AVI."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "video"
+msgstr "video"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "movie"
+msgstr "film"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "film"
+msgstr "film"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Main window playing a video"
+msgstr "Huvudfönstret medan en video spelas upp"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Plays videos and playlists with hardware-accelerated decoding, subtitles, "
+"chapters and upscaling filters."
+msgstr ""
+"Spelar upp videor och spellistor med maskinvaruaccelererad avkodning, "
+"undertexter, kapitel och uppskalningsfilter."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
+"BigLinux desktop integration."
+msgstr ""
+"Första Rust-utgåvan med libadwaita-gränssnitt, mpv-backend, "
+"maskinvaruavkodning och integrering med BigLinux-skrivbordet."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Pauser längre än"
+
+#~ msgid "After you choose the folder beside this list."
+#~ msgstr "När du har valt mappen bredvid den här listan."
+
+#~ msgid "Cut"
+#~ msgstr "Beskär"
+
+#~ msgid ""
+#~ "This folder name cannot yet be stored in the library. No path was changed "
+#~ "or imported."
+#~ msgstr ""
+#~ "Det här mappnamnet kan ännu inte lagras i biblioteket. Ingen sökväg "
+#~ "ändrades eller importerades."
+
+#, rust-format
+#~ msgid ""
+#~ "{count} file was left out: its name has characters the system cannot "
+#~ "read. Rename it to add it: {path}"
+#~ msgid_plural ""
+#~ "{count} files were left out: their names have characters the system "
+#~ "cannot read. Rename them to add them, starting with {path}"
+#~ msgstr[0] ""
+#~ "{count} fil utelämnades: dess namn innehåller tecken som systemet inte "
+#~ "kan läsa. Byt namn på den för att lägga till den: {path}"
+#~ msgstr[1] ""
+#~ "{count} filer utelämnades: deras namn innehåller tecken som systemet inte "
+#~ "kan läsa. Byt namn på dem för att lägga till dem, först {path}"
+
+#~ msgid "Level By"
+#~ msgstr "Utjämna per"
+
+#~ msgid "Leveling Boost"
+#~ msgstr "Utjämningsförstärkning"
+
+#~ msgid ""
+#~ "Works without stored loudness, but softens the contrast between loud and "
+#~ "quiet parts"
+#~ msgstr ""
+#~ "Fungerar utan sparad ljudnivå, men minskar kontrasten mellan starka och "
+#~ "svaga partier"
+
+#~ msgid "Albums recorded as one continuous piece play without pauses"
+#~ msgstr ""
+#~ "Album som är inspelade som ett sammanhängande stycke spelas utan pauser"
+
+#~ msgid ""
+#~ "A one-color icon that follows the panel theme, with playback controls"
+#~ msgstr ""
+#~ "En enfärgad ikon som följer panelens tema, med uppspelningskontroller"
+
+#~ msgid "Join both sides in the filter"
+#~ msgstr "Slå ihop båda kanalerna i filtret"
+
+#~ msgid "Voice detection"
+#~ msgstr "Röstidentifiering"
+
+#~ msgid "Songs from playlists you keep stay in them"
+#~ msgstr "Låtar från spellistor du behåller stannar kvar i dem"
+
+#~ msgid "Listening to the radio"
+#~ msgstr "Du lyssnar på radio"
+
+#~ msgid "The list is not playing."
+#~ msgstr "Listan spelas inte upp."
+
+#~ msgid "Play the List"
+#~ msgstr "Spela upp listan"
 
 #~ msgid "Library updated"
 #~ msgstr "Biblioteket uppdaterat"
@@ -6101,9 +6585,6 @@ msgstr "Ta bort det här klippet"
 #~ "Använder den ljudstyrka som lagras i filerna så att du slipper justera "
 #~ "volymen mellan låtar"
 
-#~ msgid "Settings"
-#~ msgstr "Inställningar"
-
 #~ msgid "Layout"
 #~ msgstr "Layout"
 
@@ -6222,9 +6703,6 @@ msgstr "Ta bort det här klippet"
 
 #~ msgid "GPU sharpening (unsharp mask)"
 #~ msgstr "GPU-skärpning (oskarp mask)"
-
-#~ msgid "Amount"
-#~ msgstr "Mängd"
 
 #~ msgid "GPU Upscaling Shaders"
 #~ msgstr "GPU-shaders för uppskalning"
@@ -6550,9 +7028,6 @@ msgstr "Ta bort det här klippet"
 
 #~ msgid "Audio only when a voice is detected"
 #~ msgstr "Ljud endast när en röst identifieras"
-
-#~ msgid "Voice"
-#~ msgstr "Röst"
 
 #~ msgid "Even Out Loudness"
 #~ msgstr "Jämna ut ljudstyrkan"

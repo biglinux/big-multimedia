@@ -25,11 +25,20 @@ To build the package from a checkout, run `makepkg -si` in
 
 ## Use
 
-Add your music folder with the folder button above the library. The player
-scans it in the background, and Ctrl+O opens the list of music folders, where
-Scan Now looks for new files. Double-click a track or an album in the library
-to play it; the dropdown above the list groups the library by album, artist,
-genre or year.
+Open Big Audio Player from the applications menu. On its first start it
+counts the songs in your Music folder: Use the Music Folder makes them the
+library, and Open Files plays files without adding them. Later, the folder
+button above the library adds another folder, and Ctrl+O lists the music
+folders, where Scan Now looks for new files.
+
+Double-click a song, album, artist or genre to add it to the end of the
+queue; it starts playing when nothing else is. The dropdown above the list
+groups the library by album, artist, genre or year.
+
+The Radio tab lists stations to explore and search: click one to listen, and
+its + button keeps it in My Stations. Reset…, at the end of Preferences, picks
+what the player forgets: settings, library, playlists, stations, podcasts,
+queue or history.
 
 | Key | Action |
 |---|---|

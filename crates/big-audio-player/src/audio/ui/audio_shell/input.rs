@@ -28,6 +28,11 @@ pub enum AudioShellInput {
     Files(FileBrowserOutput),
     /// An intent emitted by the radio panel.
     Radio(RadioPanelOutput),
+    /// The icon of the station streaming from `url` was fetched.
+    StationIconLoaded {
+        url: String,
+        icon: gtk::gdk::Texture,
+    },
     /// Recording directory prepared off the GTK thread; stale requests are ignored.
     RadioRecordingPrepared {
         generation: u64,
@@ -79,8 +84,11 @@ pub enum AudioShellInput {
         tracks: Vec<Track>,
     },
     /// A browse-tree node resolved to its tracks (async DB result) → append to
-    /// the queue and start playback when idle.
-    NodeTracksResolved(Vec<Track>),
+    /// the queue and start playback when idle, or at once with `play_now`.
+    NodeTracksResolved {
+        tracks: Vec<Track>,
+        play_now: bool,
+    },
     /// Rebuild the library tree from the current grouping/filter/age (boot +
     /// after a grouping/search/age change).
     RebuildLibraryTree,

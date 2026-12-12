@@ -49,8 +49,9 @@ pub enum AudioPlaybackBarInput {
     SetPaused(bool),
     /// Set the elapsed-position label text.
     SetPosition(String),
-    /// Set the total-duration label text.
-    SetDuration(String),
+    /// Set the total duration in seconds, shown and used for the time under
+    /// the pointer.
+    SetDuration(f64),
     /// Set the seek slider value (`0..=100`); does not emit a seek intent.
     SetSeekValue(f64),
     /// Set the media duration in seconds for trim timeline geometry.
@@ -62,6 +63,9 @@ pub enum AudioPlaybackBarInput {
     /// Trim mode on/off: swaps the seek scale for the cut timeline and reveals
     /// trim controls above the transport.
     SetEditMode(bool),
+    /// A live stream plays: hide what only a file has (position, speed, cut,
+    /// shuffle, repeat).
+    SetLive(bool),
     /// Reflect the shuffle state on the toggle without emitting.
     SetShuffleActive(bool),
     /// Reflect the repeat mode (icon + active) without emitting.
@@ -70,7 +74,7 @@ pub enum AudioPlaybackBarInput {
     SetStatus(String),
     /// Set the volume percent label and button icon.
     SetVolumeIndicator {
-        /// Percent label, e.g. `"100"`.
+        /// Percent label, e.g. `"100%"`.
         label: String,
         /// Symbolic icon name for the current volume/mute state.
         icon: String,
@@ -84,8 +88,6 @@ pub enum AudioPlaybackBarInput {
     /// The PC's own volume percent and mute, shown beside the TV's while the
     /// player plays along with a TV; `None` hides it.
     ShowPcVolume(Option<(f64, bool)>),
-    /// Toggle the `voice-active` style on the voice button.
-    SetVoiceActive(bool),
     /// Reflect the lyrics-panel visibility on the toggle without emitting.
     SetLyricsActive(bool),
     /// Set (or clear) the blurred album-art background.
@@ -142,6 +144,9 @@ pub struct AudioPlaybackBar {
     pending_mark: Rc<RefCell<Option<f64>>>,
     seek_fraction: Rc<Cell<f64>>,
     duration_secs: Rc<Cell<f64>>,
+    /// The duration the bar shows: the playing file's, or the TV's while
+    /// one has the transport.
+    shown_duration: Rc<Cell<f64>>,
     volume_scale: gtk::Scale,
     pc_volume_scale: gtk::Scale,
     /// Guards programmatic toggle/slider updates from re-emitting intents.
@@ -202,6 +207,8 @@ impl Component for AudioPlaybackBar {
         let pending_mark = Rc::new(RefCell::new(None));
         let seek_fraction = Rc::new(Cell::new(0.0));
         let duration_secs = Rc::new(Cell::new(0.0));
+        let shown_duration = Rc::new(Cell::new(0.0));
+        wire_seek_hover_time(transport.seek_bar(), &shown_duration);
         install_cut_timeline_draw(
             transport.cut_timeline().upcast_ref(),
             &cut_segments,
@@ -246,6 +253,7 @@ impl Component for AudioPlaybackBar {
                 pending_mark,
                 seek_fraction,
                 duration_secs,
+                shown_duration,
                 volume_scale,
                 pc_volume_scale,
                 updating,
@@ -270,7 +278,9 @@ impl Component for AudioPlaybackBar {
             }
             AudioPlaybackBarInput::SetPaused(paused) => t.set_paused(paused),
             AudioPlaybackBarInput::SetPosition(text) => t.position_label().set_text(Some(&text)),
-            AudioPlaybackBarInput::SetDuration(text) => {
+            AudioPlaybackBarInput::SetDuration(secs) => {
+                self.shown_duration.set(secs);
+                let text = big_media_components::time::playback_time(secs);
                 let chars =
                     big_media_components::playback::audio_transport::time_label_chars(&text);
                 t.position_label().set_min_chars(chars);
@@ -316,6 +326,7 @@ impl Component for AudioPlaybackBar {
                 t.set_cut_timeline_visible(on);
                 self.trim_controls_revealer.set_reveal_child(on);
             }
+            AudioPlaybackBarInput::SetLive(live) => t.set_live(live),
             AudioPlaybackBarInput::SetShuffleActive(active) => {
                 self.with_guard(|| t.shuffle_button().set_active(active));
             }
@@ -323,7 +334,7 @@ impl Component for AudioPlaybackBar {
                 let (active, icon) = repeat_indicator(mode);
                 self.with_guard(|| {
                     t.repeat_button().set_active(active);
-                    t.repeat_button().set_icon_name(icon);
+                    t.set_repeat_icon(icon);
                 });
             }
             AudioPlaybackBarInput::SetStatus(text) => t.status_label().set_label(&text),
@@ -373,13 +384,6 @@ impl Component for AudioPlaybackBar {
                         .set_icon_name(volume_icon_name(volume, muted));
                 }
                 t.set_pc_volume_visible(pc.is_some());
-            }
-            AudioPlaybackBarInput::SetVoiceActive(active) => {
-                if active {
-                    t.voice_button().add_css_class("voice-active");
-                } else {
-                    t.voice_button().remove_css_class("voice-active");
-                }
             }
             AudioPlaybackBarInput::SetLyricsActive(active) => {
                 self.with_guard(|| t.lyrics_button().set_active(active));
@@ -467,6 +471,76 @@ fn wire_transport_signals(
     transport.trim_export_button().connect_clicked(move |_| {
         let _ = s.output(AudioPlaybackBarOutput::ShowTrimExport);
     });
+}
+
+/// Show above the seek bar, following the pointer, the time a click there
+/// plays from.
+fn wire_seek_hover_time(seek_bar: &gtk::Scale, duration: &Rc<Cell<f64>>) {
+    let time = gtk::Label::builder().css_classes(["numeric"]).build();
+    let popover = gtk::Popover::builder()
+        .autohide(false)
+        .can_focus(false)
+        .position(gtk::PositionType::Top)
+        .child(&time)
+        .build();
+    popover.set_parent(seek_bar);
+    big_relm4_components::feedback::popover_lifecycle::unparent_popover_on_parent_teardown(
+        seek_bar.upcast_ref(),
+        &popover,
+    );
+    let motion = gtk::EventControllerMotion::new();
+    let follow = {
+        // Weak: the controller lives on the scale.
+        let seek_bar = seek_bar.downgrade();
+        let (popover, duration) = (popover.clone(), Rc::clone(duration));
+        move |x: f64| {
+            let Some(seek_bar) = seek_bar.upgrade() else {
+                return;
+            };
+            let duration = duration.get();
+            let Some(fraction) = click_fraction(&seek_bar, x).filter(|_| duration > 0.0) else {
+                popover.popdown();
+                return;
+            };
+            time.set_label(&big_media_components::time::playback_time(
+                fraction * duration,
+            ));
+            popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, 0, 1, 1)));
+            popover.popup();
+        }
+    };
+    let enter = follow.clone();
+    motion.connect_enter(move |_, x, _| enter(x));
+    motion.connect_motion(move |_, x, _| follow(x));
+    motion.connect_leave(move |_| popover.popdown());
+    seek_bar.add_controller(motion);
+}
+
+/// Where along its range, from 0 to 1, a primary click at `x` (in `scale`'s
+/// coordinates) puts `scale`: a GtkScale's slider has a fixed size, so GtkRange
+/// maps the pointer's place in the trough straight onto the range, after
+/// dropping the fraction of a pixel from `x`.
+fn click_fraction(scale: &gtk::Scale, x: f64) -> Option<f64> {
+    let mut child = scale.first_child();
+    let trough = loop {
+        let widget = child?;
+        if widget.css_name() == "trough" {
+            break widget;
+        }
+        child = widget.next_sibling();
+    };
+    let width = f64::from(trough.width());
+    if width <= 0.0 {
+        return None;
+    }
+    let at = scale.compute_point(&trough, &gtk::graphene::Point::new(x.trunc() as f32, 0.0))?;
+    let fraction = (f64::from(at.x()) / width).clamp(0.0, 1.0);
+    let rtl = scale.direction() == gtk::TextDirection::Rtl;
+    Some(if scale.is_inverted() == (scale.is_flippable() && rtl) {
+        fraction
+    } else {
+        1.0 - fraction
+    })
 }
 
 /// Build the volume/PC volume/speed/voice hover popovers and the exclusive

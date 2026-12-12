@@ -108,7 +108,10 @@ mod imp {
     use super::*;
 
     #[derive(Default)]
-    pub struct Application;
+    pub struct Application {
+        /// What a reset that closed the player forgets once it reopens.
+        pub(super) reset_choice: std::cell::RefCell<Option<crate::audio::reset::ResetChoice>>,
+    }
 
     #[glib::object_subclass]
     impl ObjectSubclass for Application {
@@ -190,6 +193,30 @@ mod imp {
                 });
                 app.add_action(&control);
             }
+            let reset = gio::SimpleAction::new(
+                crate::audio::reset::RESET_ACTION,
+                Some(glib::VariantTy::STRING),
+            );
+            reset.connect_activate(glib::clone!(
+                #[weak]
+                app,
+                move |_, parameter| {
+                    let choice = parameter
+                        .and_then(glib::Variant::str)
+                        .and_then(crate::audio::reset::ResetChoice::from_parameter);
+                    let Some(choice) = choice else {
+                        log::error!("reset: the action names nothing to forget");
+                        return;
+                    };
+                    // The restart replaces this process: queued saves finish
+                    // first, and a quit the person cancels resets nothing.
+                    big_media_runtime::settings::saving::after_writes(move || {
+                        app.imp().reset_choice.replace(Some(choice));
+                        app.quit();
+                    });
+                }
+            ));
+            app.add_action(&reset);
         }
     }
 }
@@ -225,6 +252,11 @@ impl Application {
 
     pub fn run(&self) -> glib::ExitCode {
         ApplicationExtManual::run(self)
+    }
+
+    /// What the reset that ended [`Self::run`] forgets, if one did.
+    pub(crate) fn take_reset_choice(&self) -> Option<crate::audio::reset::ResetChoice> {
+        self.imp().reset_choice.take()
     }
 }
 

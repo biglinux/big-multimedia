@@ -218,11 +218,35 @@ impl MediaListView {
     }
 
     /// Replace the list contents (a cheap model swap; only visible rows rebind).
+    /// The row that held the keyboard focus keeps it when it is still listed:
+    /// the swap would otherwise send the focus to the first row.
     pub fn set_items(&self, rows: Vec<MediaRow>) {
+        let focused = self.focused_id();
+        let position = focused
+            .as_deref()
+            .and_then(|id| rows.iter().position(|row| row.id == id));
         let media_row_models: Vec<MediaListRowModel> =
             rows.into_iter().map(MediaListRowModel::new).collect();
         self.store
             .splice(0, self.store.n_items(), &media_row_models);
+        if let Some(position) = position.and_then(|p| u32::try_from(p).ok())
+            && let Some(view) = self.widget.downcast_ref::<gtk::ListView>()
+        {
+            view.scroll_to(position, gtk::ListScrollFlags::FOCUS, None);
+        }
+    }
+
+    /// The id of the row holding the keyboard focus, if one does.
+    fn focused_id(&self) -> Option<String> {
+        let focus = self.widget.root()?.focus()?;
+        realized_rows(&self.widget)
+            .into_iter()
+            .find(|row| {
+                row.parent()
+                    .is_some_and(|item| focus.is_ancestor(&item) || focus == item)
+            })
+            .map(|row| row.widget_name().to_string())
+            .filter(|id| !id.is_empty())
     }
 
     /// Number of rows currently in the model.

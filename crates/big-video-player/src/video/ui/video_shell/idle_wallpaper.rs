@@ -276,7 +276,8 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
 pub(super) fn tv_backdrop(video: &str, seconds: f64) -> Option<PathBuf> {
     // Reaches ffmpeg as an argument: only an absolute path cannot read as an
     // option or a protocol prefix.
-    if !Path::new(video).is_absolute() {
+    let video_path = big_media_engines::url::media_path(video);
+    if !video_path.is_absolute() {
         return None;
     }
     let cache_dir =
@@ -293,10 +294,13 @@ pub(super) fn tv_backdrop(video: &str, seconds: f64) -> Option<PathBuf> {
         }
     }
     let dest = cache_dir.join(name);
-    publish_converted(&dest, |partial| backdrop_spec(video, seconds, partial)).then_some(dest)
+    publish_converted(&dest, |partial| {
+        backdrop_spec(&video_path, seconds, partial)
+    })
+    .then_some(dest)
 }
 
-fn backdrop_spec(video: &str, seconds: f64, dest: &Path) -> BigSubprocessSpec {
+fn backdrop_spec(video: &Path, seconds: f64, dest: &Path) -> BigSubprocessSpec {
     BigSubprocessSpec::builder()
         .program("ffmpeg")
         .arg("-y")
@@ -421,7 +425,7 @@ mod tests {
         let input = "/videos/concat:a|b.mp4";
         let dest = Path::new("/cache/out.jpg");
         for spec in [
-            backdrop_spec(input, 1.0, dest),
+            backdrop_spec(Path::new(input), 1.0, dest),
             blur_spec(Path::new(input), dest),
         ] {
             let argv = spec.try_resolved().unwrap().argv;

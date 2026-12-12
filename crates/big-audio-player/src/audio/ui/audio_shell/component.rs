@@ -464,6 +464,13 @@ impl Component for AudioShell {
                 (None, Some(message))
             }
         };
+        // Shown over the engine's failure, which the next attempt to play
+        // shows again.
+        if crate::audio::reset::incomplete() {
+            notice.show(&i18n(
+                "Some of what you chose to reset could not be deleted. The player's log names each item that stayed.",
+            ));
+        }
         // Standalone shutdown can precede model destruction; save while mpv is alive.
         let shutdown_handler = gio::Application::default().and_then(|app| {
             let weak = Arc::downgrade(mpv.as_ref()?);
@@ -525,6 +532,7 @@ impl Component for AudioShell {
                 podcast_feed_request: 0,
                 saved_music_queue: None,
                 saved_podcast_queue: None,
+                episode_beside_songs: false,
                 queue: PlayQueue::new(),
                 queue_persistence,
                 queue_ready: false,
@@ -541,6 +549,9 @@ impl Component for AudioShell {
                 np_artist,
                 np_album,
                 radio_station_name: String::new(),
+                radio_station_icon: None,
+                chosen_speed: 1.0,
+                bar_status_shown: std::cell::Cell::new(false),
                 recording_path: None,
                 recording_generation: 0,
                 radio_retry: super::sources::RadioRetry::default(),
@@ -590,10 +601,14 @@ impl Component for AudioShell {
         big_media_app::containment::contain_embedded_update(root, "player-audio", || {
             self.handle_shell_input(message, sender);
             self.publish_mpris_snapshot();
-            // Nothing to play or pause: the bar would offer controls that do nothing.
-            self.playback_bar
-                .widget()
-                .set_visible(!self.queue.is_empty() || !self.current_file.is_empty());
+            // Nothing to play or pause: the bar would offer controls that do
+            // nothing, unless it drives a TV or carries a status line.
+            self.playback_bar.widget().set_visible(
+                !self.queue.is_empty()
+                    || !self.current_file.is_empty()
+                    || self.tv.attached().is_some()
+                    || self.bar_status_shown.get(),
+            );
         });
     }
 }

@@ -272,7 +272,7 @@ impl SilenceSection {
             );
         }
         lengths.update_property(&[gtk::accessible::Property::Label(&i18n(
-            "Pauses Longer Than",
+            "Silences Longer Than",
         ))]);
         lengths.connect_active_name_notify({
             let act = Rc::clone(act);
@@ -287,7 +287,7 @@ impl SilenceSection {
             }
         });
         let length_row = adw::ActionRow::builder()
-            .title(i18n("Pauses Longer Than"))
+            .title(i18n("Silences Longer Than"))
             .activatable(false)
             .build();
         length_row.add_suffix(&lengths);

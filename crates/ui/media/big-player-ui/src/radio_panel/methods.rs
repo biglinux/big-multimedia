@@ -30,15 +30,18 @@ pub(super) enum QueryKind {
 }
 
 impl RadioPanel {
-    /// A station's name from the explore results or the saved list.
-    pub(super) fn station_name(&self, url: &str) -> String {
-        if let Some((name, ..)) = self.explore_data.iter().find(|e| e.1 == url) {
-            return name.clone();
+    /// The name and favicon URL of the station streaming from `url`; empty
+    /// for a station in neither list.
+    pub(super) fn station(&self, url: &str) -> (String, String) {
+        if let Some((name, _, _, _, favicon)) = self.explore_data.iter().find(|e| e.1 == url) {
+            return (name.clone(), favicon.clone());
         }
         self.stations
             .iter()
             .find(|s| s.url == url)
-            .map_or_else(String::new, |station| station.name.clone())
+            .map_or_else(Default::default, |station| {
+                (station.name.clone(), station.favicon.clone())
+            })
     }
 
     /// Bump the generation counter and spawn the off-thread query.
@@ -186,11 +189,13 @@ fn explore_row(name: &str, url: &str, country: &str, tags: &str, favicon: &str) 
     }
 }
 
-/// The first three of Radio Browser's comma-separated tags, as a list to read.
+/// Up to three of `tags` named in the person's language: only the genres of
+/// [`super::GENRES`], since the rest are free words in the catalog's language.
 fn tags_label(tags: &str) -> String {
     tags.split(',')
-        .map(str::trim)
-        .filter(|tag| !tag.is_empty())
+        .map(|tag| tag.trim().to_lowercase())
+        .filter_map(|tag| super::GENRES.iter().find(|(known, _)| *known == tag))
+        .map(|(_, name)| i18n(name))
         .take(3)
         .collect::<Vec<_>>()
         .join(", ")
@@ -217,17 +222,17 @@ fn station_image(favicon: &str, name: &str) -> RowImage {
 mod tests {
     use super::tags_label;
 
+    /// Oracle: the `GENRES` table; tags outside it are free words left out.
     #[test]
-    fn tags_read_as_a_short_list() {
+    fn tags_name_known_genres() {
+        assert_eq!(tags_label("adult,classic hits,flashback"), "Flashback");
+        assert_eq!(tags_label("news, ,talk,"), "News, Talk");
+        assert_eq!(tags_label("chr,pop-rock,youth,dance"), "Dance");
         assert_eq!(
-            tags_label("adult,classic hits,flashback"),
-            "adult, classic hits, flashback"
+            tags_label("Jazz,smooth jazz,ROCK,pop,blues"),
+            "Jazz, Rock, Pop"
         );
-        assert_eq!(tags_label("news, ,talk,"), "news, talk");
-        assert_eq!(
-            tags_label("chr,pop-rock,youth,dance"),
-            "chr, pop-rock, youth"
-        );
+        assert_eq!(tags_label("entertainment, journalism, music"), "");
         assert_eq!(tags_label(""), "");
     }
 }

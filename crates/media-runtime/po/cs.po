@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/biglinux/big-multimedia/issues\n"
-"POT-Creation-Date: 2026-12-10 19:49-0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 01:28-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -47,6 +47,7 @@ msgstr "Vrátit se na předchozí skladbu ve spuštěném přehrávači"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Next Track"
 msgstr "Další skladba"
 
@@ -60,6 +61,7 @@ msgstr "Přehrávání"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Previous Track"
 msgstr "Předchozí skladba"
 
@@ -110,6 +112,9 @@ msgid "Toggle Shuffle"
 msgstr "Přepnout náhodné pořadí"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Queue"
 msgstr "Fronta"
 
@@ -270,12 +275,12 @@ msgid "So you do not have to adjust the volume between songs"
 msgstr "Abyste nemuseli mezi skladbami upravovat hlasitost"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Level By"
-msgstr "Vyrovnávat podle"
+msgid "Match Volume By"
+msgstr "Vyrovnat hlasitost podle"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Uses the loudness stored in the files"
-msgstr "Používá hlasitost uloženou v souborech"
+msgid "Uses the volume information saved in the songs"
+msgstr "Používá informace o hlasitosti uložené ve skladbách"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
@@ -295,32 +300,30 @@ msgid "Per Album"
 msgstr "Alba"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Leveling Boost"
-msgstr "Zesílení vyrovnávání"
+msgid "Extra Volume"
+msgstr "Extra hlasitost"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "In decibels; positive values play louder, negative softer"
-msgstr "V decibelech; kladné hodnoty přehrávají hlasitěji, záporné tišeji"
+msgid "Positive values play louder and negative ones softer, in decibels"
+msgstr "Kladné hodnoty hrají hlasitěji a záporné tišeji, v decibelech"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
 msgstr "Vyrovnávat hlasitost během přehrávání"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Works without stored loudness, but softens the contrast between loud and "
-"quiet parts"
-msgstr ""
-"Funguje i bez uložené hlasitosti, ale zmenšuje rozdíl mezi hlasitými a "
-"tichými pasážemi"
+msgid "Works with any song, but brings loud and quiet parts closer together"
+msgstr "Funguje s každou skladbou, ale přibližuje hlasité a tiché části k sobě"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "No Gaps Between Songs"
 msgstr "Bez mezer mezi skladbami"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Albums recorded as one continuous piece play without pauses"
-msgstr "Alba nahraná jako jeden souvislý celek se přehrávají bez pauz"
+msgid ""
+"Albums made to play without breaks, such as live ones, play straight through"
+msgstr ""
+"Alba určená k přehrávání bez přestávek, třeba koncertní, hrají plynule dál"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
@@ -344,8 +347,65 @@ msgid "Icon in the System Tray"
 msgstr "Ikona v oznamovací oblasti"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "A one-color icon that follows the panel theme, with playback controls"
-msgstr "Jednobarevná ikona, která sleduje motiv panelu, s ovládáním přehrávání"
+msgid "Playback controls in a small icon near the clock"
+msgstr "Ovládání přehrávání v malé ikoně u hodin"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Reset…"
+msgstr "Obnovit…"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Nothing to Reset"
+msgstr "Není co obnovit"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "The player is already as on its first use."
+msgstr "Přehrávač už je jako při prvním použití."
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
+#: crates/media-runtime/src/media/playlist_export.rs
+#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
+msgid "Close"
+msgstr "Zavřít"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Reset the Player?"
+msgstr "Obnovit přehrávač?"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Choose what is deleted. The player closes and opens again. Your music files "
+"stay where they are."
+msgstr ""
+"Vyberte, co se smaže. Přehrávač se zavře a znovu otevře. Vaše hudební "
+"soubory zůstanou, kde jsou."
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Delete"
+msgstr "Odstranit"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Zrušit"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -365,6 +425,66 @@ msgstr "Zvuk"
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
 msgid "Appearance"
 msgstr "Vzhled"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Settings"
+msgstr "Nastavení"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Music Folders and Library"
+msgstr "Složky s hudbou a knihovna"
+
+#: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
+msgid "Playlists"
+msgstr "Seznamy skladeb"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Saved Stations"
+msgstr "Uložené stanice"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Podcast Subscriptions"
+msgstr "Odebírané podcasty"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "History"
+msgstr "Historie"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Volume, equalizer, appearance and keyboard shortcuts"
+msgstr "Hlasitost, ekvalizér, vzhled a klávesové zkratky"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "The folders you chose and their songs, with ratings and play counts"
+msgstr "Vybrané složky a jejich skladby včetně hodnocení a počtu přehrání"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Yours and the smart ones"
+msgstr "Vaše i chytré"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Stations saved from Radio"
+msgstr "Stanice uložené z Rádia"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Podcasts you follow"
+msgstr "Podcasty, které sledujete"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Songs and episodes waiting to play"
+msgstr "Skladby a díly, které čekají na přehrání"
+
+#: crates/big-audio-player/src/audio/reset.rs
+msgid "Recent files, play counts and where each song stopped"
+msgstr "Nedávné soubory, počty přehrání a kde se každá skladba zastavila"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
+#, rust-format
+msgid "Now playing: {title}"
+msgstr "Právě hraje: {title}"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -416,12 +536,20 @@ msgstr "Obal alba"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-audio-player/src/lib.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid "Big Audio Player"
 msgstr "Big Audio Player"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 msgid "Select a song to start"
 msgstr "Začněte výběrem skladby"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "Část toho, co jste zvolili k obnovení, nešlo smazat. Protokol přehrávače uvádí každou položku, která zůstala."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -458,6 +586,12 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format
+msgid "“{folder}” could not be read in full. Check its permissions."
+msgstr ""
+"Složku „{folder}“ nebylo možné přečíst celou. Zkontrolujte její oprávnění."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#, rust-format
 msgid "No songs in “{folder}”"
 msgstr "Žádná hudba ve složce „{folder}“"
 
@@ -470,12 +604,8 @@ msgstr[1] "Žádná hudba v {count} složkách"
 msgstr[2] "Žádná hudba v {count} složkách"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-msgid ""
-"This folder name cannot yet be stored in the library. No path was changed or "
-"imported."
-msgstr ""
-"Název této složky zatím nelze uložit do knihovny. Žádná cesta nebyla změněna "
-"ani importována."
+msgid "No song appears twice in the queue."
+msgstr "Žádná skladba se ve frontě neobjevuje dvakrát."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The playlist could not be saved."
@@ -602,6 +732,11 @@ msgid "Clearer Voice"
 msgstr "Zřetelnější hlas"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Voice"
+msgstr "Hlas"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Trim & Export"
 msgstr "Oříznout a exportovat"
@@ -655,12 +790,6 @@ msgstr "Exportovat seznam skladeb"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlist"
 msgstr "Importovat seznam skladeb"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/menu_actions.rs
-msgid "Playlists"
-msgstr "Seznamy skladeb"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
@@ -783,16 +912,6 @@ msgstr "Složka"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Open Folder"
 msgstr "Otevřít složku"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#: crates/big-audio-player/src/audio/ui/library_dialogs.rs
-#: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
-#: crates/media-runtime/src/media/playlist_export.rs
-#: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
-msgid "Close"
-msgstr "Zavřít"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1022,6 +1141,14 @@ msgid "Try other words, or a longer period in the date filter."
 msgstr "Zkuste jiná slova nebo delší období ve filtru data."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Your Songs Will Show Here"
+msgstr "Tady se zobrazí vaše skladby"
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Once you choose your music folder."
+msgstr "Až vyberete svou složku s hudbou."
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Music Yet"
 msgstr "Zatím žádná hudba"
 
@@ -1034,20 +1161,6 @@ msgstr "Zde se zobrazí skladby ze složek, které vyberete."
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Track Info"
 msgstr "Informace o skladbě"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Zrušit"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -1161,14 +1274,6 @@ msgstr[1] "{count} skladby · {duration}"
 msgstr[2] "{count} skladeb · {duration}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
-#: crates/big-video-player/src/video/ui/video_shell/component.rs
-#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
-msgid "Playlist"
-msgstr "Seznam skladeb"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
@@ -1242,18 +1347,6 @@ msgstr "Nebo přetáhněte hudbu do tohoto okna."
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Choose a Song from the Library"
 msgstr "Vyberte skladbu z knihovny"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Listening to the radio"
-msgstr "Posloucháte rádio"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "The list is not playing."
-msgstr "Seznam se nepřehrává."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Play the List"
-msgstr "Přehrát seznam"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #, rust-format
@@ -1341,11 +1434,6 @@ msgstr "Trvale odstranit"
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Skip trash: cannot be undone"
 msgstr "Přeskočit koš — nelze vrátit zpět"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete"
-msgstr "Odstranit"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
@@ -1443,6 +1531,22 @@ msgstr "Odstranit seznam skladeb?"
 #, rust-format
 msgid "This will permanently delete “{name}”."
 msgstr "Tímto trvale odstraníte „{name}“."
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#, rust-format
+msgid "{count} episode · {duration}"
+msgid_plural "{count} episodes · {duration}"
+msgstr[0] "{count} epizoda · {duration}"
+msgstr[1] "{count} epizody · {duration}"
+msgstr[2] "{count} epizod · {duration}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#, rust-format
+msgid "{count} episode"
+msgid_plural "{count} episodes"
+msgstr[0] "{count} epizoda"
+msgstr[1] "{count} epizody"
+msgstr[2] "{count} epizod"
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Loading episodes…"
@@ -1621,6 +1725,8 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Vzdálené nebo nepodporované umístění — zde nelze odebrat"
 
 #: crates/big-video-player/src/lib.rs
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "Big Video Player"
 msgstr "Big Video Player"
 
@@ -1712,10 +1818,12 @@ msgid "Crop Video"
 msgstr "Oříznout video"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume Up"
 msgstr "Zvýšit hlasitost"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Volume Down"
 msgstr "Snížit hlasitost"
 
@@ -1845,6 +1953,7 @@ msgstr "Soubory a seznam skladeb"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Play / Pause"
 msgstr "Přehrát / Pozastavit"
 
@@ -2551,12 +2660,6 @@ msgid "Original size"
 msgstr "Původní velikost"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/ui/media/big-player-ui/src/preference_rows.rs
-#, rust-format
-msgid "{percent}%"
-msgstr "{percent} %"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Zoom"
 msgstr "Zvětšení"
 
@@ -3161,6 +3264,18 @@ msgstr "Tlačítka lišty"
 msgid "Advanced"
 msgstr "Pokročilé"
 
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Name Cannot Be Used"
+msgstr "Název nelze použít"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid ""
+"This name, or the name of a folder that holds it, uses an older text "
+"encoding. Rename it in the file manager, then choose it again."
+msgstr ""
+"Tento název nebo název složky, ve které se nachází, používá starší kódování "
+"textu. Přejmenujte jej ve správci souborů a pak položku vyberte znovu."
+
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
 msgstr "Jazyk a soubory"
@@ -3630,6 +3745,12 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Got it"
 msgstr "Rozumím"
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
+#: crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
+msgid "Playlist"
+msgstr "Seznam skladeb"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
 msgid "Load folder…"
@@ -4314,7 +4435,7 @@ msgid "{seconds} s"
 msgstr "{seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Pauses Longer Than"
+msgid "Silences Longer Than"
 msgstr "Pauzy delší než"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -4486,11 +4607,13 @@ msgstr "Pokračovat v aplikaci Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
-"Big Audio Converter opens with the sound to save; convert there. You can "
-"close it: the player keeps playing."
+"Big Audio Converter opens with the sound to save. Converting there saves a "
+"new file and keeps the original, unless you turned on deleting originals in "
+"it. You can close it: the player keeps playing."
 msgstr ""
-"Big Audio Converter se otevře se zvukem k uložení; převeďte ho tam. Aplikaci "
-"můžete zavřít: přehrávač bude hrát dál."
+"Big Audio Converter se otevře se zvukem k uložení. Převod v něm uloží nový "
+"soubor a původní ponechá, pokud jste v něm nezapnuli mazání originálů. "
+"Můžete ho zavřít: přehrávač hraje dál."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -4502,11 +4625,13 @@ msgstr "Pokračovat v aplikaci Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
-"Big Video Converter opens with the video and your edits; convert there. You "
-"can close it: the player keeps playing."
+"Big Video Converter opens with the video and your edits. Converting there "
+"saves a new file and keeps the original, unless you turned on deleting "
+"originals in it. You can close it: the player keeps playing."
 msgstr ""
-"Big Video Converter se otevře s videem a vašimi úpravami; převeďte ho tam. "
-"Aplikaci můžete zavřít: přehrávač bude hrát dál."
+"Big Video Converter se otevře s videem a vašimi úpravami. Převod v něm uloží "
+"nový soubor a původní ponechá, pokud jste v něm nezapnuli mazání originálů. "
+"Můžete ho zavřít: přehrávač hraje dál."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Video Converter to save the video."
@@ -4631,8 +4756,8 @@ msgid "Saved with the video"
 msgstr "Ukládá se s videem"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Update dpdfnet-native to find pauses."
-msgstr "Aktualizujte dpdfnet-native, aby bylo možné hledat pauzy."
+msgid "Update dpdfnet-native to find silences."
+msgstr "Aktualizujte dpdfnet-native, abyste mohli zjišťovat pauzy."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "FFmpeg reported a level that is not a number."
@@ -4864,18 +4989,22 @@ msgid "More treble"
 msgstr "Více výšek"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Pop"
 msgstr "Pop"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Rock"
 msgstr "Rock"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Jazz"
 msgstr "Jazz"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Classical"
 msgstr "Klasika"
 
@@ -4884,6 +5013,7 @@ msgid "Voices"
 msgstr "Hlasy"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Electronic"
 msgstr "Elektronika"
 
@@ -4899,8 +5029,12 @@ msgstr ""
 "Vyberte profil nebo přetáhněte body. Vybraný bod lze posouvat také šipkami."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Join both sides in the filter"
-msgstr "Spojit oba kanály ve filtru"
+msgid "Same Voice in Every Speaker"
+msgstr "Stejný hlas v každém reproduktoru"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Uses less processor, but the sound is no longer stereo"
+msgstr "Zatěžuje méně procesor, ale zvuk už není stereo"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4953,8 +5087,8 @@ msgid "Very strict"
 msgstr "Velmi přísné"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice detection"
-msgstr "Detekce hlasu"
+msgid "Voice Sensitivity"
+msgstr "Citlivost na hlas"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5161,6 +5295,15 @@ msgstr "Ovládat televizi"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The controls drive the TV again, and the player pauses."
 msgstr "Ovládací prvky opět ovládají televizi a přehrávač se pozastaví."
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter cannot open this video: its name, or the name of a "
+"folder that holds it, uses an older text encoding. Rename it, then try again."
+msgstr ""
+"Big Video Converter nemůže otevřít toto video: jeho název nebo název složky, "
+"ve které se nachází, používá starší kódování textu. Přejmenujte jej a zkuste "
+"to znovu."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"
@@ -5494,6 +5637,19 @@ msgstr "Rychlost přehrávání"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Intensity"
 msgstr "Intenzita"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Clearer Voice: On"
+msgstr "Zřetelnější hlas: zapnutý"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Clearer Voice: Off"
+msgstr "Zřetelnější hlas: vypnutý"
+
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
+msgstr "{percent} %"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
@@ -5838,6 +5994,138 @@ msgstr "URL kanálu RSS"
 msgid "Categories"
 msgstr "Kategorie"
 
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "News"
+msgstr "Zprávy"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Talk"
+msgstr "Mluvené slovo"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Dance"
+msgstr "Dance"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Hits"
+msgstr "Hity"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Oldies"
+msgstr "Oldies"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Hip-Hop"
+msgstr "Hip-hop"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "80s"
+msgstr "80. léta"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "90s"
+msgstr "90. léta"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Country"
+msgstr "Country"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Top 40"
+msgstr "Top 40"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Classic Rock"
+msgstr "Klasický rock"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Blues"
+msgstr "Blues"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "House"
+msgstr "House"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Metal"
+msgstr "Metal"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Reggae"
+msgstr "Reggae"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Latin"
+msgstr "Latino"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Folk"
+msgstr "Folk"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Ambient"
+msgstr "Ambient"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Indie"
+msgstr "Indie"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Soul"
+msgstr "Soul"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Punk"
+msgstr "Punk"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "R&B"
+msgstr "R&B"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Alternative"
+msgstr "Alternativa"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Christian"
+msgstr "Křesťanská hudba"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Reggaeton"
+msgstr "Reggaeton"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "World Music"
+msgstr "World music"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "MPB"
+msgstr "MPB"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Sertanejo"
+msgstr "Sertanejo"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Gospel"
+msgstr "Gospel"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Forró"
+msgstr "Forró"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Samba"
+msgstr "Samba"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Pagode"
+msgstr "Pagode"
+
+#: crates/ui/media/big-player-ui/src/radio_panel.rs
+msgid "Flashback"
+msgstr "Nostalgie"
+
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
 msgstr "Moje stanice"
@@ -5968,6 +6256,204 @@ msgstr "Upravit časy výstřihu"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Remove this cut"
 msgstr "Odebrat tento výstřih"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "Music Player"
+msgstr "Hudební přehrávač"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Music and audio player for BigLinux"
+msgstr "Přehrávač hudby a zvuku pro BigLinux"
+
+#: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
+msgid "audio;music;player;mpris;mp3;flac;ogg;radio;podcast;"
+msgstr "zvuk;hudba;přehrávač;rádio;podcasty;mpris;mp3;flac;ogg;"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "Video Player"
+msgstr "Přehrávač videa"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Hardware-accelerated video player for BigLinux"
+msgstr "Přehrávač videa s hardwarovou akcelerací pro BigLinux"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "video;player;mpv;mpris;movie;film;vaapi;tv;subtitles;"
+msgstr "video;přehrávač;film;tv;titulky;mpv;mpris;vaapi;"
+
+#: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+msgid "New Window"
+msgstr "Nové okno"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Big Audio Player is a libadwaita music and audio player built in Rust on top "
+"of the shared BigLinux components. It plays MP3, FLAC, OGG Vorbis, Opus, AAC "
+"and WAV files, keeps a music library with playlists and a play queue, plays "
+"internet radio and podcasts, shows lyrics, and exposes MPRIS controls for "
+"media keys and the desktop."
+msgstr ""
+"Big Audio Player je přehrávač hudby a zvuku s libadwaita napsaný v Rustu nad "
+"sdílenými komponentami BigLinuxu. Přehrává soubory MP3, FLAC, OGG Vorbis, "
+"Opus, AAC a WAV, udržuje hudební knihovnu s playlisty a frontou přehrávání, "
+"přehrává internetová rádia a podcasty, zobrazuje texty písní a nabízí "
+"ovládání MPRIS pro multimediální klávesy a plochu."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "audio"
+msgstr "zvuk"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "music"
+msgstr "hudba"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "player"
+msgstr "přehrávač"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid "Main window playing a track"
+msgstr "Hlavní okno při přehrávání skladby"
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Plays music files, internet radio and podcasts, keeps a music library with "
+"playlists and a play queue, and shows lyrics."
+msgstr ""
+"Přehrává hudební soubory, internetová rádia a podcasty, spravuje hudební "
+"knihovnu s playlisty a frontou přehrávání a zobrazuje texty písní."
+
+#: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
+msgid ""
+"Initial Rust release with libadwaita UI, MPRIS support, and BigLinux desktop "
+"integration."
+msgstr ""
+"První vydání v Rustu s rozhraním libadwaita, podporou MPRIS a integrací s "
+"desktopem BigLinuxu."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Big Video Player is a libadwaita video player built in Rust on top of mpv "
+"and the shared BigLinux components. It supports hardware-accelerated "
+"decoding via VAAPI, VDPAU and NVDEC, MPRIS controls, and subtitle tracks. "
+"Common containers include MP4, MKV, WebM, MOV, and AVI."
+msgstr ""
+"Big Video Player je přehrávač videa s libadwaita napsaný v Rustu nad mpv a "
+"sdílenými komponentami BigLinuxu. Podporuje dekódování s hardwarovou "
+"akcelerací přes VAAPI, VDPAU a NVDEC, ovládání MPRIS a stopy titulků. Mezi "
+"běžné kontejnery patří MP4, MKV, WebM, MOV a AVI."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "video"
+msgstr "video"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "movie"
+msgstr "film"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "film"
+msgstr "film"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid "Main window playing a video"
+msgstr "Hlavní okno při přehrávání videa"
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Plays videos and playlists with hardware-accelerated decoding, subtitles, "
+"chapters and upscaling filters."
+msgstr ""
+"Přehrává videa a playlisty s hardwarově akcelerovaným dekódováním, titulky, "
+"kapitolami a filtry pro zvětšení rozlišení."
+
+#: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
+msgid ""
+"Initial Rust release with libadwaita UI, mpv backend, hardware decoding, and "
+"BigLinux desktop integration."
+msgstr ""
+"První vydání v Rustu s rozhraním libadwaita, backendem mpv, hardwarovým "
+"dekódováním a integrací s desktopem BigLinuxu."
+
+#~ msgid "Pauses Longer Than"
+#~ msgstr "Pauzy delší než"
+
+#~ msgid "After you choose the folder beside this list."
+#~ msgstr "Až vyberete složku vedle tohoto seznamu."
+
+#~ msgid "Cut"
+#~ msgstr "Oříznout"
+
+#~ msgid ""
+#~ "This folder name cannot yet be stored in the library. No path was changed "
+#~ "or imported."
+#~ msgstr ""
+#~ "Název této složky zatím nelze uložit do knihovny. Žádná cesta nebyla "
+#~ "změněna ani importována."
+
+#, rust-format
+#~ msgid ""
+#~ "{count} file was left out: its name has characters the system cannot "
+#~ "read. Rename it to add it: {path}"
+#~ msgid_plural ""
+#~ "{count} files were left out: their names have characters the system "
+#~ "cannot read. Rename them to add them, starting with {path}"
+#~ msgstr[0] ""
+#~ "{count} soubor byl vynechán: jeho název obsahuje znaky, které systém "
+#~ "nepřečte. Přejmenujte ho, abyste ho přidali: {path}"
+#~ msgstr[1] ""
+#~ "{count} soubory byly vynechány: jejich názvy obsahují znaky, které systém "
+#~ "nepřečte. Přejmenujte je, abyste je přidali, počínaje {path}"
+#~ msgstr[2] ""
+#~ "{count} souborů bylo vynecháno: jejich názvy obsahují znaky, které systém "
+#~ "nepřečte. Přejmenujte je, abyste je přidali, počínaje {path}"
+
+#~ msgid "Level By"
+#~ msgstr "Vyrovnávat podle"
+
+#~ msgid "Leveling Boost"
+#~ msgstr "Zesílení vyrovnávání"
+
+#~ msgid ""
+#~ "Works without stored loudness, but softens the contrast between loud and "
+#~ "quiet parts"
+#~ msgstr ""
+#~ "Funguje i bez uložené hlasitosti, ale zmenšuje rozdíl mezi hlasitými a "
+#~ "tichými pasážemi"
+
+#~ msgid "Albums recorded as one continuous piece play without pauses"
+#~ msgstr "Alba nahraná jako jeden souvislý celek se přehrávají bez pauz"
+
+#~ msgid ""
+#~ "A one-color icon that follows the panel theme, with playback controls"
+#~ msgstr ""
+#~ "Jednobarevná ikona, která sleduje motiv panelu, s ovládáním přehrávání"
+
+#~ msgid "Join both sides in the filter"
+#~ msgstr "Spojit oba kanály ve filtru"
+
+#~ msgid "Voice detection"
+#~ msgstr "Detekce hlasu"
+
+#~ msgid "Songs from playlists you keep stay in them"
+#~ msgstr "Skladby ze seznamů, které ponecháte, v nich zůstanou"
+
+#~ msgid "Listening to the radio"
+#~ msgstr "Posloucháte rádio"
+
+#~ msgid "The list is not playing."
+#~ msgstr "Seznam se nepřehrává."
+
+#~ msgid "Play the List"
+#~ msgstr "Přehrát seznam"
 
 #~ msgid "Library updated"
 #~ msgstr "Knihovna aktualizována"
@@ -6125,9 +6611,6 @@ msgstr "Odebrat tento výstřih"
 #~ "Používá hlasitost uloženou v souborech, takže nemusíte upravovat "
 #~ "hlasitost mezi skladbami"
 
-#~ msgid "Settings"
-#~ msgstr "Nastavení"
-
 #~ msgid "Layout"
 #~ msgstr "Rozvržení"
 
@@ -6248,9 +6731,6 @@ msgstr "Odebrat tento výstřih"
 
 #~ msgid "GPU sharpening (unsharp mask)"
 #~ msgstr "Doostření na GPU (unsharp mask)"
-
-#~ msgid "Amount"
-#~ msgstr "Míra"
 
 #~ msgid "GPU Upscaling Shaders"
 #~ msgstr "Shadery pro zvětšování na GPU"
@@ -6575,9 +7055,6 @@ msgstr "Odebrat tento výstřih"
 
 #~ msgid "Audio only when a voice is detected"
 #~ msgstr "Zvuk pouze při zjištění hlasu"
-
-#~ msgid "Voice"
-#~ msgstr "Hlas"
 
 #~ msgid "Even Out Loudness"
 #~ msgstr "Vyrovnat hlasitost"

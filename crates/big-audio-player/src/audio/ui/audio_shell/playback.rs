@@ -25,7 +25,7 @@ impl AudioShell {
                 self.handle_mpris_command(MprisCommand::PlayPause, sender);
             }
             AudioPlaybackBarOutput::Next => {
-                if self.queue.advance().is_some() {
+                if self.step_forward() {
                     self.play_current();
                     self.sync_current_to_panels();
                 }
@@ -84,7 +84,11 @@ impl AudioShell {
                 let _ = sender.input_sender().send(AudioShellInput::ShowTrimExport);
             }
             AudioPlaybackBarOutput::SpeedChanged(speed) => {
-                if let Some(mpv) = &self.mpv {
+                self.chosen_speed = speed;
+                // A station stays at 1x: faster, a live stream runs dry.
+                if !self.is_stream
+                    && let Some(mpv) = &self.mpv
+                {
                     mpv.set_speed(speed);
                 }
             }
@@ -102,14 +106,12 @@ impl AudioShell {
             }
             // Voice-enhancement panel is wired with the equalizer subsystem.
             AudioPlaybackBarOutput::VoiceChanged(pct) => {
-                let active = big_media_runtime::audio_effects::handle_voice_strength_changed(
+                big_media_runtime::audio_effects::handle_voice_strength_changed(
                     &self.settings,
                     self.mpv.as_ref(),
                     pct,
                     &self.voice_active,
                 );
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetVoiceActive(active));
             }
         }
     }
@@ -177,6 +179,7 @@ pub(super) fn transport_labels() -> BigAudioTransportLabels {
         pc_mark: i18n("PC"),
         speed: i18n("Speed"),
         voice: i18n("Clearer Voice"),
+        voice_word: i18n("Voice"),
         trim_export: i18n("Trim & Export"),
         lyrics: i18n("Lyrics"),
         status: i18n("Status"),
@@ -218,7 +221,7 @@ mod tests {
         assert_eq!(mpv.get_volume(), 40.0);
         assert_eq!(
             (label.as_str(), icon.as_str()),
-            ("40", "audio-volume-medium-symbolic")
+            ("40%", "audio-volume-medium-symbolic")
         );
     }
 }

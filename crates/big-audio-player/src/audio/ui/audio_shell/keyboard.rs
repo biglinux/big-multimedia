@@ -36,9 +36,9 @@ pub(super) fn wire_keyboard_shortcuts(
     });
 
     // Taken on the way down, before the focused widget: a list uses Space
-    // to activate its row and the arrows to move, a button presses itself on
-    // Space. Text, sliders and the library tree keep their arrows, text and
-    // menus keep Space.
+    // to activate its row and the arrows to move. Text, sliders and the
+    // library tree keep their arrows; text, menus and a control that Space
+    // presses (a button, a check, a switch) keep Space.
     let transport = gtk::EventControllerKey::new();
     transport.set_propagation_phase(gtk::PropagationPhase::Capture);
     transport.connect_key_pressed({
@@ -55,7 +55,9 @@ pub(super) fn wire_keyboard_shortcuts(
             let takes_it = if action.starts_with("seek-") || action.ends_with("-track") {
                 !focus_keeps_arrows(&widget)
             } else if action == "play-pause" {
-                !focus_accepts_text(&widget) && !focus_in_menu(&widget)
+                !focus_accepts_text(&widget)
+                    && !focus_in_menu(&widget)
+                    && !focus_presses_on_space(&widget)
             } else {
                 false
             };
@@ -204,6 +206,18 @@ fn focus_in_menu(widget: &gtk::Widget) -> bool {
         .and_downcast::<gtk::Window>()
         .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
         .is_some_and(|focus| focus.ancestor(gtk::Popover::static_type()).is_some())
+}
+
+/// The focused control is one Space presses, so a keyboard user's Space
+/// acts on it instead of pausing the music.
+fn focus_presses_on_space(widget: &gtk::Widget) -> bool {
+    widget
+        .root()
+        .and_downcast::<gtk::Window>()
+        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
+        .is_some_and(|focus| {
+            focus.is::<gtk::Button>() || focus.is::<gtk::CheckButton>() || focus.is::<gtk::Switch>()
+        })
 }
 
 /// The first descendant of `widget` (or itself) with this widget name.

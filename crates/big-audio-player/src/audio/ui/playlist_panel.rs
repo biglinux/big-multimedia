@@ -26,7 +26,8 @@ use crate::audio::ui::{
     playlist_chrome, playlist_interactions, track_count_duration_text, track_count_text,
 };
 use crate::db::models::Track;
-use crate::i18n::i18n;
+use crate::i18n::{i18n, ni18n};
+use big_media_components::time::duration_hm;
 
 fn playlist_track_objects(tracks: &[Track]) -> Vec<glib::Object> {
     tracks
@@ -91,13 +92,33 @@ fn should_remove_queue_row(index: usize, track_count: u32) -> bool {
     (index as u32) < track_count
 }
 
-fn playlist_header_label(track_count: u32, total_secs: f64, playlist_name: &str) -> String {
+/// The queue's title: its playlist's name or "Queue" while empty, else how
+/// many songs (episodes in the podcast queue) and how long.
+fn playlist_header_label(
+    track_count: u32,
+    total_secs: f64,
+    playlist_name: &str,
+    podcasts: bool,
+) -> String {
     if track_count == 0 {
         if playlist_name.is_empty() {
-            i18n("Playlist")
+            i18n("Queue")
         } else {
             playlist_name.to_string()
         }
+    } else if podcasts {
+        let count = u64::from(track_count);
+        let text = if total_secs >= 1.0 {
+            ni18n(
+                "{count} episode · {duration}",
+                "{count} episodes · {duration}",
+                count,
+            )
+        } else {
+            ni18n("{count} episode", "{count} episodes", count)
+        };
+        text.replace("{count}", &count.to_string())
+            .replace("{duration}", &duration_hm(total_secs))
     } else if total_secs >= 1.0 {
         track_count_duration_text(u64::from(track_count), total_secs)
     } else {
@@ -158,8 +179,6 @@ pub enum PlaylistPanelInput {
     QueueRestored,
     /// A podcast feed is being fetched: the list shows loading until false.
     LoadingEpisodes(bool),
-    /// The radio station the player holds instead of the list, if any.
-    SetStream(Option<String>),
 }
 
 /// Intents the playlist panel emits for the shell to act on.
@@ -250,8 +269,6 @@ pub enum PlaylistPanelOutput {
     /// Persist the queue column widths (`key=width,…`); the shell writes the
     /// settings key. Debounced to one emission per resize gesture.
     PersistColumnWidths(String),
-    /// Play the list's current entry instead of the radio.
-    PlayQueue,
 }
 
 /// The person's music folder and how many audio files it holds.
@@ -296,10 +313,6 @@ pub struct PlaylistPanel {
     restoring: bool,
     /// A podcast feed is being fetched; the list shows loading instead.
     loading_episodes: bool,
-    /// Over the list while a radio station holds the player.
-    radio_card: playlist_chrome::RadioCard,
-    /// The list's page, dimmed under the radio card.
-    page: gtk::Box,
     /// The main menu's queue actions: save, remove duplicates, clear.
     queue_actions: gio::SimpleActionGroup,
 }
@@ -332,6 +345,7 @@ impl PlaylistPanel {
             count,
             total_secs,
             &self.playlist_name,
+            self.podcasts,
         ));
     }
 
@@ -342,8 +356,6 @@ impl PlaylistPanel {
         self.list
             .header
             .set_visible(!empty && !self.loading_episodes);
-        // Nothing to play, save, sort out or clear in an empty list.
-        self.radio_card.play_list.set_visible(!empty);
         // The welcome names what comes next; a "Playlist" title over it names
         // a list that does not exist yet.
         let welcome = empty
@@ -495,18 +507,12 @@ impl Component for PlaylistPanel {
             );
             let (store, selection, out) =
                 (store.downgrade(), selection.downgrade(), sender.clone());
-            TrackList::new(
-                Columns::queue(),
-                behavior,
-                &i18n("Playlist"),
-                move |event| {
-                    let (Some(store), Some(selection)) = (store.upgrade(), selection.upgrade())
-                    else {
-                        return;
-                    };
-                    on_list_event(&store, &selection, event, &out);
-                },
-            )
+            TrackList::new(Columns::queue(), behavior, &i18n("Queue"), move |event| {
+                let (Some(store), Some(selection)) = (store.upgrade(), selection.upgrade()) else {
+                    return;
+                };
+                on_list_event(&store, &selection, event, &out);
+            })
         };
         list.view.set_model(Some(&selection));
         list.view.set_drop_types(
@@ -559,11 +565,9 @@ impl Component for PlaylistPanel {
         let (toolbar, header_label, queue_actions) =
             playlist_chrome::build_toolbar(&sender, &split_view);
         root.add_top_bar(&toolbar);
-        let radio_card = playlist_chrome::build_radio_card(&sender);
         let content = gtk::Overlay::new();
         content.add_css_class("queue-content");
         content.set_child(Some(&page));
-        content.add_overlay(&radio_card.root);
         // Over an empty queue a drag says what dropping does; over the list
         // the row it would land at says it instead.
         let drop_page = adw::StatusPage::builder()
@@ -621,8 +625,6 @@ impl Component for PlaylistPanel {
             podcasts: false,
             restoring: true,
             loading_episodes: false,
-            radio_card,
-            page,
             queue_actions,
         };
         // Empty queue at boot → show loading until the shell pushes the saved
@@ -722,15 +724,6 @@ impl Component for PlaylistPanel {
             PlaylistPanelInput::LoadingEpisodes(loading) => {
                 self.loading_episodes = loading;
                 self.refresh_empty_state(&sender);
-            }
-            PlaylistPanelInput::SetStream(station) => {
-                if let Some(station) = &station {
-                    self.radio_card.station.set_label(station);
-                }
-                self.radio_card.root.set_visible(station.is_some());
-                // Dimmed, the list reads as not playing; it still takes clicks.
-                self.page
-                    .set_opacity(if station.is_some() { 0.35 } else { 1.0 });
             }
         }
     }
@@ -882,15 +875,22 @@ mod tests {
 
     #[test]
     fn header_label_uses_name_or_summary() {
-        assert_eq!(playlist_header_label(0, 0.0, ""), "Playlist");
-        assert_eq!(playlist_header_label(0, 0.0, "Road Mix"), "Road Mix");
+        assert_eq!(playlist_header_label(0, 0.0, "", false), "Queue");
+        assert_eq!(playlist_header_label(0, 0.0, "Road Mix", false), "Road Mix");
 
-        assert_eq!(playlist_header_label(1, 40.0, "Road Mix"), "1 track · 40 s");
         assert_eq!(
-            playlist_header_label(2, 125.0, "Road Mix"),
+            playlist_header_label(1, 40.0, "Road Mix", false),
+            "1 track · 40 s"
+        );
+        assert_eq!(
+            playlist_header_label(2, 125.0, "Road Mix", false),
             "2 tracks · 2 min"
         );
-        assert_eq!(playlist_header_label(3, 0.0, ""), "3 tracks");
+        assert_eq!(playlist_header_label(3, 0.0, "", false), "3 tracks");
+        assert_eq!(
+            playlist_header_label(2, 125.0, "", true),
+            "2 episodes · 2 min"
+        );
     }
 
     /// Metadata for rows 1 and 2, a removal, an insertion, duplicates and

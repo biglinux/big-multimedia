@@ -60,8 +60,7 @@ impl AudioShell {
         if let Some(parent) = self.window() {
             super::super::scan_progress::show(&parent, control.clone());
         }
-        self.playback_bar
-            .emit(AudioPlaybackBarInput::SetStatus(i18n("Scanning library…")));
+        self.set_bar_status(i18n("Scanning library…"));
         let worker_control = control.clone();
         let input = sender.input_sender().clone();
         glib::spawn_future_local(async move {
@@ -170,18 +169,25 @@ impl AudioShell {
                     );
                 }
             }
-            RadioPanelOutput::PlayStation { url, name } => {
+            RadioPanelOutput::PlayStation { url, name, favicon } => {
                 if self.report_missing_engine() {
                     return;
                 }
                 self.radio_retry.reset();
                 self.mpris_state.invalidate();
+                self.episode_beside_songs = false;
                 self.is_playing = true;
                 self.is_stream = true;
-                self.playlist
-                    .emit(PlaylistPanelInput::SetStream(Some(name.clone())));
+                if self.tv.attached().is_none() {
+                    self.playback_bar.emit(AudioPlaybackBarInput::SetLive(true));
+                }
+                self.announce_now_playing(&name);
                 self.radio_station_name = name;
+                self.radio_station_icon = None;
+                self.fetch_station_icon(&url, favicon, sender);
                 if let Some(mpv) = &self.mpv {
+                    // Faster than real time, a live stream runs dry.
+                    mpv.set_speed(1.0);
                     mpv.load_file_with_audio_profile(
                         &url,
                         TargetSource::List(ListOrigin::Network),
@@ -208,6 +214,29 @@ impl AudioShell {
             RadioPanelOutput::RecordStream => self.record_radio_stream(sender),
             RadioPanelOutput::StopRecording => self.stop_radio_recording(sender),
         }
+    }
+
+    /// Fetch the station's icon off the main loop, at the now-playing card's
+    /// size, through the radio list's disk cache.
+    fn fetch_station_icon(&self, url: &str, favicon: String, sender: &ComponentSender<Self>) {
+        if favicon.is_empty() {
+            return;
+        }
+        let size = self.np_art.pixel_size() * self.np_art.scale_factor();
+        let input = sender.input_sender().clone();
+        let url = url.to_owned();
+        spawn_blocking_result(
+            move || {
+                big_player_ui::favicon_cache::fetch_favicon_bytes(&favicon).and_then(|bytes| {
+                    big_media_components::media::images::bytes_to_thumbnail(&bytes, size)
+                })
+            },
+            move |icon| {
+                if let Some(icon) = icon {
+                    let _ = input.send(AudioShellInput::StationIconLoaded { url, icon });
+                }
+            },
+        );
     }
 
     /// A stream that ends or fails is tried again after each delay of
@@ -436,7 +465,17 @@ impl AudioShell {
     }
 
     /// Stash/restore the music vs podcast queues on view-stack tab switches.
+    /// A queue track that plays or is paused keeps its queue on every tab:
+    /// browsing never stops it, playing something else does.
     pub(super) fn handle_tab_changed(&mut self, name: &str, sender: &ComponentSender<Self>) {
+        let status = *self
+            .mpris_state
+            .status
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if !self.is_stream && status != PlaybackStatus::Stopped {
+            return;
+        }
         self.cancel_pending_opens();
         if !swap_queue_for_tab(
             name,
@@ -447,6 +486,8 @@ impl AudioShell {
         ) {
             return;
         }
+        // The podcast tab shows the episode again; the music tab never had it.
+        self.episode_beside_songs = false;
         let loaded = loaded_after_swap(&self.queue, &self.current_file);
         if !self.is_stream && loaded != LoadedAfterSwap::Keep {
             self.handle_mpris_command(MprisCommand::Stop, sender);

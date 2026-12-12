@@ -3,12 +3,11 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_media_components::player_chrome::percent_text;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 
-use crate::preference_rows::{
-    add_combo_row, add_entry_row, add_spin_int_row, add_switch_row, percent_text,
-};
+use crate::preference_rows::{add_combo_row, add_entry_row, add_spin_int_row, add_switch_row};
 
 /// Live-player callbacks invoked by the generic audio preferences page.
 #[derive(Clone)]

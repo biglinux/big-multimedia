@@ -751,8 +751,12 @@ impl MpvBackend {
 
 /// Start the opening file from its beginning when its saved position is at
 /// its end, where it would end at once. Runs at `on_preloaded`, after mpv set
-/// the resume `start` and before it seeks there.
+/// the resume `start` and before it seeks there. With resume off, `start` is
+/// the person's own and stays.
 fn start_over_if_resumed_at_end(mpv: &MpvClient) {
+    if !mpv.get_property::<bool>("resume-playback").unwrap_or(false) {
+        return;
+    }
     let start = mpv
         .get_property::<String>("file-local-options/start")
         .ok()
