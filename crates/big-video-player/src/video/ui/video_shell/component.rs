@@ -878,6 +878,11 @@ impl Component for VideoShell {
                 }
                 VideoShellInput::RefreshAdjustments => self.refresh_adjustments(&sender),
                 VideoShellInput::SpeedChanged => {
+                    // Keys, MPRIS and the adjustments set mpv's speed directly.
+                    if let Some(mpv) = self.mpv.borrow().as_ref() {
+                        self.controls
+                            .emit(VideoControlsBarInput::SetSpeed(mpv.get_speed()));
+                    }
                     self.refresh_adjustments(&sender);
                     self.refresh_panel_home(&sender);
                 }

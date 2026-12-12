@@ -81,6 +81,9 @@ pub enum AudioPlaybackBarInput {
     },
     /// Set the volume slider value (`0..=max_volume`) without emitting.
     SetVolumeValue(f64),
+    /// Show a speed set from outside the bar (MPRIS); the bar answers with
+    /// [`AudioPlaybackBarOutput::SpeedChanged`] when it differs.
+    SetSpeed(f64),
     /// Set the slider's maximum volume percent; a higher value comes down to it.
     SetMaxVolume(f64),
     /// Whose volume the slider moves: the TV's while a TV has the transport.
@@ -149,6 +152,7 @@ pub struct AudioPlaybackBar {
     shown_duration: Rc<Cell<f64>>,
     volume_scale: gtk::Scale,
     pc_volume_scale: gtk::Scale,
+    speed_scale: gtk::Scale,
     /// Guards programmatic toggle/slider updates from re-emitting intents.
     updating: Rc<Cell<bool>>,
     /// Hover popovers kept alive for the lifetime of the bar.
@@ -235,7 +239,7 @@ impl Component for AudioPlaybackBar {
         );
 
         wire_transport_signals(&transport, &sender, &updating);
-        let (volume_scale, pc_volume_scale, popovers) = build_hover_popovers(
+        let (volume_scale, pc_volume_scale, speed_scale, popovers) = build_hover_popovers(
             &transport,
             max_volume,
             initial_volume,
@@ -256,6 +260,7 @@ impl Component for AudioPlaybackBar {
                 shown_duration,
                 volume_scale,
                 pc_volume_scale,
+                speed_scale,
                 updating,
                 popovers,
             },
@@ -346,6 +351,7 @@ impl Component for AudioPlaybackBar {
                 let scale = self.volume_scale.clone();
                 self.with_guard(|| scale.set_value(value));
             }
+            AudioPlaybackBarInput::SetSpeed(speed) => self.speed_scale.set_value(speed),
             AudioPlaybackBarInput::SetMaxVolume(maximum) => {
                 for scale in [&self.volume_scale, &self.pc_volume_scale] {
                     set_volume_maximum(scale, maximum);
@@ -544,8 +550,8 @@ fn click_fraction(scale: &gtk::Scale, x: f64) -> Option<f64> {
 }
 
 /// Build the volume/PC volume/speed/voice hover popovers and the exclusive
-/// hover group. Returns the two volume scales (for programmatic updates) and
-/// the popovers to keep alive, the volume's first.
+/// hover group. Returns the two volume scales and the speed scale (for
+/// programmatic updates) and the popovers to keep alive, the volume's first.
 fn build_hover_popovers(
     transport: &BigAudioTransport,
     max_volume: f64,
@@ -554,7 +560,7 @@ fn build_hover_popovers(
     voice_settings: &gtk::Widget,
     sender: &ComponentSender<AudioPlaybackBar>,
     updating: &Rc<Cell<bool>>,
-) -> (gtk::Scale, gtk::Scale, Vec<gtk::Popover>) {
+) -> (gtk::Scale, gtk::Scale, gtk::Scale, Vec<gtk::Popover>) {
     let (vol_popover, volume_scale) = build_volume_popover(
         transport.volume_hover_box(),
         big_media_components::text::text("Volume"),
@@ -600,7 +606,7 @@ fn build_hover_popovers(
     });
 
     let s = sender.clone();
-    let spd_popover = build_speed_popover(
+    let (spd_popover, speed_scale) = build_speed_popover(
         transport.speed_hover_box(),
         transport.speed_button(),
         transport.speed_label(),
@@ -628,7 +634,7 @@ fn build_hover_popovers(
         (transport.pc_volume_hover_box(), &pc_volume_popover),
     ]);
 
-    (volume_scale, pc_volume_scale, popovers)
+    (volume_scale, pc_volume_scale, speed_scale, popovers)
 }
 
 #[cfg(test)]

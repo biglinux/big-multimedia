@@ -73,6 +73,7 @@ pub(super) fn page(
         .build();
     // `css_classes` in a builder would replace the row's own style classes.
     restore.add_css_class("destructive-action");
+    big_gtk_kit::list::offer_activation(&restore);
     restore.connect_activated(move |row| {
         if let Some(window) = row.root().and_downcast::<gtk::Window>() {
             on_restore_defaults(&window);

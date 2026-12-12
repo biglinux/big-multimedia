@@ -162,7 +162,7 @@ impl MediaListRowModel {
     }
 }
 
-/// CSS class marking a realized item row (used to find rows for highlight).
+/// CSS class of an item row, for the stylesheet.
 const ROW_CLASS: &str = "media-list-row";
 /// CSS class applied to the currently-playing row.
 const NOW_PLAYING_CLASS: &str = "radio-now-playing";
@@ -174,6 +174,8 @@ pub struct MediaListView {
     pub widget: gtk::Widget,
     store: gtk::gio::ListStore,
     now_playing: Rc<RefCell<String>>,
+    /// The list items the factory set up, to find the one holding the focus.
+    list_items: Rc<RefCell<Vec<glib::WeakRef<gtk::ListItem>>>>,
 }
 
 impl MediaListView {
@@ -189,7 +191,14 @@ impl MediaListView {
         let now_playing = Rc::new(RefCell::new(String::new()));
         let image_cache = Rc::new(RefCell::new(FaviconLruCache::default()));
         let factory = gtk::SignalListItemFactory::new();
-        wire_factory(&factory, &now_playing, &image_cache, Rc::new(build_suffix));
+        let list_items = Rc::new(RefCell::new(Vec::new()));
+        wire_factory(
+            &factory,
+            &now_playing,
+            &image_cache,
+            &list_items,
+            Rc::new(build_suffix),
+        );
 
         let view = gtk::ListView::builder()
             .model(&selection)
@@ -214,17 +223,21 @@ impl MediaListView {
             widget: view.upcast(),
             store,
             now_playing,
+            list_items,
         }
     }
 
     /// Replace the list contents (a cheap model swap; only visible rows rebind).
     /// The row that held the keyboard focus keeps it when it is still listed:
     /// the swap would otherwise send the focus to the first row.
+    /// A row listed in two sections (a saved station also in Explore) keeps
+    /// it in the focused row's section.
     pub fn set_items(&self, rows: Vec<MediaRow>) {
-        let focused = self.focused_id();
-        let position = focused
-            .as_deref()
-            .and_then(|id| rows.iter().position(|row| row.id == id));
+        let position = self.focused_key().and_then(|(id, tag)| {
+            rows.iter()
+                .position(|row| row.id == id && row.tag == tag)
+                .or_else(|| rows.iter().position(|row| row.id == id))
+        });
         let media_row_models: Vec<MediaListRowModel> =
             rows.into_iter().map(MediaListRowModel::new).collect();
         self.store
@@ -236,17 +249,26 @@ impl MediaListView {
         }
     }
 
-    /// The id of the row holding the keyboard focus, if one does.
-    fn focused_id(&self) -> Option<String> {
+    /// The id and tag of the item row holding the keyboard focus, if one does.
+    fn focused_key(&self) -> Option<(String, u32)> {
         let focus = self.widget.root()?.focus()?;
-        realized_rows(&self.widget)
-            .into_iter()
-            .find(|row| {
-                row.parent()
-                    .is_some_and(|item| focus.is_ancestor(&item) || focus == item)
-            })
-            .map(|row| row.widget_name().to_string())
-            .filter(|id| !id.is_empty())
+        let model = self
+            .list_items
+            .borrow()
+            .iter()
+            .filter_map(glib::WeakRef::upgrade)
+            .find(|list_item| {
+                list_item
+                    .child()
+                    .and_then(|row| row.parent())
+                    .is_some_and(|cell| focus == cell || focus.is_ancestor(&cell))
+            })?
+            .item()
+            .and_downcast::<MediaListRowModel>()?;
+        let row = model.imp().row.borrow();
+        row.as_ref()
+            .filter(|row| !row.is_header())
+            .map(|row| (row.id.clone(), row.tag))
     }
 
     /// Number of rows currently in the model.
@@ -265,7 +287,12 @@ impl MediaListView {
     /// only (no rebuild, no full-tree walk).
     pub fn set_now_playing(&self, id: &str) {
         id.clone_into(&mut self.now_playing.borrow_mut());
-        for row in realized_rows(&self.widget) {
+        let list_items = self.list_items.borrow();
+        let rows = list_items
+            .iter()
+            .filter_map(glib::WeakRef::upgrade)
+            .filter_map(|list_item| list_item.child().and_downcast::<gtk::Box>());
+        for row in rows {
             let playing = !id.is_empty() && row.widget_name() == id;
             toggle_class(&row, NOW_PLAYING_CLASS, playing);
         }
@@ -279,12 +306,17 @@ fn wire_factory(
     factory: &gtk::SignalListItemFactory,
     now_playing: &Rc<RefCell<String>>,
     image_cache: &Rc<RefCell<FaviconLruCache>>,
+    list_items: &Rc<RefCell<Vec<glib::WeakRef<gtk::ListItem>>>>,
     build_suffix: Rc<dyn Fn(&MediaRow) -> Vec<gtk::Widget>>,
 ) {
-    factory.connect_setup(|_, list_item| {
+    let list_items = list_items.clone();
+    factory.connect_setup(move |_, list_item| {
         let Some(list_item) = list_item.downcast_ref::<gtk::ListItem>() else {
             return;
         };
+        let mut list_items = list_items.borrow_mut();
+        list_items.retain(|kept| kept.upgrade().is_some());
+        list_items.push(list_item.downgrade());
         let image = gtk::Image::builder()
             .pixel_size(24)
             .valign(gtk::Align::Center)
@@ -490,25 +522,6 @@ fn set_initials(image: &gtk::Image, text: &str, size: i32) {
 
 fn bytes_to_texture(image_bytes: &[u8], size: i32) -> Option<gdk::Texture> {
     big_media_components::media::images::bytes_to_thumbnail(image_bytes, size.max(1))
-}
-
-/// Realized item rows under a `ListView` (only the ~visible ones exist).
-fn realized_rows(view: &gtk::Widget) -> Vec<gtk::Box> {
-    let mut rows = Vec::new();
-    collect_rows(view, &mut rows);
-    rows
-}
-
-fn collect_rows(widget: &gtk::Widget, rows: &mut Vec<gtk::Box>) {
-    if let Some(row) = widget.downcast_ref::<gtk::Box>()
-        && row.has_css_class(ROW_CLASS)
-    {
-        rows.push(row.clone());
-        return;
-    }
-    for current in big_gtk_kit::widget_tree::children(widget) {
-        collect_rows(&current, rows);
-    }
 }
 
 fn toggle_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {

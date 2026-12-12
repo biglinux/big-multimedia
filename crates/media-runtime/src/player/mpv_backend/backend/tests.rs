@@ -544,6 +544,43 @@ fn start_kept_without_resume() {
     });
 }
 
+/// Guards: regression: a name that is not UTF-8 read back as no file, no
+/// playlist entry and no title, so the video editor called the playing file
+/// one not on this computer.
+#[test]
+fn current_file_names_legacy_encoding() {
+    use std::os::unix::ffi::OsStrExt as _;
+    let temp = tempfile::tempdir().unwrap();
+    let input = temp
+        .path()
+        .join(std::ffi::OsStr::from_bytes(b"silence\xff.wav"));
+    big_os_kit::file_io::rename(write_silence(temp.path()), &input).unwrap();
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_audio_only_options(init)?;
+        init.set_option("ao", "null")
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-path", "test path", true);
+    backend.set_save_position(false);
+
+    let uri = big_media_engines::url::path_text(&input);
+    backend.load_audio_paused(&uri, TargetSource::Person, AudioCacheProfile::Music, true);
+    let mut seen = Vec::new();
+    wait_for_event(&rx, &mut seen, "file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    let current = backend.get_current_file().unwrap();
+    assert!(current.ends_with("/silence%FF.wav"), "{current}");
+    assert_eq!(big_media_engines::url::media_path(&current), input);
+    assert_eq!(backend.get_playlist_paths(), std::slice::from_ref(&current));
+    assert_eq!(backend.get_playlist_entry(0), Some(current));
+    assert_eq!(
+        backend.get_media_title().as_deref(),
+        Some("silence\u{fffd}.wav")
+    );
+}
+
 /// A lavfi graph whose `ametadata` filter creates `written` once mpv opens it.
 fn file_writing_graph(written: &std::path::Path) -> String {
     format!(

@@ -90,6 +90,7 @@ fn style_row() -> adw::ActionRow {
         .activatable(true)
         .build();
     row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    big_gtk_kit::list::offer_activation(&row);
     row.connect_activated(|row| {
         let Some(preferences) = row.root().and_downcast::<gtk::Window>() else {
             return;

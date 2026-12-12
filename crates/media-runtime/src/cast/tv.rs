@@ -825,6 +825,7 @@ fn render_rows(view: &View, state: &State) {
                 row.add_suffix(&suffix);
                 if let Some(activate) = view.activate.get().cloned() {
                     let receiver = receiver.clone();
+                    big_gtk_kit::list::offer_activation(&row);
                     row.connect_activated(move |_| activate(&receiver));
                 }
                 view.tvs.add(&row);

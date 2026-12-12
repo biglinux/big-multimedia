@@ -177,6 +177,7 @@ fn reset_group(parent: &gtk::Window) -> Option<adw::PreferencesGroup> {
     let row = adw::ButtonRow::builder().title(i18n("Reset…")).build();
     // `css_classes` in a builder would replace the row's own style classes.
     row.add_css_class("destructive-action");
+    big_gtk_kit::list::offer_activation(&row);
     // The Preferences window has no application of its own.
     row.connect_activated(move |row| {
         let Some(window) = row.root().and_downcast::<gtk::Window>() else {

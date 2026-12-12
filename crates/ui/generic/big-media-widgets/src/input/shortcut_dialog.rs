@@ -361,6 +361,7 @@ fn shortcut_row(entry: &BigShortcutEntry) -> (adw::ActionRow, gtk::Label) {
         row_builder = row_builder.subtitle(subtitle);
     }
     let row = row_builder.build();
+    big_gtk_kit::list::offer_activation(&row);
 
     let key_label = gtk::Label::builder().label(&entry.current_label).build();
     key_label.add_css_class("dim-label");
