@@ -22,7 +22,7 @@ impl VideoShell {
         let colors = self.video_transform.source_colors();
         let source_hdr =
             (program == converter_handoff::VIDEO_CONVERTER && colors != "auto").then_some(colors);
-        let input = input.to_string_lossy().into_owned();
+        let input = big_media_engines::url::path_text(&input).into_owned();
         if let Some(failure) = converter_handoff::open(program, &[input], cuts, source_hdr) {
             self.notify(&failure);
         }

@@ -127,7 +127,7 @@ impl Column {
     pub(super) fn cell(self, track: &Track, position: u32) -> String {
         match self {
             Self::Position => (position + 1).to_string(),
-            Self::Title => track.display_title().to_owned(),
+            Self::Title => track.display_title().into_owned(),
             Self::Artist => track.display_artist().to_owned(),
             Self::Album => track.display_album().to_owned(),
             Self::Duration if track.duration_secs > 0.0 => {
@@ -147,7 +147,10 @@ impl Column {
     pub(super) fn compare(self, a: &Track, b: &Track) -> Ordering {
         let text = |key: fn(&Track) -> &str| key(a).to_lowercase().cmp(&key(b).to_lowercase());
         match self {
-            Self::Title => text(Track::display_title),
+            Self::Title => a
+                .display_title()
+                .to_lowercase()
+                .cmp(&b.display_title().to_lowercase()),
             Self::Artist => text(Track::display_artist),
             Self::Album => text(Track::display_album),
             Self::Duration => a.duration_secs.total_cmp(&b.duration_secs),
@@ -362,7 +365,7 @@ impl ItemPresenter for TrackPresenter {
         let Some(track) = track_of(item) else {
             return;
         };
-        track.display_title().clone_into(&mut out.title);
+        out.title = track.display_title().into_owned();
         let playback = (self.behavior.playback)(item, &track);
         out.emphasized = playback != PlaybackStatus::Stopped;
         out.cells = Column::ALL
@@ -394,7 +397,7 @@ impl ItemPresenter for TrackPresenter {
     }
 
     fn title(&self, _position: u32, item: &glib::Object) -> String {
-        track_of(item).map_or_default(|track| track.display_title().to_owned())
+        track_of(item).map_or_default(|track| track.display_title().into_owned())
     }
 
     fn drag_content(&self, positions: &[u32]) -> Option<gdk::ContentProvider> {

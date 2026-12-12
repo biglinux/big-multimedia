@@ -94,17 +94,14 @@ impl RecentStore {
     ///
     /// # Errors
     ///
-    /// `kind` is not a plain name, the path is not UTF-8, the folder cannot be
-    /// created, the history is busy or cannot be read, or the save fails.
+    /// `kind` is not a plain name, the folder cannot be created, the history
+    /// is busy or cannot be read, or the save fails.
     pub fn add(&self, file_path: &str, kind: &str, timestamp: u64) -> Result<(), String> {
         self.validate(kind)?;
-        let Ok(canonical) = fs::canonicalize(file_path) else {
+        let Ok(canonical) = fs::canonicalize(big_media_engines::url::media_path(file_path)) else {
             return Ok(());
         };
-        let canonical = canonical
-            .to_str()
-            .ok_or("Recent history requires a UTF-8 path")?
-            .to_owned();
+        let canonical = big_media_engines::url::path_text(&canonical).into_owned();
         fs::create_dir_all(&self.state_dir).map_err(|_| "Could not create recent directory")?;
         let path = self.path_for_kind(kind);
         let _lock = big_os_kit::storage::BigStorageFileLock::try_acquire(&path)

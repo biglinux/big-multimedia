@@ -112,6 +112,14 @@ impl MpvBackend {
 
     /// Queue `path` in place of the playlist, with mpv's per-file `options`.
     fn load_replacing(&self, path: &str, options: Option<&str>) {
+        // With resume on, `loadfile replace` saves the position of the file it
+        // replaces; a finished one's is its end, where it would reopen and end
+        // at once. Commands run in order, so the delete follows that save.
+        let finished = self.with_mpv(|mpv| {
+            super::backend::resume_would_end_at_once(mpv)
+                .then(|| mpv.get_property::<String>("path").ok())
+                .flatten()
+        });
         self.loading.store(true, Ordering::Relaxed);
         let queued = match options {
             Some(options) => self.queue_command("loadfile", &[path, "replace", "-1", options]),
@@ -123,6 +131,12 @@ impl MpvBackend {
                 "Failed to load {}: {error}",
                 big_media_engines::url::MediaLogTarget(path)
             );
+            return;
+        }
+        if let Some(finished) = finished
+            && let Err(error) = self.queue_command("delete-watch-later-config", &[&finished])
+        {
+            error!("Failed to forget a finished file's position: {error}");
         }
     }
 

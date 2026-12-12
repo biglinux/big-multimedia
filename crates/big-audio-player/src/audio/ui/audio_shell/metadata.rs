@@ -9,7 +9,7 @@ impl AudioShell {
             move || {
                 let mut batch = Vec::new();
                 for (index, path) in resolved.into_iter().enumerate() {
-                    if Path::new(&path).is_file()
+                    if big_media_engines::url::media_path(&path).is_file()
                         && let Ok(track) = crate::library::metadata::read_track_metadata(&path)
                     {
                         batch.push(track);

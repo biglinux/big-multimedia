@@ -34,7 +34,7 @@ big-media-components.workspace = true
 relm4.workspace = true
 async-channel = "2.5"
 log.workspace = true
-lru = "0.18"
+lru = "0.19"
 rusqlite = "0.43.0"
 
 [dev-dependencies]

@@ -150,8 +150,9 @@ impl Component for FileBrowser {
         let saved = settings.get_string(keys::FILES_LAST_DIR);
         spawn_blocking_result(
             move || {
-                if !saved.is_empty() && Path::new(&saved).is_dir() {
-                    PathBuf::from(saved)
+                let saved = big_media_engines::url::media_path(&saved);
+                if !saved.as_os_str().is_empty() && saved.is_dir() {
+                    saved.into_owned()
                 } else {
                     fallback_dir
                 }
@@ -320,13 +321,16 @@ fn wire_activate(
         };
         match node.kind() {
             BrowserNodeKind::Folder => {
-                let new_dir = PathBuf::from(node.key());
+                let new_dir = big_media_engines::url::media_path(&node.key()).into_owned();
                 filter_entry.set_text("");
                 filter_text.replace(String::new());
                 current_dir.replace(new_dir.clone());
                 populate_dir(&store, &scan_gen, &new_dir, is_media_file);
                 path_label.set_label(&new_dir.to_string_lossy());
-                let _ = settings.put_string(keys::FILES_LAST_DIR, &new_dir.to_string_lossy());
+                let _ = settings.put_string(
+                    keys::FILES_LAST_DIR,
+                    &big_media_engines::url::path_text(&new_dir),
+                );
                 settings.flush();
             }
             _ => {
@@ -369,7 +373,7 @@ fn install_library_menu(
     let dir_ref = current_dir.clone();
     let s = sender.clone();
     install_action(&action_group, "add-current-to-library", move || {
-        let dir = dir_ref.borrow().to_string_lossy().to_string();
+        let dir = big_media_engines::url::path_text(&dir_ref.borrow()).into_owned();
         if !dir.is_empty() {
             let _ = s.output(FileBrowserOutput::ScanFolder(dir));
         }
@@ -452,7 +456,10 @@ fn populate_dir(
     store.remove_all();
 
     if let Some(parent) = dir.parent() {
-        store.append(&BrowserNode::folder("..", &parent.to_string_lossy()));
+        store.append(&BrowserNode::folder(
+            "..",
+            &big_media_engines::url::path_text(parent),
+        ));
     }
 
     // Bump the generation and capture it; only this scan's result is current.
@@ -509,6 +516,12 @@ fn scan_dir_entries(dir: &Path, is_media_file: fn(&str) -> bool) -> Vec<(String,
 
     entries
         .into_iter()
-        .map(|(name, path, is_dir)| (name, path.to_string_lossy().to_string(), is_dir))
+        .map(|(name, path, is_dir)| {
+            (
+                name,
+                big_media_engines::url::path_text(&path).into_owned(),
+                is_dir,
+            )
+        })
         .collect()
 }

@@ -238,6 +238,9 @@ impl MpvBackend {
                 log::error!("Cannot observe {property}: {error}");
             }
         }
+        if let Err(error) = mpv.add_hook("on_preloaded") {
+            log::error!("Cannot check resume positions as files open: {error}");
+        }
         let raw_mpv_handle = mpv.raw_handle();
         let (wake_sender, wake) = std::sync::mpsc::sync_channel(1);
         let wakeup = Box::new(wake_sender);
@@ -625,6 +628,12 @@ fn next_event(
                 return Some(PlayerEvent::EndFile(reason));
             }
             MpvEvent::Shutdown => return Some(PlayerEvent::Shutdown),
+            MpvEvent::Hook { id } => {
+                start_over_if_resumed_at_end(mpv);
+                if let Err(error) = mpv.continue_hook(id) {
+                    log::error!("Cannot let a file go on opening: {error}");
+                }
+            }
             MpvEvent::CommandReply { id: 0, error } => {
                 if error < 0 {
                     log::error!(
@@ -729,7 +738,7 @@ impl MpvBackend {
             {
                 return;
             }
-            let command = if mpv.get_property::<bool>("eof-reached").unwrap_or(false) {
+            let command = if resume_would_end_at_once(mpv) {
                 "delete-watch-later-config"
             } else {
                 "write-watch-later-config"
@@ -738,6 +747,30 @@ impl MpvBackend {
             mpv.set_property_logged("save-position-on-quit", false);
         });
     }
+}
+
+/// Start the opening file from its beginning when its saved position is at
+/// its end, where it would end at once. Runs at `on_preloaded`, after mpv set
+/// the resume `start` and before it seeks there.
+fn start_over_if_resumed_at_end(mpv: &MpvClient) {
+    let start = mpv
+        .get_property::<String>("file-local-options/start")
+        .ok()
+        .and_then(|start| start.parse::<f64>().ok());
+    if let (Some(start), Ok(duration)) = (start, mpv.get_property::<f64>("duration"))
+        && duration > 0.0
+        && start >= duration - 1.0
+    {
+        mpv.set_property_logged("file-local-options/start", "none");
+    }
+}
+
+/// Resume is on and the loaded file is at its end, so a position saved now
+/// would reopen it there and end it at once.
+pub(in crate::player::mpv_backend) fn resume_would_end_at_once(mpv: &MpvClient) -> bool {
+    mpv.get_property::<bool>("save-position-on-quit")
+        .unwrap_or(false)
+        && mpv.get_property::<bool>("eof-reached").unwrap_or(false)
 }
 
 impl Drop for MpvBackend {

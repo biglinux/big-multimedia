@@ -194,7 +194,9 @@ impl AudioShell {
                 let mut skipped = 0;
                 for path in paths {
                     if crate::media::playlist::is_playlist_file(&path) {
-                        match crate::media::playlist::parse_playlist_file(Path::new(&path)) {
+                        match crate::media::playlist::parse_playlist_file(
+                            &big_media_engines::url::media_path(&path),
+                        ) {
                             Ok(list) => {
                                 truncated |= list.truncated;
                                 skipped += list.skipped;

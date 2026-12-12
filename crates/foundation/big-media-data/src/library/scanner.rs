@@ -18,13 +18,14 @@ pub fn visit_audio_files_cancellable(
     if cancelled.load(std::sync::atomic::Ordering::Acquire) {
         return Err(crate::Error::Cancelled);
     }
-    if !std::fs::metadata(folder)?.is_dir() {
+    let folder = big_media_engines::url::media_path(folder);
+    if !std::fs::metadata(&folder)?.is_dir() {
         return Err(crate::Error::invalid_argument(
             "folder",
             "choose an available directory",
         ));
     }
-    for entry in ignore::WalkBuilder::new(folder)
+    for entry in ignore::WalkBuilder::new(&folder)
         .hidden(false)
         .ignore(false)
         .git_ignore(false)

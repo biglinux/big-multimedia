@@ -1,5 +1,4 @@
 use std::cell::{Cell, RefCell};
-use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -24,19 +23,19 @@ pub(crate) fn build_store(
 
     // Recursive mode flattens the tree → no parent/sub folders to surface.
     if !recursive_on && let Some(folder) = folder {
-        let folder_path = Path::new(folder);
+        let folder_path = big_media_engines::url::media_path(folder);
         if let Some(parent) = folder_path.parent()
             && parent.exists()
         {
             store.append(&glib::BoxedAnyObject::new(PlaylistEntry {
-                path: parent.to_string_lossy().into_owned(),
+                path: big_media_engines::url::path_text(parent).into_owned(),
                 kind: EntryKind::ParentFolder,
                 index: 0,
                 display_name: i18n("Previous folder"),
             }));
         }
         for sub in subfolders {
-            let name = Path::new(sub)
+            let name = big_media_engines::url::media_path(sub)
                 .file_name()
                 .map_or_default(|n| n.to_string_lossy().into_owned());
             store.append(&glib::BoxedAnyObject::new(PlaylistEntry {

@@ -30,7 +30,7 @@ impl AudioShell {
             }
             PlayerEvent::EndFile(EndReason::Error) if !self.is_stream => {
                 self.failed_loads += 1;
-                let name = std::path::Path::new(&self.current_file)
+                let name = big_media_engines::url::media_path(&self.current_file)
                     .file_name()
                     .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
                 self.notify(

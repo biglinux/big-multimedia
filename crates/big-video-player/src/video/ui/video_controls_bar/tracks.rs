@@ -209,11 +209,11 @@ impl VideoControlsBar {
             anchor.downgrade(),
         );
         move || {
-            let folder = current_file
-                .borrow()
-                .as_deref()
-                .and_then(|file| std::path::Path::new(file).parent())
-                .map(std::path::Path::to_path_buf);
+            let folder = current_file.borrow().as_deref().and_then(|file| {
+                big_media_engines::url::media_path(file)
+                    .parent()
+                    .map(std::path::Path::to_path_buf)
+            });
             if let Some(anchor) = anchor.upgrade() {
                 open_track_file_dialog(&mpv, &anchor, kind, folder);
             }
@@ -555,7 +555,7 @@ fn open_track_file_dialog(
             .file_name()
             .unwrap_or(path.as_os_str())
             .to_string_lossy();
-        let path = path.to_string_lossy();
+        let path = big_media_engines::url::path_text(&path);
         let added = match kind {
             TrackFile::Subtitle => mpv.add_subtitle_file(&path),
             TrackFile::Audio => mpv.add_audio_file(&path),

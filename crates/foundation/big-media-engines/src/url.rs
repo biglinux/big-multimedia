@@ -103,10 +103,11 @@ pub enum ListOrigin {
 }
 
 /// Whether a list from `origin` may name `entry`, without touching the disk: a
-/// stream URI, or an absolute path when the list itself is a local file.
+/// stream URI, or a local path ([`local_path`]) when the list itself is a
+/// local file.
 #[must_use]
 pub fn is_list_target(entry: &str, origin: ListOrigin) -> bool {
-    is_stream_uri(entry) || (origin == ListOrigin::LocalFile && entry.starts_with('/'))
+    is_stream_uri(entry) || (origin == ListOrigin::LocalFile && local_path(entry).is_some())
 }
 
 /// [`is_list_target`], and a path must resolve, after `..` and symlinks, to an
@@ -119,7 +120,7 @@ pub fn accepts_list_entry(entry: &str, origin: ListOrigin) -> bool {
     if is_stream_uri(entry) {
         return true;
     }
-    std::fs::canonicalize(entry)
+    std::fs::canonicalize(media_path(entry))
         .is_ok_and(|path| !SYSTEM_PATH_DENY.iter().any(|deny| path.starts_with(deny)))
 }
 
@@ -227,13 +228,45 @@ pub fn redact_url(url: &str) -> String {
 /// Percent-encode a query value while preserving the RFC 3986 unreserved set.
 #[must_use]
 pub fn encode_query_value(value: &str) -> String {
-    let mut out = String::with_capacity(value.len() * 2);
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
+    percent_encoded(value.as_bytes(), b"")
+}
+
+/// `path` as the text the players keep, store and hand to mpv: the path
+/// itself when it is UTF-8, else its `file://` URI, which keeps every byte of
+/// a name written in an older encoding. [`local_path`] reads either back.
+/// `path` is absolute.
+#[must_use]
+pub fn path_text(path: &std::path::Path) -> std::borrow::Cow<'_, str> {
+    use std::os::unix::ffi::OsStrExt as _;
+    match path.to_str() {
+        Some(text) => text.into(),
+        None => format!(
+            "file://{}",
+            percent_encoded(path.as_os_str().as_bytes(), b"/")
+        )
+        .into(),
+    }
+}
+
+/// The file `text` names, for a [`path_text`] or any other path: a `file://`
+/// URI is decoded, anything else is taken as written.
+#[must_use]
+pub fn media_path(text: &str) -> std::borrow::Cow<'_, std::path::Path> {
+    big_os_kit::uri_path::local_path(text).map_or_else(
+        || std::path::Path::new(text).into(),
+        std::borrow::Cow::Owned,
+    )
+}
+
+/// `bytes` with each byte outside the RFC 3986 unreserved set and `keep` as
+/// `%XX`.
+fn percent_encoded(bytes: &[u8], keep: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for &byte in bytes {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) || keep.contains(&byte) {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
         }
     }
     out
@@ -596,6 +629,7 @@ mod tests {
         let link = link.to_str().unwrap();
         let up = format!("{}/../../../../../../../../etc/passwd", dir.display());
         let missing = format!("{}/missing.mp3", dir.display());
+        let song_uri = format!("file://{song}");
         // (entry, from a local file, from the network)
         for (entry, local, network) in [
             ("https://h/a.mp3", true, true),
@@ -605,6 +639,8 @@ mod tests {
             ("file:///music/a.mp3", false, false),
             ("song.mp3", false, false),
             (song, true, false),
+            (song_uri.as_str(), true, false),
+            ("file:///etc/passwd", false, false),
             (link, false, false),
             (up.as_str(), false, false),
             (missing.as_str(), false, false),
@@ -621,6 +657,32 @@ mod tests {
             );
         }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Guards: persisted format: a name in an older encoding comes back byte
+    /// for byte, so the file it names still opens.
+    #[test]
+    fn path_text_reads_back() {
+        use std::os::unix::ffi::OsStrExt as _;
+        let mut state = 0x2545_f491_4f6c_dd1d_u64;
+        for _ in 0..500 {
+            let length = next_random(&mut state) % 24;
+            let mut bytes = b"/m/".to_vec();
+            bytes.extend((0..length).map(|_| {
+                // Any byte but NUL, which no path holds.
+                u8::try_from(next_random(&mut state) % 255 + 1).unwrap()
+            }));
+            let path = std::path::Path::new(std::ffi::OsStr::from_bytes(&bytes));
+            let text = path_text(path);
+            assert_eq!(local_path(&text).as_deref(), Some(path), "{text}");
+            assert_eq!(media_path(&text), path, "{text}");
+        }
+        let latin = std::path::Path::new(std::ffi::OsStr::from_bytes(b"/m/Batalh\xe4es/1 a.mp3"));
+        assert_eq!(path_text(latin), "file:///m/Batalh%E4es/1%20a.mp3");
+        assert_eq!(
+            path_text(std::path::Path::new("/m/Canção.mp3")),
+            "/m/Canção.mp3"
+        );
     }
 
     #[test]

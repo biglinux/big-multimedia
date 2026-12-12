@@ -404,7 +404,7 @@ fn build_welcome(
                 move |answer| {
                     let paths: Vec<String> = file_dialog::local_paths(answer)
                         .into_iter()
-                        .map(|path| path.to_string_lossy().into_owned())
+                        .map(|path| big_media_engines::url::path_text(&path).into_owned())
                         .collect();
                     if should_emit_open_audio_paths(&paths) {
                         let _ = out.output(PlaylistPanelOutput::OpenFiles(paths));

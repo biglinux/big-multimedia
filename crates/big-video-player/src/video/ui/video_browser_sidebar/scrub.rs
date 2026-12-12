@@ -165,7 +165,8 @@ fn cache_root() -> Option<PathBuf> {
 /// Per-clip frame directory key, salted with the file's mtime so edits
 /// invalidate stale frames.
 fn clip_key(path: &str) -> u64 {
-    let modified = big_os_kit::file_io::modified_secs(std::path::Path::new(path)).unwrap_or(0);
+    let modified =
+        big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
     big_os_kit::stable_hash::hash(&[path.as_bytes(), &modified.to_le_bytes()])
 }
 

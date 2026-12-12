@@ -74,7 +74,7 @@ impl AudioShell {
             return;
         };
         self.np_box.set_visible(true);
-        self.np_title.set_label(track.display_title());
+        self.np_title.set_label(&track.display_title());
         self.np_artist.set_label(track.display_artist());
         let album = track.album.clone().unwrap_or_default();
         self.np_album.set_label(&album);
@@ -200,8 +200,11 @@ impl AudioShell {
             return;
         };
         let labels = BigMediaFileMetadataDialogLabels::translated(i18n);
-        let spec = BigMediaFileMetadataDialogSpec::new(PathBuf::from(&track.file_path), labels)
-            .duration_secs(track.duration_secs);
+        let spec = BigMediaFileMetadataDialogSpec::new(
+            big_media_engines::url::media_path(&track.file_path).into_owned(),
+            labels,
+        )
+        .duration_secs(track.duration_secs);
         show_media_file_metadata_dialog(&win, spec);
     }
 }

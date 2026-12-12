@@ -84,7 +84,7 @@ pub fn is_mpeg_ts(path: &str) -> bool {
     use std::io::Read;
 
     // A plain file only: a pipe named like a video would never answer.
-    let Ok(mut file) = big_os_kit::file_io::open_regular(std::path::Path::new(path)) else {
+    let Ok(mut file) = big_os_kit::file_io::open_regular(&crate::url::media_path(path)) else {
         return false;
     };
     let mut buf = [0_u8; 564];

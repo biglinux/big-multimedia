@@ -42,8 +42,10 @@ mod imp {
             let paths: Vec<String> = files
                 .iter()
                 .map(|f| {
-                    f.path()
-                        .map_or_else(|| f.uri().to_string(), |p| p.to_string_lossy().into_owned())
+                    f.path().map_or_else(
+                        || f.uri().to_string(),
+                        |p| big_media_engines::url::path_text(&p).into_owned(),
+                    )
                 })
                 .collect();
             if !paths.is_empty() {

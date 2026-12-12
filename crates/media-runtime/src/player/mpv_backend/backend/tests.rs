@@ -438,6 +438,86 @@ fn close_keeps_position_forgets_finished() {
     );
 }
 
+/// Guards: regression: `loadfile replace` saved a finished song's end, so the
+/// song reopened there and ended at once every time it was played again.
+#[test]
+fn next_file_forgets_finished() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_silence(temp.path());
+    let second = temp.path().join("next.wav");
+    std::fs::copy(&first, &second).unwrap();
+    let watch_dir = temp.path().join("watch_later");
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_audio_only_options(init)?;
+        init.set_option("ao", "null")?;
+        init.set_option("watch-later-directory", watch_dir.to_str().unwrap())?;
+        init.set_option("watch-later-options", AUDIO_WATCH_LATER_OPTIONS)
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-next", "test next", true);
+    backend.set_save_position(true);
+
+    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
+    wait_until("playback started", || !backend.get_current_ao().is_empty());
+    backend.seek_absolute(4.0);
+    wait_until("end of file", || backend.get_property_bool("eof-reached"));
+    let mut seen = Vec::new();
+    wait_for_event(&rx, &mut seen, "first file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    seen.clear();
+    backend.load_audio_paused(
+        second.to_str().unwrap(),
+        TargetSource::Person,
+        AudioCacheProfile::Music,
+        true,
+    );
+    wait_for_event(&rx, &mut seen, "next file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    // A synchronous command runs after every command queued before it.
+    backend.with_mpv(|m| m.command("ignore", &[]).unwrap());
+    assert!(
+        saved_watch_later_lines(&watch_dir).is_empty(),
+        "a finished file must not resume at its end"
+    );
+}
+
+/// Guards: recovery: a position saved at a file's end made the file end as it
+/// opened.
+#[test]
+fn resume_at_end_starts_over() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let watch_dir = temp.path().join("watch_later");
+    std::fs::create_dir(&watch_dir).unwrap();
+    let saved = glib::compute_checksum_for_string(glib::ChecksumType::Md5, &input)
+        .unwrap()
+        .to_ascii_uppercase();
+    std::fs::write(watch_dir.join(saved.as_str()), "start=4.000000\n").unwrap();
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_audio_only_options(init)?;
+        init.set_option("ao", "null")?;
+        init.set_option("watch-later-directory", watch_dir.to_str().unwrap())?;
+        init.set_option("watch-later-options", AUDIO_WATCH_LATER_OPTIONS)
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-start-over", "test start over", true);
+    backend.set_save_position(true);
+
+    backend.load_audio_paused(&input, TargetSource::Person, AudioCacheProfile::Music, true);
+    let mut seen = Vec::new();
+    wait_for_event(&rx, &mut seen, "file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    wait_until("playback restarted", || {
+        backend.get_property_f64("time-pos") < 0.5
+    });
+    assert!(!backend.get_property_bool("eof-reached"));
+}
+
 /// A lavfi graph whose `ametadata` filter creates `written` once mpv opens it.
 fn file_writing_graph(written: &std::path::Path) -> String {
     format!(

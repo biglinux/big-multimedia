@@ -19,7 +19,7 @@ impl AudioShell {
         };
         if let Some(failure) = converter_handoff::open(
             converter_handoff::AUDIO_CONVERTER,
-            &[input.to_string_lossy().into_owned()],
+            &[big_media_engines::url::path_text(&input).into_owned()],
             cuts,
             None,
         ) {

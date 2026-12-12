@@ -28,7 +28,7 @@ pub fn scan_folder_flat(folder: &Path) -> Vec<String> {
         for entry in entries.flatten() {
             let path = entry.path();
             if path.is_file() {
-                let path_str = path.to_string_lossy().to_string();
+                let path_str = big_media_engines::url::path_text(&path).into_owned();
                 if is_media_file(&path_str) {
                     files.push(path_str);
                 }
@@ -48,7 +48,7 @@ pub fn list_subfolders(folder: &Path) -> Vec<String> {
             if entry.path().is_dir() {
                 let name = entry.file_name().to_string_lossy().to_string();
                 if !name.starts_with('.') {
-                    dirs.push(entry.path().to_string_lossy().to_string());
+                    dirs.push(big_media_engines::url::path_text(&entry.path()).into_owned());
                 }
             }
         }
@@ -173,11 +173,13 @@ fn walk_dir(dir: &Path, result: &mut Vec<String>, visited: &mut HashSet<(u64, u6
                 }
                 if ext_lower == "ts"
                     && (is_code_dir
-                        || !big_media_components::media::files::is_mpeg_ts(&path.to_string_lossy()))
+                        || !big_media_components::media::files::is_mpeg_ts(
+                            &big_media_engines::url::path_text(&path),
+                        ))
                 {
                     continue;
                 }
-                result.push(path.to_string_lossy().to_string());
+                result.push(big_media_engines::url::path_text(&path).into_owned());
             }
         }
     }

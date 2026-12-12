@@ -53,7 +53,8 @@ pub(super) fn resolve_open_files(
     // A playlist file on disk; an HLS stream ends in .m3u8 too, and it is
     // played, not read as a file: every IPTV channel was one.
     if paths.len() == 1 && !is_remote_uri(&paths[0]) && playlist::is_playlist_file(&paths[0]) {
-        let parsed = playlist::parse_playlist_file(std::path::Path::new(&paths[0])).ok()?;
+        let parsed =
+            playlist::parse_playlist_file(&big_media_engines::url::media_path(&paths[0])).ok()?;
         if parsed.entries.is_empty() && parsed.skipped == 0 {
             return None;
         }
@@ -69,7 +70,7 @@ pub(super) fn resolve_open_files(
         // Single local file → scan its folder, start at this file, and show that
         // folder as the sidebar's browse context.
         let alone = OpenedList::from_entries(vec![paths[0].clone()]);
-        return match std::path::Path::new(&paths[0]).parent() {
+        return match big_media_engines::url::media_path(&paths[0]).parent() {
             Some(parent) => {
                 let mut folder = playlist::scan_folder_flat(parent);
                 playlist::sort_paths(&mut folder, sort_key, *sort_desc);
@@ -79,7 +80,7 @@ pub(super) fn resolve_open_files(
                     Some(start) => Some(OpenedList {
                         entries: folder,
                         start,
-                        folder: Some(parent.to_string_lossy().into_owned()),
+                        folder: Some(big_media_engines::url::path_text(parent).into_owned()),
                         ..OpenedList::default()
                     }),
                     None => Some(alone),

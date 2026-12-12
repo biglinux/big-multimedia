@@ -230,7 +230,7 @@ impl AudioShell {
             )
         } else if let Some(track) = self.queue.current() {
             (
-                track.display_title().to_owned(),
+                track.display_title().into_owned(),
                 track.display_artist().to_owned(),
                 track.album.clone().unwrap_or_default(),
             )

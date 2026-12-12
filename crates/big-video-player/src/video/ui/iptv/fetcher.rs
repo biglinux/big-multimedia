@@ -251,7 +251,8 @@ pub fn fetch_provider_channels(
     let content = match &source {
         IptvKind::M3uUrl { url } => fetch_text(url, &headers)?,
         IptvKind::M3uLocal { path } => {
-            read_playlist_text(std::path::Path::new(path)).ok_or(FetchError::FileUnreadable)?
+            read_playlist_text(&big_media_engines::url::media_path(path))
+                .ok_or(FetchError::FileUnreadable)?
         }
         IptvKind::Xtream {
             server,

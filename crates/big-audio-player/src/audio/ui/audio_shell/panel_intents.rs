@@ -42,7 +42,9 @@ impl AudioShell {
                 self.commit_queue();
             }
             LibraryPanelOutput::RevealInFileManager(path) => {
-                big_media_app::desktop::reveal_in_file_manager(Path::new(&path));
+                big_media_app::desktop::reveal_in_file_manager(
+                    &big_media_engines::url::media_path(&path),
+                );
             }
             LibraryPanelOutput::ShowAddToPlaylist(track) => {
                 self.request_add_to_playlist(track, sender);
@@ -139,7 +141,9 @@ impl AudioShell {
                 }
             }
             PlaylistPanelOutput::RevealInFileManager(path) => {
-                big_media_app::desktop::reveal_in_file_manager(Path::new(&path));
+                big_media_app::desktop::reveal_in_file_manager(
+                    &big_media_engines::url::media_path(&path),
+                );
             }
             PlaylistPanelOutput::DeleteTracksFromStorage { items, permanent } => {
                 self.snapshot_queue();
@@ -174,15 +178,11 @@ impl AudioShell {
 
     /// Watch `folder` and scan it into the library, shown on the Music page.
     fn add_music_folder(&self, folder: &Path, sender: &ComponentSender<Self>) {
-        match folder.to_str() {
-            Some(folder) => {
-                self.view_stack.set_visible_child_name("music");
-                self.scan_folder(folder.to_owned(), sender);
-            }
-            None => self.notify(&i18n(
-                "This folder name cannot yet be stored in the library. No path was changed or imported.",
-            )),
-        }
+        self.view_stack.set_visible_child_name("music");
+        self.scan_folder(
+            big_media_engines::url::path_text(folder).into_owned(),
+            sender,
+        );
     }
 
     /// Persist a track rating (fire-and-forget).
@@ -348,10 +348,12 @@ impl AudioShell {
                 let mut deleted = Vec::with_capacity(targets.len());
                 for (id, path) in targets {
                     let removed = if permanent {
-                        std::fs::remove_file(&path).is_ok()
+                        std::fs::remove_file(big_media_engines::url::media_path(&path)).is_ok()
                     } else {
-                        big_media_runtime::media::playlist::trash_file(std::path::Path::new(&path))
-                            .is_ok()
+                        big_media_runtime::media::playlist::trash_file(
+                            &big_media_engines::url::media_path(&path),
+                        )
+                        .is_ok()
                     };
                     if removed {
                         deleted.push((id, path));

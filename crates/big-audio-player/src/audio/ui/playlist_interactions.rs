@@ -214,7 +214,10 @@ fn show_delete_confirm(
     let heading = delete_storage_heading(items.len());
     let body = delete_storage_body(
         items.len(),
-        items.first().map(|(_, track)| track.display_title()),
+        items
+            .first()
+            .map(|(_, track)| track.display_title())
+            .as_deref(),
     );
 
     let dialog = big_gtk_kit::dialog::Dialog::builder(parent)

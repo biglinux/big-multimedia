@@ -20,8 +20,8 @@ arch=('x86_64')
 url="https://github.com/biglinux/big-multimedia"
 license=('GPL-3.0-or-later')
 depends=('gtk4>=4.22' 'libadwaita>=1.9' 'mpv' 'ffmpeg' 'sqlite')
-makedepends=('git' 'cargo' 'pkgconf' 'gettext')
-checkdepends=('desktop-file-utils' 'appstream')
+makedepends=('git' 'cargo' 'pkgconf' 'gettext' 'appstream')
+checkdepends=('desktop-file-utils')
 optdepends=('deepfilternet3-native: light voice noise reduction (DeepFilterNet3)'
             'dpdfnet-native: higher-quality voice noise reduction (DPDFNet-2 48 kHz)'
             'big-audio-converter: trim and convert tracks'
@@ -65,15 +65,24 @@ build() {
     cd "${srcdir}/${_repo}" || return
     export RUSTFLAGS="${RUSTFLAGS} --remap-path-prefix=${srcdir}/${_repo}=/build"
     cargo build --frozen --release -p big-audio-player
+
+    # The desktop entry and the AppStream file in the tree are English only;
+    # their translations come from the shared catalog.
+    local resources="crates/big-audio-player/resources" po="crates/media-runtime/po"
+    local id=br.com.biglinux.AudioPlayer
+    mkdir -p "${srcdir}/translated"
+    msgfmt --desktop -d "${po}" --template="${resources}/applications/${id}.desktop" \
+        -o "${srcdir}/translated/${id}.desktop"
+    msgfmt --xml -L MetaInfo -d "${po}" --template="${resources}/metainfo/${id}.metainfo.xml" \
+        -o "${srcdir}/translated/${id}.metainfo.xml"
 }
 
 check() {
     local tree="${srcdir}/${_repo}"
-    local resources="${tree}/crates/big-audio-player/resources"
     local id=br.com.biglinux.AudioPlayer
 
-    desktop-file-validate "${resources}/applications/${id}.desktop"
-    appstreamcli validate --no-net "${resources}/metainfo/${id}.metainfo.xml"
+    desktop-file-validate "${srcdir}/translated/${id}.desktop"
+    appstreamcli validate --no-net "${srcdir}/translated/${id}.metainfo.xml"
     local po="${tree}/crates/media-runtime/po" lang
     while read -r lang; do
         [[ -z "${lang}" || "${lang}" == \#* ]] && continue
@@ -92,9 +101,9 @@ package() {
     local id=br.com.biglinux.AudioPlayer
 
     install -Dm755 "${tree}/target/release/big-audio-player" "${pkgdir}/usr/bin/big-audio-player"
-    install -Dm644 "${resources}/applications/${id}.desktop" \
+    install -Dm644 "${srcdir}/translated/${id}.desktop" \
         "${pkgdir}/usr/share/applications/${id}.desktop"
-    install -Dm644 "${resources}/metainfo/${id}.metainfo.xml" \
+    install -Dm644 "${srcdir}/translated/${id}.metainfo.xml" \
         "${pkgdir}/usr/share/metainfo/${id}.metainfo.xml"
     install -Dm644 "${resources}/icons/hicolor/scalable/apps/big-audio-player.svg" \
         "${pkgdir}/usr/share/icons/hicolor/scalable/apps/big-audio-player.svg"

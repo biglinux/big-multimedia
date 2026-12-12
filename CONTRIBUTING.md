@@ -30,7 +30,9 @@ ffmpeg and ffprobe open a local input with `LOCAL_INPUT_PROTOCOLS` from
 Translations are one catalog for the whole suite in `crates/media-runtime/po`;
 regenerate the template with `crates/media-runtime/po/regen-pot.sh` and merge
 each catalog with `msgmerge --add-location=file`, so no line number moves the
-catalogs on an unrelated edit.
+catalogs on an unrelated edit. The desktop entries and AppStream files hold
+English only: the script extracts them too, and each PKGBUILD builds their
+translated copies with `msgfmt --desktop` and `msgfmt --xml`.
 
 `clippy.toml` bans GTK, libadwaita and gtk-rs calls that leak or misbehave in
 the pinned versions, each with its replacement. `docs/native-library-limits.md`
