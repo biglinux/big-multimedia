@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 19:15-0300\n"
+"POT-Creation-Date: 2026-12-11 22:00-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -566,6 +566,11 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The playlist could not be read safely. Check its format and permissions."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#, rust-format
+msgid "“{folder}” could not be read in full. Check its permissions."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs

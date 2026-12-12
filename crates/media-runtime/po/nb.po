@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 19:15-0300\n"
+"POT-Creation-Date: 2026-12-11 22:00-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -459,7 +459,8 @@ msgstr "Volum, equalizer, utseende og tastatursnarveier"
 
 #: crates/big-audio-player/src/audio/reset.rs
 msgid "The folders you chose and their songs, with ratings and play counts"
-msgstr "Mappene du valgte og sangene i dem, med vurderinger og antall avspillinger"
+msgstr ""
+"Mappene du valgte og sangene i dem, med vurderinger og antall avspillinger"
 
 #: crates/big-audio-player/src/audio/reset.rs
 msgid "Yours and the smart ones"
@@ -576,6 +577,11 @@ msgstr "Biblioteket kunne ikke leses. Køen ble ikke endret."
 msgid ""
 "The playlist could not be read safely. Check its format and permissions."
 msgstr "Spillelisten kunne ikke leses trygt. Sjekk formatet og tillatelsene."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#, rust-format
+msgid "“{folder}” could not be read in full. Check its permissions."
+msgstr "«{folder}» kunne ikke leses helt. Sjekk tillatelsene til mappen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format

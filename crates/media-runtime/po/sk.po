@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 19:15-0300\n"
+"POT-Creation-Date: 2026-12-11 22:00-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -580,6 +580,11 @@ msgid ""
 msgstr ""
 "Zoznam skladieb sa nepodarilo bezpečne prečítať. Skontrolujte jeho formát a "
 "oprávnenia."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#, rust-format
+msgid "“{folder}” could not be read in full. Check its permissions."
+msgstr "Priečinok „{folder}“ sa nepodarilo prečítať celý. Skontrolujte jeho oprávnenia."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format
