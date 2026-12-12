@@ -116,13 +116,13 @@ impl BigEditableActionRow {
             resolved.prefix_icon_name.as_deref(),
             None,
         );
-        row.set_activatable(true);
-        big_gtk_kit::list::offer_activation(&row);
 
         let edit_button =
             tooltip::icon_button("document-edit-symbolic", &resolved.edit_label, &["flat"]);
         edit_button.set_valign(gtk::Align::Center);
         row.add_suffix(&edit_button);
+        // Activating the row edits it.
+        row.set_activatable_widget(Some(&edit_button));
 
         let remove_button =
             tooltip::icon_button("user-trash-symbolic", &resolved.remove_label, &["flat"]);
