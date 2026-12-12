@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 22:00-0300\n"
+"POT-Creation-Date: 2026-12-12 00:08-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -371,6 +371,7 @@ msgstr "El reproductor ya está como en su primer uso."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
@@ -3286,6 +3287,16 @@ msgstr "Botones de la barra"
 msgid "Advanced"
 msgstr "Avanzado"
 
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Name Cannot Be Used"
+msgstr "No se puede usar este nombre"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid ""
+"This name, or the name of a folder that holds it, uses an older text "
+"encoding. Rename it in the file manager, then choose it again."
+msgstr "Este nombre, o el de una carpeta que lo contiene, usa una codificación de texto antigua. Cámbiele el nombre en el gestor de archivos y vuelva a elegirlo."
+
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
 msgstr "Idioma y archivos"
@@ -5309,6 +5320,12 @@ msgstr "Controlar la TV"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The controls drive the TV again, and the player pauses."
 msgstr "Los controles vuelven a manejar la TV y el reproductor se pausa."
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter cannot open this video: its name, or the name of a "
+"folder that holds it, uses an older text encoding. Rename it, then try again."
+msgstr "Big Video Converter no puede abrir este vídeo: su nombre, o el de una carpeta que lo contiene, usa una codificación de texto antigua. Cámbiele el nombre y vuelva a intentarlo."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

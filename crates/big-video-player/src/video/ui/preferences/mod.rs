@@ -255,9 +255,23 @@ fn path_row(
     choose.connect_clicked(move |button| {
         let parent = button.root().and_downcast::<gtk::Window>();
         let save = save.clone();
+        let alert_parent = parent.clone();
         file_dialog::present(parent.as_ref(), request(), move |answer| {
-            if let Some(path) = file_dialog::local_path(answer) {
-                save(&big_media_engines::url::path_text(&path));
+            let Some(path) = file_dialog::local_path(answer) else {
+                return;
+            };
+            // The color profile goes to mpv, and the screenshot folder to staging, as UTF-8 text.
+            match path.to_str() {
+                Some(path) => save(path),
+                None => big_relm4_components::feedback::statement::tell(
+                    alert_parent.as_ref(),
+                    &i18n("Name Cannot Be Used"),
+                    &i18n(
+                        "This name, or the name of a folder that holds it, uses an older text encoding. Rename it in the file manager, then choose it again.",
+                    ),
+                    &i18n("Close"),
+                )
+                .present(),
             }
         });
     });

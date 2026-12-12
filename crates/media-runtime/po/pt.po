@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 22:00-0300\n"
+"POT-Creation-Date: 2026-12-12 00:08-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -368,6 +368,7 @@ msgstr "O reprodutor já está como na primeira utilização."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
@@ -588,7 +589,9 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format
 msgid "“{folder}” could not be read in full. Check its permissions."
-msgstr "Não foi possível ler «{folder}» por completo. Verifique as permissões da pasta."
+msgstr ""
+"Não foi possível ler «{folder}» por completo. Verifique as permissões da "
+"pasta."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format
@@ -3276,6 +3279,16 @@ msgstr "Botões da barra"
 msgid "Advanced"
 msgstr "Avançado"
 
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Name Cannot Be Used"
+msgstr "Não é possível usar este nome"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid ""
+"This name, or the name of a folder that holds it, uses an older text "
+"encoding. Rename it in the file manager, then choose it again."
+msgstr "Este nome, ou o de uma pasta que o contém, usa uma codificação de texto antiga. Mude o nome no gestor de ficheiros e escolha-o novamente."
+
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
 msgstr "Idioma e ficheiros"
@@ -5296,6 +5309,12 @@ msgstr "Controlar a TV"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The controls drive the TV again, and the player pauses."
 msgstr "Os controlos voltam a comandar a TV e o reprodutor fica em pausa."
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter cannot open this video: its name, or the name of a "
+"folder that holds it, uses an older text encoding. Rename it, then try again."
+msgstr "O Big Video Converter não consegue abrir este vídeo: o seu nome, ou o de uma pasta que o contém, usa uma codificação de texto antiga. Mude o nome e tente novamente."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

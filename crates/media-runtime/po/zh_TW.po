@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 22:00-0300\n"
+"POT-Creation-Date: 2026-12-12 00:08-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -366,6 +366,7 @@ msgstr "播放器已經是首次使用時的狀態。"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
@@ -3164,6 +3165,16 @@ msgstr "控制列按鈕"
 msgid "Advanced"
 msgstr "進階"
 
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Name Cannot Be Used"
+msgstr "無法使用此名稱"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid ""
+"This name, or the name of a folder that holds it, uses an older text "
+"encoding. Rename it in the file manager, then choose it again."
+msgstr "此名稱或包含它的資料夾名稱使用了舊的文字編碼。請在檔案管理員中重新命名，然後再次選擇。"
+
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
 msgstr "語言和檔案"
@@ -5116,6 +5127,12 @@ msgstr "控制電視"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The controls drive the TV again, and the player pauses."
 msgstr "控制按鈕重新作用於電視，播放器暫停。"
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter cannot open this video: its name, or the name of a "
+"folder that holds it, uses an older text encoding. Rename it, then try again."
+msgstr "Big Video Converter 無法開啟此影片：影片或包含它的資料夾名稱使用了舊的文字編碼。請重新命名後再試一次。"
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 22:00-0300\n"
+"POT-Creation-Date: 2026-12-12 00:08-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -369,6 +369,7 @@ msgstr "Плеер уже такой же, как при первом запус
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
@@ -3271,6 +3272,16 @@ msgstr "Кнопки панели"
 msgid "Advanced"
 msgstr "Дополнительно"
 
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Name Cannot Be Used"
+msgstr "Это имя нельзя использовать"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid ""
+"This name, or the name of a folder that holds it, uses an older text "
+"encoding. Rename it in the file manager, then choose it again."
+msgstr "Это имя или имя содержащей его папки использует устаревшую кодировку текста. Переименуйте в файловом менеджере и выберите снова."
+
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
 msgstr "Язык и файлы"
@@ -5314,6 +5325,12 @@ msgstr "Управлять телевизором"
 msgid "The controls drive the TV again, and the player pauses."
 msgstr ""
 "Элементы управления снова управляют телевизором, а плеер приостанавливается."
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter cannot open this video: its name, or the name of a "
+"folder that holds it, uses an older text encoding. Rename it, then try again."
+msgstr "Big Video Converter не может открыть это видео: его имя или имя содержащей его папки использует устаревшую кодировку текста. Переименуйте и повторите попытку."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

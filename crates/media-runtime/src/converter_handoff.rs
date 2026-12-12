@@ -144,6 +144,13 @@ pub struct JobEffect {
 /// could not be written or the converter turned it down: one older than the
 /// job format exits at once with an unknown option, and its window never opens.
 pub fn hand_job(job: &VideoJob, on_failure: impl FnOnce(String) + 'static) {
+    // The job is UTF-8 JSON, which cannot name any other path.
+    if job.source.path.to_str().is_none() {
+        on_failure(i18n(
+            "Big Video Converter cannot open this video: its name, or the name of a folder that holds it, uses an older text encoding. Rename it, then try again.",
+        ));
+        return;
+    }
     let path = match write_job(job) {
         Ok(path) => path,
         Err(error) => {

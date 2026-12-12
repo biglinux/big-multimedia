@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 22:00-0300\n"
+"POT-Creation-Date: 2026-12-12 00:08-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -367,6 +367,7 @@ msgstr "Prehrávač je už ako pri prvom použití."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
 #: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
 #: crates/media-runtime/src/media/playlist_export.rs
@@ -584,7 +585,9 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format
 msgid "“{folder}” could not be read in full. Check its permissions."
-msgstr "Priečinok „{folder}“ sa nepodarilo prečítať celý. Skontrolujte jeho oprávnenia."
+msgstr ""
+"Priečinok „{folder}“ sa nepodarilo prečítať celý. Skontrolujte jeho "
+"oprávnenia."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 #, rust-format
@@ -3270,6 +3273,16 @@ msgstr "Tlačidlá lišty"
 msgid "Advanced"
 msgstr "Rozšírené"
 
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid "Name Cannot Be Used"
+msgstr "Názov nemožno použiť"
+
+#: crates/big-video-player/src/video/ui/preferences/mod.rs
+msgid ""
+"This name, or the name of a folder that holds it, uses an older text "
+"encoding. Rename it in the file manager, then choose it again."
+msgstr "Tento názov alebo názov priečinka, v ktorom sa nachádza, používa staršie kódovanie textu. Premenujte ho v správcovi súborov a potom položku vyberte znova."
+
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
 msgstr "Jazyk a súbory"
@@ -5300,6 +5313,12 @@ msgstr "Ovládať televízor"
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "The controls drive the TV again, and the player pauses."
 msgstr "Ovládacie prvky opäť riadia televízor a prehrávač sa pozastaví."
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"Big Video Converter cannot open this video: its name, or the name of a "
+"folder that holds it, uses an older text encoding. Rename it, then try again."
+msgstr "Big Video Converter nemôže otvoriť toto video: jeho názov alebo názov priečinka, v ktorom sa nachádza, používa staršie kódovanie textu. Premenujte ho a skúste to znova."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"
