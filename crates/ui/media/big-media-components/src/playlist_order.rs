@@ -100,8 +100,8 @@ pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
 ///
 /// # Panics
 ///
-/// `permutation` is shorter than `playlist_entries` or names an index
-/// outside it.
+/// `permutation` is shorter than `playlist_entries`, or one of its first
+/// `playlist_entries.len()` indices is outside it.
 pub fn apply_permutation(playlist_entries: &mut [String], permutation: &[usize]) {
     assert!(
         permutation.len() >= playlist_entries.len(),
