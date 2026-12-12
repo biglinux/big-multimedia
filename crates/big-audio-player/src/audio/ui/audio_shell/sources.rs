@@ -175,6 +175,7 @@ impl AudioShell {
                 }
                 self.radio_retry.reset();
                 self.mpris_state.invalidate();
+                self.episode_beside_songs = false;
                 self.is_playing = true;
                 self.is_stream = true;
                 self.playback_bar.emit(AudioPlaybackBarInput::SetLive(true));
@@ -483,6 +484,8 @@ impl AudioShell {
         ) {
             return;
         }
+        // The podcast tab shows the episode again; the music tab never had it.
+        self.episode_beside_songs = false;
         let loaded = loaded_after_swap(&self.queue, &self.current_file);
         if !self.is_stream && loaded != LoadedAfterSwap::Keep {
             self.handle_mpris_command(MprisCommand::Stop, sender);

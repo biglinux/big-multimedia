@@ -55,6 +55,7 @@ impl AudioShell {
         let Some(path) = self.queue.current().map(|track| track.file_path.clone()) else {
             return;
         };
+        self.episode_beside_songs = false;
         self.mpris_state.invalidate();
         self.current_file.clone_from(&path);
         if self.is_stream {
@@ -176,11 +177,33 @@ impl AudioShell {
     /// among podcast episodes. A playing episode keeps playing until something
     /// else starts. True when the queue changed.
     pub(super) fn leave_podcast_mode(&mut self) -> bool {
-        restore_music_queue(
+        let left = restore_music_queue(
             &mut self.podcast_mode,
             &mut self.queue,
             &mut self.saved_music_queue,
             &mut self.saved_podcast_queue,
+        );
+        if left && !self.is_stream && !self.current_file.is_empty() {
+            self.episode_beside_songs = true;
+        }
+        left
+    }
+
+    /// The track the player has loaded, an episode beside the songs included.
+    pub(super) fn loaded_track(&self) -> Option<&Track> {
+        loaded_track(
+            &self.queue,
+            self.saved_podcast_queue.as_ref(),
+            &self.current_file,
+            self.episode_beside_songs,
+        )
+    }
+
+    /// Move the queue past the loaded file; false at its end.
+    pub(super) fn step_forward(&mut self) -> bool {
+        step_forward(
+            &mut self.queue,
+            std::mem::take(&mut self.episode_beside_songs),
         )
     }
 
@@ -309,6 +332,7 @@ impl AudioShell {
         let selected = tracks
             .iter()
             .position(|track| track.file_path == self.current_file);
+        let cursor = self.queue.current().map(|track| track.file_path.clone());
         let status = *self
             .mpris_state
             .status
@@ -317,7 +341,7 @@ impl AudioShell {
         self.queue.set_tracks(tracks);
         if let Some(index) = selected {
             self.queue.jump_to(index);
-        } else if !self.is_stream && !self.current_file.is_empty() {
+        } else if !self.is_stream && !self.current_file.is_empty() && !self.episode_beside_songs {
             if self.queue.is_empty() {
                 self.handle_mpris_command(MprisCommand::Stop, sender);
                 self.current_file.clear();
@@ -326,6 +350,14 @@ impl AudioShell {
             } else {
                 self.play_current_as(status);
             }
+        } else if let Some(index) = cursor.and_then(|path| {
+            self.queue
+                .tracks()
+                .iter()
+                .position(|track| track.file_path == path)
+        }) {
+            // The song a station or an episode beside the songs hands over to.
+            self.queue.jump_to(index);
         }
         self.commit_queue();
     }
@@ -502,6 +534,31 @@ pub(super) fn loaded_after_swap(queue: &PlayQueue, loaded: &str) -> LoadedAfterS
     }
 }
 
+/// The track the player has `loaded`: `queue`'s current one, or, with an
+/// episode beside the songs, that episode in the stashed `podcasts`.
+fn loaded_track<'a>(
+    queue: &'a PlayQueue,
+    podcasts: Option<&'a StashedQueue>,
+    loaded: &str,
+    episode_beside_songs: bool,
+) -> Option<&'a Track> {
+    if !episode_beside_songs {
+        return queue.current();
+    }
+    podcasts.and_then(|(tracks, _)| tracks.iter().find(|track| track.file_path == loaded))
+}
+
+/// Move `queue` past the loaded file: an episode beside the songs hands over
+/// to the current song, anything else to the entry after it. False when there
+/// is none.
+fn step_forward(queue: &mut PlayQueue, episode_beside_songs: bool) -> bool {
+    if episode_beside_songs {
+        queue.current().is_some()
+    } else {
+        queue.advance().is_some()
+    }
+}
+
 #[cfg(test)]
 mod podcast_queue_tests {
     use super::*;
@@ -654,6 +711,36 @@ mod podcast_queue_tests {
         let (episodes, current) = saved_podcast.expect("podcast queue stashed");
         assert_eq!(episodes.len(), 3);
         assert_eq!(current, Some(1));
+    }
+
+    /// Guards: regression: a song queued while an episode plays starts when
+    /// the episode ends, and MPRIS names the episode until then.
+    #[test]
+    fn queued_song_follows_playing_episode() {
+        let (mut podcast_mode, mut saved_music, mut saved_podcast) = (false, None, None);
+        let mut queue = PlayQueue::new();
+        start_podcast_queue(
+            &mut podcast_mode,
+            &mut queue,
+            &mut saved_music,
+            podcast_episode_tracks("Feed", episodes(2)),
+        );
+        let episode = "https://feed/0.mp3";
+        assert!(restore_music_queue(
+            &mut podcast_mode,
+            &mut queue,
+            &mut saved_music,
+            &mut saved_podcast,
+        ));
+        queue.add_track(Track::new_external_path("/music/C.mp3".to_string()));
+        let loaded = loaded_track(&queue, saved_podcast.as_ref(), episode, true);
+        assert_eq!(loaded.map(|track| track.file_path.as_str()), Some(episode));
+        assert!(step_forward(&mut queue, true));
+        assert_eq!(
+            queue.current().map(|track| track.file_path.as_str()),
+            Some("/music/C.mp3")
+        );
+        assert!(!step_forward(&mut queue, false));
     }
 
     /// A restored session stashes the podcast queue even when it is empty.

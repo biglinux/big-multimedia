@@ -222,11 +222,11 @@ impl AudioShell {
             return false;
         }
         let moved = if forward {
-            self.queue.advance()
+            self.step_forward()
         } else {
-            self.queue.previous()
+            self.queue.previous().is_some()
         };
-        if moved.is_none() {
+        if !moved {
             return false;
         }
         self.tv_session.follow_next(receiver);

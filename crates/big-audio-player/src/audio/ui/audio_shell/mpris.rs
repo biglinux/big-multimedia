@@ -49,7 +49,7 @@ impl AudioShell {
                     if repeat == RepeatMode::One {
                         self.queue.set_repeat(RepeatMode::None);
                     }
-                    let moved = self.queue.advance().is_some();
+                    let moved = self.step_forward();
                     self.queue.set_repeat(repeat);
                     moved
                 };
@@ -219,20 +219,21 @@ impl AudioShell {
         let present = track_id.is_some();
         let operational = self.mpv.is_some();
         let can_next = !self.is_stream
-            && self.queue.len() > 1
-            && (self.queue.shuffle()
-                || self.queue.repeat() == RepeatMode::All
-                || self
-                    .queue
-                    .current_index()
-                    .is_some_and(|i| i + 1 < self.queue.len()));
+            && (self.episode_beside_songs && !self.queue.is_empty()
+                || self.queue.len() > 1
+                    && (self.queue.shuffle()
+                        || self.queue.repeat() == RepeatMode::All
+                        || self
+                            .queue
+                            .current_index()
+                            .is_some_and(|i| i + 1 < self.queue.len())));
         let (title, artist, album) = if self.is_stream {
             (
                 self.radio_station_name.clone(),
                 i18n("Radio"),
                 String::new(),
             )
-        } else if let Some(track) = self.queue.current() {
+        } else if let Some(track) = self.loaded_track() {
             (
                 track.display_title().into_owned(),
                 track.display_artist().to_owned(),

@@ -525,6 +525,7 @@ impl Component for AudioShell {
                 podcast_feed_request: 0,
                 saved_music_queue: None,
                 saved_podcast_queue: None,
+                episode_beside_songs: false,
                 queue: PlayQueue::new(),
                 queue_persistence,
                 queue_ready: false,

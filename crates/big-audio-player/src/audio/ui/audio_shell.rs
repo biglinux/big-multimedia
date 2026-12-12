@@ -134,6 +134,9 @@ pub struct AudioShell {
     saved_music_queue: Option<(Vec<Track>, Option<usize>)>,
     /// Podcast queue stashed on leaving the podcast tab (restored on return).
     saved_podcast_queue: Option<(Vec<Track>, Option<usize>)>,
+    /// The loaded episode plays on after songs replaced the podcast queue on
+    /// screen, so the queue's current entry is the song that follows it.
+    episode_beside_songs: bool,
     queue: PlayQueue,
     queue_persistence: queue_persistence::QueuePersistence,
     /// Set by the first `QueueRestored`, which also brings the database handles.

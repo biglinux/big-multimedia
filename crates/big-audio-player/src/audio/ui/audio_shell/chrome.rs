@@ -98,7 +98,7 @@ impl AudioShell {
             }
             return;
         }
-        let Some(track) = self.queue.current() else {
+        let Some(track) = self.loaded_track() else {
             self.np_box.set_visible(false);
             return;
         };
