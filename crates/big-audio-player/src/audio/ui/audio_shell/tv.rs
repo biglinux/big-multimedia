@@ -221,8 +221,11 @@ impl AudioShell {
         if self.tv.switching() {
             return false;
         }
-        let moved = if forward {
+        // The hand-over is the episode's, and only while the TV plays it.
+        let moved = if forward && self.holds_the_tvs() {
             self.step_forward()
+        } else if forward {
+            self.queue.advance().is_some()
         } else {
             self.queue.previous().is_some()
         };
