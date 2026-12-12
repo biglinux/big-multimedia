@@ -4,11 +4,11 @@
 //! not pull the higher-level Rust `libmpv2` wrapper into every binary.
 
 use crate::player::mpv_backend::EndReason;
-use std::ffi::{CStr, CString, NulError};
+use std::ffi::{CStr, CString, NulError, OsString};
 use std::fmt;
 use std::os::raw::{c_char, c_int, c_ulong, c_void};
+use std::os::unix::ffi::OsStringExt as _;
 use std::ptr::NonNull;
-use std::str::Utf8Error;
 
 type Result<T> = std::result::Result<T, MpvError>;
 
@@ -47,12 +47,6 @@ impl std::error::Error for MpvError {}
 impl From<NulError> for MpvError {
     fn from(_: NulError) -> Self {
         Self::NulByte
-    }
-}
-
-impl From<Utf8Error> for MpvError {
-    fn from(_: Utf8Error) -> Self {
-        Self::InvalidUtf8
     }
 }
 
@@ -345,6 +339,15 @@ pub(crate) trait MpvGetValue: Sized {
 
 impl MpvGetValue for String {
     fn get(mpv_handle: NonNull<mpv_sys::mpv_handle>, name: &CStr) -> Result<Self> {
+        OsString::get(mpv_handle, name)?
+            .into_string()
+            .map_err(|_| MpvError::InvalidUtf8)
+    }
+}
+
+/// A string property as mpv holds it: a file name is any bytes.
+impl MpvGetValue for OsString {
+    fn get(mpv_handle: NonNull<mpv_sys::mpv_handle>, name: &CStr) -> Result<Self> {
         let mut raw = std::ptr::null_mut::<c_char>();
         // SAFETY: `raw` is an out pointer for MPV_FORMAT_STRING; mpv allocates
         // the string and ownership is released with `mpv_free`.
@@ -357,17 +360,17 @@ impl MpvGetValue for String {
             )
         })?;
         if raw.is_null() {
-            return Ok(String::new());
+            return Ok(Self::new());
         }
 
         // SAFETY: on success mpv returns a valid nul-terminated string.
-        let value = unsafe { CStr::from_ptr(raw) }.to_str().map(str::to_owned);
-        // SAFETY: `raw` was allocated by mpv for this property read; freed
-        // before the UTF-8 check can return, since a file name is any bytes.
+        let value = Self::from_vec(unsafe { CStr::from_ptr(raw) }.to_bytes().to_vec());
+        // SAFETY: `raw` was allocated by mpv for this property read and is
+        // not used after this call.
         unsafe {
             mpv_sys::mpv_free(raw.cast::<c_void>());
         }
-        Ok(value?)
+        Ok(value)
     }
 }
 

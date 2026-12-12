@@ -40,8 +40,11 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property::<String>("media-title").ok())
     }
 
+    /// The loaded file or address, a name that is not UTF-8 as its
+    /// [`big_media_engines::url::path_text`] `file://` URI.
     pub fn get_current_file(&self) -> Option<String> {
-        self.with_mpv(|m| m.get_property::<String>("path").ok())
+        let path = self.with_mpv(|m| m.get_property::<std::ffi::OsString>("path").ok())?;
+        Some(big_media_engines::url::path_text(std::path::Path::new(&path)).into_owned())
     }
 
     pub fn is_paused(&self) -> bool {
