@@ -87,6 +87,7 @@ pub fn scan_folder_recursive(folder: &Path) -> ScanResult {
     builder = builder
         .arg("--color=never")
         .arg("--absolute-path")
+        .arg("--print0")
         // Pattern and folder after `--`: a folder starting with `-` stays a path.
         .arg("--")
         .arg(".")
@@ -95,12 +96,16 @@ pub fn scan_folder_recursive(folder: &Path) -> ScanResult {
     if let Ok(output) = builder.build().run()
         && output.status.success()
     {
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let mut files: Vec<String> = stdout
-            .lines()
-            .filter(|line| !line.is_empty())
-            .filter(|line| is_media_file(line))
-            .map(std::string::ToString::to_string)
+        use std::os::unix::ffi::OsStrExt as _;
+        let mut files: Vec<String> = output
+            .stdout
+            .split(|&byte| byte == 0)
+            .filter(|name| !name.is_empty())
+            .map(|name| {
+                big_media_engines::url::path_text(Path::new(std::ffi::OsStr::from_bytes(name)))
+                    .into_owned()
+            })
+            .filter(|path| is_media_file(path))
             .collect();
         files.sort_by(|a, b| natural_path_cmp(a, b));
         let total_found = files.len();

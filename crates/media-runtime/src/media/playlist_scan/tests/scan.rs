@@ -21,3 +21,22 @@ fn list_subfolders_returns_visible_directories_only() {
     assert_eq!(dirs.len(), 1);
     assert!(dirs[0].ends_with("albums"));
 }
+
+/// Guards: regression: fd's output read as text replaced the bytes of a name
+/// that is not UTF-8, so the scan named files that do not exist.
+#[test]
+fn recursive_scan_names_files_on_disk() {
+    use std::os::unix::ffi::OsStrExt as _;
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir
+        .path()
+        .join(std::ffi::OsStr::from_bytes(b"Batalh\xe4es"));
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::write(folder.join("1.mp4"), "").unwrap();
+    std::fs::write(dir.path().join("2.mkv"), "").unwrap();
+    let scan = scan_folder_recursive(dir.path());
+    assert_eq!(scan.files.len(), 2, "{:?}", scan.files);
+    for file in &scan.files {
+        assert!(big_media_engines::url::media_path(file).is_file(), "{file}");
+    }
+}
