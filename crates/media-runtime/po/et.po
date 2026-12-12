@@ -548,6 +548,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "Alustamiseks valige laul"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "Osa lähtestamiseks valitust ei õnnestunud kustutada. Mängija logi nimetab iga alles jäänud üksuse."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3257,7 +3263,9 @@ msgstr "Nime ei saa kasutada"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "See nimi või seda sisaldava kausta nimi kasutab vanemat tekstikodeeringut. Nimetage see failihalduris ümber ja valige seejärel uuesti."
+msgstr ""
+"See nimi või seda sisaldava kausta nimi kasutab vanemat tekstikodeeringut. "
+"Nimetage see failihalduris ümber ja valige seejärel uuesti."
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5264,7 +5272,10 @@ msgstr "Juhtnupud juhivad taas telerit ja mängija peatub."
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Big Video Converter ei saa seda videot avada: selle nimi või seda sisaldava kausta nimi kasutab vanemat tekstikodeeringut. Nimetage see ümber ja proovige uuesti."
+msgstr ""
+"Big Video Converter ei saa seda videot avada: selle nimi või seda sisaldava "
+"kausta nimi kasutab vanemat tekstikodeeringut. Nimetage see ümber ja "
+"proovige uuesti."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

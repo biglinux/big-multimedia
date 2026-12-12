@@ -539,6 +539,12 @@ msgstr ""
 msgid "Select a song to start"
 msgstr ""
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr ""
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."

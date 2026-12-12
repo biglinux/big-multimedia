@@ -464,6 +464,13 @@ impl Component for AudioShell {
                 (None, Some(message))
             }
         };
+        // Shown over the engine's failure, which the next attempt to play
+        // shows again.
+        if crate::audio::reset::incomplete() {
+            notice.show(&i18n(
+                "Some of what you chose to reset could not be deleted. The player's log names each item that stayed.",
+            ));
+        }
         // Standalone shutdown can precede model destruction; save while mpv is alive.
         let shutdown_handler = gio::Application::default().and_then(|app| {
             let weak = Arc::downgrade(mpv.as_ref()?);

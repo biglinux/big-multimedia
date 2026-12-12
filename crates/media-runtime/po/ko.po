@@ -544,6 +544,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "곡을 선택하여 시작"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "초기화하도록 선택한 항목 중 일부를 삭제하지 못했습니다. 남은 항목은 플레이어 로그에 기록되어 있습니다."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3222,7 +3228,9 @@ msgstr "이 이름은 사용할 수 없습니다"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "이 이름 또는 이를 포함하는 폴더의 이름이 오래된 텍스트 인코딩을 사용합니다. 파일 관리자에서 이름을 바꾼 다음 다시 선택하세요."
+msgstr ""
+"이 이름 또는 이를 포함하는 폴더의 이름이 오래된 텍스트 인코딩을 사용합니다. "
+"파일 관리자에서 이름을 바꾼 다음 다시 선택하세요."
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5206,7 +5214,10 @@ msgstr "컨트롤이 다시 TV를 제어하며 플레이어는 일시 정지합�
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Big Video Converter에서 이 비디오를 열 수 없습니다. 비디오 또는 이를 포함하는 폴더의 이름이 오래된 텍스트 인코딩을 사용합니다. 이름을 바꾼 다음 다시 시도하세요."
+msgstr ""
+"Big Video Converter에서 이 비디오를 열 수 없습니다. 비디오 또는 이를 포함하"
+"는 폴더의 이름이 오래된 텍스트 인코딩을 사용합니다. 이름을 바꾼 다음 다시 시"
+"도하세요."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

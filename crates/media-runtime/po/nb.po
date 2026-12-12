@@ -547,6 +547,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "Velg en sang for å starte"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "Noe av det du valgte å tilbakestille, kunne ikke slettes. Avspillerens logg viser hvert element som ble igjen."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3254,7 +3260,9 @@ msgstr "Navnet kan ikke brukes"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "Dette navnet, eller navnet på en mappe det ligger i, bruker en eldre tekstkoding. Gi det nytt navn i filbehandleren, og velg det deretter på nytt."
+msgstr ""
+"Dette navnet, eller navnet på en mappe det ligger i, bruker en eldre "
+"tekstkoding. Gi det nytt navn i filbehandleren, og velg det deretter på nytt."
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5263,7 +5271,10 @@ msgstr "Kontrollene styrer TV-en igjen, og avspilleren settes på pause."
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Big Video Converter kan ikke åpne denne videoen: navnet, eller navnet på en mappe den ligger i, bruker en eldre tekstkoding. Gi det nytt navn, og prøv deretter på nytt."
+msgstr ""
+"Big Video Converter kan ikke åpne denne videoen: navnet, eller navnet på en "
+"mappe den ligger i, bruker en eldre tekstkoding. Gi det nytt navn, og prøv "
+"deretter på nytt."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

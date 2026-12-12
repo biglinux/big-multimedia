@@ -549,6 +549,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "Odaberite pjesmu za početak"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "Dio onoga što ste odabrali vratiti na početno nije se mogao izbrisati. Zapisnik playera navodi svaku stavku koja je ostala."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3279,7 +3285,9 @@ msgstr "Naziv se ne može upotrijebiti"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "Ovaj naziv ili naziv mape u kojoj se nalazi koristi starije kodiranje teksta. Preimenujte ga u upravitelju datoteka, a zatim ponovno odaberite."
+msgstr ""
+"Ovaj naziv ili naziv mape u kojoj se nalazi koristi starije kodiranje "
+"teksta. Preimenujte ga u upravitelju datoteka, a zatim ponovno odaberite."
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5311,7 +5319,10 @@ msgstr "Kontrole ponovno upravljaju televizorom, a player se pauzira."
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Big Video Converter ne može otvoriti ovaj videozapis: njegov naziv ili naziv mape u kojoj se nalazi koristi starije kodiranje teksta. Preimenujte ga, a zatim pokušajte ponovno."
+msgstr ""
+"Big Video Converter ne može otvoriti ovaj videozapis: njegov naziv ili naziv "
+"mape u kojoj se nalazi koristi starije kodiranje teksta. Preimenujte ga, a "
+"zatim pokušajte ponovno."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

@@ -25,6 +25,15 @@ const RESTART_MARKER: &str = "BIG_AUDIO_PLAYER_RESET";
 /// The marker's value for everything the player stored, caches included.
 const EVERYTHING: &str = "everything";
 
+/// A reset this process ran at startup left something it was asked to delete.
+static INCOMPLETE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether the reset run at startup left something behind, for the window to
+/// say so.
+pub(crate) fn incomplete() -> bool {
+    INCOMPLETE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// A kind of stored state the person can choose to reset.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ResetPart {
@@ -170,7 +179,7 @@ fn stored_library_parts() -> LibraryParts {
         queue: true,
         play_history: true,
     };
-    let Ok(path) = crate::db::db_path_for(CONFIG_DIR) else {
+    let Ok(path) = crate::db::db_path() else {
         return LibraryParts::default();
     };
     if !path.exists() {
@@ -204,22 +213,24 @@ pub(crate) fn take_restart_marker() -> Option<OsString> {
 }
 
 /// Delete what the restart marker's `value` names. What cannot be deleted is
-/// logged and the rest still goes.
+/// logged, [`incomplete`] reports it, and the rest still goes.
 pub(crate) fn forget_marked(value: &OsStr) {
-    match value.to_str().and_then(ResetChoice::from_parameter) {
-        Some(choice) => forget(&choice),
-        None => log::error!("reset: {RESTART_MARKER} names nothing to forget: {value:?}"),
-    }
+    let complete = if let Some(choice) = value.to_str().and_then(ResetChoice::from_parameter) {
+        forget(&choice)
+    } else {
+        log::error!("reset: {RESTART_MARKER} names nothing to forget: {value:?}");
+        false
+    };
+    INCOMPLETE.store(!complete, std::sync::atomic::Ordering::Relaxed);
 }
 
-fn forget(choice: &ResetChoice) {
+/// True when everything `choice` names is gone.
+fn forget(choice: &ResetChoice) -> bool {
     let parts = match choice {
-        ResetChoice::Everything => {
-            forget_everything();
-            return;
-        }
+        ResetChoice::Everything => return forget_everything(),
         ResetChoice::Parts(parts) => parts,
     };
+    let mut complete = true;
     let library = LibraryParts {
         library: parts.contains(&ResetPart::Library),
         playlists: parts.contains(&ResetPart::Playlists),
@@ -236,27 +247,30 @@ fn forget(choice: &ResetChoice) {
         });
         if let Err(error) = forgotten {
             log::error!("reset: library not reset: {error}");
+            complete = false;
         }
     }
     if parts.contains(&ResetPart::Settings)
         && let Some(path) = crate::settings::Settings::file_path(CONFIG_DIR)
     {
-        delete_file(&path);
+        complete &= delete_file(&path);
     }
     if parts.contains(&ResetPart::Podcasts)
         && let Err(error) = crate::library::podcast::forget_subscriptions()
     {
         log::error!("reset: podcast subscriptions not deleted: {error}");
+        complete = false;
     }
     if parts.contains(&ResetPart::History) {
-        forget_recent_files();
+        complete &= forget_recent_files();
         if let Some(data) = big_os_kit::settings::data_home_checked() {
-            delete_folders([data.join(WATCH_LATER_RELATIVE)]);
+            complete &= delete_folders([data.join(WATCH_LATER_RELATIVE)]);
         }
     }
+    complete
 }
 
-fn forget_everything() {
+fn forget_everything() -> bool {
     use big_os_kit::settings::{cache_home_checked, config_home_checked, data_home_checked};
     let folders = [
         config_home_checked(),
@@ -266,32 +280,55 @@ fn forget_everything() {
     .into_iter()
     .flatten()
     .map(|home| home.join(CONFIG_DIR));
-    delete_folders(folders);
-    forget_recent_files();
+    let folders_gone = delete_folders(folders);
+    // The environment can move the library beside another program's files:
+    // only the database itself goes there.
+    let library_gone = crate::db::db_path().map_or(true, |library| {
+        let mut gone = true;
+        for suffix in ["", "-wal", "-shm"] {
+            let mut file = library.clone().into_os_string();
+            file.push(suffix);
+            gone &= delete_file(Path::new(&file));
+        }
+        gone
+    });
+    forget_recent_files() && folders_gone && library_gone
 }
 
-fn forget_recent_files() {
-    if let Err(error) = crate::recent::clear_recent_for("audio") {
+fn forget_recent_files() -> bool {
+    let cleared = crate::recent::clear_recent_for("audio");
+    if let Err(error) = &cleared {
         log::error!("reset: recent files not cleared: {error}");
     }
+    cleared.is_ok()
 }
 
-fn delete_file(path: &Path) {
+/// False when `path` is still there.
+fn delete_file(path: &Path) -> bool {
     match std::fs::remove_file(path) {
-        Ok(()) => {}
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => log::error!("reset: {} not deleted: {error}", path.display()),
+        Ok(()) => true,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => true,
+        Err(error) => {
+            log::error!("reset: {} not deleted: {error}", path.display());
+            false
+        }
     }
 }
 
-fn delete_folders(folders: impl IntoIterator<Item = PathBuf>) {
+/// False when one of `folders` is still there.
+fn delete_folders(folders: impl IntoIterator<Item = PathBuf>) -> bool {
+    let mut complete = true;
     for folder in folders {
         match std::fs::remove_dir_all(&folder) {
             Ok(()) => {}
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => log::error!("reset: {} not deleted: {error}", folder.display()),
+            Err(error) => {
+                log::error!("reset: {} not deleted: {error}", folder.display());
+                complete = false;
+            }
         }
     }
+    complete
 }
 
 /// Replace this process with a player that forgets `choice` first, started by
@@ -322,10 +359,26 @@ mod tests {
         std::fs::write(player.join("settings.conf"), "volume=50\n").expect("settings");
         std::fs::create_dir_all(&sibling).expect("sibling folder");
 
-        delete_folders([player.clone(), home.path().join("never-created")]);
+        assert!(delete_folders([
+            player.clone(),
+            home.path().join("never-created")
+        ]));
 
         assert!(!player.exists());
         assert!(sibling.is_dir());
+    }
+
+    /// Guards: recovery: a reset that left a folder behind says so.
+    #[test]
+    fn folder_left_behind_is_reported() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let home = tempfile::tempdir().expect("scratch home");
+        let locked = home.path().join("locked");
+        std::fs::create_dir_all(locked.join("player/watch_later")).expect("player folder");
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let complete = delete_folders([locked.join("player")]);
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(!complete);
     }
 
     #[test]

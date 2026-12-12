@@ -555,6 +555,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "Wählen Sie einen Titel zum Starten"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "Ein Teil dessen, was Sie zurücksetzen wollten, konnte nicht gelöscht werden. Das Protokoll des Players nennt jedes verbliebene Element."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3321,7 +3327,10 @@ msgstr "Name kann nicht verwendet werden"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "Dieser Name oder der Name eines Ordners, der ihn enthält, verwendet eine ältere Textkodierung. Benennen Sie das Element im Dateimanager um und wählen Sie es dann erneut aus."
+msgstr ""
+"Dieser Name oder der Name eines Ordners, der ihn enthält, verwendet eine "
+"ältere Textkodierung. Benennen Sie das Element im Dateimanager um und wählen "
+"Sie es dann erneut aus."
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5372,7 +5381,10 @@ msgstr "Die Steuerung bedient wieder den Fernseher, und der Player pausiert."
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Big Video Converter kann dieses Video nicht öffnen: Sein Name oder der Name eines Ordners, in dem es liegt, verwendet eine ältere Textkodierung. Benennen Sie es um und versuchen Sie es dann erneut."
+msgstr ""
+"Big Video Converter kann dieses Video nicht öffnen: Sein Name oder der Name "
+"eines Ordners, in dem es liegt, verwendet eine ältere Textkodierung. "
+"Benennen Sie es um und versuchen Sie es dann erneut."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

@@ -547,6 +547,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "Vyberte skladbu, ktorú chcete spustiť"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "Časť toho, čo ste zvolili obnoviť, sa nepodarilo odstrániť. Protokol prehrávača uvádza každú položku, ktorá zostala."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3281,7 +3287,10 @@ msgstr "Názov nemožno použiť"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "Tento názov alebo názov priečinka, v ktorom sa nachádza, používa staršie kódovanie textu. Premenujte ho v správcovi súborov a potom položku vyberte znova."
+msgstr ""
+"Tento názov alebo názov priečinka, v ktorom sa nachádza, používa staršie "
+"kódovanie textu. Premenujte ho v správcovi súborov a potom položku vyberte "
+"znova."
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5314,7 +5323,10 @@ msgstr "Ovládacie prvky opäť riadia televízor a prehrávač sa pozastaví."
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Big Video Converter nemôže otvoriť toto video: jeho názov alebo názov priečinka, v ktorom sa nachádza, používa staršie kódovanie textu. Premenujte ho a skúste to znova."
+msgstr ""
+"Big Video Converter nemôže otvoriť toto video: jeho názov alebo názov "
+"priečinka, v ktorom sa nachádza, používa staršie kódovanie textu. Premenujte "
+"ho a skúste to znova."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

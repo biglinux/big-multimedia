@@ -551,6 +551,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "Başlamak için bir şarkı seçin"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "Sıfırlamak için seçtiklerinizin bir kısmı silinemedi. Kalan her öğe oynatıcının günlüğünde belirtilir."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3251,7 +3257,9 @@ msgstr "Bu ad kullanılamaz"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "Bu ad veya onu içeren bir klasörün adı eski bir metin kodlaması kullanıyor. Dosya yöneticisinde yeniden adlandırın, ardından tekrar seçin."
+msgstr ""
+"Bu ad veya onu içeren bir klasörün adı eski bir metin kodlaması kullanıyor. "
+"Dosya yöneticisinde yeniden adlandırın, ardından tekrar seçin."
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5246,7 +5254,10 @@ msgstr "Denetimler yeniden TV'yi yönetir ve oynatıcı duraklar."
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Big Video Converter bu videoyu açamıyor: videonun adı veya onu içeren bir klasörün adı eski bir metin kodlaması kullanıyor. Yeniden adlandırın, ardından tekrar deneyin."
+msgstr ""
+"Big Video Converter bu videoyu açamıyor: videonun adı veya onu içeren bir "
+"klasörün adı eski bir metin kodlaması kullanıyor. Yeniden adlandırın, "
+"ardından tekrar deneyin."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

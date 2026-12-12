@@ -544,6 +544,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "曲を選択して開始"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "リセットするよう選んだものの一部を削除できませんでした。残った項目はプレーヤーのログに記録されています。"
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3260,7 +3266,9 @@ msgstr "この名前は使用できません"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "この名前、またはそれを含むフォルダーの名前に古い文字コードが使われています。ファイルマネージャーで名前を変更してから、もう一度選択してください。"
+msgstr ""
+"この名前、またはそれを含むフォルダーの名前に古い文字コードが使われています。"
+"ファイルマネージャーで名前を変更してから、もう一度選択してください。"
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5266,7 +5274,10 @@ msgstr "コントロールが再びテレビを操作し、プレーヤーは一
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Big Video Converter はこのビデオを開けません。ビデオまたはそれを含むフォルダーの名前に古い文字コードが使われています。名前を変更してから、もう一度お試しください。"
+msgstr ""
+"Big Video Converter はこのビデオを開けません。ビデオまたはそれを含むフォル"
+"ダーの名前に古い文字コードが使われています。名前を変更してから、もう一度お試"
+"しください。"
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"

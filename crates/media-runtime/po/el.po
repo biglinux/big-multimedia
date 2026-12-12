@@ -552,6 +552,12 @@ msgstr "Big Audio Player"
 msgid "Select a song to start"
 msgstr "Επιλέξτε ένα τραγούδι για να ξεκινήσετε"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
+msgid ""
+"Some of what you chose to reset could not be deleted. The player's log names "
+"each item that stayed."
+msgstr "Ορισμένα από όσα επιλέξατε για επαναφορά δεν ήταν δυνατό να διαγραφούν. Το αρχείο καταγραφής της εφαρμογής αναφέρει κάθε στοιχείο που έμεινε."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
@@ -3315,7 +3321,10 @@ msgstr "Το όνομα δεν μπορεί να χρησιμοποιηθεί"
 msgid ""
 "This name, or the name of a folder that holds it, uses an older text "
 "encoding. Rename it in the file manager, then choose it again."
-msgstr "Αυτό το όνομα, ή το όνομα ενός φακέλου που το περιέχει, χρησιμοποιεί παλαιότερη κωδικοποίηση κειμένου. Μετονομάστε το στη διαχείριση αρχείων και επιλέξτε το ξανά."
+msgstr ""
+"Αυτό το όνομα, ή το όνομα ενός φακέλου που το περιέχει, χρησιμοποιεί "
+"παλαιότερη κωδικοποίηση κειμένου. Μετονομάστε το στη διαχείριση αρχείων και "
+"επιλέξτε το ξανά."
 
 #: crates/big-video-player/src/video/ui/preferences/subtitles.rs
 msgid "Language and Files"
@@ -5371,7 +5380,10 @@ msgstr ""
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
-msgstr "Το Big Video Converter δεν μπορεί να ανοίξει αυτό το βίντεο: το όνομά του, ή το όνομα ενός φακέλου που το περιέχει, χρησιμοποιεί παλαιότερη κωδικοποίηση κειμένου. Μετονομάστε το και δοκιμάστε ξανά."
+msgstr ""
+"Το Big Video Converter δεν μπορεί να ανοίξει αυτό το βίντεο: το όνομά του, ή "
+"το όνομα ενός φακέλου που το περιέχει, χρησιμοποιεί παλαιότερη κωδικοποίηση "
+"κειμένου. Μετονομάστε το και δοκιμάστε ξανά."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"
