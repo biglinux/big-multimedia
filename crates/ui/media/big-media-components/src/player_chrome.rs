@@ -456,6 +456,7 @@ const VOICE_ON_CSS: &str = "
   color: @accent_fg_color;
   text-shadow: none;
 }
+.voice-control.voice-on > button:focus-visible { outline-color: @accent_fg_color; }
 /* The video player rings its bar's words and icons in the window's
    background color to read over the picture; on the pill that ring
    thickens them. */
