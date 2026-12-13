@@ -442,8 +442,8 @@ fn speed_label_text(speed: f64) -> String {
 }
 
 /// The voice control while the voice is on: the accent color behind the
-/// icon and word, in the window's background color, ringed in the warning
-/// color.
+/// icon and word, in the theme's color for text on the accent, ringed in the
+/// warning color.
 const VOICE_ON_CSS: &str = "
 .voice-control { border-radius: 999px; padding-right: 8px; }
 .voice-control:dir(rtl) { padding-right: 0; padding-left: 8px; }
@@ -453,7 +453,7 @@ const VOICE_ON_CSS: &str = "
 }
 .voice-control.voice-on > button,
 .voice-control.voice-on > label {
-  color: @window_bg_color;
+  color: @accent_fg_color;
   text-shadow: none;
 }
 /* The video player rings its bar's words and icons in the window's
