@@ -259,10 +259,10 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
         source.as_os_str().as_encoded_bytes(),
         &mtime.to_le_bytes(),
     ]);
-    // A prefix apart from the older `wallpaper-blur-`, `wallpaper-colours-`
-    // and `wallpaper-colors-` files, which are swept below.
+    // A prefix apart from the older `wallpaper-blur-`, `wallpaper-colours-`,
+    // `wallpaper-colors-` and `wallpaper-soft-` files, which are swept below.
     // PNG: JPEG's 8x8 blocks show once the window stretches the picture.
-    let name = format!("wallpaper-soft-{key:016x}.png");
+    let name = format!("wallpaper-soft2-{key:016x}.png");
     if let Ok(entries) = std::fs::read_dir(&cache_dir) {
         for entry in entries.flatten() {
             let old = entry.file_name();
@@ -270,7 +270,8 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
             if old.starts_with("wallpaper-blur-")
                 || old.starts_with("wallpaper-colours-")
                 || old.starts_with("wallpaper-colors-")
-                || (old.starts_with("wallpaper-soft-") && *old != name)
+                || old.starts_with("wallpaper-soft-")
+                || (old.starts_with("wallpaper-soft2-") && *old != name)
             {
                 let _ = std::fs::remove_file(entry.path());
             }
@@ -390,11 +391,14 @@ fn blur_spec(source: &Path, dest: &Path) -> BigSubprocessSpec {
         .arg(source)
         .args([
             "-vf",
-            // The wallpaper out of focus, its shapes still there, a little
-            // darker for the text over it. Small, as a blurred picture loses
-            // nothing when the background stretches it to the window: about
-            // 0.9 MB once decoded, against 8 MB for a sharp 1080p one.
-            "scale=640:360:force_original_aspect_ratio=increase:flags=area,crop=640:360,gblur=sigma=12,eq=brightness=-0.10:saturation=0.95",
+            // The wallpaper out of focus, its shapes still there. Small, as a
+            // blurred picture loses nothing when the background stretches it
+            // to the window: about 0.9 MB once decoded, against 8 MB for a
+            // sharp 1080p one. Light tones are pressed down above a knee, so
+            // white text reads over a light wallpaper (about 5:1 over white)
+            // while a dark one keeps its tones.
+            "scale=640:360:force_original_aspect_ratio=increase:flags=area,crop=640:360,gblur=sigma=12,\
+             format=yuv444p,lutyuv=y='if(gt(val,72),72+(val-72)*0.22,val)',eq=saturation=0.95,format=rgb24",
             "-frames:v",
             "1",
         ])

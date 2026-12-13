@@ -18,6 +18,32 @@ use crate::settings::{Settings, keys};
 /// Height in pixels of the gradient look's fade beyond each OSD bar.
 pub(crate) const GRADIENT_FADE_PX: i32 = 80;
 
+/// Black at `opacity` fading to nothing `direction`-wards along an eased
+/// curve: a straight fade leaves a line where it starts over the picture.
+fn eased_fade(direction: &str, opacity: f64) -> String {
+    // (position %, share of `opacity`), an ease-out curve sampled.
+    const STOPS: [(f64, f64); 13] = [
+        (0.0, 1.0),
+        (19.0, 0.738),
+        (34.0, 0.541),
+        (47.0, 0.382),
+        (56.5, 0.278),
+        (65.0, 0.194),
+        (73.0, 0.126),
+        (80.2, 0.075),
+        (86.1, 0.042),
+        (91.0, 0.021),
+        (95.2, 0.008),
+        (98.2, 0.002),
+        (100.0, 0.0),
+    ];
+    let stops: Vec<String> = STOPS
+        .iter()
+        .map(|(at, share)| format!("rgba(0,0,0,{:.3}) {at}%", opacity * share))
+        .collect();
+    format!("linear-gradient({direction}, {})", stops.join(", "))
+}
+
 /// All `ui-*` settings the OSD CSS reads, snapshotted once per apply.
 struct OsdCssConfig {
     color_source: String,
@@ -207,14 +233,15 @@ button.adjustment-reset {{
         if self.color_source == big_media_widgets::theme::COLOR_SOURCE_GRADIENT {
             css += &format!(
                 ".osd-controls {{\n\
-                   background: linear-gradient(to top, rgba(0,0,0,{op:.2}), transparent);\n\
+                   background: {bottom};\n\
                    padding-top: {fade}px;\n\
                  }}\n\
                  .osd-header {{\n\
-                   background: linear-gradient(to bottom, rgba(0,0,0,{op:.2}), transparent);\n\
+                   background: {top};\n\
                    padding-bottom: {fade}px;\n\
                  }}\n",
-                op = self.bg_opacity,
+                bottom = eased_fade("to top", self.bg_opacity),
+                top = eased_fade("to bottom", self.bg_opacity),
                 fade = GRADIENT_FADE_PX,
             );
         }
