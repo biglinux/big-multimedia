@@ -27,6 +27,9 @@ pub(super) struct OsdState {
     /// [`Self::hide_on_focus_out`] tell a real alt-tab from the pseudo
     /// focus-out a menu's own grab triggers.
     menu_popovers: Vec<gtk::Popover>,
+    /// The volume, speed and voice popovers: the pointer or the keyboard
+    /// keeps one open, and the OSD it hangs from stays with it.
+    hover_popovers: Vec<gtk::Popover>,
 }
 
 impl OsdState {
@@ -36,6 +39,7 @@ impl OsdState {
         controls_revealer: &gtk::Revealer,
         header_popovers: Vec<gtk::Popover>,
         controls_menu_popovers: Vec<gtk::Popover>,
+        hover_popovers: Vec<gtk::Popover>,
         is_welcome_visible: bool,
         editing: Rc<Cell<bool>>,
     ) -> Rc<Self> {
@@ -61,6 +65,7 @@ impl OsdState {
             editing,
             button_held: Cell::new(false),
             menu_popovers,
+            hover_popovers,
         });
         let state_weak = Rc::downgrade(&state);
         state.immersion.register_hide_guard(move || {
@@ -68,6 +73,26 @@ impl OsdState {
                 .upgrade()
                 .is_some_and(|state| state.should_keep_visible())
         });
+        for popover in &state.hover_popovers {
+            // The fade starts when the popover closes, unless the window lost
+            // focus, which collapses the OSD itself.
+            popover.connect_closed({
+                let state = Rc::downgrade(&state);
+                move |popover| {
+                    let window_active = popover
+                        .root()
+                        .and_downcast::<gtk::Window>()
+                        .is_some_and(|window| window.is_active());
+                    if window_active && let Some(state) = state.upgrade() {
+                        state.show_and_schedule_hide();
+                    }
+                }
+            });
+            let popover = popover.downgrade();
+            state
+                .immersion
+                .register_hide_guard(move || popover.upgrade().is_some_and(|p| p.is_visible()));
+        }
         state
     }
 
@@ -90,6 +115,10 @@ impl OsdState {
             self.any_menu_open(),
         ) {
             return;
+        }
+        // Left open, a hover popover would pin the OSD again on return.
+        for popover in &self.hover_popovers {
+            popover.popdown();
         }
         self.immersion.hide_now();
     }

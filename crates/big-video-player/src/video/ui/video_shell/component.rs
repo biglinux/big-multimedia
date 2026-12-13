@@ -438,6 +438,7 @@ impl Component for VideoShell {
             chrome.bottom_revealer(),
             header_popovers,
             controls.model().menu_popovers().into(),
+            controls.model().hover_popovers().to_vec(),
             !opening_files,
             editing.clone(),
         );
@@ -502,25 +503,6 @@ impl Component for VideoShell {
             });
             let revealer = revealer.downgrade();
             osd.keep_shown_while(move || revealer.upgrade().is_some_and(|r| r.reveals_child()));
-        }
-        for popover in controls.model().hover_popovers() {
-            // The pointer or the keyboard keeps a hover popover open, and the bars
-            // it hangs from stay with it. The fade starts when it closes, unless
-            // the window lost focus, which collapses the OSD itself.
-            popover.connect_closed({
-                let osd = Rc::downgrade(&osd);
-                move |popover| {
-                    let window_active = popover
-                        .root()
-                        .and_downcast::<gtk::Window>()
-                        .is_some_and(|window| window.is_active());
-                    if window_active && let Some(osd) = osd.upgrade() {
-                        osd.show_and_schedule_hide();
-                    }
-                }
-            });
-            let popover = popover.downgrade();
-            osd.keep_shown_while(move || popover.upgrade().is_some_and(|p| p.is_visible()));
         }
         // Collapse the OSD when the window loses focus (alt-tab to another
         // app), like other video players, as well as on the idle timer.
