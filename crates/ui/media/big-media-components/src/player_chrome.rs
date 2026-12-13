@@ -430,13 +430,12 @@ fn speed_label_text(speed: f64) -> String {
     format!("{}×", speed_multiplier_text(speed))
 }
 
-/// The accent color, and for a screen reader the button's name, say whether the
-/// voice is on. The name, since the description holds the keyboard hint.
 /// The voice control while the voice is on: the accent color behind the
 /// icon and word, in the window's background color, ringed in the warning
 /// color.
 const VOICE_ON_CSS: &str = "
 .voice-control { border-radius: 999px; padding-right: 8px; }
+.voice-control:dir(rtl) { padding-right: 0; padding-left: 8px; }
 .voice-control.voice-on {
   background-color: @accent_bg_color;
   box-shadow: inset 0 0 0 1px @warning_color;
@@ -452,6 +451,8 @@ const VOICE_ON_CSS: &str = "
 .voice-control.voice-on > button image { -gtk-icon-shadow: none; }
 ";
 
+/// The pill's fill, and for a screen reader the button's name, say whether the
+/// voice is on. The name, since the description holds the keyboard hint.
 fn mark_voice_on(voice_box: &gtk::Box, voice_button: &gtk::Button, on: bool) {
     let name = if on {
         i18n("Clearer Voice: On")
