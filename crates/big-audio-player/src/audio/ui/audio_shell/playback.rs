@@ -178,7 +178,7 @@ pub(super) fn transport_labels() -> BigAudioTransportLabels {
         tv_mark: i18n("TV"),
         pc_mark: i18n("PC"),
         speed: i18n("Speed"),
-        voice: i18n("Clearer Voice"),
+        voice: i18n("Reduce Background Noise"),
         voice_word: i18n("Voice"),
         trim_export: i18n("Trim & Export"),
         lyrics: i18n("Lyrics"),

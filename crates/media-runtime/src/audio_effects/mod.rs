@@ -109,9 +109,9 @@ pub fn audio_preference_actions(
 }
 
 /// The noise reduction's settings, shown beside the voice slider as in the
-/// BigLinux converters: the model, mono, and the voice sensitivity, shown
-/// while `voice` is on. Each change is saved, then `on_change` runs to
-/// rebuild the playing chain.
+/// BigLinux converters: the model, then mono and muting without a voice
+/// while `voice` is on, or what the filter does while it is off. Each
+/// change is saved, then `on_change` runs to rebuild the playing chain.
 pub fn nr_settings_panel(
     settings: &crate::settings::Settings,
     voice: &VoiceStrength,
@@ -122,11 +122,15 @@ pub fn nr_settings_panel(
         .orientation(gtk::Orientation::Vertical)
         .spacing(10)
         .width_request(300)
-        .valign(gtk::Align::Center)
+        .valign(gtk::Align::Start)
         .build();
     append_model_choice(&panel, settings, &on_change);
     panel.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
 
+    let while_on = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(10)
+        .build();
     let mono = switch_line(&i18n("Mono"), settings.get_bool(keys::NOISE_MONO));
     {
         let s = settings.clone();
@@ -136,8 +140,8 @@ pub fn nr_settings_panel(
             on_change();
         });
     }
-    panel.append(&mono.0);
-    panel.append(
+    while_on.append(&mono.0);
+    while_on.append(
         &gtk::Label::builder()
             .label(i18n("Recommended: the filter works better"))
             .xalign(0.0)
@@ -145,9 +149,19 @@ pub fn nr_settings_panel(
             .css_classes(["caption", "dim-label"])
             .build(),
     );
-    let sensitivity = voice_sensitivity(settings, &on_change);
-    voice.show_while_on(sensitivity.upcast_ref());
-    panel.append(&sensitivity);
+    while_on.append(&mute_without_voice(settings, &on_change));
+    let while_off = gtk::Label::builder()
+        .label(i18n(
+            "Turns down every sound that is not a human voice, from the noise of poor recordings to explosions that drown out the dialogue in films.",
+        ))
+        .xalign(0.0)
+        .wrap(true)
+        .max_width_chars(1)
+        .css_classes(["dim-label"])
+        .build();
+    voice.show_by_state(while_on.upcast_ref(), while_off.upcast_ref());
+    panel.append(&while_on);
+    panel.append(&while_off);
     panel
 }
 
@@ -228,18 +242,19 @@ fn model_toggles() -> (adw::ToggleGroup, Vec<&'static str>) {
     (models, missing)
 }
 
-/// The voice sensitivity, from Off to 5: off, the music plays on; at a
+/// Muting without a voice, from Off to 5: off, the music plays on; at a
 /// level, what the denoiser's voice detector does not take for a voice
 /// (music, noise, the silence between words) goes down while nobody speaks.
-fn voice_sensitivity(settings: &crate::settings::Settings, on_change: &Rc<dyn Fn()>) -> gtk::Box {
+fn mute_without_voice(settings: &crate::settings::Settings, on_change: &Rc<dyn Fn()>) -> gtk::Box {
     let mut names = vec![i18n("Off")];
-    names.extend(voice_level_names());
+    names.extend((1..=5).map(|level: i32| level.to_string()));
     let level = if settings.get_bool(keys::NOISE_VOICE_ONLY) {
         i32::from(settings.noise_voice_sensitivity())
     } else {
         0
     };
-    let (heading, scale) = voice_detection_controls(level, 0, &names);
+    let (heading, scale) =
+        voice_detection_controls(&i18n("Mute When No One Speaks"), level, 0, &names);
     let section = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
@@ -249,9 +264,12 @@ fn voice_sensitivity(settings: &crate::settings::Settings, on_change: &Rc<dyn Fn
     section.append(&scale);
     section.append(
         &gtk::Label::builder()
-            .label(i18n("Turns music and noise down when nobody is speaking"))
+            .label(i18n(
+                "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words.",
+            ))
             .xalign(0.0)
             .wrap(true)
+            .max_width_chars(1)
             .css_classes(["caption", "dim-label"])
             .build(),
     );
@@ -287,11 +305,12 @@ pub fn voice_level_names() -> [String; 5] {
     ]
 }
 
-/// The "Voice Sensitivity" heading and its scale with a step per name; the
-/// heading and a screen reader name the scale's level from `names`, the
-/// first naming `first_level`.
+/// A heading with `title` and its scale with a step per name; the heading
+/// and a screen reader name the scale's level from `names`, the first
+/// naming `first_level`.
 #[must_use]
 pub fn voice_detection_controls(
+    title: &str,
     level: i32,
     first_level: i32,
     names: &[String],
@@ -302,7 +321,7 @@ pub fn voice_detection_controls(
     let heading = gtk::Box::builder().spacing(12).build();
     heading.append(
         &gtk::Label::builder()
-            .label(i18n("Voice Sensitivity"))
+            .label(title)
             .xalign(0.0)
             .hexpand(true)
             .build(),
@@ -320,7 +339,7 @@ pub fn voice_detection_controls(
     for mark in first_level..=last_level {
         scale.add_mark(f64::from(mark), gtk::PositionType::Bottom, None);
     }
-    scale.update_property(&[gtk::accessible::Property::Label(&i18n("Voice Sensitivity"))]);
+    scale.update_property(&[gtk::accessible::Property::Label(title)]);
     let show_level = {
         let names = names.to_vec();
         let level_name = level_name.downgrade();

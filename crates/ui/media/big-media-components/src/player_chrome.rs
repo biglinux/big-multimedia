@@ -311,6 +311,7 @@ pub fn build_voice_popover(
     let val_label = gtk::Label::new(Some(&initial_text));
     val_label.add_css_class("dim-label");
     column.append(&val_label);
+    scale.update_property(&[gtk::accessible::Property::ValueText(&initial_text)]);
 
     // Above the players' own sheets (the video player's theme is USER + 1),
     // which color their bar's buttons and words.
@@ -335,6 +336,7 @@ pub fn build_voice_popover(
             }
             let text = voice_strength_label_text(voice_strength);
             val_label.set_label(&text);
+            scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
             if let Some(parent) = parent.upgrade() {
                 mark_voice_on(&parent, &voice_button, voice_strength > 0.0);
             }
@@ -397,7 +399,7 @@ fn speed_scale_popover_spec() -> BigVerticalScalePopoverSpec {
 
 fn voice_popover_spec(initial_strength_percent: f64) -> VoicePopoverSpec {
     VoicePopoverSpec {
-        title: i18n("Clearer Voice"),
+        title: i18n("Reduce Background Noise"),
         shell_spacing: VOICE_SHELL_SPACING,
         scale_accessible_label: i18n("Intensity"),
         scale_minimum_percent: VOICE_MINIMUM_PERCENT,
@@ -464,9 +466,9 @@ const VOICE_ON_CSS: &str = "
 /// voice is on. The name, since the description holds the keyboard hint.
 fn mark_voice_on(voice_box: &gtk::Box, voice_button: &gtk::Button, on: bool) {
     let name = if on {
-        i18n("Clearer Voice: On")
+        i18n("Reduce Background Noise: On")
     } else {
-        i18n("Clearer Voice: Off")
+        i18n("Reduce Background Noise: Off")
     };
     voice_button.update_property(&[gtk::accessible::Property::Label(&name)]);
     if on {
@@ -476,8 +478,13 @@ fn mark_voice_on(voice_box: &gtk::Box, voice_button: &gtk::Button, on: bool) {
     }
 }
 
+/// The strength under the voice slider, "Off" at 0, where the filter stops.
 fn voice_strength_label_text(strength_percent: f64) -> String {
-    format!("{strength_percent:.0}")
+    if strength_percent > 0.0 {
+        format!("{strength_percent:.0}")
+    } else {
+        i18n("Off")
+    }
 }
 
 fn next_speed_preset(current_speed: f64) -> Option<f64> {
@@ -658,7 +665,7 @@ mod tests {
     fn voice_popover_matches_noise_controls() {
         let spec = voice_popover_spec(70.0);
 
-        assert_eq!(spec.title, "Clearer Voice");
+        assert_eq!(spec.title, "Reduce Background Noise");
         assert_eq!(spec.shell_spacing, 2);
         assert_eq!(spec.scale_accessible_label, "Intensity");
         assert_eq!(spec.scale_minimum_percent, 0.0);
@@ -670,6 +677,7 @@ mod tests {
         assert_eq!(spec.initial_strength_percent, 70.0);
         assert_eq!(voice_strength_label_text(70.0), "70");
         assert_eq!(voice_strength_label_text(70.6), "71");
+        assert_eq!(voice_strength_label_text(0.0), "Off");
         assert_eq!(next_voice_preset(70.0), Some(80.0));
         assert_eq!(next_voice_preset(99.6), Some(0.0));
         assert_eq!(next_voice_preset(100.0), Some(0.0));

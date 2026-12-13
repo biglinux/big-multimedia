@@ -276,9 +276,9 @@ pub(super) fn build_start_box(
     speed_box.append(&speed_label);
     start_box.append(&speed_box);
 
-    // Clearer voice.
+    // Reduce background noise.
     let voice_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let voice_button = hover_button("avatar-default-symbolic", &i18n("Clearer Voice"));
+    let voice_button = hover_button("avatar-default-symbolic", &i18n("Reduce Background Noise"));
     let voice_label = gtk::Label::builder()
         .label(i18n("Voice"))
         .xalign(0.0)

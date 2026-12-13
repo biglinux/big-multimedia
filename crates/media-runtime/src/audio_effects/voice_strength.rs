@@ -17,8 +17,8 @@ use big_audio_effects::noise_reduction::NoiseModel;
 pub struct VoiceStrength {
     active: Cell<bool>,
     rebuild: big_gtk_kit::timer::OnceTimer,
-    /// Shown only while the voice is on.
-    while_on: RefCell<Option<glib::WeakRef<gtk::Widget>>>,
+    /// The widget shown while the voice is on, then the one shown while off.
+    by_state: RefCell<Option<[glib::WeakRef<gtk::Widget>; 2]>>,
 }
 
 impl VoiceStrength {
@@ -27,14 +27,27 @@ impl VoiceStrength {
         Self {
             active: Cell::new(active),
             rebuild: big_gtk_kit::timer::OnceTimer::new(),
-            while_on: RefCell::new(None),
+            by_state: RefCell::new(None),
         }
     }
 
-    /// Show `widget` only while the voice is on.
-    pub fn show_while_on(&self, widget: &gtk::Widget) {
-        widget.set_visible(self.active.get());
-        self.while_on.replace(Some(widget.downgrade()));
+    /// Show `while_on` while the voice is on, and `while_off` in its place.
+    pub fn show_by_state(&self, while_on: &gtk::Widget, while_off: &gtk::Widget) {
+        self.by_state
+            .replace(Some([while_on.downgrade(), while_off.downgrade()]));
+        self.show_state();
+    }
+
+    fn show_state(&self) {
+        let on = self.active.get();
+        if let Some([while_on, while_off]) = self.by_state.borrow().as_ref() {
+            if let Some(widget) = while_on.upgrade() {
+                widget.set_visible(on);
+            }
+            if let Some(widget) = while_off.upgrade() {
+                widget.set_visible(!on);
+            }
+        }
     }
 }
 
@@ -58,14 +71,7 @@ pub fn handle_voice_strength_changed(
     let is_active = strength > 0.0;
     let was_active = state.active.replace(is_active);
     state.rebuild.cancel();
-    if let Some(widget) = state
-        .while_on
-        .borrow()
-        .as_ref()
-        .and_then(glib::WeakRef::upgrade)
-    {
-        widget.set_visible(is_active);
-    }
+    state.show_state();
     let Some(mpv) = mpv else {
         return;
     };

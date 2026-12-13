@@ -86,7 +86,7 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
     },
     OsdControl {
         id: "voice",
-        label: gettext_noop("Clearer Voice"),
+        label: gettext_noop("Reduce Background Noise"),
         icon: "avatar-default-symbolic",
         bar: "bottom",
         placement: ZonePlacement::Start,
