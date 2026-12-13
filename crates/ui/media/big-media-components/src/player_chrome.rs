@@ -442,7 +442,14 @@ const VOICE_ON_CSS: &str = "
   box-shadow: inset 0 0 0 1px @warning_color;
 }
 .voice-control.voice-on > button,
-.voice-control.voice-on > label { color: @window_bg_color; }
+.voice-control.voice-on > label {
+  color: @window_bg_color;
+  text-shadow: none;
+}
+/* The video player rings its bar's words and icons in the window's
+   background color to read over the picture; on the pill that ring
+   thickens them. */
+.voice-control.voice-on > button image { -gtk-icon-shadow: none; }
 ";
 
 fn mark_voice_on(voice_box: &gtk::Box, voice_button: &gtk::Button, on: bool) {
