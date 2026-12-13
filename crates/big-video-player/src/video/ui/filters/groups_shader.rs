@@ -20,8 +20,7 @@ use crate::player::mpv_backend::shader_gen::{self, ShaderParam};
 use crate::settings::{Settings, keys};
 use big_media_runtime::converter_handoff::JobEffect;
 
-/// mpv's `sharpen` at 100% strength; 50% is 2.2, the amount that reads as
-/// crisp without halos on most video.
+/// mpv's `sharpen` at 100% strength.
 const SHARPEN_AT_FULL: f64 = 4.4;
 
 /// Sharpness: mpv's GPU unsharp mask, after scaling, so it works at any size

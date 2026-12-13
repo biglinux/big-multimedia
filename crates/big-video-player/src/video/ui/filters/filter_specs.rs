@@ -53,7 +53,7 @@ pub(super) const GRAIN_STRENGTH: LevelSlider = LevelSlider {
 pub(super) const SHARPNESS: LevelSlider = LevelSlider {
     min: 10.0,
     max: 100.0,
-    default: 50.0,
+    default: 30.0,
     step: 5.0,
 };
 
