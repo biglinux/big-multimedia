@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,7 @@ msgstr "Notar hljóðstyrksupplýsingarnar sem eru vistaðar í lögunum"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Slökkt"
 
@@ -732,8 +733,9 @@ msgstr "Hraði"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Skýrari rödd"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "Stærð bakgrunns"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1739,10 +1741,12 @@ msgid "Open the player window maximized"
 msgstr "Opna spilaragluggann hámarkaðan"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Auka hraða"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Minnka hraða"
 
@@ -4346,6 +4350,10 @@ msgid "Silences Longer Than"
 msgstr "Þagnir lengri en"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Raddnæmi"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4941,6 +4949,12 @@ msgid "Recommended: the filter works better"
 msgstr "Mælt með: sían virkar betur"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "Gæði"
 
@@ -4967,8 +4981,14 @@ msgid "Cleans the voice better"
 msgstr "Hreinsar röddina betur"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Lækkar í tónlist og suði þegar enginn talar"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4985,10 +5005,6 @@ msgstr "Strangt"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Mjög strangt"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Raddnæmi"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5532,12 +5548,14 @@ msgid "Intensity"
 msgstr "Styrkleiki"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Skýrari rödd: kveikt"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "Stærð bakgrunns"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Skýrari rödd: slökkt"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "Stærð bakgrunns"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6278,6 +6296,18 @@ msgid ""
 msgstr ""
 "Fyrsta útgáfa í Rust með libadwaita-viðmóti, mpv-bakenda, vélbúnaðarafkóðun "
 "og samþættingu við BigLinux-skjáborðið."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Skýrari rödd"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Lækkar í tónlist og suði þegar enginn talar"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Skýrari rödd: kveikt"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Skýrari rödd: slökkt"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

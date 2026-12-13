@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -290,6 +290,7 @@ msgstr "משתמש במידע העוצמה שנשמר בשירים"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "כבוי"
 
@@ -726,8 +727,9 @@ msgstr "מהירות"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "קול ברור יותר"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "גודל הרקע"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1715,10 +1717,12 @@ msgid "Open the player window maximized"
 msgstr "לפתוח את חלון הנגן במצב מוגדל"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "הגברת מהירות"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "הפחתת מהירות"
 
@@ -4316,6 +4320,10 @@ msgid "Silences Longer Than"
 msgstr "קטעי שקט ארוכים מ-"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "רגישות לקול"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4921,6 +4929,12 @@ msgid "Recommended: the filter works better"
 msgstr "מומלץ: המסנן עובד טוב יותר"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "איכות"
 
@@ -4947,8 +4961,14 @@ msgid "Cleans the voice better"
 msgstr "מנקה את הקול טוב יותר"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "מנמיך מוזיקה ורעש כשאף אחד לא מדבר"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4965,10 +4985,6 @@ msgstr "מחמיר"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "מחמיר מאוד"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "רגישות לקול"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5506,12 +5522,14 @@ msgid "Intensity"
 msgstr "עוצמה"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "קול ברור יותר: דלוק"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "גודל הרקע"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "קול ברור יותר: כבוי"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "גודל הרקע"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6246,6 +6264,18 @@ msgid ""
 msgstr ""
 "מהדורה ראשונה ב־Rust עם ממשק libadwaita, מנוע mpv, פענוח חומרה ושילוב בשולחן "
 "העבודה של BigLinux."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "קול ברור יותר"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "מנמיך מוזיקה ורעש כשאף אחד לא מדבר"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "קול ברור יותר: דלוק"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "קול ברור יותר: כבוי"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

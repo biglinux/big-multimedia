@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,7 @@ msgstr "Използва информацията за силата на зву�
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Изключено"
 
@@ -735,8 +736,9 @@ msgstr "Скорост"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "По-ясен глас"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "Размер на фона"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1745,10 +1747,12 @@ msgid "Open the player window maximized"
 msgstr "Отваряне на прозореца на плейъра в максимизиран вид"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Увеличаване на скоростта"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Намаляване на скоростта"
 
@@ -4370,6 +4374,10 @@ msgid "Silences Longer Than"
 msgstr "Паузи, по-дълги от"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Чувствителност към глас"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4969,6 +4977,12 @@ msgid "Recommended: the filter works better"
 msgstr "Препоръчително: филтърът работи по-добре"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "Качество"
 
@@ -4995,8 +5009,14 @@ msgid "Cleans the voice better"
 msgstr "Почиства гласа по-добре"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Намалява музиката и шума, когато никой не говори"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5013,10 +5033,6 @@ msgstr "Строго"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Много строго"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Чувствителност към глас"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5562,12 +5578,14 @@ msgid "Intensity"
 msgstr "Интензитет"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "По-ясен глас: включен"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "Размер на фона"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "По-ясен глас: изключен"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "Размер на фона"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6313,6 +6331,18 @@ msgid ""
 msgstr ""
 "Първо издание на Rust с интерфейс libadwaita, бекенд mpv, хардуерно "
 "декодиране и интеграция с работния плот на BigLinux."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "По-ясен глас"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Намалява музиката и шума, когато никой не говори"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "По-ясен глас: включен"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "По-ясен глас: изключен"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

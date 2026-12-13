@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -290,6 +290,7 @@ msgstr "Usa a informação de volume que vem gravada nas músicas"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Desligado"
 
@@ -739,8 +740,8 @@ msgstr "Velocidade"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Voz mais clara"
+msgid "Reduce Background Noise"
+msgstr "Reduzir ruído de fundo"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1746,10 +1747,12 @@ msgid "Open the player window maximized"
 msgstr "Abrir a janela do reprodutor maximizada"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Aumentar velocidade"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Diminuir velocidade"
 
@@ -4351,6 +4354,10 @@ msgid "Silences Longer Than"
 msgstr "Silêncios maiores que"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Sensibilidade à voz"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4945,6 +4952,14 @@ msgid "Recommended: the filter works better"
 msgstr "Recomendado para o filtro funcionar melhor"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+"Abaixa todo som que não é voz humana, do ruído de gravações ruins às "
+"explosões que abafam os diálogos nos filmes."
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "Qualidade"
 
@@ -4971,8 +4986,16 @@ msgid "Cleans the voice better"
 msgstr "Limpa melhor a voz"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Abaixa a música e o ruído quando ninguém está falando"
+msgid "Mute When No One Speaks"
+msgstr "Silenciar sem voz"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
+"Deixa mudo enquanto ninguém fala. 1 mantém vozes baixas; 5 silencia mais e "
+"pode cortar palavras fracas."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4989,10 +5012,6 @@ msgstr "Rigorosa"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Muito rigorosa"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Sensibilidade à voz"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5535,12 +5554,12 @@ msgid "Intensity"
 msgstr "Intensidade"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Voz mais clara: ligada"
+msgid "Reduce Background Noise: On"
+msgstr "Reduzir ruído de fundo: ligado"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Voz mais clara: desligada"
+msgid "Reduce Background Noise: Off"
+msgstr "Reduzir ruído de fundo: desligado"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6281,6 +6300,18 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Voz mais clara"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Abaixa a música e o ruído quando ninguém está falando"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Voz mais clara: ligada"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Voz mais clara: desligada"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

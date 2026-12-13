@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -290,6 +290,7 @@ msgstr "使用歌曲中保存的音量信息"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "关闭"
 
@@ -719,8 +720,9 @@ msgstr "速度"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "更清晰的人声"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "背景大小"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1681,10 +1683,12 @@ msgid "Open the player window maximized"
 msgstr "以最大化方式打开播放器窗口"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "提高速度"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "降低速度"
 
@@ -4221,6 +4225,10 @@ msgid "Silences Longer Than"
 msgstr "静音时长超过"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "人声灵敏度"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4793,6 +4801,12 @@ msgid "Recommended: the filter works better"
 msgstr "推荐：过滤效果更好"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "质量"
 
@@ -4819,8 +4833,14 @@ msgid "Cleans the voice better"
 msgstr "人声清理得更好"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "无人说话时调低音乐和噪声"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4837,10 +4857,6 @@ msgstr "严格"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "非常严格"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "人声灵敏度"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5360,12 +5376,14 @@ msgid "Intensity"
 msgstr "强度"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "更清晰的人声：开启"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "背景大小"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "更清晰的人声：关闭"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "背景大小"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6097,6 +6115,18 @@ msgid ""
 msgstr ""
 "首个 Rust 版本，包含 libadwaita 界面、mpv 后端、硬件解码以及与 BigLinux 桌面"
 "的集成。"
+
+#~ msgid "Clearer Voice"
+#~ msgstr "更清晰的人声"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "无人说话时调低音乐和噪声"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "更清晰的人声：开启"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "更清晰的人声：关闭"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

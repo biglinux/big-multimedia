@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 22:03-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -286,6 +286,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr ""
 
@@ -715,7 +716,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
+msgid "Reduce Background Noise"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -1669,10 +1670,12 @@ msgid "Open the player window maximized"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr ""
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr ""
 
@@ -4205,6 +4208,10 @@ msgid "Silences Longer Than"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4775,6 +4782,12 @@ msgid "Recommended: the filter works better"
 msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr ""
 
@@ -4801,7 +4814,13 @@ msgid "Cleans the voice better"
 msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
 msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -4818,10 +4837,6 @@ msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
-msgstr ""
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
 msgstr ""
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
@@ -5337,11 +5352,11 @@ msgid "Intensity"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
+msgid "Reduce Background Noise: On"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
+msgid "Reduce Background Noise: Off"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs

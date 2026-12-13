@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,7 @@ msgstr "Şarkılarda kayıtlı ses düzeyi bilgisini kullanır"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Kapalı"
 
@@ -733,8 +734,9 @@ msgstr "Hız"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Daha net konuşma"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "Arka plan boyutu"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1727,10 +1729,12 @@ msgid "Open the player window maximized"
 msgstr "Oynatıcı penceresini büyütülmüş olarak aç"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Hızı artır"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Hızı azalt"
 
@@ -4325,6 +4329,10 @@ msgid "Silences Longer Than"
 msgstr "Şu süreden uzun sessizlikler"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Konuşma duyarlılığı"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4910,6 +4918,12 @@ msgid "Recommended: the filter works better"
 msgstr "Önerilir: süzgeç daha iyi çalışır"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "Kalite"
 
@@ -4936,8 +4950,14 @@ msgid "Cleans the voice better"
 msgstr "Konuşmayı daha iyi temizler"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Kimse konuşmadığında müziği ve gürültüyü kısar"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4954,10 +4974,6 @@ msgstr "Sıkı"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Çok sıkı"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Konuşma duyarlılığı"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5493,12 +5509,14 @@ msgid "Intensity"
 msgstr "Yoğunluk"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Daha net konuşma: açık"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "Arka plan boyutu"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Daha net konuşma: kapalı"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "Arka plan boyutu"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6247,6 +6265,18 @@ msgid ""
 msgstr ""
 "libadwaita arayüzü, mpv arka ucu, donanımsal kod çözme ve BigLinux masaüstü "
 "bütünleşmesiyle ilk Rust sürümü."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Daha net konuşma"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Kimse konuşmadığında müziği ve gürültüyü kısar"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Daha net konuşma: açık"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Daha net konuşma: kapalı"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

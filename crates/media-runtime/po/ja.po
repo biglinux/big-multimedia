@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,7 @@ msgstr "曲に保存されている音量情報を使用します"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "オフ"
 
@@ -731,8 +732,9 @@ msgstr "速度"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "声をはっきり"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "背景のサイズ"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1732,10 +1734,12 @@ msgid "Open the player window maximized"
 msgstr "プレーヤーウィンドウを最大化して開く"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "速度を上げる"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "速度を下げる"
 
@@ -4342,6 +4346,10 @@ msgid "Silences Longer Than"
 msgstr "次の長さを超える無音"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "声の感度"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4929,6 +4937,12 @@ msgid "Recommended: the filter works better"
 msgstr "推奨: フィルターがよく効く"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "品質"
 
@@ -4955,8 +4969,14 @@ msgid "Cleans the voice better"
 msgstr "声をよりきれいにする"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "誰も話していないときは音楽と雑音を小さくする"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4973,10 +4993,6 @@ msgstr "厳格"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "非常に厳格"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "声の感度"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5516,12 +5532,14 @@ msgid "Intensity"
 msgstr "強さ"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "声をはっきり: オン"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "背景のサイズ"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "声をはっきり: オフ"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "背景のサイズ"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6264,6 +6282,18 @@ msgid ""
 msgstr ""
 "libadwaita の UI、mpv バックエンド、ハードウェアデコード、BigLinux デスクトッ"
 "プとの統合を備えた、Rust による最初のリリースです。"
+
+#~ msgid "Clearer Voice"
+#~ msgstr "声をはっきり"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "誰も話していないときは音楽と雑音を小さくする"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "声をはっきり: オン"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "声をはっきり: オフ"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

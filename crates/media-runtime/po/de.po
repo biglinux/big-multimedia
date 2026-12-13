@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -291,6 +291,7 @@ msgstr "Nutzt die in den Titeln gespeicherten Lautstärkeangaben"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Aus"
 
@@ -749,8 +750,9 @@ msgstr "Geschwindigkeit"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Klarere Stimme"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "Hintergrundgröße"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1777,10 +1779,12 @@ msgid "Open the player window maximized"
 msgstr "Das Player-Fenster maximiert öffnen"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Geschwindigkeit erhöhen"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Geschwindigkeit verringern"
 
@@ -4426,6 +4430,10 @@ msgid "Silences Longer Than"
 msgstr "Stille Stellen länger als"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Stimmempfindlichkeit"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -5032,6 +5040,12 @@ msgid "Recommended: the filter works better"
 msgstr "Empfohlen: Der Filter arbeitet besser"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "Qualität"
 
@@ -5058,8 +5072,14 @@ msgid "Cleans the voice better"
 msgstr "Macht die Stimme sauberer"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Macht Musik und Rauschen leiser, wenn niemand spricht"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5076,10 +5096,6 @@ msgstr "Streng"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Sehr streng"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Stimmempfindlichkeit"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5633,12 +5649,14 @@ msgid "Intensity"
 msgstr "Intensität"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Klarere Stimme: an"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "Hintergrundgröße"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Klarere Stimme: aus"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "Hintergrundgröße"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6388,6 +6406,18 @@ msgid ""
 msgstr ""
 "Erste Rust-Version mit libadwaita-Oberfläche, mpv-Backend, Hardware-"
 "Dekodierung und BigLinux-Desktop-Integration."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Klarere Stimme"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Macht Musik und Rauschen leiser, wenn niemand spricht"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Klarere Stimme: an"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Klarere Stimme: aus"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

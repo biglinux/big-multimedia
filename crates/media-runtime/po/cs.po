@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,7 @@ msgstr "Používá informace o hlasitosti uložené ve skladbách"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Vypnuto"
 
@@ -731,8 +732,9 @@ msgstr "Rychlost"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Zřetelnější hlas"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "Velikost pozadí"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1742,10 +1744,12 @@ msgid "Open the player window maximized"
 msgstr "Otevřít okno přehrávače maximalizované"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Zvýšit rychlost"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Snížit rychlost"
 
@@ -4356,6 +4360,10 @@ msgid "Silences Longer Than"
 msgstr "Pauzy delší než"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Citlivost na hlas"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4956,6 +4964,12 @@ msgid "Recommended: the filter works better"
 msgstr "Doporučeno: filtr funguje lépe"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "Kvalita"
 
@@ -4982,8 +4996,14 @@ msgid "Cleans the voice better"
 msgstr "Lépe vyčistí hlas"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Ztiší hudbu a šum, když nikdo nemluví"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5000,10 +5020,6 @@ msgstr "Přísné"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Velmi přísné"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Citlivost na hlas"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5549,12 +5565,14 @@ msgid "Intensity"
 msgstr "Intenzita"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Zřetelnější hlas: zapnutý"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "Velikost pozadí"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Zřetelnější hlas: vypnutý"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "Velikost pozadí"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6292,6 +6310,18 @@ msgid ""
 msgstr ""
 "První vydání v Rustu s rozhraním libadwaita, backendem mpv, hardwarovým "
 "dekódováním a integrací s desktopem BigLinuxu."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Zřetelnější hlas"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Ztiší hudbu a šum, když nikdo nemluví"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Zřetelnější hlas: zapnutý"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Zřetelnější hlas: vypnutý"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -290,6 +290,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Ανενεργό"
 
@@ -741,8 +742,9 @@ msgstr "Ταχύτητα"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Πιο καθαρή φωνή"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "Μέγεθος φόντου"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1767,10 +1769,12 @@ msgid "Open the player window maximized"
 msgstr "Άνοιγμα του παραθύρου της εφαρμογής μεγιστοποιημένου"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Αύξηση ταχύτητας"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Μείωση ταχύτητας"
 
@@ -4418,6 +4422,10 @@ msgid "Silences Longer Than"
 msgstr "Σιωπές μεγαλύτερες από"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Ευαισθησία φωνής"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -5026,6 +5034,12 @@ msgid "Recommended: the filter works better"
 msgstr "Συνιστάται: το φίλτρο λειτουργεί καλύτερα"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "Ποιότητα"
 
@@ -5052,8 +5066,14 @@ msgid "Cleans the voice better"
 msgstr "Καθαρίζει καλύτερα τη φωνή"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Χαμηλώνει τη μουσική και τον θόρυβο όταν δεν μιλάει κανείς"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5070,10 +5090,6 @@ msgstr "Αυστηρό"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Πολύ αυστηρό"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Ευαισθησία φωνής"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5628,12 +5644,14 @@ msgid "Intensity"
 msgstr "Ένταση"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Πιο καθαρή φωνή: ενεργή"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "Μέγεθος φόντου"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Πιο καθαρή φωνή: ανενεργή"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "Μέγεθος φόντου"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6383,6 +6401,18 @@ msgid ""
 msgstr ""
 "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
 "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Πιο καθαρή φωνή"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Χαμηλώνει τη μουσική και τον θόρυβο όταν δεν μιλάει κανείς"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Πιο καθαρή φωνή: ενεργή"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Πιο καθαρή φωνή: ανενεργή"
 
 #~ msgctxt "strength"
 #~ msgid "Light"

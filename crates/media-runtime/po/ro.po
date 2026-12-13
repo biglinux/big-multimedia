@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:59-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -290,6 +290,7 @@ msgstr "Folosește informațiile de volum salvate în melodii"
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Dezactivat"
 
@@ -737,8 +738,9 @@ msgstr "Viteză"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Voce mai clară"
+#, fuzzy
+msgid "Reduce Background Noise"
+msgstr "Dimensiunea fundalului"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1754,10 +1756,12 @@ msgid "Open the player window maximized"
 msgstr "Deschide fereastra playerului maximizată"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Mărește viteza"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Micșorează viteza"
 
@@ -4393,6 +4397,10 @@ msgid "Silences Longer Than"
 msgstr "Pauze mai lungi de"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Sensibilitatea la voce"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4999,6 +5007,12 @@ msgid "Recommended: the filter works better"
 msgstr "Recomandat: filtrul funcționează mai bine"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
 msgstr "Calitate"
 
@@ -5025,8 +5039,14 @@ msgid "Cleans the voice better"
 msgstr "Curăță mai bine vocea"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Reduce muzica și zgomotul când nu vorbește nimeni"
+msgid "Mute When No One Speaks"
+msgstr ""
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5043,10 +5063,6 @@ msgstr "Strictă"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Foarte strictă"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Sensibilitatea la voce"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5597,12 +5613,14 @@ msgid "Intensity"
 msgstr "Intensitate"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Voce mai clară: activată"
+#, fuzzy
+msgid "Reduce Background Noise: On"
+msgstr "Dimensiunea fundalului"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Voce mai clară: dezactivată"
+#, fuzzy
+msgid "Reduce Background Noise: Off"
+msgstr "Dimensiunea fundalului"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6345,6 +6363,18 @@ msgid ""
 msgstr ""
 "Prima versiune în Rust, cu interfață libadwaita, backend mpv, decodare "
 "hardware și integrare cu desktopul BigLinux."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Voce mai clară"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Reduce muzica și zgomotul când nu vorbește nimeni"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Voce mai clară: activată"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Voce mai clară: dezactivată"
 
 #~ msgctxt "strength"
 #~ msgid "Light"
