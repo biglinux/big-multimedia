@@ -261,7 +261,8 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
     ]);
     // A prefix apart from the older `wallpaper-blur-`, `wallpaper-colours-`
     // and `wallpaper-colors-` files, which are swept below.
-    let name = format!("wallpaper-soft-{key:016x}.jpg");
+    // PNG: JPEG's 8x8 blocks show once the window stretches the picture.
+    let name = format!("wallpaper-soft-{key:016x}.png");
     if let Ok(entries) = std::fs::read_dir(&cache_dir) {
         for entry in entries.flatten() {
             let old = entry.file_name();
