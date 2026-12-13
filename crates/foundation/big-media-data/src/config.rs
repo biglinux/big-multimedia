@@ -2,7 +2,7 @@
 /// from each commit it sends (`feat` raises the minor, `fix` and friends the
 /// patch, a breaking change the major); set it by hand only for a planned
 /// release.
-pub const APP_VERSION: &str = "2.0.0";
+pub const APP_VERSION: &str = "2.1.0";
 
 pub const GETTEXT_PACKAGE: &str = runtime::GETTEXT_PACKAGE;
 pub const LOCALEDIR: &str = "/usr/share/locale";

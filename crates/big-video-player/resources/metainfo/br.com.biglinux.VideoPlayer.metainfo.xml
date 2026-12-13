@@ -46,6 +46,7 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="2.1.0" date="2026-12-13"/>
     <release version="2.0.0" date="2026-11-18">
       <description>
         <p>Plays videos and playlists with hardware-accelerated decoding, subtitles, chapters and upscaling filters.</p>

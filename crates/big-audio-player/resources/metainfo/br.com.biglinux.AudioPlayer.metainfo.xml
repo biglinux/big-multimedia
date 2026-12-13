@@ -46,6 +46,7 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="2.1.0" date="2026-12-13"/>
     <release version="2.0.0" date="2026-11-18">
       <description>
         <p>Plays music files, internet radio and podcasts, keeps a music library with playlists and a play queue, and shows lyrics.</p>
