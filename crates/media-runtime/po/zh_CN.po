@@ -6190,6 +6190,14 @@ msgstr ""
 "首个 Rust 版本，包含 libadwaita 界面、mpv 后端、硬件解码以及与 BigLinux 桌面"
 "的集成。"
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "推荐：过滤效果更好"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "无人说话时调低音乐和噪声"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "停顿长于"
 

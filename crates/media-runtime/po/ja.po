@@ -6355,6 +6355,14 @@ msgstr ""
 "libadwaita の UI、mpv バックエンド、ハードウェアデコード、BigLinux デスクトッ"
 "プとの統合を備えた、Rust による最初のリリースです。"
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "推奨: フィルターがよく効く"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "誰も話していないときは音楽と雑音を小さくする"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "次の長さを超える間"
 

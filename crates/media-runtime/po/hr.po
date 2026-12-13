@@ -6407,6 +6407,14 @@ msgstr ""
 "Prvo izdanje u Rustu sa sučeljem libadwaita, mpv pozadinskim sustavom, "
 "hardverskim dekodiranjem i integracijom s radnom površinom BigLinuxa."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Preporučeno: filtar radi bolje"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Stišava glazbu i šum kad nitko ne govori"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Stanke dulje od"
 

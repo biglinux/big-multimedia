@@ -61,7 +61,9 @@ impl Component for AudioShell {
             }
         };
         let initial_noise = settings.noise_strength();
-        let initial_voice_active = initial_noise > 0.0;
+        let voice_active = std::rc::Rc::new(big_media_runtime::audio_effects::VoiceStrength::new(
+            initial_noise > 0.0,
+        ));
         let initial_volume = settings.audio_volume_percent();
 
         // Child Controllers: each panel's Output → an AudioShellInput variant.
@@ -98,10 +100,14 @@ impl Component for AudioShell {
                 initial_volume,
                 initial_voice_pct: (initial_noise * 100.0).clamp(0.0, 100.0),
                 trim_content: Some(trim.widget().clone().upcast()),
-                voice_settings: big_media_runtime::audio_effects::nr_settings_panel(&settings, {
-                    let input = sender.input_sender().clone();
-                    move || input.emit(AudioShellInput::NoiseSettingsChanged)
-                })
+                voice_settings: big_media_runtime::audio_effects::nr_settings_panel(
+                    &settings,
+                    &voice_active,
+                    {
+                        let input = sender.input_sender().clone();
+                        move || input.emit(AudioShellInput::NoiseSettingsChanged)
+                    },
+                )
                 .upcast(),
             })
             .forward(sender.input_sender(), AudioShellInput::Playback);
@@ -540,9 +546,7 @@ impl Component for AudioShell {
                 open_generation: 0,
                 history: QueueHistory::default(),
                 now_playing_gen: 0,
-                voice_active: std::rc::Rc::new(
-                    big_media_runtime::audio_effects::VoiceStrength::new(initial_voice_active),
-                ),
+                voice_active,
                 np_box,
                 np_art,
                 np_title,

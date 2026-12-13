@@ -6472,6 +6472,14 @@ msgstr ""
 "Première version en Rust avec interface libadwaita, moteur mpv, décodage "
 "matériel et intégration au bureau BigLinux."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Recommandé : le filtre fonctionne mieux"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Baisse la musique et le bruit quand personne ne parle"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Pauses de plus de"
 

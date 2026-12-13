@@ -6349,6 +6349,14 @@ msgstr ""
 "Esimene Rusti väljalase libadwaita liidese, mpv taustaprogrammi, "
 "riistvaralise dekodeerimise ja BigLinuxi töölauaga integreerimisega."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Soovitatav: filter töötab paremini"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Vähendab muusikat ja müra, kui keegi ei räägi"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Pausid pikemad kui"
 

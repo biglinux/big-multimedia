@@ -6404,6 +6404,14 @@ msgstr ""
 "Първо издание на Rust с интерфейс libadwaita, бекенд mpv, хардуерно "
 "декодиране и интеграция с работния плот на BigLinux."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Препоръчително: филтърът работи по-добре"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Намалява музиката и шума, когато никой не говори"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Паузи, по-дълги от"
 

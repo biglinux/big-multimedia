@@ -296,7 +296,7 @@ impl SilenceSection {
         let sensitivity_names = voice_level_names();
         let default_level = i32::from(super::silences::DEFAULT_VOICE_SENSITIVITY);
         let (heading, sensitivity_name, sensitivity) =
-            voice_detection_controls(default_level, &sensitivity_names);
+            voice_detection_controls(default_level, 1, &sensitivity_names);
         let help = i18n(
             "Sensitive keeps quiet or unusual voices and lets more noise and music through; strict removes more music and may cut faint words.",
         );

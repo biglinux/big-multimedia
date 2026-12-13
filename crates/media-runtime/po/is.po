@@ -6369,6 +6369,14 @@ msgstr ""
 "Fyrsta útgáfa í Rust með libadwaita-viðmóti, mpv-bakenda, vélbúnaðarafkóðun "
 "og samþættingu við BigLinux-skjáborðið."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Mælt með: sían virkar betur"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Lækkar í tónlist og suði þegar enginn talar"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Hlé lengri en"
 

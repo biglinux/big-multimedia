@@ -6349,6 +6349,14 @@ msgstr ""
 "Første Rust-utgivelse med libadwaita-grensesnitt, mpv-bakende, "
 "maskinvaredekoding og integrasjon med BigLinux-skrivebordet."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Anbefalt: filteret fungerer bedre"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Skrur ned musikk og støy når ingen snakker"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Pauser lengre enn"
 

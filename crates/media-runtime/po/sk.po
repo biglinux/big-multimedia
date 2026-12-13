@@ -6413,6 +6413,14 @@ msgstr ""
 "Prvé vydanie v jazyku Rust s rozhraním libadwaita, backendom mpv, "
 "hardvérovým dekódovaním a integráciou s pracovným prostredím BigLinuxu."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Odporúčané: filter funguje lepšie"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Stíši hudbu a šum, keď nikto nehovorí"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Pauzy dlhšie ako"
 

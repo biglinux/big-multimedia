@@ -6339,6 +6339,14 @@ msgstr ""
 "מהדורה ראשונה ב־Rust עם ממשק libadwaita, מנוע mpv, פענוח חומרה ושילוב בשולחן "
 "העבודה של BigLinux."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "מומלץ: המסנן עובד טוב יותר"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "מנמיך מוזיקה ורעש כשאף אחד לא מדבר"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "הפסקות ארוכות מ-"
 

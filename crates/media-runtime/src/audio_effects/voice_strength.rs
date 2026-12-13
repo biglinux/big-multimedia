@@ -4,7 +4,9 @@
 use crate::audio_effects;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
-use std::cell::Cell;
+use gtk::glib;
+use gtk::prelude::*;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,6 +17,8 @@ use big_audio_effects::noise_reduction::NoiseModel;
 pub struct VoiceStrength {
     active: Cell<bool>,
     rebuild: big_gtk_kit::timer::OnceTimer,
+    /// Shown only while the voice is on.
+    while_on: RefCell<Option<glib::WeakRef<gtk::Widget>>>,
 }
 
 impl VoiceStrength {
@@ -23,7 +27,14 @@ impl VoiceStrength {
         Self {
             active: Cell::new(active),
             rebuild: big_gtk_kit::timer::OnceTimer::new(),
+            while_on: RefCell::new(None),
         }
+    }
+
+    /// Show `widget` only while the voice is on.
+    pub fn show_while_on(&self, widget: &gtk::Widget) {
+        widget.set_visible(self.active.get());
+        self.while_on.replace(Some(widget.downgrade()));
     }
 }
 
@@ -47,6 +58,14 @@ pub fn handle_voice_strength_changed(
     let is_active = strength > 0.0;
     let was_active = state.active.replace(is_active);
     state.rebuild.cancel();
+    if let Some(widget) = state
+        .while_on
+        .borrow()
+        .as_ref()
+        .and_then(glib::WeakRef::upgrade)
+    {
+        widget.set_visible(is_active);
+    }
     let Some(mpv) = mpv else {
         return;
     };

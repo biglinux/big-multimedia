@@ -306,6 +306,18 @@ pub(super) fn build_start_box(
     let voice_strength = Rc::new(big_media_runtime::audio_effects::VoiceStrength::new(
         stored_noise_reduction_strength > 0.0,
     ));
+    let voice_settings =
+        big_media_runtime::audio_effects::nr_settings_panel(settings, &voice_strength, {
+            let settings = settings.clone();
+            let mpv = mpv.clone();
+            move || {
+                if let Some(mpv) = mpv.borrow().as_ref()
+                    && settings.noise_strength() > 0.0
+                {
+                    big_media_runtime::audio_effects::apply_voice_change(&settings, mpv);
+                }
+            }
+        });
     let voice_popover = build_voice_popover(
         &voice_box,
         &voice_button,
@@ -322,17 +334,7 @@ pub(super) fn build_start_box(
                 );
             }
         },
-        &big_media_runtime::audio_effects::nr_settings_panel(settings, {
-            let settings = settings.clone();
-            let mpv = mpv.clone();
-            move || {
-                if let Some(mpv) = mpv.borrow().as_ref()
-                    && settings.noise_strength() > 0.0
-                {
-                    big_media_runtime::audio_effects::apply_voice_change(&settings, mpv);
-                }
-            }
-        }),
+        &voice_settings,
     );
 
     // Hide the voice control if no noise-reduction backend is installed (old

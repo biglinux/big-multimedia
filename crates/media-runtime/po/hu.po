@@ -6408,6 +6408,14 @@ msgstr ""
 "Első Rust-kiadás libadwaita felülettel, mpv háttérrendszerrel, hardveres "
 "dekódolással és BigLinux asztali integrációval."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Ajánlott: a szűrő jobban működik"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Lehalkítja a zenét és a zajt, amikor senki sem beszél"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Ennél hosszabb szünetek"
 

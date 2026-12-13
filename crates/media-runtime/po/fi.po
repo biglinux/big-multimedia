@@ -6374,6 +6374,14 @@ msgstr ""
 "taustajärjestelmällä, laitteistodekoodauksella ja BigLinux-"
 "työpöytäintegraatiolla."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Suositeltu: suodatin toimii paremmin"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Vaimentaa musiikkia ja kohinaa, kun kukaan ei puhu"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Taukojen vähimmäispituus"
 

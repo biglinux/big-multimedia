@@ -6475,6 +6475,14 @@ msgstr ""
 "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
 "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Συνιστάται: το φίλτρο λειτουργεί καλύτερα"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Χαμηλώνει τη μουσική και τον θόρυβο όταν δεν μιλάει κανείς"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Παύσεις μεγαλύτερες από"
 

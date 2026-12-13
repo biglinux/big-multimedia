@@ -6286,6 +6286,14 @@ msgstr ""
 "libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
 "Rust 최초 릴리스입니다."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "권장: 필터가 더 잘 작동함"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "아무도 말하지 않을 때 음악과 소음을 줄임"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "다음보다 긴 공백"
 

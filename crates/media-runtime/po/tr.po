@@ -6338,6 +6338,14 @@ msgstr ""
 "libadwaita arayüzü, mpv arka ucu, donanımsal kod çözme ve BigLinux masaüstü "
 "bütünleşmesiyle ilk Rust sürümü."
 
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Recommended: the filter works better"
+msgstr "Önerilir: süzgeç daha iyi çalışır"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Kimse konuşmadığında müziği ve gürültüyü kısar"
+
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Şu süreden uzun duraklamalar"
 
