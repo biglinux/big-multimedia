@@ -16,6 +16,7 @@ use super::filter_specs::{
 use super::vf_row::{VfFilterSpec, build_vf_expander_row};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
+use big_media_components::text::decimal_text;
 use big_media_runtime::converter_handoff::JobEffect;
 
 /// The `vf` label of the color style.
@@ -83,7 +84,7 @@ pub(super) fn build_improve_group(
             slider_title: i18n("Strength"),
             slider_subtitle: Some(i18n("Uses more processing power while on")),
             slider: GRAIN_STRENGTH,
-            value_text: |value| format!("{value:.1}"),
+            value_text: |value| decimal_text(value, 1),
             format_vf: hqdn3d_vf,
         },
     ));
@@ -228,7 +229,7 @@ pub(super) fn build_effects_group(
             subtitle: i18n("A soft picture, out of focus"),
             slider_title: i18n("Strength"),
             slider: BLUR,
-            value_text: |value| format!("{value:.1}"),
+            value_text: |value| decimal_text(value, 1),
             format_vf: |sigma| format!("gblur=sigma={sigma:.1}"),
             slider_subtitle: None,
         },
@@ -239,7 +240,7 @@ pub(super) fn build_effects_group(
             subtitle: i18n("A trail that fades little by little"),
             slider_title: i18n("Length"),
             slider: TRAIL,
-            value_text: |value| format!("{value:.2}"),
+            value_text: |value| decimal_text(value, 2),
             format_vf: |decay| format!("lagfun=decay={decay:.2}"),
             slider_subtitle: None,
         },
