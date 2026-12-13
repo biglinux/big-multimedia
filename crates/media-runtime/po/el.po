@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 11:59-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,7 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Off"
 msgstr "Ανενεργό"
 
@@ -556,7 +557,9 @@ msgstr "Επιλέξτε ένα τραγούδι για να ξεκινήσετ�
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "Ορισμένα από όσα επιλέξατε για επαναφορά δεν ήταν δυνατό να διαγραφούν. Το αρχείο καταγραφής της εφαρμογής αναφέρει κάθε στοιχείο που έμεινε."
+msgstr ""
+"Ορισμένα από όσα επιλέξατε για επαναφορά δεν ήταν δυνατό να διαγραφούν. Το "
+"αρχείο καταγραφής της εφαρμογής αναφέρει κάθε στοιχείο που έμεινε."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -2180,21 +2183,6 @@ msgid "Enlarge With"
 msgstr "Μεγέθυνση με"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "Ήπια"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "Μέτρια"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "Έντονη"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "Βελτίωση εικόνας"
 
@@ -2266,21 +2254,6 @@ msgid "Block Size"
 msgstr "Μέγεθος μπλοκ"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "Μικρό"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "Μεσαίο"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "Μεγάλο"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "Θόλωση"
 
@@ -2299,21 +2272,6 @@ msgstr "Ένα ίχνος που σβήνει σιγά σιγά"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "Μήκος"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "Κοντό"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "Μεσαίο"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "Μακρύ"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2605,7 +2563,6 @@ msgid "HDR (TV)"
 msgstr "HDR (τηλεόραση)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2710,30 +2667,6 @@ msgstr "Περικόπτει τις μαύρες λωρίδες γύρω από 
 msgid "Back to Normal: {setting}"
 msgstr "Επιστροφή στο κανονικό: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "Λίγο περισσότερο"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "Περισσότερο"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "Πολύ περισσότερο"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "Λίγο λιγότερο"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "Λιγότερο"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "Πολύ λιγότερο"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "Φωτεινότητα"
@@ -2782,22 +2715,6 @@ msgstr "Πιο φωτεινό"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "Θερμοκρασία χρώματος"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "Λίγο πιο ψυχρό"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "Πιο ψυχρό"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "Λίγο πιο θερμό"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "Πιο θερμό"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -5099,13 +5016,14 @@ msgstr ""
 "το επιλεγμένο σημείο."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "Ίδια φωνή σε κάθε ηχείο"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Μονοφωνικό"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr ""
-"Χρησιμοποιεί λιγότερο επεξεργαστή, αλλά ο ήχος παύει να είναι στερεοφωνικός"
+msgid "Recommended: the filter works better"
+msgstr "Συνιστάται: το φίλτρο λειτουργεί καλύτερα"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5134,12 +5052,8 @@ msgid "Cleans the voice better"
 msgstr "Καθαρίζει καλύτερα τη φωνή"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "Μόνο φωνές"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "Βάζει σε σίγαση τη μουσική και τον θόρυβο όταν δεν μιλάει κανείς"
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Χαμηλώνει τη μουσική και τον θόρυβο όταν δεν μιλάει κανείς"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5699,11 +5613,6 @@ msgstr "Χαμηλή"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Studio"
 msgstr "Στούντιο"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Μονοφωνικό"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -6475,13 +6384,85 @@ msgstr ""
 "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
 "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Recommended: the filter works better"
-msgstr "Συνιστάται: το φίλτρο λειτουργεί καλύτερα"
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "Ήπια"
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Χαμηλώνει τη μουσική και τον θόρυβο όταν δεν μιλάει κανείς"
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "Μέτρια"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "Έντονη"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "Μικρό"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "Μεσαίο"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "Μεγάλο"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "Κοντό"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "Μεσαίο"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "Μακρύ"
+
+#~ msgid "A little more"
+#~ msgstr "Λίγο περισσότερο"
+
+#~ msgid "More"
+#~ msgstr "Περισσότερο"
+
+#~ msgid "Much more"
+#~ msgstr "Πολύ περισσότερο"
+
+#~ msgid "A little less"
+#~ msgstr "Λίγο λιγότερο"
+
+#~ msgid "Less"
+#~ msgstr "Λιγότερο"
+
+#~ msgid "Much less"
+#~ msgstr "Πολύ λιγότερο"
+
+#~ msgid "A little cooler"
+#~ msgstr "Λίγο πιο ψυχρό"
+
+#~ msgid "Cooler"
+#~ msgstr "Πιο ψυχρό"
+
+#~ msgid "A little warmer"
+#~ msgstr "Λίγο πιο θερμό"
+
+#~ msgid "Warmer"
+#~ msgstr "Πιο θερμό"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "Ίδια φωνή σε κάθε ηχείο"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr ""
+#~ "Χρησιμοποιεί λιγότερο επεξεργαστή, αλλά ο ήχος παύει να είναι "
+#~ "στερεοφωνικός"
+
+#~ msgid "Only Voices"
+#~ msgstr "Μόνο φωνές"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "Βάζει σε σίγαση τη μουσική και τον θόρυβο όταν δεν μιλάει κανείς"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Παύσεις μεγαλύτερες από"

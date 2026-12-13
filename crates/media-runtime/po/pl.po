@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 11:59-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,7 @@ msgstr "Używa informacji o głośności zapisanych w utworach"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Off"
 msgstr "Wyłączone"
 
@@ -554,7 +555,9 @@ msgstr "Wybierz utwór, aby rozpocząć"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "Nie udało się usunąć części elementów wybranych do przywrócenia. Dziennik odtwarzacza wymienia każdy element, który pozostał."
+msgstr ""
+"Nie udało się usunąć części elementów wybranych do przywrócenia. Dziennik "
+"odtwarzacza wymienia każdy element, który pozostał."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -2161,21 +2164,6 @@ msgid "Enlarge With"
 msgstr "Metoda powiększania"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "Słaba"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "Średnia"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "Mocna"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "Poprawa obrazu"
 
@@ -2246,21 +2234,6 @@ msgid "Block Size"
 msgstr "Rozmiar bloku"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "Mały"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "Średni"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "Duży"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "Rozmycie"
 
@@ -2279,21 +2252,6 @@ msgstr "Smuga, która stopniowo zanika"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "Długość"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "Krótka"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "Średnia"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "Długa"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2580,7 +2538,6 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2685,30 +2642,6 @@ msgstr "Przycina czarne pasy wokół obrazu"
 msgid "Back to Normal: {setting}"
 msgstr "Przywróć normalną wartość: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "Trochę więcej"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "Więcej"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "Dużo więcej"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "Trochę mniej"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "Mniej"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "Dużo mniej"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "Jasność"
@@ -2757,22 +2690,6 @@ msgstr "Jaśniej"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "Temperatura barwowa"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "Trochę chłodniej"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "Chłodniej"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "Trochę cieplej"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "Cieplej"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -5057,12 +4974,14 @@ msgstr ""
 "klawiszami strzałek."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "Ten sam głos w każdym głośniku"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mono"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "Mniej obciąża procesor, ale dźwięk przestaje być stereo"
+msgid "Recommended: the filter works better"
+msgstr "Zalecane: filtr działa lepiej"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5091,12 +5010,8 @@ msgid "Cleans the voice better"
 msgstr "Lepiej oczyszcza głos"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "Tylko głosy"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "Wycisza muzykę i szum, gdy nikt nie mówi"
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Ścisza muzykę i szum, gdy nikt nie mówi"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5659,11 +5574,6 @@ msgstr "Niska"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Studio"
 msgstr "Studyjna"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mono"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -6429,13 +6339,83 @@ msgstr ""
 "Pierwsze wydanie w Rust z interfejsem libadwaita, silnikiem mpv, "
 "dekodowaniem sprzętowym i integracją z pulpitem BigLinux."
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Recommended: the filter works better"
-msgstr "Zalecane: filtr działa lepiej"
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "Słaba"
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Ścisza muzykę i szum, gdy nikt nie mówi"
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "Średnia"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "Mocna"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "Mały"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "Średni"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "Duży"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "Krótka"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "Średnia"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "Długa"
+
+#~ msgid "A little more"
+#~ msgstr "Trochę więcej"
+
+#~ msgid "More"
+#~ msgstr "Więcej"
+
+#~ msgid "Much more"
+#~ msgstr "Dużo więcej"
+
+#~ msgid "A little less"
+#~ msgstr "Trochę mniej"
+
+#~ msgid "Less"
+#~ msgstr "Mniej"
+
+#~ msgid "Much less"
+#~ msgstr "Dużo mniej"
+
+#~ msgid "A little cooler"
+#~ msgstr "Trochę chłodniej"
+
+#~ msgid "Cooler"
+#~ msgstr "Chłodniej"
+
+#~ msgid "A little warmer"
+#~ msgstr "Trochę cieplej"
+
+#~ msgid "Warmer"
+#~ msgstr "Cieplej"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "Ten sam głos w każdym głośniku"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "Mniej obciąża procesor, ale dźwięk przestaje być stereo"
+
+#~ msgid "Only Voices"
+#~ msgstr "Tylko głosy"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "Wycisza muzykę i szum, gdy nikt nie mówi"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Pauzy dłuższe niż"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 11:59-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -288,6 +288,7 @@ msgstr "Käyttää kappaleisiin tallennettuja äänenvoimakkuustietoja"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Off"
 msgstr "Pois"
 
@@ -553,7 +554,9 @@ msgstr "Aloita valitsemalla kappale"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "Osaa palautettavaksi valitsemistasi kohteista ei voitu poistaa. Soittimen loki nimeää jokaisen jäljelle jääneen kohteen."
+msgstr ""
+"Osaa palautettavaksi valitsemistasi kohteista ei voitu poistaa. Soittimen "
+"loki nimeää jokaisen jäljelle jääneen kohteen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -2143,21 +2146,6 @@ msgid "Enlarge With"
 msgstr "Suurennustapa"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "Kevyt"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "Kohtalainen"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "Voimakas"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "Paranna kuvaa"
 
@@ -2228,21 +2216,6 @@ msgid "Block Size"
 msgstr "Lohkon koko"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "Pieni"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "Keskikokoinen"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "Suuri"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "Sumennus"
 
@@ -2261,21 +2234,6 @@ msgstr "Vähitellen haalistuva jälki"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "Pituus"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "Lyhyt"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "Keskipitkä"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "Pitkä"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2563,7 +2521,6 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2668,30 +2625,6 @@ msgstr "Rajaa pois kuvan ympärillä olevat mustat palkit"
 msgid "Back to Normal: {setting}"
 msgstr "Palauta normaaliksi: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "Hieman enemmän"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "Enemmän"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "Paljon enemmän"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "Hieman vähemmän"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "Vähemmän"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "Paljon vähemmän"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "Kirkkaus"
@@ -2740,22 +2673,6 @@ msgstr "Kirkkaampi"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "Värilämpötila"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "Hieman viileämpi"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "Viileämpi"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "Hieman lämpimämpi"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "Lämpimämpi"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -5019,12 +4936,14 @@ msgstr ""
 "kohdistettua pistettä."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "Sama ääni kaikissa kaiuttimissa"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mono"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "Kuormittaa prosessoria vähemmän, mutta ääni ei enää ole stereo"
+msgid "Recommended: the filter works better"
+msgstr "Suositeltu: suodatin toimii paremmin"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5053,12 +4972,8 @@ msgid "Cleans the voice better"
 msgstr "Puhdistaa puheen paremmin"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "Vain puhe"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "Mykistää musiikin ja kohinan, kun kukaan ei puhu"
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Vaimentaa musiikkia ja kohinaa, kun kukaan ei puhu"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5605,11 +5520,6 @@ msgstr "Matala"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Studio"
 msgstr "Studio"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mono"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -6374,13 +6284,83 @@ msgstr ""
 "taustajärjestelmällä, laitteistodekoodauksella ja BigLinux-"
 "työpöytäintegraatiolla."
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Recommended: the filter works better"
-msgstr "Suositeltu: suodatin toimii paremmin"
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "Kevyt"
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Vaimentaa musiikkia ja kohinaa, kun kukaan ei puhu"
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "Kohtalainen"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "Voimakas"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "Pieni"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "Keskikokoinen"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "Suuri"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "Lyhyt"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "Keskipitkä"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "Pitkä"
+
+#~ msgid "A little more"
+#~ msgstr "Hieman enemmän"
+
+#~ msgid "More"
+#~ msgstr "Enemmän"
+
+#~ msgid "Much more"
+#~ msgstr "Paljon enemmän"
+
+#~ msgid "A little less"
+#~ msgstr "Hieman vähemmän"
+
+#~ msgid "Less"
+#~ msgstr "Vähemmän"
+
+#~ msgid "Much less"
+#~ msgstr "Paljon vähemmän"
+
+#~ msgid "A little cooler"
+#~ msgstr "Hieman viileämpi"
+
+#~ msgid "Cooler"
+#~ msgstr "Viileämpi"
+
+#~ msgid "A little warmer"
+#~ msgstr "Hieman lämpimämpi"
+
+#~ msgid "Warmer"
+#~ msgstr "Lämpimämpi"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "Sama ääni kaikissa kaiuttimissa"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "Kuormittaa prosessoria vähemmän, mutta ääni ei enää ole stereo"
+
+#~ msgid "Only Voices"
+#~ msgstr "Vain puhe"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "Mykistää musiikin ja kohinan, kun kukaan ei puhu"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Taukojen vähimmäispituus"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 11:59-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -290,6 +290,7 @@ msgstr "Koristi podatke o glasnoći spremljene u pjesmama"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Off"
 msgstr "Isključeno"
 
@@ -553,7 +554,9 @@ msgstr "Odaberite pjesmu za početak"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "Dio onoga što ste odabrali vratiti na početno nije se mogao izbrisati. Zapisnik playera navodi svaku stavku koja je ostala."
+msgstr ""
+"Dio onoga što ste odabrali vratiti na početno nije se mogao izbrisati. "
+"Zapisnik playera navodi svaku stavku koja je ostala."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -2164,21 +2167,6 @@ msgid "Enlarge With"
 msgstr "Metoda povećanja"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "Slaba"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "Srednja"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "Jaka"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "Poboljšanje slike"
 
@@ -2249,21 +2237,6 @@ msgid "Block Size"
 msgstr "Veličina bloka"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "Mala"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "Srednja"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "Velika"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "Zamućenje"
 
@@ -2282,21 +2255,6 @@ msgstr "Trag koji postupno blijedi"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "Duljina"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "Kratka"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "Srednja"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "Duga"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2582,7 +2540,6 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2687,30 +2644,6 @@ msgstr "Obrezuje crne trake oko slike"
 msgid "Back to Normal: {setting}"
 msgstr "Vrati na normalno: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "Malo više"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "Više"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "Mnogo više"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "Malo manje"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "Manje"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "Mnogo manje"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "Svjetlina"
@@ -2759,22 +2692,6 @@ msgstr "Svjetlije"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "Temperatura boje"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "Malo hladnije"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "Hladnije"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "Malo toplije"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "Toplije"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -5047,12 +4964,14 @@ msgstr ""
 "tipkama sa strelicama."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "Isti glas u svakom zvučniku"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mono"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "Troši manje procesora, ali zvuk više nije stereo"
+msgid "Recommended: the filter works better"
+msgstr "Preporučeno: filtar radi bolje"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5081,12 +5000,8 @@ msgid "Cleans the voice better"
 msgstr "Bolje čisti glas"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "Samo glasovi"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "Utišava glazbu i šum kad nitko ne govori"
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "Stišava glazbu i šum kad nitko ne govori"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5636,11 +5551,6 @@ msgstr "Niska"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Studio"
 msgstr "Studio"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mono"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -6407,13 +6317,83 @@ msgstr ""
 "Prvo izdanje u Rustu sa sučeljem libadwaita, mpv pozadinskim sustavom, "
 "hardverskim dekodiranjem i integracijom s radnom površinom BigLinuxa."
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Recommended: the filter works better"
-msgstr "Preporučeno: filtar radi bolje"
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "Slaba"
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "Stišava glazbu i šum kad nitko ne govori"
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "Srednja"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "Jaka"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "Mala"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "Srednja"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "Velika"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "Kratka"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "Srednja"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "Duga"
+
+#~ msgid "A little more"
+#~ msgstr "Malo više"
+
+#~ msgid "More"
+#~ msgstr "Više"
+
+#~ msgid "Much more"
+#~ msgstr "Mnogo više"
+
+#~ msgid "A little less"
+#~ msgstr "Malo manje"
+
+#~ msgid "Less"
+#~ msgstr "Manje"
+
+#~ msgid "Much less"
+#~ msgstr "Mnogo manje"
+
+#~ msgid "A little cooler"
+#~ msgstr "Malo hladnije"
+
+#~ msgid "Cooler"
+#~ msgstr "Hladnije"
+
+#~ msgid "A little warmer"
+#~ msgstr "Malo toplije"
+
+#~ msgid "Warmer"
+#~ msgstr "Toplije"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "Isti glas u svakom zvučniku"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "Troši manje procesora, ali zvuk više nije stereo"
+
+#~ msgid "Only Voices"
+#~ msgstr "Samo glasovi"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "Utišava glazbu i šum kad nitko ne govori"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Stanke dulje od"

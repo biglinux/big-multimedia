@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 11:59-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,7 @@ msgstr "משתמש במידע העוצמה שנשמר בשירים"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Off"
 msgstr "כבוי"
 
@@ -2126,21 +2127,6 @@ msgid "Enlarge With"
 msgstr "הגדלה באמצעות"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "קל"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "בינוני"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "חזק"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "שיפור התמונה"
 
@@ -2211,21 +2197,6 @@ msgid "Block Size"
 msgstr "גודל בלוק"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "קטן"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "בינוני"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "גדול"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "טשטוש"
 
@@ -2244,21 +2215,6 @@ msgstr "שובל שדועך בהדרגה"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "אורך"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "קצר"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "בינוני"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "ארוך"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2540,7 +2496,6 @@ msgid "HDR (TV)"
 msgstr "HDR (טלוויזיה)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2645,30 +2600,6 @@ msgstr "חותך את הפסים השחורים סביב התמונה"
 msgid "Back to Normal: {setting}"
 msgstr "חזרה לרגיל: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "קצת יותר"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "יותר"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "הרבה יותר"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "קצת פחות"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "פחות"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "הרבה פחות"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "בהירות"
@@ -2717,22 +2648,6 @@ msgstr "בהיר יותר"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "טמפרטורת צבע"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "קצת קריר יותר"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "קריר יותר"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "קצת חמים יותר"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "חמים יותר"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -4996,12 +4911,14 @@ msgstr ""
 "בחרו פרופיל או גררו את הנקודות. אפשר להזיז את הנקודה שבפוקוס גם במקשי החצים."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "אותו קול בכל הרמקולים"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "מונו"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "צורך פחות מעבד, אך הצליל כבר אינו סטריאו"
+msgid "Recommended: the filter works better"
+msgstr "מומלץ: המסנן עובד טוב יותר"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5030,12 +4947,8 @@ msgid "Cleans the voice better"
 msgstr "מנקה את הקול טוב יותר"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "קולות בלבד"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "משתיק מוזיקה ורעש כשאף אחד לא מדבר"
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "מנמיך מוזיקה ורעש כשאף אחד לא מדבר"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5578,11 +5491,6 @@ msgstr "נמוכה"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Studio"
 msgstr "סטודיו"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "מונו"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -6339,13 +6247,83 @@ msgstr ""
 "מהדורה ראשונה ב־Rust עם ממשק libadwaita, מנוע mpv, פענוח חומרה ושילוב בשולחן "
 "העבודה של BigLinux."
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Recommended: the filter works better"
-msgstr "מומלץ: המסנן עובד טוב יותר"
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "קל"
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "מנמיך מוזיקה ורעש כשאף אחד לא מדבר"
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "בינוני"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "חזק"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "קטן"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "בינוני"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "גדול"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "קצר"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "בינוני"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "ארוך"
+
+#~ msgid "A little more"
+#~ msgstr "קצת יותר"
+
+#~ msgid "More"
+#~ msgstr "יותר"
+
+#~ msgid "Much more"
+#~ msgstr "הרבה יותר"
+
+#~ msgid "A little less"
+#~ msgstr "קצת פחות"
+
+#~ msgid "Less"
+#~ msgstr "פחות"
+
+#~ msgid "Much less"
+#~ msgstr "הרבה פחות"
+
+#~ msgid "A little cooler"
+#~ msgstr "קצת קריר יותר"
+
+#~ msgid "Cooler"
+#~ msgstr "קריר יותר"
+
+#~ msgid "A little warmer"
+#~ msgstr "קצת חמים יותר"
+
+#~ msgid "Warmer"
+#~ msgstr "חמים יותר"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "אותו קול בכל הרמקולים"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "צורך פחות מעבד, אך הצליל כבר אינו סטריאו"
+
+#~ msgid "Only Voices"
+#~ msgstr "קולות בלבד"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "משתיק מוזיקה ורעש כשאף אחד לא מדבר"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "הפסקות ארוכות מ-"

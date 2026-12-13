@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 11:59-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -288,6 +288,7 @@ msgstr "曲に保存されている音量情報を使用します"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Off"
 msgstr "オフ"
 
@@ -548,7 +549,9 @@ msgstr "曲を選択して開始"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "リセットするよう選んだものの一部を削除できませんでした。残った項目はプレーヤーのログに記録されています。"
+msgstr ""
+"リセットするよう選んだものの一部を削除できませんでした。残った項目はプレー"
+"ヤーのログに記録されています。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -2141,21 +2144,6 @@ msgid "Enlarge With"
 msgstr "拡大方法"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "弱"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "中"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "強"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "映像を補正"
 
@@ -2226,21 +2214,6 @@ msgid "Block Size"
 msgstr "ブロックサイズ"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "小"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "中"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "大"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "ぼかし"
 
@@ -2259,21 +2232,6 @@ msgstr "少しずつ消えていく残像"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "長さ"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "短"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "中"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "長"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2560,7 +2518,6 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2665,30 +2622,6 @@ msgstr "映像の周りの黒帯をトリミングします"
 msgid "Back to Normal: {setting}"
 msgstr "標準に戻す: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "やや強め"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "強め"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "かなり強め"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "やや弱め"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "弱め"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "かなり弱め"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "明るさ"
@@ -2737,22 +2670,6 @@ msgstr "より明るく"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "色温度"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "やや寒色寄り"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "寒色寄り"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "やや暖色寄り"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "暖色寄り"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -5002,12 +4919,14 @@ msgstr ""
 "トは矢印キーでも動かせます。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "すべてのスピーカーで同じ声"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "モノラル"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "プロセッサーの負荷は減りますが、音声はステレオではなくなります"
+msgid "Recommended: the filter works better"
+msgstr "推奨: フィルターがよく効く"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5036,12 +4955,8 @@ msgid "Cleans the voice better"
 msgstr "声をよりきれいにする"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "声のみ"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "誰も話していないときは音楽と雑音を消す"
+msgid "Turns music and noise down when nobody is speaking"
+msgstr "誰も話していないときは音楽と雑音を小さくする"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5586,11 +5501,6 @@ msgstr "低"
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Studio"
 msgstr "スタジオ"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "モノラル"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
@@ -6355,13 +6265,83 @@ msgstr ""
 "libadwaita の UI、mpv バックエンド、ハードウェアデコード、BigLinux デスクトッ"
 "プとの統合を備えた、Rust による最初のリリースです。"
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Recommended: the filter works better"
-msgstr "推奨: フィルターがよく効く"
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "弱"
 
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Turns music and noise down when nobody is speaking"
-msgstr "誰も話していないときは音楽と雑音を小さくする"
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "中"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "強"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "小"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "中"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "大"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "短"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "中"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "長"
+
+#~ msgid "A little more"
+#~ msgstr "やや強め"
+
+#~ msgid "More"
+#~ msgstr "強め"
+
+#~ msgid "Much more"
+#~ msgstr "かなり強め"
+
+#~ msgid "A little less"
+#~ msgstr "やや弱め"
+
+#~ msgid "Less"
+#~ msgstr "弱め"
+
+#~ msgid "Much less"
+#~ msgstr "かなり弱め"
+
+#~ msgid "A little cooler"
+#~ msgstr "やや寒色寄り"
+
+#~ msgid "Cooler"
+#~ msgstr "寒色寄り"
+
+#~ msgid "A little warmer"
+#~ msgstr "やや暖色寄り"
+
+#~ msgid "Warmer"
+#~ msgstr "暖色寄り"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "すべてのスピーカーで同じ声"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "プロセッサーの負荷は減りますが、音声はステレオではなくなります"
+
+#~ msgid "Only Voices"
+#~ msgstr "声のみ"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "誰も話していないときは音楽と雑音を消す"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "次の長さを超える間"
