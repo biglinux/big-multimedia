@@ -239,7 +239,7 @@ fn voice_sensitivity(settings: &crate::settings::Settings, on_change: &Rc<dyn Fn
     } else {
         0
     };
-    let (heading, level_name, scale) = voice_detection_controls(level, 0, &names);
+    let (heading, scale) = voice_detection_controls(level, 0, &names);
     let section = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
@@ -257,7 +257,6 @@ fn voice_sensitivity(settings: &crate::settings::Settings, on_change: &Rc<dyn Fn
     );
     let s = settings.clone();
     let on_change = on_change.clone();
-    let level_name = level_name.downgrade();
     scale.connect_value_changed(move |scale| {
         let level = scale.value().round().clamp(0.0, 5.0) as i32;
         let on = level > 0;
@@ -269,11 +268,6 @@ fn voice_sensitivity(settings: &crate::settings::Settings, on_change: &Rc<dyn Fn
         let _ = s.put_bool(keys::NOISE_VOICE_ONLY, on);
         if on {
             let _ = s.put_int(keys::NOISE_VOICE_SENSITIVITY, level);
-        }
-        if let Some(level_name) = level_name.upgrade()
-            && let Some(name) = names.get(level as usize)
-        {
-            level_name.set_label(name);
         }
         on_change();
     });
@@ -293,20 +287,18 @@ pub fn voice_level_names() -> [String; 5] {
     ]
 }
 
-/// The "Voice Sensitivity" heading, which names `level` from `names`, the
-/// first naming `first_level`, and its scale with a step per name.
+/// The "Voice Sensitivity" heading and its scale with a step per name; the
+/// heading and a screen reader name the scale's level from `names`, the
+/// first naming `first_level`.
 #[must_use]
 pub fn voice_detection_controls(
     level: i32,
     first_level: i32,
     names: &[String],
-) -> (gtk::Box, gtk::Label, gtk::Scale) {
+) -> (gtk::Box, gtk::Scale) {
     let last_level = first_level + names.len() as i32 - 1;
     let level = level.clamp(first_level, last_level);
-    let level_name = gtk::Label::builder()
-        .label(names[(level - first_level) as usize].as_str())
-        .css_classes(["dim-label"])
-        .build();
+    let level_name = gtk::Label::builder().css_classes(["dim-label"]).build();
     let heading = gtk::Box::builder().spacing(12).build();
     heading.append(
         &gtk::Label::builder()
@@ -329,7 +321,21 @@ pub fn voice_detection_controls(
         scale.add_mark(f64::from(mark), gtk::PositionType::Bottom, None);
     }
     scale.update_property(&[gtk::accessible::Property::Label(&i18n("Voice Sensitivity"))]);
-    (heading, level_name, scale)
+    let show_level = {
+        let names = names.to_vec();
+        let level_name = level_name.downgrade();
+        move |scale: &gtk::Scale| {
+            let level = (scale.value().round() as i32).clamp(first_level, last_level);
+            let name = names[(level - first_level) as usize].as_str();
+            scale.update_property(&[gtk::accessible::Property::ValueText(name)]);
+            if let Some(level_name) = level_name.upgrade() {
+                level_name.set_label(name);
+            }
+        }
+    };
+    show_level(&scale);
+    scale.connect_value_changed(show_level);
+    (heading, scale)
 }
 
 /// A wrapping label and its switch, the label naming the switch.

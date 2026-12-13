@@ -237,8 +237,6 @@ struct SilenceSection {
     root: adw::PreferencesGroup,
     lengths: adw::ToggleGroup,
     sensitivity: gtk::Scale,
-    sensitivity_name: gtk::Label,
-    sensitivity_names: [String; 5],
     ready: gtk::Box,
     explain: gtk::Label,
     detect: gtk::Button,
@@ -293,10 +291,9 @@ impl SilenceSection {
         length_row.add_suffix(&lengths);
         root.add(&length_row);
 
-        let sensitivity_names = voice_level_names();
         let default_level = i32::from(super::silences::DEFAULT_VOICE_SENSITIVITY);
-        let (heading, sensitivity_name, sensitivity) =
-            voice_detection_controls(default_level, 1, &sensitivity_names);
+        let (heading, sensitivity) =
+            voice_detection_controls(default_level, 1, &voice_level_names());
         let help = i18n(
             "Sensitive keeps quiet or unusual voices and lets more noise and music through; strict removes more music and may cut faint words.",
         );
@@ -423,8 +420,6 @@ impl SilenceSection {
             root,
             lengths,
             sensitivity,
-            sensitivity_name,
-            sensitivity_names,
             ready,
             explain,
             detect,
@@ -452,12 +447,6 @@ impl SilenceSection {
         }
         if self.sensitivity.value().round() != f64::from(voice_sensitivity) {
             self.sensitivity.set_value(f64::from(voice_sensitivity));
-        }
-        if let Some(name) = self
-            .sensitivity_names
-            .get(usize::from(voice_sensitivity).saturating_sub(1))
-        {
-            self.sensitivity_name.set_label(name);
         }
         let searching = matches!(view, SilenceView::Searching { .. });
         self.lengths.set_sensitive(!searching);
