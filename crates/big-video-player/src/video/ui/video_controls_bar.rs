@@ -545,8 +545,7 @@ impl VideoControlsBar {
         &self.hover_popovers
     }
 
-    /// The menus a click opens, which keep the OSD up while open. A hover
-    /// popover opens under a resting pointer, so it does not.
+    /// The menus a click opens.
     pub fn menu_popovers(&self) -> [gtk::Popover; 2] {
         [
             self.subtitle_menu_popover.clone(),
