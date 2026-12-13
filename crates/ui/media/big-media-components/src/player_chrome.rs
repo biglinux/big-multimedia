@@ -119,14 +119,20 @@ pub fn build_volume_popover(
     );
     follow_volume_trough(&scale.adjustment(), trough, initial_color);
 
-    add_volume_nudges(&popover, &scale);
+    add_nudges(
+        &popover,
+        &scale,
+        VOLUME_NUDGE_PERCENT,
+        i18n("Volume Up"),
+        i18n("Volume Down"),
+    );
     scroll_moves(parent, &scale, VOLUME_NUDGE_PERCENT);
     (popover, scale)
 }
 
-/// Plus above the slider and minus below it, for those who would rather press
-/// than drag.
-fn add_volume_nudges(popover: &gtk::Popover, scale: &gtk::Scale) {
+/// Plus above the slider and minus below it, each moving it a `step`, for
+/// those who would rather press than drag.
+fn add_nudges(popover: &gtk::Popover, scale: &gtk::Scale, step: f64, up: String, down: String) {
     let Some(content) = popover.child().and_downcast::<gtk::Box>() else {
         return;
     };
@@ -141,14 +147,10 @@ fn add_volume_nudges(popover: &gtk::Popover, scale: &gtk::Scale) {
         });
         button
     };
-    let louder = nudge("list-add-symbolic", i18n("Volume Up"), VOLUME_NUDGE_PERCENT);
-    let softer = nudge(
-        "list-remove-symbolic",
-        i18n("Volume Down"),
-        -VOLUME_NUDGE_PERCENT,
-    );
-    content.insert_child_after(&louder, scale.prev_sibling().as_ref());
-    content.insert_child_after(&softer, Some(scale));
+    let more = nudge("list-add-symbolic", up, step);
+    let less = nudge("list-remove-symbolic", down, -step);
+    content.insert_child_after(&more, scale.prev_sibling().as_ref());
+    content.insert_child_after(&less, Some(scale));
 }
 
 /// Recolor `trough` when the value or the top of `adjustment` moves. The
@@ -215,6 +217,13 @@ pub fn build_speed_popover(
         SPEED_REFERENCE_MARK_MULTIPLIER,
         popover_scale_mark_position(),
         None,
+    );
+    add_nudges(
+        &popover,
+        &scale,
+        SPEED_STEP_MULTIPLIER,
+        i18n("Increase Speed"),
+        i18n("Decrease Speed"),
     );
     scroll_moves(parent, &scale, SPEED_STEP_MULTIPLIER);
 
