@@ -91,23 +91,28 @@ fn detect_wallpaper() -> Option<PathBuf> {
 /// `image_path` when it exists, else BigShell's system-wallpaper default.
 /// `None` when the desktop draws no picture (a color or a gradient backdrop).
 /// The wallpaper is under `/settings/shell_config/wallpaper` of
-/// `~/.config/big-shell/settings.json`; an older BigShell kept it at
-/// `/wallpaper` of `shell.json`, read when `settings.json` is absent.
+/// `~/.config/big-shell/settings.json`; a screen's own wallpaper under
+/// `multi_monitor` is not read.
 fn detect_bigshell_wallpaper() -> Option<PathBuf> {
     bigshell_wallpaper_in(&big_os_kit::settings::config_home_checked()?.join("big-shell"))
 }
 
 /// [`detect_bigshell_wallpaper`] over BigShell's configuration folder `dir`.
 fn bigshell_wallpaper_in(dir: &Path) -> Option<PathBuf> {
-    let (file, pointer) = if dir.join("settings.json").is_file() {
-        ("settings.json", "/settings/shell_config/wallpaper")
-    } else {
-        ("shell.json", "/wallpaper")
+    let path = dir.join("settings.json");
+    let settings = match std::fs::read_to_string(&path) {
+        Ok(text) => serde_json::from_str::<serde_json::Value>(&text)
+            .inspect_err(|error| log::warn!("BigShell settings {}: {error}", path.display()))
+            .ok(),
+        // No settings file is BigShell's first login, which draws its default.
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => {
+            log::warn!("BigShell settings {}: {error}", path.display());
+            None
+        }
     };
-    let wallpaper = std::fs::read_to_string(dir.join(file))
-        .ok()
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-        .and_then(|value| value.pointer(pointer).cloned());
+    let wallpaper =
+        settings.and_then(|value| value.pointer("/settings/shell_config/wallpaper").cloned());
     let field = |name: &str| {
         wallpaper
             .as_ref()
@@ -259,10 +264,10 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
         source.as_os_str().as_encoded_bytes(),
         &mtime.to_le_bytes(),
     ]);
-    // A prefix apart from the older `wallpaper-blur-`, `wallpaper-colours-`,
-    // `wallpaper-colors-` and `wallpaper-soft-` files, which are swept below.
+    // A prefix apart from the `wallpaper-blur-`, `wallpaper-colours-` and
+    // `wallpaper-colors-` files of earlier releases, which are swept below.
     // PNG: JPEG's 8x8 blocks show once the window stretches the picture.
-    let name = format!("wallpaper-soft2-{key:016x}.png");
+    let name = format!("wallpaper-soft-{key:016x}.png");
     if let Ok(entries) = std::fs::read_dir(&cache_dir) {
         for entry in entries.flatten() {
             let old = entry.file_name();
@@ -270,8 +275,7 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
             if old.starts_with("wallpaper-blur-")
                 || old.starts_with("wallpaper-colours-")
                 || old.starts_with("wallpaper-colors-")
-                || old.starts_with("wallpaper-soft-")
-                || (old.starts_with("wallpaper-soft2-") && *old != name)
+                || (old.starts_with("wallpaper-soft-") && *old != name)
             {
                 let _ = std::fs::remove_file(entry.path());
             }
@@ -452,11 +456,6 @@ mod tests {
             }}}})
             .to_string()
         };
-        let legacy = dir.path().join("legacy.jpg");
-        std::fs::write(&legacy, b"").expect("write a picture");
-        let shell = serde_json::json!({ "wallpaper": { "image_path": legacy } }).to_string();
-        std::fs::write(dir.path().join("shell.json"), shell).expect("write shell.json");
-        assert_eq!(bigshell_wallpaper_in(dir.path()), Some(legacy));
         std::fs::write(dir.path().join("settings.json"), settings("picture"))
             .expect("write settings.json");
         assert_eq!(bigshell_wallpaper_in(dir.path()), Some(chosen.clone()));
