@@ -742,9 +742,8 @@ msgstr "Sebesség"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "Háttér mérete"
+msgstr "Háttérzaj csökkentése"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4985,6 +4984,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"Lehalkít minden hangot, ami nem emberi beszéd, a rossz felvételek zajától a "
+"filmek párbeszédeit elnyomó robbanásokig."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5014,13 +5015,15 @@ msgstr "Jobban megtisztítja a beszédet"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "Némítás, ha senki sem beszél"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"Elnémítja a hangot, amíg senki sem beszél. Az 1 megtartja a halk beszédet; "
+"az 5 többet némít, és levághatja a halk szavakat."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5582,14 +5585,12 @@ msgid "Intensity"
 msgstr "Intenzitás"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "Háttér mérete"
+msgstr "Háttérzaj csökkentése: be"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "Háttér mérete"
+msgstr "Háttérzaj csökkentése: ki"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

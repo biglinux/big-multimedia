@@ -732,9 +732,8 @@ msgstr "Rychlost"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "Velikost pozadí"
+msgstr "Omezit šum v pozadí"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4968,6 +4967,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"Zeslabí každý zvuk, který není lidský hlas, od šumu ve špatných nahrávkách "
+"po výbuchy, které ve filmech přehlušují dialogy."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4997,13 +4998,15 @@ msgstr "Lépe vyčistí hlas"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "Ztlumit, když nikdo nemluví"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"Ztlumí zvuk, když nikdo nemluví. 1 zachová tiché hlasy; 5 ztlumí víc a může "
+"useknout slabá slova."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5565,14 +5568,12 @@ msgid "Intensity"
 msgstr "Intenzita"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "Velikost pozadí"
+msgstr "Omezit šum v pozadí: zapnuto"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "Velikost pozadí"
+msgstr "Omezit šum v pozadí: vypnuto"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

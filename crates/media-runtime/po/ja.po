@@ -732,9 +732,8 @@ msgstr "速度"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "背景のサイズ"
+msgstr "背景のノイズを減らす"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4941,6 +4940,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"人の声以外のすべての音を小さくします。質の悪い録音のノイズから、映画で会話を"
+"かき消す爆発音まで。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4970,13 +4971,15 @@ msgstr "声をよりきれいにする"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "話し声がないときは消音"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"誰も話していない間は消音します。1 は小さな声を残し、5 はより多く消音します"
+"が、かすかな言葉が途切れることがあります。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5532,14 +5535,12 @@ msgid "Intensity"
 msgstr "強さ"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "背景のサイズ"
+msgstr "背景のノイズを減らす: オン"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "背景のサイズ"
+msgstr "背景のノイズを減らす: オフ"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

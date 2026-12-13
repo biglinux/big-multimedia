@@ -741,9 +741,8 @@ msgstr "Brzina"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "Veličina pozadine"
+msgstr "Smanji pozadinski šum"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4986,6 +4985,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"Utišava svaki zvuk koji nije ljudski glas, od šuma u lošim snimkama do "
+"eksplozija koje u filmovima nadglasaju dijaloge."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5015,13 +5016,15 @@ msgstr "Bolje čisti glas"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "Isključi zvuk kad nitko ne govori"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"Isključuje zvuk dok nitko ne govori. 1 zadržava tihe glasove; 5 isključuje "
+"više i može odrezati tihe riječi."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5582,14 +5585,12 @@ msgid "Intensity"
 msgstr "Intenzitet"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "Veličina pozadine"
+msgstr "Smanji pozadinski šum: uključeno"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "Veličina pozadine"
+msgstr "Smanji pozadinski šum: isključeno"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

@@ -734,9 +734,8 @@ msgstr "Hız"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "Arka plan boyutu"
+msgstr "Arka plan gürültüsünü azalt"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4922,6 +4921,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"İnsan sesi olmayan her sesi kısar; kötü kayıtlardaki gürültüden filmlerde "
+"diyalogları bastıran patlamalara kadar."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4951,13 +4952,15 @@ msgstr "Konuşmayı daha iyi temizler"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "Kimse konuşmazken sesi kapat"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"Kimse konuşmazken sesi kapatır. 1 alçak sesli konuşmaları korur; 5 daha "
+"fazlasını kapatır ve zor duyulan sözcükleri kesebilir."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5509,14 +5512,12 @@ msgid "Intensity"
 msgstr "Yoğunluk"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "Arka plan boyutu"
+msgstr "Arka plan gürültüsünü azalt: açık"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "Arka plan boyutu"
+msgstr "Arka plan gürültüsünü azalt: kapalı"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

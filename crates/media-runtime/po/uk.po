@@ -738,9 +738,8 @@ msgstr "Швидкість"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "Розмір тла"
+msgstr "Приглушувати фоновий шум"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4988,6 +4987,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"Приглушує всі звуки, крім людського голосу, від шуму в поганих записах до "
+"вибухів, які заглушують діалоги у фільмах."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5017,13 +5018,15 @@ msgstr "Краще очищує голос"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "Вимикати звук, коли ніхто не говорить"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"Вимикає звук, коли ніхто не говорить. 1 зберігає тихі голоси; 5 вимикає "
+"більше і може обрізати тихі слова."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5588,14 +5591,12 @@ msgid "Intensity"
 msgstr "Інтенсивність"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "Розмір тла"
+msgstr "Приглушувати фоновий шум: увімкнено"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "Розмір тла"
+msgstr "Приглушувати фоновий шум: вимкнено"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

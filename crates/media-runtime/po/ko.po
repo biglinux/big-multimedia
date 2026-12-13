@@ -727,9 +727,8 @@ msgstr "속도"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "배경 크기"
+msgstr "배경 잡음 줄이기"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4884,6 +4883,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"사람 목소리가 아닌 모든 소리를 줄입니다. 음질이 나쁜 녹음의 잡음부터 영화에"
+"서 대사를 덮는 폭발음까지."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4913,13 +4914,15 @@ msgstr "목소리를 더 깨끗하게 정리함"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "말소리가 없을 때 음소거"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"아무도 말하지 않는 동안 소리를 끕니다. 1은 작은 목소리를 살리고, 5는 더 많이 "
+"끄지만 희미한 말이 잘릴 수 있습니다."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5468,14 +5471,12 @@ msgid "Intensity"
 msgstr "세기"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "배경 크기"
+msgstr "배경 잡음 줄이기: 켬"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "배경 크기"
+msgstr "배경 잡음 줄이기: 끔"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

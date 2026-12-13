@@ -739,9 +739,8 @@ msgstr "Snelheid"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "Grootte van achtergrond"
+msgstr "Achtergrondgeluid verminderen"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4982,6 +4981,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"Zet elk geluid zachter dat geen menselijke stem is, van ruis in slechte "
+"opnames tot explosies die in films de dialoog overstemmen."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5011,13 +5012,15 @@ msgstr "Maakt de stem beter schoon"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "Dempen als niemand spreekt"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"Dempt het geluid zolang niemand spreekt. 1 behoudt zachte stemmen; 5 dempt "
+"meer en kan zwakke woorden afkappen."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5579,14 +5582,12 @@ msgid "Intensity"
 msgstr "Intensiteit"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "Grootte van achtergrond"
+msgstr "Achtergrondgeluid verminderen: aan"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "Grootte van achtergrond"
+msgstr "Achtergrondgeluid verminderen: uit"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

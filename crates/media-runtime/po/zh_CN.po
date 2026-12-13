@@ -720,9 +720,8 @@ msgstr "速度"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "背景大小"
+msgstr "减少背景噪音"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4804,7 +4803,7 @@ msgstr "推荐：过滤效果更好"
 msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
-msgstr ""
+msgstr "调低所有非人声的声音，从劣质录音中的噪音，到电影里盖过对白的爆炸声。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4834,13 +4833,13 @@ msgstr "人声清理得更好"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "无人说话时静音"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
-msgstr ""
+msgstr "无人说话时静音。1 保留微弱的人声；5 静音更多，可能截断轻声的字词。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5376,14 +5375,12 @@ msgid "Intensity"
 msgstr "强度"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "背景大小"
+msgstr "减少背景噪音：开启"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "背景大小"
+msgstr "减少背景噪音：关闭"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

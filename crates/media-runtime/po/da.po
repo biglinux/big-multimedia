@@ -737,9 +737,8 @@ msgstr "Hastighed"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "Baggrundens størrelse"
+msgstr "Reducer baggrundsstøj"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4947,6 +4946,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"Skruer ned for al lyd, der ikke er en menneskestemme, fra støj i dårlige "
+"optagelser til eksplosioner, der overdøver dialogen i film."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4976,13 +4977,15 @@ msgstr "Renser stemmen bedre"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "Slå lyden fra, når ingen taler"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"Slår lyden fra, mens ingen taler. 1 bevarer svage stemmer; 5 slår oftere "
+"lyden fra og kan klippe svage ord væk."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5542,14 +5545,12 @@ msgid "Intensity"
 msgstr "Intensitet"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "Baggrundens størrelse"
+msgstr "Reducer baggrundsstøj: til"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "Baggrundens størrelse"
+msgstr "Reducer baggrundsstøj: fra"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

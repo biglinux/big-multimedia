@@ -727,9 +727,8 @@ msgstr "מהירות"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "גודל הרקע"
+msgstr "הפחתת רעשי רקע"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4933,6 +4932,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"מנמיך כל צליל שאינו קול אנושי, מהרעש של הקלטות גרועות ועד לפיצוצים שמאפילים "
+"על הדיאלוגים בסרטים."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4962,13 +4963,15 @@ msgstr "מנקה את הקול טוב יותר"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "השתקה כשאף אחד לא מדבר"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"משתיק את הצליל כל עוד אף אחד לא מדבר. 1 שומר על קולות שקטים; 5 משתיק יותר "
+"ועלול לקטוע מילים חלשות."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5522,14 +5525,12 @@ msgid "Intensity"
 msgstr "עוצמה"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "גודל הרקע"
+msgstr "הפחתת רעשי רקע: דלוק"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "גודל הרקע"
+msgstr "הפחתת רעשי רקע: כבוי"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format

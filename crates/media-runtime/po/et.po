@@ -735,9 +735,8 @@ msgstr "Kiirus"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise"
-msgstr "Tausta suurus"
+msgstr "Vähenda taustamüra"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -4941,6 +4940,8 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr ""
+"Vähendab kõiki helisid, mis pole inimhääl, alates halbade salvestiste mürast "
+"kuni plahvatusteni, mis filmides dialoogi summutavad."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4970,13 +4971,15 @@ msgstr "Puhastab häält paremini"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Mute When No One Speaks"
-msgstr ""
+msgstr "Vaigista, kui keegi ei räägi"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid ""
 "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
 "may cut faint words."
 msgstr ""
+"Vaigistab heli, kui keegi ei räägi. 1 jätab alles vaiksed hääled; 5 "
+"vaigistab rohkem ja võib nõrku sõnu katkestada."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5531,14 +5534,12 @@ msgid "Intensity"
 msgstr "Intensiivsus"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: On"
-msgstr "Tausta suurus"
+msgstr "Vähenda taustamüra: sees"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-#, fuzzy
 msgid "Reduce Background Noise: Off"
-msgstr "Tausta suurus"
+msgstr "Vähenda taustamüra: väljas"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
