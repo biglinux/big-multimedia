@@ -182,7 +182,9 @@ impl SoundIndicator {
                 volume, muted,
             ));
         let action = if muted { i18n("Unmute") } else { i18n("Mute") };
-        tooltip::name_control(&self.button, &action);
+        // A name and no tooltip: the hover popover names the control.
+        self.button
+            .update_property(&[gtk::accessible::Property::Label(&action)]);
         self.button
             .update_state(&[gtk::accessible::State::Pressed(if muted {
                 gtk::AccessibleTristate::True
@@ -263,7 +265,7 @@ pub(super) fn build_start_box(
 
     // Speed.
     let speed_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let speed_button = osd_button("power-profile-performance-symbolic", &i18n("Speed"));
+    let speed_button = hover_button("power-profile-performance-symbolic", &i18n("Speed"));
     let speed_label = gtk::Label::builder()
         .label("1×")
         .width_chars(5)
@@ -276,7 +278,7 @@ pub(super) fn build_start_box(
 
     // Clearer voice.
     let voice_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let voice_button = osd_button("avatar-default-symbolic", &i18n("Clearer Voice"));
+    let voice_button = hover_button("avatar-default-symbolic", &i18n("Clearer Voice"));
     let voice_label = gtk::Label::builder()
         .label(i18n("Voice"))
         .xalign(0.0)
@@ -422,7 +424,7 @@ fn build_volume_control(
         .margin_start(4)
         .visible(false)
         .build();
-    let volume_button = osd_button("audio-volume-high-symbolic", &i18n("Mute"));
+    let volume_button = hover_button("audio-volume-high-symbolic", &i18n("Mute"));
     let volume_label = gtk::Label::builder()
         .label("100")
         .width_chars(3)
@@ -707,6 +709,14 @@ const MENU_EDGE_MARGIN: f64 = 8.0;
 fn osd_button(icon_name: &str, label: &str) -> gtk::Button {
     let button = tooltip::icon_button(icon_name, label, &["osd-btn"]);
     button.set_valign(gtk::Align::Center);
+    button
+}
+
+/// [`osd_button`] for a control whose popover opens on hover and names it: a
+/// tooltip would open beside it.
+fn hover_button(icon_name: &str, label: &str) -> gtk::Button {
+    let button = osd_button(icon_name, label);
+    button.set_has_tooltip(false);
     button
 }
 
