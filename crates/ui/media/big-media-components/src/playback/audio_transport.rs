@@ -119,7 +119,6 @@ pub struct BigAudioTransport {
     speed_label: gtk::Label,
     voice_hover_box: gtk::Box,
     voice_button: gtk::Button,
-    voice_label: gtk::Label,
     prev_button: gtk::Button,
     play_button: gtk::Button,
     /// The play button's name in each state: the action a click takes.
@@ -211,7 +210,7 @@ impl BigAudioTransport {
         pc_volume_hover_box.set_visible(false);
         let (speed_hover_box, speed_button, speed_label) =
             build_hover_control("power-profile-performance-symbolic", &labels.speed, "1×", 5);
-        let (voice_hover_box, voice_button, voice_label) = build_hover_control(
+        let (voice_hover_box, voice_button, _) = build_hover_control(
             "avatar-default-symbolic",
             &labels.voice,
             &labels.voice_word,
@@ -330,7 +329,6 @@ impl BigAudioTransport {
             speed_label,
             voice_hover_box,
             voice_button,
-            voice_label,
             prev_button,
             play_button,
             play_label: labels.play.clone(),
@@ -475,12 +473,6 @@ impl BigAudioTransport {
     #[must_use]
     pub fn voice_button(&self) -> &gtk::Button {
         &self.voice_button
-    }
-
-    /// Borrow the voice-strength label.
-    #[must_use]
-    pub fn voice_label(&self) -> &gtk::Label {
-        &self.voice_label
     }
 
     /// Borrow the "previous track" button.

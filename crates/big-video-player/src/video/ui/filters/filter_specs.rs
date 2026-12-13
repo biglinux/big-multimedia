@@ -33,7 +33,7 @@ pub(crate) fn colortemp_vf(kelvin: f64) -> String {
     format!("colortemperature=temperature={kelvin:.0}")
 }
 
-/// A filter strength slider: its range, step and where it opens.
+/// A filter's slider: its range, step and where it opens.
 pub(super) struct LevelSlider {
     pub(super) min: f64,
     pub(super) max: f64,
