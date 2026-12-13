@@ -91,7 +91,7 @@ pub(super) fn hqdn3d_vf(strength: f64) -> String {
     )
 }
 
-/// `pixelize` vf string from a block size (rounded to an integer).
+/// `pixelize` vf string from a block size, its whole part.
 #[must_use]
 pub(super) fn pixelize_vf(block: f64) -> String {
     let block = block as i32;

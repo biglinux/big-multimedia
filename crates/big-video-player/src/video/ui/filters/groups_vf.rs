@@ -218,7 +218,7 @@ pub(super) fn build_effects_group(
             subtitle: i18n("The picture in blocks"),
             slider_title: i18n("Block Size"),
             slider: BLOCK_SIZE,
-            value_text: |value| format!("{value:.0}"),
+            value_text: |value| format!("{:.0}", value.trunc()),
             format_vf: pixelize_vf,
             slider_subtitle: None,
         },
