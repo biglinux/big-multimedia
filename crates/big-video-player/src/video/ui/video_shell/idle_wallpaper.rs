@@ -87,29 +87,46 @@ fn detect_wallpaper() -> Option<PathBuf> {
 }
 
 /// BigShell's own wallpaper, mirroring `big_shell_core::config::resolve_wallpaper`
-/// so the idle background matches what the BigShell desktop actually renders:
-/// the explicit `wallpaper.image_path` from `~/.config/big-shell/shell.json`
-/// when set and present, otherwise BigShell's system-wallpaper default, which a
-/// missing file or a null `image_path` leaves in force.
+/// so the idle background matches what the desktop draws: the chosen
+/// `image_path` when it exists, else BigShell's system-wallpaper default.
+/// `None` when the desktop draws no picture (a color or a gradient backdrop).
+/// The wallpaper is under `/settings/shell_config/wallpaper` of
+/// `~/.config/big-shell/settings.json`; a screen's own wallpaper under
+/// `multi_monitor` is not read.
 fn detect_bigshell_wallpaper() -> Option<PathBuf> {
-    let config = big_os_kit::settings::config_home_checked()?
-        .join("big-shell")
-        .join("shell.json");
-    if let Ok(text) = std::fs::read_to_string(&config)
-        && let Ok(value) = serde_json::from_str::<serde_json::Value>(&text)
-        && let Some(raw) = value
-            .get("wallpaper")
-            .and_then(|w| w.get("image_path"))
-            .and_then(serde_json::Value::as_str)
-    {
-        let path = PathBuf::from(raw);
-        if path.is_file() {
-            return Some(path);
-        }
-    }
+    bigshell_wallpaper_in(&big_os_kit::settings::config_home_checked()?.join("big-shell"))
+}
 
-    // `image_path` null / missing / stale → BigShell renders its system-wallpaper
-    // default; mirror that exact pick so the idle background matches the desktop.
+/// [`detect_bigshell_wallpaper`] over BigShell's configuration folder `dir`.
+fn bigshell_wallpaper_in(dir: &Path) -> Option<PathBuf> {
+    let path = dir.join("settings.json");
+    let settings = match std::fs::read_to_string(&path) {
+        Ok(text) => serde_json::from_str::<serde_json::Value>(&text)
+            .inspect_err(|error| log::warn!("BigShell settings {}: {error}", path.display()))
+            .ok(),
+        // No settings file is BigShell's first login, which draws its default.
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => {
+            log::warn!("BigShell settings {}: {error}", path.display());
+            None
+        }
+    };
+    let wallpaper =
+        settings.and_then(|value| value.pointer("/settings/shell_config/wallpaper").cloned());
+    let field = |name: &str| {
+        wallpaper
+            .as_ref()
+            .and_then(|wallpaper| wallpaper.get(name))
+            .and_then(serde_json::Value::as_str)
+    };
+    if matches!(field("backdrop"), Some("color" | "colour" | "gradient")) {
+        return None;
+    }
+    if let Some(path) = field("image_path").map(PathBuf::from)
+        && path.is_file()
+    {
+        return Some(path);
+    }
     default_bigshell_wallpaper()
 }
 
@@ -247,16 +264,18 @@ fn ensure_blurred(source: &Path) -> Option<PathBuf> {
         source.as_os_str().as_encoded_bytes(),
         &mtime.to_le_bytes(),
     ]);
-    // A prefix apart from the older `wallpaper-blur-` and `wallpaper-colours-`
-    // files, which are swept below.
-    let name = format!("wallpaper-colors-{key:016x}.png");
+    // A prefix apart from the `wallpaper-blur-`, `wallpaper-colours-` and
+    // `wallpaper-colors-` files of earlier releases, which are swept below.
+    // PNG: JPEG's 8x8 blocks show once the window stretches the picture.
+    let name = format!("wallpaper-soft-{key:016x}.png");
     if let Ok(entries) = std::fs::read_dir(&cache_dir) {
         for entry in entries.flatten() {
             let old = entry.file_name();
             let old = old.to_string_lossy();
             if old.starts_with("wallpaper-blur-")
                 || old.starts_with("wallpaper-colours-")
-                || (old.starts_with("wallpaper-colors-") && *old != name)
+                || old.starts_with("wallpaper-colors-")
+                || (old.starts_with("wallpaper-soft-") && *old != name)
             {
                 let _ = std::fs::remove_file(entry.path());
             }
@@ -376,11 +395,14 @@ fn blur_spec(source: &Path, dest: &Path) -> BigSubprocessSpec {
         .arg(source)
         .args([
             "-vf",
-            // The wallpaper's colors, not its shapes: averaged down to 4x2
-            // and spread back out, so a logo in its middle (BigLinux's own)
-            // is not left as a blurred square behind the welcome screen.
-            // Then a slight darken + desaturate for the text over it.
-            "scale=4:2:flags=area,scale=1280:720:flags=bicubic,gblur=sigma=90,eq=brightness=-0.18:saturation=0.9",
+            // The wallpaper out of focus, its shapes still there. Small, as a
+            // blurred picture loses nothing when the background stretches it
+            // to the window: about 0.9 MB once decoded, against 8 MB for a
+            // sharp 1080p one. Light tones are pressed down above a knee, so
+            // white text reads over a light wallpaper (about 5:1 over white)
+            // while a dark one keeps its tones.
+            "scale=640:360:force_original_aspect_ratio=increase:flags=area,crop=640:360,gblur=sigma=12,\
+             format=yuv444p,lutyuv=y='if(gt(val,72),72+(val-72)*0.22,val)',eq=saturation=0.95,format=rgb24",
             "-frames:v",
             "1",
         ])
@@ -419,6 +441,30 @@ fn is_svg(path: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Guards: regression: the wallpaper chosen in BigShell's settings.json
+    /// was ignored for shell.json's, so the idle background showed BigShell's
+    /// default picture whatever the desktop drew.
+    #[test]
+    fn bigshell_wallpaper_from_its_settings() {
+        let dir = tempfile::tempdir().expect("config folder");
+        let chosen = dir.path().join("chosen.jpg");
+        std::fs::write(&chosen, b"").expect("write a picture");
+        let settings = |backdrop: &str| {
+            serde_json::json!({ "settings": { "shell_config": { "wallpaper": {
+                "image_path": chosen, "backdrop": backdrop,
+            }}}})
+            .to_string()
+        };
+        std::fs::write(dir.path().join("settings.json"), settings("picture"))
+            .expect("write settings.json");
+        assert_eq!(bigshell_wallpaper_in(dir.path()), Some(chosen.clone()));
+        for backdrop in ["color", "gradient"] {
+            std::fs::write(dir.path().join("settings.json"), settings(backdrop))
+                .expect("write settings.json");
+            assert_eq!(bigshell_wallpaper_in(dir.path()), None, "{backdrop}");
+        }
+    }
 
     #[test]
     fn backdrop_inputs_open_only_files() {

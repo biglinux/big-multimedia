@@ -453,7 +453,7 @@ pub(super) fn build_framing_section(
         range: (0.0, 2.0, 0.1),
         normal: 0.0,
         initial: mpv.get_video_zoom(),
-        words: zoom_words,
+        value_text: zoom_words,
     });
     let fill = LevelRow::new(LevelSpec {
         title: i18n("Fill the Window"),
@@ -461,7 +461,7 @@ pub(super) fn build_framing_section(
         range: (0.0, 1.0, 0.1),
         normal: 0.0,
         initial: mpv.get_panscan(),
-        words: fill_words,
+        value_text: fill_words,
     });
     let zoom_mpv = Arc::clone(mpv);
     connect_debounced_adjustment(&zoom.adjustment, SLIDER_DEBOUNCE, move |value| {

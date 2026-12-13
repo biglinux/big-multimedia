@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,8 @@ msgstr "Використовує відомості про гучність, з�
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Вимкнено"
 
@@ -552,7 +554,9 @@ msgstr "Виберіть пісню, щоб почати"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "Частину вибраного для скидання не вдалося видалити. Журнал програвача називає кожен елемент, що залишився."
+msgstr ""
+"Частину вибраного для скидання не вдалося видалити. Журнал програвача "
+"називає кожен елемент, що залишився."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -734,8 +738,8 @@ msgstr "Швидкість"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Чіткіший голос"
+msgid "Reduce Background Noise"
+msgstr "Приглушувати фоновий шум"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1746,10 +1750,12 @@ msgid "Open the player window maximized"
 msgstr "Відкрити вікно програвача розгорнутим"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Збільшити швидкість"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Зменшити швидкість"
 
@@ -2158,21 +2164,6 @@ msgid "Enlarge With"
 msgstr "Якість збільшення"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "Слабка"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "Середня"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "Сильна"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "Покращення зображення"
 
@@ -2243,21 +2234,6 @@ msgid "Block Size"
 msgstr "Розмір блока"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "Малий"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "Середній"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "Великий"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "Розмиття"
 
@@ -2276,21 +2252,6 @@ msgstr "Слід, що поступово зникає"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "Довжина"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "Мала"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "Середня"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "Велика"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2575,7 +2536,6 @@ msgid "HDR (TV)"
 msgstr "HDR (ТБ)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2680,30 +2640,6 @@ msgstr "Обрізає чорні смуги навколо зображення
 msgid "Back to Normal: {setting}"
 msgstr "Повернути звичайне значення: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "Трохи більше"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "Більше"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "Значно більше"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "Трохи менше"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "Менше"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "Значно менше"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "Яскравість"
@@ -2752,22 +2688,6 @@ msgstr "Світліше"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "Колірна температура"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "Трохи холодніше"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "Холодніше"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "Трохи тепліше"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "Тепліше"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -4454,6 +4374,10 @@ msgid "Silences Longer Than"
 msgstr "Паузи довші за"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Чутливість до голосу"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -5049,12 +4973,22 @@ msgstr ""
 "клавішами зі стрілками."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "Той самий голос у кожній колонці"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Моно"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "Менше навантажує процесор, але звук перестає бути стерео"
+msgid "Recommended: the filter works better"
+msgstr "Рекомендовано: фільтр працює краще"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+"Приглушує всі звуки, крім людського голосу, від шуму в поганих записах до "
+"вибухів, які заглушують діалоги у фільмах."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5083,12 +5017,16 @@ msgid "Cleans the voice better"
 msgstr "Краще очищує голос"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "Лише голоси"
+msgid "Mute When No One Speaks"
+msgstr "Вимикати звук, коли ніхто не говорить"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "Вимикає звук музики й шуму, коли ніхто не говорить"
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
+"Вимикає звук, коли ніхто не говорить. 1 зберігає тихі голоси; 5 вимикає "
+"більше і може обрізати тихі слова."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5105,10 +5043,6 @@ msgstr "Суворо"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Дуже суворо"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Чутливість до голосу"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5645,11 +5579,6 @@ msgstr "Студійна"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Моно"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Stereo"
 msgstr "Стерео"
 
@@ -5662,12 +5591,12 @@ msgid "Intensity"
 msgstr "Інтенсивність"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Чіткіший голос: увімкнено"
+msgid "Reduce Background Noise: On"
+msgstr "Приглушувати фоновий шум: увімкнено"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Чіткіший голос: вимкнено"
+msgid "Reduce Background Noise: Off"
+msgstr "Приглушувати фоновий шум: вимкнено"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6414,6 +6343,96 @@ msgid ""
 msgstr ""
 "Перший випуск на Rust з інтерфейсом libadwaita, бекендом mpv, апаратним "
 "декодуванням та інтеграцією зі стільницею BigLinux."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Чіткіший голос"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Приглушує музику та шум, коли ніхто не говорить"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Чіткіший голос: увімкнено"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Чіткіший голос: вимкнено"
+
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "Слабка"
+
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "Середня"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "Сильна"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "Малий"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "Середній"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "Великий"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "Мала"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "Середня"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "Велика"
+
+#~ msgid "A little more"
+#~ msgstr "Трохи більше"
+
+#~ msgid "More"
+#~ msgstr "Більше"
+
+#~ msgid "Much more"
+#~ msgstr "Значно більше"
+
+#~ msgid "A little less"
+#~ msgstr "Трохи менше"
+
+#~ msgid "Less"
+#~ msgstr "Менше"
+
+#~ msgid "Much less"
+#~ msgstr "Значно менше"
+
+#~ msgid "A little cooler"
+#~ msgstr "Трохи холодніше"
+
+#~ msgid "Cooler"
+#~ msgstr "Холодніше"
+
+#~ msgid "A little warmer"
+#~ msgstr "Трохи тепліше"
+
+#~ msgid "Warmer"
+#~ msgstr "Тепліше"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "Той самий голос у кожній колонці"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "Менше навантажує процесор, але звук перестає бути стерео"
+
+#~ msgid "Only Voices"
+#~ msgstr "Лише голоси"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "Вимикає звук музики й шуму, коли ніхто не говорить"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Паузи довші за"

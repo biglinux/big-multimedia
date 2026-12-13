@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -288,6 +288,8 @@ msgstr "Notar hljóðstyrksupplýsingarnar sem eru vistaðar í lögunum"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Slökkt"
 
@@ -551,7 +553,9 @@ msgstr "Veldu lag til að byrja"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "Ekki tókst að eyða hluta af því sem þú valdir að endurstilla. Annáll spilarans tilgreinir hvert atriði sem varð eftir."
+msgstr ""
+"Ekki tókst að eyða hluta af því sem þú valdir að endurstilla. Annáll "
+"spilarans tilgreinir hvert atriði sem varð eftir."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -729,8 +733,8 @@ msgstr "Hraði"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Skýrari rödd"
+msgid "Reduce Background Noise"
+msgstr "Draga úr bakgrunnssuði"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1736,10 +1740,12 @@ msgid "Open the player window maximized"
 msgstr "Opna spilaragluggann hámarkaðan"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Auka hraða"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Minnka hraða"
 
@@ -2148,21 +2154,6 @@ msgid "Enlarge With"
 msgstr "Stækka með"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "Létt"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "Miðlungs"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "Sterkt"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "Bæta myndina"
 
@@ -2233,21 +2224,6 @@ msgid "Block Size"
 msgstr "Blokkarstærð"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "Lítið"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "Miðlungs"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "Stórt"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "Óskýrleiki"
 
@@ -2266,21 +2242,6 @@ msgstr "Slóð sem dofnar smám saman"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "Lengd"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "Stutt"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "Miðlungs"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "Langt"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2566,7 +2527,6 @@ msgid "HDR (TV)"
 msgstr "HDR (sjónvarp)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2671,30 +2631,6 @@ msgstr "Sker burt svörtu rendurnar kringum myndina"
 msgid "Back to Normal: {setting}"
 msgstr "Aftur í venjulegt horf: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "Aðeins meira"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "Meira"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "Miklu meira"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "Aðeins minna"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "Minna"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "Miklu minna"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "Birtustig"
@@ -2743,22 +2679,6 @@ msgstr "Bjartara"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "Litahiti"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "Aðeins kaldara"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "Kaldara"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "Aðeins hlýrra"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "Hlýrra"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -4429,6 +4349,10 @@ msgid "Silences Longer Than"
 msgstr "Þagnir lengri en"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Raddnæmi"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -5014,12 +4938,22 @@ msgstr ""
 "fókus."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "Sama röddin í öllum hátölurum"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mónó"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "Notar minna af örgjörvanum en hljóðið er ekki lengur steríó"
+msgid "Recommended: the filter works better"
+msgstr "Mælt með: sían virkar betur"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+"Lækkar öll hljóð sem eru ekki mannsrödd, allt frá suði í lélegum upptökum "
+"til sprenginga sem yfirgnæfa samtölin í kvikmyndum."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5048,12 +4982,16 @@ msgid "Cleans the voice better"
 msgstr "Hreinsar röddina betur"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "Aðeins raddir"
+msgid "Mute When No One Speaks"
+msgstr "Þagga þegar enginn talar"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "Þaggar niður í tónlist og suði þegar enginn talar"
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
+"Þaggar hljóðið á meðan enginn talar. 1 heldur lágum röddum; 5 þaggar meira "
+"og getur klippt af veik orð."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5070,10 +5008,6 @@ msgstr "Strangt"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Mjög strangt"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Raddnæmi"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5605,11 +5539,6 @@ msgstr "Stúdíó"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mónó"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Stereo"
 msgstr "Steríó"
 
@@ -5622,12 +5551,12 @@ msgid "Intensity"
 msgstr "Styrkleiki"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Skýrari rödd: kveikt"
+msgid "Reduce Background Noise: On"
+msgstr "Draga úr bakgrunnssuði: kveikt"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Skýrari rödd: slökkt"
+msgid "Reduce Background Noise: Off"
+msgstr "Draga úr bakgrunnssuði: slökkt"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6368,6 +6297,96 @@ msgid ""
 msgstr ""
 "Fyrsta útgáfa í Rust með libadwaita-viðmóti, mpv-bakenda, vélbúnaðarafkóðun "
 "og samþættingu við BigLinux-skjáborðið."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Skýrari rödd"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Lækkar í tónlist og suði þegar enginn talar"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Skýrari rödd: kveikt"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Skýrari rödd: slökkt"
+
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "Létt"
+
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "Miðlungs"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "Sterkt"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "Lítið"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "Miðlungs"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "Stórt"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "Stutt"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "Miðlungs"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "Langt"
+
+#~ msgid "A little more"
+#~ msgstr "Aðeins meira"
+
+#~ msgid "More"
+#~ msgstr "Meira"
+
+#~ msgid "Much more"
+#~ msgstr "Miklu meira"
+
+#~ msgid "A little less"
+#~ msgstr "Aðeins minna"
+
+#~ msgid "Less"
+#~ msgstr "Minna"
+
+#~ msgid "Much less"
+#~ msgstr "Miklu minna"
+
+#~ msgid "A little cooler"
+#~ msgstr "Aðeins kaldara"
+
+#~ msgid "Cooler"
+#~ msgstr "Kaldara"
+
+#~ msgid "A little warmer"
+#~ msgstr "Aðeins hlýrra"
+
+#~ msgid "Warmer"
+#~ msgstr "Hlýrra"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "Sama röddin í öllum hátölurum"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "Notar minna af örgjörvanum en hljóðið er ekki lengur steríó"
+
+#~ msgid "Only Voices"
+#~ msgstr "Aðeins raddir"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "Þaggar niður í tónlist og suði þegar enginn talar"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Hlé lengri en"

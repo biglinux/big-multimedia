@@ -55,7 +55,8 @@ mod tests {
         }
     }
 
-    /// Expected graph written from DPDFNet-2's plugin, 48 dB cap, 2880-sample
+    /// Expected graph written from DPDFNet-2's plugin, half strength being
+    /// -10 log2(1 - 0.5 (1 - 2^-4.8)) = 9.5 dB of its 48, the 2880-sample
     /// delay and the 24000-sample lead-in.
     #[test]
     fn noise_reduction_requires_installed_chain() {
@@ -69,7 +70,7 @@ mod tests {
                     "asetpts=PTS-STARTPTS-24000/SR/TB[bvcnr_pre];",
                     "[bvcnr_pre][bvcnr_main]concat=n=2:v=0:a=1,apad=pad_len=2880,",
                     "ladspa=file=/usr/lib/ladspa/libdpdfnet_native.so:plugin=dpdfnet_native_48hr:",
-                    "controls=c0=24.00,atrim=start_sample=26880,asetpts=PTS-2880/SR/TB",
+                    "controls=c0=9.50,atrim=start_sample=26880,asetpts=PTS-2880/SR/TB",
                 )]
             );
         } else {

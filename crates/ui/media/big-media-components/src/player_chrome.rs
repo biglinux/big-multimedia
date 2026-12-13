@@ -119,14 +119,20 @@ pub fn build_volume_popover(
     );
     follow_volume_trough(&scale.adjustment(), trough, initial_color);
 
-    add_volume_nudges(&popover, &scale);
+    add_nudges(
+        &popover,
+        &scale,
+        VOLUME_NUDGE_PERCENT,
+        i18n("Volume Up"),
+        i18n("Volume Down"),
+    );
     scroll_moves(parent, &scale, VOLUME_NUDGE_PERCENT);
     (popover, scale)
 }
 
-/// Plus above the slider and minus below it, for those who would rather press
-/// than drag.
-fn add_volume_nudges(popover: &gtk::Popover, scale: &gtk::Scale) {
+/// Plus above the slider and minus below it, each moving it a `step`, for
+/// those who would rather press than drag.
+fn add_nudges(popover: &gtk::Popover, scale: &gtk::Scale, step: f64, up: String, down: String) {
     let Some(content) = popover.child().and_downcast::<gtk::Box>() else {
         return;
     };
@@ -141,14 +147,10 @@ fn add_volume_nudges(popover: &gtk::Popover, scale: &gtk::Scale) {
         });
         button
     };
-    let louder = nudge("list-add-symbolic", i18n("Volume Up"), VOLUME_NUDGE_PERCENT);
-    let softer = nudge(
-        "list-remove-symbolic",
-        i18n("Volume Down"),
-        -VOLUME_NUDGE_PERCENT,
-    );
-    content.insert_child_after(&louder, scale.prev_sibling().as_ref());
-    content.insert_child_after(&softer, Some(scale));
+    let more = nudge("list-add-symbolic", up, step);
+    let less = nudge("list-remove-symbolic", down, -step);
+    content.insert_child_after(&more, scale.prev_sibling().as_ref());
+    content.insert_child_after(&less, Some(scale));
 }
 
 /// Recolor `trough` when the value or the top of `adjustment` moves. The
@@ -216,6 +218,13 @@ pub fn build_speed_popover(
         popover_scale_mark_position(),
         None,
     );
+    add_nudges(
+        &popover,
+        &scale,
+        SPEED_STEP_MULTIPLIER,
+        i18n("Increase Speed"),
+        i18n("Decrease Speed"),
+    );
     scroll_moves(parent, &scale, SPEED_STEP_MULTIPLIER);
 
     {
@@ -248,13 +257,12 @@ pub fn build_speed_popover(
 }
 
 /// Layout: title → vertical slider → value label → `settings`. The trough and
-/// the value label follow the slider; `voice_button` and its word
-/// `voice_label` take the accent color while the voice is on.
+/// the value label follow the slider; `parent`, the box of `voice_button` and
+/// its word, stands out in the accent color while the voice is on.
 /// `on_value_changed` gets the 0–100 pct.
 pub fn build_voice_popover(
     parent: &gtk::Box,
     voice_button: &gtk::Button,
-    voice_label: &gtk::Label,
     initial_strength_percent: f64,
     on_value_changed: impl Fn(f64) + 'static,
     settings: &impl IsA<gtk::Widget>,
@@ -303,16 +311,22 @@ pub fn build_voice_popover(
     let val_label = gtk::Label::new(Some(&initial_text));
     val_label.add_css_class("dim-label");
     column.append(&val_label);
+    scale.update_property(&[gtk::accessible::Property::ValueText(&initial_text)]);
 
+    // Above the players' own sheets (the video player's theme is USER + 1),
+    // which color their bar's buttons and words.
+    big_gtk_kit::css::install(VOICE_ON_CSS, gtk::STYLE_PROVIDER_PRIORITY_USER + 2);
+    parent.add_css_class("voice-control");
     mark_voice_on(
+        parent,
         voice_button,
-        voice_label,
         voice_spec.initial_strength_percent > 0.0,
     );
 
     {
         let voice_button = voice_button.clone();
-        let voice_label = voice_label.clone();
+        // Weak: the popover, and so this handler, lives under `parent`.
+        let parent = parent.downgrade();
         scale.connect_value_changed(move |scale| {
             let voice_strength = scale.value();
             let color = voice_trough_color(voice_strength, VOICE_MAXIMUM_PERCENT);
@@ -322,7 +336,10 @@ pub fn build_voice_popover(
             }
             let text = voice_strength_label_text(voice_strength);
             val_label.set_label(&text);
-            mark_voice_on(&voice_button, &voice_label, voice_strength > 0.0);
+            scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
+            if let Some(parent) = parent.upgrade() {
+                mark_voice_on(&parent, &voice_button, voice_strength > 0.0);
+            }
             on_value_changed(voice_strength);
         });
     }
@@ -382,7 +399,7 @@ fn speed_scale_popover_spec() -> BigVerticalScalePopoverSpec {
 
 fn voice_popover_spec(initial_strength_percent: f64) -> VoicePopoverSpec {
     VoicePopoverSpec {
-        title: i18n("Clearer Voice"),
+        title: i18n("Reduce Background Noise"),
         shell_spacing: VOICE_SHELL_SPACING,
         scale_accessible_label: i18n("Intensity"),
         scale_minimum_percent: VOICE_MINIMUM_PERCENT,
@@ -424,29 +441,51 @@ fn speed_label_text(speed: f64) -> String {
     format!("{}×", speed_multiplier_text(speed))
 }
 
-/// The accent color, and for a screen reader the button's name, say whether the
+/// The voice control while the voice is on: the accent color behind the
+/// icon and word, in the theme's color for text on the accent, ringed in the
+/// warning color.
+const VOICE_ON_CSS: &str = "
+.voice-control { border-radius: 999px; padding-right: 8px; }
+.voice-control:dir(rtl) { padding-right: 0; padding-left: 8px; }
+.voice-control.voice-on {
+  background-color: @accent_bg_color;
+  box-shadow: inset 0 0 0 1px @warning_color;
+}
+.voice-control.voice-on > button,
+.voice-control.voice-on > label {
+  color: @accent_fg_color;
+  text-shadow: none;
+}
+.voice-control.voice-on > button:focus-visible { outline-color: @accent_fg_color; }
+/* The video player rings its bar's words and icons in the window's
+   background color to read over the picture; on the pill that ring
+   thickens them. */
+.voice-control.voice-on > button image { -gtk-icon-shadow: none; }
+";
+
+/// The pill's fill, and for a screen reader the button's name, say whether the
 /// voice is on. The name, since the description holds the keyboard hint.
-fn mark_voice_on(voice_button: &gtk::Button, voice_label: &gtk::Label, on: bool) {
+fn mark_voice_on(voice_box: &gtk::Box, voice_button: &gtk::Button, on: bool) {
     let name = if on {
-        i18n("Clearer Voice: On")
+        i18n("Reduce Background Noise: On")
     } else {
-        i18n("Clearer Voice: Off")
+        i18n("Reduce Background Noise: Off")
     };
     voice_button.update_property(&[gtk::accessible::Property::Label(&name)]);
-    for widget in [
-        voice_button.upcast_ref::<gtk::Widget>(),
-        voice_label.upcast_ref(),
-    ] {
-        if on {
-            widget.add_css_class("accent");
-        } else {
-            widget.remove_css_class("accent");
-        }
+    if on {
+        voice_box.add_css_class("voice-on");
+    } else {
+        voice_box.remove_css_class("voice-on");
     }
 }
 
+/// The strength under the voice slider, "Off" at 0, where the filter stops.
 fn voice_strength_label_text(strength_percent: f64) -> String {
-    format!("{strength_percent:.0}")
+    if strength_percent > 0.0 {
+        format!("{strength_percent:.0}")
+    } else {
+        i18n("Off")
+    }
 }
 
 fn next_speed_preset(current_speed: f64) -> Option<f64> {
@@ -627,7 +666,7 @@ mod tests {
     fn voice_popover_matches_noise_controls() {
         let spec = voice_popover_spec(70.0);
 
-        assert_eq!(spec.title, "Clearer Voice");
+        assert_eq!(spec.title, "Reduce Background Noise");
         assert_eq!(spec.shell_spacing, 2);
         assert_eq!(spec.scale_accessible_label, "Intensity");
         assert_eq!(spec.scale_minimum_percent, 0.0);
@@ -639,6 +678,7 @@ mod tests {
         assert_eq!(spec.initial_strength_percent, 70.0);
         assert_eq!(voice_strength_label_text(70.0), "70");
         assert_eq!(voice_strength_label_text(70.6), "71");
+        assert_eq!(voice_strength_label_text(0.0), "Off");
         assert_eq!(next_voice_preset(70.0), Some(80.0));
         assert_eq!(next_voice_preset(99.6), Some(0.0));
         assert_eq!(next_voice_preset(100.0), Some(0.0));

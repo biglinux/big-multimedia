@@ -118,9 +118,9 @@ catalog! {
     // Audio effects
     NOISE_STRENGTH: DoubleKey("noise-strength") = "0.0";
     NOISE_MODEL: IntKey("noise-model") = "0";
-    NOISE_MONO: BoolKey("noise-mono") = "false";
-    /// Keep only what the denoiser's voice detector hears, at
-    /// [`NOISE_VOICE_SENSITIVITY`] 1 (sensitive) to 5 (strict).
+    NOISE_MONO: BoolKey("noise-mono") = "true";
+    /// Turn down by 40 dB what the denoiser's voice detector does not hear
+    /// as a voice, at [`NOISE_VOICE_SENSITIVITY`] 1 (sensitive) to 5 (strict).
     NOISE_VOICE_ONLY: BoolKey("noise-voice-only") = "false";
     NOISE_VOICE_SENSITIVITY: IntKey("noise-voice-sensitivity") = "3",
         one of ["1", "2", "3", "4", "5"];

@@ -20,6 +20,10 @@ const LEAD_IN_SAMPLES: u32 = 24_000;
 /// Either plugin's output delay, in samples at 48 kHz, while its voice gate runs.
 pub const VOICE_GATE_DELAY_SAMPLES: u32 = 3168;
 
+/// How far the voice gate lowers what is not a voice, in dB: BigSound's
+/// default, which leaves the music faint instead of muted (60 dB mutes).
+const VOICE_GATE_DEPTH_DB: u8 = 40;
+
 /// Models shown in the dropdown, in stored-index order.
 pub const MODELS: [NoiseModel; 2] = [NoiseModel::DeepFilterNet3, NoiseModel::DpdfNet2];
 
@@ -91,24 +95,26 @@ impl NoiseModel {
         }
     }
 
-    /// Attenuation cap in dB at full strength: where the model stops removing
-    /// more. Measured on speech in pink noise: DeepFilterNet3's residual moves
-    /// under 1 dB past 24 dB and it keeps music whatever the cap, while
-    /// DPDFNet-2 keeps going and at 48 dB has noise at -74 dBFS and music
-    /// 35 dB down. A higher cap would leave half the slider doing nothing.
+    /// Attenuation cap in dB at full strength, the values BigSound's voice
+    /// filter uses: DPDFNet-2 at 48 dB has noise at -74 dBFS and music 35 dB
+    /// down.
     #[must_use]
     pub fn max_attenuation_db(self) -> f64 {
         match self {
-            Self::DeepFilterNet3 => 24.0,
+            Self::DeepFilterNet3 => 30.0,
             Self::DpdfNet2 => 48.0,
         }
     }
 
-    /// Attenuation cap for a unit-scale strength, linear in dB up to
-    /// [`Self::max_attenuation_db`], so every slider step is audible.
+    /// Attenuation cap for a unit-scale strength, to 0.1 dB. The strength is
+    /// the share of the noise's loudness removed, up to that of
+    /// [`Self::max_attenuation_db`], loudness halving every 10 dB, so each
+    /// slider step is heard as the same change.
     #[must_use]
     pub fn attenuation_db(self, strength: f64) -> f64 {
-        strength.clamp(0.0, 1.0) * self.max_attenuation_db()
+        let full_loudness = 2.0_f64.powf(-self.max_attenuation_db() / 10.0);
+        let loudness = 1.0 - strength.clamp(0.0, 1.0) * (1.0 - full_loudness);
+        (-100.0 * loudness.log2()).round() / 10.0
     }
 
     /// The `c0` value for `strength`, also sent live to [`LADSPA_FILTER_NAME`].
@@ -166,10 +172,10 @@ pub fn any_model_available() -> bool {
 /// use big_audio_effects::noise_reduction::{NoiseModel, lavfi_chain};
 ///
 /// let chain = lavfi_chain(NoiseModel::DeepFilterNet3, 0.5, false, None);
-/// assert!(chain.contains("controls=c0=12.00|c6=0|c17=0"));
+/// assert!(chain.contains("controls=c0=8.30|c6=0|c17=0"));
 /// assert!(chain.ends_with("atrim=start_sample=25919,asetpts=PTS-1919/SR/TB"));
 /// let gated = lavfi_chain(NoiseModel::DpdfNet2, 1.0, false, Some(4));
-/// assert!(gated.contains("controls=c0=48.00|c1=60|c2=1|c3=4"));
+/// assert!(gated.contains("controls=c0=48.00|c1=40|c2=1|c3=4"));
 /// assert!(gated.ends_with("asetpts=PTS-3168/SR/TB"));
 /// ```
 #[must_use]
@@ -182,10 +188,10 @@ pub fn lavfi_chain(model: NoiseModel, strength: f64, mono: bool, voice_only: Opt
     });
     let (depth, detector, sensitivity) = model.voice_gate_controls();
     if let Some(level) = voice_only {
-        // Muted outright, heard by FireRedVAD as the converters do.
+        // 40 dB down while FireRedVAD hears no voice, BigSound's depth.
         let level = level.clamp(1, 5);
         extra.push_str(&format!(
-            "|c{depth}=60|c{detector}=1|c{sensitivity}={level}"
+            "|c{depth}={VOICE_GATE_DEPTH_DB}|c{detector}=1|c{sensitivity}={level}"
         ));
         delay = VOICE_GATE_DELAY_SAMPLES;
     } else if model == NoiseModel::DeepFilterNet3 {
@@ -231,15 +237,26 @@ mod tests {
         }
     }
 
+    /// Expected values by hand: 40 % of DPDFNet's 48 dB is
+    /// -10 log2(1 - 0.4 (1 - 2^-4.8)) = 7.0 dB, BigSound's own case, and half
+    /// of DeepFilterNet3's 30 dB is -10 log2(1 - 0.5 (1 - 2^-3)) = 8.3 dB.
     #[test]
-    fn attenuation_linear_up_to_cap() {
+    fn attenuation_follows_loudness() {
         let dfn3 = NoiseModel::DeepFilterNet3;
         let dpdfnet = NoiseModel::DpdfNet2;
-        assert!((dfn3.attenuation_db(0.5) - 12.0).abs() < f64::EPSILON);
-        assert!((dpdfnet.attenuation_db(0.5) - 24.0).abs() < f64::EPSILON);
-        assert!((dpdfnet.attenuation_db(2.0) - 48.0).abs() < f64::EPSILON);
-        assert!(dfn3.attenuation_db(-1.0).abs() < f64::EPSILON);
-        assert_eq!(dfn3.attenuation_control(1.0), "24.00");
+        for (model, strength, db) in [
+            (dpdfnet, 0.4, 7.0),
+            (dfn3, 0.5, 8.3),
+            (dpdfnet, 2.0, 48.0),
+            (dfn3, 1.0, 30.0),
+            (dfn3, -1.0, 0.0),
+        ] {
+            assert!(
+                (model.attenuation_db(strength) - db).abs() < 1e-9,
+                "{model:?} {strength}"
+            );
+        }
+        assert_eq!(dfn3.attenuation_control(1.0), "30.00");
     }
 
     #[test]
@@ -255,11 +272,11 @@ mod tests {
     #[test]
     fn voice_only_gates_either_plugin() {
         let dfn3 = lavfi_chain(NoiseModel::DeepFilterNet3, 1.0, false, Some(2));
-        assert!(dfn3.contains("controls=c0=24.00|c6=0|c17=60|c18=1|c19=2,"));
+        assert!(dfn3.contains("controls=c0=30.00|c6=0|c17=40|c18=1|c19=2,"));
         assert!(dfn3.contains("apad=pad_len=3168,"));
         assert!(dfn3.ends_with("atrim=start_sample=27168,asetpts=PTS-3168/SR/TB"));
         let dpdfnet = lavfi_chain(NoiseModel::DpdfNet2, 1.0, false, Some(9));
-        assert!(dpdfnet.contains("controls=c0=48.00|c1=60|c2=1|c3=5,"));
+        assert!(dpdfnet.contains("controls=c0=48.00|c1=40|c2=1|c3=5,"));
     }
 
     #[test]

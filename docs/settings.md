@@ -85,8 +85,8 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `eq-bands` | string | empty | Ten gains in dB separated by `;`, 31 Hz first, each kept within ±12; a missing gain is 0. |
 | `noise-strength` | number | `0.0` |  |
 | `noise-model` | integer | `0` | `0` DeepFilterNet3, `1` DPDFNet-2. |
-| `noise-mono` | bool | `false` |  |
-| `noise-voice-only` | bool | `false` | Keep only what the denoiser hears as a voice. |
+| `noise-mono` | bool | `true` | Mix every channel into one before the denoiser. |
+| `noise-voice-only` | bool | `false` | Turn down, 40 dB, what the denoiser does not hear as a voice. |
 | `noise-voice-sensitivity` | `1`, `2`, `3`, `4`, `5` | `3` |  |
 
 ### Playback

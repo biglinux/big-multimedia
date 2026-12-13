@@ -29,8 +29,8 @@ pub(super) struct VfFilterSpec {
     /// A line under the slider's title, such as what the filter costs.
     pub(super) slider_subtitle: Option<String>,
     pub(super) slider: LevelSlider,
-    /// The slider's value in words.
-    pub(super) words: fn(f64) -> String,
+    /// The slider's value as shown.
+    pub(super) value_text: fn(f64) -> String,
     /// Maps the slider value to the mpv vf filter string.
     pub(super) format_vf: fn(f64) -> String,
 }
@@ -71,7 +71,7 @@ pub(super) fn level_row(
     subtitle: Option<String>,
     slider: &LevelSlider,
     value: f64,
-    words: fn(f64) -> String,
+    value_text: fn(f64) -> String,
 ) -> LevelRow {
     LevelRow::new(LevelSpec {
         title,
@@ -79,7 +79,7 @@ pub(super) fn level_row(
         range: (slider.min, slider.max, slider.step),
         normal: slider.default,
         initial: value,
-        words,
+        value_text,
     })
 }
 
@@ -101,7 +101,7 @@ pub(super) fn build_vf_expander_row(
         spec.slider_subtitle,
         &spec.slider,
         value,
-        spec.words,
+        spec.value_text,
     );
     expander.add_row(&row.root);
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -289,6 +289,8 @@ msgstr "使用歌曲中儲存的音量資訊"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "關閉"
 
@@ -718,8 +720,8 @@ msgstr "速度"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "更清晰的人聲"
+msgid "Reduce Background Noise"
+msgstr "減少背景噪音"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1680,10 +1682,12 @@ msgid "Open the player window maximized"
 msgstr "以最大化方式開啟播放器視窗"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "提高速度"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "降低速度"
 
@@ -2092,21 +2096,6 @@ msgid "Enlarge With"
 msgstr "放大方式"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "弱"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "中"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "強"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "改善畫質"
 
@@ -2177,21 +2166,6 @@ msgid "Block Size"
 msgstr "區塊大小"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "小"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "中"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "大"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "模糊"
 
@@ -2210,21 +2184,6 @@ msgstr "逐漸淡去的殘影"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "長度"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "短"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "中"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "長"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2491,7 +2450,6 @@ msgid "HDR (TV)"
 msgstr "HDR（電視）"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2596,30 +2554,6 @@ msgstr "裁掉畫面周圍的黑邊"
 msgid "Back to Normal: {setting}"
 msgstr "恢復正常：{setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "稍強"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "較強"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "很強"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "稍弱"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "較弱"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "很弱"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "亮度"
@@ -2668,22 +2602,6 @@ msgstr "更亮"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "色溫"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "稍冷"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "偏冷"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "稍暖"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "偏暖"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -4307,6 +4225,10 @@ msgid "Silences Longer Than"
 msgstr "靜音時長超過"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "人聲靈敏度"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4870,12 +4792,20 @@ msgid ""
 msgstr "請選擇一個方案，或拖曳各個點。方向鍵也能移動目前焦點所在的點。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "所有喇叭播放相同人聲"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "單聲道"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "佔用處理器較少，但聲音不再是立體聲"
+msgid "Recommended: the filter works better"
+msgstr "建議：過濾效果更好"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr "調低所有非人聲的聲音，從劣質錄音中的雜音，到電影裡蓋過對白的爆炸聲。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4904,12 +4834,14 @@ msgid "Cleans the voice better"
 msgstr "人聲清理得更好"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "僅人聲"
+msgid "Mute When No One Speaks"
+msgstr "無人說話時靜音"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "無人說話時將音樂和雜音靜音"
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr "無人說話時靜音。1 保留微弱的人聲；5 靜音更多，可能截斷輕聲的字詞。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -4926,10 +4858,6 @@ msgstr "嚴格"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "非常嚴格"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "人聲靈敏度"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5437,11 +5365,6 @@ msgstr "錄音室"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "單聲道"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Stereo"
 msgstr "立體聲"
 
@@ -5454,12 +5377,12 @@ msgid "Intensity"
 msgstr "強度"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "更清晰的人聲：開啟"
+msgid "Reduce Background Noise: On"
+msgstr "減少背景噪音：開啟"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "更清晰的人聲：關閉"
+msgid "Reduce Background Noise: Off"
+msgstr "減少背景噪音：關閉"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6192,6 +6115,96 @@ msgid ""
 msgstr ""
 "首個 Rust 版本，包含 libadwaita 介面、mpv 後端、硬體解碼，以及與 BigLinux 桌"
 "面的整合。"
+
+#~ msgid "Clearer Voice"
+#~ msgstr "更清晰的人聲"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "無人說話時調低音樂和雜音"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "更清晰的人聲：開啟"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "更清晰的人聲：關閉"
+
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "弱"
+
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "中"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "強"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "小"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "中"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "大"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "短"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "中"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "長"
+
+#~ msgid "A little more"
+#~ msgstr "稍強"
+
+#~ msgid "More"
+#~ msgstr "較強"
+
+#~ msgid "Much more"
+#~ msgstr "很強"
+
+#~ msgid "A little less"
+#~ msgstr "稍弱"
+
+#~ msgid "Less"
+#~ msgstr "較弱"
+
+#~ msgid "Much less"
+#~ msgstr "很弱"
+
+#~ msgid "A little cooler"
+#~ msgstr "稍冷"
+
+#~ msgid "Cooler"
+#~ msgstr "偏冷"
+
+#~ msgid "A little warmer"
+#~ msgstr "稍暖"
+
+#~ msgid "Warmer"
+#~ msgstr "偏暖"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "所有喇叭播放相同人聲"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "佔用處理器較少，但聲音不再是立體聲"
+
+#~ msgid "Only Voices"
+#~ msgstr "僅人聲"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "無人說話時將音樂和雜音靜音"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "停頓長於"

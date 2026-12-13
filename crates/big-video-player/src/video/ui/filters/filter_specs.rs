@@ -33,36 +33,12 @@ pub(crate) fn colortemp_vf(kelvin: f64) -> String {
     format!("colortemperature=temperature={kelvin:.0}")
 }
 
-/// How a person names where a slider stands: its lower, middle or upper
-/// part, in that slider's own words.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Level {
-    Low,
-    Medium,
-    High,
-}
-
-/// A slider whose value is said as a [`Level`].
+/// A filter's slider: its range, step and where it opens.
 pub(super) struct LevelSlider {
     pub(super) min: f64,
     pub(super) max: f64,
     pub(super) default: f64,
     pub(super) step: f64,
-    /// The values the low and the medium level end below.
-    pub(super) ends: [f64; 2],
-}
-
-impl LevelSlider {
-    #[must_use]
-    pub(super) fn level(&self, value: f64) -> Level {
-        if value < self.ends[0] {
-            Level::Low
-        } else if value < self.ends[1] {
-            Level::Medium
-        } else {
-            Level::High
-        }
-    }
 }
 
 /// Reduce Grain: `hqdn3d`'s spatial luma strength, 4 being ffmpeg's default.
@@ -71,16 +47,14 @@ pub(super) const GRAIN_STRENGTH: LevelSlider = LevelSlider {
     max: 8.0,
     default: 4.0,
     step: 0.5,
-    ends: [2.5, 5.5],
 };
 
 /// Sharpness, in percent of mpv's `sharpen` at full strength.
 pub(super) const SHARPNESS: LevelSlider = LevelSlider {
     min: 10.0,
     max: 100.0,
-    default: 50.0,
+    default: 30.0,
     step: 5.0,
-    ends: [35.0, 70.0],
 };
 
 /// Mosaic: the side of a block, in pixels of the video.
@@ -89,7 +63,6 @@ pub(super) const BLOCK_SIZE: LevelSlider = LevelSlider {
     max: 64.0,
     default: 16.0,
     step: 2.0,
-    ends: [10.0, 32.0],
 };
 
 /// Blur: `gblur`'s sigma, in pixels of the video.
@@ -98,7 +71,6 @@ pub(super) const BLUR: LevelSlider = LevelSlider {
     max: 20.0,
     default: 5.0,
     step: 0.5,
-    ends: [3.0, 9.0],
 };
 
 /// Motion trail: how much of the previous frame `lagfun` keeps each frame.
@@ -107,7 +79,6 @@ pub(super) const TRAIL: LevelSlider = LevelSlider {
     max: 0.99,
     default: 0.95,
     step: 0.01,
-    ends: [0.90, 0.97],
 };
 
 /// `hqdn3d` denoise vf string from a single strength value.
@@ -120,7 +91,7 @@ pub(super) fn hqdn3d_vf(strength: f64) -> String {
     )
 }
 
-/// `pixelize` vf string from a block size (rounded to an integer).
+/// `pixelize` vf string from a block size, its whole part.
 #[must_use]
 pub(super) fn pixelize_vf(block: f64) -> String {
     let block = block as i32;
@@ -361,24 +332,6 @@ mod tests {
     #[test]
     fn colortemp_rounds_kelvin() {
         assert_eq!(colortemp_vf(6500.4), "colortemperature=temperature=6500");
-    }
-
-    #[test]
-    fn level_sliders_open_at_medium() {
-        for slider in [GRAIN_STRENGTH, SHARPNESS, BLOCK_SIZE, BLUR, TRAIL] {
-            assert_eq!(slider.level(slider.default), Level::Medium);
-            assert_eq!(slider.level(slider.min), Level::Low);
-            assert_eq!(slider.level(slider.max), Level::High);
-        }
-    }
-
-    #[test]
-    fn level_changes_at_its_ends() {
-        let slider = GRAIN_STRENGTH;
-        assert_eq!(slider.level(2.0), Level::Low);
-        assert_eq!(slider.level(2.5), Level::Medium);
-        assert_eq!(slider.level(5.0), Level::Medium);
-        assert_eq!(slider.level(5.5), Level::High);
     }
 
     #[test]

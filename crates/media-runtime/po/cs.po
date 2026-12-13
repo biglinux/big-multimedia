@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -288,6 +288,8 @@ msgstr "Používá informace o hlasitosti uložené ve skladbách"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Vypnuto"
 
@@ -549,7 +551,9 @@ msgstr "Začněte výběrem skladby"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "Část toho, co jste zvolili k obnovení, nešlo smazat. Protokol přehrávače uvádí každou položku, která zůstala."
+msgstr ""
+"Část toho, co jste zvolili k obnovení, nešlo smazat. Protokol přehrávače "
+"uvádí každou položku, která zůstala."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -728,8 +732,8 @@ msgstr "Rychlost"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "Zřetelnější hlas"
+msgid "Reduce Background Noise"
+msgstr "Omezit šum v pozadí"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1739,10 +1743,12 @@ msgid "Open the player window maximized"
 msgstr "Otevřít okno přehrávače maximalizované"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Zvýšit rychlost"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Snížit rychlost"
 
@@ -2152,21 +2158,6 @@ msgid "Enlarge With"
 msgstr "Metoda zvětšení"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "Slabá"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "Střední"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "Silná"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "Vylepšení obrazu"
 
@@ -2237,21 +2228,6 @@ msgid "Block Size"
 msgstr "Velikost bloku"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "Malá"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "Střední"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "Velká"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "Rozmazání"
 
@@ -2270,21 +2246,6 @@ msgstr "Stopa, která postupně mizí"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "Délka"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "Krátká"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "Střední"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "Dlouhá"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2571,7 +2532,6 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2676,30 +2636,6 @@ msgstr "Ořízne černé pruhy kolem obrazu"
 msgid "Back to Normal: {setting}"
 msgstr "Vrátit na normální: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "O něco více"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "Více"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "Mnohem více"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "O něco méně"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "Méně"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "Mnohem méně"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "Jas"
@@ -2748,22 +2684,6 @@ msgstr "Světlejší"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "Teplota barev"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "O něco chladnější"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "Chladnější"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "O něco teplejší"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "Teplejší"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -4439,6 +4359,10 @@ msgid "Silences Longer Than"
 msgstr "Pauzy delší než"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Citlivost na hlas"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -5029,12 +4953,22 @@ msgstr ""
 "Vyberte profil nebo přetáhněte body. Vybraný bod lze posouvat také šipkami."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "Stejný hlas v každém reproduktoru"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mono"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "Zatěžuje méně procesor, ale zvuk už není stereo"
+msgid "Recommended: the filter works better"
+msgstr "Doporučeno: filtr funguje lépe"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+"Zeslabí každý zvuk, který není lidský hlas, od šumu ve špatných nahrávkách "
+"po výbuchy, které ve filmech přehlušují dialogy."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5063,12 +4997,16 @@ msgid "Cleans the voice better"
 msgstr "Lépe vyčistí hlas"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "Jen hlasy"
+msgid "Mute When No One Speaks"
+msgstr "Ztlumit, když nikdo nemluví"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "Ztlumí hudbu a šum, když nikdo nemluví"
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
+"Ztlumí zvuk, když nikdo nemluví. 1 zachová tiché hlasy; 5 ztlumí víc a může "
+"useknout slabá slova."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5085,10 +5023,6 @@ msgstr "Přísné"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Velmi přísné"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Citlivost na hlas"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5622,11 +5556,6 @@ msgstr "Studiová"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mono"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Stereo"
 msgstr "Stereo"
 
@@ -5639,12 +5568,12 @@ msgid "Intensity"
 msgstr "Intenzita"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "Zřetelnější hlas: zapnutý"
+msgid "Reduce Background Noise: On"
+msgstr "Omezit šum v pozadí: zapnuto"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "Zřetelnější hlas: vypnutý"
+msgid "Reduce Background Noise: Off"
+msgstr "Omezit šum v pozadí: vypnuto"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6382,6 +6311,96 @@ msgid ""
 msgstr ""
 "První vydání v Rustu s rozhraním libadwaita, backendem mpv, hardwarovým "
 "dekódováním a integrací s desktopem BigLinuxu."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "Zřetelnější hlas"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Ztiší hudbu a šum, když nikdo nemluví"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "Zřetelnější hlas: zapnutý"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "Zřetelnější hlas: vypnutý"
+
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "Slabá"
+
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "Střední"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "Silná"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "Malá"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "Střední"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "Velká"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "Krátká"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "Střední"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "Dlouhá"
+
+#~ msgid "A little more"
+#~ msgstr "O něco více"
+
+#~ msgid "More"
+#~ msgstr "Více"
+
+#~ msgid "Much more"
+#~ msgstr "Mnohem více"
+
+#~ msgid "A little less"
+#~ msgstr "O něco méně"
+
+#~ msgid "Less"
+#~ msgstr "Méně"
+
+#~ msgid "Much less"
+#~ msgstr "Mnohem méně"
+
+#~ msgid "A little cooler"
+#~ msgstr "O něco chladnější"
+
+#~ msgid "Cooler"
+#~ msgstr "Chladnější"
+
+#~ msgid "A little warmer"
+#~ msgstr "O něco teplejší"
+
+#~ msgid "Warmer"
+#~ msgstr "Teplejší"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "Stejný hlas v každém reproduktoru"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "Zatěžuje méně procesor, ale zvuk už není stereo"
+
+#~ msgid "Only Voices"
+#~ msgstr "Jen hlasy"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "Ztlumí hudbu a šum, když nikdo nemluví"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Pauzy delší než"

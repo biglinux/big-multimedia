@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -288,6 +288,8 @@ msgstr "Използва информацията за силата на зву�
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "Изключено"
 
@@ -552,7 +554,9 @@ msgstr "Изберете песен, за да започнете"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "Част от избраното за нулиране не можа да бъде изтрито. Дневникът на плейъра посочва всеки останал елемент."
+msgstr ""
+"Част от избраното за нулиране не можа да бъде изтрито. Дневникът на плейъра "
+"посочва всеки останал елемент."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -732,8 +736,8 @@ msgstr "Скорост"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "По-ясен глас"
+msgid "Reduce Background Noise"
+msgstr "Намаляване на фоновия шум"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1742,10 +1746,12 @@ msgid "Open the player window maximized"
 msgstr "Отваряне на прозореца на плейъра в максимизиран вид"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "Увеличаване на скоростта"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "Намаляване на скоростта"
 
@@ -2156,21 +2162,6 @@ msgid "Enlarge With"
 msgstr "Уголемяване"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "Слаба"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "Средна"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "Силна"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "Подобряване на картината"
 
@@ -2241,21 +2232,6 @@ msgid "Block Size"
 msgstr "Размер на блока"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "Малък"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "Среден"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "Голям"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "Размазване"
 
@@ -2274,21 +2250,6 @@ msgstr "Следа, която постепенно избледнява"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "Дължина"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "Къса"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "Средна"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "Дълга"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2574,7 +2535,6 @@ msgid "HDR (TV)"
 msgstr "HDR (ТВ)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2679,30 +2639,6 @@ msgstr "Отрязва черните ленти около картината"
 msgid "Back to Normal: {setting}"
 msgstr "Връщане към нормалното: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "Малко повече"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "Повече"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "Много повече"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "Малко по-малко"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "По-малко"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "Много по-малко"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "Яркост"
@@ -2751,22 +2687,6 @@ msgstr "По-светло"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "Цветова температура"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "Малко по-студено"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "По-студено"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "Малко по-топло"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "По-топло"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -4453,6 +4373,10 @@ msgid "Silences Longer Than"
 msgstr "Паузи, по-дълги от"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Чувствителност към глас"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -5042,12 +4966,22 @@ msgstr ""
 "с клавишите със стрелки."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "Един и същ глас във всяка колона"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Моно"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "Използва по-малко процесор, но звукът вече не е стерео"
+msgid "Recommended: the filter works better"
+msgstr "Препоръчително: филтърът работи по-добре"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+"Намалява всеки звук, който не е човешки глас, от шума в лоши записи до "
+"експлозиите, които заглушават диалозите във филмите."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -5076,12 +5010,16 @@ msgid "Cleans the voice better"
 msgstr "Почиства гласа по-добре"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "Само гласове"
+msgid "Mute When No One Speaks"
+msgstr "Заглушаване, когато никой не говори"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "Заглушава музиката и шума, когато никой не говори"
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
+"Заглушава звука, докато никой не говори. 1 запазва тихите гласове; 5 "
+"заглушава повече и може да отреже тихи думи."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5098,10 +5036,6 @@ msgstr "Строго"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "Много строго"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "Чувствителност към глас"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5635,11 +5569,6 @@ msgstr "Студио"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Моно"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Stereo"
 msgstr "Стерео"
 
@@ -5652,12 +5581,12 @@ msgid "Intensity"
 msgstr "Интензитет"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "По-ясен глас: включен"
+msgid "Reduce Background Noise: On"
+msgstr "Намаляване на фоновия шум: включено"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "По-ясен глас: изключен"
+msgid "Reduce Background Noise: Off"
+msgstr "Намаляване на фоновия шум: изключено"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6403,6 +6332,96 @@ msgid ""
 msgstr ""
 "Първо издание на Rust с интерфейс libadwaita, бекенд mpv, хардуерно "
 "декодиране и интеграция с работния плот на BigLinux."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "По-ясен глас"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "Намалява музиката и шума, когато никой не говори"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "По-ясен глас: включен"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "По-ясен глас: изключен"
+
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "Слаба"
+
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "Средна"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "Силна"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "Малък"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "Среден"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "Голям"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "Къса"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "Средна"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "Дълга"
+
+#~ msgid "A little more"
+#~ msgstr "Малко повече"
+
+#~ msgid "More"
+#~ msgstr "Повече"
+
+#~ msgid "Much more"
+#~ msgstr "Много повече"
+
+#~ msgid "A little less"
+#~ msgstr "Малко по-малко"
+
+#~ msgid "Less"
+#~ msgstr "По-малко"
+
+#~ msgid "Much less"
+#~ msgstr "Много по-малко"
+
+#~ msgid "A little cooler"
+#~ msgstr "Малко по-студено"
+
+#~ msgid "Cooler"
+#~ msgstr "По-студено"
+
+#~ msgid "A little warmer"
+#~ msgstr "Малко по-топло"
+
+#~ msgid "Warmer"
+#~ msgstr "По-топло"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "Един и същ глас във всяка колона"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "Използва по-малко процесор, но звукът вече не е стерео"
+
+#~ msgid "Only Voices"
+#~ msgstr "Само гласове"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "Заглушава музиката и шума, когато никой не говори"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "Паузи, по-дълги от"

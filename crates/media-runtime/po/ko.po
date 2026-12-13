@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 01:28-0300\n"
+"POT-Creation-Date: 2026-12-13 13:07-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -288,6 +288,8 @@ msgstr "곡에 저장된 음량 정보를 사용합니다"
 #: crates/big-video-player/src/video/ui/preferences/general.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Off"
 msgstr "끔"
 
@@ -548,7 +550,9 @@ msgstr "곡을 선택하여 시작"
 msgid ""
 "Some of what you chose to reset could not be deleted. The player's log names "
 "each item that stayed."
-msgstr "초기화하도록 선택한 항목 중 일부를 삭제하지 못했습니다. 남은 항목은 플레이어 로그에 기록되어 있습니다."
+msgstr ""
+"초기화하도록 선택한 항목 중 일부를 삭제하지 못했습니다. 남은 항목은 플레이어 "
+"로그에 기록되어 있습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -723,8 +727,8 @@ msgstr "속도"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice"
-msgstr "더 또렷한 목소리"
+msgid "Reduce Background Noise"
+msgstr "배경 잡음 줄이기"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1706,10 +1710,12 @@ msgid "Open the player window maximized"
 msgstr "플레이어 창을 최대화하여 열기"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Increase Speed"
 msgstr "속도 올리기"
 
 #: crates/big-video-player/src/video/keybindings.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Decrease Speed"
 msgstr "속도 낮추기"
 
@@ -2118,21 +2124,6 @@ msgid "Enlarge With"
 msgstr "확대 방식"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Light"
-msgstr "약하게"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Medium"
-msgstr "보통"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "strength"
-msgid "Strong"
-msgstr "강하게"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Improve the Picture"
 msgstr "화질 개선"
 
@@ -2203,21 +2194,6 @@ msgid "Block Size"
 msgstr "블록 크기"
 
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Small"
-msgstr "작게"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Medium"
-msgstr "보통"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "size"
-msgid "Large"
-msgstr "크게"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Blur"
 msgstr "흐림"
 
@@ -2236,21 +2212,6 @@ msgstr "조금씩 사라지는 잔상"
 #: crates/big-video-player/src/video/ui/filters/groups_vf.rs
 msgid "Length"
 msgstr "길이"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Short"
-msgstr "짧게"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Medium"
-msgstr "보통"
-
-#: crates/big-video-player/src/video/ui/filters/groups_vf.rs
-msgctxt "length"
-msgid "Long"
-msgstr "길게"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Toggle favorite"
@@ -2530,7 +2491,6 @@ msgid "HDR (TV)"
 msgstr "HDR (TV)"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/media-runtime/src/audio_effects/equalizer.rs
@@ -2635,30 +2595,6 @@ msgstr "화면 주위의 검은 여백을 잘라 냅니다"
 msgid "Back to Normal: {setting}"
 msgstr "기본값으로 되돌리기: {setting}"
 
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little more"
-msgstr "조금 더"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "More"
-msgstr "더"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much more"
-msgstr "훨씬 더"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "A little less"
-msgstr "조금 덜"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Less"
-msgstr "덜"
-
-#: crates/big-video-player/src/video/ui/media_adjust/level_row.rs
-msgid "Much less"
-msgstr "훨씬 덜"
-
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Brightness"
 msgstr "밝기"
@@ -2707,22 +2643,6 @@ msgstr "더 밝게"
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Color Temperature"
 msgstr "색온도"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little cooler"
-msgstr "조금 차갑게"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Cooler"
-msgstr "차갑게"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "A little warmer"
-msgstr "조금 따뜻하게"
-
-#: crates/big-video-player/src/video/ui/media_adjust/picture.rs
-msgid "Warmer"
-msgstr "따뜻하게"
 
 #: crates/big-video-player/src/video/ui/media_adjust/picture.rs
 msgid "Look"
@@ -4371,6 +4291,10 @@ msgid "Silences Longer Than"
 msgstr "다음보다 긴 무음"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "목소리 감도"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid ""
 "Sensitive keeps quiet or unusual voices and lets more noise and music "
 "through; strict removes more music and may cut faint words."
@@ -4945,12 +4869,22 @@ msgstr ""
 "일 수 있습니다."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Same Voice in Every Speaker"
-msgstr "모든 스피커에서 같은 목소리"
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "모노"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Uses less processor, but the sound is no longer stereo"
-msgstr "프로세서를 덜 사용하지만 소리가 더 이상 스테레오가 아닙니다"
+msgid "Recommended: the filter works better"
+msgstr "권장: 필터가 더 잘 작동함"
+
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid ""
+"Turns down every sound that is not a human voice, from the noise of poor "
+"recordings to explosions that drown out the dialogue in films."
+msgstr ""
+"사람 목소리가 아닌 모든 소리를 줄입니다. 음질이 나쁜 녹음의 잡음부터 영화에"
+"서 대사를 덮는 폭발음까지."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Quality"
@@ -4979,12 +4913,16 @@ msgid "Cleans the voice better"
 msgstr "목소리를 더 깨끗하게 정리함"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Only Voices"
-msgstr "목소리만"
+msgid "Mute When No One Speaks"
+msgstr "말소리가 없을 때 음소거"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Mutes music and noise when nobody is speaking"
-msgstr "아무도 말하지 않을 때 음악과 소음을 끔"
+msgid ""
+"Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and "
+"may cut faint words."
+msgstr ""
+"아무도 말하지 않는 동안 소리를 끕니다. 1은 작은 목소리를 살리고, 5는 더 많이 "
+"끄지만 희미한 말이 잘릴 수 있습니다."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very sensitive"
@@ -5001,10 +4939,6 @@ msgstr "엄격"
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Very strict"
 msgstr "매우 엄격"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Voice Sensitivity"
-msgstr "목소리 감도"
 
 #: crates/media-runtime/src/audio_effects/response_curve.rs
 msgid "Bass"
@@ -5525,11 +5459,6 @@ msgstr "스튜디오"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "모노"
-
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Stereo"
 msgstr "스테레오"
 
@@ -5542,12 +5471,12 @@ msgid "Intensity"
 msgstr "세기"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: On"
-msgstr "더 또렷한 목소리: 켬"
+msgid "Reduce Background Noise: On"
+msgstr "배경 잡음 줄이기: 켬"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Clearer Voice: Off"
-msgstr "더 또렷한 목소리: 끔"
+msgid "Reduce Background Noise: Off"
+msgstr "배경 잡음 줄이기: 끔"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 #, rust-format
@@ -6285,6 +6214,96 @@ msgid ""
 msgstr ""
 "libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
 "Rust 최초 릴리스입니다."
+
+#~ msgid "Clearer Voice"
+#~ msgstr "더 또렷한 목소리"
+
+#~ msgid "Turns music and noise down when nobody is speaking"
+#~ msgstr "아무도 말하지 않을 때 음악과 소음을 줄임"
+
+#~ msgid "Clearer Voice: On"
+#~ msgstr "더 또렷한 목소리: 켬"
+
+#~ msgid "Clearer Voice: Off"
+#~ msgstr "더 또렷한 목소리: 끔"
+
+#~ msgctxt "strength"
+#~ msgid "Light"
+#~ msgstr "약하게"
+
+#~ msgctxt "strength"
+#~ msgid "Medium"
+#~ msgstr "보통"
+
+#~ msgctxt "strength"
+#~ msgid "Strong"
+#~ msgstr "강하게"
+
+#~ msgctxt "size"
+#~ msgid "Small"
+#~ msgstr "작게"
+
+#~ msgctxt "size"
+#~ msgid "Medium"
+#~ msgstr "보통"
+
+#~ msgctxt "size"
+#~ msgid "Large"
+#~ msgstr "크게"
+
+#~ msgctxt "length"
+#~ msgid "Short"
+#~ msgstr "짧게"
+
+#~ msgctxt "length"
+#~ msgid "Medium"
+#~ msgstr "보통"
+
+#~ msgctxt "length"
+#~ msgid "Long"
+#~ msgstr "길게"
+
+#~ msgid "A little more"
+#~ msgstr "조금 더"
+
+#~ msgid "More"
+#~ msgstr "더"
+
+#~ msgid "Much more"
+#~ msgstr "훨씬 더"
+
+#~ msgid "A little less"
+#~ msgstr "조금 덜"
+
+#~ msgid "Less"
+#~ msgstr "덜"
+
+#~ msgid "Much less"
+#~ msgstr "훨씬 덜"
+
+#~ msgid "A little cooler"
+#~ msgstr "조금 차갑게"
+
+#~ msgid "Cooler"
+#~ msgstr "차갑게"
+
+#~ msgid "A little warmer"
+#~ msgstr "조금 따뜻하게"
+
+#~ msgid "Warmer"
+#~ msgstr "따뜻하게"
+
+#~ msgid "Same Voice in Every Speaker"
+#~ msgstr "모든 스피커에서 같은 목소리"
+
+#~ msgid "Uses less processor, but the sound is no longer stereo"
+#~ msgstr "프로세서를 덜 사용하지만 소리가 더 이상 스테레오가 아닙니다"
+
+#~ msgid "Only Voices"
+#~ msgstr "목소리만"
+
+#~ msgid "Mutes music and noise when nobody is speaking"
+#~ msgstr "아무도 말하지 않을 때 음악과 소음을 끔"
 
 #~ msgid "Pauses Longer Than"
 #~ msgstr "다음보다 긴 공백"
