@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:16-0300\n"
+"POT-Creation-Date: 2026-12-23 18:41-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -457,6 +457,7 @@ msgstr "Elimina"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
 #: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
@@ -1187,6 +1188,18 @@ msgstr "La traccia della TV non è più nella coda."
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "Non è stato possibile aprire le playlist. Riprova."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+#, fuzzy
+#| msgid ""
+#| "Could not reach the provider. Check the address and your connection; a "
+#| "saved list stays on screen."
+msgid ""
+"The playlist could not be opened from the internet. Check its address and "
+"your connection."
+msgstr ""
+"Impossibile raggiungere il provider. Controlla l’indirizzo e la connessione; "
+"un elenco salvato resta sullo schermo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 #, fuzzy
@@ -4475,10 +4488,12 @@ msgid "Could not read “{file}” as a sound track: choose another file."
 msgstr "Impossibile leggere “{file}” come traccia audio: scegli un altro file."
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Unmute"
 msgstr "Riattiva audio"
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Mute"
 msgstr "Disattiva audio"
 
@@ -5135,17 +5150,6 @@ msgstr "Immagine regolata"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
-msgid ""
-"Big Audio Converter saves {count} separate file, unless you choose there to "
-"join the segments."
-msgid_plural ""
-"Big Audio Converter saves {count} separate files, unless you choose there to "
-"join the segments."
-msgstr[0] ""
-msgstr[1] ""
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
 msgid "New video: {length}, from {start}–{end}"
 msgstr "Nuovo video: {length}, tratto {start}–{end}"
 
@@ -5175,8 +5179,8 @@ msgstr[1] "Nuovo video: {length}, {count} tagli uniti"
 #, fuzzy, rust-format
 #| msgid "Sound only: {length}, {count} cut joined"
 #| msgid_plural "Sound only: {length}, {count} cuts joined"
-msgid "Sound only: {length}, {count} cut"
-msgid_plural "Sound only: {length}, {count} cuts"
+msgid "Sound only: {length}, {count} cut joined"
+msgid_plural "Sound only: {length}, {count} cuts joined"
 msgstr[0] "Solo audio: {length}, {count} taglio unito"
 msgstr[1] "Solo audio: {length}, {count} tagli uniti"
 
@@ -5847,6 +5851,16 @@ msgid "The controls drive the TV again, and the player pauses."
 msgstr "I controlli comandano di nuovo la TV e il lettore va in pausa."
 
 #: crates/media-runtime/src/converter_handoff.rs
+msgid "Could not launch the converter"
+msgstr "Impossibile avviare il convertitore"
+
+#: crates/media-runtime/src/converter_handoff.rs
+msgid ""
+"This version of Big Audio Converter does not join the cuts by itself. Choose "
+"there to join the segments, or update it."
+msgstr ""
+
+#: crates/media-runtime/src/converter_handoff.rs
 msgid ""
 "Big Video Converter cannot open this video: its name, or the name of a "
 "folder that holds it, uses an older text encoding. Rename it, then try again."
@@ -5858,10 +5872,6 @@ msgstr ""
 #: crates/media-runtime/src/converter_handoff.rs
 msgid "Could not hand the video to the converter"
 msgstr "Impossibile passare il video al convertitore"
-
-#: crates/media-runtime/src/converter_handoff.rs
-msgid "Could not launch the converter"
-msgstr "Impossibile avviare il convertitore"
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -6104,16 +6114,42 @@ msgid "Start Timer"
 msgstr "Avvia timer"
 
 #: crates/media-runtime/src/sleep_timer.rs
-msgid "Sleep timer: closing player"
-msgstr "Timer di spegnimento: chiusura del lettore"
+#, rust-format
+msgid "The computer will suspend in {seconds} second"
+msgid_plural "The computer will suspend in {seconds} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/media-runtime/src/sleep_timer.rs
+#, rust-format
+msgid "The computer will shut down in {seconds} second"
+msgid_plural "The computer will shut down in {seconds} seconds"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "Timer di spegnimento: sospensione del computer"
 
 #: crates/media-runtime/src/sleep_timer.rs
+#, fuzzy, rust-format
+#| msgid "Could not launch the converter"
+msgid "Could not suspend the computer: {error}"
+msgstr "Impossibile avviare il convertitore"
+
+#: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "Timer di spegnimento: arresto in corso"
+
+#: crates/media-runtime/src/sleep_timer.rs
+#, fuzzy, rust-format
+#| msgid "Could not launch the converter"
+msgid "Could not shut down the computer: {error}"
+msgstr "Impossibile avviare il convertitore"
+
+#: crates/media-runtime/src/sleep_timer.rs
+msgid "Sleep timer: closing player"
+msgstr "Timer di spegnimento: chiusura del lettore"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: playback paused"
