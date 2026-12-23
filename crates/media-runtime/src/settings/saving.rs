@@ -177,14 +177,17 @@ pub fn bind_write_drain_with_unsaved(
                 window.present();
                 return glib::Propagation::Stop;
             }
-            if big_media_data::background::pending() > 0 {
-                deciding.set(true);
-                wait_for_pending_work(window, &deciding);
-                return glib::Propagation::Stop;
-            }
-            if discard.replace(false) || !(unsaved_changes() || extra_unsaved()) {
-                set_quitting(false);
-                return glib::Propagation::Proceed;
+            match close_step(&discard, &*extra_unsaved) {
+                CloseStep::Close => {
+                    set_quitting(false);
+                    return glib::Propagation::Proceed;
+                }
+                CloseStep::WaitForWork => {
+                    deciding.set(true);
+                    wait_for_pending_work(window, &deciding);
+                    return glib::Propagation::Stop;
+                }
+                CloseStep::AskToDiscard => {}
             }
             deciding.set(true);
             let weak = window.downgrade();
@@ -204,6 +207,25 @@ pub fn bind_write_drain_with_unsaved(
             glib::Propagation::Stop
         });
     });
+}
+
+#[derive(Debug, PartialEq)]
+enum CloseStep {
+    WaitForWork,
+    AskToDiscard,
+    Close,
+}
+
+/// What a close has to do first. `discard` is the person's consent to lose the
+/// unsaved changes, spent by the close it allows.
+fn close_step(discard: &Cell<bool>, extra_unsaved: &dyn Fn() -> bool) -> CloseStep {
+    if big_media_data::background::pending() > 0 {
+        CloseStep::WaitForWork
+    } else if discard.replace(false) || !(unsaved_changes() || extra_unsaved()) {
+        CloseStep::Close
+    } else {
+        CloseStep::AskToDiscard
+    }
 }
 
 /// Close `window` once the pending saves are done. A wait longer than
@@ -426,14 +448,103 @@ mod tests {
     }
 
     fn iterate_until(done: impl Fn() -> bool) {
-        let context = glib::MainContext::default();
+        iterate_context_until(&glib::MainContext::default(), done);
+    }
+
+    /// The step once the pending jobs of other tests are done.
+    fn settled_step(discard: &Cell<bool>, extra_unsaved: &dyn Fn() -> bool) -> CloseStep {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            let step = close_step(discard, extra_unsaved);
+            if step != CloseStep::WaitForWork || Instant::now() > deadline {
+                return step;
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    #[test]
+    fn close_waits_for_pending_work() {
+        let export = big_media_data::background::track_operation();
+        let discard = Cell::new(true);
+        assert_eq!(close_step(&discard, &|| false), CloseStep::WaitForWork);
+        assert!(discard.get(), "the wait does not spend the consent");
+        drop(export);
+        assert_eq!(settled_step(&discard, &|| true), CloseStep::Close);
+    }
+
+    #[test]
+    fn close_asks_about_unsaved_changes() {
+        let discard = Cell::new(false);
+        assert_eq!(settled_step(&discard, &|| true), CloseStep::AskToDiscard);
+        let document = unsaved_document();
+        assert_eq!(settled_step(&discard, &|| false), CloseStep::AskToDiscard);
+        discard.set(true);
+        assert_eq!(settled_step(&discard, &|| false), CloseStep::Close);
+        assert_eq!(settled_step(&discard, &|| false), CloseStep::AskToDiscard);
+        drop(document);
+    }
+
+    /// Run `test` with a main context of its own.
+    fn with_context(test: impl FnOnce(&glib::MainContext)) {
+        let context = glib::MainContext::new();
+        context
+            .with_thread_default(|| test(&context))
+            .expect("a new context has no owner");
+    }
+
+    fn iterate_context_until(context: &glib::MainContext, done: impl Fn() -> bool) {
         let deadline = Instant::now() + Duration::from_secs(10);
         while !done() {
             assert!(Instant::now() < deadline, "nothing happened in 10 s");
             if !context.iteration(false) {
-                std::thread::sleep(Duration::from_millis(5));
+                std::thread::sleep(Duration::from_millis(2));
             }
         }
+    }
+
+    #[test]
+    fn system_action_waits_for_pending_work() {
+        with_context(|context| {
+            let export = big_media_data::background::track_operation();
+            let ran = Rc::new(Cell::new(false));
+            let action = ran.clone();
+            after_writes_inner(Box::new(move || action.set(true)), false);
+            while context.iteration(false) {}
+            assert!(!ran.get(), "ran beside an export");
+            drop(export);
+            iterate_context_until(context, || ran.get());
+        });
+    }
+
+    /// Without a window to ask over, unsaved changes refuse the action.
+    #[test]
+    fn unsaved_changes_refuse_system_action() {
+        with_context(|context| {
+            let document = unsaved_document();
+            let ran = Rc::new(Cell::new(false));
+            let action = ran.clone();
+            after_writes(move || action.set(true));
+            iterate_context_until(context, || Rc::strong_count(&ran) == 1);
+            assert!(!ran.get(), "ran with unsaved changes");
+            drop(document);
+        });
+    }
+
+    #[test]
+    fn panicking_task_reports_failure() {
+        with_context(|context| {
+            let outcome = Rc::new(RefCell::new(None));
+            let told = outcome.clone();
+            acknowledged_task(
+                false,
+                || -> std::io::Result<()> { panic!("disk") },
+                move |result| *told.borrow_mut() = Some(result),
+            );
+            iterate_context_until(context, || outcome.borrow().is_some());
+            let error = outcome.take().unwrap().unwrap_err();
+            assert!(error.to_string().contains("interrupted"), "{error}");
+        });
     }
 
     /// A player window hidden to the tray, bound to the close checks.
