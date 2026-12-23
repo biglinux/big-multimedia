@@ -40,21 +40,14 @@ thread_local! {
     /// While the icon is on: whether a tray host shows it.
     static TRAY_SHOWN: std::cell::RefCell<Option<std::rc::Rc<std::cell::Cell<bool>>>> =
         const { std::cell::RefCell::new(None) };
-    /// The person asked to quit: the close that follows ends the player.
-    static QUITTING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Whether closing the window should hide it to the tray instead: the icon
 /// is on, a tray host shows it (without one the window could not come back),
 /// and no quit was asked for.
 pub(crate) fn close_hides_window() -> bool {
-    !QUITTING.get()
+    !crate::settings::saving::quitting()
         && TRAY_SHOWN.with_borrow(|shown| shown.as_ref().is_some_and(|shown| shown.get()))
-}
-
-/// The next close ends the player even with the tray icon on.
-pub(super) fn mark_quitting() {
-    QUITTING.set(true);
 }
 
 /// The tray icon, when the setting is on; its menu offers Pause while
@@ -162,7 +155,7 @@ mod tests {
         );
         shown.set(true);
         assert!(close_hides_window());
-        mark_quitting();
+        crate::settings::saving::set_quitting(true);
         assert!(!close_hides_window(), "Quit ends the player");
     }
 
