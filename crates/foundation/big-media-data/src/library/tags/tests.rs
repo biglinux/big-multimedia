@@ -501,13 +501,35 @@ fn song_that_would_lose_something_is_refused() {
     let at = bytes.windows(6).position(|w| w == b"Selo A").unwrap();
     bytes[at + 5] = 0xe9;
     fs::write(&wav, bytes).unwrap();
-    for path in [wma, fragmented, tta, wav] {
+    // An ID3v2.2 frame no later version has a place for: its name and size
+    // take three bytes each.
+    let old_frames = b"ID3\x02\0\0\0\0\0\x0bXYZ\0\0\x05\0kept";
+    let old_id3 = mp3_with(dir.path(), "a.mp3", old_frames);
+    // ffmpeg writes an underscore in the place of the space.
+    let mka = song(dir.path(), "a.mka", &["-c:a", "flac"]);
+    let mut bytes = fs::read(&mka).unwrap();
+    let at = bytes.windows(7).position(|w| w == b"OWN_KEY").unwrap();
+    bytes[at + 3] = b' ';
+    fs::write(&mka, bytes).unwrap();
+    for path in [wma, fragmented, tta, wav, old_id3, mka] {
         let before = fs::read(&path).unwrap();
         let long = "Um título mais comprido do que o antigo".repeat(40);
         let saved = edit(&path, TagField::Album, &long);
         assert!(saved.is_err(), "{path:?}");
         assert_eq!(fs::read(&path).unwrap(), before, "{path:?}");
     }
+}
+
+/// A byte order mark, as a paste may bring, is lost on the way back from
+/// ID3v2.3 text.
+#[test]
+#[cfg_attr(miri, ignore)]
+fn text_that_reads_back_otherwise_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "old.mp3", &["-id3v2_version", "3"]);
+    let before = fs::read(&path).unwrap();
+    assert!(edit(&path, TagField::Title, "\u{feff}Novo").is_err());
+    assert_eq!(fs::read(&path).unwrap(), before);
 }
 
 #[test]
