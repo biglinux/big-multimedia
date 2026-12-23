@@ -55,7 +55,7 @@ pub struct OffloadRenderer {
 
 impl OffloadRenderer {
     /// `None` when GL context creation fails, GL fns are missing, or the driver
-    /// is proprietary NVIDIA and offload is not `forced`.
+    /// is proprietary NVIDIA or draws on the CPU and offload is not `forced`.
     pub fn try_new(display: &gdk::Display, forced: bool) -> Option<Self> {
         let gl_context = display
             .create_gl_context()
@@ -515,27 +515,34 @@ fn opaque_fourcc(fourcc: u32) -> u32 {
 
 /// Whether offload may go on `driver`, logging a refusal or its override.
 fn driver_allows_offload(driver: &GlDriver, forced: bool) -> bool {
-    let proprietary_nvidia = is_proprietary_nvidia(&driver.vendor, &driver.renderer);
-    if proprietary_nvidia && !forced {
-        info!(
-            "Offload disabled for GL {} / {} because NVIDIA's proprietary \
-             GdkGLTexture/GraphicsOffload path grows GPU memory during \
-             resize; using GtkGLArea fallback",
-            driver.vendor, driver.renderer
-        );
-        return false;
-    }
-    if proprietary_nvidia {
+    let reason = if is_proprietary_nvidia(&driver.vendor, &driver.renderer) {
+        "NVIDIA's proprietary GdkGLTexture/GraphicsOffload path grows GPU memory during resize"
+    } else if is_software_renderer(&driver.renderer) {
+        "a frame drawn on the CPU gets no plane, and the picture can stop once it fills the screen"
+    } else {
+        return true;
+    };
+    let GlDriver {
+        vendor, renderer, ..
+    } = driver;
+    if forced {
         warn!(
-            "Offload forced by {} on GL {} / {}, where it is refused because \
-             NVIDIA's proprietary GdkGLTexture/GraphicsOffload path grows GPU \
-             memory during resize",
+            "Offload forced by {} on GL {vendor} / {renderer}, where it is refused because {reason}",
             backend::FORCE_GRAPHICS_OFFLOAD,
-            driver.vendor,
-            driver.renderer
+        );
+    } else {
+        info!(
+            "Offload disabled for GL {vendor} / {renderer} because {reason}; using GtkGLArea fallback"
         );
     }
-    true
+    forced
+}
+
+/// Whether Mesa draws on the CPU, directly or through zink on lavapipe.
+fn is_software_renderer(renderer: &str) -> bool {
+    ["llvmpipe", "softpipe"]
+        .iter()
+        .any(|name| renderer.contains(name))
 }
 
 impl Drop for OffloadRenderer {
@@ -584,22 +591,24 @@ mod tests {
     }
 
     #[test]
-    fn force_overrides_nvidia_refusal() {
-        for (vendor, forced, permitted) in [
-            ("Intel", false, true),
-            ("Intel", true, true),
-            ("NVIDIA Corporation", false, false),
-            ("NVIDIA Corporation", true, true),
+    fn force_overrides_driver_refusals() {
+        for (vendor, renderer, forced, permitted) in [
+            ("Intel", "Mesa Intel(R) Graphics (ARL)", false, true),
+            ("Intel", "Mesa Intel(R) Graphics (ARL)", true, true),
+            ("NVIDIA Corporation", "", false, false),
+            ("NVIDIA Corporation", "", true, true),
+            ("Mesa", "llvmpipe (LLVM 23.1.4, 256 bits)", false, false),
+            ("Mesa", "llvmpipe (LLVM 23.1.4, 256 bits)", true, true),
         ] {
             let driver = super::GlDriver {
                 vendor: vendor.to_owned(),
-                renderer: String::new(),
+                renderer: renderer.to_owned(),
                 version: String::new(),
             };
             assert_eq!(
                 super::driver_allows_offload(&driver, forced),
                 permitted,
-                "GL vendor {vendor}, forced {forced}"
+                "GL {vendor} / {renderer}, forced {forced}"
             );
         }
     }
