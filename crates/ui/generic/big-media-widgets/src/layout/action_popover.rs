@@ -114,16 +114,22 @@ pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActio
     root.set_valign(gtk::Align::Center);
     root.append(&button);
     let popover = build_flat_action_popover(&button, &spec.items);
-    name_list_rows(&popover, &spec.items);
+    wire_list_rows(&popover, &spec.items);
     attach_popover_to_button_with_parent(&root, &button, &popover);
     BigActionPopoverButton { root, popover }
 }
 
-/// Name the list rows the menu buttons sit in, which take the keyboard first.
-fn name_list_rows(popover: &gtk::Popover, items: &[BigMenuActionItem]) {
-    let Some(list) = popover.child() else {
+/// Name the list rows the menu buttons sit in, which take the keyboard first,
+/// and have each press its button.
+fn wire_list_rows(popover: &gtk::Popover, items: &[BigMenuActionItem]) {
+    let Some(list) = popover.child().and_downcast::<gtk::ListBox>() else {
         return;
     };
+    list.connect_row_activated(|_, row| {
+        if let Some(button) = row.child().and_downcast::<gtk::Button>() {
+            button.emit_clicked();
+        }
+    });
     for (row, item) in big_gtk_kit::widget_tree::children(&list).zip(items) {
         row.update_property(&[gtk::accessible::Property::Label(&item.label)]);
     }
@@ -197,6 +203,31 @@ fn return_focus_on_escape(button: &gtk::Button, popover: &gtk::Popover) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn activated_row_runs_its_action() {
+        gtk::init().unwrap();
+        let window = gtk::Window::new();
+        let ran = Rc::new(Cell::new(false));
+        let action = gio::SimpleAction::new("open", None);
+        action.connect_activate({
+            let ran = ran.clone();
+            move |_, _| ran.set(true)
+        });
+        let group = gio::SimpleActionGroup::new();
+        group.add_action(&action);
+        window.insert_action_group("test", Some(&group));
+        let item = BigMenuActionItem::new("Open", "test.open");
+        let menu =
+            build_flat_action_popover_button(&BigHamburgerMenuSpec::new("Menu").items([item]));
+        window.set_child(Some(&menu.root));
+        let list = menu.popover.child().and_downcast::<gtk::ListBox>().unwrap();
+        let row = list.row_at_index(0).unwrap();
+        list.emit_by_name::<()>("row-activated", &[&row]);
+        assert!(ran.get());
+        window.destroy();
+    }
 
     #[test]
     fn hamburger_spec_defaults_to_open_menu_icon() {
