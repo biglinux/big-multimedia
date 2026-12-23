@@ -40,7 +40,9 @@ fn build_player_window(
     // the icon brings it back, and its Quit (or Ctrl+Q) ends the player.
     // Connected here, before any other close handler, so it decides first.
     window.connect_close_request(|window| {
-        if audio::ui::audio_shell::close_hides_window() {
+        if audio::ui::audio_shell::close_hides_window(crate::settings::saving::quitting(
+            window.upcast_ref(),
+        )) {
             window.set_visible(false);
             return gtk::glib::Propagation::Stop;
         }

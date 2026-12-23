@@ -471,6 +471,22 @@ mod tests {
     }
 
     #[test]
+    fn application_actions_are_installed() {
+        use gtk::prelude::*;
+
+        let app = gtk::Application::new(Some("br.com.biglinux.ActionsTest"), Default::default());
+        let about = AboutDialogConfig {
+            app_name: "Player",
+            app_icon: "player",
+            comments: "",
+            credits: None,
+        };
+        install_app_actions(&app, about);
+        assert!(app.lookup_action("quit").is_some());
+        assert!(app.lookup_action("about").is_some());
+    }
+
+    #[test]
     fn strip_icon_kde_layout() {
         assert_eq!(
             strip_icon_from_layout("icon:minimize,maximize,close"),
