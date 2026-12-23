@@ -4,7 +4,8 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use big_media_components::text::decimal_text;
+use big_media_components::text::ptext;
+use big_media_components::time::{parse_playback_time, playback_time_hundredths};
 use big_media_data::i18n::i18n;
 use big_media_widgets::input::preference_cards::BigSpinRange;
 use big_media_widgets::input::spin_button::{BigSpinRow, BigSpinRowSpec};
@@ -94,20 +95,28 @@ fn cut_range_group(
         let row = BigSpinRow::new(
             BigSpinRowSpec::new(title, value, range)
                 .digits(2)
-                .width_chars(7),
+                .width_chars(11),
         );
-        // GTK writes decimals in the C numeric locale the players run with.
+        row.spin()
+            .connect_input(|spin| Some(parse_playback_time(&spin.text()).ok_or(())));
         row.spin().connect_output(|spin| {
-            spin.set_text(&decimal_text(spin.value(), spin.digits() as usize));
+            let text = playback_time_hundredths(spin.value())
+                .replace('.', &ptext("decimal separator", "."));
+            if spin.text() != text {
+                spin.set_text(&text);
+            }
+            spin.update_property(&[gtk::accessible::Property::ValueText(&text)]);
             glib::Propagation::Stop
         });
+        // The first text was written before the row's own format was set.
+        row.spin().update();
         row.row()
             .add_suffix(&playhead_button(&playhead, row.spin()));
         group.add(row.row());
         row.spin().clone()
     };
-    let start_spin = time_row(i18n("Start (seconds)"), cut.start);
-    let end_spin = time_row(i18n("End (seconds)"), cut.end);
+    let start_spin = time_row(i18n("Start"), cut.start);
+    let end_spin = time_row(i18n("End"), cut.end);
     (group, start_spin, end_spin)
 }
 
@@ -134,7 +143,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn cut_times_keep_their_decimal_comma() {
+    fn cut_times_read_and_write_clock_time() {
         gtk::init().expect("isolated GTK session");
         adw::init().expect("libadwaita");
         big_media_components::install_media_components_translator(|message| match message {
@@ -144,18 +153,22 @@ mod tests {
         let cut = Cut {
             id: 1,
             start: 5.0,
-            end: 9.25,
+            end: 3909.25,
         };
-        let (_group, start, end) = cut_range_group(cut, 60.0, Rc::new(|| 0.0));
+        let (_group, start, end) = cut_range_group(cut, 4000.0, Rc::new(|| 0.0));
         assert_eq!(
             (start.text().as_str(), end.text().as_str()),
-            ("5,00", "9,25")
+            ("0:05,00", "1:05:09,25")
         );
-        for typed in ["1,5", "", "abc", "61"] {
+        assert_eq!(end.value(), 3909.25);
+        for typed in ["1:01,5", "", "abc", "0:61", "1:10:00"] {
             start.set_text(typed);
             start.update();
-            assert_eq!(start.value(), 1.5, "{typed:?}");
+            assert_eq!(start.value(), 61.5, "{typed:?}");
         }
-        assert_eq!(start.text(), "1,50");
+        assert_eq!(start.text(), "1:01,50");
+        start.set_text("75");
+        start.update();
+        assert_eq!(start.text(), "1:15,00");
     }
 }
