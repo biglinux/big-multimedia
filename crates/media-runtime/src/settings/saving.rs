@@ -284,71 +284,120 @@ fn close_step(discard: &Cell<bool>, extra_unsaved: &dyn Fn() -> bool) -> CloseSt
     }
 }
 
-/// Close `window` once the pending saves are done. A wait longer than
-/// [`SHORT_WAIT`] is told to the person, who may keep the window open.
+/// Close `window` once the pending work is done, unless the person keeps it
+/// open.
 fn wait_for_pending_work(window: &gtk::Window, closing: &Rc<Closing>) {
-    let (wake, changes) = async_channel::bounded(1);
-    let answer = wake.clone();
-    let kept = Rc::new(Cell::new(false));
-    let watch = big_media_data::background::watch(move || {
-        let _ = wake.try_send(());
-    });
     let weak = window.downgrade();
     let closing = closing.clone();
     let hold = window.application().map(|app| app.hold());
     glib::spawn_future_local(async move {
-        let _watch = watch;
         let _hold = hold;
-        let done = async {
-            while !kept.get() && big_media_data::background::pending() != 0 {
-                let _ = changes.recv().await;
-            }
-        };
-        let mut done = std::pin::pin!(done);
-        let mut dialog = None;
-        if glib::future_with_timeout(SHORT_WAIT, done.as_mut())
-            .await
-            .is_err()
-        {
-            dialog = weak.upgrade().map(|window| {
-                let (kept, closing) = (kept.clone(), closing.clone());
-                pending_work_dialog(&window, move || {
-                    if !kept.replace(true) {
-                        closing.reset();
-                        let _ = answer.try_send(());
-                    }
-                })
-            });
-            done.await;
+        let kept = closing.clone();
+        if !work_done(|| weak.upgrade(), move || kept.reset()).await {
+            return;
         }
-        if !kept.replace(true) {
-            closing.deciding.set(false);
-            if let Some(dialog) = dialog {
-                dialog.close();
-            }
-            if let Some(window) = weak.upgrade() {
-                window.close();
-            }
+        closing.deciding.set(false);
+        if let Some(window) = weak.upgrade() {
+            window.close();
         }
     });
 }
 
-/// Say over `window` that saves are finishing; `closed` runs when the dialog
-/// closes, which Keep Open does.
+/// How the wait of [`work_done`] ended.
+#[derive(Clone, Copy)]
+enum WaitEnd {
+    KeepOpen,
+    CancelDownloads,
+    WorkDone,
+}
+
+/// Wait until no work is pending. A wait longer than [`SHORT_WAIT`] is told
+/// over `window`, where there is one; choosing Keep Open there calls `keep_open`
+/// and returns false.
+async fn work_done(
+    window: impl Fn() -> Option<gtk::Window>,
+    keep_open: impl Fn() + 'static,
+) -> bool {
+    let (wake, changes) = async_channel::bounded(1);
+    let answered = wake.clone();
+    let _watch = big_media_data::background::watch(move || {
+        let _ = wake.try_send(());
+    });
+    let end = Rc::new(Cell::new(None));
+    let keep_open = Rc::new(keep_open);
+    let settled = async || {
+        while end.get().is_none() && big_media_data::background::pending() != 0 {
+            let _ = changes.recv().await;
+        }
+    };
+    while glib::future_with_timeout(SHORT_WAIT, settled())
+        .await
+        .is_err()
+    {
+        let dialog = window().map(|window| {
+            let (end, keep_open, answered) = (end.clone(), keep_open.clone(), answered.clone());
+            pending_work_dialog(&window, move |answer| {
+                if end.get().is_some() {
+                    return;
+                }
+                end.set(Some(answer));
+                if matches!(answer, WaitEnd::KeepOpen) {
+                    keep_open();
+                }
+                let _ = answered.try_send(());
+            })
+        });
+        settled().await;
+        match end.replace(Some(WaitEnd::WorkDone)) {
+            Some(WaitEnd::KeepOpen) => return false,
+            Some(WaitEnd::CancelDownloads) => {
+                end.set(None);
+                big_media_data::background::cancel_downloads();
+            }
+            Some(WaitEnd::WorkDone) | None => {
+                if let Some(dialog) = dialog {
+                    dialog.close();
+                }
+                return true;
+            }
+        }
+    }
+    true
+}
+
+/// Say over `window` what is finishing, with a way to cancel the downloads
+/// when there are any; `answered` runs when the dialog closes.
 fn pending_work_dialog(
     window: &gtk::Window,
-    closed: impl Fn() + 'static,
+    answered: impl Fn(WaitEnd) + 'static,
 ) -> big_gtk_kit::alert::Alert {
-    let body = i18n(
-        "Saves and exports are still finishing. The window will close afterwards. Keeping it open does not cancel those operations.",
-    );
+    const CANCEL_DOWNLOADS: &str = "cancel-downloads";
+    let downloading = big_media_data::background::downloading();
+    let body = if downloading {
+        i18n(
+            "Episodes are still downloading, and the player waits for them to finish. Canceling deletes the unfinished files.",
+        )
+    } else {
+        i18n(
+            "Saves and exports are still finishing. The window will close afterwards. Keeping it open does not cancel those operations.",
+        )
+    };
     let dialog = big_gtk_kit::alert::Alert::builder(Some(window))
         .heading(i18n("Finishing Pending Work"))
         .body(body)
         .build();
+    if downloading {
+        dialog.add_response(CANCEL_DOWNLOADS, &i18n("Cancel Downloads"));
+    }
     dialog.add_response("keep", &i18n("Keep Open"));
     dialog.set_close_response("keep");
-    dialog.connect_response(None, move |_, _| closed());
+    dialog.connect_response(None, move |_, response| {
+        answered(if response == CANCEL_DOWNLOADS {
+            WaitEnd::CancelDownloads
+        } else {
+            WaitEnd::KeepOpen
+        });
+    });
     window.present();
     dialog.present();
     dialog
@@ -452,27 +501,31 @@ pub fn document_status(
 }
 
 /// Drain normal system actions and ask before leaving unconfirmed local edits.
+/// Downloads can take long, so waiting for them is told over the open window,
+/// where Keep Open drops the action.
 /// Forced termination and hosts bypassing this helper are outside this contract.
 pub fn after_writes(action: impl FnOnce() + 'static) {
     after_writes_inner(Box::new(action), true);
 }
 fn after_writes_inner(action: Box<dyn FnOnce()>, confirm: bool) {
     let hold = gio::Application::default().map(|app| app.hold());
-    let (wake, changes) = async_channel::bounded(1);
-    let watch = big_media_data::background::watch(move || {
-        let _ = wake.try_send(());
-    });
+    let active_window = || {
+        gio::Application::default()
+            .and_downcast::<gtk::Application>()
+            .and_then(|app| app.active_window())
+    };
     glib::spawn_future_local(async move {
         let _hold = hold;
-        while big_media_data::background::pending() != 0 {
-            let _ = changes.recv().await;
+        let told_over = || {
+            big_media_data::background::downloading()
+                .then(active_window)
+                .flatten()
+        };
+        if !work_done(told_over, || {}).await {
+            return;
         }
-        drop(watch);
         if confirm && unsaved_changes() {
-            let parent = gio::Application::default()
-                .and_downcast::<gtk::Application>()
-                .and_then(|app| app.active_window());
-            if let Some(parent) = parent {
+            if let Some(parent) = active_window() {
                 ask_to_discard(&parent, move |discard| {
                     if discard {
                         after_writes_inner(action, false);
@@ -727,6 +780,29 @@ mod tests {
         app.activate_action("about", None);
         iterate_until(|| window.visible_dialog().is_some_and(|open| open.is_mapped()));
         app.activate_action("quit", None);
+        iterate_until(|| app.windows().is_empty());
+    }
+
+    /// Canceling from the close dialog closes the window once the download
+    /// has stopped.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn close_cancels_downloads_when_asked() {
+        let (app, window) = hidden_window();
+        window.present();
+        let (stop, stopped) = async_channel::bounded(1);
+        let download = big_media_data::background::track_download(move || {
+            let _ = stop.try_send(());
+        });
+        window.close();
+        iterate_until(|| asked(&window).is_some());
+        press(asked(&window).unwrap().upcast_ref(), "Cancel Downloads");
+        iterate_until(|| stopped.try_recv().is_ok());
+        assert!(
+            !app.windows().is_empty(),
+            "closed before the download ended"
+        );
+        drop(download);
         iterate_until(|| app.windows().is_empty());
     }
 

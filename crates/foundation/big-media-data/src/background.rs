@@ -3,7 +3,7 @@
 //! permission to silently drop a save. Jobs finish even if a widget disappears.
 use std::io;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Mutex, OnceLock, PoisonError, mpsc};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError, mpsc};
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 /// Number of admitted persistence jobs (including queued jobs).
 pub fn pending() -> usize {
@@ -55,13 +55,59 @@ pub fn changed() {
 /// externally scheduled operation owns durable work. This does not spawn work;
 /// callers must enforce their own admission limit before obtaining this guard.
 pub struct OperationGuard {
+    download: Option<u64>,
     _ticket: Ticket,
+}
+
+impl Drop for OperationGuard {
+    fn drop(&mut self) {
+        if let Some(id) = self.download {
+            downloads().retain(|(known, _)| *known != id);
+        }
+    }
+}
+
+type OnCancel = Box<dyn Fn() + Send + Sync>;
+static DOWNLOADS: Mutex<Vec<(u64, OnCancel)>> = Mutex::new(Vec::new());
+static NEXT_DOWNLOAD: AtomicU64 = AtomicU64::new(0);
+
+fn downloads() -> MutexGuard<'static, Vec<(u64, OnCancel)>> {
+    DOWNLOADS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 /// Track an admitted scan/export running on another executor until its RAII
 /// guard is dropped. Forced process termination remains outside this contract.
 pub fn track_operation() -> OperationGuard {
     ACTIVE.fetch_add(1, Ordering::Release);
-    OperationGuard { _ticket: Ticket }
+    OperationGuard {
+        download: None,
+        _ticket: Ticket,
+    }
+}
+
+/// Track a download, waiting or running, as [`track_operation`] does. Unlike
+/// a save it can take hours, so a close may end it: `cancel` asks it to stop,
+/// and must neither block nor call into this module.
+pub fn track_download(cancel: impl Fn() + Send + Sync + 'static) -> OperationGuard {
+    ACTIVE.fetch_add(1, Ordering::Release);
+    let id = NEXT_DOWNLOAD.fetch_add(1, Ordering::Relaxed);
+    downloads().push((id, Box::new(cancel)));
+    OperationGuard {
+        download: Some(id),
+        _ticket: Ticket,
+    }
+}
+
+/// Whether a download nobody asked to stop through [`cancel_downloads`] is
+/// still tracked.
+pub fn downloading() -> bool {
+    !downloads().is_empty()
+}
+
+/// Ask every tracked download to stop. Each stays [`pending`] until it has.
+pub fn cancel_downloads() {
+    for (_, cancel) in downloads().drain(..) {
+        cancel();
+    }
 }
 
 struct Ticket;
@@ -140,6 +186,26 @@ fn admit(lane: &'static Lane, name: &'static str, capacity: usize, job: Job) -> 
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn canceled_download_stays_pending() {
+        let asked = std::sync::Arc::new(AtomicUsize::new(0));
+        let counted = asked.clone();
+        let track = move || {
+            let counted = counted.clone();
+            track_download(move || {
+                counted.fetch_add(1, Ordering::Relaxed);
+            })
+        };
+        drop(track());
+        assert!(!downloading(), "a finished download is forgotten");
+        let running = track();
+        assert!(downloading());
+        cancel_downloads();
+        assert_eq!(asked.load(Ordering::Relaxed), 1);
+        assert!(!downloading() && pending() > 0);
+        drop(running);
+    }
 
     #[test]
     fn watch_hears_admission_and_completion_until_dropped() {

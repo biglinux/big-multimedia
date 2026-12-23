@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:02-0300\n"
+"POT-Creation-Date: 2026-12-23 11:17-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4588,6 +4588,7 @@ msgid "Delete {cut}"
 msgstr "Excluir {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start"
 msgstr "Início"
 
@@ -4602,6 +4603,7 @@ msgid "Start of {cut}: one frame later"
 msgstr "Início de {cut}: um quadro depois"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "End"
 msgstr "Fim"
 
@@ -5573,6 +5575,14 @@ msgstr ""
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
+"Episodes are still downloading, and the player waits for them to finish. "
+"Canceling deletes the unfinished files."
+msgstr ""
+"Ainda há episódios sendo baixados, e o reprodutor espera que terminem. "
+"Cancelar exclui os arquivos incompletos."
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
 msgstr ""
@@ -5582,6 +5592,10 @@ msgstr ""
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Finishing Pending Work"
 msgstr "Concluindo as operações pendentes"
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Cancel Downloads"
+msgstr "Cancelar downloads"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Keep Open"
@@ -5613,6 +5627,7 @@ msgid "Press the desired key combination…"
 msgstr "Pressione a combinação de teclas desejada…"
 
 #: crates/media-runtime/src/shortcut_capture.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Waiting…"
 msgstr "Aguardando…"
 
@@ -5782,6 +5797,7 @@ msgid "No sound"
 msgstr "Sem som"
 
 #: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr ","
@@ -5972,14 +5988,6 @@ msgid "Use the clock buttons to copy the current playback position"
 msgstr "Use os botões de relógio para copiar a posição de reprodução atual"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start (seconds)"
-msgstr "Início (segundos)"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End (seconds)"
-msgstr "Fim (segundos)"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Use current playback position"
 msgstr "Usar posição de reprodução atual"
 
@@ -5996,12 +6004,12 @@ msgid "Hide downloads panel"
 msgstr "Ocultar painel de downloads"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
-msgstr "Cancelar download"
-
-#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr "Cancelado"
+
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancel download"
+msgstr "Cancelar download"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Complete"
@@ -6558,6 +6566,12 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Start (seconds)"
+#~ msgstr "Início (segundos)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "Fim (segundos)"
 
 #~ msgid ""
 #~ "Could not reach the provider. Check the address and your connection; a "
