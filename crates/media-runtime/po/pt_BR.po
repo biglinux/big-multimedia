@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 09:53-0300\n"
+"POT-Creation-Date: 2026-12-23 10:00-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -644,6 +644,10 @@ msgid "No song appears twice in the queue."
 msgstr "Nenhuma música aparece duas vezes na fila."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+msgid "The tags could not be saved. The file was not changed."
+msgstr "Não foi possível salvar as tags. O arquivo não foi alterado."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The playlist could not be saved."
 msgstr "Não foi possível salvar a playlist."
 
@@ -1203,6 +1207,14 @@ msgid "Track Info"
 msgstr "Informações da faixa"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
+msgstr "Digite um ano, como 1975, ou uma data, como 1975-10-31"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a number, such as 3, or 3/12"
+msgstr "Digite um número, como 3, ou 3/12"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Title"
@@ -1229,6 +1241,10 @@ msgstr "Informações do arquivo"
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Metadata"
 msgstr "Metadados"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "The tags of this file could not be read."
+msgstr "Não foi possível ler as tags deste arquivo."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"

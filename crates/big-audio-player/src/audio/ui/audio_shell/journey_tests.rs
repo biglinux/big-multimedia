@@ -491,6 +491,47 @@ fn rating_stays_after_queue_changes() {
     assert_eq!(ratings(), [0, 4]);
 }
 
+/// Guards: regression: Undo brought back the tags from before an edit.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn written_tags_reach_every_entry() {
+    let dir = tempfile::tempdir().unwrap();
+    let [path, episode] = ["a.wav", "episode.wav"].map(|name| song(dir.path(), name, 30));
+    let journey = Journey::open();
+    journey.play(std::slice::from_ref(&path));
+    journey.send(AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(
+        Track::new_external_path(&path),
+    )));
+    let write = |title: &str| {
+        journey.send(AudioShellInput::TagsWritten(Box::new(Track {
+            title: Some(title.into()),
+            ..Track::new_external_path(&path)
+        })));
+    };
+    let titles = |tracks: &[Track]| -> Vec<_> {
+        tracks
+            .iter()
+            .filter_map(|track| track.title.clone())
+            .collect()
+    };
+    write("Novo");
+    assert_eq!(
+        journey.shell(|shell| titles(shell.queue.tracks())),
+        ["Novo", "Novo"]
+    );
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(
+        journey.shell(|shell| titles(shell.queue.tracks())),
+        ["Novo"]
+    );
+
+    journey.send(podcast(&episode));
+    journey.wait_loaded(&episode);
+    write("Outro");
+    let set_aside = journey.shell(|shell| titles(&shell.saved_music_queue.as_ref().unwrap().0));
+    assert_eq!(set_aside, ["Outro"]);
+}
+
 /// Guards: regression: Undo among episodes replaced them with songs.
 #[test]
 #[ignore = "requires an isolated home and GTK session"]

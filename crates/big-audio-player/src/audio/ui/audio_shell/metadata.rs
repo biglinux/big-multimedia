@@ -60,10 +60,33 @@ impl AudioShell {
             self.commit_queue();
         }
         if current_changed {
-            self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
-            self.sync_now_playing_card();
-            self.fetch_lyrics_for_current(sender);
-            self.push_mpris_metadata(sender);
+            self.show_playing_tags(sender);
+        }
+    }
+
+    /// Show the loaded song's tags again, here and over MPRIS.
+    fn show_playing_tags(&mut self, sender: &ComponentSender<Self>) {
+        self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
+        self.sync_now_playing_card();
+        self.fetch_lyrics_for_current(sender);
+        self.push_mpris_metadata(sender);
+    }
+
+    /// Bring every entry of the song `written` was read from up to date: in
+    /// both queues, beside them and in what Undo brings back.
+    pub(super) fn apply_written_tags(&mut self, written: &Track, sender: &ComponentSender<Self>) {
+        let mut changed = false;
+        for track in self.queued_tracks_mut() {
+            changed |= track.apply_file_metadata(written);
+        }
+        for track in self.music_history.tracks_mut() {
+            track.apply_file_metadata(written);
+        }
+        if changed {
+            self.sync_queue_to_panels();
+        }
+        if !self.is_stream && self.current_file == written.file_path {
+            self.show_playing_tags(sender);
         }
     }
 

@@ -9,3 +9,5 @@ pub mod musicbrainz;
 pub mod podcast;
 #[cfg(feature = "db")]
 pub mod scanner;
+#[cfg(feature = "db")]
+pub mod tags;
