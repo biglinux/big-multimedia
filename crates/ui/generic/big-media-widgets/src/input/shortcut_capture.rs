@@ -156,7 +156,7 @@ fn prompt_window(
 /// Hands `captured` every key pressed on the field that does not leave it.
 /// Keys with Super are the desktop's, and the players ignore Super.
 fn take_keys(
-    field: &adw::Bin,
+    field: &gtk::Button,
     captured: impl Fn(&gtk::Widget, gdk::Key, gdk::ModifierType) + 'static,
 ) {
     let keys = gtk::EventControllerKey::new();
@@ -178,7 +178,7 @@ fn take_keys(
 /// What the prompt shows: the field that takes the keys and the two buttons.
 struct CapturePrompt {
     content: gtk::Box,
-    key_field: adw::Bin,
+    key_field: gtk::Button,
     reset_button: gtk::Button,
     shown: ShownKeys,
 }
@@ -228,10 +228,12 @@ fn capture_prompt(display_name: &str, labels: &BigShortcutCaptureLabels) -> Capt
     let shown_binding = gtk::Label::builder().label(&labels.waiting).build();
     shown_binding.add_css_class("monospace");
     shown_binding.add_css_class("title-2");
-    // GtkLabel refuses the focus unless its text can be selected.
-    let key_field = adw::Bin::builder()
+    // Tab never stops at a focusable GtkBox or AdwBin: they pass the focus to
+    // their child, and GtkLabel refuses it.
+    let key_field = gtk::Button::builder()
         .child(&shown_binding)
-        .focusable(true)
+        .halign(gtk::Align::Center)
+        .css_classes(["flat"])
         .accessible_role(gtk::AccessibleRole::Group)
         .build();
     key_field.update_property(&[gtk::accessible::Property::Label(&labels.instruction)]);
@@ -386,6 +388,20 @@ mod tests {
         let reset = set.prev_sibling().and_downcast::<gtk::Button>();
         reset.expect("the Reset button").emit_clicked();
         assert!(window.is_visible(), "the refusal stays on screen");
+
+        // Tab follows where the widgets are, known once they are laid out.
+        let field = keys.widget().expect("the key field");
+        let start = std::time::Instant::now();
+        while field.width() == 0 {
+            assert!(start.elapsed().as_secs() < 5, "the window is not laid out");
+            glib::MainContext::default().iteration(false);
+        }
+        let field = Some(field);
+        let focus = || gtk::prelude::GtkWindowExt::focus(&window);
+        assert!(window.child_focus(gtk::DirectionType::TabForward));
+        assert_ne!(focus(), field, "Tab leaves the field");
+        assert!(window.child_focus(gtk::DirectionType::TabBackward));
+        assert_eq!(focus(), field, "Shift+Tab comes back to the field");
 
         press(&keys, gdk::Key::F9);
         set.emit_clicked();
