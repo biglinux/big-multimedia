@@ -480,24 +480,30 @@ fn render_glarea_frame(fast_render_context_slot: &FastRenderContextSlot, gl_area
     );
 }
 
-/// On close, save the resume position and a volume still inside
-/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`], flush settings and shut mpv's audio output down
-/// cleanly. Connected on first realize, before the map that binds the close
-/// check for unsaved settings.
+/// When asked to close, save a volume still inside
+/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] and flush settings.
+/// Connected on first realize, before the map that binds the close check for
+/// unsaved settings. That check may keep the window open, so the resume
+/// position is saved and mpv shut down only once the window is destroyed.
 pub(super) fn wire_close(
     window: &gtk::Window,
     mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
     settings: &Settings,
 ) {
-    let mpv = mpv.clone();
     let settings = settings.clone();
+    let playing = mpv.clone();
     window.connect_close_request(move |_| {
-        if let Some(mpv) = mpv.borrow().as_ref() {
-            mpv.save_resume_position();
+        if let Some(mpv) = playing.borrow().as_ref() {
             settings.put_video_volume_percent(mpv.get_volume());
-            mpv.shutdown_audio();
         }
         settings.flush();
         glib::Propagation::Proceed
+    });
+    let mpv = mpv.clone();
+    window.connect_destroy(move |_| {
+        if let Some(mpv) = mpv.borrow().as_ref() {
+            mpv.save_resume_position();
+            mpv.shutdown_audio();
+        }
     });
 }

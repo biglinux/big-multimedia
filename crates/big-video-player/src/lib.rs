@@ -202,4 +202,41 @@ mod lifetime_tests {
             );
         }
     }
+
+    /// Refusing a close leaves the engine and its event thread running.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn refused_close_keeps_playing() {
+        gtk::disable_setlocale();
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.VideoRefusedCloseTest")
+            .build();
+        app.register(gtk::gio::Cancellable::NONE).unwrap();
+        let _relm = relm4::RelmApp::<()>::from_app(app);
+        let context = gtk::glib::MainContext::default();
+        let iterate_for = |millis| {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(millis);
+            while std::time::Instant::now() < until {
+                while context.pending() {
+                    context.iteration(false);
+                }
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        };
+        let player = super::open_in_application();
+        iterate_for(1000);
+        player
+            .window
+            .connect_close_request(|_| gtk::glib::Propagation::Stop);
+        player.window.close();
+        iterate_for(500);
+        assert!(player.window.is_visible());
+        let mpv = player.controller.model().mpv_handle().borrow().clone();
+        let mpv = mpv.expect("video engine");
+        mpv.set_speed(1.5);
+        assert!((mpv.get_speed() - 1.5).abs() < 1e-6, "{}", mpv.get_speed());
+        player.window.destroy();
+    }
 }
