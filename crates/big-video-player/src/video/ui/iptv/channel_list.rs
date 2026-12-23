@@ -41,7 +41,8 @@ pub struct ChannelListView {
     /// to be the direct child: a box around it puts a viewport between, and
     /// the list then draws only its first rows however far it scrolls.
     pub root: gtk::Widget,
-    /// Save state of the favorites, shown above the list, outside its scroll.
+    /// Save state of the favorites, shown above the list, outside its scroll,
+    /// while there are channels to star.
     pub status: gtk::Widget,
     view: MediaListView,
     all_channels: Rc<RefCell<Vec<IptvChannel>>>,
@@ -125,6 +126,7 @@ impl ChannelListView {
             move || status_store.borrow().save_status(),
             move || retry_store.borrow().retry_save(),
         );
+        status.set_visible(false);
         Self {
             root: view.widget.clone(),
             status: status.upcast(),
@@ -153,6 +155,7 @@ impl ChannelListView {
     /// Replace the channel set and re-splice the list, still filtered by the
     /// search the person typed: the entry keeps its text across a reload.
     pub fn set_channels(&self, channels: Vec<IptvChannel>) {
+        self.status.set_visible(!channels.is_empty());
         self.all_channels.replace(channels);
         let query = self.last_query.borrow().clone();
         self.resplice(&query);
@@ -164,11 +167,13 @@ impl ChannelListView {
         self.favorites.borrow_mut().rename(renames);
     }
 
-    /// Re-render the list filtered by `query` (matches name or group). A model
-    /// splice: only the visible rows rebind, no widget rebuild.
+    /// Re-render the list filtered by `query` (matches name or group), from its
+    /// first match. A model splice: only the visible rows rebind, no widget
+    /// rebuild.
     pub fn apply_filter(&self, query: &str) {
         self.last_query.replace(query.to_string());
         self.resplice(query);
+        self.view.scroll_to_top();
     }
 
     /// Re-splice so visible stars reflect cross-instance favorite toggles.
@@ -184,6 +189,11 @@ impl ChannelListView {
     fn resplice(&self, query: &str) {
         let query_lower = query.trim().to_lowercase();
         let channels = self.all_channels.borrow();
+        // Nothing was listed, so nothing was searched: the status says why.
+        if channels.is_empty() {
+            self.view.set_items(Vec::new());
+            return;
+        }
         let filtered: Vec<&IptvChannel> = channels
             .iter()
             .filter(|c| {
@@ -323,7 +333,6 @@ mod tests {
             [vec!["two"], vec!["one", "three"], vec!["two"]]
         );
     }
-
     #[test]
     fn groups_keep_first_seen_order() {
         let ungrouped = i18n("Ungrouped");
