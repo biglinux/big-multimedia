@@ -499,7 +499,12 @@ fn bind_image(
                         .upgrade()
                         .and_then(|item| item.item())
                         .and_downcast::<MediaListRowModel>()
-                        .is_some_and(|media_row_model| media_row_model.row().id == cache_key);
+                        .is_some_and(|media_row_model| {
+                            matches!(
+                                media_row_model.row().image,
+                                RowImage::Remote { url, .. } if url == cache_key
+                            )
+                        });
                     if !still_bound {
                         return;
                     }
