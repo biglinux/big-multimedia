@@ -1,3 +1,4 @@
+use super::queue_state::{BesideQueue, remove_rows};
 use super::*;
 
 impl AudioShell {
@@ -95,14 +96,10 @@ impl AudioShell {
                 self.queue.jump_to(index);
                 self.play_current();
             }
-            PlaylistPanelOutput::RemoveTracks { mut indices } => {
+            PlaylistPanelOutput::RemoveTracks { indices } => {
                 self.snapshot_queue();
-                // Highest first, once each, so earlier removals keep the rest valid.
-                indices.sort_unstable_by(|a, b| b.cmp(a));
-                indices.dedup();
-                for index in indices {
-                    self.queue.remove(index);
-                }
+                let removed = remove_rows(&mut self.queue, indices);
+                self.keep_loaded_beside(removed);
                 self.commit_queue();
             }
             PlaylistPanelOutput::ReorderTrack { from, to } => {
@@ -113,14 +110,16 @@ impl AudioShell {
             PlaylistPanelOutput::CommitSortedOrder { order } => {
                 let before = self.queue.tracks().to_vec();
                 if self.queue.reorder(&order) {
-                    self.history.snapshot(before);
+                    self.history().snapshot(before);
                     self.commit_queue();
                 }
             }
             PlaylistPanelOutput::ClearQueue { .. } => {
                 self.cancel_pending_opens();
                 self.snapshot_queue();
-                self.queue.clear();
+                let rows = (0..self.queue.len()).collect();
+                let removed = remove_rows(&mut self.queue, rows);
+                self.keep_loaded_beside(removed);
                 self.commit_queue();
             }
             PlaylistPanelOutput::RemoveDuplicates => {
@@ -132,7 +131,7 @@ impl AudioShell {
                     self.set_bar_status(i18n("No song appears twice in the queue."));
                 }
             }
-            PlaylistPanelOutput::RateTrack { id, rating } => self.persist_rating(id, rating),
+            PlaylistPanelOutput::RateTrack { id, rating } => self.rate_track(id, rating),
             PlaylistPanelOutput::SaveQueueAsPlaylist { name } => {
                 self.save_queue_as_playlist(name, sender);
             }
@@ -193,8 +192,23 @@ impl AudioShell {
         );
     }
 
-    /// Persist a track rating (fire-and-forget).
-    pub(super) fn persist_rating(&self, id: i64, rating: i32) {
+    /// Save the rating of a library track and set it on every copy the
+    /// shell holds, which the queue panel is drawn from.
+    fn rate_track(&mut self, id: i64, rating: i32) {
+        // Opened files and episodes have no library row, and share their ids.
+        if id <= 0 {
+            return;
+        }
+        for track in self.queued_tracks_mut().filter(|track| track.id == id) {
+            track.rating = rating;
+        }
+        for track in self
+            .music_history
+            .tracks_mut()
+            .filter(|track| track.id == id)
+        {
+            track.rating = rating;
+        }
         let Some(db) = self.writer() else {
             return;
         };
@@ -377,7 +391,8 @@ impl AudioShell {
         if deleted.is_empty() {
             return;
         }
-        let ids = remove_deleted_files(&mut self.queue, &deleted);
+        let (ids, removed) = remove_deleted_files(&mut self.queue, &deleted);
+        self.keep_loaded_beside(removed);
         self.commit_queue();
         if ids.is_empty() {
             return;
@@ -492,9 +507,12 @@ impl AudioShell {
 }
 
 /// Drops every queue entry whose file was deleted and returns the library ids to
-/// forget. Entries match by path, because files opened from outside the library
-/// all share id 0.
-fn remove_deleted_files(queue: &mut PlayQueue, deleted: &[(i64, String)]) -> Vec<i64> {
+/// forget, with the current entry if it went. Entries match by path, because
+/// files opened from outside the library all share id 0.
+fn remove_deleted_files(
+    queue: &mut PlayQueue,
+    deleted: &[(i64, String)],
+) -> (Vec<i64>, Option<BesideQueue>) {
     let paths: std::collections::HashSet<&str> =
         deleted.iter().map(|(_, path)| path.as_str()).collect();
     let doomed: Vec<usize> = queue
@@ -504,15 +522,13 @@ fn remove_deleted_files(queue: &mut PlayQueue, deleted: &[(i64, String)]) -> Vec
         .filter(|(_, track)| paths.contains(track.file_path.as_str()))
         .map(|(index, _)| index)
         .collect();
-    // Highest first, so each index still names its track.
-    for index in doomed.into_iter().rev() {
-        queue.remove(index);
-    }
-    deleted
+    let removed = remove_rows(queue, doomed);
+    let ids = deleted
         .iter()
         .filter(|(id, _)| *id != 0)
         .map(|(id, _)| *id)
-        .collect()
+        .collect();
+    (ids, removed)
 }
 
 /// One path in `dir` per episode that replaces neither an existing file nor
@@ -568,7 +584,7 @@ mod tests {
         queue.add_track(library_track(7, "/music/library.mp3"));
         queue.add_track(Track::new_external_path("/downloads/second.mp3"));
 
-        let ids = remove_deleted_files(&mut queue, &[(0, "/downloads/first.mp3".to_string())]);
+        let (ids, _) = remove_deleted_files(&mut queue, &[(0, "/downloads/first.mp3".to_string())]);
 
         assert_eq!(
             paths(&queue),
@@ -584,7 +600,7 @@ mod tests {
         queue.add_track(Track::new_external_path("/downloads/first.mp3"));
         queue.add_track(library_track(7, "/music/library.mp3"));
 
-        let ids = remove_deleted_files(&mut queue, &[(7, "/music/library.mp3".to_string())]);
+        let (ids, _) = remove_deleted_files(&mut queue, &[(7, "/music/library.mp3".to_string())]);
 
         assert_eq!(paths(&queue), ["/downloads/first.mp3"]);
         assert_eq!(ids, [7]);

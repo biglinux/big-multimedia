@@ -44,8 +44,8 @@ impl AudioShell {
         } else {
             PlaybackStatus::Stopped
         };
-        // A podcast episode can play on while the music queue shows.
         let current = (playback != PlaybackStatus::Stopped
+            && self.beside_queue.is_none()
             && self
                 .queue
                 .current()

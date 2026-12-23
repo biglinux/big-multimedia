@@ -74,6 +74,13 @@ const PLAYBACK_PROPERTIES: u64 = 1;
 /// the track list reports.
 const TRACK_PROPERTIES: u64 = 2;
 
+/// The `keep-open` mode the player asked for, and whether edit mode holds
+/// every file at its end instead.
+pub(in crate::player::mpv_backend) struct KeepOpen {
+    pub(in crate::player::mpv_backend) mode: String,
+    pub(in crate::player::mpv_backend) held: bool,
+}
+
 pub struct MpvBackend {
     pub(in crate::player::mpv_backend) hwdec_before_filters: Mutex<Option<String>>,
     /// The render context draws with a software GL, so the CPU decodes.
@@ -92,6 +99,7 @@ pub struct MpvBackend {
     /// spurious EndFile(0) events that cause unwanted queue advance.
     pub(in crate::player::mpv_backend) loading: Arc<AtomicBool>,
     pub(in crate::player::mpv_backend) audio_only: bool,
+    pub(in crate::player::mpv_backend) keep_open: Mutex<KeepOpen>,
     pub(in crate::player::mpv_backend) screenshots: Arc<super::screenshots::Screenshots>,
     event_thread: Option<std::thread::JoinHandle<()>>,
     event_sender: async_channel::Sender<PlayerEvent>,
@@ -280,6 +288,10 @@ impl MpvBackend {
             running,
             loading,
             audio_only,
+            keep_open: Mutex::new(KeepOpen {
+                mode: "yes".to_string(),
+                held: false,
+            }),
             screenshots,
             event_thread: Some(event_thread),
             event_sender: sender,

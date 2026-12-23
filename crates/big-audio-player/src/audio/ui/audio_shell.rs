@@ -26,6 +26,9 @@ mod tray;
 mod tv;
 mod update;
 
+#[cfg(test)]
+mod journey_tests;
+
 pub use input::{AudioShellInput, send_to_shell};
 pub(crate) use tray::close_hides_window;
 
@@ -134,17 +137,17 @@ pub struct AudioShell {
     saved_music_queue: Option<(Vec<Track>, Option<usize>)>,
     /// Podcast queue stashed on leaving the podcast tab (restored on return).
     saved_podcast_queue: Option<(Vec<Track>, Option<usize>)>,
-    /// The loaded episode plays on after songs replaced the podcast queue on
-    /// screen, so the queue's current entry is the song that follows it.
-    episode_beside_songs: bool,
+    /// Set while the loaded track is not the queue's current entry.
+    beside_queue: Option<queue_state::BesideQueue>,
     queue: PlayQueue,
     queue_persistence: queue_persistence::QueuePersistence,
     /// Set by the first `QueueRestored`, which also brings the database handles.
     queue_ready: bool,
     pending_opens: std::collections::VecDeque<Vec<String>>,
     open_generation: u64,
-    /// Snapshot-based undo/redo history for user queue edits.
-    history: QueueHistory,
+    /// Undo and redo of the person's edits, apart for each queue.
+    music_history: QueueHistory,
+    podcast_history: QueueHistory,
     /// Bumped on every track load; async art/lyrics results carry the
     /// generation they were fetched for and are dropped if it has advanced
     /// (the user skipped to another track before the fetch returned).

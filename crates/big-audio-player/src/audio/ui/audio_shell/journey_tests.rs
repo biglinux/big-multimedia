@@ -1,0 +1,593 @@
+//! The shell driven through its messages against a real mpv with no sound
+//! output, local silence and a radio on the loopback.
+
+use super::*;
+use std::io::{Read, Write};
+use std::time::{Duration, Instant};
+
+/// 26 ms of silence: an MPEG-1 Layer III frame, 128 kbit/s at 44.1 kHz, with
+/// empty side information.
+fn mp3_frame() -> Vec<u8> {
+    let mut frame = vec![0xFF, 0xFB, 0x90, 0x00];
+    frame.resize(417, 0);
+    frame
+}
+
+/// 23 ms of silence: an ADTS frame of AAC-LC, stereo at 44.1 kHz.
+fn aac_frame() -> Vec<u8> {
+    vec![
+        0xFF, 0xF1, 0x50, 0x80, 0x01, 0xBF, 0xFC, 0x21, 0x10, 0x04, 0x60, 0x8C, 0x1C,
+    ]
+}
+
+/// Serve `frame` without end at `/<any name>`, twenty times faster than it
+/// plays, and return the address.
+fn radio(frame: Vec<u8>) -> String {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for mut client in listener.incoming().flatten() {
+            let second = frame.repeat(38);
+            std::thread::spawn(move || {
+                let _ = client.read(&mut [0; 4096]);
+                let mut sent = client.write_all(b"HTTP/1.0 200 OK\r\n\r\n");
+                while sent.is_ok() {
+                    std::thread::sleep(Duration::from_millis(50));
+                    sent = client.write_all(&second);
+                }
+            });
+        }
+    });
+    address
+}
+
+/// `seconds` of 8 kHz mono silence at `dir/name`.
+fn song(dir: &Path, name: &str, seconds: u32) -> String {
+    let data_len = 16_000 * seconds;
+    let mut wav = b"RIFF".to_vec();
+    wav.extend((36 + data_len).to_le_bytes());
+    wav.extend(b"WAVEfmt ");
+    for field in [16_u32, 0x0001_0001, 8000, 16_000, 0x0010_0002] {
+        wav.extend(field.to_le_bytes());
+    }
+    wav.extend(b"data");
+    wav.extend(data_len.to_le_bytes());
+    wav.resize(wav.len() + data_len as usize, 0);
+    let path = dir.join(name);
+    std::fs::write(&path, wav).unwrap();
+    path.to_str().unwrap().to_owned()
+}
+
+/// Run the main loop for `time`.
+fn settle(time: Duration) {
+    let end = Instant::now() + time;
+    while Instant::now() < end {
+        while glib::MainContext::default().iteration(false) {}
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+/// A feed whose one episode is at `url`, opened from the podcast tab.
+fn podcast(url: &str) -> AudioShellInput {
+    AudioShellInput::PodcastFeedResolved {
+        request: 0,
+        feed: Ok(PodcastFeed {
+            title: "Feed".into(),
+            description: String::new(),
+            image_url: None,
+            episodes: vec![crate::library::podcast::PodcastEpisode {
+                title: "Episode".into(),
+                description: String::new(),
+                audio_url: url.to_owned(),
+                duration: None,
+                pub_date: None,
+            }],
+            skipped: 0,
+        }),
+    }
+}
+
+struct Journey {
+    player: crate::AudioEmbed,
+    _relm: relm4::RelmApp<()>,
+}
+
+impl Journey {
+    /// The open player with its saved queue read. The caller runs in an
+    /// isolated home: this writes its settings.
+    fn open() -> Self {
+        // A host keeps numbers in C for libmpv; the session's LC_NUMERIC may not be.
+        gtk::disable_setlocale();
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        Settings::for_audio().put_string(keys::AUDIO_OUTPUT, "null");
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.AudioJourneyTest")
+            .build();
+        app.register(gio::Cancellable::NONE).unwrap();
+        let journey = Self {
+            _relm: relm4::RelmApp::<()>::from_app(app),
+            player: crate::open_in_application(),
+        };
+        journey.wait("queue restored", |shell| shell.queue_ready);
+        journey
+    }
+
+    fn send(&self, message: AudioShellInput) {
+        self.player.controller.emit(message);
+        settle(Duration::from_millis(20));
+    }
+
+    fn wait(&self, what: &str, done: impl Fn(&AudioShell) -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !done(&self.player.controller.model()) {
+            assert!(Instant::now() < deadline, "timed out: {what}");
+            settle(Duration::from_millis(20));
+        }
+    }
+
+    fn shell<T>(&self, read: impl FnOnce(&AudioShell) -> T) -> T {
+        read(&self.player.controller.model())
+    }
+
+    /// Wait until mpv has `path` loaded and the shell took note of it.
+    fn wait_loaded(&self, path: &str) {
+        self.wait(path, |shell| {
+            shell.current_file == path
+                && shell.mpris_state.track_id.lock().unwrap().is_some()
+                && shell.mpv.as_ref().unwrap().get_current_file().as_deref() == Some(path)
+        });
+    }
+
+    /// Fill the queue with `songs`, the first playing.
+    fn play(&self, songs: &[String]) {
+        self.send(AudioShellInput::PlaylistTracksForQueue(
+            songs.iter().map(Track::new_external_path).collect(),
+        ));
+        self.wait_loaded(&songs[0]);
+    }
+
+    fn tune_in(&self, url: &str) {
+        self.send(AudioShellInput::Radio(RadioPanelOutput::PlayStation {
+            url: url.to_owned(),
+            name: "Station".into(),
+            favicon: String::new(),
+        }));
+        self.wait_loaded(url);
+    }
+
+    /// How often the song in the player goes back within `time`, without
+    /// another one ever loading.
+    fn count_loops(&self, time: Duration) -> usize {
+        let song = self.shell(|shell| shell.current_file.clone());
+        let end = Instant::now() + time;
+        let (mut loops, mut last) = (0, 0.0);
+        while Instant::now() < end {
+            settle(Duration::from_millis(20));
+            let position = self.shell(|shell| {
+                assert_eq!(shell.current_file, song);
+                shell.mpv.as_ref().unwrap().get_position()
+            });
+            loops += usize::from(position < last - 0.5);
+            last = position;
+        }
+        loops
+    }
+
+    /// Press Record and return the path of the file.
+    fn start_recording(&self) -> PathBuf {
+        self.wait("station decoding", |shell| {
+            !shell
+                .mpv
+                .as_ref()
+                .unwrap()
+                .get_audio_codec_name()
+                .is_empty()
+        });
+        self.send(AudioShellInput::Radio(RadioPanelOutput::RecordStream));
+        self.wait("recording", |shell| shell.recording_path.is_some());
+        self.shell(|shell| shell.recording_path.clone()).unwrap()
+    }
+
+    /// Record until mpv has written part of the file, and return its path.
+    fn record(&self) -> PathBuf {
+        let path = self.start_recording();
+        self.wait("recording under way", |_| {
+            std::fs::metadata(&path).is_ok_and(|metadata| metadata.len() > 0)
+        });
+        path
+    }
+}
+
+/// Every way to leave a station: its name and the messages it sends. `other`
+/// is another station, `song` a file.
+fn ways_to_leave_a_station(other: &str, song: &str) -> Vec<(&'static str, Vec<AudioShellInput>)> {
+    let tray =
+        |entry: &str| AudioShellInput::Tray(big_media_app::tray::TrayCommand::Menu(entry.into()));
+    let play_other = || {
+        AudioShellInput::Radio(RadioPanelOutput::PlayStation {
+            url: other.to_owned(),
+            name: "Other".into(),
+            favicon: String::new(),
+        })
+    };
+    let stop = || AudioShellInput::MprisCommand(MprisCommand::Stop);
+    let play = || AudioShellInput::MprisCommand(MprisCommand::Play);
+    vec![
+        ("another station", vec![play_other()]),
+        ("stop, then play", vec![stop(), play()]),
+        (
+            "a song of the queue",
+            vec![AudioShellInput::Playlist(PlaylistPanelOutput::JumpTo {
+                index: 1,
+            })],
+        ),
+        (
+            "Next on the bar",
+            vec![AudioShellInput::Playback(AudioPlaybackBarOutput::Next)],
+        ),
+        ("Next in the tray", vec![tray("next")]),
+        (
+            "Next from a media key",
+            vec![AudioShellInput::MprisCommand(MprisCommand::Next)],
+        ),
+        (
+            "Previous on the bar",
+            vec![AudioShellInput::Playback(AudioPlaybackBarOutput::Previous)],
+        ),
+        (
+            "an opened file",
+            vec![AudioShellInput::OpenPaths(vec![song.to_owned()])],
+        ),
+        ("a podcast", vec![podcast(other)]),
+    ]
+}
+
+/// Guards: regression: whatever played after a recording was written over it.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn recording_survives_what_plays_next() {
+    let songs_dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav"].map(|name| song(songs_dir.path(), name, 30));
+    let radio = radio(mp3_frame());
+    let (station, other) = (format!("{radio}/one"), format!("{radio}/two"));
+    let journey = Journey::open();
+    journey.play(&songs);
+
+    let notice_shown = || journey.shell(|shell| shell.notice.widget().is_revealed());
+    for (way, messages) in ways_to_leave_a_station(&other, &songs[0]) {
+        journey.tune_in(&station);
+        let recording = journey.record();
+        assert!(notice_shown());
+        for message in messages {
+            journey.send(message);
+        }
+        journey.wait(&format!("recording closed by {way}"), |_| {
+            !sources::is_open_here(&recording)
+        });
+        assert!(!notice_shown(), "{way}: still says it records");
+        // mpv writes whole 256 KiB blocks while recording, the rest at the end.
+        let saved = std::fs::metadata(&recording).unwrap().len();
+        assert!(
+            saved > 256 * 1024 && !saved.is_multiple_of(256 * 1024),
+            "{way}: {saved} bytes saved"
+        );
+        settle(Duration::from_millis(1100));
+        assert_eq!(
+            std::fs::metadata(&recording).unwrap().len(),
+            saved,
+            "{way}: written to after it ended"
+        );
+    }
+}
+
+/// Guards: regression: an AAC station recorded to a file named `.mp3`, which
+/// mpv refuses to write.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn aac_station_records_as_aac() {
+    let station = format!("{}/aac", radio(aac_frame()));
+    let journey = Journey::open();
+    journey.tune_in(&station);
+    let recording = journey.start_recording();
+    journey.wait("mpv opened the file", |_| sources::is_open_here(&recording));
+    settle(Duration::from_secs(1));
+    journey.send(AudioShellInput::Radio(RadioPanelOutput::StopRecording));
+    journey.wait("recording closed", |_| !sources::is_open_here(&recording));
+
+    assert_eq!(recording.extension().unwrap(), "aac");
+    let saved = std::fs::read(&recording).unwrap();
+    assert!(saved.starts_with(&aac_frame()), "{:?}", saved.get(..13));
+}
+
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn failed_recording_says_so() {
+    use std::os::unix::fs::PermissionsExt;
+    let station = format!("{}/mp3", radio(mp3_frame()));
+    let journey = Journey::open();
+    journey.tune_in(&station);
+    let folder = sources::music_dir().unwrap().join("Radio Recordings");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o500)).unwrap();
+    journey.start_recording();
+
+    journey.wait("recording given up", |shell| shell.recording_path.is_none());
+    journey.wait("notice", |shell| {
+        shell.notice.widget().title() == i18n("Recording was not saved")
+    });
+    std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700)).unwrap();
+    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0);
+}
+
+/// Guards: regression: the end of the song, or moving to another, dropped the
+/// marked cuts.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn cuts_stay_with_their_song() {
+    let dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav"].map(|name| song(dir.path(), name, 3));
+    let journey = Journey::open();
+    journey.play(&songs);
+    journey.send(AudioShellInput::ShowTrimExport);
+    // The last cut reaches the end of the song.
+    let cuts = [(0.5, 1.0), (2.0, 3.0)];
+    for mark in cuts.iter().flat_map(|&(start, end)| [start, end]) {
+        journey.shell(|shell| {
+            shell.trim.emit(TrimBarInput::SetPlayhead(mark));
+            shell.trim.emit(TrimBarInput::MarkHere);
+        });
+    }
+    journey.wait("cuts marked", |shell| shell.trim_ranges == cuts);
+
+    journey.wait("the end held", |shell| {
+        shell.mpv.as_ref().unwrap().is_at_end() && !shell.is_playing
+    });
+    let trims_first = |shell: &AudioShell| shell.current_file == songs[0] && shell.trim_active;
+    assert!(journey.shell(trims_first));
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::PlayPause));
+    journey.wait("played again from the start", |shell| {
+        let mpv = shell.mpv.as_ref().unwrap();
+        shell.is_playing && (0.1..1.0).contains(&mpv.get_position())
+    });
+
+    journey.send(AudioShellInput::Trim(TrimBarOutput::PlaySelection(true)));
+    let loops = journey.count_loops(Duration::from_secs(5));
+    assert!(journey.shell(trims_first));
+    assert!(loops >= 2, "{loops} loops of 1.5 s of cuts in 5 s");
+    journey.send(AudioShellInput::Trim(TrimBarOutput::PlaySelection(false)));
+
+    let next_ways = [
+        AudioShellInput::Playback(AudioPlaybackBarOutput::Next),
+        AudioShellInput::MprisCommand(MprisCommand::Next),
+        AudioShellInput::Playlist(PlaylistPanelOutput::JumpTo { index: 1 }),
+    ];
+    for next in next_ways {
+        let way = format!("{next:?}");
+        journey.send(next);
+        journey.wait_loaded(&songs[1]);
+        journey.wait("the other song has none", |shell| {
+            shell.trim_ranges.is_empty()
+        });
+        journey.send(AudioShellInput::Playback(AudioPlaybackBarOutput::Previous));
+        journey.wait_loaded(&songs[0]);
+        journey.wait(&format!("cuts back after {way}"), |shell| {
+            shell.trim_active && shell.trim_ranges == cuts
+        });
+    }
+}
+
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn adding_songs_keeps_the_paused_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav", "c.wav", "d.wav"].map(|name| song(dir.path(), name, 30));
+    let journey = Journey::open();
+    journey.play(&songs[..1]);
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::Pause));
+    journey.wait("paused", |shell| !shell.is_playing);
+
+    let track = |index: usize| Track::new_external_path(&songs[index]);
+    let additions = [
+        AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(track(1))),
+        AudioShellInput::NodeTracksResolved {
+            tracks: vec![track(2)],
+            play_now: false,
+        },
+        AudioShellInput::DroppedResolved {
+            insert_pos: 0,
+            tracks: vec![track(3)],
+        },
+    ];
+    for (added, addition) in additions.into_iter().enumerate() {
+        journey.send(addition);
+        settle(Duration::from_millis(300));
+        journey.shell(|shell| {
+            assert_eq!(shell.queue.len(), 2 + added);
+            assert_eq!(shell.current_file, songs[0]);
+            assert!(!shell.is_playing);
+        });
+    }
+}
+
+/// Guards: regression: the entry that took a removed song's place was taken
+/// for the playing one, so the title was wrong and Next skipped it.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn removed_song_plays_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav", "c.wav"].map(|name| song(dir.path(), name, 30));
+    let journey = Journey::open();
+    let title = || journey.shell(|shell| shell.mpris_state.snapshot.lock().unwrap().title.clone());
+    let remove = |indices: &[usize]| {
+        journey.send(AudioShellInput::Playlist(
+            PlaylistPanelOutput::RemoveTracks {
+                indices: indices.to_vec(),
+            },
+        ));
+    };
+    let next = || AudioShellInput::MprisCommand(MprisCommand::Next);
+
+    journey.play(&songs);
+    let playing = title();
+    remove(&[0]);
+    settle(Duration::from_millis(200));
+    assert_eq!(title(), playing);
+    assert!(journey.shell(|shell| shell.current_file == songs[0] && shell.is_playing));
+    journey.send(next());
+    journey.wait_loaded(&songs[1]);
+
+    // The last one: nothing follows it, and Previous goes to the one before.
+    journey.send(next());
+    journey.wait_loaded(&songs[2]);
+    let playing = title();
+    remove(&[1]);
+    assert_eq!(title(), playing);
+    assert!(journey.shell(|shell| !shell.mpris_state.snapshot.lock().unwrap().can_next));
+    journey.send(AudioShellInput::Playback(AudioPlaybackBarOutput::Previous));
+    journey.wait_loaded(&songs[1]);
+
+    let playing = title();
+    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::ClearQueue {
+        confirmed: true,
+        with_undo: true,
+    }));
+    assert_eq!(title(), playing);
+    journey.send(AudioShellInput::Undo);
+    journey.wait("the queue is back around the song", |shell| {
+        shell.beside_queue.is_none()
+            && shell.is_playing
+            && shell.queue.current().unwrap().file_path == songs[1]
+    });
+}
+
+/// Guards: regression: the queue drew the old stars again at its next change.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn rating_stays_after_queue_changes() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "a.wav", 30);
+    let journey = Journey::open();
+    journey.play(std::slice::from_ref(&path));
+    let rated = Track {
+        id: 7,
+        ..Track::new_external_path(&path)
+    };
+    let enqueue = || AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(rated.clone()));
+    let ratings = || {
+        journey.shell(|shell| {
+            let tracks = shell.queue.tracks().iter();
+            tracks.map(|track| track.rating).collect::<Vec<_>>()
+        })
+    };
+    journey.send(enqueue());
+    journey.send(enqueue());
+    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::RateTrack {
+        id: 7,
+        rating: 4,
+    }));
+    assert_eq!(ratings(), [0, 4, 4], "every entry of the rated song");
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(ratings(), [0, 4]);
+}
+
+/// Guards: regression: Undo among episodes replaced them with songs.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn undo_keeps_songs_and_episodes_apart() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths =
+        ["a.wav", "b.wav", "episode.wav", "opened.wav"].map(|name| song(dir.path(), name, 30));
+    let [first, second, episode, opened] = &paths;
+    let journey = Journey::open();
+    let queued = || {
+        journey.shell(|shell| {
+            let tracks = shell.queue.tracks().iter();
+            tracks
+                .map(|track| track.file_path.clone())
+                .collect::<Vec<_>>()
+        })
+    };
+    journey.play(std::slice::from_ref(first));
+    journey.send(AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(
+        Track::new_external_path(second),
+    )));
+
+    journey.send(podcast(episode));
+    journey.wait_loaded(episode);
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(queued(), [episode.as_str()]);
+
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::OpenUri(
+        opened.clone(),
+    )));
+    journey.wait_loaded(opened);
+    assert_eq!(queued(), [opened.as_str()]);
+    let episodes_kept = journey.shell(|shell| {
+        let podcasts = shell.saved_podcast_queue.as_ref();
+        podcasts.is_some_and(|(tracks, _)| tracks.len() == 1)
+    });
+    assert!(episodes_kept);
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(queued(), [first.as_str(), second.as_str()]);
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(queued(), [first.as_str()]);
+}
+
+/// Guards: regression: Next started the same song again while it repeats.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn next_leaves_a_repeating_song() {
+    let dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav", "c.wav", "d.wav"].map(|name| song(dir.path(), name, 30));
+    let journey = Journey::open();
+    journey.play(&songs);
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::SetLoopStatus(
+        big_media_app::mpris::LoopStatus::Track,
+    )));
+    let end_song = || {
+        journey.shell(|shell| shell.mpv.as_ref().unwrap().seek_absolute(29.8));
+        settle(Duration::from_secs(1));
+    };
+
+    journey.send(AudioShellInput::Playback(AudioPlaybackBarOutput::Next));
+    journey.wait_loaded(&songs[1]);
+    journey.send(AudioShellInput::Tray(
+        big_media_app::tray::TrayCommand::Menu("next".into()),
+    ));
+    journey.wait_loaded(&songs[2]);
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::Next));
+    journey.wait_loaded(&songs[3]);
+    end_song();
+    assert!(journey.shell(|shell| shell.is_playing && shell.current_file == songs[3]));
+
+    // Taken out of the queue, it has no turn left to repeat, and the song
+    // before it already had its own.
+    journey.send(AudioShellInput::Playlist(
+        PlaylistPanelOutput::RemoveTracks { indices: vec![3] },
+    ));
+    end_song();
+    assert!(!journey.shell(|shell| shell.is_playing));
+    assert!(journey.shell(|shell| shell.queue.repeat() == RepeatMode::One));
+}
+
+/// Guards: regression: the desktop's media controls kept the cover of the last
+/// song, and showed a length, while a station played.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn station_has_no_cover_or_length() {
+    let dir = tempfile::tempdir().unwrap();
+    let journey = Journey::open();
+    journey.play(&[song(dir.path(), "a.wav", 30)]);
+    settle(Duration::from_millis(500));
+    journey.shell(|shell| {
+        *shell.mpris_state.art_url.lock().unwrap() = "file:///cover.jpg".into();
+    });
+    let published = || journey.shell(|shell| shell.mpris_state.snapshot.lock().unwrap().clone());
+    assert!(published().duration_secs > 29.0);
+
+    journey.tune_in(&format!("{}/mp3", radio(mp3_frame())));
+    settle(Duration::from_secs(1));
+    assert_eq!(published().art_url, "");
+    assert_eq!(published().duration_secs, 0.0);
+}

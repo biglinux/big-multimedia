@@ -10,6 +10,8 @@ impl AudioShell {
         // While the TV has the transport it shows the TV, not the paused mpv.
         let tv = self.tv.attached().is_some();
         match event {
+            // Moving on would take the song away from the cuts being marked.
+            PlayerEvent::EndFile(EndReason::Eof) if self.trim_active => self.hold_trimmed_end(),
             // Radio streams never auto-advance the music queue.
             PlayerEvent::EndFile(EndReason::Eof) if !self.is_stream => {
                 if self.step_forward() {
@@ -38,9 +40,9 @@ impl AudioShell {
                         .replace("{file}", &name),
                 );
                 let failed = self.queue.current_index();
-                // An episode beside the songs is no queue entry: the song
-                // after it gets its turn, whatever failed before.
-                let next = if self.episode_beside_songs {
+                // A track beside the queue is no entry of it: the one after it
+                // gets its turn, whatever failed before.
+                let next = if self.beside_queue.is_some() {
                     self.failed_loads = 0;
                     self.step_forward()
                 } else {
@@ -170,11 +172,7 @@ impl AudioShell {
                     self.mpv.as_ref().is_some_and(|mpv| mpv.is_seekable()),
                     Ordering::Relaxed,
                 );
-                if self.trim_active {
-                    self.exit_trim_mode();
-                }
-                self.trim.emit(TrimBarInput::ClearSegments);
-                self.trim_ranges.clear();
+                self.show_trimmed_file();
                 self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
                 self.sync_now_playing();
                 if !self.is_stream {
