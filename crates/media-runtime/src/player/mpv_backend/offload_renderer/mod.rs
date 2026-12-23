@@ -552,6 +552,18 @@ impl Drop for OffloadRenderer {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn picture_goes_with_renderer() {
+        use gtk::prelude::*;
+        gtk::init().expect("isolated GTK session");
+        let display = gtk::gdk::Display::default().unwrap();
+        let renderer = super::OffloadRenderer::try_new(&display, true).expect("GL context");
+        let picture = renderer.picture.downgrade();
+        drop(renderer);
+        assert!(picture.upgrade().is_none());
+    }
+
     /// Expected codes are the `fourcc_code` values of `drm_fourcc.h`.
     #[test]
     fn alpha_formats_become_opaque() {
