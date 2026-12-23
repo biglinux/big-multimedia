@@ -149,18 +149,6 @@ impl<T: QueueEntry> PlayQueue<T> {
         }
     }
 
-    /// Insert `track` immediately after the current track ("play next").
-    pub fn add_next(&mut self, track: T) {
-        let insert_pos = self.current_index.map_or(0, |i| i + 1);
-        self.tracks.insert(insert_pos, track);
-        if self.current_index.is_none() {
-            self.current_index = Some(0);
-        }
-        if self.shuffle {
-            self.regenerate_shuffle();
-        }
-    }
-
     /// Remove every track and reset the current index.
     pub fn clear(&mut self) {
         self.tracks.clear();
