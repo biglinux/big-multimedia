@@ -3,7 +3,7 @@
 //! [`CssSlot`](big_media_widgets::theme::CssSlot)s. Kept app-local because the palette keys are audio-specific (the
 //! video player keeps a separate set).
 
-use big_media_widgets::theme::{CssSlot, HIGH_CONTRAST_CSS};
+use big_media_widgets::theme::{COLOR_SOURCE_CUSTOM, CssSlot, HIGH_CONTRAST_CSS};
 
 use crate::settings::{Settings, keys};
 
@@ -29,7 +29,7 @@ pub(crate) fn apply_appearance(settings: &Settings, theme_slot: &CssSlot, hc_slo
 
 /// The palette for `color_source`, translucent when the setting asks for it.
 fn palette_css(settings: &Settings, color_source: &str) -> String {
-    let css = big_media_runtime::theming::build_palette_css(
+    let mut css = big_media_runtime::theming::build_palette_css(
         settings,
         color_source,
         keys::AUDIO_UI_BG_COLOR,
@@ -38,12 +38,28 @@ fn palette_css(settings: &Settings, color_source: &str) -> String {
         keys::AUDIO_UI_DIALOG_COLOR,
     )
     .unwrap_or_default();
+    if color_source == COLOR_SOURCE_CUSTOM {
+        css += ICON_COLOR_CSS;
+    }
     if settings.get_bool(keys::AUDIO_UI_TRANSLUCENT) {
         css + &translucent_css(settings.get_double(keys::AUDIO_UI_BG_OPACITY))
     } else {
         css
     }
 }
+
+/// Icon Color, on the buttons of the player's header bars, library tabs, lyrics
+/// panel, cut bar and playback bar. Icons on an accent-colored button keep the
+/// accent's contrast, and red ones keep their warning.
+const ICON_COLOR_CSS: &str = "\
+.audio-player-window headerbar button:not(.suggested-action):not(.destructive-action):not(.error) image,
+.audio-player-window .tab-btn image,
+.lyrics-panel button image,
+.audio-trim-bar button:not(.suggested-action) image,
+.playback-bar button:not(.suggested-action) image {
+  color: @player_icon_color;
+}
+";
 
 /// Lowest translucent background opacity; below it text loses its ground.
 const MIN_TRANSLUCENT_OPACITY: f64 = 0.3;
@@ -77,6 +93,16 @@ window.{PLAYER_WINDOW_CLASS}.background {{ backdrop-filter: blur(24px); }}
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn icon_color_needs_custom_colors() {
+        let settings = Settings::memory_only();
+        settings.put_string(keys::AUDIO_UI_ICON_COLOR, "#ff00ff");
+        assert!(!palette_css(&settings, "gtk-dark").contains(ICON_COLOR_CSS));
+        let css = palette_css(&settings, COLOR_SOURCE_CUSTOM);
+        assert!(css.contains("@define-color player_icon_color rgb(255,0,255);"));
+        assert!(css.contains(ICON_COLOR_CSS));
+    }
 
     #[test]
     fn translucency_follows_its_settings() {

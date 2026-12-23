@@ -115,6 +115,9 @@ pub fn wire_cut_timeline_interaction(
     let on_seek_fraction: Rc<dyn Fn(f64)> = Rc::new(on_seek_fraction);
     let on_segment_adjusted: Rc<dyn Fn(CutSegmentAdjustment)> = Rc::new(on_segment_adjusted);
     let drag_state: Rc<Cell<CutDrag>> = Rc::new(Cell::new(CutDrag::None));
+    // A press on a cut moves it only past the drag threshold; released before
+    // that, it is a click, which seeks.
+    let cut_moved = Rc::new(Cell::new(false));
     {
         let duration_secs = duration_secs.clone();
         let on_seek_fraction = on_seek_fraction.clone();
@@ -149,6 +152,7 @@ pub fn wire_cut_timeline_interaction(
     let drag = gtk::GestureDrag::new();
     {
         let drag_state = drag_state.clone();
+        let cut_moved = cut_moved.clone();
         let cut_segments = cut_segments.clone();
         let duration_secs = duration_secs.clone();
         drag.connect_drag_begin(move |gesture, start_x, _| {
@@ -183,6 +187,7 @@ pub fn wire_cut_timeline_interaction(
                 CutDrag::None
             };
             drag_state.set(mode);
+            cut_moved.set(false);
         });
     }
     {
@@ -190,6 +195,7 @@ pub fn wire_cut_timeline_interaction(
         let cut_segments = cut_segments.clone();
         let duration_secs = duration_secs.clone();
         let on_seek_fraction = on_seek_fraction.clone();
+        let cut_moved = cut_moved.clone();
         drag.connect_drag_update(move |gesture, offset_x, _| {
             let Some(area) = gesture.widget() else {
                 return;
@@ -197,6 +203,12 @@ pub fn wire_cut_timeline_interaction(
             let Some((start_x, _)) = gesture.start_point() else {
                 return;
             };
+            if !matches!(drag_state.get(), CutDrag::None) && !cut_moved.get() {
+                if !area.drag_check_threshold(0, 0, offset_x as i32, 0) {
+                    return;
+                }
+                cut_moved.set(true);
+            }
             let width = f64::from(area.width()).max(1.0);
             let duration = duration_secs.get().max(0.001);
             let fraction = ((start_x + offset_x) / width).clamp(0.0, 1.0);
@@ -263,6 +275,13 @@ pub fn wire_cut_timeline_interaction(
                 CutDrag::Start(id) | CutDrag::End(id) | CutDrag::Body { id, .. } => Some(id),
                 CutDrag::None => None,
             };
+            if id.is_some() && !cut_moved.get() {
+                if let Some((x, _)) = gesture.start_point() {
+                    let width = f64::from(area.width()).max(1.0);
+                    on_seek_fraction((x / width).clamp(0.0, 1.0));
+                }
+                return;
+            }
             if let Some(id) = id
                 && let Some((_, start, end)) = cut_segments
                     .borrow()

@@ -56,15 +56,28 @@ pub fn playback_time(secs: f64) -> String {
     hms(secs as u64)
 }
 
+/// [`playback_time`] with hundredths of a second, rounded: `M:SS.cc` or
+/// `H:MM:SS.cc`.
+#[must_use]
+pub fn playback_time_hundredths(secs: f64) -> String {
+    let hundredths = if secs.is_finite() {
+        (secs.max(0.0) * 100.0).round() as u64
+    } else {
+        0
+    };
+    format!("{}.{:02}", hms(hundredths / 100), hundredths % 100)
+}
+
 /// Parse a user-entered time string into seconds.
 ///
-/// Accepts plain decimal seconds (`"123.5"`), `M:SS` form (`"2:30"`), and
-/// `H:MM:SS` form (`"1:02:03"`). Negative plain seconds clamp to zero. Clock
-/// fields take digits only, with seconds (and minutes after hours) below 60;
-/// non-finite numbers and any other shape return [`None`].
+/// Accepts plain seconds (`"123.5"`), `M:SS` form (`"2:30"`) and `H:MM:SS`
+/// form (`"1:02:03"`), with decimals after a point or a comma. Negative plain
+/// seconds clamp to zero. Clock fields take digits only, with seconds (and
+/// minutes after hours) below 60; non-finite numbers and any other shape
+/// return [`None`].
 #[must_use]
 pub fn parse_playback_time(input: &str) -> Option<f64> {
-    let input = input.trim();
+    let input = &input.trim().replace(',', ".");
     if input.is_empty() {
         return None;
     }
@@ -173,10 +186,30 @@ mod tests {
     }
 
     #[test]
+    fn hundredths_read_back() {
+        for (secs, text) in [
+            (0.0, "0:00.00"),
+            (9.25, "0:09.25"),
+            (59.996, "1:00.00"),
+            (39259.16, "10:54:19.16"),
+            (-1.0, "0:00.00"),
+            (f64::NAN, "0:00.00"),
+        ] {
+            assert_eq!(playback_time_hundredths(secs), text);
+        }
+        for hundredths in (0..4_000_000_u32).step_by(7) {
+            let secs = f64::from(hundredths) / 100.0;
+            let text = playback_time_hundredths(secs).replace('.', ",");
+            let parsed = parse_playback_time(&text).unwrap();
+            assert!((parsed - secs).abs() < 1e-9, "{text} -> {parsed}");
+        }
+    }
+
+    #[test]
     fn rejects_malformed_times() {
         for input in [
-            "inf", "-inf", "1e400", "NaN", "1:99", "1.5:30", "1:60:00", "-1:30", "1:-30", "1:3e1",
-            "1::30", ":30", "1:60",
+            "1.234,5", "inf", "-inf", "1e400", "NaN", "1:99", "1.5:30", "1:60:00", "-1:30",
+            "1:-30", "1:3e1", "1::30", ":30", "1:60",
         ] {
             assert_eq!(parse_playback_time(input), None, "{input}");
         }
