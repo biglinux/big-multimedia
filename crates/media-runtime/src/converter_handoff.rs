@@ -337,7 +337,7 @@ mod tests {
         assert_eq!(converter_args(&[], None), ["--"]);
     }
 
-    /// The paths reach one converter process as separate, unparsed arguments.
+    /// Arguments and paths reach one converter process separate and unparsed.
     #[test]
     fn launch_keeps_paths_verbatim() {
         let temp = tempfile::tempdir().unwrap();
@@ -357,13 +357,9 @@ mod tests {
             "/v/-dash.mkv".to_string(),
             "file:///v/u%20ri.mkv".to_string(),
         ];
-        launch(
-            program.to_str().unwrap(),
-            &converter_args(&[(1.5, 3.0)], Some("hlg")),
-            &paths,
-            None,
-        )
-        .unwrap();
+        let mut args = converter_args(&[(1.5, 3.0)], Some("hlg"));
+        args.push("50%f%%".into());
+        launch(program.to_str().unwrap(), &args, &paths, None).unwrap();
         let deadline = Instant::now() + Duration::from_secs(5);
         while !record.exists() {
             assert!(Instant::now() < deadline, "converter did not start");
@@ -371,7 +367,7 @@ mod tests {
         }
         assert_eq!(
             std::fs::read_to_string(&record).unwrap(),
-            "--segments=1.5-3\n--source-hdr=hlg\n--\n/v/a b'c$HOME%f.mkv\n/v/-dash.mkv\n/v/u ri.mkv\n"
+            "--segments=1.5-3\n--source-hdr=hlg\n--\n50%f%%\n/v/a b'c$HOME%f.mkv\n/v/-dash.mkv\n/v/u ri.mkv\n"
         );
     }
 
