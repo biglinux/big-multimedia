@@ -7,19 +7,6 @@ use gtk::gio;
 use gtk::prelude::*;
 use relm4::gtk;
 
-/// Register the standard `app.quit` action on `app`. Activating it
-/// terminates the GApplication loop.
-pub fn install_quit_action<A>(app: &A)
-where
-    A: IsA<gio::Application> + IsA<gio::ActionMap> + Clone + 'static,
-{
-    let quit_app = app.clone();
-    let quit = gio::ActionEntry::builder("quit")
-        .activate(move |_, _, _| quit_app.quit())
-        .build();
-    app.add_action_entries([quit]);
-}
-
 /// Register a parameterless [`gio::SimpleAction`] (enabled by default)
 /// on `action_map`. Convenience wrapper over
 /// [`install_action_enabled`].

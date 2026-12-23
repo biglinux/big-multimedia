@@ -43,16 +43,3 @@ fn install_action_enabled_blocks_callback_when_disabled() {
 
     assert!(!called.get());
 }
-
-#[test]
-#[cfg_attr(miri, ignore)]
-fn install_quit_action_registers_application_action() {
-    let app = gio::Application::new(
-        Some("br.com.biglinux.big-media-app.quit-test"),
-        gio::ApplicationFlags::empty(),
-    );
-
-    install_quit_action(&app);
-
-    assert!(app.lookup_action("quit").is_some());
-}

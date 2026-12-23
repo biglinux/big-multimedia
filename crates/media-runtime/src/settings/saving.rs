@@ -26,10 +26,43 @@ pub fn set_quitting(quitting: bool) {
     QUITTING.set(quitting);
 }
 
-/// Close `window` to end its player, asking what a normal close asks.
+/// End the player of `window`: close its dialogs and the windows over it, which
+/// would take the close, then the window, asking what a normal close asks. A
+/// dialog that refuses to close keeps the player open.
 pub fn quit_window(window: &gtk::Window) {
+    if quitting() {
+        window.present();
+        return;
+    }
+    // Preferences belongs to no application, so `Application::windows` misses it.
+    for other in gtk::Window::list_toplevels() {
+        if let Ok(other) = other.downcast::<gtk::Window>()
+            && other.transient_for().as_ref() == Some(window)
+        {
+            other.close();
+        }
+    }
+    if let Some(window) = window.downcast_ref::<adw::ApplicationWindow>() {
+        let dialogs: Vec<_> = window.dialogs().iter::<adw::Dialog>().flatten().collect();
+        if !dialogs.iter().rev().all(adw::Dialog::close) {
+            window.present();
+            return;
+        }
+    }
     set_quitting(true);
     window.close();
+}
+
+/// Quit `app` through its player's window, when it has one.
+pub fn quit(app: &gtk::Application) {
+    let Some(mut window) = app.active_window() else {
+        app.quit();
+        return;
+    };
+    while let Some(parent) = window.transient_for() {
+        window = parent;
+    }
+    quit_window(&window);
 }
 
 /// Put a save-problem banner on `page`. It stays hidden while saving works and
@@ -322,12 +355,6 @@ pub fn document_status(
     root
 }
 
-/// Defer an explicit quit until admitted work ends; failures require consent.
-pub fn quit_after_writes(app: &gio::Application) {
-    let app = app.clone();
-    after_writes(move || app.quit());
-}
-
 /// Drain normal system actions and ask before leaving unconfirmed local edits.
 /// Forced termination and hosts bypassing this helper are outside this contract.
 pub fn after_writes(action: impl FnOnce() + 'static) {
@@ -431,6 +458,26 @@ mod tests {
         quit_then_keep_open(&window);
         drop(document);
         window.close();
+        iterate_until(|| app.windows().is_empty());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn quit_action_closes_open_dialog() {
+        let (app, window) = hidden_window();
+        crate::app::install_app_actions(
+            &app,
+            crate::app::AboutDialogConfig {
+                app_name: "Player",
+                app_icon: "player",
+                comments: "",
+                credits: None,
+            },
+        );
+        window.present();
+        app.activate_action("about", None);
+        iterate_until(|| window.visible_dialog().is_some_and(|open| open.is_mapped()));
+        app.activate_action("quit", None);
         iterate_until(|| app.windows().is_empty());
     }
 

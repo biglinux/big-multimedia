@@ -160,7 +160,7 @@ impl VideoShell {
             }
             MprisCommand::Quit => {
                 if let Some(window) = window {
-                    window.close();
+                    crate::settings::saving::quit_window(window);
                 }
             }
             MprisCommand::OpenUri(target) => {

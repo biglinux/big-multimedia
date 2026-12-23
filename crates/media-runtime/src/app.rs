@@ -403,7 +403,7 @@ pub struct AboutDialogConfig {
 }
 
 /// Add a player's application actions: `app.about`, which presents `about`
-/// over the active window, and `app.quit`.
+/// over the active window, and `app.quit`, which closes the player's window.
 pub fn install_app_actions(
     app: &impl glib::object::IsA<gtk::Application>,
     about: AboutDialogConfig,
@@ -411,15 +411,17 @@ pub fn install_app_actions(
     use adw::prelude::*;
 
     let app = app.upcast_ref::<gtk::Application>();
-    let entry = gio::ActionEntry::builder("about")
+    let about = gio::ActionEntry::builder("about")
         .activate(move |app: &gtk::Application, _, _| {
             if let Some(window) = app.active_window() {
                 build_about_dialog(&about).present(Some(&window));
             }
         })
         .build();
-    big_media_app::desktop::install_quit_action(app);
-    app.add_action_entries([entry]);
+    let quit = gio::ActionEntry::builder("quit")
+        .activate(|app: &gtk::Application, _, _| crate::settings::saving::quit(app))
+        .build();
+    app.add_action_entries([about, quit]);
 }
 
 fn build_about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
