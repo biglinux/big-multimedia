@@ -331,9 +331,7 @@ impl VideoShell {
             [i18n("DVD"), i18n("Blu-ray")],
         ));
         let entry = big_relm4_components::input::entry_row::build(
-            adw::EntryRow::builder()
-                .title(i18n("Disc device path"))
-                .show_apply_button(true),
+            adw::EntryRow::builder().title(i18n("Disc device path")),
         );
         entry.set_text("/dev/sr0");
         entry.add_css_class("monospace");
@@ -371,7 +369,7 @@ impl VideoShell {
         });
 
         let accept_button = footer.accept_button().downgrade();
-        entry.connect_apply(move |_| {
+        entry.connect_entry_activated(move |_| {
             if let Some(accept_button) = accept_button.upgrade()
                 && accept_button.is_sensitive()
             {

@@ -127,8 +127,7 @@ fn present_prompt(
     let entry = big_relm4_components::input::entry_row::build(
         adw::EntryRow::builder()
             .title(spec.entry_title.as_str())
-            .text(spec.prefill.as_str())
-            .show_apply_button(true),
+            .text(spec.prefill.as_str()),
     );
     group.add(&entry);
     page.content().append(&group);
@@ -210,7 +209,7 @@ fn connect_handlers(
         }
     });
     let accept_button = footer.accept_button().downgrade();
-    entry.connect_apply(move |_| {
+    entry.connect_entry_activated(move |_| {
         if let Some(accept_button) = accept_button.upgrade()
             && accept_button.is_sensitive()
         {
@@ -313,7 +312,7 @@ mod tests {
             .clone()
     }
 
-    /// Accept through the entry's apply or press Cancel, then wait until the
+    /// Accept with Return in the entry or press Cancel, then wait until the
     /// dialog has left `window`.
     fn close_shown_prompt(
         window: &adw::Window,
@@ -332,7 +331,7 @@ mod tests {
         watch(&entry, entries);
         watch(&accept_button, accept_buttons);
         if accept {
-            entry.emit_by_name::<()>("apply", &[]);
+            entry.emit_by_name::<()>("entry-activated", &[]);
         } else {
             button_labeled(&widgets, "Cancel").emit_clicked();
         }
