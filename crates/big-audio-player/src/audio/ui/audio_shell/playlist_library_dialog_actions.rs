@@ -358,11 +358,11 @@ impl AudioShell {
 }
 
 /// The playlist name for an imported file: its stem, with any invalid
-/// UTF-8 replaced.
+/// UTF-8 replaced and control characters as spaces.
 fn imported_playlist_name(path: &Path) -> String {
     path.file_stem().map_or_else(
         || i18n("Imported"),
-        |stem| stem.to_string_lossy().into_owned(),
+        |stem| stem.to_string_lossy().replace(char::is_control, " "),
     )
 }
 
@@ -556,10 +556,16 @@ fn import_one_playlist(
     name: &str,
     imported: &mut ImportedPlaylists,
 ) -> std::io::Result<()> {
-    if name.is_empty() || name.len() > 1024 || name.chars().any(char::is_control) {
-        return Err(std::io::Error::other("Invalid playlist name"));
-    }
-    let list = crate::media::playlist::parse_playlist_file(path)?;
+    let unavailable = |error: big_media_runtime::Error| {
+        log::warn!("{} could not be imported: {error}", path.display());
+        std::io::Error::other(i18n("Library unavailable"))
+    };
+    let list = crate::media::playlist::parse_playlist_file(path).map_err(|error| {
+        log::warn!("{} could not be read: {error}", path.display());
+        std::io::Error::other(i18n(
+            "The playlist could not be read safely. Check its format and permissions.",
+        ))
+    })?;
     let paths = list.entries;
     if paths.len() > MAX_IMPORTED_SONGS - imported.songs {
         return Err(std::io::Error::other(i18n(
@@ -567,11 +573,10 @@ fn import_one_playlist(
         )));
     }
     let conn = lock_library(db)?;
-    let songs = listed_songs(&conn, paths).map_err(std::io::Error::other)?;
+    let songs = listed_songs(&conn, paths).map_err(unavailable)?;
     if !songs.ids.is_empty() {
-        let name = queries::free_playlist_name(&conn, name).map_err(std::io::Error::other)?;
-        queries::create_playlist_with_tracks(&conn, &name, &songs.ids)
-            .map_err(std::io::Error::other)?;
+        let name = queries::free_playlist_name(&conn, name).map_err(unavailable)?;
+        queries::create_playlist_with_tracks(&conn, &name, &songs.ids).map_err(unavailable)?;
         imported.names.push(name);
         imported.songs += songs.ids.len();
     }

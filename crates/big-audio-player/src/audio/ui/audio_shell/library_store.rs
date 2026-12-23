@@ -61,13 +61,13 @@ impl AudioShell {
     /// The writer connection; without one, says why what was asked is not done.
     pub(super) fn writer(&self) -> Option<DbHandle> {
         if self.library_failed_to_open() {
-            self.notify(&i18n(
+            self.tell_playlists(Some(i18n(
                 "This needs the music library, which could not be opened. Press Retry to try again.",
-            ));
+            )));
         } else if self.db.is_none() {
-            self.notify(&i18n(
+            self.tell_playlists(Some(i18n(
                 "The music library is still opening. Try again in a moment.",
-            ));
+            )));
         }
         self.db.clone()
     }
