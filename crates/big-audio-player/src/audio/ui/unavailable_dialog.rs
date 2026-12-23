@@ -492,6 +492,12 @@ mod tests {
                 .emit_clicked();
             settle();
         };
+        let asked = || {
+            find(window.upcast_ref(), |widget| {
+                widget.is_mapped() && widget.is::<adw::AlertDialog>()
+            })
+            .is_some()
+        };
         let focused = || {
             let button = gtk::prelude::GtkWindowExt::focus(&window).and_downcast::<gtk::Button>();
             button.and_then(|button| button.label())
@@ -516,11 +522,13 @@ mod tests {
 
         let gone = Rc::new(RefCell::new(HashSet::new()));
         let removed = gone.clone();
+        let unsaved = Rc::new(Cell::new(false));
+        let queue_unsaved = unsaved.clone();
         show(
             &window.clone().upcast(),
             db.clone(),
             move |ids| removed.borrow_mut().extend(ids),
-            || false,
+            move || queue_unsaved.get(),
         );
         settle();
         check_all();
@@ -529,6 +537,15 @@ mod tests {
         assert_eq!(left(), 2);
         assert!(gone.borrow().is_empty());
         assert_eq!(focused().as_deref(), Some("Remove Selected Records"));
+        unsaved.set(true);
+        press("Remove Selected Records");
+        assert!(!asked(), "asked with an unsaved queue");
+        unsaved.set(false);
+        press("Remove Selected Records");
+        unsaved.set(true);
+        press("Remove Records");
+        assert_eq!(left(), 2);
+        unsaved.set(false);
         press("Remove Selected Records");
         press("Remove Records");
         assert_eq!(left(), 1);
