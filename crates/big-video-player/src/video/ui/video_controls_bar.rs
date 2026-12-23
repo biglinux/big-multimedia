@@ -384,11 +384,23 @@ impl Component for VideoControlsBar {
             .margin_end(SIDE_INSET)
             .child(&center)
             .build();
+        let narrow_classes = ["narrow-controls"].to_value();
+        // The largest custom buttons do not fit below this width: the
+        // stylesheet caps them under the class.
+        let capped = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+            adw::BreakpointConditionLengthType::MaxWidth,
+            960.0,
+            adw::LengthUnit::Px,
+        ));
+        capped.add_setter(&center, "css-classes", Some(&narrow_classes));
+        big_gtk_kit::breakpoint::add(&responsive, capped);
         let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
             adw::BreakpointConditionLengthType::MaxWidth,
             700.0,
             adw::LengthUnit::Sp,
         ));
+        // Only the last breakpoint that matches applies.
+        breakpoint.add_setter(&center, "css-classes", Some(&narrow_classes));
         for label in &readout_labels {
             breakpoint.add_setter(label, "visible", Some(&false.to_value()));
         }

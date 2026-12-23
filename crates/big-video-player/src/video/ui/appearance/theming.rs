@@ -65,6 +65,9 @@ struct OsdCssConfig {
     osd_shadow: bool,
 }
 
+/// The largest control bar button, in pixels, whose bar fits a 640 px window.
+const NARROW_BUTTON_SIZE: i32 = 44;
+
 impl OsdCssConfig {
     fn from_settings(settings: &Settings) -> Self {
         Self {
@@ -279,6 +282,26 @@ button.adjustment-reset {{
                 psz = play_sz,
                 pisz = play_isz
             );
+            if self.btn_size > NARROW_BUTTON_SIZE {
+                css += &format!(
+                    ".narrow-controls .osd-btn,\n\
+                     .narrow-controls .osd-btn > button {{\n\
+                       min-width: {size}px;\n\
+                       min-height: {size}px;\n\
+                       -gtk-icon-size: {icon}px;\n\
+                     }}\n\
+                     .narrow-controls .osd-btn-play,\n\
+                     .narrow-controls .osd-btn-play > button {{\n\
+                       min-width: {play}px;\n\
+                       min-height: {play}px;\n\
+                       -gtk-icon-size: {play_icon}px;\n\
+                     }}\n",
+                    size = NARROW_BUTTON_SIZE,
+                    icon = NARROW_BUTTON_SIZE / 2,
+                    play = NARROW_BUTTON_SIZE * 4 / 3,
+                    play_icon = NARROW_BUTTON_SIZE * 2 / 3,
+                );
+            }
         }
 
         if self.win_radius_custom {
