@@ -408,4 +408,53 @@ mod tests {
         assert_eq!(view.cursor(), Some(4));
         window.destroy();
     }
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn lookup_answer_fills_only_its_own_song() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let panel = LibraryPanel::builder().launch(()).detach();
+        let window = big_media_widgets::layout::secondary_window::secondary_window(|builder| {
+            builder
+                .default_width(1000)
+                .default_height(700)
+                .content(panel.widget())
+        });
+        window.present();
+        let settle = || {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(700);
+            while std::time::Instant::now() < until {
+                gtk::glib::MainContext::default().iteration(false);
+            }
+        };
+        let open = Track {
+            id: 2,
+            artist: Some("Alice".into()),
+            ..Track::new_external_path("/music/open.flac")
+        };
+        panel.emit(LibraryPanelInput::EditTags(Box::new(open)));
+        settle();
+        let genre = || {
+            big_gtk_kit::widget_tree::descendants(&window)
+                .filter_map(|widget| widget.downcast::<adw::EntryRow>().ok())
+                .find(|row| row.title() == i18n("Genre"))
+                .expect("genre field")
+                .text()
+        };
+        let answer = |track_id, genre: &str| {
+            panel.emit(LibraryPanelInput::MusicBrainzLookupResolved {
+                track_id,
+                metadata: Some(crate::library::musicbrainz::MbMetadata {
+                    genre: Some(genre.into()),
+                    ..Default::default()
+                }),
+            });
+            settle();
+        };
+        answer(1, "Polka");
+        assert_eq!(genre(), "");
+        answer(2, "Samba");
+        assert_eq!(genre(), "Samba");
+        window.destroy();
+    }
 }

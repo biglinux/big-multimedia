@@ -636,3 +636,32 @@ fn station_has_no_cover_or_length() {
     assert_eq!(published().art_url, "");
     assert_eq!(published().duration_secs, 0.0);
 }
+
+/// Guards: regression: a library song opened from the Files tab was queued
+/// without its id, so its rating and play count were not its own.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn file_opened_by_path_keeps_its_library_record() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "a.wav", 30);
+    let journey = Journey::open();
+    let id = journey.shell(|shell| {
+        let conn = shell.db.as_ref().unwrap().lock().unwrap();
+        let id = queries::insert_track(&conn, &Track::new_external_path(&path)).unwrap();
+        queries::update_track_rating(&conn, id, 4).unwrap();
+        id
+    });
+    journey.send(AudioShellInput::Files(FileBrowserOutput::PlayFile {
+        path: path.clone(),
+        title: "a.wav".into(),
+    }));
+    journey.wait_loaded(&path);
+    let queued = journey.shell(|shell| {
+        let tracks = shell.queue.tracks().iter();
+        let queued: Vec<_> = tracks.map(|track| (track.id, track.rating)).collect();
+        let conn = shell.db.as_ref().unwrap().lock().unwrap();
+        queries::delete_track(&conn, id).unwrap();
+        queued
+    });
+    assert_eq!(queued.last(), Some(&(id, 4)));
+}
