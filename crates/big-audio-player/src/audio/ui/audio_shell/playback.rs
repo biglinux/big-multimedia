@@ -140,10 +140,11 @@ impl AudioShell {
         self.lyrics
             .emit(LyricsPanelInput::SetState(LyricsState::Loading));
         let r#gen = self.now_playing_gen;
+        let online = self.settings.get_bool(keys::ONLINE_COVERS_AND_LYRICS);
         let input = sender.input_sender().clone();
         glib::spawn_future_local(async move {
             let text = match gio::spawn_blocking(move || {
-                lyrics_fetch_engine::fetch_lyrics_blocking(&db, &file_path)
+                lyrics_fetch_engine::fetch_lyrics_blocking(&db, &file_path, online)
             })
             .await
             {

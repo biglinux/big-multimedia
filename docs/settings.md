@@ -245,11 +245,12 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `preferences-window-width` | integer | `860` |  |
 | `preferences-window-height` | integer | `640` |  |
 
-### Desktop integration and shortcuts
+### Desktop integration, shortcuts and online lookup
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
 | `custom-keybindings` | string | empty |  |
+| `online-covers-and-lyrics` | bool | `true` | Looks up a missing cover (MusicBrainz, Cover Art Archive) and missing lyrics (LRCLIB, lyrics.ovh) by the song's artist, album and title. |
 | `taskbar-progress` | bool | `true` |  |
 | `tray-icon` | bool | `false` |  |
 

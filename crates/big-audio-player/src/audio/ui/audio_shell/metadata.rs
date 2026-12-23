@@ -101,10 +101,14 @@ impl AudioShell {
         let art_artist = track.artist.clone();
         let art_album = track.album.clone();
         let r#gen = self.now_playing_gen;
+        let online = self.settings.get_bool(keys::ONLINE_COVERS_AND_LYRICS);
         let input = sender.input_sender().clone();
         spawn_blocking_result(
             move || {
                 let bytes = crate::library::metadata::extract_album_art(&path).or_else(|| {
+                    if !online {
+                        return None;
+                    }
                     let a = art_artist.as_deref()?;
                     let b = art_album.as_deref()?;
                     if a.is_empty() || b.is_empty() {
