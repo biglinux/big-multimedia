@@ -346,6 +346,18 @@ mod tests {
 
     #[cfg(not(miri))]
     #[test]
+    fn untagged_group_keeps_its_name_and_empty_key() {
+        for kind in [BrowserNodeKind::Artist, BrowserNodeKind::Year] {
+            let shown = to_browser_node(&library_tree_node(kind, "Unknown", "", 1, ""));
+            assert_eq!(
+                (shown.label().as_str(), shown.key().as_str()),
+                ("Unknown", "")
+            );
+        }
+    }
+
+    #[cfg(not(miri))]
+    #[test]
     fn file_node_shows_duration_and_override() {
         let mut track = Track::new_external_path("/music/song.flac");
         track.duration_secs = 61.0;

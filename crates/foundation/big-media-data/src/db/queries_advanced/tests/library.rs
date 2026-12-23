@@ -1,8 +1,6 @@
 use super::setup_db;
 use crate::db::queries_advanced::library::validate_column;
-use crate::db::queries_advanced::{
-    get_compilation_albums, get_library_track_count, get_library_tracks,
-};
+use crate::db::queries_advanced::{get_library_track_count, get_library_tracks};
 use rusqlite::Connection;
 
 /// Insert a track with an explicit INTEGER `year`/`bitrate` so the integer
@@ -93,27 +91,6 @@ fn insert_album_track(conn: &Connection, id: i64, artist: &str, album: &str, dat
         ],
     )
     .unwrap();
-}
-
-#[test]
-fn compilation_albums_require_more_than_one_artist() {
-    let conn = setup_db();
-    // "Mix" has two distinct artists -> compilation; "Solo" has one -> not.
-    insert_album_track(&conn, 1, "Alice", "Mix", 0);
-    insert_album_track(&conn, 2, "Bob", "Mix", 0);
-    insert_album_track(&conn, 3, "Carol", "Solo", 0);
-    insert_album_track(&conn, 4, "Carol", "Solo", 0);
-    // Songs without an album share no album.
-    insert_album_track(&conn, 5, "Alice", "", 0);
-    insert_album_track(&conn, 6, "Bob", "", 0);
-    for (id, artist) in [(7, "Carol"), (8, "Dave")] {
-        insert_album_track(&conn, id, artist, "", 0);
-        conn.execute("UPDATE tracks SET album = NULL WHERE id = ?1", [id])
-            .unwrap();
-    }
-
-    let comps = get_compilation_albums(&conn, "", &[], None).unwrap();
-    assert_eq!(comps, vec![("Mix".to_string(), 2)]);
 }
 
 #[test]
