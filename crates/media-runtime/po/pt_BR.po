@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:45-0300\n"
+"POT-Creation-Date: 2026-12-23 13:16-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -611,6 +611,7 @@ msgstr ""
 "estar corrompido."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 #, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
@@ -1403,6 +1404,7 @@ msgid "Lookup from MusicBrainz"
 msgstr "Pesquisar no MusicBrainz"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Searching…"
 msgstr "Pesquisando…"
 
@@ -2623,6 +2625,10 @@ msgid "Showing cached channels, updating…"
 msgstr "Mostrando os canais salvos; atualizando…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "Opening the channel…"
+msgstr "Abrindo o canal…"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
 "Your list of providers could not be read, and providers you add now will not "
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
@@ -2766,6 +2772,19 @@ msgid "Remove"
 msgstr "Remover"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#, rust-format
+msgid "Remove “{provider}”?"
+msgstr "Remover “{provider}”?"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Its address and saved password are deleted too. To use it again, you will "
+"need to type them."
+msgstr ""
+"O endereço e a senha salva também são apagados. Para usá-lo de novo, você vai "
+"precisar digitá-los."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
 msgstr "Provedor IPTV"
 
@@ -2862,6 +2881,14 @@ msgid ""
 msgstr ""
 "O endereço ainda mostra *** no lugar do usuário e da senha. Digite o "
 "endereço completo de novo."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type a name for this provider."
+msgstr "Digite um nome para este provedor."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type the path of the M3U file."
+msgstr "Digite o caminho do arquivo M3U."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
@@ -3155,6 +3182,10 @@ msgstr "Legenda"
 #, rust-format
 msgid "The screenshot was not saved: {error}"
 msgstr "A captura de tela não foi salva: {error}"
+
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
+msgid "Open a video to go to a time in it"
+msgstr "Abra um vídeo para ir a um tempo dele"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -3807,6 +3838,10 @@ msgid "Press Space to play the video first"
 msgstr "Pressione Espaço para reproduzir o vídeo primeiro"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr "Clique quando ouvir a fala"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Fix It by the Speech"
 msgstr "Acertar pela fala"
 
@@ -4113,10 +4148,6 @@ msgid "Your folders"
 msgstr "Suas pastas"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-msgid "No videos in this folder"
-msgstr "Nenhum vídeo nesta pasta"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 #, rust-format
 msgid "(of {total})"
 msgstr "(de {total})"
@@ -4128,6 +4159,10 @@ msgid ""
 msgstr ""
 "Mostrando {shown} de {total} arquivos encontrados. Tente filtrar por "
 "subpasta."
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "No videos in this folder"
+msgstr "Nenhum vídeo nesta pasta"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -4257,6 +4292,10 @@ msgstr[1] "{} vídeos"
 #, rust-format
 msgid "ends at {}"
 msgstr "termina às {}"
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
+msgid "Nothing in this folder has that name"
+msgstr "Nada nesta pasta tem esse nome"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -4551,6 +4590,10 @@ msgid "Use This Quality"
 msgstr "Usar esta qualidade"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Open a video to see its details"
+msgstr "Abra um vídeo para ver os detalhes dele"
+
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
 msgstr "IPTV"
 
@@ -4700,6 +4743,11 @@ msgstr "O que fazer com os trechos"
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 msgid "Cuts"
 msgstr "Trechos"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr "Não sobra nada a salvar: os trechos cobrem o vídeo inteiro."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -4940,10 +4988,6 @@ msgid "Install Big Video Converter to save the video."
 msgstr "Instale o Big Video Converter para salvar o vídeo."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Nothing is left to save: the cuts cover the whole video."
-msgstr "Não sobra nada a salvar: os trechos cobrem o vídeo inteiro."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
 msgstr "O vídeo é refeito com as suas mudanças: demora mais."
 
@@ -5175,6 +5219,14 @@ msgid "Recent Files"
 msgstr "Arquivos recentes"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Put back what was just set to normal"
+msgstr "Recoloca o que acabou de voltar ao normal"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Shortcuts"
+msgstr "Atalhos"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "{current} de {total}"
@@ -5186,14 +5238,6 @@ msgstr "Qualidade online"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Choose"
 msgstr "Escolher"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Put back what was just set to normal"
-msgstr "Recoloca o que acabou de voltar ao normal"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Shortcuts"
-msgstr "Atalhos"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
@@ -5223,6 +5267,18 @@ msgstr "Ir para um capítulo"
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "No Recent Files"
 msgstr "Nenhum arquivo recente"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+msgid "Could not remove the file from the recent ones. Try again."
+msgstr "Não foi possível remover o arquivo dos recentes. Tente de novo."
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+msgid "Remove From Recent"
+msgstr "Remover dos recentes"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+msgid "File not found"
+msgstr "Arquivo não encontrado"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -5284,13 +5340,12 @@ msgid "Nothing to play was found in what you opened"
 msgstr "Não há nada para reproduzir no que você abriu"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
-#, rust-format
 msgid ""
-"The playback engine could not start: {error}. Check Settings → Advanced → "
-"mpv Options, then reopen the player."
+"The playback engine could not start. Check mpv Options in Preferences → "
+"Advanced, then reopen the player."
 msgstr ""
-"Não foi possível iniciar o mecanismo de reprodução: {error}. Verifique "
-"Configurações → Avançado → Opções do mpv e reabra o reprodutor."
+"O mecanismo de reprodução não pôde iniciar. Confira Opções do mpv em "
+"Configurações → Avançado e abra o reprodutor de novo."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
@@ -6878,6 +6933,14 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Settings → Advanced → "
+#~ "mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Não foi possível iniciar o mecanismo de reprodução: {error}. Verifique "
+#~ "Configurações → Avançado → Opções do mpv e reabra o reprodutor."
 
 #~ msgid "The library could not be read, so lyrics were not searched online."
 #~ msgstr ""
