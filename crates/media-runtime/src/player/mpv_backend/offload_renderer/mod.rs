@@ -121,6 +121,7 @@ impl OffloadRenderer {
         resize_probe.set_vexpand(true);
         surface.add_overlay(&resize_probe);
         pool.watch_resize(&resize_probe);
+        pool.watch_shown(&picture);
 
         info!(
             "GL version: {}, renderer: {}",
@@ -215,6 +216,14 @@ impl OffloadRenderer {
             self.pool.force();
             return;
         };
+        if !texture_pool::is_shown(&self.picture) {
+            // `watch_shown` asks for the frame once it shows again.
+            if new_frame {
+                render_context.skip_frame();
+            }
+            self.pool.force();
+            return;
+        }
         if !new_frame && !force {
             self.skip_count.set(self.skip_count.get() + 1);
             return;

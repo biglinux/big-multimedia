@@ -145,6 +145,29 @@ impl FastRenderContext {
         })
     }
 
+    /// Take the new frame without drawing it, so mpv does not wait for a
+    /// picture nobody sees. The next [`Self::render`] draws it.
+    pub fn skip_frame(&self) {
+        let mut skip: i32 = 1;
+        let mut params = [
+            mpv_sys::mpv_render_param {
+                type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_SKIP_RENDERING,
+                data: std::ptr::addr_of_mut!(skip).cast(),
+            },
+            mpv_sys::mpv_render_param {
+                type_: 0,
+                data: std::ptr::null_mut(),
+            },
+        ];
+        // SAFETY: render_context valid; params valid for the synchronous call.
+        let result = self.with_current(|| unsafe {
+            mpv_sys::mpv_render_context_render(self.render_context, params.as_mut_ptr())
+        });
+        if result < 0 {
+            log::warn!("mpv did not skip a hidden frame: {result}");
+        }
+    }
+
     /// `true` when `render()` would produce a different image.
     #[inline]
     pub fn has_new_frame(&self) -> bool {

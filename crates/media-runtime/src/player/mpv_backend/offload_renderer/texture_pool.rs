@@ -183,6 +183,33 @@ impl TexturePool {
     pub(super) fn set_redraw(&self, callback: Rc<dyn Fn()>) {
         self.signals.redraw.replace(Some(callback));
     }
+    /// Ask for a frame when `picture` is mapped or its window leaves the
+    /// suspended state (minimized, on another desktop, fully covered).
+    pub(super) fn watch_shown(&self, picture: &gtk::Picture) {
+        let redraw = {
+            let signals = Rc::downgrade(&self.signals);
+            let wake = self.wake.clone();
+            move |picture: &gtk::Picture| {
+                if let Some(signals) = signals.upgrade()
+                    && is_shown(picture)
+                {
+                    signals.force.set(true);
+                    let _ = wake.try_send(());
+                }
+            }
+        };
+        picture.connect_map(redraw.clone());
+        let on_window = picture.downgrade();
+        picture
+            .property_expression("root")
+            .chain_property::<gtk::Window>("suspended")
+            .watch(gtk::Widget::NONE, move || {
+                if let Some(picture) = on_window.upgrade() {
+                    redraw(&picture);
+                }
+            });
+    }
+
     pub(super) fn watch_resize(&self, probe: &gtk::DrawingArea) {
         let signals = Rc::downgrade(&self.signals);
         let wake = self.wake.clone();
@@ -193,6 +220,15 @@ impl TexturePool {
             }
         });
     }
+}
+
+/// Whether the compositor may be showing `picture`.
+pub(super) fn is_shown(picture: &gtk::Picture) -> bool {
+    picture.is_mapped()
+        && picture
+            .root()
+            .and_downcast::<gtk::Window>()
+            .is_none_or(|window| !window.is_suspended())
 }
 
 impl Drop for TexturePool {
