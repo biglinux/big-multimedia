@@ -114,6 +114,8 @@ pub struct VideoShell {
     /// Counts open requests: a folder scan that finishes after a newer
     /// request was made is dropped.
     open_generation: u64,
+    /// The `open_generation` the channel chosen last was given.
+    channel_generation: u64,
     /// What is away from normal, and the header pill that says so.
     adjustments: Vec<adjustments::Adjustment>,
     adjustments_pill: gtk::Button,

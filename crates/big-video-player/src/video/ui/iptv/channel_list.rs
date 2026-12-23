@@ -11,6 +11,7 @@
 //! model splice ([`MediaListView::set_items`]), never a widget rebuild.
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -40,7 +41,8 @@ pub struct ChannelListView {
     /// to be the direct child: a box around it puts a viewport between, and
     /// the list then draws only its first rows however far it scrolls.
     pub root: gtk::Widget,
-    /// Save state of the favorites, shown above the list, outside its scroll.
+    /// Save state of the favorites, shown above the list, outside its scroll,
+    /// while there are channels to star.
     pub status: gtk::Widget,
     view: MediaListView,
     all_channels: Rc<RefCell<Vec<IptvChannel>>>,
@@ -124,6 +126,7 @@ impl ChannelListView {
             move || status_store.borrow().save_status(),
             move || retry_store.borrow().retry_save(),
         );
+        status.set_visible(false);
         Self {
             root: view.widget.clone(),
             status: status.upcast(),
@@ -152,6 +155,7 @@ impl ChannelListView {
     /// Replace the channel set and re-splice the list, still filtered by the
     /// search the person typed: the entry keeps its text across a reload.
     pub fn set_channels(&self, channels: Vec<IptvChannel>) {
+        self.status.set_visible(!channels.is_empty());
         self.all_channels.replace(channels);
         let query = self.last_query.borrow().clone();
         self.resplice(&query);
@@ -163,11 +167,13 @@ impl ChannelListView {
         self.favorites.borrow_mut().rename(renames);
     }
 
-    /// Re-render the list filtered by `query` (matches name or group). A model
-    /// splice: only the visible rows rebind, no widget rebuild.
+    /// Re-render the list filtered by `query` (matches name or group), from its
+    /// first match. A model splice: only the visible rows rebind, no widget
+    /// rebuild.
     pub fn apply_filter(&self, query: &str) {
         self.last_query.replace(query.to_string());
         self.resplice(query);
+        self.view.scroll_to_top();
     }
 
     /// Re-splice so visible stars reflect cross-instance favorite toggles.
@@ -183,6 +189,11 @@ impl ChannelListView {
     fn resplice(&self, query: &str) {
         let query_lower = query.trim().to_lowercase();
         let channels = self.all_channels.borrow();
+        // Nothing was listed, so nothing was searched: the status says why.
+        if channels.is_empty() {
+            self.view.set_items(Vec::new());
+            return;
+        }
         let filtered: Vec<&IptvChannel> = channels
             .iter()
             .filter(|c| {
@@ -263,17 +274,20 @@ fn channel_sections<'a>(
 /// Group filtered channels by `group-title`, preserving first-seen order;
 /// empty groups fold into a single translated "Ungrouped" bucket.
 fn group_channels<'a>(filtered: &[&'a IptvChannel]) -> Vec<(String, Vec<&'a IptvChannel>)> {
+    let ungrouped = i18n("Ungrouped");
     let mut grouped: Vec<(String, Vec<&IptvChannel>)> = Vec::new();
+    let mut positions: HashMap<&str, usize> = HashMap::new();
     for ch in filtered {
-        let key = if ch.group.is_empty() {
-            i18n("Ungrouped")
+        let name = if ch.group.is_empty() {
+            ungrouped.as_str()
         } else {
-            ch.group.clone()
+            ch.group.as_str()
         };
-        match grouped.iter_mut().find(|(k, _)| k == &key) {
-            Some((_, list)) => list.push(ch),
-            None => grouped.push((key, vec![ch])),
-        }
+        let position = *positions.entry(name).or_insert_with(|| {
+            grouped.push((name.to_owned(), Vec::new()));
+            grouped.len() - 1
+        });
+        grouped[position].1.push(ch);
     }
     grouped
 }
@@ -317,6 +331,23 @@ mod tests {
         assert_eq!(
             shown(&favorites),
             [vec!["two"], vec!["one", "three"], vec!["two"]]
+        );
+    }
+    #[test]
+    fn groups_keep_first_seen_order() {
+        let ungrouped = i18n("Ungrouped");
+        let channels = ["Sport", "", "News", "Sport", &ungrouped].map(|group| IptvChannel {
+            group: group.to_owned(),
+            ..IptvChannel::default()
+        });
+        let listed: Vec<&IptvChannel> = channels.iter().collect();
+        let groups: Vec<(String, usize)> = group_channels(&listed)
+            .into_iter()
+            .map(|(name, list)| (name, list.len()))
+            .collect();
+        assert_eq!(
+            groups,
+            [("Sport".into(), 2), (ungrouped, 2), ("News".into(), 1)]
         );
     }
 }

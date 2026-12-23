@@ -134,6 +134,21 @@ mod tests {
     }
 
     #[test]
+    fn cached_lists_are_private_and_stay_retired() {
+        use std::os::unix::fs::PermissionsExt;
+        let provider = format!("private {}", std::process::id());
+        write(&provider, "#EXTM3U\n");
+        let path = cache_path(&provider).unwrap();
+        let mode = fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+
+        retire(&provider);
+        assert!(!path.exists());
+        write(&provider, "#EXTM3U\n");
+        assert!(!path.exists(), "a running fetch wrote the list again");
+    }
+
+    #[test]
     fn slug_named_lists_are_removed() {
         let dir = tempfile::tempdir().unwrap();
         let current = file_name("m3u_List_https://h/list.m3u").unwrap();

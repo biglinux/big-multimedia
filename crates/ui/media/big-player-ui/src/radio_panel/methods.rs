@@ -23,6 +23,7 @@ use super::{RadioPanel, RadioPanelInput, TAG_EXPLORE, TAG_SAVED};
 const ICON_PX: i32 = 24;
 
 /// Internal kinds for the generation-counter-guarded async query.
+#[derive(Clone)]
 pub(super) enum QueryKind {
     Name(String),
     Tag(String),
@@ -44,6 +45,20 @@ impl RadioPanel {
             })
     }
 
+    /// The query of the genre the menu shows.
+    pub(super) fn genre_query(&self) -> QueryKind {
+        self.genre
+            .clone()
+            .map_or(QueryKind::Popular, QueryKind::Tag)
+    }
+
+    /// Replace the Explore section with the stations of the genre the menu
+    /// shows; the list of another query does not stay under its name.
+    pub(super) fn browse(&mut self, sender: &ComponentSender<Self>) {
+        self.explore_data.clear();
+        self.start_query(self.genre_query(), sender);
+    }
+
     /// Bump the generation counter and spawn the off-thread query.
     pub(super) fn start_query(&mut self, kind: QueryKind, sender: &ComponentSender<Self>) {
         let has_cached = !self.explore_data.is_empty();
@@ -53,6 +68,8 @@ impl RadioPanel {
         if matches!(kind, QueryKind::Name(_)) || !has_cached {
             self.show_loading();
         }
+        self.notice.hide();
+        self.query = kind.clone();
         self.search_gen = self.search_gen.wrapping_add(1);
         let generation = self.search_gen;
 
@@ -95,11 +112,27 @@ impl RadioPanel {
         self.skeleton.set_visible(false);
     }
 
-    /// Network failure: keep any cached content and let the
-    /// empty-state (with its Explore/retry button) show when there is nothing.
-    pub(super) fn show_connection_error(&self) {
-        self.hide_loading();
-        self.rebuild_list();
+    /// Say that the directory has nothing for the last query.
+    pub(super) fn show_no_match(&self) {
+        let description = match &self.query {
+            QueryKind::Name(name) => i18n(
+                "No station in the directory matches “{}”. Check the spelling or try another name.",
+            )
+            .replace("{}", name),
+            QueryKind::Tag(_) | QueryKind::Popular => {
+                i18n("The station directory has no station of this genre.")
+            }
+        };
+        self.notice
+            .show_empty(&i18n("No Stations Found"), &description);
+    }
+
+    /// Say that the last query got no answer, and offer it again.
+    pub(super) fn show_unreachable(&self) {
+        self.notice.show_failed(
+            &i18n("Could Not Load Stations"),
+            &i18n("The station directory did not answer. Check your connection, then try again."),
+        );
     }
 
     /// Build the combined section list: My Stations (filtered + grouped) then

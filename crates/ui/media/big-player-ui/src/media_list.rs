@@ -6,8 +6,8 @@
 //! `MediaListRowModel` row models feeds a `ListView` through a
 //! `SignalListItemFactory`, so only the ~visible rows ever become widgets and
 //! only their images are fetched (lazily, in `bind`, cancelled on recycle).
-//! Replacing the row model is a cheap model swap, never a widget rebuild; the
-//! now-playing highlight touches only the realized rows.
+//! Replacing the contents touches only the rows that differ, never a widget
+//! rebuild; the now-playing highlight touches only the realized rows.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -69,6 +69,32 @@ impl RowImage {
             }
         }
     }
+
+    /// Whether both draw the same picture. The fetcher is left out: it decides
+    /// how the bytes arrive, not what they show.
+    fn shows_same(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Initials { text, size }, Self::Initials { text: t, size: s }) => {
+                text == t && size == s
+            }
+            (
+                Self::Remote {
+                    url,
+                    initials,
+                    size,
+                    ..
+                },
+                Self::Remote {
+                    url: u,
+                    initials: i,
+                    size: s,
+                    ..
+                },
+            ) => url == u && initials == i && size == s,
+            (Self::Icon { name, size }, Self::Icon { name: n, size: s }) => name == n && size == s,
+            (Self::Initials { .. } | Self::Remote { .. } | Self::Icon { .. }, _) => false,
+        }
+    }
 }
 
 /// One row's display and action payload. A `header` row renders as a
@@ -117,6 +143,18 @@ impl MediaRow {
     fn is_header(&self) -> bool {
         self.header.is_some()
     }
+
+    /// Whether a widget showing `self` already shows `other`, its buttons aside.
+    fn shows_same(&self, other: &Self) -> bool {
+        self.id == other.id
+            && self.title == other.title
+            && self.subtitle == other.subtitle
+            && self.header == other.header
+            && self.favicon == other.favicon
+            && self.group == other.group
+            && self.tag == other.tag
+            && self.image.shows_same(&other.image)
+    }
 }
 
 mod imp {
@@ -160,7 +198,18 @@ impl MediaListRowModel {
             .clone()
             .expect("MediaListRowModel initialized")
     }
+
+    fn shows_same(&self, row: &MediaRow) -> bool {
+        self.imp()
+            .row
+            .borrow()
+            .as_ref()
+            .is_some_and(|shown| shown.shows_same(row))
+    }
 }
+
+/// Builds the action buttons of a row.
+type SuffixBuilder = Rc<dyn Fn(&MediaRow) -> Vec<gtk::Widget>>;
 
 /// CSS class of an item row, for the stylesheet.
 const ROW_CLASS: &str = "media-list-row";
@@ -176,12 +225,13 @@ pub struct MediaListView {
     now_playing: Rc<RefCell<String>>,
     /// The list items the factory set up, to find the one holding the focus.
     list_items: Rc<RefCell<Vec<glib::WeakRef<gtk::ListItem>>>>,
+    build_suffix: SuffixBuilder,
 }
 
 impl MediaListView {
     /// Build a virtualized list. `on_activate(id)` fires on row activation (never
     /// for headers); `build_suffix(row)` returns the per-row action buttons,
-    /// rebuilt on each (visible) bind.
+    /// rebuilt on each (visible) bind and each [`set_items`](Self::set_items).
     pub fn new(
         on_activate: impl Fn(&str) + 'static,
         build_suffix: impl Fn(&MediaRow) -> Vec<gtk::Widget> + 'static,
@@ -192,12 +242,13 @@ impl MediaListView {
         let image_cache = Rc::new(RefCell::new(FaviconLruCache::default()));
         let factory = gtk::SignalListItemFactory::new();
         let list_items = Rc::new(RefCell::new(Vec::new()));
+        let build_suffix: SuffixBuilder = Rc::new(build_suffix);
         wire_factory(
             &factory,
             &now_playing,
             &image_cache,
             &list_items,
-            Rc::new(build_suffix),
+            Rc::clone(&build_suffix),
         );
 
         let view = gtk::ListView::builder()
@@ -224,35 +275,126 @@ impl MediaListView {
             store,
             now_playing,
             list_items,
+            build_suffix,
         }
     }
 
-    /// Replace the list contents (a cheap model swap; only visible rows rebind).
-    /// The row that held the keyboard focus keeps it when it is still listed:
-    /// the swap would otherwise send the focus to the first row.
-    /// A row listed in two sections (a saved station also in Explore) keeps
-    /// it in the focused row's section.
+    /// Replace the list contents. Rows that stay the same at either end of the
+    /// list keep their widgets, so the scroll position and the keyboard focus
+    /// stay with them; only their action buttons are built again.
+    /// A replaced row that held the focus gets it back when it is still listed,
+    /// in its own section first (a saved station may also be in Explore).
     pub fn set_items(&self, rows: Vec<MediaRow>) {
-        let position = self.focused_key().and_then(|(id, tag)| {
-            rows.iter()
-                .position(|row| row.id == id && row.tag == tag)
-                .or_else(|| rows.iter().position(|row| row.id == id))
-        });
-        let media_row_models: Vec<MediaListRowModel> =
-            rows.into_iter().map(MediaListRowModel::new).collect();
+        let shown = self.store.n_items();
+        let new_len = u32::try_from(rows.len()).unwrap_or(u32::MAX);
+        let same = |position: u32, row: &MediaRow| {
+            self.store
+                .item(position)
+                .and_downcast::<MediaListRowModel>()
+                .is_some_and(|model| model.shows_same(row))
+        };
+        let start = (0..shown)
+            .zip(&rows)
+            .take_while(|(position, row)| same(*position, row))
+            .fold(0, |kept, _| kept + 1);
+        let kept_end = (start..shown)
+            .rev()
+            .zip(rows[start as usize..].iter().rev())
+            .take_while(|(position, row)| same(*position, row))
+            .fold(0, |kept, _| kept + 1);
+        let removed = start..shown - kept_end;
+        let added = start..new_len - kept_end;
+
+        self.rebuild_suffixes(&removed);
+        if removed.is_empty() && added.is_empty() {
+            return;
+        }
+        let focused = self
+            .focused_row()
+            .filter(|(position, _, _)| removed.contains(position))
+            .and_then(|(_, id, tag)| {
+                rows.iter()
+                    .position(|row| row.id == id && row.tag == tag)
+                    .or_else(|| rows.iter().position(|row| row.id == id))
+            });
+        let models: Vec<MediaListRowModel> = rows
+            .into_iter()
+            .skip(added.start as usize)
+            .take(added.len())
+            .map(MediaListRowModel::new)
+            .collect();
         self.store
-            .splice(0, self.store.n_items(), &media_row_models);
-        if let Some(position) = position.and_then(|p| u32::try_from(p).ok())
+            .splice(removed.start, removed.end - removed.start, &models);
+        if let Some(position) = focused.and_then(|p| u32::try_from(p).ok())
             && let Some(view) = self.widget.downcast_ref::<gtk::ListView>()
         {
             view.scroll_to(position, gtk::ListScrollFlags::FOCUS, None);
         }
     }
 
-    /// The id and tag of the item row holding the keyboard focus, if one does.
-    fn focused_key(&self) -> Option<(String, u32)> {
+    /// Show the list from its first row, for contents the person just asked for.
+    pub fn scroll_to_top(&self) {
+        if let Some(view) = self.widget.downcast_ref::<gtk::ListView>()
+            && !self.is_empty()
+        {
+            view.scroll_to(0, gtk::ListScrollFlags::NONE, None);
+        }
+    }
+
+    /// Build the action buttons of the realized rows again, except of those at
+    /// `replaced`, which are about to be bound anew. A button that held the
+    /// focus passes it to the one that takes its place.
+    fn rebuild_suffixes(&self, replaced: &std::ops::Range<u32>) {
+        let focus = self.widget.root().and_then(|root| root.focus());
+        let list_items: Vec<gtk::ListItem> = self
+            .list_items
+            .borrow()
+            .iter()
+            .filter_map(glib::WeakRef::upgrade)
+            .collect();
+        for list_item in list_items {
+            let Some(model) = list_item.item().and_downcast::<MediaListRowModel>() else {
+                continue;
+            };
+            let row = model.row();
+            if row.is_header() || replaced.contains(&list_item.position()) {
+                continue;
+            }
+            let Some((_, _, suffix)) = list_item
+                .child()
+                .and_downcast::<gtk::Box>()
+                .and_then(|row_box| row_parts(&row_box))
+            else {
+                continue;
+            };
+            let old: Vec<gtk::Widget> = big_gtk_kit::widget_tree::children(&suffix).collect();
+            let new = (self.build_suffix)(&row);
+            for widget in &new {
+                suffix.append(widget);
+            }
+            let focused = old
+                .iter()
+                .rposition(|widget| focus.as_ref() == Some(widget))
+                .map(|index| old.len() - index);
+            // Counted from the end: the record button comes and goes in front.
+            if let Some(from_end) = focused {
+                let successor = new.len().checked_sub(from_end).and_then(|at| new.get(at));
+                if !successor.is_some_and(WidgetExt::grab_focus)
+                    && let Some(cell) = list_item.child().and_then(|row| row.parent())
+                {
+                    cell.grab_focus();
+                }
+            }
+            for widget in old {
+                suffix.remove(&widget);
+            }
+        }
+    }
+
+    /// The position, id and tag of the item row holding the keyboard focus.
+    fn focused_row(&self) -> Option<(u32, String, u32)> {
         let focus = self.widget.root()?.focus()?;
-        let model = self
+        let list_item = self
             .list_items
             .borrow()
             .iter()
@@ -262,13 +404,12 @@ impl MediaListView {
                     .child()
                     .and_then(|row| row.parent())
                     .is_some_and(|cell| focus == cell || focus.is_ancestor(&cell))
-            })?
-            .item()
-            .and_downcast::<MediaListRowModel>()?;
+            })?;
+        let model = list_item.item().and_downcast::<MediaListRowModel>()?;
         let row = model.imp().row.borrow();
         row.as_ref()
             .filter(|row| !row.is_header())
-            .map(|row| (row.id.clone(), row.tag))
+            .map(|row| (list_item.position(), row.id.clone(), row.tag))
     }
 
     /// Number of rows currently in the model.
@@ -307,7 +448,7 @@ fn wire_factory(
     now_playing: &Rc<RefCell<String>>,
     image_cache: &Rc<RefCell<FaviconLruCache>>,
     list_items: &Rc<RefCell<Vec<glib::WeakRef<gtk::ListItem>>>>,
-    build_suffix: Rc<dyn Fn(&MediaRow) -> Vec<gtk::Widget>>,
+    build_suffix: SuffixBuilder,
 ) {
     let list_items = list_items.clone();
     factory.connect_setup(move |_, list_item| {
@@ -499,7 +640,12 @@ fn bind_image(
                         .upgrade()
                         .and_then(|item| item.item())
                         .and_downcast::<MediaListRowModel>()
-                        .is_some_and(|media_row_model| media_row_model.row().id == cache_key);
+                        .is_some_and(|media_row_model| {
+                            matches!(
+                                media_row_model.row().image,
+                                RowImage::Remote { url, .. } if url == cache_key
+                            )
+                        });
                     if !still_bound {
                         return;
                     }
@@ -529,5 +675,150 @@ fn toggle_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
         widget.add_css_class(class);
     } else {
         widget.remove_css_class(class);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(id: &str) -> MediaRow {
+        MediaRow {
+            id: id.to_owned(),
+            title: id.to_owned(),
+            subtitle: None,
+            image: RowImage::Initials {
+                text: id.to_owned(),
+                size: 24,
+            },
+            header: None,
+            favicon: String::new(),
+            group: String::new(),
+            tag: 0,
+        }
+    }
+
+    fn rows(ids: impl IntoIterator<Item = u32>) -> Vec<MediaRow> {
+        ids.into_iter().map(|id| row(&id.to_string())).collect()
+    }
+
+    fn iterate_for(milliseconds: u64) {
+        let context = glib::MainContext::default();
+        let end = std::time::Instant::now() + std::time::Duration::from_millis(milliseconds);
+        while std::time::Instant::now() < end {
+            while context.pending() {
+                context.iteration(false);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
+    fn shown_in_window(list: &MediaListView) -> (gtk::Window, gtk::Adjustment) {
+        let scroll = gtk::ScrolledWindow::builder().child(&list.widget).build();
+        let window = gtk::Window::builder()
+            .default_width(300)
+            .default_height(400)
+            .child(&scroll)
+            .build();
+        window.present();
+        iterate_for(300);
+        (window, scroll.vadjustment())
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn unchanged_rows_keep_scroll_and_focus() {
+        gtk::init().unwrap();
+        let button_label = Rc::new(RefCell::new("Record"));
+        let list = MediaListView::new(|_| {}, {
+            let button_label = button_label.clone();
+            move |_| vec![gtk::Button::with_label(&button_label.borrow()).upcast()]
+        });
+        list.set_items(rows(0..100));
+        let (window, scrolled) = shown_in_window(&list);
+        let view = list.widget.downcast_ref::<gtk::ListView>().unwrap();
+        view.scroll_to(50, gtk::ListScrollFlags::FOCUS, None);
+        iterate_for(200);
+        scrolled.set_value(scrolled.value() + 60.0);
+        iterate_for(200);
+        let before = scrolled.value();
+        assert!(before > 0.0);
+        let focus = || GtkWindowExt::focus(&window).unwrap();
+        let cell = focus();
+
+        *button_label.borrow_mut() = "Stop";
+        list.set_items(rows(0..100));
+        iterate_for(200);
+        assert_eq!(scrolled.value(), before);
+        assert_eq!(focus(), cell);
+        let row_box = cell.first_child().and_downcast::<gtk::Box>().unwrap();
+        let suffix = row_parts(&row_box).unwrap().2;
+        let button = suffix.first_child().and_downcast::<gtk::Button>().unwrap();
+        assert_eq!(button.label().as_deref(), Some("Stop"));
+
+        assert!(button.grab_focus());
+        list.set_items(rows(0..101));
+        iterate_for(200);
+        assert_eq!(list.len(), 101);
+        assert_eq!(focus(), suffix.first_child().unwrap());
+
+        list.set_items(rows((0..20).chain(30..40)));
+        iterate_for(200);
+        assert_eq!(list.len(), 30);
+        let shown: Vec<String> = (0..30)
+            .filter_map(|at| list.store.item(at).and_downcast::<MediaListRowModel>())
+            .map(|model| model.row().id)
+            .collect();
+        let expected: Vec<String> = (0..20)
+            .chain(30..40)
+            .map(|id: u32| id.to_string())
+            .collect();
+        assert_eq!(shown, expected);
+        list.set_items(Vec::new());
+        assert!(list.is_empty());
+        window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn fetched_picture_shows_on_its_row() {
+        gtk::init().unwrap();
+        let picture = gtk::gdk::MemoryTexture::new(
+            1,
+            1,
+            gtk::gdk::MemoryFormat::R8g8b8a8,
+            &glib::Bytes::from_static(&[255, 0, 0, 255]),
+            4,
+        )
+        .save_to_png_bytes()
+        .to_vec();
+        let list = MediaListView::new(|_| {}, |_| Vec::new());
+        list.set_items(vec![MediaRow {
+            image: RowImage::Remote {
+                url: "http://logo.test/logo.png".into(),
+                initials: "One".into(),
+                size: 24,
+                fetch: Arc::new(move |_| {
+                    std::thread::sleep(std::time::Duration::from_millis(1000));
+                    Some(picture.clone())
+                }),
+            },
+            ..row("http://tv.test/channel")
+        }]);
+        let picture_shown = || {
+            let list_items = list.list_items.borrow();
+            let row_box = list_items[0].upgrade().unwrap().child();
+            let row_box = row_box.and_downcast::<gtk::Box>().unwrap();
+            row_parts(&row_box).unwrap().0.paintable()
+        };
+        let (window, _) = shown_in_window(&list);
+        let initials = picture_shown();
+        let mut waited = 0;
+        while picture_shown() == initials && waited < 5000 {
+            iterate_for(100);
+            waited += 100;
+        }
+        assert_ne!(picture_shown(), initials);
+        window.destroy();
     }
 }

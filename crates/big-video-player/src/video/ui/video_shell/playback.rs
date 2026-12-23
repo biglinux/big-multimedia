@@ -908,11 +908,19 @@ impl VideoShell {
     /// existing playback path (replaces the playlist with the single stream).
     pub(super) fn on_iptv(&mut self, out: VideoIptvBrowserOutput) {
         match out {
+            VideoIptvBrowserOutput::ChannelChosen => {
+                self.open_generation += 1;
+                self.channel_generation = self.open_generation;
+            }
             VideoIptvBrowserOutput::PlayChannel {
                 urls,
                 title,
                 origin,
-            } => self.play_stream(urls, &title, TargetSource::List(origin)),
+            } => {
+                if self.channel_generation == self.open_generation {
+                    self.play_stream(urls, &title, TargetSource::List(origin));
+                }
+            }
         }
     }
 

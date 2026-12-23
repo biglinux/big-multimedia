@@ -684,6 +684,7 @@ impl Component for VideoShell {
                 stored_urls: super::stored_urls::StoredUrls::default(),
                 shuffle_on_load: None,
                 open_generation: 0,
+                channel_generation: 0,
                 adjustments: Vec::new(),
                 adjustments_pill,
                 hdr_hint,

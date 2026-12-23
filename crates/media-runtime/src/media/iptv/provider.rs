@@ -151,6 +151,15 @@ impl IptvProvider {
             && matches!(&self.source, IptvKind::M3uUrl { url } if url.contains("***"))
     }
 
+    /// Whether `other` is this entry unedited; its place in the list may differ.
+    #[must_use]
+    pub fn same_entry(&self, other: &Self) -> bool {
+        Self {
+            order: other.order,
+            ..self.clone()
+        } == *other
+    }
+
     /// Move the plain-text secret into `vault` under a fresh item and keep
     /// only its reference. Blocking.
     ///
