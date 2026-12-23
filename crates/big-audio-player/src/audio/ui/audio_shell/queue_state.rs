@@ -1,4 +1,5 @@
 use super::*;
+use std::collections::HashSet;
 
 impl AudioShell {
     /// Show the saved queue unless the person already edited this one, and on
@@ -55,7 +56,8 @@ impl AudioShell {
         let Some(path) = self.queue.current().map(|track| track.file_path.clone()) else {
             return;
         };
-        self.episode_beside_songs = false;
+        self.stop_radio_recording();
+        self.beside_queue = None;
         self.mpris_state.invalidate();
         self.current_file.clone_from(&path);
         if self.is_stream {
@@ -145,9 +147,20 @@ impl AudioShell {
         self.save_queue_to_db();
     }
 
-    /// Start playback only when nothing is currently playing (used by enqueue).
+    /// Whether a song added to the queue starts at once: nothing is loaded, or
+    /// it was stopped. A paused song waits for the person.
+    pub(super) fn is_idle(&self) -> bool {
+        let status = *self
+            .mpris_state
+            .status
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        is_idle(&self.current_file, self.is_playing, status)
+    }
+
+    /// Start the song just added when the player [is idle](Self::is_idle).
     pub(super) fn play_if_idle(&mut self) {
-        if !self.is_playing || self.current_file.is_empty() {
+        if self.is_idle() {
             let last = self.queue.len().saturating_sub(1);
             self.queue.jump_to(last);
             self.play_current();
@@ -166,7 +179,7 @@ impl AudioShell {
         for track in tracks {
             self.queue.add_track(track);
         }
-        if play_now || !self.is_playing || self.current_file.is_empty() {
+        if play_now || self.is_idle() {
             self.queue.jump_to(start);
             self.play_current();
         }
@@ -177,6 +190,7 @@ impl AudioShell {
     /// among podcast episodes. A playing episode keeps playing until something
     /// else starts. True when the queue changed.
     pub(super) fn leave_podcast_mode(&mut self) -> bool {
+        let loaded = self.loaded_track().cloned();
         let left = restore_music_queue(
             &mut self.podcast_mode,
             &mut self.queue,
@@ -184,27 +198,95 @@ impl AudioShell {
             &mut self.saved_podcast_queue,
         );
         if left && !self.is_stream && !self.current_file.is_empty() {
-            self.episode_beside_songs = true;
+            self.beside_queue = loaded.map(|track| BesideQueue {
+                track,
+                after_current: false,
+            });
         }
         left
     }
 
-    /// The track the player has loaded, an episode beside the songs included.
+    /// The tracks of both queues, and the one beside them.
+    pub(super) fn queued_tracks_mut(&mut self) -> impl Iterator<Item = &mut Track> {
+        let stashed = [&mut self.saved_music_queue, &mut self.saved_podcast_queue];
+        self.queue
+            .tracks_mut()
+            .iter_mut()
+            .chain(stashed.into_iter().flatten().flat_map(|(tracks, _)| tracks))
+            .chain(self.beside_queue.iter_mut().map(|beside| &mut beside.track))
+    }
+
+    /// The track the player has loaded, one beside the queue included.
     pub(super) fn loaded_track(&self) -> Option<&Track> {
-        loaded_track(
-            &self.queue,
-            self.saved_podcast_queue.as_ref(),
-            &self.current_file,
-            self.episode_beside_songs,
-        )
+        loaded_track(&self.queue, self.beside_queue.as_ref())
+    }
+
+    /// Keep showing the loaded song after [`remove_rows`] took it out of the
+    /// queue as `removed`: it plays on, and the queue goes on from its place.
+    pub(super) fn keep_loaded_beside(&mut self, removed: Option<BesideQueue>) {
+        let Some(removed) = removed else {
+            return;
+        };
+        if let Some(beside) = &mut self.beside_queue {
+            // What went is the neighbor that marked the loaded track's place.
+            beside.after_current = removed.after_current;
+        } else if !self.is_stream && !self.is_idle() {
+            self.beside_queue = Some(removed);
+        }
+    }
+
+    /// Whether the queue's current entry plays after the loaded track, as
+    /// after a station.
+    pub(super) fn hands_over_to_current(&self) -> bool {
+        self.is_stream
+            || self
+                .beside_queue
+                .as_ref()
+                .is_some_and(|beside| !beside.after_current)
     }
 
     /// Move the queue past the loaded file; false when there is nothing to
     /// move to, and what plays keeps playing.
     pub(super) fn step_forward(&mut self) -> bool {
-        let moved = step_forward(&mut self.queue, self.episode_beside_songs || self.is_stream);
+        let hands_over = self.hands_over_to_current();
+        let moved = if self.beside_queue.is_some() {
+            // The entry a removed song leaves current had its turn before it.
+            self.without_repeat_one(|shell| step_forward(&mut shell.queue, hands_over))
+        } else {
+            step_forward(&mut self.queue, hands_over)
+        };
         if moved {
-            self.episode_beside_songs = false;
+            self.beside_queue = None;
+        }
+        moved
+    }
+
+    /// [`Self::step_forward`] for a person's Next.
+    pub(super) fn skip_forward(&mut self) -> bool {
+        self.without_repeat_one(Self::step_forward)
+    }
+
+    /// Run `step` as if no song repeated: repeat-one is for a song that ends,
+    /// not for a person who asks for the next.
+    pub(super) fn without_repeat_one(&mut self, step: impl FnOnce(&mut Self) -> bool) -> bool {
+        let repeat = self.queue.repeat();
+        if repeat == RepeatMode::One {
+            self.queue.set_repeat(RepeatMode::None);
+        }
+        let moved = step(self);
+        self.queue.set_repeat(repeat);
+        moved
+    }
+
+    /// Move the queue to the entry before the loaded file; false when the
+    /// queue is empty.
+    pub(super) fn step_backward(&mut self) -> bool {
+        let moved = match &self.beside_queue {
+            Some(beside) if beside.after_current => self.queue.current().is_some(),
+            _ => self.queue.previous().is_some(),
+        };
+        if moved {
+            self.beside_queue = None;
         }
         moved
     }
@@ -212,7 +294,17 @@ impl AudioShell {
     /// Record the pre-edit queue snapshot. Call before a user-initiated queue
     /// mutation (add / remove / reorder / sort / clear / dedupe).
     pub(super) fn snapshot_queue(&mut self) {
-        self.history.snapshot(self.queue.tracks().to_vec());
+        let tracks = self.queue.tracks().to_vec();
+        self.history().snapshot(tracks);
+    }
+
+    /// The history of the queue that plays.
+    pub(super) fn history(&mut self) -> &mut QueueHistory {
+        if self.podcast_mode {
+            &mut self.podcast_history
+        } else {
+            &mut self.music_history
+        }
     }
 
     /// Append files opened from the desktop / CLI as external queue tracks
@@ -316,7 +408,7 @@ impl AudioShell {
     /// Restore the previous queue snapshot (Ctrl+Z).
     pub(super) fn undo_queue(&mut self, sender: &ComponentSender<Self>) {
         let current = self.queue.tracks().to_vec();
-        if let Some(previous) = self.history.undo(current) {
+        if let Some(previous) = self.history().undo(current) {
             self.restore_queue_snapshot(previous, sender);
         }
     }
@@ -324,7 +416,7 @@ impl AudioShell {
     /// Re-apply the last undone queue edit (Ctrl+Shift+Z / Ctrl+Y).
     pub(super) fn redo_queue(&mut self, sender: &ComponentSender<Self>) {
         let current = self.queue.tracks().to_vec();
-        if let Some(next) = self.history.redo(current) {
+        if let Some(next) = self.history().redo(current) {
             self.restore_queue_snapshot(next, sender);
         }
     }
@@ -343,8 +435,8 @@ impl AudioShell {
         self.queue.set_tracks(tracks);
         if let Some(index) = selected {
             self.queue.jump_to(index);
-            self.episode_beside_songs = false;
-        } else if !self.is_stream && !self.current_file.is_empty() && !self.episode_beside_songs {
+            self.beside_queue = None;
+        } else if !self.is_stream && !self.current_file.is_empty() && self.beside_queue.is_none() {
             if self.queue.is_empty() {
                 self.handle_mpris_command(MprisCommand::Stop, sender);
                 self.current_file.clear();
@@ -359,11 +451,17 @@ impl AudioShell {
                 .iter()
                 .position(|track| track.file_path == path)
         }) {
-            // The song a station or an episode beside the songs hands over to.
+            // The song a station or a track beside the queue hands over to.
             self.queue.jump_to(index);
         }
         self.commit_queue();
     }
+}
+
+/// `status` still reads `Stopped` while the first song after a stop loads;
+/// `is_playing` is already true then.
+fn is_idle(loaded: &str, is_playing: bool, status: PlaybackStatus) -> bool {
+    loaded.is_empty() || (!is_playing && status == PlaybackStatus::Stopped)
 }
 
 /// What opening `resolved` does to a queue holding `queued`: the paths to
@@ -371,12 +469,12 @@ impl AudioShell {
 /// the first opened path wherever it now sits. Opening a file twice used to
 /// queue it twice.
 fn plan_open(queued: &[&str], resolved: &[String]) -> (Vec<String>, Option<usize>) {
-    let mut added: Vec<String> = Vec::new();
-    for path in resolved {
-        if !queued.contains(&path.as_str()) && !added.contains(path) {
-            added.push(path.clone());
-        }
-    }
+    let mut seen: HashSet<&str> = queued.iter().copied().collect();
+    let added: Vec<String> = resolved
+        .iter()
+        .filter(|path| seen.insert(path))
+        .cloned()
+        .collect();
     let target = resolved.first().map(|first| {
         queued
             .iter()
@@ -537,25 +635,52 @@ pub(super) fn loaded_after_swap(queue: &PlayQueue, loaded: &str) -> LoadedAfterS
     }
 }
 
-/// The track the player has `loaded`: `queue`'s current one, or, with an
-/// episode beside the songs, that episode in the stashed `podcasts`.
-fn loaded_track<'a>(
-    queue: &'a PlayQueue,
-    podcasts: Option<&'a StashedQueue>,
-    loaded: &str,
-    episode_beside_songs: bool,
-) -> Option<&'a Track> {
-    if !episode_beside_songs {
-        return queue.current();
-    }
-    podcasts.and_then(|(tracks, _)| tracks.iter().find(|track| track.file_path == loaded))
+/// The loaded track while it is not the queue's current entry: an episode that
+/// plays on after songs replaced its queue, or a song taken out of the queue.
+pub(super) struct BesideQueue {
+    pub(super) track: Track,
+    /// The current entry came before the track and nothing after it, so an
+    /// entry added since plays next. Otherwise the current one does.
+    after_current: bool,
 }
 
-/// Move `queue` past the loaded file: one outside the queue (an episode
-/// beside the songs, a station) hands over to the current song, a queue entry
-/// to the entry after it. False when there is none.
-fn step_forward(queue: &mut PlayQueue, loaded_outside_queue: bool) -> bool {
-    if loaded_outside_queue {
+/// Take `rows` out of `queue`, in any order and each once; the current entry
+/// if it was among them.
+pub(super) fn remove_rows(queue: &mut PlayQueue, mut rows: Vec<usize>) -> Option<BesideQueue> {
+    let len = queue.len();
+    // Highest first, so each row still names its track.
+    rows.sort_unstable_by(|a, b| b.cmp(a));
+    rows.dedup();
+    rows.retain(|row| *row < len);
+    let removed = queue
+        .current_index()
+        .filter(|current| rows.contains(current))
+        .and_then(|current| {
+            Some(BesideQueue {
+                track: queue.tracks().get(current)?.clone(),
+                // Every row from the last down to the current one goes.
+                after_current: rows.len() < len && rows.get(len - 1 - current) == Some(&current),
+            })
+        });
+    if rows.len() == len {
+        queue.clear();
+    } else {
+        for row in rows {
+            queue.remove(row);
+        }
+    }
+    removed
+}
+
+/// The track the player has loaded: `queue`'s current one, or the one beside it.
+fn loaded_track<'a>(queue: &'a PlayQueue, beside: Option<&'a BesideQueue>) -> Option<&'a Track> {
+    beside.map_or_else(|| queue.current(), |beside| Some(&beside.track))
+}
+
+/// Move `queue` past the loaded file: to the current song when that one
+/// `hands_over` to it, else to the entry after it. False when there is none.
+fn step_forward(queue: &mut PlayQueue, hands_over: bool) -> bool {
+    if hands_over {
         queue.current().is_some()
     } else {
         queue.advance().is_some()
@@ -728,7 +853,10 @@ mod podcast_queue_tests {
             &mut saved_music,
             podcast_episode_tracks("Feed", episodes(2)),
         );
-        let episode = "https://feed/0.mp3";
+        let episode = BesideQueue {
+            track: queue.current().unwrap().clone(),
+            after_current: false,
+        };
         assert!(restore_music_queue(
             &mut podcast_mode,
             &mut queue,
@@ -736,14 +864,44 @@ mod podcast_queue_tests {
             &mut saved_podcast,
         ));
         queue.add_track(Track::new_external_path("/music/C.mp3".to_string()));
-        let loaded = loaded_track(&queue, saved_podcast.as_ref(), episode, true);
-        assert_eq!(loaded.map(|track| track.file_path.as_str()), Some(episode));
+        let loaded = loaded_track(&queue, Some(&episode));
+        assert_eq!(
+            loaded.map(|track| track.file_path.as_str()),
+            Some("https://feed/0.mp3")
+        );
         assert!(step_forward(&mut queue, true));
         assert_eq!(
             queue.current().map(|track| track.file_path.as_str()),
             Some("/music/C.mp3")
         );
         assert!(!step_forward(&mut queue, false));
+    }
+
+    /// Songs A, B and C with one playing: what is current once some are
+    /// removed, and whether the removed song came after it.
+    #[test]
+    fn removed_song_keeps_its_place() {
+        let cases: [(usize, &[usize], Option<&str>, Option<bool>); 7] = [
+            (0, &[0], Some("Song B"), Some(false)),
+            (1, &[2, 1, 1], Some("Song A"), Some(true)),
+            (2, &[2], Some("Song B"), Some(true)),
+            (2, &[0, 2], Some("Song B"), Some(true)),
+            (1, &[0, 1], Some("Song C"), Some(false)),
+            (2, &[0, 9], Some("Song C"), None),
+            (1, &[0, 1, 2], None, Some(false)),
+        ];
+        for (playing, rows, current, after_current) in cases {
+            let mut queue = music_queue();
+            queue.jump_to(playing);
+            let removed = remove_rows(&mut queue, rows.to_vec());
+            let title = queue.current().and_then(|track| track.title.as_deref());
+            assert_eq!(title, current, "{playing} playing, {rows:?} removed");
+            assert_eq!(
+                removed.map(|removed| removed.after_current),
+                after_current,
+                "{playing} playing, {rows:?} removed"
+            );
+        }
     }
 
     /// A restored session stashes the podcast queue even when it is empty.
@@ -779,10 +937,20 @@ mod podcast_queue_tests {
 
 #[cfg(test)]
 mod open_tests {
-    use super::plan_open;
+    use super::{PlaybackStatus, is_idle, plan_open};
 
     fn paths(items: &[&str]) -> Vec<String> {
         items.iter().map(|item| (*item).to_string()).collect()
+    }
+
+    #[test]
+    fn added_song_starts_only_when_idle() {
+        use PlaybackStatus::{Paused, Playing, Stopped};
+        assert!(is_idle("", false, Stopped));
+        assert!(is_idle("/a.mp3", false, Stopped));
+        assert!(!is_idle("/a.mp3", true, Playing));
+        assert!(!is_idle("/a.mp3", false, Paused));
+        assert!(!is_idle("/a.mp3", true, Stopped), "still loading");
     }
 
     #[test]

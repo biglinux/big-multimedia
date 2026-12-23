@@ -24,15 +24,18 @@ pub(crate) struct QueueHistory {
 impl QueueHistory {
     /// Metadata arrival is not a queue edit and must survive undo and redo.
     pub(crate) fn resolve_metadata(&mut self, tracks: &std::collections::HashMap<String, Track>) {
-        for snapshot in self.undo.iter_mut().chain(&mut self.redo) {
-            for track in snapshot {
-                if track.id == 0
-                    && let Some(metadata) = tracks.get(&track.file_path)
-                {
-                    track.apply_file_metadata(metadata);
-                }
+        for track in self.tracks_mut() {
+            if track.id == 0
+                && let Some(metadata) = tracks.get(&track.file_path)
+            {
+                track.apply_file_metadata(metadata);
             }
         }
+    }
+
+    /// Every track an undo or redo can bring back.
+    pub(crate) fn tracks_mut(&mut self) -> impl Iterator<Item = &mut Track> {
+        self.undo.iter_mut().chain(&mut self.redo).flatten()
     }
 
     /// Record the pre-edit track list; clears the redo history. Call before any

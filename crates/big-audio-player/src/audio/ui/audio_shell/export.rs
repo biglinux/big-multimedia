@@ -47,6 +47,28 @@ impl AudioShell {
         self.trim.emit(TrimBarInput::SetPlayhead(playhead));
     }
 
+    /// The loaded file's own cuts, as its marks were left; only a local file
+    /// can be trimmed.
+    pub(super) fn show_trimmed_file(&mut self) {
+        if self.trim_active && self.current_local_input().is_none() {
+            self.exit_trim_mode();
+        }
+        self.trim_ranges.clear();
+        self.trim
+            .emit(TrimBarInput::ShowFile(self.current_file.clone()));
+    }
+
+    /// The song ended in trim mode: play its cuts again, or wait at the end.
+    pub(super) fn hold_trimmed_end(&self) {
+        let Some(mpv) = &self.mpv else {
+            return;
+        };
+        match self.trim_ranges.first() {
+            Some((start, _)) if self.trim_play_selection => mpv.seek_absolute(*start),
+            _ => mpv.pause(),
+        }
+    }
+
     /// Leave visual trim mode and restore the normal seek bar.
     pub(super) fn exit_trim_mode(&mut self) {
         self.trim_active = false;

@@ -729,3 +729,33 @@ fn reload_reports_no_empty_tracks() {
         "{all:?}"
     );
 }
+
+/// The `keep-open` preference goes on to the next file; a hold wins over it,
+/// also over one chosen meanwhile, until it is released.
+#[test]
+fn held_file_stops_at_its_end() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_silence(temp.path());
+    let second = temp.path().join("next.wav");
+    std::fs::copy(&first, &second).unwrap();
+    let (backend, _rx) = null_output_backend("test-hold");
+    let position = || backend.get_playlist_pos();
+    backend.hold_at_end(true);
+    backend.set_keep_open("yes");
+    backend.load_files_at(
+        &[first, second.to_str().unwrap().to_string()],
+        TargetSource::Person,
+        None,
+    );
+    wait_until("playback started", || !backend.get_current_ao().is_empty());
+    backend.play();
+    backend.seek_absolute(3.8);
+    wait_until("end of file", || backend.eof_reached());
+    assert_eq!(position(), 0);
+
+    backend.seek_absolute(1.0);
+    wait_until("away from the end", || !backend.eof_reached());
+    backend.hold_at_end(false);
+    backend.seek_absolute(3.8);
+    wait_until("the next file", || position() == 1);
+}
