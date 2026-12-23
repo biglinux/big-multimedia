@@ -396,7 +396,13 @@ impl Component for AudioShell {
         }
 
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
-        super::keyboard::wire_keyboard_shortcuts(&root, &settings, &sender);
+        super::keyboard::wire_keyboard_shortcuts(
+            &root,
+            &settings,
+            &sender,
+            &split_view,
+            &view_stack,
+        );
 
         // Appearance: apply the saved palette + high-contrast now; Preferences
         // re-applies them live through the same two slots, which leave the
