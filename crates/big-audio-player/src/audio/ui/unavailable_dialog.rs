@@ -31,6 +31,7 @@ struct View {
     db: DbHandle,
     status: glib::WeakRef<gtk::Label>,
     list: glib::WeakRef<gtk::ListBox>,
+    refresh: glib::WeakRef<gtk::Button>,
     next: glib::WeakRef<gtk::Button>,
     remove: glib::WeakRef<gtk::Button>,
     parent: glib::WeakRef<gtk::Window>,
@@ -75,6 +76,14 @@ pub(super) fn show(
     root.append(&status);
     let list = gtk::ListBox::new();
     list.set_selection_mode(gtk::SelectionMode::None);
+    big_media_widgets::list::row_keys::activate_rows_on_space(&list);
+    list.connect_row_activated(|_, row| {
+        let check = big_gtk_kit::widget_tree::descendants(row)
+            .find_map(|widget| widget.downcast::<gtk::CheckButton>().ok());
+        if let Some(check) = check {
+            check.set_active(!check.is_active());
+        }
+    });
     list.add_css_class("boxed-list");
     let scroll = gtk::ScrolledWindow::builder()
         .vexpand(true)
@@ -113,6 +122,7 @@ pub(super) fn show(
         db,
         status: status.downgrade(),
         list: list.downgrade(),
+        refresh: refresh.downgrade(),
         next: next.downgrade(),
         remove: remove.downgrade(),
         parent: parent.downgrade(),
@@ -195,8 +205,27 @@ impl View {
                     )),
                 }
                 view.busy(false);
+                view.keep_focus();
             },
         );
+    }
+    /// Move the keyboard to Check Again when the row or button it was on is gone
+    /// or off: with the focus nowhere, Escape does not close the dialog.
+    fn keep_focus(&self) {
+        let Some(refresh) = self.refresh.upgrade() else {
+            return;
+        };
+        let focus = refresh.root().and_then(|root| root.focus());
+        let held = focus.is_some_and(|focus| {
+            focus.is_mapped()
+                && focus.is_sensitive()
+                && (focus.is::<gtk::Button>()
+                    || focus.is::<gtk::CheckButton>()
+                    || focus.is::<gtk::ListBoxRow>())
+        });
+        if !held {
+            refresh.grab_focus();
+        }
     }
     fn show_page(&self, cursor: i64, page: unavailable::ReviewPage) {
         let Some(list) = self.list.upgrade() else {
@@ -400,7 +429,15 @@ fn review_row(list: &gtk::ListBox, item: &ReviewItem) -> gtk::CheckButton {
     detail.set_xalign(0.0);
     text.append(&detail);
     row.append(&text);
-    list.append(&row);
+    let entry = gtk::ListBoxRow::builder()
+        .child(&row)
+        .activatable(item.availability == Availability::Missing)
+        .build();
+    entry.update_property(&[
+        gtk::accessible::Property::Label(&item.track.display_title()),
+        gtk::accessible::Property::Description(&facts),
+    ]);
+    list.append(&entry);
     check
 }
 
