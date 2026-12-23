@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:29-0300\n"
+"POT-Creation-Date: 2026-12-23 11:06-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -212,6 +212,7 @@ msgstr "Álbum"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -616,6 +617,14 @@ msgid "Recording was not saved"
 msgstr "A gravação não foi salva"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+msgid ""
+"This needs the music library, which could not be opened. Press Retry to try "
+"again."
+msgstr ""
+"Isso precisa da biblioteca de músicas, que não pôde ser aberta. Pressione "
+"Tentar de novo."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
 msgstr ""
 "A biblioteca de músicas ainda está sendo aberta. Tente de novo em instantes."
@@ -660,10 +669,6 @@ msgid "The tags could not be saved. The file was not changed."
 msgstr "Não foi possível salvar as tags. O arquivo não foi alterado."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-msgid "The playlist could not be saved."
-msgstr "Não foi possível salvar a playlist."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "Save Episode"
 msgstr "Salvar episódio"
 
@@ -686,6 +691,15 @@ msgid ""
 msgstr ""
 "Não foi possível salvar os episódios nesta pasta. Verifique as permissões da "
 "pasta e tente de novo."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+#, rust-format
+msgid "“{name}” could not be deleted. Check the permissions of its folder."
+msgid_plural ""
+"{count} files could not be deleted, such as “{name}”. Check the permissions "
+"of their folders."
+msgstr[0] "Não foi possível excluir “{name}”. Confira as permissões da pasta."
+msgstr[1] "Não foi possível excluir {count} arquivos, como “{name}”. Confira as permissões das pastas."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 msgid "The library could not be read, so lyrics were not searched online."
@@ -804,6 +818,10 @@ msgid "Status"
 msgstr "Status"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid "The playlist could not be changed. Your previous playlist was kept."
+msgstr "Não foi possível alterar a playlist. A versão anterior foi preservada."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlists Folder"
 msgstr "Importar pasta de playlists"
 
@@ -851,6 +869,70 @@ msgstr "Importados"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
+"Playlist import was not fully completed. Previously confirmed imports were "
+"kept."
+msgstr ""
+"A importação das playlists não foi concluída por completo. As importações já "
+"confirmadas foram mantidas."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid "No songs were found to import."
+msgstr "Nenhuma música encontrada para importar."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "Playlists imported: {playlists}. Songs in them: {songs}."
+msgstr "Playlists importadas: {playlists}. Músicas nelas: {songs}."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"No playlist was changed: playlists hold only songs from the library. Add "
+"their folder in Music Folders first."
+msgstr ""
+"Nenhuma playlist foi alterada: elas só aceitam músicas da biblioteca. "
+"Adicione antes a pasta das músicas em Pastas de música."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "“{name}” was saved with {count} song."
+msgid_plural "“{name}” was saved with {count} songs."
+msgstr[0] "“{name}” foi salva com {count} música."
+msgstr[1] "“{name}” foi salva com {count} músicas."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "This song is already in “{name}”."
+msgid_plural "These songs are already in “{name}”."
+msgstr[0] "Esta música já está em “{name}”."
+msgstr[1] "Estas músicas já estão em “{name}”."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} song was added to “{name}”."
+msgid_plural "{count} songs were added to “{name}”."
+msgstr[0] "{count} música adicionada a “{name}”."
+msgstr[1] "{count} músicas adicionadas a “{name}”."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} song was already there."
+msgid_plural "{count} songs were already there."
+msgstr[0] "{count} música já estava lá."
+msgstr[1] "{count} músicas já estavam lá."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid ""
+"{count} file is not in the library and was left out. Add its folder in Music "
+"Folders to include it."
+msgid_plural ""
+"{count} files are not in the library and were left out. Add their folders in "
+"Music Folders to include them."
+msgstr[0] "{count} arquivo ficou de fora porque não está na biblioteca. Para incluí-lo, adicione a pasta dele em Pastas de música."
+msgstr[1] "{count} arquivos ficaram de fora porque não estão na biblioteca. Para incluí-los, adicione as pastas deles em Pastas de música."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
 "The batch import limit was reached. Split the playlists into smaller imports."
 msgstr ""
 "O limite de importação foi atingido. Divida as playlists em importações "
@@ -892,8 +974,8 @@ msgid "Retry Saving"
 msgstr "Tentar salvar de novo"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "A library scan is already running. Cancel it or wait for its result."
-msgstr "A biblioteca já está sendo atualizada. Cancele ou espere o resultado."
+msgid "This folder will be scanned when the running scan ends."
+msgstr "Esta pasta será verificada quando a verificação em andamento terminar."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -904,6 +986,18 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scanning library…"
 msgstr "Verificando biblioteca…"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Show"
+msgstr "Mostrar"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Scan cancelled"
+msgstr "Verificação cancelada"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Scan incomplete"
+msgstr "Verificação incompleta"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Watch folders could not be read. Previous settings were kept."
@@ -992,22 +1086,6 @@ msgid "The TV's track is no longer in the queue."
 msgstr "A faixa da TV não está mais na fila."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Scan cancelled"
-msgstr "Verificação cancelada"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Scan incomplete"
-msgstr "Verificação incompleta"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"The operation was incomplete. Imported tracks were kept; check the folder "
-"and try again."
-msgstr ""
-"A operação ficou incompleta. As faixas adicionadas foram mantidas; verifique "
-"a pasta e tente de novo."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The library could not be read. Previous results were kept; try searching "
 "again."
@@ -1016,27 +1094,12 @@ msgstr ""
 "tente pesquisar de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "The playlist could not be changed. Your previous playlist was kept."
-msgstr "Não foi possível alterar a playlist. A versão anterior foi preservada."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "Não foi possível abrir as playlists. Tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "{count} faixa adicionada"
-msgstr[1] "{count} faixas adicionadas"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"Playlist import was not fully completed. Previously confirmed imports were "
-"kept."
-msgstr ""
-"A importação das playlists não foi concluída por completo. As importações já "
-"confirmadas foram mantidas."
+msgid "This playlist has no songs yet."
+msgstr "Esta playlist ainda não tem músicas."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -1109,16 +1172,16 @@ msgstr ""
 "não foram encontrados."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+msgid "The folder could not be removed. Try again."
+msgstr "Não foi possível remover a pasta. Tente de novo."
+
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
 msgstr "Nenhuma pasta adicionada ainda"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Click the button below to add your first music folder"
 msgstr "Clique no botão abaixo para adicionar sua primeira pasta de música"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Removal requested. Reopen this list after the operation finishes."
-msgstr "Remoção pedida. Abra esta lista de novo quando terminar."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Add Folder"
@@ -1183,6 +1246,15 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Choose Folder…"
 msgstr "Escolher a pasta…"
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "The Library Could Not Be Opened"
+msgstr "Não foi possível abrir a biblioteca"
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Press Retry to try again. Your music files are not affected."
+msgstr "Pressione Tentar de novo. Seus arquivos de música não foram afetados."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -1403,6 +1475,10 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Escolha um podcast à esquerda para adicionar os episódios à fila."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "You can still open files and listen to radio and podcasts."
+msgstr "Você ainda pode abrir arquivos e ouvir rádio e podcasts."
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
 msgstr "Tocar tudo"
 
@@ -1413,6 +1489,19 @@ msgstr "Ou arraste músicas para esta janela."
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Choose a Song from the Library"
 msgstr "Escolha uma música na biblioteca"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Open Files…"
+msgstr "Abrir arquivos…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Open Audio Files"
+msgstr "Abrir arquivos de áudio"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Audio Files"
+msgstr "Arquivos de áudio"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #, rust-format
@@ -1446,19 +1535,6 @@ msgid ""
 msgstr ""
 "Escolha a pasta onde você guarda suas músicas para que elas apareçam sempre "
 "aqui, ou abra alguns arquivos para ouvir agora."
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files…"
-msgstr "Abrir arquivos…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Audio Files"
-msgstr "Abrir arquivos de áudio"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Audio Files"
-msgstr "Arquivos de áudio"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listen to Radio"
@@ -1511,6 +1587,10 @@ msgstr "Mover este arquivo para a lixeira?"
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "Mover estes arquivos para a lixeira?"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+msgid "A playlist with this name already exists"
+msgstr "Já existe uma playlist com este nome"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1625,6 +1705,48 @@ msgid "Drop to Play"
 msgstr "Solte para tocar"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid ""
+"This folder was not found. If it is on a drive, connect it and scan again."
+msgstr ""
+"Esta pasta não foi encontrada. Se ela fica em um disco externo, conecte-o e "
+"verifique de novo."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "This folder could not be read to the end."
+msgstr "Não foi possível ler esta pasta até o fim."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "You do not have permission to read this folder."
+msgstr "Você não tem permissão para ler esta pasta."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "The player could not read this file."
+msgstr "O reprodutor não conseguiu ler este arquivo."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, rust-format
+msgid "“{name}” was left out of the library."
+msgstr "“{name}” ficou fora da biblioteca."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, rust-format
+msgid "“{name}” and {count} other were left out of the library."
+msgid_plural "“{name}” and {count} others were left out of the library."
+msgstr[0] "“{name}” e mais {count} item ficaram fora da biblioteca."
+msgstr[1] "“{name}” e mais {count} itens ficaram fora da biblioteca."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Left out of the library"
+msgstr "Fora da biblioteca"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, rust-format
+msgid "And {count} more"
+msgid_plural "And {count} more"
+msgstr[0] "E mais {count}"
+msgstr[1] "E mais {count}"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
 msgstr "Verificando a biblioteca"
 
@@ -1637,20 +1759,31 @@ msgid "Examined"
 msgstr "Verificados"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Updated"
+msgstr "Atualizados"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "Ignorados"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid ""
-"You can keep using the player. Cancelling keeps earlier confirmed imports "
-"and never deletes media files."
+"You can close this window and keep using the player: the scan goes on. Scan "
+"Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
+"imports and never deletes media files."
 msgstr ""
-"Você pode continuar usando o reprodutor. Ao cancelar, as músicas já "
-"adicionadas ficam e nenhum arquivo é excluído."
+"Você pode fechar esta janela e continuar usando o reprodutor: a verificação "
+"continua. Verificar agora, em Pastas de música, abre a janela de novo. "
+"Cancelar mantém o que já foi importado e nunca exclui arquivos de mídia."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "Cancelar verificação"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, rust-format
+msgid "{done} of {total}"
+msgstr "{done} de {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -1672,6 +1805,10 @@ msgstr "Verificação da biblioteca concluída."
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "Cancelando. Terminando a etapa atual com segurança…"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Looking for songs…"
+msgstr "Procurando músicas…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Library Scan"
@@ -6479,6 +6616,36 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "The playlist could not be saved."
+#~ msgstr "Não foi possível salvar a playlist."
+
+#~ msgid "A library scan is already running. Cancel it or wait for its result."
+#~ msgstr ""
+#~ "A biblioteca já está sendo atualizada. Cancele ou espere o resultado."
+
+#~ msgid ""
+#~ "The operation was incomplete. Imported tracks were kept; check the folder "
+#~ "and try again."
+#~ msgstr ""
+#~ "A operação ficou incompleta. As faixas adicionadas foram mantidas; "
+#~ "verifique a pasta e tente de novo."
+
+#, rust-format
+#~ msgid "{count} track imported"
+#~ msgid_plural "{count} tracks imported"
+#~ msgstr[0] "{count} faixa adicionada"
+#~ msgstr[1] "{count} faixas adicionadas"
+
+#~ msgid "Removal requested. Reopen this list after the operation finishes."
+#~ msgstr "Remoção pedida. Abra esta lista de novo quando terminar."
+
+#~ msgid ""
+#~ "You can keep using the player. Cancelling keeps earlier confirmed imports "
+#~ "and never deletes media files."
+#~ msgstr ""
+#~ "Você pode continuar usando o reprodutor. Ao cancelar, as músicas já "
+#~ "adicionadas ficam e nenhum arquivo é excluído."
 
 #~ msgid ""
 #~ "Big Audio Converter opens with the sound to save. Converting there saves "
