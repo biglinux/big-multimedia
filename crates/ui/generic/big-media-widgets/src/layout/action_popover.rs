@@ -114,17 +114,19 @@ pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActio
     root.set_valign(gtk::Align::Center);
     root.append(&button);
     let popover = build_flat_action_popover(&button, &spec.items);
-    wire_list_rows(&popover, &spec.items);
+    wire_list_rows(&button, &popover, &spec.items);
     attach_popover_to_button_with_parent(&root, &button, &popover);
     BigActionPopoverButton { root, popover }
 }
 
 /// Name the list rows the menu buttons sit in, which take the keyboard first,
-/// and have each press its button.
-fn wire_list_rows(popover: &gtk::Popover, items: &[BigMenuActionItem]) {
+/// and have each press its button. `button` opens the menu and gets the keyboard
+/// back before an action opens a dialog, which returns it to who had it.
+fn wire_list_rows(button: &gtk::Button, popover: &gtk::Popover, items: &[BigMenuActionItem]) {
     let Some(list) = popover.child().and_downcast::<gtk::ListBox>() else {
         return;
     };
+    crate::list::row_keys::activate_rows_on_space(&list);
     list.connect_row_activated(|_, row| {
         if let Some(button) = row.child().and_downcast::<gtk::Button>() {
             button.emit_clicked();
@@ -132,6 +134,15 @@ fn wire_list_rows(popover: &gtk::Popover, items: &[BigMenuActionItem]) {
     });
     for (row, item) in big_gtk_kit::widget_tree::children(&list).zip(items) {
         row.update_property(&[gtk::accessible::Property::Label(&item.label)]);
+        let action = row.first_child().and_downcast::<gtk::Button>();
+        if let Some(action) = action {
+            let button = button.downgrade();
+            action.connect_clicked(move |_| {
+                if let Some(button) = button.upgrade() {
+                    button.grab_focus();
+                }
+            });
+        }
     }
 }
 
