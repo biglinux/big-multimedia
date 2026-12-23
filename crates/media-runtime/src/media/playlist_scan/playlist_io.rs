@@ -2,9 +2,12 @@ use std::collections::BTreeMap;
 use std::io;
 use std::os::unix::fs::MetadataExt as _;
 use std::path::{Component, Path, PathBuf};
+use std::time::Duration;
 
+use big_media_components::media::files::extension;
 use big_media_data::staging::{CommitOutcome, StagedFile};
-use big_media_engines::url::{ListOrigin, accepts_list_entry, is_stream_uri};
+use big_media_engines::url::{ListOrigin, accepts_list_entry, is_http_url, is_stream_uri};
+use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use big_os_kit::uri_path::local_path;
 
 use crate::error::Result;
@@ -13,6 +16,7 @@ use crate::media::playlist::display_name;
 
 /// Largest playlist file read.
 const MAX_PLAYLIST_FILE_BYTES: u64 = 16 * 1024 * 1024;
+const PLAYLIST_FETCH_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// The entries of the M3U or PLS file at `path` (PLS by its extension), in
 /// order, relative ones resolved against its folder. An entry that is not a
@@ -28,24 +32,103 @@ pub fn parse_playlist_file(path: &Path) -> io::Result<PlaylistEntries<String>> {
         MAX_PLAYLIST_FILE_BYTES,
     )?
     .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "playlist unavailable"))?;
+    let base = path.parent().unwrap_or(Path::new("/"));
+    accepted_entries(&playlist_text(bytes)?, is_pls(path), |line| {
+        let entry = resolve_playlist_entry(base, line);
+        accepts_list_entry(&entry, ListOrigin::LocalFile).then_some(entry)
+    })
+}
+
+/// Whether `address` is an HTTP address of an M3U or PLS list. An `.m3u8` is
+/// not: on the web it names the pieces of one HLS stream, which mpv plays.
+#[must_use]
+pub fn is_playlist_address(address: &str) -> bool {
+    is_http_url(address)
+        && extension(address_path(address)).is_some_and(|ext| ext == "m3u" || ext == "pls")
+}
+
+/// The entries of the list at `address` ([`is_playlist_address`]), in order,
+/// relative ones resolved against it. An entry that is not a stream URI is left
+/// out and counted in [`PlaylistEntries::skipped`]: a list from the network
+/// names no file of this computer. An HLS stream is its own single entry.
+/// Blocking.
+///
+/// # Errors
+/// The list cannot be downloaded in 30 seconds, is larger than 16 MiB or
+/// holds a NUL byte; a PLS list has an invalid or repeated `File` index.
+pub fn fetch_playlist(address: &str) -> io::Result<PlaylistEntries<String>> {
+    let answer = http_get_bytes_capped(
+        address,
+        &RequestHeaders::default(),
+        MAX_PLAYLIST_FILE_BYTES,
+        PLAYLIST_FETCH_TIMEOUT,
+    )
+    .map_err(io::Error::other)?;
+    if answer.status != 200 {
+        return Err(io::Error::other(format!(
+            "the server answered {}",
+            answer.status
+        )));
+    }
+    network_entries(address, answer.bytes)
+}
+
+pub(super) fn network_entries(
+    address: &str,
+    bytes: Vec<u8>,
+) -> io::Result<PlaylistEntries<String>> {
+    let content = playlist_text(bytes)?;
+    if content.lines().any(|line| line.starts_with("#EXT-X-")) {
+        return Ok(PlaylistEntries {
+            entries: vec![address.to_owned()],
+            ..PlaylistEntries::default()
+        });
+    }
+    accepted_entries(&content, is_pls(address_path(address)), |line| {
+        let entry = if is_stream_uri(line) {
+            line.to_owned()
+        } else {
+            glib::Uri::resolve_relative(
+                Some(address),
+                &line.replace(' ', "%20"),
+                glib::UriFlags::PARSE_RELAXED | glib::UriFlags::ENCODED,
+            )
+            .ok()?
+            .into()
+        };
+        accepts_list_entry(&entry, ListOrigin::Network).then_some(entry)
+    })
+}
+
+/// `address` without its query and fragment.
+fn address_path(address: &str) -> &str {
+    address.split(['?', '#']).next().unwrap_or(address)
+}
+
+fn is_pls(list: impl AsRef<Path>) -> bool {
+    extension(list).is_some_and(|ext| ext == "pls")
+}
+
+fn playlist_text(bytes: Vec<u8>) -> io::Result<String> {
     if bytes.contains(&0) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "playlist is not text",
         ));
     }
-    let content = decode_playlist(bytes);
-    let is_pls =
-        big_media_components::media::files::extension(path).is_some_and(|ext| ext == "pls");
+    Ok(decode_playlist(bytes))
+}
+
+/// The entries of `content` that `accepted` resolves, the others counted.
+fn accepted_entries(
+    content: &str,
+    is_pls: bool,
+    accepted: impl Fn(&str) -> Option<String>,
+) -> io::Result<PlaylistEntries<String>> {
     let (lines, truncated) = if is_pls {
-        pls_lines(&content)?
+        pls_lines(content)?
     } else {
-        m3u_lines(&content)
-    };
-    let base = path.parent().unwrap_or(Path::new("/"));
-    let accepted = |line: &str| {
-        let entry = resolve_playlist_entry(base, line);
-        accepts_list_entry(&entry, ListOrigin::LocalFile).then_some(entry)
+        m3u_lines(content)
     };
     let mut result = PlaylistEntries {
         truncated,

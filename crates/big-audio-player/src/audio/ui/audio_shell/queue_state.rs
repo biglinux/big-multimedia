@@ -448,33 +448,41 @@ impl AudioShell {
             move || {
                 let mut resolved = Vec::new();
                 let mut failed = false;
+                let mut unreachable = false;
                 let mut truncated = false;
                 let mut skipped = 0;
                 for path in paths {
-                    if !big_media_engines::url::is_stream_uri(&path)
-                        && crate::media::playlist::is_playlist_file(&path)
-                    {
-                        match crate::media::playlist::parse_playlist_file(
-                            &big_media_engines::url::media_path(&path),
-                        ) {
-                            Ok(list) => {
-                                truncated |= list.truncated;
-                                skipped += list.skipped;
-                                resolved.extend(list.entries);
-                            }
-                            Err(_) => failed = true,
-                        }
+                    use crate::media::playlist;
+                    let remote = playlist::is_playlist_address(&path);
+                    let list = if remote {
+                        playlist::fetch_playlist(&path)
+                    } else if !is_stream_uri(&path) && playlist::is_playlist_file(&path) {
+                        playlist::parse_playlist_file(&big_media_engines::url::media_path(&path))
                     } else {
                         resolved.push(path);
+                        continue;
+                    };
+                    match list {
+                        Ok(list) => {
+                            truncated |= list.truncated;
+                            skipped += list.skipped;
+                            resolved.extend(list.entries);
+                        }
+                        Err(error) if remote => {
+                            log::warn!("playlist address: {error}");
+                            unreachable = true;
+                        }
+                        Err(_) => failed = true,
                     }
                 }
-                (resolved, failed, truncated, skipped)
+                (resolved, failed, unreachable, truncated, skipped)
             },
-            move |(paths, failed, truncated, skipped)| {
+            move |(paths, failed, unreachable, truncated, skipped)| {
                 let _ = input.send(AudioShellInput::OpenPathsResolved {
                     generation,
                     paths,
                     failed,
+                    unreachable,
                     truncated,
                     skipped,
                 });

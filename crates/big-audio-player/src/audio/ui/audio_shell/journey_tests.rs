@@ -899,6 +899,41 @@ fn opened_files_join_the_queue_and_missing_ones_say_so() {
     journey.wait("the address", |shell| queued(shell).contains(&live));
 }
 
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn opened_playlist_address_adds_its_entries() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let server = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for mut client in listener.incoming().flatten() {
+            let mut request = [0; 4096];
+            let read = client.read(&mut request).unwrap_or(0);
+            let answer: &[u8] = if request[..read].starts_with(b"GET /day.m3u") {
+                b"HTTP/1.0 200 OK\r\n\r\n#EXTM3U\none.mp3\ntwo.mp3\nfile:///usr/share/x.mp3\n"
+            } else {
+                b"HTTP/1.0 404 Not Found\r\n\r\n"
+            };
+            let _ = client.write_all(answer);
+        }
+    });
+    let journey = Journey::open();
+    let open = |name: &str| {
+        journey.send(AudioShellInput::MprisCommand(MprisCommand::OpenUri(
+            format!("{server}/{name}"),
+        )));
+    };
+    open("day.m3u");
+    let songs = ["one.mp3", "two.mp3"].map(|name| format!("{server}/{name}"));
+    journey.wait("the list's songs", |shell| queued(shell).ends_with(&songs));
+
+    open("gone.pls");
+    journey.wait("notice", |shell| {
+        let title = shell.notice.widget().title();
+        title.contains("could not be opened from the internet")
+    });
+    assert!(journey.shell(queued).ends_with(&songs));
+}
+
 /// Guards: regression: a queued file that a scan then imported had no rating or
 /// playlists until the player opened again.
 #[test]

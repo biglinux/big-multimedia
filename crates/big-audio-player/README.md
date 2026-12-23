@@ -75,7 +75,8 @@ big-audio-player --play-pause | --next | --previous
 
 - Local audio files join the queue, skipping those already in it, and the
   first one plays. A playlist file (`.m3u`, `.m3u8`, `.pls`) adds its entries
-  instead. URLs are ignored.
+  instead. URLs are ignored here; another program can open one through MPRIS
+  (`OpenUri`), where an `.m3u` or `.pls` address also adds its entries.
 - A second launch hands its files to the window already open, or raises it,
   and exits.
 - `--play-pause`, `--next` and `--previous` act on the running player and exit

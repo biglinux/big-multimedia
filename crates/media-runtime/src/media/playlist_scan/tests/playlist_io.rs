@@ -1,5 +1,6 @@
 use super::*;
 use crate::media::iptv::PlaylistEntries;
+use crate::media::playlist_scan::playlist_io::network_entries;
 use std::io;
 use std::path::Path;
 
@@ -248,4 +249,81 @@ fn hostile_entries_are_skipped() {
         }
     }
     assert!(leaks.is_empty(), "entries kept: {leaks:#?}");
+}
+
+#[test]
+fn only_web_lists_are_playlist_addresses() {
+    for address in [
+        "http://radio.example/listen.m3u",
+        "HTTPS://radio.example/listen.PLS?sid=1&t=.mp3#top",
+    ] {
+        assert!(is_playlist_address(address), "{address}");
+    }
+    for address in [
+        "http://radio.example/live.m3u8",
+        "http://radio.example/song.mp3?from=list.m3u",
+        "rtsp://radio.example/list.m3u",
+        "/music/list.m3u",
+    ] {
+        assert!(!is_playlist_address(address), "{address}");
+    }
+}
+
+#[test]
+fn network_entries_resolve_against_the_address() {
+    let list = network_entries(
+        "http://radio.example/lists/day.m3u?key=1",
+        b"#EXTM3U\n#EXTINF:0,One\none.mp3\n../two songs.mp3\n/three.mp3\nhttps://other.example/four.mp3\n".to_vec(),
+    )
+    .unwrap();
+    assert_eq!(
+        (list.entries, list.skipped),
+        (
+            [
+                "http://radio.example/lists/one.mp3",
+                "http://radio.example/two%20songs.mp3",
+                "http://radio.example/three.mp3",
+                "https://other.example/four.mp3",
+            ]
+            .map(String::from)
+            .to_vec(),
+            0
+        )
+    );
+    let list = network_entries(
+        "http://radio.example/a.pls",
+        b"[playlist]\nFile2=b.ogg\nFile1=a.ogg\n".to_vec(),
+    )
+    .unwrap();
+    assert_eq!(
+        list.entries,
+        ["http://radio.example/a.ogg", "http://radio.example/b.ogg"]
+    );
+}
+
+#[test]
+fn network_list_names_no_file_of_this_computer() {
+    let dir = tempfile::tempdir().unwrap();
+    let song = dir.path().join("song.mp3");
+    std::fs::write(&song, b"").unwrap();
+    let song = song.to_str().unwrap();
+    let list = network_entries(
+        "http://radio.example/a.m3u",
+        format!("file://{song}\nfile:{song}\nav://lavfi:sine\n{song}\n").into_bytes(),
+    )
+    .unwrap();
+    // A bare path is one on the server.
+    assert_eq!(list.entries, [format!("http://radio.example{song}")]);
+    assert_eq!(list.skipped, 3);
+}
+
+#[test]
+fn hls_stream_stays_one_entry() {
+    let address = "http://radio.example/live.m3u";
+    let list = network_entries(
+        address,
+        b"#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,\n1.ts\n#EXTINF:10,\n2.ts\n".to_vec(),
+    )
+    .unwrap();
+    assert_eq!(list.entries, [address]);
 }

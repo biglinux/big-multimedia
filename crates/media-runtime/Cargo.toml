@@ -35,7 +35,7 @@ mpv-sys = { version = "4", package = "libmpv2-sys", optional = true }
 libc.workspace = true
 big-audio-effects.workspace = true
 big-media-app = { workspace = true, optional = true }
-big-os-kit.workspace = true
+big-os-kit = { workspace = true, features = ["http-client"] }
 big-media-engines.workspace = true
 big-gtk-kit = { workspace = true, optional = true }
 big-relm4-components = { workspace = true, optional = true }

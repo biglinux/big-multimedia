@@ -240,6 +240,7 @@ impl AudioShell {
                 generation,
                 paths,
                 failed,
+                unreachable,
                 truncated,
                 skipped,
             } => {
@@ -250,6 +251,10 @@ impl AudioShell {
                 if failed {
                     self.notify(&i18n(
                         "The playlist could not be read safely. Check its format and permissions.",
+                    ));
+                } else if unreachable {
+                    self.notify(&i18n(
+                        "The playlist could not be opened from the internet. Check its address and your connection.",
                     ));
                 } else if let Some(notice) = left_out_notice(truncated, skipped) {
                     self.notify(&notice);

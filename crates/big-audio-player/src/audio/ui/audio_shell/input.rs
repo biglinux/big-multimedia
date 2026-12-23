@@ -143,6 +143,8 @@ pub enum AudioShellInput {
         generation: u64,
         paths: Vec<String>,
         failed: bool,
+        /// A playlist address among them gave no list.
+        unreachable: bool,
         /// A playlist among them was cut at its entry cap.
         truncated: bool,
         /// Playlist entries left out because the player does not open them.
