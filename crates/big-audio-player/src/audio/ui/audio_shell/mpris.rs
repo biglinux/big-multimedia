@@ -44,14 +44,7 @@ impl AudioShell {
                 let moved = if matches!(command, MprisCommand::Previous) {
                     self.step_backward()
                 } else {
-                    // Repeat-one applies to EOF, not an explicit Next request.
-                    let repeat = self.queue.repeat();
-                    if repeat == RepeatMode::One {
-                        self.queue.set_repeat(RepeatMode::None);
-                    }
-                    let moved = self.step_forward();
-                    self.queue.set_repeat(repeat);
-                    moved
+                    self.skip_forward()
                 };
                 if moved {
                     self.play_current_as(status);

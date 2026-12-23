@@ -518,3 +518,40 @@ fn undo_keeps_songs_and_episodes_apart() {
     journey.send(AudioShellInput::Undo);
     assert_eq!(queued(), [first.as_str()]);
 }
+
+/// Guards: regression: Next started the same song again while it repeats.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn next_moves_on_from_a_repeated_song() {
+    let dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav", "c.wav", "d.wav"].map(|name| song(dir.path(), name, 30));
+    let journey = Journey::open();
+    journey.play(&songs);
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::SetLoopStatus(
+        big_media_app::mpris::LoopStatus::Track,
+    )));
+    let end_song = || {
+        journey.shell(|shell| shell.mpv.as_ref().unwrap().seek_absolute(29.8));
+        journey.settle(Duration::from_secs(1));
+    };
+
+    journey.send(AudioShellInput::Playback(AudioPlaybackBarOutput::Next));
+    journey.wait_loaded(&songs[1]);
+    journey.send(AudioShellInput::Tray(
+        big_media_app::tray::TrayCommand::Menu("next".into()),
+    ));
+    journey.wait_loaded(&songs[2]);
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::Next));
+    journey.wait_loaded(&songs[3]);
+    end_song();
+    assert!(journey.shell(|shell| shell.is_playing && shell.current_file == songs[3]));
+
+    // Taken out of the queue, it has no turn left to repeat, and the song
+    // before it already had its own.
+    journey.send(AudioShellInput::Playlist(
+        PlaylistPanelOutput::RemoveTracks { indices: vec![3] },
+    ));
+    end_song();
+    assert!(!journey.shell(|shell| shell.is_playing));
+    assert!(journey.shell(|shell| shell.queue.repeat() == RepeatMode::One));
+}

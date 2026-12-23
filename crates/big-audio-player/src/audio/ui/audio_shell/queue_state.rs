@@ -249,10 +249,32 @@ impl AudioShell {
     /// move to, and what plays keeps playing.
     pub(super) fn step_forward(&mut self) -> bool {
         let hands_over = self.hands_over_to_current();
-        let moved = step_forward(&mut self.queue, hands_over);
+        let moved = if self.beside_queue.is_some() {
+            // The entry a removed song leaves current had its turn before it.
+            self.without_repeat_one(|shell| step_forward(&mut shell.queue, hands_over))
+        } else {
+            step_forward(&mut self.queue, hands_over)
+        };
         if moved {
             self.beside_queue = None;
         }
+        moved
+    }
+
+    /// [`Self::step_forward`] for a person's Next.
+    pub(super) fn skip_forward(&mut self) -> bool {
+        self.without_repeat_one(Self::step_forward)
+    }
+
+    /// Run `step` as if no song repeated: repeat-one is for a song that ends,
+    /// not for a person who asks for the next.
+    pub(super) fn without_repeat_one(&mut self, step: impl FnOnce(&mut Self) -> bool) -> bool {
+        let repeat = self.queue.repeat();
+        if repeat == RepeatMode::One {
+            self.queue.set_repeat(RepeatMode::None);
+        }
+        let moved = step(self);
+        self.queue.set_repeat(repeat);
         moved
     }
 

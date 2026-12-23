@@ -194,7 +194,7 @@ impl AudioShell {
                 self.tv.seek_to(pct / 100.0 * state.duration);
             }
             AudioPlaybackBarOutput::Next => {
-                self.tv_skip(true, state.receiver_id);
+                self.without_repeat_one(|shell| shell.tv_skip(true, state.receiver_id));
             }
             AudioPlaybackBarOutput::Previous => {
                 self.tv_skip(false, state.receiver_id);
