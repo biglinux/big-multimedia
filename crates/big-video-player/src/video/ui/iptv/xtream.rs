@@ -21,6 +21,7 @@ use std::fmt;
 
 use big_media_engines::url::encode_query_value as urlencode;
 use big_os_kit::http_client::RequestHeaders;
+use big_os_kit::uri_path::percent_decoded;
 use serde::Deserialize;
 use serde::de::{
     DeserializeOwned, DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor,
@@ -41,10 +42,9 @@ const CREDENTIALS: &str = "/{credentials}/";
 /// `url` from a stored line-up with the account's credentials put back.
 #[must_use]
 pub(super) fn stream_url(url: &str, username: &str, password: &str) -> String {
-    url.replacen(
+    url.replace(
         CREDENTIALS,
         &format!("/{}/{}/", urlencode(username), urlencode(password)),
-        1,
     )
 }
 
@@ -54,51 +54,122 @@ pub(super) fn names_credentials(url: &str) -> bool {
     url.contains(CREDENTIALS)
 }
 
-/// Whether `url` carries `password` as written or URL-encoded.
-#[must_use]
-pub(super) fn shows_password(url: &str, password: &str) -> bool {
-    !password.is_empty() && (url.contains(password) || url.contains(&urlencode(password)))
+/// `text` percent-decoded, or as written when an escape is malformed.
+fn decoded(text: &str) -> Vec<u8> {
+    percent_decoded(text).unwrap_or_else(|| text.as_bytes().to_vec())
 }
 
-/// `m3u` with the account's `/user/password/` path segments, as the panel
-/// writes them or URL-encoded, replaced by [`CREDENTIALS`]. An entry that
-/// carries the password in its query cannot be rebuilt that way, and is left
-/// out with the lines that describe it.
-fn without_credentials(m3u: &str, username: &str, password: &str) -> String {
-    let raw = format!("/{username}/{password}/");
-    let encoded_password = urlencode(password);
-    let encoded = format!("/{}/{encoded_password}/", urlencode(username));
-    let m3u = m3u
-        .replace(&raw, CREDENTIALS)
-        .replace(&encoded, CREDENTIALS);
-    let encoded_lower = encoded_password.to_ascii_lowercase();
-    // Within a query only: a short password would match stream ids in paths.
-    let in_query = |line: &str| {
-        !password.is_empty()
-            && line.split_once('?').is_some_and(|(_, query)| {
-                query.contains(password) || query.to_ascii_lowercase().contains(&encoded_lower)
-            })
+/// Whether `text` carries `password` as written or in any percent-encoding of
+/// its characters; a space may also be a `+`, as in a query.
+#[must_use]
+pub(super) fn shows_password(text: &str, password: &str) -> bool {
+    if password.is_empty() {
+        return false;
+    }
+    let holds = |bytes: &[u8]| {
+        bytes
+            .windows(password.len())
+            .any(|window| window == password.as_bytes())
     };
-    let mut kept = String::with_capacity(m3u.len());
+    // Piece by piece, so one malformed escape does not hide the others.
+    text.contains(password)
+        || text
+            .split(['/', '?', '&', '=', '"'])
+            .filter(|piece| piece.contains(['%', '+']))
+            .any(|piece| holds(&decoded(piece)) || holds(&decoded(&piece.replace('+', " "))))
+}
+
+/// [`shows_password`] in the query of `text` only: a short password would
+/// match the stream ids of a path.
+fn query_shows_password(text: &str, password: &str) -> bool {
+    text.split_once('?')
+        .is_some_and(|(_, query)| shows_password(query, password))
+}
+
+/// `line` with each pair of path segments that spells the account, as written
+/// or in any percent-encoding, replaced by [`CREDENTIALS`].
+fn with_credentials_marked(line: &str, username: &str, password: &str) -> String {
+    if username.is_empty() || password.is_empty() {
+        return line.to_owned();
+    }
+    // A user name or password with a raw slash spans several segments.
+    let line = line.replace(&format!("/{username}/{password}/"), CREDENTIALS);
+    let spells = |segment: &str, part: &str| {
+        segment == part || (segment.contains('%') && decoded(segment) == part.as_bytes())
+    };
+    let segments: Vec<&str> = line.split('/').collect();
+    let mut marked = String::with_capacity(line.len());
+    let mut index = 0;
+    while index < segments.len() {
+        if index > 0 {
+            marked.push('/');
+        }
+        // A slash follows the pair, so it is never the last segment.
+        if index > 0
+            && index + 2 < segments.len()
+            && spells(segments[index], username)
+            && spells(segments[index + 1], password)
+        {
+            marked.push_str(CREDENTIALS.trim_matches('/'));
+            index += 2;
+        } else {
+            marked.push_str(segments[index]);
+            index += 1;
+        }
+    }
+    marked
+}
+
+/// Take out the icon addresses that carry the account's credentials.
+fn drop_account_icons(streams: &mut [LiveStream], username: &str, password: &str) {
+    for stream in streams {
+        let icon = &mut stream.stream_icon;
+        if with_credentials_marked(icon, username, password) != *icon
+            || query_shows_password(icon, password)
+        {
+            icon.clear();
+        }
+    }
+}
+
+/// A panel's list without its account's credentials.
+pub(super) struct LineUp {
+    pub m3u: String,
+    /// `(as the panel wrote it, as stored)` for each stream URL changed.
+    pub marked: Vec<(String, String)>,
+}
+
+/// `m3u` with the account's `/user/password/` path segments replaced by
+/// [`CREDENTIALS`]. An entry that carries the password in its query cannot be
+/// rebuilt that way, and is left out with the lines that describe it.
+fn without_credentials(m3u: &str, username: &str, password: &str) -> LineUp {
+    let mut line_up = LineUp {
+        m3u: String::with_capacity(m3u.len()),
+        marked: Vec::new(),
+    };
     let mut described = String::new();
     let mut described_shows = false;
-    for line in m3u.lines() {
+    for original in m3u.lines() {
+        let line = with_credentials_marked(original, username, password);
         if line.starts_with("#EXTINF") || (line.starts_with('#') && !described.is_empty()) {
-            described_shows |= in_query(line);
-            described.push_str(line);
+            described_shows |= query_shows_password(&line, password);
+            described.push_str(&line);
             described.push('\n');
             continue;
         }
-        if line.starts_with('#') || !(described_shows || in_query(line)) {
-            kept.push_str(&described);
-            kept.push_str(line);
-            kept.push('\n');
+        if line.starts_with('#') || !(described_shows || query_shows_password(&line, password)) {
+            line_up.m3u.push_str(&described);
+            line_up.m3u.push_str(&line);
+            line_up.m3u.push('\n');
+            if line != original {
+                line_up.marked.push((original.to_owned(), line));
+            }
         }
         described.clear();
         described_shows = false;
     }
-    kept.push_str(&described);
-    kept
+    line_up.m3u.push_str(&described);
+    line_up
 }
 
 /// The live line-up of a Xtream account as M3U text, without its credentials.
@@ -107,7 +178,7 @@ pub(super) fn fetch_xtream_m3u(
     username: &str,
     password: &str,
     headers: &RequestHeaders<'_>,
-) -> Result<String, FetchError> {
+) -> Result<LineUp, FetchError> {
     let base = server.trim_end_matches('/');
     let api = player_api_url(base, username, password);
     let account = match fetch_text(&api, headers) {
@@ -124,12 +195,16 @@ pub(super) fn fetch_xtream_m3u(
     let categories = fetch_text(&format!("{api}&action=get_live_categories"), headers)?;
     let streams = fetch_text(&format!("{api}&action=get_live_streams"), headers)?;
     let categories = first_entries(&categories, |_: &Category| true)?;
-    let streams = live_streams(&streams)?;
+    let mut streams = live_streams(&streams)?;
+    drop_account_icons(&mut streams, username, password);
     let m3u = live_m3u(base, extension, &categories, &streams);
     if m3u.lines().count() <= 1 {
         return Err(FetchError::Empty);
     }
-    Ok(m3u)
+    Ok(LineUp {
+        m3u,
+        marked: Vec::new(),
+    })
 }
 
 #[derive(Deserialize)]
@@ -454,7 +529,8 @@ mod tests {
             "#EXTM3U\n#EXTINF:-1,One\nhttp://srv/joe/s3cr%3Ft/1\n#EXTINF:-1,Two\nhttp://srv/live/joe/s3cr?t/2.ts\n#EXTINF:-1,Three\nhttp://srv/live.php?username=joe&password=s3cr%3Ft&stream=3\n#EXTINF:-1 tvg-logo=\"http://srv/l.png?k=s3cr%3ft\",Four\nhttp://srv/4.ts\n",
             "joe",
             "s3cr?t",
-        );
+        )
+        .m3u;
         for m3u in [&json_api, &export] {
             assert!(!m3u.contains("joe") && !m3u.contains("s3cr"), "{m3u}");
         }
@@ -470,6 +546,54 @@ mod tests {
                 "http://srv/live/joe/s3cr%3Ft/2.ts"
             ]
         );
+    }
+
+    #[test]
+    fn a_login_named_twice_is_put_back_twice() {
+        let url = "http://srv/ana/pw/live/ana/pw/7.ts";
+        let export = format!("#EXTINF:-1,Seven\n{url}\n");
+        let line_up = without_credentials(&export, "ana", "pw");
+        let stored = &line_up.marked[0].1;
+        assert_eq!(stored, "http://srv/{credentials}/live/{credentials}/7.ts");
+        assert_eq!(stream_url(stored, "ana", "pw"), url);
+    }
+
+    /// Each spelling names the account by RFC 3986 percent-decoding.
+    #[test]
+    fn every_spelling_of_the_login_is_marked() {
+        for login in ["ana/p@ss%20w!", "%61na/p%40ss%20w%21", "ana/p@ss w!"] {
+            let url = format!("http://srv/live/{login}/7.ts");
+            let line_up = without_credentials(
+                &format!(
+                    "#EXTINF:-1 tvg-logo=\"http://srv/{login}/l.png\",Seven\n{url}\n#EXTINF:-1,Eight\nhttp://srv/x?p=p%40ss+w!\n"
+                ),
+                "ana",
+                "p@ss w!",
+            );
+            let stored = "http://srv/live/{credentials}/7.ts";
+            assert_eq!(
+                line_up.m3u,
+                format!(
+                    "#EXTINF:-1 tvg-logo=\"http://srv/{{credentials}}/l.png\",Seven\n{stored}\n"
+                )
+            );
+            assert_eq!(line_up.marked, [(url.clone(), stored.to_owned())]);
+            assert!(shows_password(&url, "p@ss w!"), "{url}");
+        }
+        assert!(!shows_password("http://srv/live/7.ts", "p@ss w!"));
+    }
+
+    #[test]
+    fn icons_with_the_login_are_dropped() {
+        let mut streams = live_streams(
+            r#"[{"stream_id": 1, "stream_icon": "http://srv/ana/s3cr%65t/1.png"},
+                {"stream_id": 2, "stream_icon": "http://srv/l.png?t=s3cret"},
+                {"stream_id": 3, "stream_icon": "http://srv/ana/3.png"}]"#,
+        )
+        .unwrap();
+        drop_account_icons(&mut streams, "ana", "s3cret");
+        let icons: Vec<&str> = streams.iter().map(|s| s.stream_icon.as_str()).collect();
+        assert_eq!(icons, ["", "", "http://srv/ana/3.png"]);
     }
 
     #[test]

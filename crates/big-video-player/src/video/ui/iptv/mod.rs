@@ -211,7 +211,7 @@ impl Component for VideoIptvBrowser {
 
         let keyring_status = gtk::Label::builder()
             .label(i18n(
-                "Some provider passwords are kept only until the player closes because your keyring could not be reached. Unlock your keyring, then reload the channels.",
+                "Some provider passwords are still in a plain text file. Unlock your keyring, then reload the channels.",
             ))
             .wrap(true)
             .selectable(true)
@@ -318,10 +318,7 @@ impl Component for VideoIptvBrowser {
                 if orphaned.len() < total {
                     self.store.borrow_mut().save();
                 }
-                // From the store, not the snapshot protected: a provider
-                // removed during the move needs no warning.
-                self.keyring_status
-                    .set_visible(!self.store.borrow().unprotected().is_empty());
+                self.follow_plaintext();
                 if !orphaned.is_empty() {
                     spawn_blocking_result(
                         move || {
@@ -359,7 +356,8 @@ impl VideoIptvBrowser {
     fn protect_plaintext(&mut self, sender: &ComponentSender<Self>) {
         let unprotected = self.store.borrow().unprotected();
         if unprotected.is_empty() {
-            self.keyring_status.set_visible(false);
+            self.store.borrow().retry_save();
+            self.follow_plaintext();
         }
         if self.protecting || unprotected.is_empty() {
             return;
@@ -376,8 +374,11 @@ impl VideoIptvBrowser {
                 let mut protected = Vec::new();
                 for (index, original) in unprotected {
                     let mut provider = original.clone();
-                    if provider.protect_secret(&vault).is_err() {
-                        break;
+                    match provider.protect_secret(&vault) {
+                        Ok(()) => {}
+                        // The keyring cannot take this value; it may take the next.
+                        Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => continue,
+                        Err(_) => break,
                     }
                     // A redacted M3U URL names the cache differently; the old
                     // file would never be read or replaced again.
@@ -396,6 +397,21 @@ impl VideoIptvBrowser {
                     .send(VideoIptvBrowserInput::Protected { protected });
             },
         );
+    }
+
+    /// Warn while a provider keeps its password in plain text, until the file
+    /// without it is written.
+    fn follow_plaintext(&self) {
+        if !self.store.borrow().unprotected().is_empty() {
+            self.keyring_status.set_visible(true);
+            return;
+        }
+        let status = self.keyring_status.downgrade();
+        once_saved(&self.store, move || {
+            if let Some(status) = status.upgrade() {
+                status.set_visible(false);
+            }
+        });
     }
 
     /// Hand the channel at `url` of the selected provider to the shell, with
@@ -560,6 +576,34 @@ impl VideoIptvBrowser {
             Err(error) => self.status.set_label(&fetch_error_text(&error)),
         }
     }
+}
+
+/// Run `written` once the providers as they are now are in the file. A failed
+/// save keeps waiting: a retry may still write them.
+fn once_saved(store: &Rc<RefCell<IptvProviderStore>>, written: impl FnOnce() + 'static) {
+    let Some(revision) = store.borrow().save_status().map(|status| status.revision) else {
+        return;
+    };
+    let store = Rc::clone(store);
+    let (wake, changes) = async_channel::bounded(1);
+    let watch = big_media_data::background::watch(move || {
+        let _ = wake.try_send(());
+    });
+    gtk::glib::spawn_future_local(async move {
+        let _watch = watch;
+        loop {
+            let Some(status) = store.borrow().save_status() else {
+                return;
+            };
+            if status.saved_revision >= revision {
+                break;
+            }
+            if changes.recv().await.is_err() {
+                return;
+            }
+        }
+        written();
+    });
 }
 
 /// What went wrong, in words the person can act on. A list saved before

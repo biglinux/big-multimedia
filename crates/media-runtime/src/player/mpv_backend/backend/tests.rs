@@ -598,7 +598,7 @@ fn list_targets_never_reach_loadfile() {
         let source = TargetSource::List(origin);
         let target = file_writing_graph(&temp.path().join(format!("{origin:?}")));
         backend.load_file(&target, source);
-        backend.load_file_titled(&target, source, "Channel");
+        backend.load_channel(&target, source, "Channel", false);
         backend.load_file_append(&target, source);
         backend.load_files_append(std::slice::from_ref(&target), source);
         backend.load_files_at(std::slice::from_ref(&target), source, Some(0));
@@ -620,6 +620,62 @@ fn list_targets_never_reach_loadfile() {
         .map(|entry| entry.unwrap().file_name())
         .collect();
     assert_eq!(written, ["person"]);
+}
+
+/// yt-dlp stand-in that writes down the address it was given.
+#[test]
+fn logins_stay_off_the_ytdlp_command_line() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let temp = tempfile::tempdir().unwrap();
+    let (tool, asked) = (temp.path().join("yt-dlp"), temp.path().join("asked"));
+    std::fs::write(
+        &tool,
+        format!(
+            "#!/bin/sh\nfor last; do :; done\necho \"$last\" >> '{}'\nexit 1\n",
+            asked.display()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let (backend, rx) = null_output_backend("test-ytdl");
+    backend.with_mpv(|mpv| {
+        let path = format!("ytdl_hook-ytdl_path={}", tool.display());
+        mpv.command("change-list", &["script-opts", "append", &path])
+            .unwrap();
+    });
+    // Nothing listens on port 1, so each load fails and reaches yt-dlp.
+    let fail = |load: &dyn Fn()| {
+        load();
+        wait_for_event(&rx, &mut Vec::new(), "load fails", |e| {
+            matches!(e, PlayerEvent::EndFile(EndReason::Error))
+        });
+    };
+    let person = TargetSource::Person;
+    for path in [
+        "LIVE/ana/s3cret/7.ts",
+        "movie/ana/s3cret/7.mkv?token=1",
+        "series/ana/s3cret/7.mp4",
+        "timeshift/ana/s3cret/60/2026-01-01:10-00/7.ts",
+        "playlist/ana/s3cret/m3u_plus",
+        "get.php?username=ana&password=s3cret",
+        "get.php?type=m3u&pass=s3cret",
+        "7.m3u8?token=s3cret",
+    ] {
+        fail(&|| backend.load_file(&format!("http://127.0.0.1:1/{path}"), person));
+    }
+    fail(&|| backend.load_channel("http://127.0.0.1:1/ana/s3cret/7", person, "Seven", true));
+    fail(&|| backend.load_file("http://ana:s3cret@127.0.0.1:1/7.m3u8", person));
+    // Pages with the same words still go to yt-dlp, a channel's too.
+    let pages = [
+        "http://127.0.0.1:1/live/2026/12/23/news",
+        "http://127.0.0.1:1/movie/us/avatar/123",
+        "http://127.0.0.1:1/live/watch?v=@ana",
+    ];
+    fail(&|| backend.load_file(pages[0], person));
+    fail(&|| backend.load_file(pages[1], person));
+    fail(&|| backend.load_channel(pages[2], person, "Live", false));
+    let asked = std::fs::read_to_string(asked).unwrap();
+    assert_eq!(asked.lines().collect::<Vec<_>>(), pages);
 }
 
 #[cfg(feature = "video")]
