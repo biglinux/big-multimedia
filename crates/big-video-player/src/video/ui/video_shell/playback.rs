@@ -60,6 +60,10 @@ impl VideoShell {
             }
             PlayerEvent::PauseChanged(paused) => {
                 self.playing = !paused;
+                if !paused {
+                    self.notice
+                        .withdraw(&big_media_runtime::sleep_timer::paused_text());
+                }
                 self.refresh_speech_steps();
                 self.sync_screen_inhibit(root);
                 if !tv {

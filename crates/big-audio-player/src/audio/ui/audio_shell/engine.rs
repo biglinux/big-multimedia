@@ -111,6 +111,10 @@ impl AudioShell {
                 }
                 self.is_playing = *status == PlaybackStatus::Playing;
                 drop(status);
+                if self.is_playing {
+                    self.notice
+                        .withdraw(&big_media_runtime::sleep_timer::paused_text());
+                }
                 if !tv {
                     self.show_paused(!self.is_playing);
                 }
@@ -200,6 +204,10 @@ impl AudioShell {
                 }
                 self.notice
                     .withdraw(&super::sources::station_stopped_text());
+                if !self.mpv.as_ref().is_none_or(|mpv| mpv.is_paused()) {
+                    self.notice
+                        .withdraw(&big_media_runtime::sleep_timer::paused_text());
+                }
                 self.mpris_state.selected();
                 let paused = self.mpv.as_ref().is_none_or(|mpv| mpv.is_paused());
                 self.is_playing = !paused;

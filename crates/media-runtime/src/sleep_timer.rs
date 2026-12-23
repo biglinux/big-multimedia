@@ -240,8 +240,14 @@ fn run_expiry_action(action: &str) -> String {
             });
             i18n("Sleep timer: shutting down")
         }
-        _ => i18n("Sleep timer: playback paused"),
+        _ => paused_text(),
     }
+}
+
+/// The notice of a timer that paused; it ends when playback goes on.
+#[must_use]
+pub fn paused_text() -> String {
+    i18n("Sleep timer: playback paused")
 }
 
 /// Pictures of the sleep timer pages, and the size of their header picture
