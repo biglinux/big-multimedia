@@ -246,6 +246,7 @@ impl Component for AudioShell {
         // Now-playing card at the sidebar bottom (art + title/artist/album),
         // hidden until something plays.
         let np_art = gtk::Image::builder()
+            .icon_name("audio-x-generic-symbolic")
             .pixel_size(48)
             .halign(gtk::Align::Center)
             .valign(gtk::Align::Center)

@@ -239,31 +239,43 @@ fn build_art_box(file_path: &str) -> gtk::Box {
         .halign(gtk::Align::Center)
         .margin_bottom(4)
         .build();
-    let picture = gtk::Picture::builder()
+    let none = gtk::Image::builder()
+        .icon_name("audio-x-generic-symbolic")
+        .pixel_size(ART_EDGE_PX / 2)
         .width_request(ART_EDGE_PX)
         .height_request(ART_EDGE_PX)
-        .content_fit(gtk::ContentFit::Cover)
+        .css_classes(["card", "dim-label"])
         .build();
-    picture.add_css_class("card");
-    picture.update_property(&[gtk::accessible::Property::Label(&i18n("Album art"))]);
+    none.update_property(&[gtk::accessible::Property::Label(&i18n("No album art"))]);
+    art_box.append(&none);
 
     let path = file_path.to_string();
-    let pic = picture.clone();
+    let filled = art_box.downgrade();
     spawn_blocking_result(
         move || crate::library::metadata::extract_album_art(&path),
         move |bytes| {
-            let Some(data) = bytes else { return };
+            let (Some(data), Some(art_box)) = (bytes, filled.upgrade()) else {
+                return;
+            };
             // Bounded by the widget, not by the file: a 3000² embedded cover
             // decoded whole would sit in memory at ~36 MiB to fill 120 points.
-            let edge = ART_EDGE_PX * pic.scale_factor().max(1);
+            let edge = ART_EDGE_PX * art_box.scale_factor().max(1);
             if let Some(texture) =
                 big_media_components::media::images::bytes_to_thumbnail(&data, edge)
             {
-                pic.set_paintable(Some(&texture));
+                let picture = gtk::Picture::builder()
+                    .paintable(&texture)
+                    .width_request(ART_EDGE_PX)
+                    .height_request(ART_EDGE_PX)
+                    .content_fit(gtk::ContentFit::Cover)
+                    .css_classes(["card"])
+                    .build();
+                picture.update_property(&[gtk::accessible::Property::Label(&i18n("Album art"))]);
+                art_box.remove(&none);
+                art_box.append(&picture);
             }
         },
     );
-    art_box.append(&picture);
     art_box
 }
 

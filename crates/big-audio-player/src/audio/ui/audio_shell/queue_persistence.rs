@@ -66,9 +66,14 @@ impl QueuePersistence {
                         &i18n("The music library could not be opened: {}").replace("{}", cause),
                     );
                     banner.set_button_label(Some(&i18n("Retry")));
+                } else if !state.loaded {
+                    banner.set_title(&i18n(
+                        "The saved playback queue could not be read. It was kept.",
+                    ));
+                    banner.set_button_label(Some(&i18n("Try Again")));
                 } else {
                     banner.set_title(&i18n(
-                        "The playback queue could not be saved or restored. Your previous saved queue was kept.",
+                        "The playback queue could not be saved. Your previous saved queue was kept.",
                     ));
                     banner.set_button_label(Some(&i18n("Retry Saving")));
                 }
