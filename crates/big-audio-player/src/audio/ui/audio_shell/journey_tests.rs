@@ -892,9 +892,30 @@ fn scanned_song_is_the_queued_one() {
     let scan = Arc::new(library_scan_engine::ScanControl::default());
     journey.send(AudioShellInput::LibraryScanFinished(scan));
     journey.wait("library record", |shell| shell.queue.tracks()[0].id == id);
+    let other = Track {
+        id: id + 1,
+        rating: 2,
+        ..Track::new_external_path(song(dir.path(), "b.wav", 30))
+    };
+    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::RateTrack {
+        id,
+        rating: 4,
+    }));
+    journey.send(AudioShellInput::NodeTracksResolved {
+        tracks: vec![other],
+        play_now: false,
+    });
     queries::delete_track(&db.lock().unwrap(), id).unwrap();
     journey.send(AudioShellInput::RecordsRemoved([id].into()));
-    assert_eq!(journey.shell(|shell| shell.queue.tracks()[0].id), 0);
+    let queued = || {
+        journey.shell(|shell| {
+            let tracks = shell.queue.tracks().iter();
+            tracks.map(|t| (t.id, t.rating)).collect::<Vec<_>>()
+        })
+    };
+    assert_eq!(queued(), [(0, 0), (id + 1, 2)]);
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(queued(), [(0, 0)]);
 }
 
 /// Guards: recovery: a saved queue that cannot be read is given up only when

@@ -129,12 +129,17 @@ impl AudioShell {
             last_played: None,
             ..track.clone()
         };
+        let mut queued = false;
         for track in self.queued_tracks_mut().filter(|t| ids.contains(&t.id)) {
             *track = outside(track);
+            queued = true;
         }
         self.music_history
             .update(|track| ids.contains(&track.id).then(|| outside(track)));
-        self.commit_queue();
+        // A commit without a change would leave an unread queue unsaved.
+        if queued {
+            self.commit_queue();
+        }
     }
 
     /// Play the queue's current entry, on the TV while it has the transport.

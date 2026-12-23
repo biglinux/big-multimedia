@@ -475,15 +475,24 @@ mod tests {
             tracks.len()
         };
 
-        show(&window.clone().upcast(), db.clone(), |_| {}, || false);
+        let gone = Rc::new(RefCell::new(HashSet::new()));
+        let removed = gone.clone();
+        show(
+            &window.clone().upcast(),
+            db.clone(),
+            move |ids| removed.borrow_mut().extend(ids),
+            || false,
+        );
         settle();
         check_all();
         press("Remove Selected Records");
         press("Cancel");
         assert_eq!(left(), 2);
+        assert!(gone.borrow().is_empty());
         press("Remove Selected Records");
         press("Remove Records");
         assert_eq!(left(), 1);
+        assert_eq!(*gone.borrow(), HashSet::from([1]));
         let conn = db.lock().expect("library lock");
         let folder = big_media_engines::url::path_text(&folder);
         let kept = queries::get_track_by_path(&conn, &folder).expect("song");

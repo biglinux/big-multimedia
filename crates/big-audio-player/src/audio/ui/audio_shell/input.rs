@@ -124,7 +124,6 @@ pub enum AudioShellInput {
     PlaylistChanged(Option<String>),
     /// The playlist picker could not read its data.
     PlaylistReadFailed,
-    /// Reload playlist dialog data after any playlist DB change.
     /// Edited tags were written to the file and the library: what the file
     /// holds now.
     TagsWritten(Box<Track>),
