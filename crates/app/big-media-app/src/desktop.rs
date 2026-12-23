@@ -31,6 +31,9 @@ pub fn reveal_in_file_manager(path: &Path) {
     launcher.open_containing_folder(gtk::Window::NONE, gio::Cancellable::NONE, |_| {});
 }
 
+/// Time for a person to answer a password prompt.
+const SYSTEM_POWER_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
+
 /// System power transition reachable from in-app UI flows; resolved to
 /// a `systemctl` subcommand by [`BigSystemPowerAction::command_args`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,18 +54,28 @@ impl BigSystemPowerAction {
         }
     }
 
-    /// Start the system action and return immediately; the child is reaped in
-    /// the background, so no zombie `systemctl` is left behind.
+    /// Ask the system for the action and wait for its answer, so never on the
+    /// main thread: a password prompt can hold it.
     ///
     /// # Errors
     ///
-    /// Returns the spawn error when `systemctl` cannot be started.
-    pub fn spawn_detached(self) -> Result<(), big_os_kit::subprocess::BigSubprocessError> {
-        big_os_kit::subprocess::BigSubprocessSpec::builder()
+    /// Returns what `systemctl` said when it refused, or why it did not run.
+    pub fn run(self) -> Result<(), String> {
+        let output = big_os_kit::subprocess::BigSubprocessSpec::builder()
             .program("systemctl")
             .args(self.command_args())
+            .timeout(SYSTEM_POWER_TIMEOUT)
             .build()
-            .spawn_detached()
+            .run()
+            .map_err(|error| error.to_string())?;
+        if output.status.success() {
+            return Ok(());
+        }
+        let said = output.stderr_lossy();
+        Err(match said.trim() {
+            "" => format!("systemctl: {:?}", output.status),
+            said => said.to_owned(),
+        })
     }
 }
 

@@ -912,9 +912,12 @@ impl Component for VideoShell {
             }
             VideoShellInput::SleepTick => {
                 let mpv = self.mpv.borrow().clone();
-                if let Some(notice) = self.sleep_timer.tick(mpv.as_deref()) {
+                let input = sender.input_sender().clone();
+                let cancel = move || {
+                    let _ = input.send(VideoShellInput::SleepTimerCancel);
+                };
+                if self.sleep_timer.tick(mpv.as_deref(), &self.notice, cancel) {
                     self.tv.pause();
-                    self.notify(&notice);
                     self.refresh_adjustments(&sender);
                     self.refresh_panel_home(&sender);
                 }

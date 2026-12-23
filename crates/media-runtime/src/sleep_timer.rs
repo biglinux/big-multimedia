@@ -1,21 +1,26 @@
 //! Sleep timer: labels, settings persistence, and the countdown both players run.
 
+use big_media_app::desktop::BigSystemPowerAction;
+use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_widgets::display::sleep_timer::{
     BIG_SLEEP_ACTION_POWEROFF, BIG_SLEEP_ACTION_QUIT, BIG_SLEEP_ACTION_SUSPEND,
     BigSleepTimerAction, BigSleepTimerSetupLabels, standard_sleep_timer_actions,
 };
+use big_media_widgets::layout::media_window::MediaNotice;
 use gtk::prelude::*;
 use std::rc::Rc;
 use std::time::Duration;
 
-use crate::i18n::i18n;
+use crate::i18n::{i18n, ni18n};
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
 
 /// The sound fades out over the last seconds of the countdown.
 const FADE_SECS: u32 = 10;
-/// Delay before closing or powering off, so the notice can be read.
-const ACTION_GRACE: Duration = Duration::from_secs(2);
+/// Delay before closing, so the notice can be read.
+const CLOSE_GRACE: Duration = Duration::from_secs(2);
+/// Time to cancel before the computer suspends or shuts down.
+const POWER_COUNTDOWN_SECS: u32 = 30;
 
 pub fn sleep_timer_actions() -> Vec<BigSleepTimerAction> {
     standard_sleep_timer_actions(
@@ -68,6 +73,8 @@ pub struct SleepTimer {
     action: String,
     /// Gain in decibels when the fade-out began; `None` until then.
     pre_fade_gain: Option<f64>,
+    /// The last countdown, once playback paused for a power action.
+    power: Option<PowerCountdown>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -112,8 +119,12 @@ impl SleepTimer {
     }
 
     /// Disarm the timer, putting back the sound if the fade-out had begun.
+    /// Playback paused for a power action stays paused.
     pub fn cancel(&mut self, mpv: Option<&MpvBackend>) {
         self.remove_source();
+        if let Some(power) = self.power.take() {
+            power.notice.withdraw(&power.message);
+        }
         if let Some(gain) = self.disarm()
             && let Some(mpv) = mpv
         {
@@ -121,32 +132,58 @@ impl SleepTimer {
         }
     }
 
-    /// Count one second down. On expiry pause playback, run the chosen action and
-    /// return the notice to show.
-    pub fn tick(&mut self, mpv: Option<&MpvBackend>) -> Option<String> {
+    /// Count one second down. On expiry pause playback and run the chosen action,
+    /// said in `notice`; suspending and shutting down count down there first,
+    /// with a button that runs `on_cancel`, which must lead to
+    /// [`SleepTimer::cancel`]. True when the timer expired or ended.
+    pub fn tick(
+        &mut self,
+        mpv: Option<&MpvBackend>,
+        notice: &MediaNotice,
+        on_cancel: impl FnOnce() + 'static,
+    ) -> bool {
         if !self.is_armed() {
-            return None;
+            return false;
+        }
+        if let Some(mut power) = self.power.take() {
+            self.remaining_secs = self.remaining_secs.saturating_sub(1);
+            if self.remaining_secs == 0 {
+                self.remove_source();
+                power.finish();
+                return true;
+            }
+            power.show(self.remaining_secs, on_cancel);
+            self.power = Some(power);
+            return false;
         }
         match self.advance(|| mpv.map(MpvBackend::volume_gain)) {
-            Step::Countdown => None,
+            Step::Countdown => false,
             Step::Fade(gain) => {
                 if let Some(mpv) = mpv {
                     mpv.set_volume_gain(gain);
                 }
-                None
+                false
             }
             Step::Expire {
                 action,
                 restore_gain,
             } => {
-                self.remove_source();
                 if let Some(mpv) = mpv {
                     mpv.pause();
                     if let Some(gain) = restore_gain {
                         mpv.set_volume_gain(gain);
                     }
                 }
-                Some(run_expiry_action(&action))
+                if let Some(power) = power_action(&action) {
+                    let mut power = PowerCountdown::new(power, notice);
+                    self.remaining_secs = POWER_COUNTDOWN_SECS;
+                    power.show(self.remaining_secs, on_cancel);
+                    self.power = Some(power);
+                } else {
+                    self.remove_source();
+                    notice.show(&close_or_stay_paused(&action));
+                }
+                true
             }
         }
     }
@@ -200,48 +237,96 @@ impl Drop for SleepTimer {
     }
 }
 
-/// Run `action` after a grace period and return its notice; any other action
-/// only pauses.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the owner of power actions, run after settings writes"
-)]
-fn run_expiry_action(action: &str) -> String {
-    match action {
-        BIG_SLEEP_ACTION_QUIT => {
-            glib::timeout_add_local_once(ACTION_GRACE, || {
-                if let Some(app) = gio::Application::default().and_downcast::<gtk::Application>() {
-                    crate::settings::saving::quit(&app);
+/// A power action counting down in `notice`, whose button cancels it.
+struct PowerCountdown {
+    power: BigSystemPowerAction,
+    notice: MediaNotice,
+    message: String,
+}
+
+impl PowerCountdown {
+    fn new(power: BigSystemPowerAction, notice: &MediaNotice) -> Self {
+        Self {
+            power,
+            notice: notice.clone(),
+            message: String::new(),
+        }
+    }
+
+    fn show(&mut self, seconds: u32, on_cancel: impl FnOnce() + 'static) {
+        let message = match self.power {
+            BigSystemPowerAction::Suspend => ni18n(
+                "The computer will suspend in {seconds} second",
+                "The computer will suspend in {seconds} seconds",
+                u64::from(seconds),
+            ),
+            BigSystemPowerAction::PowerOff => ni18n(
+                "The computer will shut down in {seconds} second",
+                "The computer will shut down in {seconds} seconds",
+                u64::from(seconds),
+            ),
+        };
+        self.message = message.replace("{seconds}", &seconds.to_string());
+        self.notice
+            .show_action(&self.message, &i18n("Cancel"), on_cancel);
+    }
+
+    /// Ask the system for the action once settings are saved. A refusal stays
+    /// in the notice: the computer is still on, against what was asked.
+    fn finish(self) {
+        let Self { power, notice, .. } = self;
+        let (doing, refused) = match power {
+            BigSystemPowerAction::Suspend => (
+                i18n("Sleep timer: suspending computer"),
+                i18n("Could not suspend the computer: {error}"),
+            ),
+            BigSystemPowerAction::PowerOff => (
+                i18n("Sleep timer: shutting down"),
+                i18n("Could not shut down the computer: {error}"),
+            ),
+        };
+        notice.show(&doing);
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "the owner of power actions, run after settings writes"
+        )]
+        let ask = move || power.run();
+        crate::settings::saving::after_writes(move || {
+            spawn_blocking_result(ask, move |answer| match answer {
+                Ok(()) if power == BigSystemPowerAction::Suspend => {
+                    notice.withdraw(&doing);
+                }
+                Ok(()) => {}
+                Err(error) => {
+                    log::warn!("sleep timer: {power:?} failed: {error}");
+                    notice.show(&refused.replace("{error}", &error));
                 }
             });
-            i18n("Sleep timer: closing player")
-        }
-        BIG_SLEEP_ACTION_SUSPEND => {
-            glib::timeout_add_local_once(ACTION_GRACE, || {
-                crate::settings::saving::after_writes(|| {
-                    if let Err(error) =
-                        big_media_app::desktop::BigSystemPowerAction::Suspend.spawn_detached()
-                    {
-                        log::warn!("sleep timer: suspend failed: {error}");
-                    }
-                });
-            });
-            i18n("Sleep timer: suspending computer")
-        }
-        BIG_SLEEP_ACTION_POWEROFF => {
-            glib::timeout_add_local_once(ACTION_GRACE, || {
-                crate::settings::saving::after_writes(|| {
-                    if let Err(error) =
-                        big_media_app::desktop::BigSystemPowerAction::PowerOff.spawn_detached()
-                    {
-                        log::warn!("sleep timer: poweroff failed: {error}");
-                    }
-                });
-            });
-            i18n("Sleep timer: shutting down")
-        }
-        _ => paused_text(),
+        });
     }
+}
+
+/// The power action a sleep-timer action id asks for.
+fn power_action(action: &str) -> Option<BigSystemPowerAction> {
+    match action {
+        BIG_SLEEP_ACTION_SUSPEND => Some(BigSystemPowerAction::Suspend),
+        BIG_SLEEP_ACTION_POWEROFF => Some(BigSystemPowerAction::PowerOff),
+        _ => None,
+    }
+}
+
+/// Close the player after a grace period when `action` asks for it, and return
+/// the notice; any other action only pauses.
+fn close_or_stay_paused(action: &str) -> String {
+    if action != BIG_SLEEP_ACTION_QUIT {
+        return paused_text();
+    }
+    glib::timeout_add_local_once(CLOSE_GRACE, || {
+        if let Some(app) = gio::Application::default().and_downcast::<gtk::Application>() {
+            crate::settings::saving::quit(&app);
+        }
+    });
+    i18n("Sleep timer: closing player")
 }
 
 /// The notice of a timer that paused; it ends when playback goes on.
@@ -427,6 +512,38 @@ mod tests {
             }
         );
         assert_eq!(timer.remaining_secs, 0);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn power_action_waits_for_cancel() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let notice = MediaNotice::new();
+        let banner = notice.widget();
+        let mut timer = SleepTimer::default();
+        // The source never runs: the test ticks by hand, short of the action.
+        timer.start(1, BIG_SLEEP_ACTION_POWEROFF.into(), None, || {});
+        for _ in 0..59 {
+            assert!(!timer.tick(None, &notice, || {}));
+        }
+        assert!(!banner.is_revealed());
+        assert!(timer.tick(None, &notice, || {}), "playback pauses");
+        assert_eq!(banner.title(), "The computer will shut down in 30 seconds");
+
+        let pressed = Rc::new(std::cell::Cell::new(false));
+        let press = pressed.clone();
+        assert!(!timer.tick(None, &notice, move || press.set(true)));
+        assert_eq!(banner.title(), "The computer will shut down in 29 seconds");
+        assert_eq!(timer.remaining_secs(), 29);
+        assert_eq!(banner.button_label().as_deref(), Some("Cancel"));
+        banner.emit_by_name::<()>("button-clicked", &[]);
+        assert!(pressed.get());
+
+        assert!(!timer.tick(None, &notice, || {}));
+        timer.cancel(None);
+        assert!(!timer.is_armed());
+        assert!(!banner.is_revealed(), "a cancel from elsewhere closes it");
     }
 
     #[test]

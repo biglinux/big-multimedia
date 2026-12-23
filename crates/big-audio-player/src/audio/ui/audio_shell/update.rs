@@ -334,9 +334,15 @@ impl AudioShell {
             }
             AudioShellInput::SleepTimerCancel => self.sleep_timer.cancel(self.mpv.as_deref()),
             AudioShellInput::SleepTick => {
-                if let Some(notice) = self.sleep_timer.tick(self.mpv.as_deref()) {
+                let input = sender.input_sender().clone();
+                let cancel = move || {
+                    let _ = input.send(AudioShellInput::SleepTimerCancel);
+                };
+                if self
+                    .sleep_timer
+                    .tick(self.mpv.as_deref(), &self.notice, cancel)
+                {
                     self.tv.pause();
-                    self.notify(&notice);
                 }
             }
             AudioShellInput::Notify(message) => self.notify(&message),
