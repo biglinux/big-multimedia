@@ -197,9 +197,9 @@ impl AudioShell {
                 self.play_count = PlayCount::Loaded;
                 if self.is_stream {
                     self.radio_retry.connected(std::time::Instant::now());
-                    self.notice
-                        .withdraw(&super::sources::station_stopped_text());
                 }
+                self.notice
+                    .withdraw(&super::sources::station_stopped_text());
                 self.mpris_state.selected();
                 let paused = self.mpv.as_ref().is_none_or(|mpv| mpv.is_paused());
                 self.is_playing = !paused;
