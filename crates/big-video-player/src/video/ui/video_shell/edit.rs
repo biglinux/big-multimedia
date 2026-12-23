@@ -7,6 +7,7 @@
 //! position, the tools and the hand-off.
 
 use std::cell::Cell;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 mod bar;
@@ -122,6 +123,10 @@ pub(super) struct EditMode {
     cuts: Option<(cuts_page::CutsPage, bool)>,
     /// The Effects tool's page, alive while its card shows it.
     effects: Option<relm4::Controller<crate::video::ui::filters::VideoFiltersDialog>>,
+    /// The file `parts`, `mode` and `stabilize` belong to.
+    file: Option<String>,
+    /// The edits of the videos shown before, lost when the program ends.
+    other_files: HashMap<String, KeptEdit>,
     /// Play the part: pause when playback reaches this time.
     play_until: Option<f64>,
     /// Whether the Stabilize tool asks the saved video for a steadied picture.
@@ -131,6 +136,13 @@ pub(super) struct EditMode {
     pause_length: f64,
     /// How readily Cut Silences hears a voice, 1 (sensitive) to 5 (strict).
     voice_sensitivity: u8,
+}
+
+/// What was marked on a video that is not playing.
+struct KeptEdit {
+    parts: parts::Parts,
+    mode: PartsMode,
+    stabilize: bool,
 }
 
 /// Where Cut Silences stands.
@@ -166,11 +178,37 @@ impl EditMode {
             tool: None,
             cuts: None,
             effects: None,
+            file: None,
+            other_files: HashMap::new(),
             play_until: None,
             stabilize: Rc::default(),
             silence: SilenceState::Ready,
             pause_length: 1.0,
             voice_sensitivity: silences::DEFAULT_VOICE_SENSITIVITY,
+        }
+    }
+
+    /// Bring back what was marked on `file`, and keep the marks of the video
+    /// it replaces.
+    fn show_file(&mut self, file: Option<String>) {
+        if self.file == file {
+            return;
+        }
+        let kept = file.as_ref().and_then(|file| self.other_files.remove(file));
+        let left = KeptEdit {
+            parts: std::mem::take(&mut self.parts),
+            mode: std::mem::replace(&mut self.mode, PartsMode::Keep),
+            stabilize: self.stabilize.replace(false),
+        };
+        if let Some(left_file) = std::mem::replace(&mut self.file, file)
+            && (left.stabilize || !left.parts.list().is_empty() || left.parts.pending().is_some())
+        {
+            self.other_files.insert(left_file, left);
+        }
+        if let Some(kept) = kept {
+            self.parts = kept.parts;
+            self.mode = kept.mode;
+            self.stabilize.set(kept.stabilize);
         }
     }
 
@@ -250,4 +288,44 @@ fn shows_edit_bar(bar: &gtk::Box) -> bool {
             stack.is_transition_running()
                 || stack.visible_child().as_ref() == Some(bar.upcast_ref())
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[cfg(not(miri))]
+    #[ignore = "requires an isolated GTK session"]
+    fn each_video_keeps_its_cuts() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let mut edit = EditMode::new(Rc::new(|_| {}), 300);
+        let show = |edit: &mut EditMode, file: Option<&str>| {
+            edit.show_file(file.map(str::to_string));
+            edit.parts.set_duration(60.0);
+        };
+        show(&mut edit, Some("/a.mkv"));
+        edit.parts.begin(5.0);
+        edit.parts.finish(10.0);
+        edit.mode = PartsMode::Remove;
+        edit.stabilize.set(true);
+        show(&mut edit, Some("/a.mkv"));
+        assert_eq!(edit.parts.ranges(), [(5.0, 10.0)], "loaded again");
+
+        show(&mut edit, Some("/b.mkv"));
+        assert_eq!(edit.parts.ranges(), []);
+        assert_eq!(edit.mode, PartsMode::Keep);
+        assert!(!edit.stabilize.get());
+        edit.parts.begin(20.0);
+        show(&mut edit, None);
+        assert_eq!(edit.parts.pending(), None);
+
+        show(&mut edit, Some("/a.mkv"));
+        assert_eq!(edit.parts.ranges(), [(5.0, 10.0)]);
+        assert_eq!(edit.mode, PartsMode::Remove);
+        assert!(edit.stabilize.get());
+        show(&mut edit, Some("/b.mkv"));
+        assert_eq!(edit.parts.pending(), Some(20.0), "a cut only begun");
+    }
 }

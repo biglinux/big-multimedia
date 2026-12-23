@@ -179,6 +179,9 @@ impl VideoShell {
         self.close_panel(sender);
         self.playlist_panel.hide();
         self.edit.active.set(true);
+        if let Some(mpv) = self.mpv.borrow().as_ref() {
+            mpv.hold_at_end(true);
+        }
         self.edit.parts.set_duration(duration);
         self.controls.emit(VideoControlsBarInput::SetEditMode(true));
         if let Some(header) = &self.edit.header {
@@ -266,6 +269,7 @@ impl VideoShell {
             return;
         }
         self.edit.play_until = None;
+        self.release_held_end();
         // Its answer would arrive while edit mode is closed and be dropped,
         // leaving Cut Silences searching for good.
         self.cancel_silences();
@@ -356,6 +360,7 @@ impl VideoShell {
     /// being played.
     pub(in crate::video::ui::video_shell) fn feed_edit_position(&mut self, position: f64) {
         if !self.edit.active.get() {
+            self.release_held_end();
             return;
         }
         self.edit.bar.set_playhead(position);
@@ -369,8 +374,21 @@ impl VideoShell {
         }
     }
 
+    /// Outside edit mode mpv goes on to the next video again. Released on the
+    /// last frame it would go there at once, away from the video just edited.
+    fn release_held_end(&self) {
+        if let Some(mpv) = self.mpv.borrow().as_ref()
+            && mpv.holds_at_end()
+            && !mpv.eof_reached()
+        {
+            mpv.hold_at_end(false);
+        }
+    }
+
     pub(in crate::video::ui::video_shell) fn feed_edit_duration(&mut self, duration: f64) {
-        if duration > 0.0 {
+        // The next file's length can come before it has loaded: it would
+        // trim the marks of the file still shown.
+        if duration > 0.0 && self.edit.file == self.current_file() {
             self.edit.parts.set_duration(duration);
             if self.edit.active.get() {
                 self.show_edit();
@@ -378,11 +396,9 @@ impl VideoShell {
         }
     }
 
-    /// Another file loaded: its parts were marked on the previous one.
-    pub(in crate::video::ui::video_shell) fn drop_edit_for_new_file(&mut self) {
-        self.edit.parts.clear();
-        self.edit.mode = super::PartsMode::Keep;
-        self.edit.stabilize.set(false);
+    /// A file loaded: edit mode ends, and each video keeps its own marks.
+    pub(in crate::video::ui::video_shell) fn show_edited_file(&mut self) {
+        self.edit.show_file(self.current_file());
         self.cancel_silences();
         self.edit.silence = SilenceState::Ready;
         if self.edit.active.get() {
