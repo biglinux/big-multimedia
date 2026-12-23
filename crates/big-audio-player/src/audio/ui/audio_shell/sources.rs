@@ -47,9 +47,9 @@ impl AudioShell {
         };
         let control = Arc::new(library_scan_engine::ScanControl::default());
         *self.scan_slot.0.borrow_mut() = Some(control.clone());
-        self.scan_window = self
-            .window()
-            .map(|parent| super::super::scan_progress::show(&parent, control.clone()));
+        if let Some(parent) = self.window() {
+            super::super::scan_progress::show_if_it_lasts(&parent, control.clone());
+        }
         self.set_bar_status(i18n("Scanning library…"));
         let worker_control = control.clone();
         let input = sender.input_sender().clone();
@@ -87,10 +87,6 @@ impl AudioShell {
             .borrow()
             .as_ref()
             .is_some_and(|active| Arc::ptr_eq(active, control));
-        if current {
-            self.scan_slot.0.borrow_mut().take();
-        }
-        let window = self.scan_window.take();
         self.apply_file_tags(control.take_retagged(), sender);
         self.rebuild_library_tree(sender);
         // An import changes which tracks a playlist can offer, so the open
@@ -99,11 +95,21 @@ impl AudioShell {
         let problems = control.problems();
         if control.in_background.load(Ordering::Acquire)
             && let Some(message) = super::super::scan_progress::problems_text(&problems)
-            && let Some(window) = window
+            && let Some(window) = self.window()
         {
-            self.notice
-                .show_action(&message, &i18n("Show"), move || window.present());
+            let window = window.downgrade();
+            let control = control.clone();
+            self.notice.show_action(&message, &i18n("Show"), move || {
+                if let Some(window) = window.upgrade() {
+                    super::super::scan_progress::show(&window, control);
+                }
+            });
         }
+        // A scan started since then has the bar, and the waiting folders.
+        if !current {
+            return;
+        }
+        self.scan_slot.0.borrow_mut().take();
         // A clean import shows in the library itself, so it clears the
         // "Scanning" line; the bar keeps a short line for a scan that did not
         // end well.
@@ -137,11 +143,15 @@ impl AudioShell {
         );
     }
 
-    /// Scan every watched folder, or show the scan that already runs.
+    /// Scan every watched folder, or show again the scan that already runs.
     pub(super) fn scan_all_watch_folders(&mut self, sender: &ComponentSender<Self>) {
         if self.scan_running() {
-            if let Some(window) = &self.scan_window {
-                window.present();
+            let running = self.scan_slot.0.borrow().clone();
+            if let Some(control) = running
+                && control.in_background.load(Ordering::Acquire)
+                && let Some(parent) = self.window()
+            {
+                super::super::scan_progress::show(&parent, control);
             }
             return;
         }

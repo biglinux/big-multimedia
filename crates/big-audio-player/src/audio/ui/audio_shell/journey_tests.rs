@@ -665,3 +665,59 @@ fn file_opened_by_path_keeps_its_library_record() {
     });
     assert_eq!(queued.last(), Some(&(id, 4)));
 }
+
+/// The dialog on top of the player window.
+fn open_dialog(journey: &Journey) -> Option<adw::Dialog> {
+    let window = journey
+        .player
+        .window
+        .downcast_ref::<adw::ApplicationWindow>();
+    window.unwrap().visible_dialog()
+}
+
+fn wait_dialog(journey: &Journey, what: &str, open: bool) {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while open_dialog(journey).is_some() != open {
+        assert!(Instant::now() < deadline, "timed out: {what}");
+        settle(Duration::from_millis(20));
+    }
+    // A closed dialog leaves its window once its animation ends.
+    settle(Duration::from_millis(600));
+}
+
+/// Guards: regression: once closed, the scan window never opened again, so a
+/// running scan could not be cancelled.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn closed_scan_window_opens_again() {
+    let journey = Journey::open();
+    let db = journey.shell(|shell| shell.db.clone().unwrap());
+    let scan_now = || {
+        journey.send(AudioShellInput::Library(LibraryPanelOutput::ScanNow));
+    };
+    let running = {
+        // The scan waits for the library, and so lasts.
+        let conn = db.lock().unwrap();
+        queries::add_watch_folder(&conn, "/nonexistent/music").unwrap();
+        scan_now();
+        wait_dialog(&journey, "scan window", true);
+        open_dialog(&journey).unwrap().close();
+        wait_dialog(&journey, "scan window closed", false);
+        scan_now();
+        wait_dialog(&journey, "scan window by Scan Now", true);
+        open_dialog(&journey).unwrap().close();
+        wait_dialog(&journey, "scan window closed again", false);
+        journey.shell(|shell| shell.scan_slot.0.borrow().clone().unwrap())
+    };
+    let notice = journey.shell(|shell| shell.notice.widget().clone());
+    journey.wait("scan ended", |shell| {
+        shell.scan_slot.0.borrow().is_none() && notice.is_revealed()
+    });
+    notice.emit_by_name::<()>("button-clicked", &[]);
+    wait_dialog(&journey, "scan window by Show", true);
+    assert_eq!(open_dialog(&journey).unwrap().title(), i18n("Library Scan"));
+
+    let conn = db.lock().unwrap();
+    conn.execute("DELETE FROM watch_folders", []).unwrap();
+    assert_eq!(running.problems().count, 1);
+}

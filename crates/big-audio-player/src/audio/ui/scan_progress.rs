@@ -97,9 +97,21 @@ fn problems_list(problems: &ScanProblems) -> gtk::ScrolledWindow {
         .build()
 }
 
-/// The progress dialog of the scan `control` watches, shown once the scan
-/// lasts. Presenting it again after it was closed goes on where the scan is.
-pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) -> big_gtk_kit::dialog::Dialog {
+/// Show the scan `control` watches once it lasts, or did not end clean.
+pub(super) fn show_if_it_lasts(parent: &gtk::Window, control: Arc<ScanControl>) {
+    let parent = parent.downgrade();
+    glib::timeout_add_local_once(SHOW_AFTER, move || {
+        if let Some(parent) = parent.upgrade()
+            && !ended_clean(&control)
+        {
+            show(&parent, control);
+        }
+    });
+}
+
+/// Show where the scan `control` watches is, or how it ended.
+pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
+    control.in_background.store(false, Ordering::Release);
     let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Scanning the Library"))
         .content_width(440)
@@ -184,7 +196,6 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) -> big_gtk_k
             closed.in_background.store(true, Ordering::Release);
         }
     });
-    let waiting = control.clone();
     let weak_status = status.downgrade();
     let weak_counts = StatLabels {
         examined: examined.downgrade(),
@@ -201,14 +212,14 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) -> big_gtk_k
     let weak_outcome = outcome.downgrade();
     let timer = std::rc::Rc::new(std::cell::RefCell::new(None::<glib::SourceId>));
     let mapped = timer.clone();
+    let ended = std::rc::Rc::new(std::cell::Cell::new(false));
     // Polls the worker's counters while the dialog is mapped and stops once the
     // scan has finished, so a finished dialog left open costs no wakeups.
     content.connect_map(move |_| {
-        if mapped.borrow().is_some() {
+        if ended.get() || mapped.borrow().is_some() {
             return;
         }
         let control = control.clone();
-        control.in_background.store(false, Ordering::Release);
         let content = weak_content.clone();
         let progress = weak_progress.clone();
         let status = weak_status.clone();
@@ -218,8 +229,9 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) -> big_gtk_k
         let dialog = weak_dialog.clone();
         let spinner = weak_spinner.clone();
         let outcome = weak_outcome.clone();
+        let ended = ended.clone();
         let mut last = None;
-        let tick = move || {
+        let mut tick = move || {
             let (
                 Some(status),
                 Some(progress),
@@ -293,6 +305,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) -> big_gtk_k
                 return glib::ControlFlow::Break;
             }
             if finished {
+                ended.set(true);
                 cancel.add_css_class("suggested-action");
                 let (icon, class) = if cancelled {
                     ("process-stop-symbolic", "dim-label")
@@ -326,6 +339,10 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) -> big_gtk_k
                 glib::ControlFlow::Continue
             }
         };
+        // A window opened again after the scan ended shows how at once.
+        if tick().is_break() {
+            return;
+        }
         let source = glib::timeout_add_local(std::time::Duration::from_millis(250), tick);
         *mapped.borrow_mut() = Some(source);
     });
@@ -334,13 +351,7 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) -> big_gtk_k
             big_gtk_kit::source::remove(timer);
         }
     });
-    let shown = dialog.clone();
-    glib::timeout_add_local_once(SHOW_AFTER, move || {
-        if !ended_clean(&waiting) {
-            dialog.present();
-        }
-    });
-    shown
+    dialog.present();
 }
 
 /// One count under the status: a large number over its name.
