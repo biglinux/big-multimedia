@@ -347,6 +347,11 @@ impl BigZoneLayoutEditor {
             drag.connect_prepare(move |_, _, _| {
                 Some(gdk::ContentProvider::for_value(&drag_id.to_value()))
             });
+            drag.connect_drag_begin(|drag, _| {
+                let Some(button) = drag.widget() else { return };
+                let icon = gtk::WidgetPaintable::new(Some(&button)).current_image();
+                drag.set_icon(Some(&icon), button.width() / 2, button.height() / 2);
+            });
             button.add_controller(drag);
 
             {
