@@ -356,7 +356,9 @@ impl Component for RadioPanel {
                 match results {
                     Some(r) if !r.is_empty() => {
                         self.explore_data.clone_from(&r);
-                        gio::spawn_blocking(move || save_explore_cache(&r));
+                        if popular {
+                            gio::spawn_blocking(move || save_explore_cache(&r));
+                        }
                         self.rebuild_list();
                     }
                     Some(_) if popular => {}
