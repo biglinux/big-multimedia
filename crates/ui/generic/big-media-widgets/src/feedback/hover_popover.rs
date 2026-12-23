@@ -203,8 +203,8 @@ fn pointer_is_over(widget: &gtk::Widget) -> bool {
             .is_some_and(|bounds| bounds.contains_point(&point))
 }
 
-/// A tap on `anchor` opens `popover`, and a second one closes it without
-/// pressing the control again.
+/// A tap on `anchor` opens `popover` and a second one closes it, neither
+/// pressing the control under the finger.
 fn install_touch_access(
     anchor: &gtk::Box,
     popover: &gtk::Popover,
@@ -219,8 +219,8 @@ fn install_touch_access(
         if pressed_inside(tap, &popover) {
             return;
         }
+        tap.set_state(gtk::EventSequenceState::Claimed);
         if popover.is_visible() {
-            tap.set_state(gtk::EventSequenceState::Claimed);
             popover.popdown();
         } else {
             popdown_all_others(&popover, &others);
@@ -253,7 +253,9 @@ fn close_on_tap_elsewhere(anchor: &gtk::Box, popover: &gtk::Popover) {
                 .compute_bounds(&root)
                 .is_some_and(|bounds| bounds.contains_point(&point));
             if !on_anchor && !pressed_inside(tap, &popover) {
-                popover.popdown();
+                // Unmapping removes this gesture, and the press would then
+                // never reach the control under the finger.
+                glib::idle_add_local_once(move || popover.popdown());
             }
         });
         root.add_controller(tap.clone());
@@ -483,6 +485,7 @@ mod tests {
         assert!(!popover.is_visible(), "a second tap closes it");
         tap(anchor.upcast_ref());
         tap(window.upcast_ref());
+        while glib::MainContext::default().iteration(false) {}
         assert!(!popover.is_visible(), "a tap elsewhere closes it");
         assert!(taps(window.upcast_ref()).is_empty());
         window.destroy();
