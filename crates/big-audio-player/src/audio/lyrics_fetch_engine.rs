@@ -5,21 +5,23 @@
 //! `gio::spawn_blocking` and pushes the plain-text result into the panel.
 
 use crate::db::models::Track;
-use crate::library::{lrclib, metadata};
+use crate::library::metadata;
 
 /// Resolve plain-text lyrics for `track`: those of its file first, then a
-/// lookup by its artist, title and album when `online`. LRC `[mm:ss.xx]`
+/// `lookup` by its artist, title and album when `online`. LRC `[mm:ss.xx]`
 /// timestamps are stripped for plain-text display. `None` when no lyrics are
 /// found.
-pub(crate) fn fetch_lyrics_blocking(track: &Track, online: bool) -> Option<String> {
+pub(crate) fn fetch_lyrics_blocking(
+    track: &Track,
+    online: bool,
+    lookup: impl FnOnce(&str, &str, Option<&str>) -> Option<String>,
+) -> Option<String> {
     metadata::extract_lyrics(&track.file_path)
         .or_else(|| {
             let (Some(artist), Some(title)) = (&track.artist, &track.title) else {
                 return None;
             };
-            online.then(|| {
-                lrclib::fetch_lyrics_with_fallback(artist, title, track.album.as_deref())
-            })?
+            online.then(|| lookup(artist, title, track.album.as_deref()))?
         })
         .map(|raw| strip_lrc_timestamps(&raw))
 }
@@ -236,6 +238,24 @@ mod tests {
 
     #[cfg(not(miri))]
     #[test]
+    fn lyrics_are_looked_up_only_online() {
+        let track = Track {
+            artist: Some("Ana".into()),
+            title: Some("Mar".into()),
+            ..Track::new_external_path("/nonexistent/song.mp3")
+        };
+        for (online, found) in [(true, Some("Ana - Mar")), (false, None)] {
+            let mut asked = false;
+            let lyrics = fetch_lyrics_blocking(&track, online, |artist, title, _| {
+                asked = true;
+                Some(format!("{artist} - {title}"))
+            });
+            assert_eq!((asked, lyrics.as_deref()), (online, found));
+        }
+    }
+
+    #[cfg(not(miri))]
+    #[test]
     fn sidecar_lrc_wins_as_plain_text() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let lyrics_fixture_folder = LyricsFixtureFolder::create()?;
         let audio_path = lyrics_fixture_folder.path.join("song.mp3");
@@ -249,6 +269,7 @@ mod tests {
         let lyrics = fetch_lyrics_blocking(
             &Track::new_external_path(audio_path.to_string_lossy()),
             true,
+            |_, _, _| None,
         );
         assert_eq!(
             lyrics.as_deref(),

@@ -140,7 +140,13 @@ impl AudioShell {
         let online = track.id >= 0 && self.settings.get_bool(keys::ONLINE_COVERS_AND_LYRICS);
         let input = sender.input_sender().clone();
         spawn_blocking_result(
-            move || lyrics_fetch_engine::fetch_lyrics_blocking(&track, online),
+            move || {
+                lyrics_fetch_engine::fetch_lyrics_blocking(
+                    &track,
+                    online,
+                    crate::library::lrclib::fetch_lyrics_with_fallback,
+                )
+            },
             move |text| {
                 let _ = input.send(AudioShellInput::LyricsResolved { r#gen, text });
             },

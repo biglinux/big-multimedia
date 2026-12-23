@@ -146,7 +146,6 @@ mod tests {
         Track::new_podcast_episode(id, "u", "t", "p", 1)
     }
 
-    /// `Track` has no `PartialEq`; compare restored lists by id.
     fn ids(tracks: &Option<Vec<Track>>) -> Option<Vec<i64>> {
         tracks.as_ref().map(|ts| ts.iter().map(|t| t.id).collect())
     }

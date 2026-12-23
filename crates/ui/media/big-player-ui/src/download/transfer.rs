@@ -136,14 +136,14 @@ mod tests {
     #[test]
     fn downloads_publish_only_complete_files() {
         use std::io::{Read, Write};
-        use std::sync::atomic::AtomicBool;
+        const LARGE: usize = 1 << 20;
         let dir = std::env::temp_dir().join(format!("download-transaction-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let dest = dir.join("episode.mp3");
         let modes = ["success", "cancel", "http-error", "cut-short"];
         for existing in [ExistingDestination::Replace, ExistingDestination::Keep] {
             for previous in [false, true] {
-                for (size, mode) in [0, 5, 25]
+                for (size, mode) in [0, 5, LARGE]
                     .into_iter()
                     .flat_map(|size| modes.map(|mode| (size, mode)))
                 {
@@ -154,6 +154,8 @@ mod tests {
                     let url = format!("http://{}/episode.mp3", listener.local_addr().unwrap());
                     let body = vec![b'x'; size];
                     let reply = body.clone();
+                    let progress = std::sync::Arc::new(DownloadProgress::default());
+                    let received = progress.clone();
                     let server = std::thread::spawn(move || {
                         let (mut stream, _) = listener.accept().unwrap();
                         stream
@@ -171,12 +173,19 @@ mod tests {
                             reply.len() + usize::from(mode == "cut-short")
                         );
                         stream.write_all(header.as_bytes()).unwrap();
-                        let _ = stream.write_all(&reply);
+                        let (first, rest) = reply.split_at(size / 2);
+                        let _ = stream.write_all(first);
+                        if mode == "cancel" {
+                            // The client holds back a few bytes until the body ends.
+                            while size == LARGE
+                                && received.bytes_downloaded.load(Ordering::Relaxed) == 0
+                            {
+                                std::thread::yield_now();
+                            }
+                            received.cancelled.store(true, Ordering::Relaxed);
+                        }
+                        let _ = stream.write_all(rest);
                     });
-                    let progress = DownloadProgress {
-                        cancelled: AtomicBool::new(mode == "cancel"),
-                        ..Default::default()
-                    };
                     let result = download_file(&url, &dest, existing, &progress);
                     server.join().unwrap();
                     let case = format!("{existing:?} previous={previous} size={size} {mode}");
