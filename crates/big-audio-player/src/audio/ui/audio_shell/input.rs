@@ -108,8 +108,9 @@ pub enum AudioShellInput {
         /// The library holds tracks, whatever the search and age filters hide.
         has_items: bool,
     },
-    /// A playlist mutation completed (false leaves the current view unchanged).
-    PlaylistMutationFinished(bool),
+    /// Work on the playlists ended: reload them and say this, or clear what
+    /// the last one said.
+    PlaylistChanged(Option<String>),
     /// The playlist picker could not read its data.
     PlaylistReadFailed,
     /// Reload playlist dialog data after any playlist DB change.
@@ -171,9 +172,6 @@ pub enum AudioShellInput {
     },
     /// A folder was chosen for batch import → parse every playlist file in it.
     ImportPlaylistFolder(PathBuf),
-    /// Import finished → `usize` tracks were matched and added.
-    /// Tracks saved, and whether a playlist was cut at its entry cap.
-    PlaylistImported(Result<(usize, bool), String>),
     /// Open the sleep-timer dialog (main menu).
     ShowSleepTimer,
     /// Open preferences bound to this shell's actual playback engine.
@@ -225,8 +223,8 @@ pub enum AudioShellInput {
     /// Existing playlists resolved for the add-to-playlist picker (async DB
     /// result) → open the picker in the library panel.
     AddToPlaylistResolved {
-        /// Track to add.
-        track: Track,
+        /// DB ids of the tracks to add.
+        track_ids: Vec<i64>,
         /// `(id, name)` of existing playlists.
         playlists: Vec<(i64, String)>,
     },

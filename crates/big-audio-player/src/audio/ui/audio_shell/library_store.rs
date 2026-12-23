@@ -1,3 +1,4 @@
+use super::playlist_library_dialog_actions::{library_ids, nothing_to_list_text};
 use super::*;
 use crate::audio::ui::playlist_panel::FoundMusic;
 use big_media_components::media::files::is_audio_file;
@@ -106,97 +107,27 @@ impl AudioShell {
         }
     }
 
-    /// Delete a custom playlist, then refresh the manager dialog.
-    pub(super) fn delete_playlist(&self, id: i64, sender: &ComponentSender<Self>) {
-        let Some(db) = self.writer() else {
-            return;
-        };
-        let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            move |conn| queries::delete_playlist(conn, id).is_ok(),
-            move |success| {
-                let _ = input.send(AudioShellInput::PlaylistMutationFinished(success));
-            },
-        );
-    }
-
     /// Resolve the existing playlists off-thread, then open the add-to-playlist
-    /// picker (shared library dialog) for `track`.
-    pub(super) fn request_add_to_playlist(&self, track: Track, sender: &ComponentSender<Self>) {
+    /// picker (shared library dialog) for the library's `tracks`.
+    pub(super) fn request_add_to_playlist(&self, tracks: &[i64], sender: &ComponentSender<Self>) {
+        let track_ids = library_ids(tracks.iter().copied());
+        if track_ids.is_empty() {
+            self.notify(&nothing_to_list_text());
+            return;
+        }
         let Some(db) = self.reader() else {
             return;
         };
         let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            move |conn| {
-                queries::get_all_playlists(conn).map(|playlists| {
-                    playlists
-                        .into_iter()
-                        .map(|p| (p.id, p.name))
-                        .collect::<Vec<_>>()
-                })
-            },
-            move |playlists| match playlists {
-                Ok(playlists) => {
-                    let _ = input.send(AudioShellInput::AddToPlaylistResolved { track, playlists });
-                }
-                Err(_) => {
-                    let _ = input.send(AudioShellInput::PlaylistReadFailed);
-                }
-            },
-        );
-    }
-
-    /// Add one track atomically and report failures instead of silently losing the action.
-    pub(super) fn add_track_to_playlist(
-        &self,
-        track_id: i64,
-        playlist_id: i64,
-        sender: &ComponentSender<Self>,
-    ) {
-        let Some(db) = self.writer() else {
-            return;
-        };
-        let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            move |conn| queries::add_track_to_playlist(conn, playlist_id, track_id).is_ok(),
-            move |success| {
-                let _ = input.send(AudioShellInput::PlaylistMutationFinished(success));
-            },
-        );
-    }
-
-    /// Create a new playlist seeded with one track, then refresh manager data.
-    pub(super) fn create_playlist_with_track(
-        &self,
-        name: String,
-        track_id: i64,
-        sender: &ComponentSender<Self>,
-    ) {
-        self.save_tracks_as_playlist_db(name, vec![track_id], sender);
-    }
-
-    /// Create a playlist from a set of track ids, then refresh manager data.
-    pub(super) fn save_tracks_as_playlist_db(
-        &self,
-        name: String,
-        track_ids: Vec<i64>,
-        sender: &ComponentSender<Self>,
-    ) {
-        let Some(db) = self.writer() else {
-            return;
-        };
-        let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            move |conn| queries::create_playlist_with_tracks(conn, &name, &track_ids).is_ok(),
-            move |success| {
-                let _ = input.send(AudioShellInput::PlaylistMutationFinished(success));
-            },
-        );
+        spawn_db_query(db, queries::get_all_playlists, move |playlists| {
+            let _ = input.send(match playlists {
+                Ok(playlists) => AudioShellInput::AddToPlaylistResolved {
+                    track_ids,
+                    playlists: playlists.into_iter().map(|p| (p.id, p.name)).collect(),
+                },
+                Err(_) => AudioShellInput::PlaylistReadFailed,
+            });
+        });
     }
 
     /// Resolve a browse-tree node to its tracks off-thread, then append them

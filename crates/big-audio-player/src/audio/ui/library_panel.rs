@@ -32,7 +32,7 @@ pub enum LibraryPanelInput {
     /// re-emit of `GroupingChanged`).
     SetGrouping(LibraryGrouping),
     /// Open the tag editor for a track (shell resolves the full track first).
-    EditTags(Track),
+    EditTags(Box<Track>),
     /// Push the MusicBrainz lookup result into the currently open tag editor.
     MusicBrainzLookupResolved {
         /// Track DB id the lookup was requested for.
@@ -42,8 +42,8 @@ pub enum LibraryPanelInput {
     },
     /// Open the add-to-playlist picker (shell resolved the playlist list).
     ShowAddToPlaylistPicker {
-        /// Track to add.
-        track: Track,
+        /// DB ids of the tracks to add.
+        track_ids: Vec<i64>,
         /// `(id, name)` of existing playlists.
         playlists: Vec<(i64, String)>,
     },
@@ -63,8 +63,8 @@ pub enum LibraryPanelOutput {
     PlayTrack(Track),
     /// Append a track to the queue (Add to Queue).
     EnqueueTrack(Track),
-    /// Show the "add to playlist" dialog for a track (shell owns the dialog).
-    ShowAddToPlaylist(Track),
+    /// Show the "add to playlist" dialog for tracks by DB id (shell owns the dialog).
+    ShowAddToPlaylist(Vec<i64>),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
     /// A library tree node was activated; the shell queues its tracks.
@@ -109,19 +109,21 @@ pub enum LibraryPanelOutput {
     ReviewUnavailable,
     /// Rescan all watched folders.
     ScanNow,
-    /// Add a track to an existing playlist.
-    AddTrackToPlaylist {
-        /// Track DB id.
-        track_id: i64,
+    /// Add tracks to an existing playlist.
+    AddTracksToPlaylist {
+        /// Track DB ids.
+        track_ids: Vec<i64>,
         /// Playlist DB id.
         playlist_id: i64,
+        /// Playlist name, to say what was done.
+        name: String,
     },
-    /// Create a new playlist seeded with one track.
-    CreatePlaylistWithTrack {
+    /// Create a new playlist seeded with tracks.
+    CreatePlaylistWithTracks {
         /// New playlist name.
         name: String,
-        /// Track DB id.
-        track_id: i64,
+        /// Track DB ids.
+        track_ids: Vec<i64>,
     },
 }
 
@@ -260,9 +262,12 @@ impl Component for LibraryPanel {
                     *open = Some(editor);
                 }
             }
-            LibraryPanelInput::ShowAddToPlaylistPicker { track, playlists } => {
+            LibraryPanelInput::ShowAddToPlaylistPicker {
+                track_ids,
+                playlists,
+            } => {
                 if let Some(win) = parent.as_ref() {
-                    library_dialogs::show_add_to_playlist(win, &track, &playlists, &sender);
+                    library_dialogs::show_add_to_playlist(win, &track_ids, &playlists, &sender);
                 }
             }
             LibraryPanelInput::ShowManageFolders(folders) => {

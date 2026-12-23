@@ -380,7 +380,7 @@ fn add_leaf_menu_items(
     {
         let (output_sender, track) = (sender.clone(), track.clone());
         menu.append_button(i18n("Add to Playlist…"), &[], move || {
-            let _ = output_sender.output(LibraryPanelOutput::ShowAddToPlaylist(track.clone()));
+            let _ = output_sender.output(LibraryPanelOutput::ShowAddToPlaylist(vec![track.id]));
         });
     }
     {
@@ -396,7 +396,7 @@ fn add_leaf_menu_items(
         menu.append_button(i18n("Track Info"), &[], move || {
             let _ = input_sender
                 .input_sender()
-                .send(LibraryPanelInput::EditTags(track.clone()));
+                .send(LibraryPanelInput::EditTags(Box::new(track.clone())));
         });
     }
 }

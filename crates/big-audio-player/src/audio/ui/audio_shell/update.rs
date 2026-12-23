@@ -193,24 +193,27 @@ impl AudioShell {
             AudioShellInput::MusicFolderRead(found) => {
                 self.playlist.emit(PlaylistPanelInput::SetFoundMusic(found));
             }
-            AudioShellInput::PlaylistMutationFinished(success) => {
-                if success {
-                    self.refresh_playlist_dialog_entries(&sender);
-                } else {
-                    self.notify(&i18n(
-                        "The playlist could not be changed. Your previous playlist was kept.",
-                    ));
-                }
+            AudioShellInput::PlaylistChanged(message) => {
+                self.tell_playlists(message);
+                self.refresh_playlist_dialog_entries(&sender);
             }
             AudioShellInput::PlaylistReadFailed => {
-                self.notify(&i18n("Playlists could not be opened. Please try again."));
+                self.tell_playlists(Some(i18n(
+                    "Playlists could not be opened. Please try again.",
+                )));
             }
             AudioShellInput::RefreshPlaylists => {
                 self.refresh_playlist_dialog_entries(&sender);
             }
-            AudioShellInput::AddToPlaylistResolved { track, playlists } => {
+            AudioShellInput::AddToPlaylistResolved {
+                track_ids,
+                playlists,
+            } => {
                 self.library
-                    .emit(LibraryPanelInput::ShowAddToPlaylistPicker { track, playlists });
+                    .emit(LibraryPanelInput::ShowAddToPlaylistPicker {
+                        track_ids,
+                        playlists,
+                    });
             }
             AudioShellInput::TagsWritten(track) => {
                 self.apply_file_tags(vec![*track], &sender);
@@ -280,6 +283,7 @@ impl AudioShell {
                 dialog.set_transient_for(self.window().as_ref());
                 dialog.set_visible(true);
                 dialog.present();
+                self.tell_playlists(None);
                 self.refresh_playlist_dialog_entries(&sender);
             }
             AudioShellInput::ManagePlaylistsResolved(entries) => {
@@ -298,6 +302,8 @@ impl AudioShell {
                     self.queue.jump_to(0);
                     self.play_current();
                     self.commit_queue();
+                } else {
+                    self.tell_playlists(Some(i18n("This playlist has no songs yet.")));
                 }
             }
             AudioShellInput::ImportPlaylistFile { path, name } => {
@@ -305,33 +311,6 @@ impl AudioShell {
             }
             AudioShellInput::ImportPlaylistFolder(folder) => {
                 self.import_playlist_folder_db(folder, &sender);
-            }
-            AudioShellInput::PlaylistImported(result) => {
-                let imported = |added: usize| {
-                    ni18n(
-                        "{count} track imported",
-                        "{count} tracks imported",
-                        added as u64,
-                    )
-                    .replace("{count}", &added.to_string())
-                };
-                match result {
-                    Ok((added, false)) => self.notify(&imported(added)),
-                    Ok((added, true)) => self.notify(&format!(
-                        "{} {}",
-                        imported(added),
-                        left_out_notice(true, 0).unwrap_or_default()
-                    )),
-                    Err(error) => self.notify(&format!(
-                        "{} {error}",
-                        i18n(
-                            "Playlist import was not fully completed. Previously confirmed imports were kept.",
-                        )
-                    )),
-                }
-                let _ = sender
-                    .input_sender()
-                    .send(AudioShellInput::RefreshPlaylists);
             }
             AudioShellInput::ShowSleepTimer => self.show_sleep_timer(&sender),
             AudioShellInput::ConvertTrack => self.open_in_converter(&[]),

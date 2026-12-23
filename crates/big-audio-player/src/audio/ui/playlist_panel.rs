@@ -259,11 +259,8 @@ pub enum PlaylistPanelOutput {
     },
     /// Drop duplicate queue entries (toolbar).
     RemoveDuplicates,
-    /// Save the current queue as a named playlist (shell reads its queue).
-    SaveQueueAsPlaylist {
-        /// User-entered playlist name.
-        name: String,
-    },
+    /// Save the current queue as a playlist (shell asks its name).
+    SaveQueueAsPlaylist,
     /// External file paths dropped onto the queue at `insert_pos` (append when
     /// it equals the queue length). The shell resolves paths → tracks (DB),
     /// inserts, autoplays if idle, records undo, and persists.

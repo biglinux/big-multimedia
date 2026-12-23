@@ -1,3 +1,4 @@
+use super::playlist_library_dialog_actions::{added_to_playlist_text, saved_playlist_text};
 use super::queue_state::{BesideQueue, remove_rows};
 use super::*;
 
@@ -49,15 +50,22 @@ impl AudioShell {
                     &big_media_engines::url::media_path(&path),
                 );
             }
-            LibraryPanelOutput::ShowAddToPlaylist(track) => {
-                self.request_add_to_playlist(track, sender);
+            LibraryPanelOutput::ShowAddToPlaylist(track_ids) => {
+                self.request_add_to_playlist(&track_ids, sender);
             }
-            LibraryPanelOutput::AddTrackToPlaylist {
-                track_id,
+            LibraryPanelOutput::AddTracksToPlaylist {
+                track_ids,
                 playlist_id,
-            } => self.add_track_to_playlist(track_id, playlist_id, sender),
-            LibraryPanelOutput::CreatePlaylistWithTrack { name, track_id } => {
-                self.create_playlist_with_track(name, track_id, sender);
+                name,
+            } => self.change_playlists(sender, move |conn| {
+                let added = queries::add_tracks_to_playlist(conn, playlist_id, &track_ids)?;
+                Ok(Some(added_to_playlist_text(&name, track_ids.len(), added)))
+            }),
+            LibraryPanelOutput::CreatePlaylistWithTracks { name, track_ids } => {
+                self.change_playlists(sender, move |conn| {
+                    queries::create_playlist_with_tracks(conn, &name, &track_ids)?;
+                    Ok(Some(saved_playlist_text(&name, track_ids.len())))
+                });
             }
             LibraryPanelOutput::AddWatchFolder { path } => self.add_music_folder(&path, sender),
             LibraryPanelOutput::ReviewUnavailable => {
@@ -136,9 +144,7 @@ impl AudioShell {
                 }
             }
             PlaylistPanelOutput::RateTrack { id, rating } => self.rate_track(id, rating),
-            PlaylistPanelOutput::SaveQueueAsPlaylist { name } => {
-                self.save_queue_as_playlist(name, sender);
-            }
+            PlaylistPanelOutput::SaveQueueAsPlaylist => self.ask_queue_playlist_name(sender),
             PlaylistPanelOutput::PersistColumnWidths(spec) => {
                 self.settings
                     .put_string(keys::PLAYLIST_COLUMN_WIDTHS, &spec);
@@ -178,7 +184,7 @@ impl AudioShell {
                 self.resolve_and_insert(self.queue.len(), paths, sender);
             }
             PlaylistPanelOutput::ShowAddToPlaylistDialog(track) => {
-                self.request_add_to_playlist(track, sender);
+                self.request_add_to_playlist(&[track.id], sender);
             }
             PlaylistPanelOutput::ShowTrackInfo(track) => self.show_track_metadata_dialog(&track),
             PlaylistPanelOutput::DownloadEpisodes(episodes) => {
@@ -283,38 +289,6 @@ impl AudioShell {
                         ))
                     }
                 });
-            },
-        );
-    }
-
-    /// Create a playlist from the current queue tracks.
-    pub(super) fn save_queue_as_playlist(&self, name: String, sender: &ComponentSender<Self>) {
-        let Some(db) = self.writer() else {
-            return;
-        };
-        // External files and podcast episodes have no library row (id <= 0) and
-        // cannot be playlist members.
-        let track_ids: Vec<i64> = self
-            .queue
-            .tracks()
-            .iter()
-            .map(|t| t.id)
-            .filter(|id| *id > 0)
-            .collect();
-        let input = sender.input_sender().clone();
-        spawn_db_query(
-            db,
-            // All or nothing, and a track queued twice is saved once.
-            move |conn| queries::create_playlist_with_tracks(conn, &name, &track_ids).map(drop),
-            move |saved| {
-                if let Err(e) = saved {
-                    log::warn!("saving the queue as a playlist failed: {e}");
-                    let _ = input.send(AudioShellInput::Notify(i18n(
-                        "The playlist could not be saved.",
-                    )));
-                }
-                // Refresh only after the write commits (avoids a stale list).
-                let _ = input.send(AudioShellInput::RefreshPlaylists);
             },
         );
     }

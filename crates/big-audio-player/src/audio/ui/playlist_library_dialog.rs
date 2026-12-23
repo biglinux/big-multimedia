@@ -12,13 +12,15 @@
 //! is an `Output` intent; the shell performs it and pushes the refreshed list
 //! back via `PlaylistLibraryDialogInput::SetPlaylists`.
 
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 use big_media_widgets::layout::{
     dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    name_prompt::{prompt_name, trimmed_name},
+    media_window::MediaNotice,
+    name_prompt::{BigNamePromptSpec, prompt_free_name},
     secondary_window::secondary_window,
     sidebar_dialog::{BigSidebarDialog, BigSidebarDialogSpec},
 };
@@ -53,6 +55,22 @@ mod spec;
 pub enum PlaylistLibraryDialogInput {
     /// Replace the displayed list with the shell-resolved playlists.
     SetPlaylists(Vec<PlaylistEntry>),
+    /// Say what the last action did, or clear what is said.
+    SetNotice(Option<String>),
+}
+
+/// The names a new playlist cannot have, shared with the save button.
+type PlaylistNames = Rc<RefCell<Vec<String>>>;
+
+/// Ask a playlist's name, refusing those in `taken`.
+pub(super) fn prompt_playlist_name(
+    parent: Option<&gtk::Widget>,
+    spec: &BigNamePromptSpec,
+    taken: Vec<String>,
+    on_accept: impl Fn(String) + 'static,
+) {
+    let hint = i18n("A playlist with this name already exists");
+    prompt_free_name(parent, spec, taken, &hint, on_accept);
 }
 
 /// Action intents emitted to the shell.
@@ -84,6 +102,9 @@ pub struct PlaylistLibraryDialog {
     list_slot: gtk::Box,
     /// The reusable sidebar-dialog scaffold (for the live content title).
     layout: BigSidebarDialog,
+    /// Over the list: the main window's own notice is behind this one.
+    notice: MediaNotice,
+    names: PlaylistNames,
 }
 
 impl Component for PlaylistLibraryDialog {
@@ -103,6 +124,8 @@ impl Component for PlaylistLibraryDialog {
                 .title(i18n(window_spec.title))
                 .default_width(window_spec.default_width)
                 .default_height(window_spec.default_height)
+                .width_request(360)
+                .height_request(300)
                 .modal(true)
                 .destroy_with_parent(true)
         })
@@ -129,10 +152,20 @@ impl Component for PlaylistLibraryDialog {
             &BigSidebarDialogSpec::new(i18n(window_spec.title))
                 .content_title(i18n(window_spec.content_title)),
         );
+        // Too narrow for both, the playlists stay and Back leads to the actions.
+        let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+            adw::BreakpointConditionLengthType::MaxWidth,
+            700.0,
+            adw::LengthUnit::Sp,
+        ));
+        narrow.add_setter(layout.root(), "collapsed", Some(&true.to_value()));
+        big_gtk_kit::breakpoint::add(&root, narrow);
+        layout.root().set_show_content(true);
+        let names = PlaylistNames::default();
 
         // Sidebar: save action sits in the (flat, title-less) header; the
         // generate + import/export groups fill the body.
-        layout.set_sidebar_header(&build_save_button(&sender, &root));
+        layout.set_sidebar_header(&build_save_button(&sender, &root, &names));
 
         let sidebar_box = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -161,16 +194,27 @@ impl Component for PlaylistLibraryDialog {
             .margin_start(12)
             .margin_end(12)
             .build();
-        layout.set_content(
+        let notice = MediaNotice::new();
+        let content = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .build();
+        content.append(notice.widget());
+        content.append(
             &gtk::ScrolledWindow::builder()
                 .hscrollbar_policy(gtk::PolicyType::Never)
                 .vexpand(true)
                 .child(&list_slot)
                 .build(),
         );
+        layout.set_content(&content);
 
         ComponentParts {
-            model: Self { list_slot, layout },
+            model: Self {
+                list_slot,
+                layout,
+                notice,
+                names,
+            },
             widgets: root,
         }
     }
@@ -182,7 +226,16 @@ impl Component for PlaylistLibraryDialog {
     fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, root: &Self::Root) {
         match message {
             PlaylistLibraryDialogInput::SetPlaylists(entries) => {
+                self.names
+                    .replace(entries.iter().map(|entry| entry.1.clone()).collect());
                 self.rebuild(&entries, &sender, root);
+            }
+            PlaylistLibraryDialogInput::SetNotice(Some(message)) => {
+                self.notice.show(&message);
+                self.layout.root().set_show_content(true);
+            }
+            PlaylistLibraryDialogInput::SetNotice(None) => {
+                self.notice.widget().set_revealed(false);
             }
         }
     }
@@ -226,8 +279,8 @@ impl PlaylistLibraryDialog {
             BigBoundedListBox::new(BigBoundedListBoxSpec::default().css_class("boxed-list"));
         let list = saved_playlist_list.root().clone();
         list.update_property(&[gtk::accessible::Property::Label(&i18n("Saved playlists"))]);
-        for (id, name, count, secs) in entries {
-            list.append(&build_playlist_row(*id, name, *count, *secs, sender, root));
+        for entry in entries {
+            list.append(&build_playlist_row(entry, &self.names, sender, root));
         }
         self.list_slot.append(&list);
     }
@@ -246,6 +299,7 @@ fn build_io_group(sender: &ComponentSender<PlaylistLibraryDialog>) -> adw::Prefe
 fn build_save_button(
     sender: &ComponentSender<PlaylistLibraryDialog>,
     root: &adw::Window,
+    names: &PlaylistNames,
 ) -> gtk::Button {
     let save_button = build_button(
         &BigButtonContentSpec::new("list-add-symbolic", i18n("Save Queue as Playlist"))
@@ -254,19 +308,15 @@ fn build_save_button(
     save_button.set_halign(gtk::Align::Center);
     let out = sender.clone();
     let root_weak = root.downgrade();
+    let names = Rc::clone(names);
     save_button.connect_clicked(move |_| {
-        let prompt_spec = save_queue_prompt_spec();
-        let root = root_weak.upgrade();
-        prompt_name(
-            root.as_ref().map(AsRef::as_ref),
-            &prompt_spec,
-            trimmed_name,
-            {
-                let out = out.clone();
-                move |name| {
-                    let _ = out.output(PlaylistLibraryDialogOutput::SaveCurrent { name });
-                    true
-                }
+        let out = out.clone();
+        prompt_playlist_name(
+            root_weak.upgrade().as_ref().map(AsRef::as_ref),
+            &save_queue_prompt_spec(),
+            names.borrow().clone(),
+            move |name| {
+                let _ = out.output(PlaylistLibraryDialogOutput::SaveCurrent { name });
             },
         );
     });
@@ -309,13 +359,12 @@ fn add_action_rows(
 /// One saved-playlist row: title + stats, activatable to load, with rename /
 /// export / delete suffix buttons.
 fn build_playlist_row(
-    id: i64,
-    name: &str,
-    count: i64,
-    secs: f64,
+    entry: &PlaylistEntry,
+    names: &PlaylistNames,
     sender: &ComponentSender<PlaylistLibraryDialog>,
     root: &adw::Window,
 ) -> adw::ActionRow {
+    let (id, name, count, secs) = (entry.0, entry.1.as_str(), entry.2, entry.3);
     let row_spec = saved_playlist_row_spec(name);
     let row = BigNavigationRow::new(
         BigNavigationRowSpec::new(&row_spec.title)
@@ -335,19 +384,17 @@ fn build_playlist_row(
         let out = sender.clone();
         let root_weak = root.downgrade();
         let current_name = name.to_string();
+        let names = Rc::clone(names);
         rename_button.connect_clicked(move |_| {
-            let prompt_spec = rename_playlist_prompt_spec(&current_name);
-            let root = root_weak.upgrade();
-            prompt_name(
-                root.as_ref().map(AsRef::as_ref),
-                &prompt_spec,
-                trimmed_name,
-                {
-                    let out = out.clone();
-                    move |name| {
-                        let _ = out.output(PlaylistLibraryDialogOutput::Rename { id, name });
-                        true
-                    }
+            let out = out.clone();
+            let mut taken = names.borrow().clone();
+            taken.retain(|name| *name != current_name);
+            prompt_playlist_name(
+                root_weak.upgrade().as_ref().map(AsRef::as_ref),
+                &rename_playlist_prompt_spec(&current_name),
+                taken,
+                move |name| {
+                    let _ = out.output(PlaylistLibraryDialogOutput::Rename { id, name });
                 },
             );
         });

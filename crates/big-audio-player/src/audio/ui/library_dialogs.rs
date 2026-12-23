@@ -3,22 +3,22 @@
 //! One dialog, reused by both the detail add-button column and the right-click
 //! context menu. The shell resolves the
 //! existing playlists and pushes them in as `playlists: &[(id, name)]`; the
-//! panel never queries the DB. Picking a row emits `AddTrackToPlaylist`; the
-//! "New Playlist" entry emits `CreatePlaylistWithTrack`.
+//! panel never queries the DB. Picking a row emits `AddTracksToPlaylist`; the
+//! "New Playlist" entry emits `CreatePlaylistWithTracks`.
 
 use adw::prelude::*;
 use big_media_widgets::layout::{
     dialog_footer::{BigDialogFooter, BigDialogFooterSpec},
-    name_prompt::{BigNamePromptSpec, prompt_name, trimmed_name},
+    name_prompt::BigNamePromptSpec,
 };
 use big_media_widgets::list::navigation_row::{BigNavigationRow, BigNavigationRowSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use relm4::ComponentSender;
 
-use crate::db::models::Track;
 use crate::i18n::i18n;
 
 use super::library_panel::{LibraryPanel, LibraryPanelOutput};
+use super::playlist_library_dialog::prompt_playlist_name;
 use big_media_runtime::i18n::gettext_noop;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,20 +54,19 @@ fn add_to_playlist_dialog_spec() -> AddToPlaylistDialogSpec {
     }
 }
 
-/// Present the add-to-playlist picker for `track`. Lists each `(id, name)` in
+/// Present the add-to-playlist picker for the tracks of `track_ids`. Lists each `(id, name)` in
 /// `playlists` as an activatable row, plus a "New Playlist…" row that opens a
 /// name entry. `parent` is the toplevel window. The dialog closes itself on the
 /// "close" response; row activation emits an intent then dismisses the dialog.
 pub(super) fn show_add_to_playlist<W>(
     parent: &W,
-    track: &Track,
+    track_ids: &[i64],
     playlists: &[(i64, String)],
     sender: &ComponentSender<LibraryPanel>,
 ) where
     W: IsA<gtk::Widget>,
 {
     let dialog_spec = add_to_playlist_dialog_spec();
-    let track_id = track.id;
     let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n(dialog_spec.title))
         .content_width(dialog_spec.content_width)
@@ -92,12 +91,14 @@ pub(super) fn show_add_to_playlist<W>(
         )
         .into_root();
         let playlist_id = *playlist_id;
+        let (track_ids, name) = (track_ids.to_vec(), name.clone());
         let out = sender.clone();
         let dialog_weak = dialog.downgrade();
         row.connect_activated(move |_| {
-            let _ = out.output(LibraryPanelOutput::AddTrackToPlaylist {
-                track_id,
+            let _ = out.output(LibraryPanelOutput::AddTracksToPlaylist {
+                track_ids: track_ids.clone(),
                 playlist_id,
+                name: name.clone(),
             });
             if let Some(dialog) = dialog_weak.upgrade() {
                 dialog.close();
@@ -129,6 +130,8 @@ pub(super) fn show_add_to_playlist<W>(
     footer.close_on_cancel(&dialog);
 
     let out = sender.clone();
+    let track_ids = track_ids.to_vec();
+    let taken: Vec<String> = playlists.iter().map(|(_, name)| name.clone()).collect();
     let parent_weak = parent.as_ref().downgrade();
     let dialog_weak = dialog.downgrade();
     footer.accept_button().connect_clicked(move |_| {
@@ -136,18 +139,18 @@ pub(super) fn show_add_to_playlist<W>(
             dialog.close();
         }
         if let Some(parent) = parent_weak.upgrade() {
-            present_new_playlist_dialog(&parent, track_id, &out);
+            present_new_playlist_dialog(&parent, track_ids.clone(), taken.clone(), &out);
         }
     });
 
     dialog.present();
 }
 
-/// Name-entry dialog for "New Playlist" → `CreatePlaylistWithTrack`. Ignores an
-/// empty (trimmed) name.
+/// Name-entry dialog for "New Playlist" → `CreatePlaylistWithTracks`.
 fn present_new_playlist_dialog(
     parent: &gtk::Widget,
-    track_id: i64,
+    track_ids: Vec<i64>,
+    taken: Vec<String>,
     sender: &ComponentSender<LibraryPanel>,
 ) {
     let spec = BigNamePromptSpec {
@@ -160,9 +163,9 @@ fn present_new_playlist_dialog(
         content_height: 220,
     };
     let out = sender.clone();
-    prompt_name(Some(parent), &spec, trimmed_name, move |name| {
-        let _ = out.output(LibraryPanelOutput::CreatePlaylistWithTrack { name, track_id });
-        true
+    prompt_playlist_name(Some(parent), &spec, taken, move |name| {
+        let track_ids = track_ids.clone();
+        let _ = out.output(LibraryPanelOutput::CreatePlaylistWithTracks { name, track_ids });
     });
 }
 

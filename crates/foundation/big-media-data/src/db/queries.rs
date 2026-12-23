@@ -315,23 +315,48 @@ pub fn get_all_playlists(conn: &Connection) -> crate::Result<Vec<Playlist>> {
     Ok(playlists)
 }
 
-/// Append the track to the end of the playlist.
+/// Append the tracks to the end of the playlist, in order, and return how many
+/// it did not have yet.
 ///
 /// # Errors
 ///
-/// SQLite refuses the statement.
-pub fn add_track_to_playlist(
+/// SQLite refuses a statement, such as an id with no track; nothing is added.
+pub fn add_tracks_to_playlist(
     conn: &Connection,
     playlist_id: i64,
-    track_id: i64,
-) -> crate::Result<()> {
-    // One SQL statement avoids racing a separate MAX(position) read and insert.
-    conn.execute(
-        "INSERT INTO playlist_tracks (playlist_id, track_id, position)
-         SELECT ?1, ?2, COALESCE(MAX(position), -1) + 1 FROM playlist_tracks WHERE playlist_id = ?1",
-        params![playlist_id, track_id],
-    )?;
-    Ok(())
+    track_ids: &[i64],
+) -> crate::Result<usize> {
+    let tx = conn.unchecked_transaction()?;
+    let mut added = 0;
+    {
+        let mut statement = tx.prepare(
+            "INSERT INTO playlist_tracks (playlist_id, track_id, position)
+             SELECT ?1, ?2, COALESCE(MAX(position), -1) + 1
+             FROM playlist_tracks WHERE playlist_id = ?1
+             ON CONFLICT (playlist_id, track_id) DO NOTHING",
+        )?;
+        for track_id in track_ids {
+            added += statement.execute(params![playlist_id, track_id])?;
+        }
+    }
+    tx.commit()?;
+    Ok(added)
+}
+
+/// `name`, or with ` (2)`, ` (3)` after it when a playlist has it already.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
+pub fn free_playlist_name(conn: &Connection, name: &str) -> crate::Result<String> {
+    let mut statement = conn.prepare("SELECT 1 FROM playlists WHERE name = ?1")?;
+    let mut free = name.to_owned();
+    let mut copy = 1;
+    while statement.exists([&free])? {
+        copy += 1;
+        free = format!("{name} ({copy})");
+    }
+    Ok(free)
 }
 
 /// The playlist's tracks in their order.
@@ -460,8 +485,7 @@ mod tests {
         let t2 = insert_track(&conn, &sample_track("/music/two.mp3")).unwrap();
         let pl = create_playlist(&conn, "My Playlist").unwrap();
 
-        add_track_to_playlist(&conn, pl, t1).unwrap();
-        add_track_to_playlist(&conn, pl, t2).unwrap();
+        add_tracks_to_playlist(&conn, pl, &[t1, t2]).unwrap();
 
         let tracks = get_playlist_tracks(&conn, pl).unwrap();
         assert_eq!(tracks.len(), 2);
@@ -490,8 +514,7 @@ mod tests {
         let id1 = insert_track(&conn, &t1).unwrap();
         let id2 = insert_track(&conn, &t2).unwrap();
         let pl = create_playlist(&conn, "P").unwrap();
-        add_track_to_playlist(&conn, pl, id1).unwrap();
-        add_track_to_playlist(&conn, pl, id2).unwrap();
+        add_tracks_to_playlist(&conn, pl, &[id1, id2]).unwrap();
         let (count, total) = get_playlist_stats(&conn, pl).unwrap();
         assert_eq!(count, 2);
         assert!((total - 30.0).abs() < 1e-9, "total duration = {total}");
@@ -512,7 +535,7 @@ mod tests {
         let conn = setup_db();
         let tid = insert_track(&conn, &sample_track("/m/x.mp3")).unwrap();
         let pl = create_playlist(&conn, "Doomed").unwrap();
-        add_track_to_playlist(&conn, pl, tid).unwrap();
+        add_tracks_to_playlist(&conn, pl, &[tid]).unwrap();
         delete_playlist(&conn, pl).unwrap();
         assert!(get_all_playlists(&conn).unwrap().is_empty());
         assert!(get_playlist_tracks(&conn, pl).unwrap().is_empty());
@@ -640,6 +663,31 @@ mod playlist_atomicity_tests {
             .map(|t| t.id)
             .collect();
         assert_eq!(ids, [2, 1]);
+    }
+
+    #[test]
+    fn songs_already_listed_are_not_added_again() {
+        let conn = database();
+        let id = create_playlist_with_tracks(&conn, "Mix", &[2]).unwrap();
+        assert_eq!(add_tracks_to_playlist(&conn, id, &[1, 2]).unwrap(), 1);
+        assert_eq!(add_tracks_to_playlist(&conn, id, &[1, 2]).unwrap(), 0);
+        assert!(add_tracks_to_playlist(&conn, id, &[999_999]).is_err());
+        let ids: Vec<_> = get_playlist_tracks(&conn, id)
+            .unwrap()
+            .iter()
+            .map(|t| t.id)
+            .collect();
+        assert_eq!(ids, [2, 1]);
+    }
+
+    #[test]
+    fn taken_playlist_name_is_numbered() {
+        let conn = database();
+        assert_eq!(free_playlist_name(&conn, "Mix").unwrap(), "Mix");
+        for taken in ["Mix", "Mix (2)"] {
+            create_playlist(&conn, taken).unwrap();
+        }
+        assert_eq!(free_playlist_name(&conn, "Mix").unwrap(), "Mix (3)");
     }
 
     #[test]
