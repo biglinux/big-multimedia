@@ -234,6 +234,7 @@ impl Component for VideoShell {
         let adjustments_pill = gtk::Button::builder()
             .action_name("win.settings")
             .css_classes(["header-pill", "caption-heading"])
+            .can_shrink(true)
             .valign(gtk::Align::Center)
             .visible(false)
             .build();
@@ -243,6 +244,7 @@ impl Component for VideoShell {
                 "Does the picture look grey and washed out? Click to use HDR colors",
             ))
             .css_classes(["header-pill", "caption-heading", "hdr-hint"])
+            .can_shrink(true)
             .valign(gtk::Align::Center)
             .visible(false)
             .build();
@@ -273,6 +275,7 @@ impl Component for VideoShell {
             .label(i18n("On the TV"))
             .tooltip_text(i18n("The TV is still playing"))
             .css_classes(["header-pill", "caption-heading"])
+            .can_shrink(true)
             .valign(gtk::Align::Center)
             .popover(&gtk::Popover::builder().child(&tv_menu.root).build())
             .visible(false)
