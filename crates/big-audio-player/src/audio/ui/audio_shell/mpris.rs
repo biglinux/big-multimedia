@@ -42,7 +42,7 @@ impl AudioShell {
                 }
                 let status = state.status;
                 let moved = if matches!(command, MprisCommand::Previous) {
-                    self.queue.previous().is_some()
+                    self.step_backward()
                 } else {
                     // Repeat-one applies to EOF, not an explicit Next request.
                     let repeat = self.queue.repeat();
@@ -102,7 +102,13 @@ impl AudioShell {
             MprisCommand::Stop => {
                 self.stop_radio_recording();
                 self.radio_retry.stop();
-                self.episode_beside_songs = false;
+                if self.beside_queue.take().is_some() {
+                    if self.queue.is_empty() {
+                        self.current_file.clear();
+                    }
+                    self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
+                    self.sync_now_playing_card();
+                }
                 self.is_playing = false;
                 self.duration_secs = 0.0;
                 self.mpris_state.invalidate();
@@ -221,9 +227,7 @@ impl AudioShell {
             .clone();
         let present = track_id.is_some();
         let operational = self.mpv.is_some();
-        // An episode beside the songs or a station hands over to the queue's song.
-        let song_after_outside =
-            (self.episode_beside_songs || self.is_stream) && !self.queue.is_empty();
+        let song_after_outside = self.hands_over_to_current() && !self.queue.is_empty();
         let entry_after_current = self.queue.len() > 1
             && (self.queue.shuffle()
                 || self.queue.repeat() == RepeatMode::All
@@ -269,7 +273,10 @@ impl AudioShell {
             },
             shuffle: self.queue.shuffle(),
             can_next: operational && can_next,
-            can_prev: operational && !self.is_stream && self.queue.len() > 1,
+            can_prev: operational
+                && !self.is_stream
+                && (self.queue.len() > 1
+                    || (self.beside_queue.is_some() && !self.queue.is_empty())),
             can_play: operational
                 && (present
                     || !self.queue.is_empty()

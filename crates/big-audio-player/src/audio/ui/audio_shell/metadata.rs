@@ -58,6 +58,7 @@ impl AudioShell {
                     .iter_mut()
                     .flat_map(|(tracks, _)| tracks.iter_mut()),
             )
+            .chain(self.beside_queue.iter_mut().map(|beside| &mut beside.track))
         {
             if track.id == 0
                 && let Some(metadata) = tracks.get(&track.file_path)

@@ -390,3 +390,54 @@ fn adding_songs_keeps_the_paused_one() {
         });
     }
 }
+
+/// Guards: regression: the entry that took a removed song's place was taken
+/// for the playing one, so the title was wrong and Next skipped it.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn removed_song_plays_on_in_its_place() {
+    let dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav", "c.wav"].map(|name| song(dir.path(), name, 30));
+    let journey = Journey::open();
+    let title = || journey.shell(|shell| shell.mpris_state.snapshot.lock().unwrap().title.clone());
+    let remove = |indices: &[usize]| {
+        journey.send(AudioShellInput::Playlist(
+            PlaylistPanelOutput::RemoveTracks {
+                indices: indices.to_vec(),
+            },
+        ));
+    };
+    let next = || AudioShellInput::MprisCommand(MprisCommand::Next);
+
+    journey.play(&songs);
+    let playing = title();
+    remove(&[0]);
+    journey.settle(Duration::from_millis(200));
+    assert_eq!(title(), playing);
+    assert!(journey.shell(|shell| shell.current_file == songs[0] && shell.is_playing));
+    journey.send(next());
+    journey.wait_loaded(&songs[1]);
+
+    // The last one: nothing follows it, and Previous goes to the one before.
+    journey.send(next());
+    journey.wait_loaded(&songs[2]);
+    let playing = title();
+    remove(&[1]);
+    assert_eq!(title(), playing);
+    assert!(journey.shell(|shell| !shell.mpris_state.snapshot.lock().unwrap().can_next));
+    journey.send(AudioShellInput::Playback(AudioPlaybackBarOutput::Previous));
+    journey.wait_loaded(&songs[1]);
+
+    let playing = title();
+    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::ClearQueue {
+        confirmed: true,
+        with_undo: true,
+    }));
+    assert_eq!(title(), playing);
+    journey.send(AudioShellInput::Undo);
+    journey.wait("the queue is back around the song", |shell| {
+        shell.beside_queue.is_none()
+            && shell.is_playing
+            && shell.queue.current().unwrap().file_path == songs[1]
+    });
+}

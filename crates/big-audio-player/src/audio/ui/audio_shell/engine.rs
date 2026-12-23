@@ -40,9 +40,9 @@ impl AudioShell {
                         .replace("{file}", &name),
                 );
                 let failed = self.queue.current_index();
-                // An episode beside the songs is no queue entry: the song
-                // after it gets its turn, whatever failed before.
-                let next = if self.episode_beside_songs {
+                // A track beside the queue is no entry of it: the one after it
+                // gets its turn, whatever failed before.
+                let next = if self.beside_queue.is_some() {
                     self.failed_loads = 0;
                     self.step_forward()
                 } else {

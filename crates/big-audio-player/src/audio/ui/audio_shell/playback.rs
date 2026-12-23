@@ -31,7 +31,7 @@ impl AudioShell {
                 }
             }
             AudioPlaybackBarOutput::Previous => {
-                if self.queue.previous().is_some() {
+                if self.step_backward() {
                     self.play_current();
                     self.sync_current_to_panels();
                 }
