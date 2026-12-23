@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use big_media_widgets::feedback::context_popover::BigContextPopover;
 
-use super::super::{BrowserState, SidebarMode, VideoBrowserSidebarOutput, fileops};
+use super::super::{BrowserState, Refocus, SidebarMode, VideoBrowserSidebarOutput, fileops};
 use crate::i18n::i18n;
 
 /// Per-row right-click menu (Play / Remove / Open containing folder). Keyed by
@@ -105,6 +105,11 @@ pub(crate) fn remove_from_queue(state: &Rc<BrowserState>, path: &str) {
         let Some(pos) = queue.iter().position(|p| p == path) else {
             return;
         };
+        if state.focus_in_view() {
+            state
+                .refocus
+                .replace(u32::try_from(pos).ok().map(Refocus::Row));
+        }
         queue.remove(pos)
     };
     state.recompute_pos();

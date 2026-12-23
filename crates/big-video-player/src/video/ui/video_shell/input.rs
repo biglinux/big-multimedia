@@ -48,6 +48,7 @@ pub enum VideoShellInput {
     ShowAudioOptions(crate::video::ui::track_options::AudioPage),
     /// Open yt-dlp stream-quality selector (Media menu).
     ShowYtdlQuality,
+    ReopenWebPage,
     /// Open the live media-information dialog (header button).
     ShowMediaInfo,
     /// Open the keyboard-shortcuts dialog (header button).
@@ -98,7 +99,10 @@ pub enum VideoShellInput {
     /// Jump to chapter `idx` (chapter list dialog).
     SetChapter(i64),
     /// Arm the sleep timer for `minutes`, running `action` on expiry.
-    SleepTimerStart { minutes: u32, action: String },
+    SleepTimerStart {
+        minutes: u32,
+        action: String,
+    },
     /// Disarm the sleep timer.
     SleepTimerCancel,
     /// Re-read which settings are away from normal (controls shown, a
@@ -131,7 +135,10 @@ pub enum VideoShellInput {
     /// fullscreen. It never enters fullscreen.
     Escape,
     /// Play the DVD (or Blu-ray) in `device`: a drive, an ISO or a folder.
-    OpenDisc { bluray: bool, device: String },
+    OpenDisc {
+        bluray: bool,
+        device: String,
+    },
     /// These files went to the trash.
     Trashed(Vec<String>),
     /// Keyboard: shuffle the playlist, or put it back in order.

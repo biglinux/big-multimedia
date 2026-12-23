@@ -62,7 +62,7 @@ mod menus;
 mod mpris;
 mod osd;
 mod panel;
-pub(crate) use panel::panel_holding;
+pub(crate) use panel::{focus_first, panel_holding};
 mod playback;
 pub(crate) use playback::is_remote_uri;
 mod playlist_panel;
@@ -106,7 +106,7 @@ pub struct VideoShell {
     /// `PlayFromList` reuses the already-loaded list (jump in place) versus a new
     /// folder (reload), and to resolve a `RemoveEntry` path to its mpv index.
     playlist_paths: Vec<String>,
-    /// IPTV channels `playlist_paths` lists by their stored URL.
+    /// Entries `playlist_paths` lists by another name than mpv's.
     stored_urls: stored_urls::StoredUrls,
     /// Pending load-time shuffle: the chosen start path and the list length,
     /// applied at the `FileLoaded` where mpv holds both.
@@ -157,8 +157,13 @@ pub struct VideoShell {
     osd: Rc<OsdState>,
     /// Animated idle gradient behind the welcome screen (None-safe teardown).
     idle_bg: Rc<IdleBackground>,
-    /// Centered buffering spinner overlay; shown on `Buffering(true)`.
-    buffering_overlay: gtk::Box,
+    /// Centered spinner, shown while an address opens or its data runs out.
+    waiting_overlay: gtk::Box,
+    opening: bool,
+    buffering: bool,
+    /// The web page being opened again in another quality, and the point to
+    /// go on from.
+    reopened_at: Option<(String, f64)>,
     /// Messages for the person, in a row above the content.
     notice: big_media_components::surface::MediaNotice,
     screenshot_owner: Arc<std::sync::atomic::AtomicBool>,

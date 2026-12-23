@@ -35,16 +35,7 @@ pub(crate) fn build_list_view(
             let Some(row) = item.child().and_downcast::<gtk::Box>() else {
                 return;
             };
-            let Some(hbox) = row.first_child().and_downcast::<gtk::Box>() else {
-                return;
-            };
-            let Some(icon) = hbox.first_child().and_downcast::<gtk::Image>() else {
-                return;
-            };
-            let Some(label) = icon.next_sibling().and_downcast::<gtk::Label>() else {
-                return;
-            };
-            let Some(meta) = hbox.next_sibling().and_downcast::<gtk::Label>() else {
+            let Some((icon, label, meta)) = row_parts(&row) else {
                 return;
             };
 
@@ -65,18 +56,7 @@ pub(crate) fn build_list_view(
                     item.set_accessible_label(&entry.display_name);
                 }
                 EntryKind::Video => {
-                    let marks = RowMarks::of(&state, &entry);
-                    // In select mode the leading icon becomes a checkbox.
-                    icon.set_icon_name(Some(if marks.selecting {
-                        marks.checkbox_icon()
-                    } else if marks.current {
-                        "media-playback-start-symbolic"
-                    } else {
-                        "video-x-generic-symbolic"
-                    }));
-                    set_accent(&icon, marks.current || marks.selected);
-                    set_accent(&label, marks.current);
-                    marks.apply_to_row(&row);
+                    paint_marks(&state, &row, &icon, &label, &entry);
                     label.set_label(&entry.display_name);
                     item.set_accessible_label(&entry.display_name);
                     meta.set_visible(true);
@@ -100,6 +80,48 @@ pub(crate) fn build_list_view(
     list.set_single_click_activate(true);
     list.add_css_class("navigation-sidebar");
     finish_list_view(state, &list, &selection, store, filter, folder_count)
+}
+
+/// A row's icon, name and caption, as [`build_list_row`] lays them out.
+fn row_parts(row: &gtk::Box) -> Option<(gtk::Image, gtk::Label, gtk::Label)> {
+    let hbox = row.first_child()?;
+    let icon = hbox.first_child()?;
+    let label = icon.next_sibling()?;
+    let meta = hbox.next_sibling()?;
+    Some((
+        icon.downcast().ok()?,
+        label.downcast().ok()?,
+        meta.downcast().ok()?,
+    ))
+}
+
+/// Show whether the video `entry` plays and, in select mode, is chosen.
+fn paint_marks(
+    state: &BrowserState,
+    row: &gtk::Box,
+    icon: &gtk::Image,
+    label: &gtk::Label,
+    entry: &PlaylistEntry,
+) {
+    let marks = RowMarks::of(state, entry);
+    // In select mode the leading icon becomes a checkbox.
+    icon.set_icon_name(Some(if marks.selecting {
+        marks.checkbox_icon()
+    } else if marks.current {
+        "media-playback-start-symbolic"
+    } else {
+        "video-x-generic-symbolic"
+    }));
+    set_accent(icon, marks.current || marks.selected);
+    set_accent(label, marks.current);
+    marks.apply_to_row(row);
+}
+
+/// [`paint_marks`] again on a row already bound to `entry`.
+pub(super) fn repaint(state: &BrowserState, row: &gtk::Box, entry: &PlaylistEntry) {
+    if let Some((icon, label, _)) = row_parts(row) {
+        paint_marks(state, row, &icon, &label, entry);
+    }
 }
 
 /// Probe a video's metadata off-thread; paint the caption only if the row still

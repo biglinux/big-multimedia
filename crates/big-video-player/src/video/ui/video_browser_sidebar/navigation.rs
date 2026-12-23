@@ -159,6 +159,7 @@ impl BrowserState {
         let Some(container) = self.container() else {
             return;
         };
+        self.keep_focus(&container);
         clear_sidebar_container(&container);
         chrome::build_header(self);
 

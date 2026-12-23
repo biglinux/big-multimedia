@@ -43,7 +43,7 @@ pub fn prompt_name(
     validate: impl Fn(&str) -> Option<String> + 'static,
     on_accept: impl Fn(String) -> bool + 'static,
 ) {
-    prompt_name_with_reply(parent, spec, validate, move |name, reply| {
+    prompt_name_with_reply(parent, spec, -1, validate, move |name, reply| {
         if on_accept(name) {
             reply.close();
         }
@@ -53,10 +53,12 @@ pub fn prompt_name(
 /// [`prompt_name`] for an outcome that arrives later, such as work on a
 /// worker thread: `on_accept` receives the name and a [`BigNamePromptReply`].
 /// The entry and the accept button stay insensitive until the reply closes
-/// the dialog or is dropped, which keeps it open for another try.
+/// the dialog or is dropped, which keeps it open for another try. Of the
+/// prefilled text the first `selected` characters are selected, all with -1.
 pub fn prompt_name_with_reply(
     parent: Option<&gtk::Widget>,
     spec: &BigNamePromptSpec,
+    selected: i32,
     validate: impl Fn(&str) -> Option<String> + 'static,
     on_accept: impl Fn(String, BigNamePromptReply) + 'static,
 ) {
@@ -88,7 +90,7 @@ pub fn prompt_name_with_reply(
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
     connect_handlers(&dialog, &entry, &footer, validate, on_accept);
-    focus_when_shown(&entry, 0, -1);
+    focus_when_shown(&entry, 0, selected);
     dialog.present();
 }
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:29-0300\n"
+"POT-Creation-Date: 2026-12-23 10:43-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1616,6 +1616,7 @@ msgid "Loading episodes…"
 msgstr "Carregando episódios…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Carregando…"
@@ -1679,6 +1680,8 @@ msgstr "Verificação da biblioteca"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Playing"
 msgstr "Tocando agora"
 
@@ -2170,6 +2173,7 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "Redimensiona também os botões minimizar, maximizar e fechar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Sharpness"
 msgstr "Nitidez"
@@ -2188,6 +2192,7 @@ msgid "Too much draws bright outlines around edges"
 msgstr "Demais desenha contornos claros em volta das bordas"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Smooth Gradients"
 msgstr "Suavizar degradês"
@@ -4189,6 +4194,10 @@ msgid "by hand"
 msgstr "ajustado à mão"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Smooth Gradients off"
+msgstr "Suavizar degradês desligado"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
 msgstr "Efeitos de vídeo ligados"
 
@@ -5001,17 +5010,28 @@ msgstr "Não foi possível mover para a lixeira"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
+msgid "{} file could not be restored. Restore it from the trash."
+msgid_plural "{} files could not be restored. Restore them from the trash."
+msgstr[0] "Não foi possível restaurar {} arquivo. Restaure-o da lixeira."
+msgstr[1] "Não foi possível restaurar {} arquivos. Restaure-os da lixeira."
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#, rust-format
+msgid "Could not move {failed} of {total} file to trash"
+msgid_plural "Could not move {failed} of {total} files to trash"
+msgstr[0] "Não foi possível mover {failed} de {total} arquivo para a lixeira"
+msgstr[1] "Não foi possível mover {failed} de {total} arquivos para a lixeira"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#, rust-format
 msgid "{} file moved to trash"
 msgid_plural "{} files moved to trash"
 msgstr[0] "{} arquivo movido para a lixeira"
 msgstr[1] "{} arquivos movidos para a lixeira"
 
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, rust-format
-msgid "{} file could not be restored. Restore it from the trash."
-msgid_plural "{} files could not be restored. Restore them from the trash."
-msgstr[0] "Não foi possível restaurar {} arquivo. Restaure-o da lixeira."
-msgstr[1] "Não foi possível restaurar {} arquivos. Restaure-os da lixeira."
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr "Não há nada para reproduzir no que você abriu"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format

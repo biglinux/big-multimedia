@@ -15,6 +15,14 @@
   padding: 8px 16px 12px 16px;
 }
 
+/* The spinner reads over a bright picture too. */
+.waiting-disc {
+  padding: 16px;
+  border-radius: 9999px;
+  color: white;
+  background-color: rgb(0 0 0 / 60%);
+}
+
 /* Structural: base reset for OSD buttons: sizing comes from apply_appearance() */
 .osd-btn,
 .osd-btn > button {

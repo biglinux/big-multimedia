@@ -161,8 +161,7 @@ fn build_card(state: &Rc<BrowserState>) -> gtk::Box {
     card
 }
 
-fn extract_card(grid_cell: &gtk::ListItem) -> Option<CardWidgets> {
-    let card = grid_cell.child().and_downcast::<gtk::Box>()?;
+fn extract_card(card: gtk::Box) -> Option<CardWidgets> {
     let overlay = card.first_child().and_downcast::<gtk::Overlay>()?;
     let frame = overlay.child().and_downcast::<gtk::Frame>()?;
     let picture = frame.child().and_downcast::<gtk::Picture>()?;
@@ -202,7 +201,7 @@ fn bind_card(state: &Rc<BrowserState>, grid_cell: &gtk::ListItem, generation: u6
         return;
     };
     let entry: std::cell::Ref<PlaylistEntry> = obj.borrow();
-    let Some(w) = extract_card(grid_cell) else {
+    let Some(w) = grid_cell.child().and_downcast().and_then(extract_card) else {
         return;
     };
 
@@ -238,23 +237,16 @@ fn bind_video_card(
     entry: &PlaylistEntry,
     generation: u64,
 ) {
-    let marks = RowMarks::of(state, entry);
     w.picture.set_paintable(gdk::Paintable::NONE);
     w.picture.set_visible(true);
     w.frame.set_visible(true);
     w.placeholder.set_visible(true);
     w.folder_icon.set_visible(false);
-    w.play_icon.set_visible(marks.current);
-    set_accent(&w.play_icon, marks.current);
-    set_accent(&w.frame, marks.current);
-    set_accent(&w.name, marks.current);
     w.badge.set_visible(false);
     w.badge.set_label("");
     w.name.set_label(&entry.display_name);
 
-    w.select_check.set_icon_name(Some(marks.checkbox_icon()));
-    w.select_check.set_visible(marks.selecting);
-    marks.apply_to_card(&w.card);
+    paint_marks(state, w, entry);
 
     let token = video_row_name(entry.index);
     w.card.set_widget_name(&token);
@@ -275,6 +267,25 @@ fn bind_video_card(
         w.placeholder.downgrade(),
         w.badge.downgrade(),
     );
+}
+
+/// Show whether the video `entry` plays and, in select mode, is chosen.
+fn paint_marks(state: &BrowserState, w: &CardWidgets, entry: &PlaylistEntry) {
+    let marks = RowMarks::of(state, entry);
+    w.play_icon.set_visible(marks.current);
+    set_accent(&w.play_icon, marks.current);
+    set_accent(&w.frame, marks.current);
+    set_accent(&w.name, marks.current);
+    w.select_check.set_icon_name(Some(marks.checkbox_icon()));
+    w.select_check.set_visible(marks.selecting);
+    marks.apply_to_card(&w.card);
+}
+
+/// [`paint_marks`] again on a card already bound to `entry`.
+pub(super) fn repaint(state: &BrowserState, card: gtk::Box, entry: &PlaylistEntry) {
+    if let Some(w) = extract_card(card) {
+        paint_marks(state, &w, entry);
+    }
 }
 
 /// Load a card's thumbnail (then metadata) off-thread, dropping the result if
