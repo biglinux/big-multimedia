@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:08-0300\n"
+"POT-Creation-Date: 2026-12-23 07:14-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5433,6 +5433,11 @@ msgstr "Aguardando…"
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Reset to Default"
 msgstr "Voltar ao padrão"
+
+#: crates/media-runtime/src/shortcut_capture.rs
+#, rust-format
+msgid "“{owner}” already uses this shortcut."
+msgstr "“{owner}” já usa este atalho."
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"

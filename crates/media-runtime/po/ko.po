@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 13:07-0300\n"
+"POT-Creation-Date: 2026-12-23 07:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -875,12 +875,21 @@ msgid "Recording to"
 msgstr "녹음 위치"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast has no episodes to play."
+msgstr "이 팟캐스트에는 재생할 에피소드가 없습니다."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
 msgstr "팟캐스트를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "This podcast has no episodes to play."
-msgstr "이 팟캐스트에는 재생할 에피소드가 없습니다."
+#, rust-format
+msgid "The podcast is larger than {} MB."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast is in a format the player cannot read."
+msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording Saved"
@@ -5330,6 +5339,11 @@ msgstr "대기 중…"
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Reset to Default"
 msgstr "기본값으로 초기화"
+
+#: crates/media-runtime/src/shortcut_capture.rs
+#, rust-format
+msgid "“{owner}” already uses this shortcut."
+msgstr ""
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"

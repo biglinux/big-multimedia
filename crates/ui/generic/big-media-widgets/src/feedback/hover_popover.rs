@@ -83,7 +83,14 @@ pub fn setup_hover_controller_exclusive(
         let popover = popover.clone();
         let others = others.clone();
         let close_id = close_id.clone();
-        motion.connect_enter(move |_, _, _| {
+        motion.connect_enter(move |motion, _, _| {
+            // The first tap of a finger enters too, and no leave follows it.
+            if !motion
+                .widget()
+                .is_some_and(|anchor| pointer_is_over(&anchor))
+            {
+                return;
+            }
             cancel_pending_close(&close_id);
             popdown_all_others(&popover, &others);
             if !popover.is_visible() {
@@ -171,6 +178,110 @@ pub fn setup_hover_controller_exclusive(
         });
     }
     install_keyboard_access(hover_box, popover, &others, &close_id);
+    install_touch_access(hover_box, popover, others);
+}
+
+/// Whether the mouse or touchpad pointer is on `widget`. GTK does not say which
+/// device a crossing came from.
+fn pointer_is_over(widget: &gtk::Widget) -> bool {
+    let (Some(native), Some(pointer)) = (
+        widget.native(),
+        widget
+            .display()
+            .default_seat()
+            .and_then(|seat| seat.pointer()),
+    ) else {
+        return false;
+    };
+    let (surface, x, y) = pointer.surface_at_position();
+    let (inset_x, inset_y) = native.surface_transform();
+    let point = gtk::graphene::Point::new((x - inset_x) as f32, (y - inset_y) as f32);
+    surface.is_some()
+        && surface == native.surface()
+        && widget
+            .compute_bounds(&native)
+            .is_some_and(|bounds| bounds.contains_point(&point))
+}
+
+/// A tap on `anchor` opens `popover`, and a second one closes it without
+/// pressing the control again.
+fn install_touch_access(
+    anchor: &gtk::Box,
+    popover: &gtk::Popover,
+    others: Vec<glib::WeakRef<gtk::Popover>>,
+) {
+    let tap = touch_press();
+    let toggled = popover.downgrade();
+    tap.connect_pressed(move |tap, _, _, _| {
+        let Some(popover) = toggled.upgrade() else {
+            return;
+        };
+        if pressed_inside(tap, &popover) {
+            return;
+        }
+        if popover.is_visible() {
+            tap.set_state(gtk::EventSequenceState::Claimed);
+            popover.popdown();
+        } else {
+            popdown_all_others(&popover, &others);
+            popover.popup();
+        }
+    });
+    anchor.add_controller(tap);
+    close_on_tap_elsewhere(anchor, popover);
+}
+
+/// The gesture is on the window only while the popover shows.
+fn close_on_tap_elsewhere(anchor: &gtk::Box, popover: &gtk::Popover) {
+    let outside: Rc<RefCell<Option<gtk::GestureClick>>> = Rc::default();
+    let window_tap = outside.clone();
+    let anchor = anchor.downgrade();
+    popover.connect_map(move |popover| {
+        let Some(root) = popover.root() else {
+            return;
+        };
+        let tap = touch_press();
+        let (popover, anchor) = (popover.downgrade(), anchor.clone());
+        tap.connect_pressed(move |tap, _, x, y| {
+            let (Some(popover), Some(anchor), Some(root)) =
+                (popover.upgrade(), anchor.upgrade(), tap.widget())
+            else {
+                return;
+            };
+            let point = gtk::graphene::Point::new(x as f32, y as f32);
+            let on_anchor = anchor
+                .compute_bounds(&root)
+                .is_some_and(|bounds| bounds.contains_point(&point));
+            if !on_anchor && !pressed_inside(tap, &popover) {
+                popover.popdown();
+            }
+        });
+        root.add_controller(tap.clone());
+        window_tap.replace(Some(tap));
+    });
+    popover.connect_unmap(move |_| {
+        if let Some(tap) = outside.take()
+            && let Some(root) = tap.widget()
+        {
+            root.remove_controller(&tap);
+        }
+    });
+}
+
+/// A gesture that sees a finger go down before the controls under it do.
+fn touch_press() -> gtk::GestureClick {
+    gtk::GestureClick::builder()
+        .touch_only(true)
+        .propagation_phase(gtk::PropagationPhase::Capture)
+        .build()
+}
+
+/// Whether the press is on the popover's own surface: GTK hands it to the
+/// widgets the popover hangs from as well.
+fn pressed_inside(tap: &gtk::GestureClick, popover: &gtk::Popover) -> bool {
+    tap.current_event()
+        .and_then(|event| event.surface())
+        .is_some_and(|surface| popover.surface().as_ref() == Some(&surface))
 }
 
 /// Convenience: register every `(hover_box, popover)` pair as a
@@ -339,6 +450,41 @@ mod tests {
         popover.popup();
         assert!(popover.is_visible());
         assert!(!parent.compute_expand(gtk::Orientation::Horizontal));
+        window.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn taps_open_and_close_the_popover() {
+        gtk::init().expect("isolated GTK session");
+        let anchor = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let (popover, _) = build_vertical_popover_shell(&anchor, "Speed", 0);
+        setup_exclusive_hover_popover_group([(&anchor, &popover)]);
+        let window = gtk::Window::builder().child(&anchor).build();
+        window.present();
+        let taps = |widget: &gtk::Widget| {
+            widget
+                .observe_controllers()
+                .iter::<glib::Object>()
+                .flatten()
+                .filter_map(|controller| controller.downcast::<gtk::GestureClick>().ok())
+                .filter(gtk::GestureClick::is_touch_only)
+                .collect::<Vec<_>>()
+        };
+        let tap = |widget: &gtk::Widget| {
+            for gesture in taps(widget) {
+                gesture.emit_by_name::<()>("pressed", &[&1_i32, &-50.0_f64, &-50.0_f64]);
+            }
+        };
+
+        tap(anchor.upcast_ref());
+        assert!(popover.is_visible(), "a tap on the control opens it");
+        tap(anchor.upcast_ref());
+        assert!(!popover.is_visible(), "a second tap closes it");
+        tap(anchor.upcast_ref());
+        tap(window.upcast_ref());
+        assert!(!popover.is_visible(), "a tap elsewhere closes it");
+        assert!(taps(window.upcast_ref()).is_empty());
         window.destroy();
     }
 

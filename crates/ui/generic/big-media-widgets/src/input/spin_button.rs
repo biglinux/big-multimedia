@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 BigLinux contributors
 // SPDX-License-Identifier: MIT
 
-//! An action row with an accessible spin-button suffix, and the spin button
-//! itself. big-gtk-kit's `input::spin_row` builds an `AdwSpinRow`.
+//! An action row with an accessible spin-button suffix, the spin button
+//! itself, and how a number field reads what a person types. big-gtk-kit's
+//! `input::spin_row` builds an `AdwSpinRow`.
 
 use adw::prelude::*;
 use relm4::gtk;
@@ -172,8 +173,29 @@ impl BigSpinRow {
     }
 }
 
-/// A numeric spin button over `range`, resolved as [`BigSpinRange::resolved`],
-/// starting at `value` clamped into it and named `label` for screen readers.
+/// Read what a person types in `row` as [`typed_number`] does, keeping the
+/// current value when that is not a number of the row's range.
+pub fn read_typed_numbers(row: &adw::SpinRow) {
+    row.set_update_policy(gtk::SpinButtonUpdatePolicy::IfValid);
+    row.connect_input(|row| Some(typed_number(&row.text(), row.digits()).ok_or(())));
+}
+
+/// `text` as a number of at most `digits` decimals, with either a point or a
+/// comma before them and an optional percent sign. GTK's own reading follows
+/// the C numeric locale the players run with, which refuses the comma.
+fn typed_number(text: &str, digits: u32) -> Option<f64> {
+    let number: f64 = text
+        .trim_matches(|c: char| c == '%' || c.is_whitespace())
+        .replace(',', ".")
+        .parse()
+        .ok()?;
+    let scale = 10_f64.powi(digits.cast_signed());
+    number.is_finite().then(|| (number * scale).round() / scale)
+}
+
+/// A spin button over `range`, resolved as [`BigSpinRange::resolved`], starting
+/// at `value` clamped into it and named `label` for screen readers. Typed text
+/// that is not a number of the range leaves the value as it was.
 #[must_use]
 pub fn accessible_spin_button(
     label: &str,
@@ -198,9 +220,10 @@ pub fn accessible_spin_button(
     let spin = gtk::SpinButton::builder()
         .adjustment(&adjustment)
         .digits(digits)
-        .numeric(true)
+        .update_policy(gtk::SpinButtonUpdatePolicy::IfValid)
         .width_chars(width_chars.max(1))
         .build();
+    spin.connect_input(|spin| Some(typed_number(&spin.text(), spin.digits()).ok_or(())));
     spin.update_property(&[gtk::accessible::Property::Label(label)]);
     spin
 }
@@ -221,6 +244,55 @@ mod tests {
 
         assert_eq!(resolved.value, 20.0);
         assert_eq!(resolved.width_chars, 1);
+    }
+
+    #[test]
+    fn typed_number_reads_either_separator() {
+        for (text, digits, expected) in [
+            ("1,5", 2, Some(1.5)),
+            (" 1.5 ", 2, Some(1.5)),
+            ("-2,25", 2, Some(-2.25)),
+            ("10,5", 0, Some(11.0)),
+            ("150%", 0, Some(150.0)),
+            ("150 %", 0, Some(150.0)),
+            ("%150", 0, Some(150.0)),
+            ("1.234,5", 1, None),
+            ("", 0, None),
+            ("%", 0, None),
+            ("loud", 0, None),
+            ("nan", 1, None),
+            ("inf", 1, None),
+        ] {
+            assert_eq!(typed_number(text, digits), expected, "{text:?}");
+        }
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn unreadable_text_keeps_the_value() {
+        gtk::init().expect("isolated GTK session");
+        let range = BigSpinRange::new(0.0, 600.0, 0.1, 5.0);
+        let spin = accessible_spin_button("Start", range, 5.0, 2, 7);
+        // The caller writes the interface language's separator.
+        spin.connect_output(|spin| {
+            spin.set_text(&format!("{:.2}", spin.value()).replace('.', ","));
+            gtk::glib::Propagation::Stop
+        });
+        spin.set_value(7.25);
+        assert_eq!(spin.text(), "7,25");
+        for (typed, value) in [
+            ("1,5", 1.5),
+            ("2.5", 2.5),
+            ("", 2.5),
+            ("abc", 2.5),
+            ("601", 2.5),
+            ("-1", 2.5),
+        ] {
+            spin.set_text(typed);
+            spin.update();
+            assert_eq!(spin.value(), value, "{typed:?}");
+        }
+        assert_eq!(spin.text(), "2,50");
     }
 
     #[test]
