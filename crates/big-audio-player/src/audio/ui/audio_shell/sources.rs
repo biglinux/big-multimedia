@@ -410,7 +410,7 @@ impl AudioShell {
                     .emit(PlaylistPanelInput::LoadingEpisodes(true));
                 let input = sender.input_sender().clone();
                 spawn_blocking_result(
-                    move || crate::library::podcast::fetch_feed(&url),
+                    move || crate::library::podcast::load_feed(&url),
                     move |feed| {
                         let _ = input.send(AudioShellInput::PodcastFeedResolved { request, feed });
                     },
@@ -422,17 +422,22 @@ impl AudioShell {
 
     /// Answer the latest feed request: say why nothing loaded, or enter
     /// podcast mode with its episodes. An older request is ignored.
-    pub(super) fn podcast_feed_resolved(&mut self, request: u64, feed: Option<PodcastFeed>) {
+    pub(super) fn podcast_feed_resolved(
+        &mut self,
+        request: u64,
+        feed: Result<PodcastFeed, FeedError>,
+    ) {
         if request != self.podcast_feed_request {
             return;
         }
         self.playlist
             .emit(PlaylistPanelInput::LoadingEpisodes(false));
-        let Some(feed) = feed else {
-            self.notify(&i18n(
-                "The podcast could not be loaded. Check your connection and try again.",
-            ));
-            return;
+        let feed = match feed {
+            Ok(feed) => feed,
+            Err(error) => {
+                self.notify(&feed_error_text(error));
+                return;
+            }
         };
         if let Some(notice) = left_out_notice(false, feed.skipped) {
             self.notify(&notice);
@@ -518,6 +523,19 @@ impl AudioShell {
 struct RecordingSavedPaths {
     file_name: String,
     folder_name: String,
+}
+
+fn feed_error_text(error: FeedError) -> String {
+    match error {
+        FeedError::Unreachable => {
+            i18n("The podcast could not be loaded. Check your connection and try again.")
+        }
+        FeedError::TooLarge => i18n("The podcast is larger than {} MB.").replace(
+            "{}",
+            &(crate::library::podcast::MAX_FEED_BYTES / (1024 * 1024)).to_string(),
+        ),
+        FeedError::Unreadable => i18n("This podcast is in a format the player cannot read."),
+    }
 }
 
 /// The person's Music folder, or `Music` in their home when XDG names none.

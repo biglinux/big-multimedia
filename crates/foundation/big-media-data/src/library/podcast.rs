@@ -3,9 +3,18 @@
 use crate::deferred::Document;
 use crate::error::Result;
 use big_media_engines::url::ListOrigin;
-use big_os_kit::http_client::http_get_with_retry;
+use big_os_kit::http_client::{
+    HttpError, HttpResponseBytes, RequestHeaders, http_get_bytes_capped, http_get_with_retry,
+};
 use roxmltree::Node;
 use std::path::PathBuf;
+use std::time::Duration;
+
+/// Shows with thousands of episodes publish feeds past 20 MB.
+pub const MAX_FEED_BYTES: u64 = 64 * 1024 * 1024;
+const FEED_TIMEOUT: Duration = Duration::from_secs(120);
+const RETRY_DELAY: Duration = Duration::from_millis(500);
+const CURL_TIMED_OUT: i32 = 28;
 
 #[derive(Debug, Clone)]
 pub struct PodcastFeed {
@@ -26,10 +35,61 @@ pub struct PodcastEpisode {
     pub pub_date: Option<String>,
 }
 
-/// Blocking; call from a background thread.
+/// Why [`load_feed`] got no feed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum FeedError {
+    /// No answer, or an error status.
+    #[error("the feed could not be fetched")]
+    Unreachable,
+    /// The feed passes [`MAX_FEED_BYTES`].
+    #[error("the feed is larger than {MAX_FEED_BYTES} bytes")]
+    TooLarge,
+    /// The answer is not a UTF-8 RSS feed.
+    #[error("the answer is not a UTF-8 RSS feed")]
+    Unreadable,
+}
+
+/// [`load_feed`] for a caller that does not say why nothing came.
 pub fn fetch_feed(feed_url: &str) -> Option<PodcastFeed> {
-    let body = http_get_with_retry(feed_url, &[])?;
-    parse_feed(&body)
+    load_feed(feed_url).ok()
+}
+
+/// Blocking; call from a background thread.
+///
+/// # Errors
+///
+/// See [`FeedError`].
+pub fn load_feed(feed_url: &str) -> std::result::Result<PodcastFeed, FeedError> {
+    let mut answer = request_feed(feed_url);
+    let passing_failure = match &answer {
+        Ok(response) => response.status >= 500,
+        Err(HttpError::CurlExited(code)) => *code != CURL_TIMED_OUT,
+        Err(_) => false,
+    };
+    if passing_failure {
+        std::thread::sleep(RETRY_DELAY);
+        answer = request_feed(feed_url);
+    }
+    let response = answer.map_err(|error| match error {
+        HttpError::BodyTooLarge(_) => FeedError::TooLarge,
+        _ => FeedError::Unreachable,
+    })?;
+    if response.status != 200 {
+        return Err(FeedError::Unreachable);
+    }
+    std::str::from_utf8(&response.bytes)
+        .ok()
+        .and_then(parse_feed)
+        .ok_or(FeedError::Unreadable)
+}
+
+fn request_feed(feed_url: &str) -> std::result::Result<HttpResponseBytes, HttpError> {
+    http_get_bytes_capped(
+        feed_url,
+        &RequestHeaders::default(),
+        MAX_FEED_BYTES,
+        FEED_TIMEOUT,
+    )
 }
 
 pub fn parse_feed(xml: &str) -> Option<PodcastFeed> {
@@ -376,6 +436,57 @@ mod tests {
         let doc = roxmltree::Document::parse(xml).unwrap();
         let root = doc.root_element();
         assert_eq!(child_text(&root, "title"), None);
+    }
+
+    /// `load_feed` of `body`, answered once by a server on the loopback.
+    fn load_served(body: Vec<u8>) -> std::result::Result<PodcastFeed, FeedError> {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/feed.xml", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            assert!(stream.read(&mut [0; 2048]).unwrap() > 0);
+            let header = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            stream.write_all(header.as_bytes()).unwrap();
+            // The client hangs up on a body past its cap.
+            let _ = stream.write_all(&body);
+        });
+        let feed = load_feed(&url);
+        server.join().unwrap();
+        feed
+    }
+
+    #[test]
+    fn feed_loads_up_to_cap() {
+        let feed_of = |size: u64| {
+            let start = "<rss><channel><title>T</title></channel><!--";
+            let mut xml = start.as_bytes().to_vec();
+            xml.resize(usize::try_from(size).unwrap() - "--></rss>".len(), b'x');
+            xml.extend_from_slice(b"--></rss>");
+            xml
+        };
+        assert_eq!(load_served(feed_of(MAX_FEED_BYTES)).unwrap().title, "T");
+        assert_eq!(
+            load_served(feed_of(MAX_FEED_BYTES + 1)).unwrap_err(),
+            FeedError::TooLarge
+        );
+    }
+
+    #[test]
+    fn unreadable_feeds_say_so() {
+        for body in [
+            &b"<rss><channel><title>R\xe1dio</title></channel></rss>"[..],
+            b"<html></html>",
+            b"",
+        ] {
+            assert_eq!(
+                load_served(body.to_vec()).unwrap_err(),
+                FeedError::Unreadable
+            );
+        }
     }
 
     #[test]

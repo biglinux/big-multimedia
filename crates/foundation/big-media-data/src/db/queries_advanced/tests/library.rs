@@ -103,6 +103,14 @@ fn compilation_albums_require_more_than_one_artist() {
     insert_album_track(&conn, 2, "Bob", "Mix", 0);
     insert_album_track(&conn, 3, "Carol", "Solo", 0);
     insert_album_track(&conn, 4, "Carol", "Solo", 0);
+    // Songs without an album share no album.
+    insert_album_track(&conn, 5, "Alice", "", 0);
+    insert_album_track(&conn, 6, "Bob", "", 0);
+    for (id, artist) in [(7, "Carol"), (8, "Dave")] {
+        insert_album_track(&conn, id, artist, "", 0);
+        conn.execute("UPDATE tracks SET album = NULL WHERE id = ?1", [id])
+            .unwrap();
+    }
 
     let comps = get_compilation_albums(&conn, "", &[], None).unwrap();
     assert_eq!(comps, vec![("Mix".to_string(), 2)]);

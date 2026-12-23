@@ -3,30 +3,6 @@
 
 //! Filename sanitizing and display-name helpers.
 
-/// Turn arbitrary display text or an URL into a bounded filename stem.
-#[must_use]
-pub fn safe_filename_stem(input: &str, max_len: usize, fallback: &str) -> String {
-    let mut out = String::with_capacity(input.len().min(max_len));
-    for ch in input.chars() {
-        if ch.is_ascii_alphanumeric() {
-            out.push(ch.to_ascii_lowercase());
-        } else if "-_.".contains(ch) {
-            out.push(ch);
-        } else {
-            out.push('_');
-        }
-        if out.len() >= max_len {
-            out.truncate(max_len);
-            break;
-        }
-    }
-    if out.is_empty() {
-        out.push_str(fallback);
-        out.truncate(max_len);
-    }
-    out
-}
-
 /// Longest stem [`sanitize_filename_stem_preserve_unicode`] returns, leaving
 /// room under the usual 255-byte limit for the suffix the caller adds.
 const MAX_STEM_BYTES: usize = 200;
@@ -82,20 +58,6 @@ pub fn folder_display_name(path: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn safe_stem_is_lowercase_and_bounded() {
-        assert_eq!(safe_filename_stem("My IPTV", 80, "unnamed"), "my_iptv");
-        assert_eq!(
-            safe_filename_stem("http://a.example/x.m3u", 80, "unnamed"),
-            "http___a.example_x.m3u"
-        );
-        assert_eq!(safe_filename_stem("", 80, "unnamed"), "unnamed");
-        assert_eq!(
-            safe_filename_stem(&"a".repeat(200), 80, "unnamed").len(),
-            80
-        );
-    }
 
     #[test]
     fn unicode_stem_keeps_letters() {
