@@ -185,6 +185,9 @@ impl AudioShell {
     /// Import every `.m3u`/`.m3u8`/`.pls` file in a chosen folder, each as a new
     /// playlist named after its file.
     pub(super) fn import_playlist_folder(&self, sender: &ComponentSender<Self>) {
+        if self.writer().is_none() {
+            return;
+        }
         let input = sender.input_sender().clone();
         file_dialog::present(
             self.playlist_library_parent().as_ref(),
@@ -319,6 +322,9 @@ impl AudioShell {
 
     /// Import a playlist file → resolve its paths → save as a new playlist.
     pub(super) fn import_playlist(&self, sender: &ComponentSender<Self>) {
+        if self.writer().is_none() {
+            return;
+        }
         let input = sender.input_sender().clone();
         file_dialog::present(
             self.playlist_library_parent().as_ref(),

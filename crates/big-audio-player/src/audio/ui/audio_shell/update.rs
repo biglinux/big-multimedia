@@ -291,7 +291,10 @@ impl AudioShell {
                 dialog.set_visible(true);
                 dialog.present();
                 self.tell_playlists(None);
-                self.refresh_playlist_dialog_entries(&sender);
+                // Without the library the list stays empty: say why.
+                if self.reader().is_some() {
+                    self.refresh_playlist_dialog_entries(&sender);
+                }
             }
             AudioShellInput::ManagePlaylistsResolved(entries) => {
                 self.playlist_library_dialog

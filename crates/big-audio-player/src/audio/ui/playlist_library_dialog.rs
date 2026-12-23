@@ -105,6 +105,7 @@ pub struct PlaylistLibraryDialog {
     /// Over the list: the main window's own notice is behind this one.
     notice: MediaNotice,
     names: PlaylistNames,
+    save_button: gtk::Button,
 }
 
 impl Component for PlaylistLibraryDialog {
@@ -165,7 +166,8 @@ impl Component for PlaylistLibraryDialog {
 
         // Sidebar: save action sits in the (flat, title-less) header; the
         // generate + import/export groups fill the body.
-        layout.set_sidebar_header(&build_save_button(&sender, &root, &names));
+        let save_button = build_save_button(&sender, &root, &names);
+        layout.set_sidebar_header(&save_button);
 
         let sidebar_box = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -214,6 +216,7 @@ impl Component for PlaylistLibraryDialog {
                 layout,
                 notice,
                 names,
+                save_button,
             },
             widgets: root,
         }
@@ -269,6 +272,12 @@ impl PlaylistLibraryDialog {
                 .build();
             empty.add_css_class("compact");
             self.list_slot.append(&empty);
+            // The page has nothing to press.
+            let held = gtk::prelude::RootExt::focus(root)
+                .is_some_and(|focus| focus.is::<gtk::Button>() && focus.is_mapped());
+            if !held {
+                self.save_button.grab_focus();
+            }
             return;
         }
 
