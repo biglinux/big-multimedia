@@ -27,7 +27,9 @@ the player also changed is lost. A file that does not parse is never saved over.
 - The key is trimmed; the value is everything after the first `=`, spaces
   included. A key holds 1 to 128 letters, digits, `-` or `_`; a value
   holds at most 65,536 bytes and no control characters.
-- The whole file is at most 1 MiB and must be a regular file, not a symlink.
+- The whole file is at most 1 MiB and must be a regular file. It may be reached
+  through a symlink: the player saves to the file the link names and keeps the
+  link.
 - The loader checks the keys typed in
   [`keys.rs`](../crates/foundation/big-media-data/src/settings/keys.rs): a bool is `true` or
   `false`, an integer fits 32 bits, a number is finite, and `render-mode`,
