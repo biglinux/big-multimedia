@@ -35,8 +35,8 @@ use crate::media::iptv::{MAX_PLAYLIST_BYTES, MAX_PLAYLIST_ENTRIES, parse_m3u_con
 /// kilobytes.
 const MAX_ACCOUNT_BYTES: usize = 1024 * 1024;
 
-/// Longest name, category or guide id written into a line-up. A category name
-/// is repeated for each of its channels.
+/// Longest name or category written into a line-up. A category name is repeated
+/// for each of its channels.
 const MAX_FIELD_BYTES: usize = 512;
 
 /// Longest logo address written into a line-up; a cut one would not load.
@@ -135,24 +135,24 @@ fn shows_login(address: &str, username: &str, password: &str) -> bool {
 /// Whether `text` holds `username` and then `password`, with nothing but
 /// punctuation or spaces between and no letter or digit against either end.
 fn stand_together(text: &[u8], username: &[u8], password: &[u8]) -> bool {
+    let is_word = |byte: Option<&u8>| byte.is_some_and(u8::is_ascii_alphanumeric);
+    let follows = |rest: &[u8]| {
+        // The password may itself start with punctuation.
+        (1..rest.len())
+            .take_while(|&gap| !is_word(rest.get(gap - 1)))
+            .any(|gap| {
+                let after = rest[gap..].strip_prefix(password);
+                after.is_some_and(|after| !is_word(after.first()))
+            })
+    };
     !username.is_empty()
         && text
             .windows(username.len())
             .enumerate()
             .any(|(at, window)| {
-                let rest = &text[at + username.len()..];
-                let gap = rest
-                    .iter()
-                    .take_while(|byte| {
-                        !byte.is_ascii_alphanumeric() && !password.starts_with(&[**byte])
-                    })
-                    .count();
                 window == username
-                    && gap > 0
-                    && (at == 0 || !text[at - 1].is_ascii_alphanumeric())
-                    && rest[gap..]
-                        .strip_prefix(password)
-                        .is_some_and(|after| !after.first().is_some_and(u8::is_ascii_alphanumeric))
+                    && !is_word(at.checked_sub(1).and_then(|before| text.get(before)))
+                    && follows(&text[at + username.len()..])
             })
 }
 
@@ -767,6 +767,9 @@ mod tests {
         }
         let (named, _) = stored("#EXTINF:-1,User: j | 12\nhttp://srv/1.ts\n", "j", "12");
         assert!(named.contains("\",\nhttp://srv/1.ts"), "{named}");
+        // Passwords that start with punctuation themselves.
+        assert!(shows_login("http://srv/j//12/1.png", "j", "/12"));
+        assert_eq!(stored("http://srv/j::12", "j", ":12").1, 1);
         // A common word as a password is found alone, not in other words.
         let list = "#EXTINF:-1 group-title=\"motorsports\",sportstv\nhttp://srv/1.ts\n";
         let (words, _) = stored(list, "ana", "sports");

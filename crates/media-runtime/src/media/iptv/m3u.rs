@@ -239,7 +239,8 @@ mod tests {
         }
 
         // Oracle: the playlist rendered from the channels in the documented
-        // `#EXTINF` shape lists them back, with a `tvg-id` the model drops.
+        // `#EXTINF` shape lists them back, with a `tvg-id` the model drops. An
+        // address as a name is not kept: `unnamed_channels_hide_the_login`.
         #[test]
         fn rendered_channels_parse_back(
             channels in proptest::collection::vec(
@@ -256,6 +257,7 @@ mod tests {
             let mut playlist = String::from("#EXTM3U\n");
             let mut expected = Vec::new();
             for (id, group, logo, name, url) in channels {
+                proptest::prop_assume!(!name.contains("://"));
                 playlist.push_str(&format!(
                     "#EXTINF:-1 tvg-id=\"{id}\" tvg-logo=\"{logo}\" group-title=\"{group}\",{name}\n{url}\n"
                 ));
