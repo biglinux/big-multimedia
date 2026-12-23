@@ -72,13 +72,8 @@ pub enum AudioShellInput {
     ViewTabChanged(String),
     /// Saved radio stations resolved (async DB result) → push to the radio panel.
     RadioStationsResolved(Vec<RadioStation>),
-    /// A folder scan finished → rebuild the library tree + playlist dialog data.
-    ScanFinished(bool),
     /// A bounded, cancellable import finished (earlier commits are preserved).
-    LibraryScanFinished {
-        control: Arc<library_scan_engine::ScanControl>,
-        report: library_scan_engine::ScanReport,
-    },
+    LibraryScanFinished(Arc<library_scan_engine::ScanControl>),
     /// Dropped/opened paths resolved to tracks (async DB result) → insert
     /// into the queue at `insert_pos`.
     DroppedResolved {
@@ -87,7 +82,7 @@ pub enum AudioShellInput {
         /// Library tracks, and external tracks for audio files outside it.
         tracks: Vec<Track>,
     },
-    /// A browse-tree node resolved to its tracks (async DB result) → append to
+    /// Browse-tree nodes resolved to their tracks (async DB result) → append to
     /// the queue and start playback when idle, or at once with `play_now`.
     NodeTracksResolved {
         tracks: Vec<Track>,
@@ -111,8 +106,9 @@ pub enum AudioShellInput {
         /// The library holds tracks, whatever the search and age filters hide.
         has_items: bool,
     },
-    /// A playlist mutation completed (false leaves the current view unchanged).
-    PlaylistMutationFinished(bool),
+    /// Work on the playlists ended: reload them and say this, or clear what
+    /// the last one said.
+    PlaylistChanged(Option<String>),
     /// The playlist picker could not read its data.
     PlaylistReadFailed,
     /// Reload playlist dialog data after any playlist DB change.
@@ -174,9 +170,6 @@ pub enum AudioShellInput {
     },
     /// A folder was chosen for batch import → parse every playlist file in it.
     ImportPlaylistFolder(PathBuf),
-    /// Import finished → `usize` tracks were matched and added.
-    /// Tracks saved, and whether a playlist was cut at its entry cap.
-    PlaylistImported(Result<(usize, bool), String>),
     /// Open the sleep-timer dialog (main menu).
     ShowSleepTimer,
     /// Open preferences bound to this shell's actual playback engine.
@@ -228,8 +221,8 @@ pub enum AudioShellInput {
     /// Existing playlists resolved for the add-to-playlist picker (async DB
     /// result) → open the picker in the library panel.
     AddToPlaylistResolved {
-        /// Track to add.
-        track: Track,
+        /// DB ids of the tracks to add.
+        track_ids: Vec<i64>,
         /// `(id, name)` of existing playlists.
         playlists: Vec<(i64, String)>,
     },

@@ -1,11 +1,36 @@
 use big_os_kit::subprocess::BigSubprocessSpec;
 use std::fs;
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
 use crate::db::models::Track;
 use crate::error::{Error, Result};
 use crate::media_probe::{input_protocols, probe_json};
+
+/// What tells a changed file from the one the library read, without opening it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileStamp {
+    /// Size in bytes; `None` when the file is not there.
+    pub size: Option<i64>,
+    /// Modification time in seconds since the epoch.
+    pub modified_at: Option<i64>,
+}
+
+impl FileStamp {
+    /// The stamp of the file at `path` now.
+    #[must_use]
+    pub fn of(path: &Path) -> Self {
+        let metadata = fs::metadata(path).ok();
+        Self {
+            size: metadata.as_ref().map(|metadata| metadata.len() as i64),
+            modified_at: metadata
+                .and_then(|metadata| metadata.modified().ok())
+                .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
+                .map(|age| age.as_secs() as i64),
+        }
+    }
+}
 
 /// Probe the file at `path` for its tags and stream details.
 ///
@@ -25,10 +50,9 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         return Err(Error::Cancelled);
     }
     let file_path = big_media_engines::url::media_path(path);
+    // Before the probe: a file written meanwhile then differs from its row.
+    let stamp = FileStamp::of(&file_path);
     let probe = probe_json(path, cancelled)?;
-
-    let file_meta = fs::metadata(&file_path).ok();
-    let file_size = file_meta.as_ref().map(|m| m.len() as i64);
 
     let format_str =
         big_media_engines::media_files::extension(&file_path).map(|ext| ext.to_uppercase());
@@ -59,11 +83,6 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
     let art_hash = album_art(path, cancelled, has_picture_stream)
         .map(|data| format!("{:016x}", big_os_kit::stable_hash::hash(&[&data])));
 
-    let modified_at = file_meta
-        .and_then(|m| m.modified().ok())
-        .and_then(|t| t.duration_since(SystemTime::UNIX_EPOCH).ok())
-        .map(|d| d.as_secs() as i64);
-
     if cancelled.load(Ordering::Acquire) {
         return Err(Error::Cancelled);
     }
@@ -88,7 +107,7 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         year,
         genre,
         duration_secs,
-        file_size,
+        file_size: stamp.size,
         bitrate,
         sample_rate,
         channels,
@@ -98,7 +117,7 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         last_played: None,
         play_count: 0,
         rating: 0,
-        modified_at,
+        modified_at: stamp.modified_at,
     })
 }
 

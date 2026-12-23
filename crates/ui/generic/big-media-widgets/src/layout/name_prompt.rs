@@ -50,6 +50,38 @@ pub fn prompt_name(
     });
 }
 
+/// [`prompt_name`] for a name that must not be one of `taken`. While it is, the
+/// entry says `taken_hint` and nothing can be accepted.
+pub fn prompt_free_name(
+    parent: Option<&gtk::Widget>,
+    spec: &BigNamePromptSpec,
+    taken: Vec<String>,
+    taken_hint: &str,
+    on_accept: impl Fn(String) + 'static,
+) {
+    let hint = taken_hint.to_owned();
+    present_prompt(
+        parent,
+        spec,
+        -1,
+        move |text| free_name(text, &taken, &hint),
+        move |name, reply| {
+            on_accept(name);
+            reply.close();
+        },
+    );
+}
+
+/// `text` trimmed, or why it cannot be accepted: `hint` for a taken name,
+/// nothing for a blank one.
+fn free_name(text: &str, taken: &[String], hint: &str) -> Result<String, Option<String>> {
+    let name = trimmed_name(text).ok_or(None)?;
+    if taken.contains(&name) {
+        return Err(Some(hint.to_owned()));
+    }
+    Ok(name)
+}
+
 /// [`prompt_name`] for an outcome that arrives later, such as work on a
 /// worker thread: `on_accept` receives the name and a [`BigNamePromptReply`].
 /// The entry and the accept button stay insensitive until the reply closes
@@ -60,6 +92,24 @@ pub fn prompt_name_with_reply(
     spec: &BigNamePromptSpec,
     selected: i32,
     validate: impl Fn(&str) -> Option<String> + 'static,
+    on_accept: impl Fn(String, BigNamePromptReply) + 'static,
+) {
+    present_prompt(
+        parent,
+        spec,
+        selected,
+        move |text| validate(text).ok_or(None),
+        on_accept,
+    );
+}
+
+/// `check` returns the name to accept, or what the entry says instead of its
+/// title, when there is something to say.
+fn present_prompt(
+    parent: Option<&gtk::Widget>,
+    spec: &BigNamePromptSpec,
+    selected: i32,
+    check: impl Fn(&str) -> Result<String, Option<String>> + 'static,
     on_accept: impl Fn(String, BigNamePromptReply) + 'static,
 ) {
     let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
@@ -89,7 +139,7 @@ pub fn prompt_name_with_reply(
     ));
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
-    connect_handlers(&dialog, &entry, &footer, validate, on_accept);
+    connect_handlers(&dialog, &entry, &footer, check, on_accept);
     focus_when_shown(&entry, 0, selected);
     dialog.present();
 }
@@ -129,19 +179,33 @@ fn connect_handlers(
     dialog: &big_gtk_kit::dialog::Dialog,
     entry: &adw::EntryRow,
     footer: &BigDialogFooter,
-    validate: impl Fn(&str) -> Option<String> + 'static,
+    check: impl Fn(&str) -> Result<String, Option<String>> + 'static,
     on_accept: impl Fn(String, BigNamePromptReply) + 'static,
 ) {
-    let validate = Rc::new(validate);
+    let check = Rc::new(check);
     footer
         .accept_button()
-        .set_sensitive(validate(&entry.text()).is_some());
+        .set_sensitive(check(&entry.text()).is_ok());
     let accept_button = footer.accept_button().downgrade();
     entry.connect_changed({
-        let validate = Rc::clone(&validate);
+        let check = Rc::clone(&check);
+        let title = entry.title();
         move |row| {
+            let checked = check(&row.text());
             if let Some(accept_button) = accept_button.upgrade() {
-                accept_button.set_sensitive(validate(&row.text()).is_some());
+                accept_button.set_sensitive(checked.is_ok());
+            }
+            // In the title, where touch and a screen reader find it too.
+            if let Err(Some(refusal)) = checked {
+                row.set_title(&refusal);
+                row.add_css_class("error");
+                row.update_state(&[gtk::accessible::State::Invalid(
+                    gtk::AccessibleInvalidState::True,
+                )]);
+            } else {
+                row.set_title(&title);
+                row.remove_css_class("error");
+                row.reset_state(gtk::AccessibleState::Invalid);
             }
         }
     });
@@ -159,7 +223,7 @@ fn connect_handlers(
     footer
         .accept_button()
         .connect_clicked(move |accept_button| {
-            let Some(name) = validate(&entry_for_accept.text()) else {
+            let Ok(name) = check(&entry_for_accept.text()) else {
                 return;
             };
             entry_for_accept.set_sensitive(false);
@@ -197,6 +261,15 @@ mod tests {
         assert_eq!(trimmed_name("  Road Trip \t"), Some("Road Trip".to_owned()));
         assert_eq!(trimmed_name(" \t\n"), None);
         assert_eq!(trimmed_name(""), None);
+    }
+
+    #[test]
+    fn taken_name_is_refused_with_a_hint() {
+        let taken = ["Road Trip".to_owned()];
+        let check = |text| free_name(text, &taken, "Taken");
+        assert_eq!(check(" Road Trip "), Err(Some("Taken".to_owned())));
+        assert_eq!(check("Road Trip 2"), Ok("Road Trip 2".to_owned()));
+        assert_eq!(check("  "), Err(None));
     }
 
     /// Counts its own drops: stored as qdata, it drops only when the object

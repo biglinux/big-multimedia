@@ -11,41 +11,31 @@ impl AudioShell {
     pub(super) fn handle_files(&mut self, out: FileBrowserOutput, sender: &ComponentSender<Self>) {
         match out {
             FileBrowserOutput::PlayFile { path, .. } => {
-                let input = sender.input_sender().clone();
-                let insert_pos = self.queue.len();
-                spawn_blocking_result(
-                    move || crate::library::metadata::read_track_metadata(&path).ok(),
-                    move |track| {
-                        if let Some(track) = track {
-                            let _ = input.send(AudioShellInput::DroppedResolved {
-                                insert_pos,
-                                tracks: vec![track],
-                            });
-                        }
-                    },
-                );
+                self.resolve_and_insert(self.queue.len(), vec![path], sender);
             }
             FileBrowserOutput::ScanFolder(path) => self.scan_folder(path, sender),
         }
     }
 
-    pub(super) fn scan_folder(&self, folder: String, sender: &ComponentSender<Self>) {
+    pub(super) fn scan_folder(&mut self, folder: String, sender: &ComponentSender<Self>) {
+        if self.scan_running() {
+            self.notify(&i18n(
+                "This folder will be scanned when the running scan ends.",
+            ));
+            self.folders_waiting.push(folder);
+            return;
+        }
         self.start_library_scan(Some(vec![folder]), sender);
     }
 
-    fn start_library_scan(&self, folders: Option<Vec<String>>, sender: &ComponentSender<Self>) {
-        if self
-            .scan_slot
-            .0
-            .borrow()
-            .as_ref()
+    fn scan_running(&self) -> bool {
+        let slot = self.scan_slot.0.borrow();
+        slot.as_ref()
             .is_some_and(|control| !control.finished.load(Ordering::Acquire))
-        {
-            self.notify(&i18n(
-                "A library scan is already running. Cancel it or wait for its result.",
-            ));
-            return;
-        }
+    }
+
+    /// Scan `folders`, or every watched one.
+    fn start_library_scan(&mut self, folders: Option<Vec<String>>, sender: &ComponentSender<Self>) {
         let Some(db) = self.writer() else {
             return;
         };
@@ -58,7 +48,7 @@ impl AudioShell {
         let control = Arc::new(library_scan_engine::ScanControl::default());
         *self.scan_slot.0.borrow_mut() = Some(control.clone());
         if let Some(parent) = self.window() {
-            super::super::scan_progress::show(&parent, control.clone());
+            super::super::scan_progress::show_if_it_lasts(&parent, control.clone());
         }
         self.set_bar_status(i18n("Scanning library…"));
         let worker_control = control.clone();
@@ -73,41 +63,98 @@ impl AudioShell {
                         &worker_control.cancelled,
                     )?,
                 };
-                for folder in folders {
-                    library_scan_engine::scan_folder_cancellable(&db, &folder, &worker_control)?;
-                }
-                Ok::<(), String>(())
+                library_scan_engine::scan_folders(&db, &folders, &worker_control)
             })
             .await;
-            let failed =
-                !matches!(result, Ok(Ok(()))) && !control.cancelled.load(Ordering::Acquire);
-            control.failed.store(failed, Ordering::Release);
+            if !matches!(result, Ok(Ok(()))) && !control.cancelled.load(Ordering::Acquire) {
+                control.failed.store(true, Ordering::Release);
+            }
             control.finished.store(true, Ordering::Release);
-            let report = control.report();
-            let _ = input.send(AudioShellInput::LibraryScanFinished { control, report });
+            let _ = input.send(AudioShellInput::LibraryScanFinished(control));
         });
     }
 
-    /// Stop monitoring a watch folder, preserving its tracks, then refresh.
-    pub(super) fn remove_watch_folder(&self, id: i64, sender: &ComponentSender<Self>) {
+    /// Show what the scan changed, and what it left out if its window was
+    /// closed meanwhile.
+    pub(super) fn library_scan_finished(
+        &mut self,
+        control: &Arc<library_scan_engine::ScanControl>,
+        sender: &ComponentSender<Self>,
+    ) {
+        let current = self
+            .scan_slot
+            .0
+            .borrow()
+            .as_ref()
+            .is_some_and(|active| Arc::ptr_eq(active, control));
+        self.apply_file_tags(control.take_retagged(), sender);
+        self.rebuild_library_tree(sender);
+        // An import changes which tracks a playlist can offer, so the open
+        // dialog goes stale exactly as it does after a folder's removal.
+        self.refresh_playlist_dialog_entries(sender);
+        let problems = control.problems();
+        if control.in_background.load(Ordering::Acquire)
+            && let Some(message) = super::super::scan_progress::problems_text(&problems)
+            && let Some(window) = self.window()
+        {
+            let window = window.downgrade();
+            let control = control.clone();
+            self.notice.show_action(&message, &i18n("Show"), move || {
+                if let Some(window) = window.upgrade() {
+                    super::super::scan_progress::show(&window, control);
+                }
+            });
+        }
+        // A scan started since then has the bar, and the waiting folders.
+        if !current {
+            return;
+        }
+        self.scan_slot.0.borrow_mut().take();
+        // A clean import shows in the library itself, so it clears the
+        // "Scanning" line; the bar keeps a short line for a scan that did not
+        // end well.
+        let status = if control.cancelled.load(Ordering::Acquire) {
+            i18n("Scan cancelled")
+        } else if control.failed.load(Ordering::Acquire) {
+            i18n("Scan incomplete")
+        } else {
+            String::new()
+        };
+        self.set_bar_status(status);
+        if !self.folders_waiting.is_empty() {
+            let folders = std::mem::take(&mut self.folders_waiting);
+            self.start_library_scan(Some(folders), sender);
+        }
+    }
+
+    /// Stop monitoring a watch folder, preserving its tracks, and tell the
+    /// folder manager how it went.
+    pub(super) fn remove_watch_folder(&self, id: i64) {
+        let panel = self.library.sender().clone();
         let Some(db) = self.writer() else {
+            panel.emit(LibraryPanelInput::WatchFolderRemoved { id, removed: false });
             return;
         };
-        let input = sender.input_sender().clone();
-        glib::spawn_future_local(async move {
-            let complete = matches!(
-                gio::spawn_blocking(move || {
-                    library_scan_engine::remove_watch_folder_blocking(&db, id)
-                })
-                .await,
-                Ok(true)
-            );
-            let _ = input.send(AudioShellInput::ScanFinished(complete));
-        });
+        spawn_blocking_result(
+            move || library_scan_engine::remove_watch_folder_blocking(&db, id),
+            move |removed| {
+                let _ = panel.send(LibraryPanelInput::WatchFolderRemoved { id, removed });
+            },
+        );
     }
 
-    /// Rescan one folder at a time under the same bounded cancellation token.
-    pub(super) fn scan_all_watch_folders(&self, sender: &ComponentSender<Self>) {
+    /// Scan every watched folder, or show again the scan that already runs.
+    pub(super) fn scan_all_watch_folders(&mut self, sender: &ComponentSender<Self>) {
+        if self.scan_running() {
+            let running = self.scan_slot.0.borrow().clone();
+            if let Some(control) = running
+                && control.in_background.load(Ordering::Acquire)
+                && let Some(parent) = self.window()
+            {
+                super::super::scan_progress::show(&parent, control);
+            }
+            return;
+        }
         self.start_library_scan(None, sender);
     }
 

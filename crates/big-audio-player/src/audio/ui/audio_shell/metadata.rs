@@ -72,20 +72,31 @@ impl AudioShell {
         self.push_mpris_metadata(sender);
     }
 
-    /// Bring every entry of the song `written` was read from up to date: in
+    /// Bring every entry of the songs `read` from their files up to date: in
     /// both queues, beside them and in what Undo brings back.
-    pub(super) fn apply_written_tags(&mut self, written: &Track, sender: &ComponentSender<Self>) {
+    pub(super) fn apply_file_tags(&mut self, read: Vec<Track>, sender: &ComponentSender<Self>) {
+        if read.is_empty() {
+            return;
+        }
+        let read: std::collections::HashMap<_, _> = read
+            .into_iter()
+            .map(|track| (track.file_path.clone(), track))
+            .collect();
         let mut changed = false;
         for track in self.queued_tracks_mut() {
-            changed |= track.apply_file_metadata(written);
+            if let Some(file) = read.get(&track.file_path) {
+                changed |= track.apply_file_metadata(file);
+            }
         }
         for track in self.music_history.tracks_mut() {
-            track.apply_file_metadata(written);
+            if let Some(file) = read.get(&track.file_path) {
+                track.apply_file_metadata(file);
+            }
         }
         if changed {
             self.sync_queue_to_panels();
         }
-        if !self.is_stream && self.current_file == written.file_path {
+        if !self.is_stream && read.contains_key(&self.current_file) {
             self.show_playing_tags(sender);
         }
     }

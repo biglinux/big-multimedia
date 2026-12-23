@@ -7,7 +7,7 @@
 //! order/identity and keeps the shell wiring to a single `snapshot` call per
 //! edit. Bounded queues make the memory cost negligible.
 
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 
 use crate::db::models::Track;
 
@@ -38,6 +38,14 @@ impl QueueHistory {
         self.undo.iter_mut().chain(&mut self.redo).flatten()
     }
 
+    /// Put `earlier` before each list an undo or redo can bring back: those
+    /// edits were made before the saved queue could be read.
+    pub(crate) fn follow_on(&mut self, earlier: &[Track]) {
+        for tracks in self.undo.iter_mut().chain(&mut self.redo) {
+            *tracks = append_new(earlier.to_vec(), std::mem::take(tracks));
+        }
+    }
+
     /// Record the pre-edit track list; clears the redo history. Call before any
     /// user-initiated queue mutation.
     pub(crate) fn snapshot(&mut self, current: Vec<Track>) {
@@ -63,6 +71,17 @@ impl QueueHistory {
         self.undo.push_back(current);
         Some(next)
     }
+}
+
+/// `queued`, then the tracks of `added` whose file it does not hold.
+pub(crate) fn append_new(mut queued: Vec<Track>, added: Vec<Track>) -> Vec<Track> {
+    let held: HashSet<String> = queued.iter().map(|track| track.file_path.clone()).collect();
+    queued.extend(
+        added
+            .into_iter()
+            .filter(|track| !held.contains(&track.file_path)),
+    );
+    queued
 }
 
 #[cfg(test)]

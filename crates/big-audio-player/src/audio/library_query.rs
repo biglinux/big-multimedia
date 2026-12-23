@@ -8,34 +8,39 @@ use std::path::Path;
 
 use crate::audio::browser_node::BrowserNodeKind;
 use crate::audio::library_grouping::{GroupBy, LibraryGrouping};
-use crate::audio::ui::library_tree::{LibraryTreeNode, LibraryTreeSnapshot};
+use crate::audio::ui::library_tree::{LibraryTreeNode, LibraryTreeSelection, LibraryTreeSnapshot};
 use crate::db::models::Track;
 use crate::db::queries;
 use crate::i18n::i18n;
 
-/// Map a `BrowserNode::kind() as u32` back to the enum (the `NodeSelected`
-/// intent carries the discriminant so the panel needn't expose the GObject).
-#[must_use]
-pub(crate) fn kind_from_u32(value: u32) -> BrowserNodeKind {
-    match value {
-        1 => BrowserNodeKind::Artist,
-        2 => BrowserNodeKind::Album,
-        3 => BrowserNodeKind::Genre,
-        4 => BrowserNodeKind::Year,
-        5 => BrowserNodeKind::Folder,
-        6 => BrowserNodeKind::Station,
-        7 => BrowserNodeKind::Playlist,
-        8 => BrowserNodeKind::SmartPlaylist,
-        9 => BrowserNodeKind::File,
-        10 => BrowserNodeKind::Divider,
-        11 => BrowserNodeKind::VariousArtists,
-        12 => BrowserNodeKind::Format,
-        _ => BrowserNodeKind::All,
+/// Resolve the chosen library nodes into their tracks, in order. A song under
+/// several of them, such as an album chosen with its artist, comes once.
+pub(crate) fn query_tracks_for_nodes(
+    conn: &rusqlite::Connection,
+    nodes: &[LibraryTreeSelection],
+    filter_text: &str,
+    age_secs: Option<i64>,
+    grouping: &LibraryGrouping,
+) -> big_media_runtime::Result<Vec<Track>> {
+    let mut seen = HashSet::new();
+    let mut tracks = Vec::new();
+    for node in nodes {
+        let found = query_tracks_for_node(
+            conn,
+            node.kind,
+            &node.key,
+            &node.secondary,
+            filter_text,
+            age_secs,
+            grouping,
+        )?;
+        tracks.extend(found.into_iter().filter(|track| seen.insert(track.id)));
     }
+    Ok(tracks)
 }
 
 /// Resolve a selected library node into its tracks (in DB order).
-pub(crate) fn query_tracks_for_node(
+fn query_tracks_for_node(
     conn: &rusqlite::Connection,
     node_kind: BrowserNodeKind,
     node_key: &str,
@@ -414,28 +419,23 @@ mod tests {
     }
 
     #[test]
-    fn kind_from_u32_maps_every_discriminant() {
-        let cases = [
-            (0, BrowserNodeKind::All),
-            (1, BrowserNodeKind::Artist),
-            (2, BrowserNodeKind::Album),
-            (3, BrowserNodeKind::Genre),
-            (4, BrowserNodeKind::Year),
-            (5, BrowserNodeKind::Folder),
-            (6, BrowserNodeKind::Station),
-            (7, BrowserNodeKind::Playlist),
-            (8, BrowserNodeKind::SmartPlaylist),
-            (9, BrowserNodeKind::File),
-            (10, BrowserNodeKind::Divider),
-            (11, BrowserNodeKind::VariousArtists),
-            (12, BrowserNodeKind::Format),
+    fn chosen_nodes_give_each_song_once() -> MediaResult<()> {
+        let conn = setup_db()?;
+        seed_library(&conn)?;
+        let node = |kind, key: &str| LibraryTreeSelection {
+            kind,
+            key: key.to_owned(),
+            secondary: String::new(),
+        };
+        let chosen = [
+            node(BrowserNodeKind::File, "/m/b1.flac"),
+            node(BrowserNodeKind::File, "/m/a2.mp3"),
+            node(BrowserNodeKind::Artist, "Alice"),
         ];
-        for (value, expected) in cases {
-            assert_eq!(kind_from_u32(value), expected, "value {value}");
-        }
-        // Out-of-range discriminants fall back to `All`.
-        assert_eq!(kind_from_u32(13), BrowserNodeKind::All);
-        assert_eq!(kind_from_u32(u32::MAX), BrowserNodeKind::All);
+        let tracks = query_tracks_for_nodes(&conn, &chosen, "", None, &artist_grouping())?;
+        let paths: Vec<_> = tracks.iter().map(|t| t.file_path.as_str()).collect();
+        assert_eq!(paths, ["/m/b1.flac", "/m/a2.mp3", "/m/a1.mp3"]);
+        Ok(())
     }
 
     #[test]

@@ -10,11 +10,15 @@ impl AudioShell {
             AudioShellInput::QueueRestored(result) => {
                 let first_load = !self.queue_ready;
                 self.queue_ready = true;
+                let library_open = result.is_ok() || self.db.is_some();
                 match result {
                     Ok(restored) => self.restore_queue(restored, &sender),
                     Err(detail) => self.queue_persistence.open_failed(detail),
                 }
-                self.playlist.emit(PlaylistPanelInput::QueueRestored);
+                self.playlist
+                    .emit(PlaylistPanelInput::QueueRestored { library_open });
+                self.library
+                    .emit(LibraryPanelInput::SetLibraryOpen(library_open));
                 if first_load {
                     self.resolve_next_open(&sender);
                 }
@@ -118,43 +122,8 @@ impl AudioShell {
             AudioShellInput::RadioStationsResolved(stations) => {
                 self.radio.emit(RadioPanelInput::RefreshStations(stations));
             }
-            AudioShellInput::LibraryScanFinished { control, report } => {
-                let current = self
-                    .scan_slot
-                    .0
-                    .borrow()
-                    .as_ref()
-                    .is_some_and(|active| Arc::ptr_eq(active, &control));
-                if current {
-                    self.scan_slot.0.borrow_mut().take();
-                }
-                self.rebuild_library_tree(&sender);
-                // An import changes which tracks a playlist can offer, so the
-                // open dialog goes stale exactly as it does after `ScanFinished`.
-                self.refresh_playlist_dialog_entries(&sender);
-                // A clean import shows in the library itself, so it clears the
-                // "Scanning" line; the bar keeps a short line for a scan that
-                // did not end well.
-                let status = if report.cancelled {
-                    i18n("Scan cancelled")
-                } else if report.failed {
-                    i18n("Scan incomplete")
-                } else {
-                    String::new()
-                };
-                self.set_bar_status(status);
-            }
-            AudioShellInput::ScanFinished(complete) => {
-                let status = if complete {
-                    String::new()
-                } else {
-                    i18n(
-                        "The operation was incomplete. Imported tracks were kept; check the folder and try again.",
-                    )
-                };
-                self.set_bar_status(status);
-                self.rebuild_library_tree(&sender);
-                self.refresh_playlist_dialog_entries(&sender);
+            AudioShellInput::LibraryScanFinished(control) => {
+                self.library_scan_finished(&control, &sender);
             }
             AudioShellInput::Player(event) => self.handle_player_event(event, &sender),
             AudioShellInput::DroppedResolved { insert_pos, tracks } => {
@@ -170,8 +139,7 @@ impl AudioShell {
                 for (offset, track) in tracks.into_iter().enumerate() {
                     self.queue.insert_at(drop_insert_index(base, offset), track);
                 }
-                // When idle, start at the first inserted track (not the queue
-                // tail, which `play_if_idle` would pick).
+                // When idle, start at the first inserted track, not the queue tail.
                 if self.is_idle() {
                     self.queue.jump_to(base);
                     self.play_current();
@@ -212,27 +180,30 @@ impl AudioShell {
             AudioShellInput::MusicFolderRead(found) => {
                 self.playlist.emit(PlaylistPanelInput::SetFoundMusic(found));
             }
-            AudioShellInput::PlaylistMutationFinished(success) => {
-                if success {
-                    self.refresh_playlist_dialog_entries(&sender);
-                } else {
-                    self.notify(&i18n(
-                        "The playlist could not be changed. Your previous playlist was kept.",
-                    ));
-                }
+            AudioShellInput::PlaylistChanged(message) => {
+                self.tell_playlists(message);
+                self.refresh_playlist_dialog_entries(&sender);
             }
             AudioShellInput::PlaylistReadFailed => {
-                self.notify(&i18n("Playlists could not be opened. Please try again."));
+                self.tell_playlists(Some(i18n(
+                    "Playlists could not be opened. Please try again.",
+                )));
             }
             AudioShellInput::RefreshPlaylists => {
                 self.refresh_playlist_dialog_entries(&sender);
             }
-            AudioShellInput::AddToPlaylistResolved { track, playlists } => {
+            AudioShellInput::AddToPlaylistResolved {
+                track_ids,
+                playlists,
+            } => {
                 self.library
-                    .emit(LibraryPanelInput::ShowAddToPlaylistPicker { track, playlists });
+                    .emit(LibraryPanelInput::ShowAddToPlaylistPicker {
+                        track_ids,
+                        playlists,
+                    });
             }
             AudioShellInput::TagsWritten(track) => {
-                self.apply_written_tags(&track, &sender);
+                self.apply_file_tags(vec![*track], &sender);
                 self.rebuild_library_tree(&sender);
             }
             AudioShellInput::MusicBrainzLookupResolved { track_id, metadata } => {
@@ -299,6 +270,7 @@ impl AudioShell {
                 dialog.set_transient_for(self.window().as_ref());
                 dialog.set_visible(true);
                 dialog.present();
+                self.tell_playlists(None);
                 self.refresh_playlist_dialog_entries(&sender);
             }
             AudioShellInput::ManagePlaylistsResolved(entries) => {
@@ -317,6 +289,8 @@ impl AudioShell {
                     self.queue.jump_to(0);
                     self.play_current();
                     self.commit_queue();
+                } else {
+                    self.tell_playlists(Some(i18n("This playlist has no songs yet.")));
                 }
             }
             AudioShellInput::ImportPlaylistFile { path, name } => {
@@ -324,33 +298,6 @@ impl AudioShell {
             }
             AudioShellInput::ImportPlaylistFolder(folder) => {
                 self.import_playlist_folder_db(folder, &sender);
-            }
-            AudioShellInput::PlaylistImported(result) => {
-                let imported = |added: usize| {
-                    ni18n(
-                        "{count} track imported",
-                        "{count} tracks imported",
-                        added as u64,
-                    )
-                    .replace("{count}", &added.to_string())
-                };
-                match result {
-                    Ok((added, false)) => self.notify(&imported(added)),
-                    Ok((added, true)) => self.notify(&format!(
-                        "{} {}",
-                        imported(added),
-                        left_out_notice(true, 0).unwrap_or_default()
-                    )),
-                    Err(error) => self.notify(&format!(
-                        "{} {error}",
-                        i18n(
-                            "Playlist import was not fully completed. Previously confirmed imports were kept.",
-                        )
-                    )),
-                }
-                let _ = sender
-                    .input_sender()
-                    .send(AudioShellInput::RefreshPlaylists);
             }
             AudioShellInput::ShowSleepTimer => self.show_sleep_timer(&sender),
             AudioShellInput::ConvertTrack => self.open_in_converter(&[]),

@@ -108,7 +108,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("download-transaction-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let dest = dir.join("episode.mp3");
-        let modes = ["success", "cancel", "http-error"];
+        let modes = ["success", "cancel", "http-error", "cut-short"];
         for existing in [ExistingDestination::Replace, ExistingDestination::Keep] {
             for previous in [false, true] {
                 for (size, mode) in [0, 5, 25]
@@ -136,7 +136,7 @@ mod tests {
                         };
                         let header = format!(
                             "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                            reply.len()
+                            reply.len() + usize::from(mode == "cut-short")
                         );
                         stream.write_all(header.as_bytes()).unwrap();
                         let _ = stream.write_all(&reply);

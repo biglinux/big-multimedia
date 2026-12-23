@@ -397,3 +397,92 @@ fn review_row(list: &gtk::ListBox, item: &ReviewItem) -> gtk::CheckButton {
     list.append(&row);
     check
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::{models::Track, queries, schema};
+    use std::sync::Mutex;
+
+    fn find(root: &gtk::Widget, wanted: impl Fn(&gtk::Widget) -> bool) -> Option<gtk::Widget> {
+        big_gtk_kit::widget_tree::descendants(root).find(wanted)
+    }
+
+    /// Guards: security refusal: Cancel removes nothing, and a record whose
+    /// place is not simply empty is never removed with the missing ones.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn only_confirmed_missing_records_go() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let music = tempfile::tempdir().expect("music folder");
+        let missing = music.path().join("missing.flac");
+        let folder = music.path().join("folder.flac");
+        std::fs::create_dir(&folder).expect("a folder where the song was");
+        let conn = rusqlite::Connection::open_in_memory().expect("library");
+        schema::run_migrations(&conn).expect("schema");
+        for path in [&missing, &folder] {
+            let path = big_media_engines::url::path_text(path);
+            queries::insert_track(&conn, &Track::new_external_path(path)).expect("song");
+        }
+        let db: DbHandle = Arc::new(Mutex::new(conn));
+        let window = big_media_widgets::layout::secondary_window::secondary_window(|builder| {
+            builder.default_width(900).default_height(700)
+        });
+        window.present();
+        let context = gtk::glib::MainContext::default();
+        let settle = || {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(700);
+            while std::time::Instant::now() < until {
+                context.iteration(false);
+            }
+        };
+        let press = |label: &str| {
+            let button = find(window.upcast_ref(), |widget| {
+                widget.is_mapped()
+                    && widget
+                        .downcast_ref::<gtk::Button>()
+                        .is_some_and(|button| button.label().as_deref() == Some(label))
+            });
+            let button = button.unwrap_or_else(|| panic!("no {label} button"));
+            button
+                .downcast_ref::<gtk::Button>()
+                .expect("button")
+                .emit_clicked();
+            settle();
+        };
+        let check_all = || {
+            let list = find(window.upcast_ref(), gtk::Widget::is::<gtk::ListBox>);
+            let list = list.and_downcast::<gtk::ListBox>().expect("list");
+            for index in 0..2 {
+                let row = list.row_at_index(index).expect("row");
+                let check = find(row.upcast_ref(), gtk::Widget::is::<gtk::CheckButton>);
+                check
+                    .and_downcast::<gtk::CheckButton>()
+                    .expect("check")
+                    .set_active(true);
+            }
+        };
+        let left = || {
+            let conn = db.lock().expect("library lock");
+            let tracks = queries::get_library_tracks(&conn, &[], "", None).expect("songs");
+            tracks.len()
+        };
+
+        show(&window.clone().upcast(), db.clone(), || {}, || false);
+        settle();
+        check_all();
+        press("Remove Selected Records");
+        press("Cancel");
+        assert_eq!(left(), 2);
+        press("Remove Selected Records");
+        press("Remove Records");
+        assert_eq!(left(), 1);
+        let conn = db.lock().expect("library lock");
+        let folder = big_media_engines::url::path_text(&folder);
+        let kept = queries::get_track_by_path(&conn, &folder).expect("song");
+        assert!(kept.is_some());
+        drop(conn);
+        window.destroy();
+    }
+}
