@@ -142,9 +142,44 @@ pub fn run() -> gtk::glib::ExitCode {
 
 #[cfg(test)]
 mod lifetime_tests {
-    use gtk::prelude::*;
+    use adw::prelude::*;
     use relm4::ComponentController;
-    use std::{cell::Cell, rc::Rc};
+    use std::{
+        cell::Cell,
+        rc::Rc,
+        time::{Duration, Instant},
+    };
+
+    /// The player in a host's application, its engine started. The caller runs
+    /// in an isolated home.
+    fn open_player(id: &str) -> (relm4::RelmApp<()>, super::VideoEmbed) {
+        // A host sets the process locale before its threads start; the test
+        // keeps the C locale mpv needs instead of taking the session's.
+        gtk::disable_setlocale();
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        big_media_runtime::settings::Settings::for_video()
+            .put_string(big_media_runtime::settings::keys::AUDIO_OUTPUT, "null");
+        let app = adw::Application::builder().application_id(id).build();
+        app.register(gtk::gio::Cancellable::NONE).unwrap();
+        let relm = relm4::RelmApp::<()>::from_app(app);
+        let player = super::open_in_application();
+        iterate_until(|| player.controller.model().mpv_handle().borrow().is_some());
+        (relm, player)
+    }
+
+    /// Run the main loop until `done`; false after ten seconds.
+    fn iterate_until(done: impl Fn() -> bool) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !done() {
+            if Instant::now() > deadline {
+                return false;
+            }
+            while gtk::glib::MainContext::default().iteration(false) {}
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        true
+    }
 
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
@@ -207,36 +242,56 @@ mod lifetime_tests {
     #[test]
     #[ignore = "requires an isolated GTK session and home"]
     fn refused_close_keeps_playing() {
-        gtk::disable_setlocale();
-        gtk::init().unwrap();
-        adw::init().unwrap();
-        let app = adw::Application::builder()
-            .application_id("br.com.biglinux.VideoRefusedCloseTest")
-            .build();
-        app.register(gtk::gio::Cancellable::NONE).unwrap();
-        let _relm = relm4::RelmApp::<()>::from_app(app);
-        let context = gtk::glib::MainContext::default();
-        let iterate_for = |millis| {
-            let until = std::time::Instant::now() + std::time::Duration::from_millis(millis);
-            while std::time::Instant::now() < until {
-                while context.pending() {
-                    context.iteration(false);
-                }
-                std::thread::sleep(std::time::Duration::from_millis(5));
-            }
-        };
-        let player = super::open_in_application();
-        iterate_for(1000);
+        let (_relm, player) = open_player("br.com.biglinux.VideoRefusedCloseTest");
         player
             .window
             .connect_close_request(|_| gtk::glib::Propagation::Stop);
         player.window.close();
-        iterate_for(500);
         assert!(player.window.is_visible());
         let mpv = player.controller.model().mpv_handle().borrow().clone();
         let mpv = mpv.expect("video engine");
         mpv.set_speed(1.5);
         assert!((mpv.get_speed() - 1.5).abs() < 1e-6, "{}", mpv.get_speed());
         player.window.destroy();
+    }
+
+    /// Settings that cannot be saved are asked about, however long each failing
+    /// save takes.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn slow_failing_save_is_asked_about() {
+        use big_media_runtime::settings::{Settings, keys};
+
+        let (_relm, player) = open_player("br.com.biglinux.VideoSlowSaveTest");
+        let saved = || big_media_data::background::pending() == 0;
+        assert!(iterate_until(saved));
+        let config = std::env::var_os("XDG_CONFIG_HOME").expect("an isolated home");
+        let file = std::path::Path::new(&config).join("big-video-player/settings.conf");
+        let mut damaged: String = (0..20_000).map(|n| format!("later-{n}=1\n")).collect();
+        damaged.push_str("no value\n");
+        std::fs::write(file, damaged).unwrap();
+        Settings::for_video().put_bool(keys::KEEP_OPEN_PAUSE, true);
+        assert!(iterate_until(saved));
+
+        player.window.close();
+        let window = player.window.downcast_ref::<adw::ApplicationWindow>();
+        let window = window.expect("the player's window");
+        assert!(iterate_until(|| window.visible_dialog().is_some()));
+        assert!(window.is_visible());
+        player.window.destroy();
+    }
+
+    /// A host that still holds the window after its close hears no more sound.
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn closed_window_ends_playback() {
+        let (_relm, player) = open_player("br.com.biglinux.VideoClosedTest");
+        let mpv = player.controller.model().mpv_handle().borrow().clone();
+        let mpv = mpv.expect("video engine");
+        mpv.play();
+        let window = player.window.clone();
+        window.close();
+        assert!(iterate_until(|| !window.is_visible()));
+        assert!(mpv.is_paused(), "still playing");
     }
 }

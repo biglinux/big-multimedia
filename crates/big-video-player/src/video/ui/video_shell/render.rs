@@ -480,9 +480,9 @@ fn render_glarea_frame(fast_render_context_slot: &FastRenderContextSlot, gl_area
     );
 }
 
-/// Connected before the close check that may keep the window open: a close saves
-/// the volume and settings, and only the destroyed window saves the resume position
-/// and shuts mpv down.
+/// Connected before the close check that may keep the window open, so a change
+/// still inside [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] is part of it.
+/// Only a window that closes is unrealized, a host's own reference to it or not.
 pub(super) fn wire_close(
     window: &gtk::Window,
     mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
@@ -494,11 +494,10 @@ pub(super) fn wire_close(
         if let Some(mpv) = playing.borrow().as_ref() {
             settings.put_video_volume_percent(mpv.get_volume());
         }
-        settings.flush();
         glib::Propagation::Proceed
     });
     let mpv = mpv.clone();
-    window.connect_destroy(move |_| {
+    window.connect_unrealize(move |_| {
         if let Some(mpv) = mpv.borrow().as_ref() {
             mpv.save_resume_position();
             mpv.shutdown_audio();
