@@ -341,12 +341,12 @@ fn dispatch_video_shortcut(
             if count <= 0 {
                 return false;
             }
-            let step = if action.starts_with("chapter-next") {
-                1
-            } else {
-                -1
-            };
-            mpv.set_chapter((mpv.get_current_chapter() + step).clamp(0, count - 1));
+            let current = mpv.get_current_chapter();
+            if action.starts_with("chapter-prev") {
+                mpv.set_chapter((current - 1).max(0));
+            } else if current + 1 < count {
+                mpv.set_chapter(current + 1);
+            }
         }
         "deinterlace" => mpv.set_deinterlace(!mpv.deinterlace()),
         "hwdec" => mpv.set_hwdec(if mpv.get_hwdec() == "no" {
