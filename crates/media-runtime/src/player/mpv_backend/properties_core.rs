@@ -137,6 +137,17 @@ impl MpvBackend {
         });
     }
 
+    /// Decibels over or under the volume the person chose, which stays as it is.
+    pub fn set_volume_gain(&self, gain_db: f64) {
+        self.with_mpv(|m| {
+            m.set_property_logged("volume-gain", gain_db);
+        });
+    }
+
+    pub fn volume_gain(&self) -> f64 {
+        self.with_mpv(|m| m.get_property("volume-gain").unwrap_or(0.0))
+    }
+
     pub fn set_volume_max(&self, max: i64) {
         self.with_mpv(|m| {
             m.set_property_logged("volume-max", max);
