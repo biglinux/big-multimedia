@@ -3796,11 +3796,11 @@ msgstr "Voltar ao padrão"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
-msgstr "Arraste para Antes ou Depois, role ou use as setas"
+msgstr "Arraste para Mais cedo ou Mais tarde, role ou use as setas"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Click when you hear the line"
-msgstr "Clique quando ouvir a fala"
+msgid "No subtitles are shown on this video"
+msgstr "Nenhuma legenda está sendo exibida neste vídeo"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
