@@ -5,7 +5,7 @@
 
 use serde_json::json;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Single entry inside a recent collection.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -116,16 +116,23 @@ impl RecentStore {
             },
         );
         entries.truncate(self.max_entries);
-        let content = entries
-            .iter()
-            .map(|entry| json!({"path": entry.path, "ts": entry.timestamp}).to_string())
-            .collect::<Vec<_>>()
-            .join("\n");
-        if content.len() > 1024 * 1024 {
-            return Err("Recent history exceeds limit".into());
-        }
-        big_os_kit::storage::atomic_write_private(&path, content.as_bytes())
-            .map_err(|_| "Recent history save failed".into())
+        save(&path, &entries)
+    }
+
+    /// Take `file_path`, as [`Self::load`] gives it, off the `kind` history.
+    ///
+    /// # Errors
+    ///
+    /// `kind` is not a plain name, the history is busy or cannot be read, or
+    /// the save fails.
+    pub fn remove(&self, file_path: &str, kind: &str) -> Result<(), String> {
+        self.validate(kind)?;
+        let path = self.path_for_kind(kind);
+        let _lock = big_os_kit::storage::BigStorageFileLock::try_acquire(&path)
+            .map_err(|_| "Recent history busy")?;
+        let mut entries = self.try_load(kind)?;
+        entries.retain(|entry| entry.path != file_path);
+        save(&path, &entries)
     }
 
     /// Empty the `kind` history.
@@ -147,6 +154,19 @@ impl RecentStore {
 
 /// Basename of `path` for a recent-file row label.
 pub use crate::files::folder_display_name as display_name;
+
+fn save(path: &Path, entries: &[RecentEntry]) -> Result<(), String> {
+    let content = entries
+        .iter()
+        .map(|entry| json!({"path": entry.path, "ts": entry.timestamp}).to_string())
+        .collect::<Vec<_>>()
+        .join("\n");
+    if content.len() > 1024 * 1024 {
+        return Err("Recent history exceeds limit".into());
+    }
+    big_os_kit::storage::atomic_write_private(path, content.as_bytes())
+        .map_err(|_| "Recent history save failed".into())
+}
 
 fn parse_recent_line(line: &str) -> Option<RecentEntry> {
     let value: serde_json::Value = serde_json::from_str(line).ok()?;
@@ -193,6 +213,25 @@ mod tests {
         let paths: Vec<_> = store.load("video").into_iter().map(|e| e.path).collect();
         assert_eq!(paths, [name(&c), name(&a)]);
         assert!(store.load("audio").is_empty());
+
+        let _ = fs::remove_dir_all(state_directory);
+    }
+
+    #[test]
+    fn removed_file_leaves_the_others() {
+        let state_directory = temp_state_dir("recent-remove");
+        let store = RecentStore::new(&state_directory, 5);
+        let history = r#"{"path":"/v/gone.mkv","ts":2}
+{"path":"/v/kept.mkv","ts":1}"#;
+        fs::write(store.path_for_kind("video"), history).unwrap();
+        store.remove("/v/gone.mkv", "video").unwrap();
+        store.remove("/v/never.mkv", "video").unwrap();
+        let kept = store.try_load("video").unwrap();
+        assert_eq!(kept.len(), 1);
+        assert_eq!(
+            (kept[0].path.as_str(), kept[0].timestamp),
+            ("/v/kept.mkv", 1)
+        );
 
         let _ = fs::remove_dir_all(state_directory);
     }

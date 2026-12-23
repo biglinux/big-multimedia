@@ -532,7 +532,7 @@ impl Component for VideoShell {
         // Pointer gestures over the video:
         // double-click → fullscreen, right-click → context menu, drag → move
         // the window (when not fullscreen).
-        wire_video_input(&root, &main_overlay, &sender);
+        wire_video_input(&root, &main_overlay, &osd_areas, &sender);
         // Window-level keyboard shortcuts (space/seek/volume/fullscreen/…).
         // Edit-mode keys (I, O, Esc) ride along: they act only in edit mode,
         // so they never shadow the normal bindings outside it.

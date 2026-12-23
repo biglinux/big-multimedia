@@ -58,6 +58,15 @@ impl PanelPage {
         }
     }
 
+    /// Whether the page reads the open video from mpv: without mpv only the
+    /// others open.
+    fn is_of_video(self) -> bool {
+        match self {
+            Self::Hdr | Self::Picture | Self::Framing | Self::Effects | Self::Chapters => true,
+            Self::Home | Self::SleepTimer | Self::Tv | Self::Recent => false,
+        }
+    }
+
     /// Where "Back" leads.
     fn parent(self) -> Option<Self> {
         match self {
@@ -452,10 +461,6 @@ impl VideoShell {
         (layout.top, layout.bottom)
     }
 
-    fn panel_mpv(&self) -> Option<Arc<MpvBackend>> {
-        self.mpv.borrow().clone()
-    }
-
     /// Open (or switch) the panel at `page`; `direct` when a shortcut, chip or
     /// menu asked for that section itself.
     pub(super) fn show_panel(
@@ -464,9 +469,11 @@ impl VideoShell {
         direct: bool,
         sender: &ComponentSender<Self>,
     ) {
-        let Some(mpv) = self.panel_mpv() else {
+        let mpv = self.mpv.borrow().clone();
+        if mpv.is_none() && page.is_of_video() {
+            self.report_missing_engine();
             return;
-        };
+        }
         let panel = self.panel.clone();
         // Asked again for the page it shows (the TV button, a shortcut): it
         // closes, as a toggle does.
@@ -500,16 +507,23 @@ impl VideoShell {
         }
         // One width for every page, so the card does not jump at Back.
         panel.card.set_width_request(self.panel_layout_now().width);
-        let content = match page {
-            PanelPage::Home => self.home_page(&mpv, sender),
-            PanelPage::Hdr => media_adjust::build_hdr_section(&mpv, &self.video_transform),
-            PanelPage::Picture => media_adjust::build_picture_section(&mpv, self.video_still()),
-            PanelPage::Framing => media_adjust::build_framing_section(&mpv, &self.video_transform),
-            PanelPage::Effects => self.effects_page(&mpv),
-            PanelPage::Chapters => chapters_page(&mpv, sender),
-            PanelPage::SleepTimer => self.sleep_timer_page(sender),
-            PanelPage::Tv => self.tv_page(),
-            PanelPage::Recent => recent_page(panel.columns.get(), sender),
+        let content = match (page, mpv.as_ref()) {
+            (PanelPage::Home, mpv) => self.home_page(mpv.map(AsRef::as_ref), sender),
+            (PanelPage::SleepTimer, _) => self.sleep_timer_page(sender),
+            (PanelPage::Tv, _) => self.tv_page(),
+            (PanelPage::Recent, _) => recent_page(panel.columns.get(), sender),
+            (PanelPage::Hdr, Some(mpv)) => {
+                media_adjust::build_hdr_section(mpv, &self.video_transform)
+            }
+            (PanelPage::Picture, Some(mpv)) => {
+                media_adjust::build_picture_section(mpv, self.video_still())
+            }
+            (PanelPage::Framing, Some(mpv)) => {
+                media_adjust::build_framing_section(mpv, &self.video_transform)
+            }
+            (PanelPage::Effects, Some(mpv)) => self.effects_page(mpv),
+            (PanelPage::Chapters, Some(mpv)) => chapters_page(mpv, sender),
+            (_, None) => return,
         };
         if page != PanelPage::Effects {
             panel.effects.take();
@@ -632,7 +646,112 @@ impl VideoShell {
         }
     }
 
-    fn home_page(&self, mpv: &MpvBackend, sender: &ComponentSender<Self>) -> gtk::Widget {
+    /// The blocks of the open video, none without `mpv`, over the links to
+    /// the player's own settings.
+    fn home_page(&self, mpv: Option<&MpvBackend>, sender: &ComponentSender<Self>) -> gtk::Widget {
+        let blocks = mpv.map_or_default(|mpv| self.video_blocks(mpv));
+        let grid = gtk::Grid::builder()
+            .column_spacing(8)
+            .row_spacing(8)
+            .column_homogeneous(true)
+            .build();
+        let mut pages = Vec::new();
+        for (index, block) in blocks.into_iter().enumerate() {
+            let columns = self.panel.columns.get();
+            let column = i32::try_from(index % columns).unwrap_or(0);
+            let row = i32::try_from(index / columns).unwrap_or(0);
+            let page = match block.target {
+                BlockTarget::Page(page) => Some(page),
+                BlockTarget::Action(_) => None,
+            };
+            let button = block_button(block, sender);
+            if let Some(page) = page {
+                pages.push((page, button.downgrade()));
+            }
+            grid.attach(&button, column, row, 1, 1);
+        }
+        self.panel.blocks.replace(pages);
+
+        let page = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(12)
+            .build();
+        page.append(&grid);
+        if !self.adjustments.is_empty() {
+            page.prepend(&Self::changes_group(&self.adjustments, sender));
+        }
+        if let Some(undone) = self.last_reset.clone() {
+            let undo = gtk::Button::builder()
+                .label(i18n("Undo"))
+                .tooltip_text(i18n("Put back what was just set to normal"))
+                .css_classes(["adjustment-reset"])
+                .halign(gtk::Align::Center)
+                .build();
+            let sender = sender.clone();
+            undo.connect_clicked(move |_| {
+                let _ = sender
+                    .input_sender()
+                    .send(VideoShellInput::RestoreAdjustments(undone.clone()));
+            });
+            page.append(&undo);
+        }
+
+        // The player's own settings: one compact row of links, so the
+        // video's blocks stay the first thing seen.
+        let app = gtk::Grid::builder()
+            .column_spacing(6)
+            .row_spacing(6)
+            .column_homogeneous(true)
+            .build();
+        let per_row = 3;
+        for (index, (icon, label, action)) in [
+            (
+                "preferences-system-symbolic",
+                i18n("Preferences"),
+                "win.preferences",
+            ),
+            (
+                "input-keyboard-symbolic",
+                i18n("Shortcuts"),
+                "win.keyboard-shortcuts",
+            ),
+            ("help-about-symbolic", i18n("About"), "app.about"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let content = gtk::Box::builder()
+                .spacing(6)
+                .halign(gtk::Align::Center)
+                .build();
+            content.append(&gtk::Image::from_icon_name(icon));
+            content.append(
+                &gtk::Label::builder()
+                    .label(&label)
+                    .ellipsize(gtk::pango::EllipsizeMode::End)
+                    .build(),
+            );
+            let link = gtk::Button::builder()
+                .child(&content)
+                .css_classes(["flat", "settings-link"])
+                .build();
+            big_gtk_kit::tooltip::name_control(&link, &label);
+            let sender = sender.clone();
+            link.connect_clicked(move |link| {
+                let _ = link.activate_action(action, None);
+                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
+            });
+            let column = i32::try_from(index % per_row).unwrap_or(0);
+            let row = i32::try_from(index / per_row).unwrap_or(0);
+            app.attach(&link, column, row, 1, 1);
+        }
+        page.append(&app);
+        page.upcast()
+    }
+
+    /// The home page's blocks: each part of the video or its playback, and how
+    /// it is set.
+    fn video_blocks(&self, mpv: &MpvBackend) -> Vec<Block> {
         // What the chip counts, read by `show_panel` just before.
         let adjustments = &self.adjustments;
         let block = |icon, name: String, page| {
@@ -726,104 +845,7 @@ impl VideoShell {
             changed: false,
             target: BlockTarget::Action("win.media-info"),
         });
-
-        let grid = gtk::Grid::builder()
-            .column_spacing(8)
-            .row_spacing(8)
-            .column_homogeneous(true)
-            .build();
-        let mut pages = Vec::new();
-        for (index, block) in blocks.into_iter().enumerate() {
-            let columns = self.panel.columns.get();
-            let column = i32::try_from(index % columns).unwrap_or(0);
-            let row = i32::try_from(index / columns).unwrap_or(0);
-            let page = match block.target {
-                BlockTarget::Page(page) => Some(page),
-                BlockTarget::Action(_) => None,
-            };
-            let button = block_button(block, sender);
-            if let Some(page) = page {
-                pages.push((page, button.downgrade()));
-            }
-            grid.attach(&button, column, row, 1, 1);
-        }
-        self.panel.blocks.replace(pages);
-
-        let page = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(12)
-            .build();
-        page.append(&grid);
-        if !adjustments.is_empty() {
-            page.prepend(&Self::changes_group(adjustments, sender));
-        }
-        if let Some(undone) = self.last_reset.clone() {
-            let undo = gtk::Button::builder()
-                .label(i18n("Undo"))
-                .tooltip_text(i18n("Put back what was just set to normal"))
-                .css_classes(["adjustment-reset"])
-                .halign(gtk::Align::Center)
-                .build();
-            let sender = sender.clone();
-            undo.connect_clicked(move |_| {
-                let _ = sender
-                    .input_sender()
-                    .send(VideoShellInput::RestoreAdjustments(undone.clone()));
-            });
-            page.append(&undo);
-        }
-
-        // The player's own settings: one compact row of links, so the
-        // video's blocks stay the first thing seen.
-        let app = gtk::Grid::builder()
-            .column_spacing(6)
-            .row_spacing(6)
-            .column_homogeneous(true)
-            .build();
-        let per_row = 3;
-        for (index, (icon, label, action)) in [
-            (
-                "preferences-system-symbolic",
-                i18n("Preferences"),
-                "win.preferences",
-            ),
-            (
-                "input-keyboard-symbolic",
-                i18n("Shortcuts"),
-                "win.keyboard-shortcuts",
-            ),
-            ("help-about-symbolic", i18n("About"), "app.about"),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let content = gtk::Box::builder()
-                .spacing(6)
-                .halign(gtk::Align::Center)
-                .build();
-            content.append(&gtk::Image::from_icon_name(icon));
-            content.append(
-                &gtk::Label::builder()
-                    .label(&label)
-                    .ellipsize(gtk::pango::EllipsizeMode::End)
-                    .build(),
-            );
-            let link = gtk::Button::builder()
-                .child(&content)
-                .css_classes(["flat", "settings-link"])
-                .build();
-            big_gtk_kit::tooltip::name_control(&link, &label);
-            let sender = sender.clone();
-            link.connect_clicked(move |link| {
-                let _ = link.activate_action(action, None);
-                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
-            });
-            let column = i32::try_from(index % per_row).unwrap_or(0);
-            let row = i32::try_from(index / per_row).unwrap_or(0);
-            app.attach(&link, column, row, 1, 1);
-        }
-        page.append(&app);
-        page.upcast()
+        blocks
     }
 
     /// "Changed": every adjustment by name; a row opens its section, its

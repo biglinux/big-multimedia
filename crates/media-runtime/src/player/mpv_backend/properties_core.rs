@@ -249,6 +249,20 @@ impl MpvBackend {
         self.update_keep_open(|keep_open| keep_open.mode = mode.to_string());
     }
 
+    /// [`Self::set_keep_open`] when `mode` is not the one asked for last, so a
+    /// custom mpv option set over it since stays.
+    pub fn follow_keep_open(&self, mode: &str) {
+        let asked = self
+            .keep_open
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .mode
+            .clone();
+        if asked != mode {
+            self.set_keep_open(mode);
+        }
+    }
+
     /// Stop at the end of every file, whatever [`Self::set_keep_open`] asked
     /// for, until released with `false`.
     pub fn hold_at_end(&self, hold: bool) {

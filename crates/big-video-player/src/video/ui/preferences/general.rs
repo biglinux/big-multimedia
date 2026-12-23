@@ -201,7 +201,9 @@ fn ending_writer(
         if let Some(idle) = idle {
             let _ = settings.put_string(keys::IDLE_MODE, idle);
         }
-        let Some(mpv) = &mpv else {
+        // A video held at its end would act on the choice at once, closing the
+        // player under this window: the next one loaded takes it.
+        let Some(mpv) = mpv.as_ref().filter(|mpv| !mpv.eof_reached()) else {
             return;
         };
         mpv.set_keep_open(keep_open);

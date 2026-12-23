@@ -102,22 +102,44 @@ fn build_filter(state: &Rc<BrowserState>) -> gtk::CustomFilter {
             return false;
         };
         let entry: std::cell::Ref<PlaylistEntry> = entry_object.borrow();
-        let kind_chip = state.filter_kind.get();
-        match entry.kind {
-            EntryKind::ParentFolder | EntryKind::Folder => kind_chip != FilterKind::Videos,
-            EntryKind::Video => {
-                if kind_chip == FilterKind::Folders {
-                    return false;
-                }
-                let query = state.search_text.borrow();
-                if query.is_empty() {
-                    return true;
-                }
-                let name = entry.display_name.to_lowercase();
-                name.contains(query.as_str()) || playlist::fuzzy_match(&query, &name).is_some()
-            }
-        }
+        is_shown(&entry, state.filter_kind.get(), &state.search_text.borrow())
     })
+}
+
+/// How many videos the filter lets `view` list, and how many rows in all.
+pub(crate) fn shown_counts(view: &gtk::Widget) -> (usize, usize) {
+    let model = match view.downcast_ref::<gtk::ListView>() {
+        Some(list) => list.model(),
+        None => view
+            .downcast_ref::<gtk::GridView>()
+            .and_then(gtk::GridView::model),
+    };
+    let Some(model) = model else {
+        return (0, 0);
+    };
+    let videos = model
+        .iter::<glib::BoxedAnyObject>()
+        .flatten()
+        .filter(|row| row.borrow::<PlaylistEntry>().kind == EntryKind::Video)
+        .count();
+    (videos, model.n_items() as usize)
+}
+
+/// Whether the kind chip and the (lowercased) search let `entry` show.
+fn is_shown(entry: &PlaylistEntry, chip: FilterKind, query: &str) -> bool {
+    let kind_shown = match entry.kind {
+        EntryKind::ParentFolder | EntryKind::Folder => chip != FilterKind::Videos,
+        EntryKind::Video => chip != FilterKind::Folders,
+    };
+    if !kind_shown || query.is_empty() {
+        return kind_shown;
+    }
+    // The way up is no match for a name.
+    if entry.kind == EntryKind::ParentFolder {
+        return false;
+    }
+    let name = entry.display_name.to_lowercase();
+    name.contains(query) || playlist::fuzzy_match(query, &name).is_some()
 }
 
 /// [`finish_view`] for a list: a click plays the row, and the current entry
@@ -268,4 +290,39 @@ pub(super) fn finish_view<V: IsA<gtk::Widget>>(
         })));
     }
     scroll
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn search_filters_folders_too() {
+        let entry = |kind, name: &str| PlaylistEntry {
+            path: String::new(),
+            kind,
+            index: 0,
+            display_name: name.to_owned(),
+        };
+        let folder = entry(EntryKind::Folder, "Holidays");
+        let parent = entry(EntryKind::ParentFolder, "Parent folder");
+        let video = entry(EntryKind::Video, "Holiday Trip");
+        for (entry, chip, query, shown) in [
+            (&folder, FilterKind::All, "", true),
+            (&folder, FilterKind::All, "holi", true),
+            (&folder, FilterKind::All, "beach", false),
+            (&folder, FilterKind::Videos, "holi", false),
+            (&parent, FilterKind::All, "", true),
+            (&parent, FilterKind::All, "folder", false),
+            (&video, FilterKind::All, "trip", true),
+            (&video, FilterKind::Folders, "trip", false),
+        ] {
+            let name = &entry.display_name;
+            assert_eq!(
+                is_shown(entry, chip, query),
+                shown,
+                "{name} {chip:?} {query}"
+            );
+        }
+    }
 }

@@ -213,7 +213,8 @@ impl Shortcuts {
         {
             return glib::Propagation::Stop;
         }
-        if in_text {
+        // A text field has no use for a function key.
+        if in_text && !is_function_key(keyval) {
             return glib::Propagation::Proceed;
         }
         if keyval == gtk::gdk::Key::Escape && close_open_popovers(&self.popovers) {
@@ -228,6 +229,25 @@ impl Shortcuts {
             glib::Propagation::Proceed
         }
     }
+}
+
+fn is_function_key(keyval: gtk::gdk::Key) -> bool {
+    use gtk::gdk::Key;
+    matches!(
+        keyval,
+        Key::F1
+            | Key::F2
+            | Key::F3
+            | Key::F4
+            | Key::F5
+            | Key::F6
+            | Key::F7
+            | Key::F8
+            | Key::F9
+            | Key::F10
+            | Key::F11
+            | Key::F12
+    )
 }
 
 /// Pop down every open menu in `popovers`; `true` when one was open.
@@ -309,8 +329,17 @@ fn dispatch_video_shortcut(
             "seek-backward" => tv.seek_by(-SEEK_SHORT_SECS),
             "seek-forward-long" => tv.seek_by(SEEK_LONG_SECS),
             "seek-backward-long" => tv.seek_by(-SEEK_LONG_SECS),
-            "volume-up" => tv.set_volume(volume + VOLUME_STEP / 100.0),
-            "volume-down" => tv.set_volume(volume - VOLUME_STEP / 100.0),
+            "volume-up" | "volume-down" => {
+                let step = VOLUME_STEP / 100.0;
+                tv.set_volume(if action == "volume-up" {
+                    volume + step
+                } else {
+                    volume - step
+                });
+                if state.muted == Some(true) {
+                    tv.set_muted(false);
+                }
+            }
             "mute" => tv.set_muted(state.muted != Some(true)),
             // Speed and frame steps have no meaning on a TV stream.
             _ => return false,
@@ -327,8 +356,15 @@ fn dispatch_video_shortcut(
         "seek-backward" => mpv.seek(-SEEK_SHORT_SECS),
         "seek-forward-long" => mpv.seek(SEEK_LONG_SECS),
         "seek-backward-long" => mpv.seek(-SEEK_LONG_SECS),
-        "volume-up" => mpv.set_volume((mpv.get_volume() + VOLUME_STEP).min(volume_max)),
-        "volume-down" => mpv.set_volume((mpv.get_volume() - VOLUME_STEP).max(0.0)),
+        // As the slider does, asking for a level asks for sound.
+        "volume-up" => {
+            mpv.set_volume((mpv.get_volume() + VOLUME_STEP).min(volume_max));
+            mpv.set_mute(false);
+        }
+        "volume-down" => {
+            mpv.set_volume((mpv.get_volume() - VOLUME_STEP).max(0.0));
+            mpv.set_mute(false);
+        }
         "mute" => mpv.toggle_mute(),
         "speed-up" => mpv.step_speed(SPEED_STEP, SPEED_MIN, SPEED_MAX),
         "speed-down" => mpv.step_speed(-SPEED_STEP, SPEED_MIN, SPEED_MAX),
@@ -341,12 +377,12 @@ fn dispatch_video_shortcut(
             if count <= 0 {
                 return false;
             }
-            let step = if action.starts_with("chapter-next") {
-                1
-            } else {
-                -1
-            };
-            mpv.set_chapter((mpv.get_current_chapter() + step).clamp(0, count - 1));
+            let current = mpv.get_current_chapter();
+            if action.starts_with("chapter-prev") {
+                mpv.set_chapter((current - 1).max(0));
+            } else if current + 1 < count {
+                mpv.set_chapter(current + 1);
+            }
         }
         "deinterlace" => mpv.set_deinterlace(!mpv.deinterlace()),
         "hwdec" => mpv.set_hwdec(if mpv.get_hwdec() == "no" {

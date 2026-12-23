@@ -59,7 +59,7 @@ impl VideoShell {
             }
             PlayerEvent::PauseChanged(paused) => {
                 self.playing = !paused;
-                self.speech_steps.show_playing(!paused);
+                self.refresh_speech_steps();
                 self.sync_screen_inhibit(root);
                 if !tv {
                     self.controls
@@ -78,6 +78,7 @@ impl VideoShell {
                 // safe with a file loaded: on an empty playlist `idle=no` would
                 // make mpv quit at startup.
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
+                    mpv.follow_keep_open(&self.settings.get_string(keys::KEEP_OPEN));
                     mpv.set_idle(&self.settings.get_string(keys::IDLE_MODE));
                     self.video_transform.reset_for_new_file(mpv);
                     // `EndFile` cleared `playing`, but mpv keeps playing into
@@ -155,6 +156,7 @@ impl VideoShell {
                 self.subtitle_lift.apply();
                 self.tv_follow_loaded();
                 self.tv_catch_up_loaded();
+                self.offer_tv_file();
             }
             PlayerEvent::Buffering(buffering) => {
                 self.buffering = buffering;
@@ -162,6 +164,7 @@ impl VideoShell {
             }
             PlayerEvent::TracksChanged(tracks) => {
                 self.controls.emit(VideoControlsBarInput::SetTracks(tracks));
+                self.refresh_speech_steps();
                 self.tv_follow_tracks();
             }
             PlayerEvent::ChaptersChanged(chapters) => {
@@ -257,6 +260,12 @@ impl VideoShell {
                 }
             }
             _ => {}
+        }
+    }
+
+    fn refresh_speech_steps(&self) {
+        if let Some(mpv) = self.mpv.borrow().as_ref() {
+            self.speech_steps.refresh(mpv);
         }
     }
 
@@ -377,7 +386,8 @@ impl VideoShell {
             .iter()
             .map(|entry| self.stored_urls.stored_url(entry).to_owned())
             .collect();
-        self.load_playlist(&entries, list.start, list.source);
+        let (entries, start) = each_once(entries, list.start);
+        self.load_playlist(&entries, start, list.source);
         self.playlist.emit(VideoBrowserSidebarInput::SetPlaylist {
             paths: entries,
             folder: list.folder,
@@ -622,6 +632,21 @@ impl VideoShell {
         true
     }
 
+    /// Whether a video is open here or on the TV; when none is, say `needed`,
+    /// or why nothing can play.
+    pub(crate) fn holds_media(&self, needed: &str) -> bool {
+        let holds = self.tv.attached().is_some()
+            || self
+                .mpv
+                .borrow()
+                .as_ref()
+                .is_some_and(|mpv| mpv.get_current_file().is_some());
+        if !holds && !self.report_missing_engine() {
+            self.notify(needed);
+        }
+        holds
+    }
+
     /// Queue the chosen files in the video converter (an already-running
     /// instance enqueues them).
     fn send_to_converter(&self, paths: &[String]) {
@@ -712,8 +737,6 @@ impl VideoShell {
     /// is loaded yet, start them. Pushes the updated queue back to the sidebar
     /// (which reveals Playlist mode).
     fn enqueue_paths(&mut self, paths: &[String]) {
-        // The queue holds each file once, as "Play Next" keeps it: a second
-        // copy would make remove and play act on the first one.
         let mut seen: std::collections::HashSet<&str> =
             self.playlist_paths.iter().map(String::as_str).collect();
         let paths: Vec<String> = paths
@@ -1115,6 +1138,19 @@ pub(super) fn seek_target_secs(frac: f64, duration: f64) -> Option<f64> {
 /// instead of reloading).
 fn is_same_playlist(incoming: &[String], loaded: &[String]) -> bool {
     incoming == loaded
+}
+
+/// `entries` with each file once, and where the one at `start` is among them:
+/// the queue is keyed by path, so removing or playing a second copy would act
+/// on the first.
+fn each_once(mut entries: Vec<String>, start: usize) -> (Vec<String>, usize) {
+    let chosen = entries.get(start).cloned();
+    let mut seen = std::collections::HashSet::new();
+    entries.retain(|entry| seen.insert(entry.clone()));
+    let start = chosen
+        .and_then(|chosen| playlist_index_of(&entries, &chosen))
+        .unwrap_or(0);
+    (entries, start)
 }
 
 /// Index of `target` within the tracked mpv playlist, if present.
