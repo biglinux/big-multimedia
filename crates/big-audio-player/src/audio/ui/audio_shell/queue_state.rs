@@ -119,6 +119,24 @@ impl AudioShell {
         self.commit_queue();
     }
 
+    /// Make the queued songs of the removed records `ids` files outside the
+    /// library, which a later scan can import again.
+    pub(super) fn forget_records(&mut self, ids: &HashSet<i64>) {
+        let outside = |track: &Track| Track {
+            id: 0,
+            rating: 0,
+            play_count: 0,
+            last_played: None,
+            ..track.clone()
+        };
+        for track in self.queued_tracks_mut().filter(|t| ids.contains(&t.id)) {
+            *track = outside(track);
+        }
+        self.music_history
+            .update(|track| ids.contains(&track.id).then(|| outside(track)));
+        self.commit_queue();
+    }
+
     /// Play the queue's current entry, on the TV while it has the transport.
     pub(super) fn play_current(&mut self) {
         let status = self.status_for_chosen();

@@ -42,6 +42,11 @@ impl AudioShell {
                 }
             }
             AudioShellInput::QueuedSongsImported(songs) => self.adopt_library_songs(songs),
+            AudioShellInput::RecordsRemoved(ids) => {
+                self.forget_records(&ids);
+                self.rebuild_library_tree(&sender);
+                self.refresh_playlist_dialog_entries(&sender);
+            }
             AudioShellInput::ShowPreferences => {
                 if let Some(window) = self.notice.widget().root().and_downcast::<gtk::Window>() {
                     let (taskbar_input, tray_input, volume_input, appearance_input) = (
@@ -208,9 +213,6 @@ impl AudioShell {
                 self.tell_playlists(Some(i18n(
                     "Playlists could not be opened. Please try again.",
                 )));
-            }
-            AudioShellInput::RefreshPlaylists => {
-                self.refresh_playlist_dialog_entries(&sender);
             }
             AudioShellInput::AddToPlaylistResolved {
                 track_ids,

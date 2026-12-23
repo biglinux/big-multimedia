@@ -12,6 +12,8 @@ pub enum AudioShellInput {
     StartNewQueue,
     /// The library's records of songs queued before a scan found them.
     QueuedSongsImported(Vec<Track>),
+    /// The library no longer holds the records with these ids.
+    RecordsRemoved(std::collections::HashSet<i64>),
     RetryQueueSave,
     /// The library id (0 for an external file) and path of each file deleted or
     /// trashed off the main loop.
@@ -123,7 +125,6 @@ pub enum AudioShellInput {
     /// The playlist picker could not read its data.
     PlaylistReadFailed,
     /// Reload playlist dialog data after any playlist DB change.
-    RefreshPlaylists,
     /// Edited tags were written to the file and the library: what the file
     /// holds now.
     TagsWritten(Box<Track>),

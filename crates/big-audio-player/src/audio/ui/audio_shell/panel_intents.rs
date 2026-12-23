@@ -58,11 +58,10 @@ impl AudioShell {
                 {
                     let input = sender.input_sender().clone();
                     let queue = self.queue_persistence.clone();
-                    let changed = move || {
-                        let _ = input.send(AudioShellInput::RebuildLibraryTree);
-                        let _ = input.send(AudioShellInput::RefreshPlaylists);
+                    let removed = move |ids| {
+                        let _ = input.send(AudioShellInput::RecordsRemoved(ids));
                     };
-                    super::super::unavailable_dialog::show(&parent, db, changed, move || {
+                    super::super::unavailable_dialog::show(&parent, db, removed, move || {
                         queue.unsaved()
                     });
                 }

@@ -893,6 +893,8 @@ fn scanned_song_is_the_queued_one() {
     journey.send(AudioShellInput::LibraryScanFinished(scan));
     journey.wait("library record", |shell| shell.queue.tracks()[0].id == id);
     queries::delete_track(&db.lock().unwrap(), id).unwrap();
+    journey.send(AudioShellInput::RecordsRemoved([id].into()));
+    assert_eq!(journey.shell(|shell| shell.queue.tracks()[0].id), 0);
 }
 
 /// Guards: recovery: a saved queue that cannot be read is given up only when

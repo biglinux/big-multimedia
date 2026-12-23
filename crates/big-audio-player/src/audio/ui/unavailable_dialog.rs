@@ -8,6 +8,7 @@ use crate::i18n::{i18n, ni18n};
 use adw::prelude::*;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::{
     Arc,
@@ -33,7 +34,8 @@ struct View {
     next: glib::WeakRef<gtk::Button>,
     remove: glib::WeakRef<gtk::Button>,
     parent: glib::WeakRef<gtk::Window>,
-    changed: Rc<dyn Fn()>,
+    /// Gets the ids of the records removed.
+    removed: Rc<dyn Fn(HashSet<i64>)>,
     queue_unsaved: Rc<dyn Fn() -> bool>,
 }
 
@@ -42,7 +44,7 @@ struct View {
 pub(super) fn show(
     parent: &gtk::Window,
     db: DbHandle,
-    on_changed: impl Fn() + 'static,
+    on_removed: impl Fn(HashSet<i64>) + 'static,
     queue_unsaved: impl Fn() -> bool + 'static,
 ) {
     let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
@@ -114,7 +116,7 @@ pub(super) fn show(
         next: next.downgrade(),
         remove: remove.downgrade(),
         parent: parent.downgrade(),
-        changed: Rc::new(on_changed),
+        removed: Rc::new(on_removed),
         queue_unsaved: Rc::new(queue_unsaved),
     };
     let v = view.clone();
@@ -299,6 +301,7 @@ impl View {
             let db = view.db.clone();
             let cancel = view.cancel.clone();
             let selected = selected.clone();
+            let ids = selected.iter().map(|item| item.track.id).collect();
             let view = view.clone();
             crate::settings::acknowledged_task(
                 false,
@@ -308,7 +311,7 @@ impl View {
                 },
                 move |result| {
                     if result.is_ok() {
-                        (view.changed)();
+                        (view.removed)(ids);
                     }
                     if view.cancel.load(Ordering::Acquire) {
                         return;
@@ -472,7 +475,7 @@ mod tests {
             tracks.len()
         };
 
-        show(&window.clone().upcast(), db.clone(), || {}, || false);
+        show(&window.clone().upcast(), db.clone(), |_| {}, || false);
         settle();
         check_all();
         press("Remove Selected Records");
