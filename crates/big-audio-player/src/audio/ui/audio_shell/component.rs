@@ -420,6 +420,16 @@ impl Component for AudioShell {
                     crate::audio::keybindings::SHORTCUTS,
                     crate::audio::keybindings::CATEGORIES,
                     crate::audio::keybindings::category_description,
+                    {
+                        let window = win.downgrade();
+                        move || {
+                            if let Some(app) =
+                                window.upgrade().and_then(|window| window.application())
+                            {
+                                crate::audio::app::install_audio_accels(&app);
+                            }
+                        }
+                    },
                 );
             });
         }

@@ -260,7 +260,8 @@ impl Application {
     }
 }
 
-/// Install the audio player's configured GTK accelerators on the supplied app.
+/// Install the audio player's configured GTK accelerators on the supplied app,
+/// which menu labels follow; again after each rebind.
 ///
 /// Standalone startup calls this through [`Application`]; `big-host` modules
 /// call it during embed boot because they reuse the host `gtk::Application`.
