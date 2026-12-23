@@ -183,6 +183,8 @@ pub struct AudioShell {
     tray: Option<big_media_app::tray::Tray>,
     /// Duration of the loaded track (seek-percent → seconds conversion).
     duration_secs: f64,
+    /// Whether the loaded song has counted as a play yet.
+    play_count: engine::PlayCount,
     /// Whether visual trim mode is active.
     trim_active: bool,
     /// Sorted display ranges currently selected in trim mode.

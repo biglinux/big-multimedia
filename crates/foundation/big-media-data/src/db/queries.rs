@@ -121,6 +121,21 @@ pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
     Ok(id)
 }
 
+/// Add one play, now, to the track at `file_path`; a song outside the library
+/// has none to add to.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
+pub fn count_play(conn: &Connection, file_path: &str) -> crate::Result<()> {
+    conn.execute(
+        "UPDATE tracks SET play_count = play_count + 1, last_played = strftime('%s', 'now')
+         WHERE file_path = ?1",
+        params![file_path],
+    )?;
+    Ok(())
+}
+
 /// Delete the track with `track_id`.
 ///
 /// # Errors

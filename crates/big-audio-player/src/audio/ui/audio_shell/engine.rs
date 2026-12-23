@@ -1,7 +1,49 @@
 use super::playback::volume_indicator;
 use super::*;
 
+/// How far the loaded song is from counting as a play: half of it has to go
+/// by, so one resumed in its second half was counted before.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum PlayCount {
+    #[default]
+    Loaded,
+    InFirstHalf,
+    Counted,
+}
+
+impl PlayCount {
+    /// Whether the song at `position` counts now; once until it loads again.
+    fn counts_at(&mut self, position: f64, duration: f64) -> bool {
+        match self {
+            Self::Loaded if position < duration / 2.0 => *self = Self::InFirstHalf,
+            Self::InFirstHalf if position >= duration / 2.0 => {
+                *self = Self::Counted;
+                return true;
+            }
+            Self::Loaded | Self::InFirstHalf | Self::Counted => {}
+        }
+        false
+    }
+}
+
 impl AudioShell {
+    /// Add a play to the song in the library, off the main loop.
+    fn count_play(&self) {
+        let Some(db) = self.db.clone() else {
+            return;
+        };
+        let path = self.current_file.clone();
+        gio::spawn_blocking(move || {
+            let counted = db
+                .lock()
+                .map_err(|_| "the library is locked".to_owned())
+                .and_then(|conn| queries::count_play(&conn, &path).map_err(|e| e.to_string()));
+            if let Err(error) = counted {
+                log::warn!("a play was not counted: {error}");
+            }
+        });
+    }
+
     pub(super) fn handle_player_event(
         &mut self,
         event: PlayerEvent,
@@ -80,6 +122,13 @@ impl AudioShell {
                 self.sync_now_playing();
             }
             PlayerEvent::PositionChanged(secs) => {
+                if self.is_playing
+                    && !self.is_stream
+                    && !self.trim_active
+                    && self.play_count.counts_at(secs, self.duration_secs)
+                {
+                    self.count_play();
+                }
                 *self
                     .mpris_state
                     .position
@@ -150,6 +199,7 @@ impl AudioShell {
             }
             PlayerEvent::FileLoaded(_) => {
                 self.failed_loads = 0;
+                self.play_count = PlayCount::Loaded;
                 if self.is_stream {
                     self.radio_retry.connected(std::time::Instant::now());
                 }
@@ -256,4 +306,24 @@ pub(super) fn build_mpv_backend(
     });
 
     Ok(Arc::new(mpv))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PlayCount;
+
+    #[test]
+    fn a_play_counts_once_past_half() {
+        let counted = |positions: &[f64]| {
+            let mut play = PlayCount::default();
+            positions
+                .iter()
+                .filter(|&&position| play.counts_at(position, 100.0))
+                .count()
+        };
+        assert_eq!(counted(&[0.0, 49.0]), 0);
+        assert_eq!(counted(&[0.0, 50.0, 10.0, 60.0, 100.0]), 1);
+        assert_eq!(counted(&[70.0, 90.0]), 0);
+        assert_eq!(counted(&[70.0, 5.0, 60.0]), 1);
+    }
 }
