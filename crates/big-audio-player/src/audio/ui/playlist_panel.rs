@@ -53,12 +53,10 @@ fn is_current_indicator_identity_match(
     has_current_track_identity && is_same_track_identity
 }
 
-fn scroll_target_position(track_count: usize, current_index: usize) -> Option<u32> {
-    if track_count == 0 {
-        None
-    } else {
-        Some((current_index + 3).min(track_count.saturating_sub(1)) as u32)
-    }
+/// The row to bring on screen before the playing one when the list scrolls
+/// down to it, so what comes next shows too.
+fn look_ahead(track_count: u32, playing: u32) -> u32 {
+    playing.saturating_add(3).min(track_count.saturating_sub(1))
 }
 
 fn insert_tracks_position(requested_position: usize, existing_count: u32) -> u32 {
@@ -173,7 +171,7 @@ pub enum PlaylistPanelInput {
         /// How it plays; `Stopped` shows no marker.
         playback: PlaybackStatus,
     },
-    /// Scroll the current row into view (+3 look-ahead), deferred to idle.
+    /// Scroll the current row into view, unless it is.
     ScrollToCurrent {
         /// Current index to scroll to.
         idx: usize,
@@ -349,14 +347,23 @@ impl PlaylistPanel {
         playlist_track_objects(tracks)
     }
 
-    /// Scroll the current row into view, three rows ahead. The selection is
-    /// the person's: Delete acts on it, so it never moves to what plays.
+    /// Scroll the current row into view, unless it is. The selection is the
+    /// person's: Delete acts on it, so it never moves to what plays.
     fn scroll_to(&self, idx: usize) {
-        let count = self.store.n_items() as usize;
-        let Some(target) = scroll_target_position(count, idx) else {
+        let view = &self.list.view;
+        let playing = idx as u32;
+        let Some(row) = view.item_rect(playing) else {
             return;
         };
-        self.list.view.scroll_to(target, gtk::ListScrollFlags::NONE);
+        let below = row.y() + row.height() > view.height() as f32;
+        if row.y() >= 0.0 && below {
+            view.scroll_to(
+                look_ahead(self.store.n_items(), playing),
+                gtk::ListScrollFlags::NONE,
+            );
+        }
+        // Moves nothing when the rows ahead left it on screen.
+        view.scroll_to(playing, gtk::ListScrollFlags::NONE);
     }
 
     /// Show `tracks`, replacing only the rows that differ, so GTK keeps the
@@ -836,8 +843,8 @@ fn on_list_event(
 #[cfg(test)]
 mod tests {
     use super::{
-        insert_tracks_position, is_current_indicator_identity_match, playlist_header_label,
-        scroll_target_position, shared_ends, should_refresh_empty_placeholder,
+        insert_tracks_position, is_current_indicator_identity_match, look_ahead,
+        playlist_header_label, shared_ends, should_refresh_empty_placeholder,
         should_remove_queue_row,
     };
     #[cfg(not(miri))]
@@ -909,9 +916,8 @@ mod tests {
 
     #[test]
     fn scroll_target_looks_three_rows_ahead() {
-        assert_eq!(scroll_target_position(0, 2), None);
-        assert_eq!(scroll_target_position(10, 2), Some(5));
-        assert_eq!(scroll_target_position(4, 2), Some(3));
+        assert_eq!(look_ahead(10, 2), 5);
+        assert_eq!(look_ahead(4, 2), 3);
     }
 
     #[test]
