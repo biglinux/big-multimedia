@@ -657,7 +657,11 @@ mod tests {
         let export = big_media_data::background::track_operation();
         let question = asked(&window).unwrap();
         press(question.upcast_ref(), "Continue Without Saved Changes");
-        iterate_until(|| asked(&window).is_some_and(|dialog| dialog != question));
+        // The kit asks again with the same dialog, so its words tell them apart.
+        iterate_until(|| {
+            asked(&window)
+                .is_some_and(|dialog| dialog.heading().as_deref() == Some("Finishing Pending Work"))
+        });
         asked(&window).unwrap().close();
         iterate_until(|| window.visible_dialog().is_none());
         drop(export);
