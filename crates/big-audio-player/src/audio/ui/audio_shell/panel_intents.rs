@@ -336,26 +336,11 @@ impl AudioShell {
             .collect();
         let input = sender.input_sender().clone();
         spawn_blocking_result(
-            move || {
-                let mut deleted = Vec::with_capacity(targets.len());
-                for (id, path) in targets {
-                    let removed = if permanent {
-                        std::fs::remove_file(big_media_engines::url::media_path(&path)).is_ok()
-                    } else {
-                        big_media_runtime::media::playlist::trash_file(
-                            &big_media_engines::url::media_path(&path),
-                        )
-                        .is_ok()
-                    };
-                    if removed {
-                        deleted.push((id, path));
-                    } else {
-                        log::warn!("failed to delete from storage: {path}");
-                    }
+            move || delete_files(targets, permanent),
+            move |(deleted, kept)| {
+                if let Some(message) = kept_files_text(&kept) {
+                    let _ = input.send(AudioShellInput::Notify(message));
                 }
-                deleted
-            },
-            move |deleted| {
                 let _ = input.send(AudioShellInput::TracksDeletedFromStorage(deleted));
             },
         );
@@ -485,6 +470,45 @@ impl AudioShell {
     }
 }
 
+/// Delete each `(id, path)` file, or move it to the trash: those that went, and
+/// the paths of those that stayed.
+fn delete_files(files: Vec<(i64, String)>, permanent: bool) -> (Vec<(i64, String)>, Vec<String>) {
+    let mut deleted = Vec::with_capacity(files.len());
+    let mut kept = Vec::new();
+    for (id, path) in files {
+        let file = big_media_engines::url::media_path(&path);
+        let removed = if permanent {
+            std::fs::remove_file(&file).map_err(big_media_runtime::Error::from)
+        } else {
+            big_media_runtime::media::playlist::trash_file(&file)
+        };
+        match removed {
+            Ok(()) => deleted.push((id, path)),
+            Err(error) => {
+                log::warn!("failed to delete from storage: {path}: {error}");
+                kept.push(path);
+            }
+        }
+    }
+    (deleted, kept)
+}
+
+/// What the person is told about the files that could not be deleted.
+fn kept_files_text(kept: &[String]) -> Option<String> {
+    let name = big_media_engines::url::media_path(kept.first()?)
+        .file_name()
+        .map_or_default(|name| name.to_string_lossy().into_owned());
+    Some(
+        ni18n(
+            "“{name}” could not be deleted. Check the permissions of its folder.",
+            "{count} files could not be deleted, such as “{name}”. Check the permissions of their folders.",
+            kept.len() as u64,
+        )
+        .replace("{count}", &kept.len().to_string())
+        .replace("{name}", &name),
+    )
+}
+
 /// Drops every queue entry whose file was deleted and returns the library ids to
 /// forget, with the current entry if it went. Entries match by path, because
 /// files opened from outside the library all share id 0.
@@ -538,7 +562,7 @@ fn episode_destinations(
 
 #[cfg(test)]
 mod tests {
-    use super::{episode_destinations, remove_deleted_files};
+    use super::{delete_files, episode_destinations, kept_files_text, remove_deleted_files};
     use crate::db::models::Track;
     use crate::player::queue::PlayQueue;
 
@@ -583,6 +607,28 @@ mod tests {
 
         assert_eq!(paths(&queue), ["/downloads/first.mp3"]);
         assert_eq!(ids, [7]);
+    }
+
+    #[test]
+    fn file_that_stays_is_named() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = tempfile::tempdir().unwrap();
+        let locked = dir.path().join("locked");
+        std::fs::create_dir(&locked).unwrap();
+        let path = |file: std::path::PathBuf| file.to_str().unwrap().to_owned();
+        let stays = path(locked.join("stays.mp3"));
+        let goes = path(dir.path().join("goes.mp3"));
+        for file in [&stays, &goes] {
+            std::fs::write(file, b"x").unwrap();
+        }
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let (deleted, kept) = delete_files(vec![(1, stays.clone()), (2, goes.clone())], true);
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+        assert_eq!(deleted, [(2, goes)]);
+        assert_eq!(kept, [stays]);
+        assert!(kept_files_text(&kept).unwrap().contains("“stays.mp3”"));
+        assert_eq!(kept_files_text(&[]), None);
     }
 
     /// File names chosen in `dir` for episodes at `urls`.
