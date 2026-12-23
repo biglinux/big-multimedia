@@ -78,6 +78,7 @@ impl VideoShell {
                 // safe with a file loaded: on an empty playlist `idle=no` would
                 // make mpv quit at startup.
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
+                    mpv.follow_keep_open(&self.settings.get_string(keys::KEEP_OPEN));
                     mpv.set_idle(&self.settings.get_string(keys::IDLE_MODE));
                     self.video_transform.reset_for_new_file(mpv);
                     // `EndFile` cleared `playing`, but mpv keeps playing into
