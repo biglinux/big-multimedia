@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:21-0300\n"
+"POT-Creation-Date: 2026-12-23 10:00-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -235,6 +235,26 @@ msgstr "Ano"
 msgid "Format"
 msgstr "Formato"
 
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Artist"
+msgstr "Artista desconhecido"
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Album"
+msgstr "Álbum desconhecido"
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Genre"
+msgstr "Gênero desconhecido"
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Year"
+msgstr "Ano desconhecido"
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Format"
+msgstr "Formato desconhecido"
+
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
 msgstr "Músicas"
@@ -256,16 +276,16 @@ msgid "Year → Album"
 msgstr "Ano → Álbum"
 
 #: crates/big-audio-player/src/audio/library_query.rs
-msgid "All Tracks"
-msgstr "Todas as faixas"
-
-#: crates/big-audio-player/src/audio/library_query.rs
 #: crates/big-audio-player/src/audio/ui/library_tree.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation_tests.rs
 #: crates/ui/media/big-player-ui/src/browser_node.rs
 msgid "Various Artists"
 msgstr "Vários artistas"
+
+#: crates/big-audio-player/src/audio/library_query.rs
+msgid "All Tracks"
+msgstr "Todas as faixas"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Same Volume Across Songs"
@@ -577,6 +597,11 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "Nenhuma faixa local em reprodução"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Recording was not saved"
+msgstr "A gravação não foi salva"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -892,14 +917,6 @@ msgstr ""
 "Não há pasta Músicas nem a pasta Meus arquivos para salvar as gravações."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording was not saved"
-msgstr "A gravação não foi salva"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording to"
-msgstr "Gravando em"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
 msgstr "Este podcast não tem episódios para tocar."
 
@@ -916,6 +933,10 @@ msgstr "O podcast é maior que {} MB."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
 msgstr "Este podcast está em um formato que o reprodutor não consegue ler."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Recording to"
+msgstr "Gravando em"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording Saved"
@@ -2299,6 +2320,10 @@ msgstr[0] "{} canal"
 msgstr[1] "{} canais"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
+msgid "Favorites"
+msgstr "Favoritos"
+
+#: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "Ungrouped"
 msgstr "Sem grupo"
@@ -2321,12 +2346,11 @@ msgstr "Pesquisar canais"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
-"Some provider passwords are kept only until the player closes because your "
-"keyring could not be reached. Unlock your keyring, then reload the channels."
+"Some provider passwords are still in a plain text file. Unlock your keyring, "
+"then reload the channels."
 msgstr ""
-"Algumas senhas de provedores só ficam guardadas até o reprodutor fechar, "
-"porque não foi possível abrir seu chaveiro. Desbloqueie o chaveiro e "
-"atualize os canais."
+"Algumas senhas de provedores ainda estão em um arquivo de texto simples. "
+"Desbloqueie seu chaveiro e recarregue os canais."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -2448,6 +2472,14 @@ msgstr ""
 "janela para tentar de novo."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The server address holds a username and password, saved in a plain text "
+"file. This program cannot keep them in your keyring."
+msgstr ""
+"O endereço do servidor contém um usuário e uma senha, salvos em um arquivo "
+"de texto simples. Este programa não consegue guardá-los no seu chaveiro."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
 msgstr "Editar"
 
@@ -2463,6 +2495,14 @@ msgstr "Provedor IPTV"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Saving the password in your keyring…"
 msgstr "Salvando a senha no seu chaveiro…"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Your keyring cannot hold an address or password this long, so nothing was "
+"saved."
+msgstr ""
+"Seu chaveiro não comporta um endereço ou uma senha tão longos, então nada "
+"foi salvo."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -2537,6 +2577,26 @@ msgstr "User-Agent"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Referer"
 msgstr "Referer"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The address still shows *** in place of the username and password. Type the "
+"whole address again."
+msgstr ""
+"O endereço ainda mostra *** no lugar do usuário e da senha. Digite o "
+"endereço completo de novo."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type a full web address, starting with http:// or https://."
+msgstr "Digite um endereço web completo, começando com http:// ou https://."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"This program cannot keep a username and password written in the server "
+"address. Take them out, then save."
+msgstr ""
+"Este programa não consegue guardar um usuário e uma senha escritos no "
+"endereço do servidor. Retire-os e salve."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -6330,6 +6390,38 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Some provider passwords are still in a plain text file, because your "
+#~ "keyring could not be opened. Unlock your keyring, then reload the "
+#~ "channels."
+#~ msgstr ""
+#~ "Algumas senhas de provedores ainda estão em um arquivo de texto simples, "
+#~ "porque não foi possível abrir seu chaveiro. Desbloqueie o chaveiro e "
+#~ "recarregue os canais."
+
+#~ msgid ""
+#~ "The server address holds a username and password that are not in your "
+#~ "keyring. Edit the provider to move them out."
+#~ msgstr ""
+#~ "O endereço do servidor contém um usuário e uma senha que não estão no seu "
+#~ "chaveiro. Edite o provedor para tirá-los de lá."
+
+#~ msgid ""
+#~ "Take the username and password out of the server address and type them in "
+#~ "their own fields."
+#~ msgstr ""
+#~ "Tire o usuário e a senha do endereço do servidor e digite-os nos campos "
+#~ "próprios."
+
+#~ msgid ""
+#~ "Some provider passwords are kept only until the player closes because "
+#~ "your keyring could not be reached. Unlock your keyring, then reload the "
+#~ "channels."
+#~ msgstr ""
+#~ "Algumas senhas de provedores só ficam guardadas até o reprodutor fechar, "
+#~ "porque não foi possível abrir seu chaveiro. Desbloqueie o chaveiro e "
+#~ "atualize os canais."
 
 #~ msgid "Clearer Voice"
 #~ msgstr "Voz mais clara"

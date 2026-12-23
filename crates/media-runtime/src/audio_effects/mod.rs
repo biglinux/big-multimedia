@@ -10,7 +10,6 @@ use big_player_ui::audio_preferences::PlayerAudioPreferenceActions;
 use crate::i18n::{i18n, pi18n};
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::keys;
-use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
 
 mod equalizer;
 mod response_curve;
@@ -29,6 +28,15 @@ pub fn parse_eq_bands(eq_str: &str) -> [f64; 10] {
     )
 }
 
+/// The filter gains that make a converted video sound as the saved bands `text`
+/// do here. The converter takes no gain past ±12 dB, which only steep curves
+/// need.
+#[must_use]
+pub fn job_gains(text: &str) -> [f64; 10] {
+    big_audio_effects::equalizer::filter_gains(&parse_eq_bands(text))
+        .map(|gain| gain.clamp(-12.0, 12.0))
+}
+
 pub(crate) use big_audio_effects::equalizer::EQ_BAND_LABELS as EQ_LABELS;
 
 #[must_use]
@@ -44,18 +52,13 @@ pub fn rebuild_filters(
     let nr_strength = settings.noise_strength();
     let nr_model = settings.get_int(keys::NOISE_MODEL);
 
-    let eq: Vec<(f64, f64)> = EQ_BAND_FREQUENCIES_F64
-        .iter()
-        .zip(eq_gains.iter())
-        .map(|(&f, &g)| (f, g))
-        .collect();
     mpv.apply_audio_effects(&crate::player::mpv_backend::AudioEffects {
         normalize: settings.get_bool(keys::AUDIO_NORMALIZE),
         nr_strength,
         nr_model,
         nr_mono: settings.get_bool(keys::NOISE_MONO),
         nr_voice_only: settings.noise_voice_only(),
-        eq_bands: &eq,
+        eq_points: *eq_gains,
     });
 }
 

@@ -28,6 +28,11 @@ use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
 /// Logo pixel size in the channel list.
 const LOGO_PX: i32 = 40;
 
+/// Row tag: a channel in its own group.
+const TAG_CHANNEL: u32 = 0;
+/// Row tag: a channel in the favorites, listed in its own group too.
+const TAG_FAVORITE: u32 = 1;
+
 /// Grouped channel list widget plus the state needed to re-splice it on filter
 /// or channel-set changes. Owned by the component; not a relm4 component itself.
 pub struct ChannelListView {
@@ -91,7 +96,9 @@ impl ChannelListView {
                     &["flat", "circular"],
                 );
                 favorite_button.set_valign(gtk::Align::Center);
-                if !starrable.get() || big_media_engines::url::redact_url(&url) != url {
+                // A star saved by an older build can still be taken off.
+                let secret = !starrable.get() || big_media_engines::url::redact_url(&url) != url;
+                if secret && !is_favorite {
                     favorite_button.set_sensitive(false);
                     favorite_button.set_tooltip_text(Some(&i18n(
                         "This channel's address holds the provider's password, so it cannot be a favorite.",
@@ -194,12 +201,13 @@ impl ChannelListView {
         let user_agent = self.user_agent.borrow().clone();
         let referer = self.referer.borrow().clone();
         let mut rows = Vec::new();
-        for (group_name, list) in group_channels(&filtered) {
+        let sections = channel_sections(&filtered, &self.favorites.borrow());
+        for (group_name, list, tag) in sections {
             let subtitle = ni18n("{} channel", "{} channels", list.len() as u64)
                 .replace("{}", &list.len().to_string());
             rows.push(MediaRow::header(format!("{group_name}  ·  {subtitle}")));
             for ch in list {
-                rows.push(channel_row(ch, &user_agent, &referer));
+                rows.push(channel_row(ch, tag, &user_agent, &referer));
             }
         }
         self.view.set_items(rows);
@@ -208,7 +216,7 @@ impl ChannelListView {
 
 /// One channel row: title/group, a remote logo (initials fallback) fetched
 /// off-thread for visible rows only, keyed on the channel URL for activation.
-fn channel_row(channel: &IptvChannel, user_agent: &str, referer: &str) -> MediaRow {
+fn channel_row(channel: &IptvChannel, tag: u32, user_agent: &str, referer: &str) -> MediaRow {
     let image = if channel.logo.is_empty() {
         RowImage::Icon {
             name: "video-x-generic-symbolic".to_owned(),
@@ -232,8 +240,24 @@ fn channel_row(channel: &IptvChannel, user_agent: &str, referer: &str) -> MediaR
         header: None,
         favicon: String::new(),
         group: channel.group.clone(),
-        tag: 0,
+        tag,
     }
+}
+
+/// The sections of the list, each a title, its channels and their row tag: the
+/// favorites first when there are any, then every group.
+fn channel_sections<'a>(
+    filtered: &[&'a IptvChannel],
+    favorites: &IptvFavorites,
+) -> Vec<(String, Vec<&'a IptvChannel>, u32)> {
+    let starred = filtered.iter().copied();
+    let starred: Vec<_> = starred.filter(|ch| favorites.contains(&ch.url)).collect();
+    let favorites = (!starred.is_empty()).then(|| (i18n("Favorites"), starred, TAG_FAVORITE));
+    let groups = group_channels(filtered).into_iter();
+    favorites
+        .into_iter()
+        .chain(groups.map(|(name, list)| (name, list, TAG_CHANNEL)))
+        .collect()
 }
 
 /// Group filtered channels by `group-title`, preserving first-seen order;
@@ -259,5 +283,40 @@ fn star_icon(is_favorite: bool) -> &'static str {
         "starred-symbolic"
     } else {
         "non-starred-symbolic"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn favorites_come_first_and_stay_in_their_group() {
+        let channel = |name: &str, group: &str| IptvChannel {
+            name: name.to_owned(),
+            url: format!("http://tv/{name}"),
+            group: group.to_owned(),
+            ..IptvChannel::default()
+        };
+        let channels = [
+            channel("one", "News"),
+            channel("two", "Sport"),
+            channel("three", "News"),
+        ];
+        let listed: Vec<&IptvChannel> = channels.iter().collect();
+        let shown = |favorites: &IptvFavorites| -> Vec<Vec<String>> {
+            channel_sections(&listed, favorites)
+                .into_iter()
+                .map(|(_, list, _)| list.iter().map(|ch| ch.name.clone()).collect())
+                .collect()
+        };
+        let mut favorites = IptvFavorites::default();
+        assert_eq!(shown(&favorites), [vec!["one", "three"], vec!["two"]]);
+        favorites.toggle_in_memory("http://tv/two");
+        favorites.toggle_in_memory("http://tv/elsewhere");
+        assert_eq!(
+            shown(&favorites),
+            [vec!["two"], vec!["one", "three"], vec!["two"]]
+        );
     }
 }

@@ -3,6 +3,9 @@
 //! The shell runs these off the read-only DB connection and queues the tracks
 //! of an activated node.
 
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
+
 use crate::audio::browser_node::BrowserNodeKind;
 use crate::audio::library_grouping::{GroupBy, LibraryGrouping};
 use crate::audio::ui::library_tree::{LibraryTreeNode, LibraryTreeSnapshot};
@@ -44,18 +47,16 @@ pub(crate) fn query_tracks_for_node(
     match node_kind {
         BrowserNodeKind::All => queries::get_library_tracks(conn, &[], filter_text, age_secs),
         BrowserNodeKind::VariousArtists => {
-            let compilations = queries::get_compilation_albums(conn, filter_text, &[], age_secs)?;
-            let mut tracks = Vec::new();
-            for (album, _) in &compilations {
-                let filters = [("album", album.as_str())];
-                tracks.append(&mut queries::get_library_tracks(
-                    conn,
-                    &filters,
-                    filter_text,
-                    age_secs,
-                )?);
-            }
-            Ok(tracks)
+            let tracks = queries::get_library_tracks(conn, &[], filter_text, age_secs)?;
+            let compilations = compilations(&tracks).into_iter();
+            Ok(compilations.flat_map(|(_, songs)| songs).cloned().collect())
+        }
+        // An artist's own album may have the title of a compilation.
+        BrowserNodeKind::Album if node_secondary == i18n("Various Artists") => {
+            let album = [("album", node_key)];
+            let tracks = queries::get_library_tracks(conn, &album, filter_text, age_secs)?;
+            let compilations = compilations(&tracks).into_iter();
+            Ok(compilations.flat_map(|(_, songs)| songs).cloned().collect())
         }
         BrowserNodeKind::Divider | BrowserNodeKind::Station | BrowserNodeKind::Folder => {
             Ok(Vec::new())
@@ -94,6 +95,61 @@ pub(crate) fn query_tracks_for_node(
 /// Joins the `column:value` filters of a group node's ancestors in its
 /// `secondary`: the ASCII unit separator, which tag text does not use.
 const PARENT_FILTER_SEPARATOR: char = '\u{1f}';
+
+/// The albums of several artists among `tracks`, by title, each with its songs
+/// in their incoming order: those whose album artist says so, and those of one
+/// folder that name several artists and no album artist. A title two artists
+/// share is not one.
+fn compilations(tracks: &[Track]) -> Vec<(&str, Vec<&Track>)> {
+    let various = [
+        "various artists",
+        "various",
+        "va",
+        "v.a.",
+        &i18n("Various Artists").to_lowercase(),
+    ];
+    let album_artist = |track: &Track| {
+        let name = track.album_artist.as_deref().unwrap_or_default();
+        name.trim().to_lowercase()
+    };
+    let mut albums: HashMap<&str, Vec<&Track>> = HashMap::new();
+    for track in tracks {
+        if let Some(album) = track.album.as_deref().filter(|album| !album.is_empty()) {
+            albums.entry(album).or_default().push(track);
+        }
+    }
+    let mut compilations: Vec<_> = albums
+        .into_iter()
+        .filter_map(|(album, mut songs)| {
+            let mut artists: HashMap<Option<&Path>, HashSet<&str>> = HashMap::new();
+            for song in songs.iter().filter(|song| album_artist(song).is_empty()) {
+                artists
+                    .entry(Path::new(&song.file_path).parent())
+                    .or_default()
+                    .insert(song.artist.as_deref().unwrap_or_default());
+            }
+            songs.retain(|song| {
+                let name = album_artist(song);
+                various.contains(&name.as_str())
+                    || name.is_empty() && artists[&Path::new(&song.file_path).parent()].len() > 1
+            });
+            (!songs.is_empty()).then_some((album, songs))
+        })
+        .collect();
+    compilations.sort_by(|(a, _), (b, _)| nocase_order(a, b));
+    compilations
+}
+
+/// The order of SQLite's `COLLATE NOCASE`, ASCII case folding, with equal
+/// names in byte order.
+fn nocase_order(a: &str, b: &str) -> std::cmp::Ordering {
+    let folded = |text: &str| {
+        text.bytes()
+            .map(|c| c.to_ascii_lowercase())
+            .collect::<Vec<_>>()
+    };
+    folded(a).cmp(&folded(b)).then_with(|| a.cmp(b))
+}
 
 /// Build the full nested library tree (the `SetLibraryTree` payload) from the
 /// group + recursive child queries: the producer side of the atomic preload.
@@ -138,32 +194,21 @@ pub(crate) fn try_build_library_tree_snapshot(
 
     // "Various Artists" bucket (compilations), only under an artist top level.
     let compilations = if matches!(level0, GroupBy::Artist | GroupBy::AlbumArtist) {
-        queries::get_compilation_albums(conn, filter, &[], age_secs)
-            .map_err(|_| "library query failed")?
+        compilations(&tracks)
     } else {
         Vec::new()
     };
     if !compilations.is_empty() {
-        let mut by_album: std::collections::HashMap<&str, Vec<&Track>> =
-            std::collections::HashMap::new();
-        for track in &tracks {
-            by_album
-                .entry(track.album.as_deref().unwrap_or_default())
-                .or_default()
-                .push(track);
-        }
-        let va_count: i64 = compilations.iter().map(|(_, count)| count).sum();
+        let va_count: usize = compilations.iter().map(|(_, songs)| songs.len()).sum();
         let va_children = compilations
             .iter()
-            .map(|(album, count)| LibraryTreeNode {
+            .map(|(album, songs)| LibraryTreeNode {
                 kind: BrowserNodeKind::Album,
-                label: album.clone(),
-                key: album.clone(),
-                count: *count as i32,
+                label: (*album).to_owned(),
+                key: (*album).to_owned(),
+                count: songs.len() as i32,
                 secondary: i18n("Various Artists"),
-                children: by_album
-                    .get(album.as_str())
-                    .map_or_default(|tracks| tracks.iter().copied().map(file_node).collect()),
+                children: songs.iter().copied().map(file_node).collect(),
                 track: None,
             })
             .collect();
@@ -202,8 +247,8 @@ fn group_value(track: &Track, group_by: GroupBy) -> String {
 }
 
 /// The group nodes of `tracks` at `level_idx`: distinct values in
-/// `COLLATE NOCASE` order (ASCII case folding, the SQL grouping's order),
-/// empty values left out, each counting all of its tracks. Past the last level
+/// [`nocase_order`], the songs without one in a last group, each counting all
+/// of its tracks. Past the last level
 /// the tracks become file leaves in their incoming order. `parent_filters`
 /// are the ancestors' filters, which each node carries in its `secondary`.
 fn group_nodes(
@@ -213,24 +258,17 @@ fn group_nodes(
     parent_filters: &str,
 ) -> Vec<LibraryTreeNode> {
     let group_by = grouping.level(level_idx);
-    let mut groups: std::collections::HashMap<String, Vec<&Track>> =
-        std::collections::HashMap::new();
+    let mut groups: HashMap<String, Vec<&Track>> = HashMap::new();
     for track in tracks {
         groups
             .entry(group_value(track, group_by))
             .or_default()
             .push(track);
     }
-    let mut groups: Vec<(String, Vec<&Track>)> = groups
-        .into_iter()
-        .filter(|(value, _)| !value.is_empty())
-        .collect();
+    let mut groups: Vec<(String, Vec<&Track>)> = groups.into_iter().collect();
     groups.sort_by(|(a, _), (b, _)| {
-        let (a_folded, b_folded) = (a.bytes(), b.bytes());
-        a_folded
-            .map(|c| c.to_ascii_lowercase())
-            .cmp(b_folded.map(|c| c.to_ascii_lowercase()))
-            .then_with(|| a.cmp(b))
+        let last = a.is_empty().cmp(&b.is_empty());
+        last.then_with(|| nocase_order(a, b))
     });
     let next_idx = level_idx + 1;
     let kind = group_by.node_kind();
@@ -252,7 +290,11 @@ fn group_nodes(
                 kind,
                 count: members.len() as i32,
                 children,
-                label: value.clone(),
+                label: if value.is_empty() {
+                    group_by.unknown_name()
+                } else {
+                    value.clone()
+                },
                 key: value,
                 secondary: parent_filters.to_owned(),
                 track: None,
@@ -669,6 +711,97 @@ mod tests {
         // Only the two-artist "Comp" album qualifies.
         assert_eq!(tracks.len(), 2);
         assert!(tracks.iter().all(|t| t.album.as_deref() == Some("Comp")));
+        Ok(())
+    }
+
+    #[test]
+    fn compilations_are_albums_of_several_artists() -> MediaResult<()> {
+        let conn = setup_db()?;
+        for (path, artist, album_artist, album) in [
+            // One title, two artists' own albums.
+            ("/queen/1", "Queen", "Queen", "Greatest Hits"),
+            ("/abba/1", "ABBA", "ABBA", "Greatest Hits"),
+            ("/queen2/1", "Queen", "", "Live"),
+            ("/abba2/1", "ABBA", "", "Live"),
+            // A guest song.
+            ("/ana/1", "Ana", "Ana", "Mar"),
+            ("/ana/2", "Ana & Bia", "Ana", "Mar"),
+            // Real ones, the first with the title of an artist's album.
+            ("/va/1", "Carol", "Various Artists", "Greatest Hits"),
+            ("/mix/1", "Carol", "", "Mix"),
+            ("/mix/2", "Dave", "", "Mix"),
+            // Songs without an album share none.
+            ("/loose/1", "Carol", "", ""),
+            ("/loose/2", "Dave", "", ""),
+        ] {
+            insert_track(&conn, &track(path, artist, album_artist, album, "", 2000))?;
+        }
+        let tree = build_library_tree_snapshot(&conn, &artist_grouping(), "", None);
+        let various = tree_node(&tree.level0, &["__various_artists__"]);
+        let paths = |node: &LibraryTreeNode| -> MediaResult<Vec<String>> {
+            let tracks = query_tracks_for_node(
+                &conn,
+                node.kind,
+                &node.key,
+                &node.secondary,
+                "",
+                None,
+                &artist_grouping(),
+            )?;
+            Ok(tracks.into_iter().map(|track| track.file_path).collect())
+        };
+        assert_eq!(paths(various)?, ["/va/1", "/mix/1", "/mix/2"]);
+        let albums = [
+            ("Greatest Hits", &["/va/1"][..]),
+            ("Mix", &["/mix/1", "/mix/2"]),
+        ];
+        assert_eq!(various.children.len(), albums.len());
+        for (node, (album, songs)) in various.children.iter().zip(albums) {
+            assert_eq!(node.label, album);
+            assert_eq!(paths(node)?, songs);
+            let listed: Vec<_> = node.children.iter().map(|song| song.key.as_str()).collect();
+            assert_eq!(listed, songs);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn songs_without_a_tag_form_a_last_group() -> MediaResult<()> {
+        let conn = setup_db()?;
+        let mut untagged = track("/none", "", "", "", "", 0);
+        (untagged.artist, untagged.album, untagged.year) = (None, None, None);
+        insert_track(&conn, &untagged)?;
+        insert_track(&conn, &track("/ana/1", "Ana", "Ana", "Mar", "", 2000))?;
+        insert_track(&conn, &track("/ana/2", "Ana", "Ana", "", "", 2000))?;
+        let grouping = LibraryGrouping {
+            levels: [GroupBy::Artist, GroupBy::Album, GroupBy::Year],
+        };
+        let tree = build_library_tree_snapshot(&conn, &grouping, "", None);
+        let labels = |nodes: &[LibraryTreeNode]| -> Vec<String> {
+            nodes.iter().map(|node| node.label.clone()).collect()
+        };
+        assert_eq!(
+            labels(&tree.level0),
+            ["All Tracks", "Ana", "Unknown Artist"]
+        );
+        let ana = tree_node(&tree.level0, &["Ana"]);
+        assert_eq!(labels(&ana.children), ["Mar", "Unknown Album"]);
+        let paths: [(&[&str], &str); 2] =
+            [(&["Ana", "", "2000"], "/ana/2"), (&["", "", ""], "/none")];
+        for (path, song) in paths {
+            let node = tree_node(&tree.level0, path);
+            let tracks = query_tracks_for_node(
+                &conn,
+                node.kind,
+                &node.key,
+                &node.secondary,
+                "",
+                None,
+                &grouping,
+            )?;
+            let found: Vec<_> = tracks.iter().map(|track| &track.file_path).collect();
+            assert_eq!(found, [song], "{path:?}");
+        }
         Ok(())
     }
 

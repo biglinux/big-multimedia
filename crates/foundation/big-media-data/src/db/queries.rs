@@ -7,9 +7,9 @@ use super::models::{Playlist, Track, WatchFolder};
 
 // Re-exports keep `queries::` as the single import point for callers.
 pub use super::queries_advanced::{
-    delete_radio_station, get_all_radio_stations, get_compilation_albums, get_library_track_count,
-    get_library_tracks, get_most_played, get_never_played, get_recently_added,
-    insert_radio_station, load_queue, update_track_rating,
+    delete_radio_station, get_all_radio_stations, get_library_track_count, get_library_tracks,
+    get_most_played, get_never_played, get_recently_added, insert_radio_station, load_queue,
+    update_track_rating,
 };
 
 pub(super) fn row_to_track(row: &Row<'_>) -> rusqlite::Result<Track> {
@@ -119,6 +119,21 @@ pub fn insert_track(conn: &Connection, t: &Track) -> crate::Result<i64> {
     // The row commits, or fails to, only when the statement runs to its end.
     while rows.next()?.is_some() {}
     Ok(id)
+}
+
+/// Add one play, now, to the track at `file_path`; a song outside the library
+/// has none to add to.
+///
+/// # Errors
+///
+/// SQLite refuses the statement.
+pub fn count_play(conn: &Connection, file_path: &str) -> crate::Result<()> {
+    conn.execute(
+        "UPDATE tracks SET play_count = play_count + 1, last_played = strftime('%s', 'now')
+         WHERE file_path = ?1",
+        params![file_path],
+    )?;
+    Ok(())
 }
 
 /// Delete the track with `track_id`.
