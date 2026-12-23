@@ -70,7 +70,7 @@ impl Parts {
         }
     }
 
-    pub(super) fn clear(&mut self) {
+    fn clear(&mut self) {
         self.cuts.clear();
         self.selected = None;
     }

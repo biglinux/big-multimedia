@@ -285,6 +285,13 @@ impl MediaNotice {
         self.present(message, label, Some(Box::new(action)));
     }
 
+    /// Hide the notice if it still shows `message`: what it announced ended.
+    pub fn withdraw(&self, message: &str) {
+        if self.banner.title() == message {
+            self.banner.set_revealed(false);
+        }
+    }
+
     fn present(&self, message: &str, label: &str, action: Option<Box<dyn FnOnce()>>) {
         *self.action.borrow_mut() = action;
         if !(self.banner.is_revealed() && self.banner.title() == message) {

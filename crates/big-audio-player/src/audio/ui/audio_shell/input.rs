@@ -40,6 +40,10 @@ pub enum AudioShellInput {
         path: PathBuf,
         result: Result<(), String>,
     },
+    /// mpv never opened the file it was to record to.
+    RadioRecordingFailed {
+        generation: u64,
+    },
     /// Time for another try at the radio station that dropped; stale when the
     /// station or the transport changed since.
     RadioReconnect {

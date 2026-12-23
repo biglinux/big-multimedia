@@ -1,7 +1,10 @@
 //! Core playback properties: volume, speed, position, tracks, loop, cache,
 //! screenshots, chapters and generic accessors.
 
+use std::sync::PoisonError;
+
 use super::MpvBackend;
+use super::backend::KeepOpen;
 
 impl MpvBackend {
     // The event thread applies mixer requests. Getters read the cached or
@@ -229,10 +232,41 @@ impl MpvBackend {
         });
     }
 
+    /// What mpv does at the end of a file; waits while [`Self::hold_at_end`]
+    /// holds every file there.
     pub fn set_keep_open(&self, mode: &str) {
-        self.with_mpv(|m| {
-            m.set_property_logged("keep-open", mode.to_string());
-        });
+        self.update_keep_open(|keep_open| keep_open.mode = mode.to_string());
+    }
+
+    /// Stop at the end of every file, whatever [`Self::set_keep_open`] asked
+    /// for, until released with `false`.
+    pub fn hold_at_end(&self, hold: bool) {
+        if self.holds_at_end() != hold {
+            self.update_keep_open(|keep_open| keep_open.held = hold);
+        }
+    }
+
+    pub fn holds_at_end(&self) -> bool {
+        self.keep_open
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .held
+    }
+
+    fn update_keep_open(&self, change: impl FnOnce(&mut KeepOpen)) {
+        let value = {
+            let mut keep_open = self
+                .keep_open
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            change(&mut keep_open);
+            if keep_open.held {
+                "always".to_string()
+            } else {
+                keep_open.mode.clone()
+            }
+        };
+        self.with_mpv(|m| m.set_property_logged("keep-open", value));
     }
 
     pub fn set_keep_open_pause(&self, enable: bool) {
@@ -304,6 +338,11 @@ impl MpvBackend {
 
     pub fn get_file_format(&self) -> String {
         self.with_mpv(|m| m.get_property::<String>("file-format").unwrap_or_default())
+    }
+
+    /// The loaded file played to its end, where mpv holds it.
+    pub fn is_at_end(&self) -> bool {
+        self.get_property_bool("eof-reached")
     }
 
     pub fn get_audio_codec_name(&self) -> String {

@@ -90,7 +90,10 @@ impl AudioShell {
                 path,
                 result,
             } => {
-                self.start_prepared_recording(generation, &source, path, result);
+                self.start_prepared_recording(generation, &source, path, result, &sender);
+            }
+            AudioShellInput::RadioRecordingFailed { generation } => {
+                self.radio_recording_failed(generation);
             }
             AudioShellInput::Lyrics(LyricsPanelOutput::ExpandToggled(only_lyrics)) => {
                 let pos = lyrics_paned_position(self.lyrics_paned.height(), only_lyrics);
@@ -169,7 +172,7 @@ impl AudioShell {
                 }
                 // When idle, start at the first inserted track (not the queue
                 // tail, which `play_if_idle` would pick).
-                if should_start_playback_on_drop(self.is_playing, self.current_file.is_empty()) {
+                if self.is_idle() {
                     self.queue.jump_to(base);
                     self.play_current();
                 }
@@ -408,11 +411,6 @@ fn drop_insert_base(insert_pos: usize, queue_len: usize) -> usize {
     insert_pos.min(queue_len)
 }
 
-/// Start playback for a drop only when nothing is currently playing.
-fn should_start_playback_on_drop(is_playing: bool, current_file_empty: bool) -> bool {
-    !is_playing || current_file_empty
-}
-
 /// Guard a stale async result against the current now-playing generation.
 fn is_current_generation(result_gen: u64, current_gen: u64) -> bool {
     result_gen == current_gen
@@ -441,7 +439,6 @@ mod tests {
     use super::{
         drop_insert_base, drop_insert_index, is_current_generation, lyrics_paned_position,
         lyrics_text_is_meaningful, next_shuffle_state, should_replace_queue_with,
-        should_start_playback_on_drop,
     };
 
     #[test]
@@ -474,14 +471,6 @@ mod tests {
         assert_eq!(drop_insert_base(5, 5), 5);
         assert_eq!(drop_insert_base(99, 5), 5);
         assert_eq!(drop_insert_base(1, 0), 0);
-    }
-
-    #[test]
-    fn start_playback_on_drop_only_when_idle() {
-        assert!(should_start_playback_on_drop(false, true));
-        assert!(should_start_playback_on_drop(false, false)); // not playing
-        assert!(should_start_playback_on_drop(true, true)); // no current file
-        assert!(!should_start_playback_on_drop(true, false)); // actively playing
     }
 
     #[test]

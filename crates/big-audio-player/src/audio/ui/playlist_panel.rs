@@ -88,6 +88,21 @@ fn shared_ends(
     (start, end)
 }
 
+/// Whether `tracks` is the stored `rows` without the `gone` ones.
+/// `same(row, track)` compares one stored row with a snapshot track.
+fn is_rows_without(
+    rows: usize,
+    gone: impl Fn(usize) -> bool,
+    tracks: &[Track],
+    same: impl Fn(usize, &Track) -> bool,
+) -> bool {
+    let mut kept = (0..rows).filter(|row| !gone(*row));
+    tracks
+        .iter()
+        .all(|track| kept.next().is_some_and(|row| same(row, track)))
+        && kept.next().is_none()
+}
+
 fn should_remove_queue_row(index: usize, track_count: u32) -> bool {
     (index as u32) < track_count
 }
@@ -323,14 +338,45 @@ impl PlaylistPanel {
         playlist_track_objects(tracks)
     }
 
-    /// Select the current row and scroll it into view, three rows ahead.
+    /// Scroll the current row into view, three rows ahead. The selection is
+    /// the person's: Delete acts on it, so it never moves to what plays.
     fn scroll_to(&self, idx: usize) {
         let count = self.store.n_items() as usize;
         let Some(target) = scroll_target_position(count, idx) else {
             return;
         };
-        self.selection.select_item(idx as u32, true);
         self.list.view.scroll_to(target, gtk::ListScrollFlags::NONE);
+    }
+
+    /// Show `tracks`, replacing only the rows that differ, so GTK keeps the
+    /// other widgets. When the selected rows are what went, select the next.
+    fn show_tracks(&self, tracks: &[Track]) {
+        let rows = self.store.n_items() as usize;
+        let same = |row: usize, track: &Track| {
+            self.store
+                .item(row as u32)
+                .is_some_and(|item| track_of(&item).is_some_and(|stored| *stored == *track))
+        };
+        let (start, end) = shared_ends(rows, tracks, same);
+        let selected = self.selection.selection();
+        let removed_selection = tracks.len() < rows
+            && !selected.is_empty()
+            && is_rows_without(rows, |row| selected.contains(row as u32), tracks, same);
+        let next = selected
+            .minimum()
+            .min((tracks.len() as u32).saturating_sub(1));
+
+        let objects = Self::to_objects(&tracks[start..tracks.len() - end]);
+        let removed = rows - start - end;
+        if removed > 0 || !objects.is_empty() {
+            self.store.splice(start as u32, removed as u32, &objects);
+        }
+        if removed_selection && !tracks.is_empty() {
+            let mut flags = gtk::ListScrollFlags::SELECT;
+            // The arrow keys go on from there too.
+            flags.set(gtk::ListScrollFlags::FOCUS, self.list.view.has_focus());
+            self.list.view.scroll_to(next, flags);
+        }
     }
 
     /// Refresh the toolbar header: the playlist name (or "Playlist") when the
@@ -645,26 +691,21 @@ impl Component for PlaylistPanel {
             } => {
                 self.playlist_name = playlist_name;
                 self.podcasts = podcasts;
-                // Replace only the rows that changed: each metadata batch of a
-                // large open sends the whole queue, and new objects for every
-                // row made GTK destroy and rebuild every row widget each time.
-                let rows = self.store.n_items() as usize;
-                let (start, end) = shared_ends(rows, &tracks, |row, track| {
-                    self.store
-                        .item(row as u32)
-                        .is_some_and(|item| track_of(&item).is_some_and(|stored| *stored == *track))
-                });
-                let objects = Self::to_objects(&tracks[start..tracks.len() - end]);
-                let removed = rows - start - end;
-                if removed > 0 || !objects.is_empty() {
-                    self.store.splice(start as u32, removed as u32, &objects);
-                }
-                *self.current_track_identity.borrow_mut() =
-                    current_idx.and_then(|i| self.store.item(i as u32));
+                let path_of = |identity: &Option<glib::Object>| {
+                    let track = track_of(identity.as_ref()?)?;
+                    Some(track.file_path.clone())
+                };
+                let before = path_of(&self.current_track_identity.borrow());
+                self.show_tracks(&tracks);
+                let current = current_idx.and_then(|i| self.store.item(i as u32));
+                let moved_on = path_of(&current) != before;
+                *self.current_track_identity.borrow_mut() = current;
                 self.refresh_empty_state(&sender);
                 self.update_header();
                 self.list.view.refresh_all();
-                if let Some(idx) = current_idx {
+                if let Some(idx) = current_idx
+                    && moved_on
+                {
                     self.scroll_to(idx);
                 }
             }
@@ -892,6 +933,63 @@ mod tests {
             playlist_header_label(2, 125.0, "", true),
             "2 episodes · 2 min"
         );
+    }
+
+    /// Guards: regression: the playing song was selected after every change,
+    /// so a second Delete removed it.
+    #[cfg(not(miri))]
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn deleting_moves_the_selection_down() {
+        use super::{PlaylistPanel, PlaylistPanelInput};
+        use gtk::prelude::SelectionModelExt;
+        use relm4::{Component, ComponentController};
+
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let panel = PlaylistPanel::builder()
+            .launch(adw::OverlaySplitView::new())
+            .detach();
+        let show = |names: &[&str], playing: &str| {
+            panel.emit(PlaylistPanelInput::SetQueue {
+                tracks: names.iter().map(|name| track(name, name, 1.0)).collect(),
+                current_idx: names.iter().position(|name| *name == playing),
+                playlist_name: String::new(),
+                podcasts: false,
+            });
+            while glib::MainContext::default().iteration(false) {}
+        };
+        let select = |rows: std::ops::Range<u32>| {
+            let selection = &panel.model().selection;
+            selection.select_range(rows.start, rows.end - rows.start, true);
+        };
+        let selected = || {
+            let model = panel.model();
+            PlaylistPanel::selected_tracks(&model.store, &model.selection)
+                .into_iter()
+                .map(|(_, track)| track.file_path)
+                .collect::<Vec<_>>()
+        };
+
+        show(&["a", "b", "c", "d", "e", "f"], "a");
+        assert_eq!(selected(), [""; 0], "what plays is not selected");
+        select(1..3);
+        show(&["a", "d", "e", "f"], "a");
+        assert_eq!(selected(), ["d"]);
+        // The end of the list, and a change that is no removal of the selection.
+        select(3..4);
+        show(&["a", "d", "e"], "a");
+        assert_eq!(selected(), ["e"]);
+        show(&["a", "d", "e", "g"], "g");
+        assert_eq!(selected(), ["e"]);
+        show(&["a", "d", "g"], "g");
+        assert_eq!(selected(), ["g"]);
+        show(&["a", "d", "g", "h"], "a");
+        panel.emit(PlaylistPanelInput::ScrollToCurrent { idx: 0 });
+        while glib::MainContext::default().iteration(false) {}
+        assert_eq!(selected(), ["g"]);
+        show(&[], "");
+        assert_eq!(selected(), [""; 0]);
     }
 
     /// Metadata for rows 1 and 2, a removal, an insertion, duplicates and
