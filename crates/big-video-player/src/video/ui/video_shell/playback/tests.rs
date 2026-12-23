@@ -103,6 +103,45 @@ mod resolve_open_files_tests {
         }
     }
 
+    #[cfg(not(miri))]
+    #[test]
+    fn opened_folder_plays_its_videos() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in ["b.mkv", "a.mp4", "notes.txt"] {
+            std::fs::write(dir.path().join(name), b"").unwrap();
+        }
+        let folder = dir.path().to_str().unwrap().to_string();
+        let inside = |name: &str| format!("{folder}/{name}");
+        assert_eq!(
+            resolve_by_name(vec![folder.clone()]),
+            Some((
+                vec![inside("a.mp4"), inside("b.mkv")],
+                0,
+                Some(folder.clone())
+            ))
+        );
+        assert_eq!(
+            resolve_by_name(vec!["/x/first.mkv".into(), folder.clone()]),
+            Some((
+                vec!["/x/first.mkv".into(), inside("a.mp4"), inside("b.mkv")],
+                0,
+                None
+            ))
+        );
+        let empty = dir.path().join("empty");
+        std::fs::create_dir(&empty).unwrap();
+        let sort = (String::new(), false);
+        let nothing = resolve_open_files(vec![empty.to_str().unwrap().into()], &sort).unwrap();
+        assert!(nothing.refusal().is_some());
+    }
+
+    #[test]
+    fn missing_file_is_named() {
+        let sort = (String::new(), false);
+        let gone = resolve_open_files(vec!["/x/gone.mkv".into()], &sort).unwrap();
+        assert!(gone.refusal().unwrap().contains("gone.mkv"));
+    }
+
     #[test]
     fn multiple_inputs_keep_media_order() {
         let out = resolve_by_name(vec![
