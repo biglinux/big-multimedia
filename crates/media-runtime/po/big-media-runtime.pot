@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:07-0300\n"
+"POT-Creation-Date: 2026-12-23 12:12-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -120,6 +120,14 @@ msgid "Toggle Repeat"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+msgid "Move Selected Songs Up"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+msgid "Move Selected Songs Down"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Undo"
@@ -148,7 +156,7 @@ msgid "Music folders and the equalizer"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Shuffle, repeat and undo queue changes"
+msgid "Shuffle, repeat, move songs and undo queue changes"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -190,6 +198,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Artist"
 msgstr ""
 
@@ -203,6 +212,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Album"
 msgstr ""
 
@@ -414,7 +424,6 @@ msgid ""
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr ""
@@ -1270,6 +1279,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Title"
 msgstr ""
 
@@ -1519,18 +1529,22 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
-#, rust-format
-msgid "{} of 5 stars"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rating"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Edit / Convert…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+msgid "Remove Rating"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#, rust-format
+msgid "{} of 5 stars"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
@@ -1542,6 +1556,12 @@ msgid "Skip trash: cannot be undone"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "Move to Trash"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
 msgstr ""
 
@@ -1550,7 +1570,15 @@ msgid "Move this file to the trash?"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+msgid "Delete this file permanently?"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+msgid "Delete these files permanently?"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
@@ -3781,11 +3809,6 @@ msgid "Rename…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to Trash"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove From Playlist"
 msgstr ""
@@ -5683,6 +5706,18 @@ msgstr ""
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Information"
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid ""
+"This file was not found. It may have been moved, renamed or deleted, or its "
+"drive may be disconnected."
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid ""
+"The format of this file could not be read. It may be damaged, or you may not "
+"have permission to open it."
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs

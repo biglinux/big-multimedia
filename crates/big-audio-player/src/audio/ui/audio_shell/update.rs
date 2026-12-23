@@ -326,6 +326,10 @@ impl AudioShell {
             AudioShellInput::SeekBy(seconds) => self.seek_by(seconds),
             AudioShellInput::ScrollToPlaying => self.sync_current_to_panels(),
             AudioShellInput::SelectAllInQueue => self.playlist.emit(PlaylistPanelInput::SelectAll),
+            AudioShellInput::MoveSelectedInQueue { down } => {
+                self.playlist
+                    .emit(PlaylistPanelInput::MoveSelected { down });
+            }
             AudioShellInput::ToggleShuffleShortcut => {
                 self.handle_playback(
                     AudioPlaybackBarOutput::ToggleShuffle(next_shuffle_state(self.queue.shuffle())),

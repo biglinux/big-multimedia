@@ -213,6 +213,11 @@ pub enum AudioShellInput {
     ScrollToPlaying,
     /// Keyboard: select every track of the queue.
     SelectAllInQueue,
+    /// Keyboard: move the queue's selected songs one place.
+    MoveSelectedInQueue {
+        /// Towards the end of the queue.
+        down: bool,
+    },
     /// Keyboard seek by this many seconds from the current position.
     SeekBy(f64),
     /// Typed MPRIS command, with track identity preserved across thread dispatch.

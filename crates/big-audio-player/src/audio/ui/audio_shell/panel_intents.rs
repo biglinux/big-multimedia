@@ -103,7 +103,7 @@ impl AudioShell {
                 self.queue.move_track(from, to);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::CommitSortedOrder { order } => {
+            PlaylistPanelOutput::CommitOrder { order } => {
                 let before = self.queue.tracks().to_vec();
                 if self.queue.reorder(&order) {
                     self.history().snapshot(before);
@@ -129,7 +129,7 @@ impl AudioShell {
             }
             PlaylistPanelOutput::RateTrack { id, rating } => self.rate_track(id, rating),
             PlaylistPanelOutput::SaveQueueAsPlaylist => self.ask_queue_playlist_name(sender),
-            PlaylistPanelOutput::PersistColumnWidths(spec) => {
+            PlaylistPanelOutput::PersistColumnLayout(spec) => {
                 self.settings
                     .put_string(keys::PLAYLIST_COLUMN_WIDTHS, &spec);
             }

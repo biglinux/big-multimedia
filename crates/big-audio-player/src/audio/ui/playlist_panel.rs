@@ -21,13 +21,16 @@ use std::rc::Rc;
 use big_media_app::mpris::PlaybackStatus;
 use big_media_widgets::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
 
-use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, track_of};
+use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, press_star, track_of};
 use crate::audio::ui::{
     playlist_chrome, playlist_interactions, track_count_duration_text, track_count_text,
 };
 use crate::db::models::Track;
 use crate::i18n::{i18n, ni18n};
 use big_media_components::time::duration_hm;
+
+/// Style class of the queue's list, by which its shortcuts tell it focused too.
+pub(super) const QUEUE_LIST_CLASS: &str = "playlist-view";
 
 fn playlist_track_objects(tracks: &[Track]) -> Vec<glib::Object> {
     tracks
@@ -53,12 +56,33 @@ fn is_current_indicator_identity_match(
     has_current_track_identity && is_same_track_identity
 }
 
-fn scroll_target_position(track_count: usize, current_index: usize) -> Option<u32> {
-    if track_count == 0 {
-        None
-    } else {
-        Some((current_index + 3).min(track_count.saturating_sub(1)) as u32)
+/// The row to bring on screen before the playing one when the list scrolls
+/// down to it, so what comes next shows too.
+fn look_ahead(track_count: u32, playing: u32) -> u32 {
+    playing.saturating_add(3).min(track_count.saturating_sub(1))
+}
+
+/// The queue's order once the `selected` rows moved one place up, or down:
+/// each new row's old position. A selected row at the end, or against one
+/// that could not move, stays; `None` when all of them did.
+fn moved_order(selected: &[bool], down: bool) -> Option<Vec<usize>> {
+    let count = selected.len();
+    let mut rows: Vec<(usize, bool)> = selected.iter().copied().enumerate().collect();
+    // A move up is a move down of the list read backwards.
+    if !down {
+        rows.reverse();
     }
+    let mut moved = false;
+    for row in (1..count).rev() {
+        if rows[row - 1].1 && !rows[row].1 {
+            rows.swap(row - 1, row);
+            moved = true;
+        }
+    }
+    if !down {
+        rows.reverse();
+    }
+    moved.then(|| rows.into_iter().map(|(row, _)| row).collect())
 }
 
 fn insert_tracks_position(requested_position: usize, existing_count: u32) -> u32 {
@@ -173,13 +197,18 @@ pub enum PlaylistPanelInput {
         /// How it plays; `Stopped` shows no marker.
         playback: PlaybackStatus,
     },
-    /// Scroll the current row into view (+3 look-ahead), deferred to idle.
+    /// Scroll the current row into view, unless it is.
     ScrollToCurrent {
         /// Current index to scroll to.
         idx: usize,
     },
     /// Select every row (Ctrl+A).
     SelectAll,
+    /// Move the selected rows one place (Alt+Up, Alt+Down).
+    MoveSelected {
+        /// Towards the end of the queue.
+        down: bool,
+    },
     /// Active saved-playlist name changed.
     SetPlaylistName(String),
     /// Whether the library has any tracks; picks the empty-queue placeholder
@@ -187,9 +216,9 @@ pub enum PlaylistPanelInput {
     SetLibraryHasItems(bool),
     /// The music folder the first-run welcome offers, once it has been read.
     SetFoundMusic(Option<FoundMusic>),
-    /// Restore saved column widths (`key=width,…`), pushed by the shell at
-    /// construction. Suppresses the persist echo while applying.
-    ApplyColumnWidths(String),
+    /// Restore the saved column layout, pushed by the shell at construction.
+    /// Suppresses the persist echo while applying.
+    ApplyColumnLayout(String),
     /// Restoring the saved queue ended, read or not: an empty queue is final.
     QueueRestored {
         /// Whether the library database could be opened.
@@ -219,17 +248,17 @@ pub enum PlaylistPanelOutput {
         /// Destination queue index.
         to: usize,
     },
-    /// User sorted by a column header: commit the visible order as the new
-    /// queue order (the shell reorders the queue + records undo).
-    CommitSortedOrder {
-        /// The queue position of each row, in the new (sorted) order.
+    /// The person sorted by a column header or moved the selected rows: the
+    /// shell gives the queue this order and records undo.
+    CommitOrder {
+        /// The queue position of each row, in the new order.
         order: Vec<usize>,
     },
-    /// Persist a new rating for a track (0–5 stars).
+    /// Persist a new rating for a library track.
     RateTrack {
         /// Track DB id.
         id: i64,
-        /// New rating 1–5.
+        /// 1 to 5 stars, or 0 for none.
         rating: i32,
     },
     /// Show the track-info dialog (shell owns the dialog + metadata).
@@ -281,9 +310,9 @@ pub enum PlaylistPanelOutput {
     /// The first-run welcome appeared or left; it speaks for an empty
     /// library while it shows.
     WelcomeShown(bool),
-    /// Persist the queue column widths (`key=width,…`); the shell writes the
-    /// settings key. Debounced to one emission per resize gesture.
-    PersistColumnWidths(String),
+    /// Persist the queue's column layout (widths, order, hidden columns); the
+    /// shell writes the settings key.
+    PersistColumnLayout(String),
 }
 
 /// The person's music folder and how many audio files it holds.
@@ -293,6 +322,15 @@ pub struct FoundMusic {
     pub folder: PathBuf,
     /// Audio files found under it.
     pub songs: u64,
+}
+
+/// What the shell shares with the panel.
+pub struct PlaylistPanelInit {
+    /// The window's split view, whose folded sidebar the title row reopens.
+    pub split_view: adw::OverlaySplitView,
+    /// The lyrics split: the panel puts its list at the end of it, so the
+    /// title row stays above both.
+    pub lyrics_paned: gtk::Paned,
 }
 
 /// Relm4 playlist/queue panel component.
@@ -340,14 +378,71 @@ impl PlaylistPanel {
         playlist_track_objects(tracks)
     }
 
-    /// Scroll the current row into view, three rows ahead. The selection is
-    /// the person's: Delete acts on it, so it never moves to what plays.
+    /// Scroll the current row into view, unless it is. The selection is the
+    /// person's: Delete acts on it, so it never moves to what plays.
     fn scroll_to(&self, idx: usize) {
-        let count = self.store.n_items() as usize;
-        let Some(target) = scroll_target_position(count, idx) else {
+        let view = &self.list.view;
+        let playing = idx as u32;
+        let Some(row) = view.item_rect(playing) else {
             return;
         };
-        self.list.view.scroll_to(target, gtk::ListScrollFlags::NONE);
+        let below = row.y() + row.height() > view.height() as f32;
+        if row.y() >= 0.0 && below {
+            view.scroll_to(
+                look_ahead(self.store.n_items(), playing),
+                gtk::ListScrollFlags::NONE,
+            );
+        }
+        // Moves nothing when the rows ahead left it on screen.
+        view.scroll_to(playing, gtk::ListScrollFlags::NONE);
+    }
+
+    /// Move the selected rows one place and tell the shell. The rows move here
+    /// first, so the next press acts on the order the person sees.
+    fn move_selected(&self, down: bool, sender: &ComponentSender<Self>) {
+        let count = self.store.n_items();
+        let selected: Vec<bool> = (0..count)
+            .map(|row| self.selection.is_selected(row))
+            .collect();
+        let Some(order) = moved_order(&selected, down) else {
+            return;
+        };
+        let view = &self.list.view;
+        let cursor = view
+            .cursor()
+            .and_then(|cursor| order.iter().position(|&from| from == cursor as usize));
+        let in_place = |(row, from): (usize, &usize)| row == *from;
+        let start = order.iter().enumerate().take_while(|&at| in_place(at));
+        let start = start.count();
+        let end = order.iter().enumerate().rev();
+        let end = order.len() - end.take_while(|&at| in_place(at)).count();
+        let rows: Vec<glib::Object> = order[start..end]
+            .iter()
+            .filter_map(|&from| self.store.item(from as u32))
+            .collect();
+        self.store.splice(start as u32, (end - start) as u32, &rows);
+
+        let moved = gtk::Bitset::new_empty();
+        for (row, _) in order
+            .iter()
+            .enumerate()
+            .filter(|&(_, &from)| selected[from])
+        {
+            moved.add(row as u32);
+        }
+        let every_row = gtk::Bitset::new_range(0, count);
+        self.selection.set_selection(&moved, &every_row);
+        let edge = if down {
+            moved.maximum()
+        } else {
+            moved.minimum()
+        };
+        if view.has_focus() {
+            let cursor = cursor.map_or(edge, |row| row as u32);
+            view.scroll_to(cursor, gtk::ListScrollFlags::FOCUS);
+        }
+        view.scroll_to(edge, gtk::ListScrollFlags::NONE);
+        let _ = sender.output(PlaylistPanelOutput::CommitOrder { order });
     }
 
     /// Show `tracks`, replacing only the rows that differ, so GTK keeps the
@@ -525,8 +620,7 @@ fn queue_behavior(
 }
 
 impl Component for PlaylistPanel {
-    /// The shell's split view, whose folded sidebar the toolbar reopens.
-    type Init = adw::OverlaySplitView;
+    type Init = PlaylistPanelInit;
     type Input = PlaylistPanelInput;
     type Output = PlaylistPanelOutput;
     type CommandOutput = ();
@@ -538,10 +632,14 @@ impl Component for PlaylistPanel {
     }
 
     fn init(
-        split_view: Self::Init,
+        init: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let PlaylistPanelInit {
+            split_view,
+            lyrics_paned,
+        } = init;
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection = gtk::MultiSelection::new(Some(store.clone()));
         let current_track_identity: Rc<RefCell<Option<glib::Object>>> = Rc::new(RefCell::new(None));
@@ -574,7 +672,7 @@ impl Component for PlaylistPanel {
             ],
             gdk::DragAction::COPY | gdk::DragAction::MOVE,
         );
-        list.view.add_css_class("playlist-view");
+        list.view.add_css_class(QUEUE_LIST_CLASS);
 
         // Row activation → JumpTo (shell loads + plays).
         {
@@ -657,7 +755,8 @@ impl Component for PlaylistPanel {
                 true
             });
         }
-        root.set_content(Some(&content));
+        lyrics_paned.set_end_child(Some(&content));
+        root.set_content(Some(&lyrics_paned));
 
         let model = Self {
             store,
@@ -745,6 +844,7 @@ impl Component for PlaylistPanel {
             PlaylistPanelInput::SelectAll => {
                 self.selection.select_all();
             }
+            PlaylistPanelInput::MoveSelected { down } => self.move_selected(down, &sender),
             PlaylistPanelInput::SetPlaylistName(name) => {
                 self.playlist_name = name;
                 self.update_header();
@@ -762,7 +862,7 @@ impl Component for PlaylistPanel {
                     self.refresh_empty_state(&sender);
                 }
             }
-            PlaylistPanelInput::ApplyColumnWidths(spec) => self.list.apply_widths(&spec),
+            PlaylistPanelInput::ApplyColumnLayout(spec) => self.list.apply_layout(&spec),
             PlaylistPanelInput::QueueRestored { library_open } => {
                 self.restoring = false;
                 self.library_failed = !library_open;
@@ -800,14 +900,14 @@ fn on_list_event(
             });
             // Already in that order: nothing to undo or save.
             if !order.is_sorted() {
-                let _ = out.output(PlaylistPanelOutput::CommitSortedOrder { order });
+                let _ = out.output(PlaylistPanelOutput::CommitOrder { order });
             }
         }
-        ListEvent::Widths(spec) => {
-            let _ = out.output(PlaylistPanelOutput::PersistColumnWidths(spec));
+        ListEvent::Layout(spec) => {
+            let _ = out.output(PlaylistPanelOutput::PersistColumnLayout(spec));
         }
-        ListEvent::Rate(position, rating) => {
-            if let Some(id) = crate::audio::ui::track_list::rate_in_place(store, position, rating) {
+        ListEvent::Rate(position, star) => {
+            if let Some((id, rating)) = press_star(store, position, star) {
                 let _ = out.output(PlaylistPanelOutput::RateTrack { id, rating });
             }
         }
@@ -823,8 +923,8 @@ fn on_list_event(
 #[cfg(test)]
 mod tests {
     use super::{
-        insert_tracks_position, is_current_indicator_identity_match, playlist_header_label,
-        scroll_target_position, shared_ends, should_refresh_empty_placeholder,
+        insert_tracks_position, is_current_indicator_identity_match, look_ahead, moved_order,
+        playlist_header_label, shared_ends, should_refresh_empty_placeholder,
         should_remove_queue_row,
     };
     #[cfg(not(miri))]
@@ -896,9 +996,38 @@ mod tests {
 
     #[test]
     fn scroll_target_looks_three_rows_ahead() {
-        assert_eq!(scroll_target_position(0, 2), None);
-        assert_eq!(scroll_target_position(10, 2), Some(5));
-        assert_eq!(scroll_target_position(4, 2), Some(3));
+        assert_eq!(look_ahead(10, 2), 5);
+        assert_eq!(look_ahead(4, 2), 3);
+    }
+
+    #[test]
+    fn selected_rows_move_one_place() {
+        // The queue is "abcdef"; a capital letter is a selected row.
+        let moved = |rows: &str, down: bool| {
+            let selected: Vec<bool> = rows.chars().map(char::is_uppercase).collect();
+            moved_order(&selected, down).map(|order| {
+                order
+                    .iter()
+                    .map(|&from| char::from(rows.as_bytes()[from]))
+                    .collect::<String>()
+            })
+        };
+        for (rows, up, down) in [
+            ("abCdef", Some("aCbdef"), Some("abdCef")),
+            ("aBCdef", Some("BCadef"), Some("adBCef")),
+            ("aBcDef", Some("BaDcef"), Some("acBeDf")),
+            // At an end, what can still move does.
+            ("AbcDef", Some("AbDcef"), Some("bAceDf")),
+            ("ABcdeF", Some("ABcdFe"), Some("cABdeF")),
+            ("Abcdef", None, Some("bAcdef")),
+            ("abcdeF", Some("abcdFe"), None),
+            ("ABCDEF", None, None),
+            ("abcdef", None, None),
+            ("", None, None),
+        ] {
+            assert_eq!(moved(rows, false).as_deref(), up, "{rows} up");
+            assert_eq!(moved(rows, true).as_deref(), down, "{rows} down");
+        }
     }
 
     #[test]
@@ -947,14 +1076,17 @@ mod tests {
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn deleting_moves_the_selection_down() {
-        use super::{PlaylistPanel, PlaylistPanelInput};
+        use super::{PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput};
         use gtk::prelude::SelectionModelExt;
         use relm4::{Component, ComponentController};
 
         gtk::init().unwrap();
         adw::init().unwrap();
         let panel = PlaylistPanel::builder()
-            .launch(adw::OverlaySplitView::new())
+            .launch(PlaylistPanelInit {
+                split_view: adw::OverlaySplitView::new(),
+                lyrics_paned: gtk::Paned::new(gtk::Orientation::Vertical),
+            })
             .detach();
         let show = |names: &[&str], playing: &str| {
             panel.emit(PlaylistPanelInput::SetQueue {

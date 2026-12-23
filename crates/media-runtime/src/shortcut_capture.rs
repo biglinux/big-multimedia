@@ -18,15 +18,16 @@ fn shortcut_capture_labels() -> big_media_widgets::input::shortcut_capture::BigS
 
 /// A player's Keyboard Shortcuts dialog over `parent`: `shortcuts` under
 /// `categories` (msgids, each with the line `describe` gives it), with the
-/// person's rebinds saved to `CUSTOM_KEYBINDINGS`. One already open over
-/// `parent` comes forward instead: each keeps its own copy of the rebinds and
-/// saves all of them.
+/// person's rebinds saved to `CUSTOM_KEYBINDINGS` and `rebound` called after
+/// each. One already open over `parent` comes forward instead: each keeps its
+/// own copy of the rebinds and saves all of them.
 pub fn present_shortcuts_dialog(
     parent: &impl gtk::prelude::IsA<gtk::Window>,
     settings: &crate::settings::Settings,
     shortcuts: &[big_media_app::keybindings::ShortcutDef],
     categories: &[&str],
     describe: fn(&str) -> String,
+    rebound: impl Fn() + Clone + 'static,
 ) {
     use big_media_app::keybindings::{display_accel, key_to_accel_string, resolve_accels};
     use big_media_widgets::input::shortcut_dialog::{
@@ -83,6 +84,7 @@ pub fn present_shortcuts_dialog(
         display_accel,
         move |serialized| {
             let _ = settings.put_string(keys::CUSTOM_KEYBINDINGS, &serialized);
+            rebound();
         },
     );
 
@@ -122,9 +124,14 @@ mod tests {
         let settings = crate::settings::Settings::memory_only();
         let shortcuts = &[crate::playback_shortcuts::PLAY_PAUSE];
         let present = || {
-            present_shortcuts_dialog(&parent, &settings, shortcuts, &["Playback"], |_| {
-                String::new()
-            });
+            present_shortcuts_dialog(
+                &parent,
+                &settings,
+                shortcuts,
+                &["Playback"],
+                |_| String::new(),
+                || {},
+            );
         };
         let open = || -> Vec<gtk::Window> {
             gtk::Window::list_toplevels()

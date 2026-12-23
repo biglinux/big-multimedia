@@ -312,6 +312,8 @@ pub fn present_shortcuts(
         SHORTCUTS,
         CATEGORIES,
         category_description,
+        // The key controllers read the saved rebinds at each press.
+        || {},
     );
 }
 
