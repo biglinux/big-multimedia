@@ -65,6 +65,41 @@ fn local_entries_resolve_against_the_list() {
     );
 }
 
+/// The library is searched by path text, which has no `.` or `..`.
+#[test]
+fn dotted_entries_name_the_plain_path() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().to_str().unwrap();
+    for name in ["Lists", "Music", "Music/deep", "Elsewhere"] {
+        std::fs::create_dir(dir.path().join(name)).unwrap();
+    }
+    std::fs::write(dir.path().join("Music/a.mp3"), b"a").unwrap();
+    std::fs::write(dir.path().join("Lists/b.mp3"), b"b").unwrap();
+    // Through the link, `..` is Music, not Elsewhere.
+    std::os::unix::fs::symlink(
+        dir.path().join("Music/deep"),
+        dir.path().join("Elsewhere/link"),
+    )
+    .unwrap();
+    let m3u = dir.path().join("Lists/list.m3u");
+    std::fs::write(
+        &m3u,
+        format!(
+            "../Music/a.mp3\n./b.mp3\n{folder}/Lists/../Music/./a.mp3\n../Elsewhere/link/../a.mp3\n"
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        parse_playlist_file(&m3u).unwrap().entries,
+        [
+            format!("{folder}/Music/a.mp3"),
+            format!("{folder}/Lists/b.mp3"),
+            format!("{folder}/Music/a.mp3"),
+            format!("{folder}/Lists/../Elsewhere/link/../a.mp3"),
+        ]
+    );
+}
+
 #[test]
 fn pls_is_read_in_index_order() {
     let list = entries(

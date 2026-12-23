@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::io;
-use std::path::Path;
+use std::os::unix::fs::MetadataExt as _;
+use std::path::{Component, Path, PathBuf};
 
 use big_media_engines::url::{ListOrigin, accepts_list_entry, is_stream_uri};
 use big_os_kit::uri_path::local_path;
@@ -110,14 +111,38 @@ fn pls_lines(content: &str) -> io::Result<(Vec<&str>, bool)> {
     Ok((ordered.into_values().collect(), truncated))
 }
 
-/// `entry` as mpv would open it: a stream URI or an absolute path as it is, a
-/// `file://` URI as its path text, anything else joined to `base`.
+/// `entry` as mpv would open it: a stream URI as it is, a `file://` URI as its
+/// path text, an absolute path or one joined to `base` spelled as the library
+/// spells it.
 fn resolve_playlist_entry(base: &Path, entry: &str) -> String {
-    if is_stream_uri(entry) || entry.starts_with('/') {
+    if is_stream_uri(entry) {
         return entry.to_owned();
     }
     let path = local_path(entry).unwrap_or_else(|| base.join(entry));
-    big_media_engines::url::path_text(&path).into_owned()
+    big_media_engines::url::path_text(&without_dots(&path)).into_owned()
+}
+
+/// `path` without `.` and `..`, or as it is when a linked folder makes `..`
+/// lead somewhere else than the text says.
+fn without_dots(path: &Path) -> PathBuf {
+    let mut plain = PathBuf::new();
+    let mut steps_back = false;
+    for component in path.components() {
+        if component == Component::ParentDir {
+            steps_back = true;
+            plain.pop();
+        } else {
+            plain.push(component);
+        }
+    }
+    let file = |path: &Path| {
+        let metadata = std::fs::metadata(path).ok()?;
+        Some((metadata.dev(), metadata.ino()))
+    };
+    if steps_back && file(&plain) != file(path) {
+        return path.to_owned();
+    }
+    plain
 }
 
 /// Extensions of the files [`write_m3u`] writes, offered by export pickers.
