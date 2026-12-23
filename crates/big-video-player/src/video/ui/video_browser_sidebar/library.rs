@@ -23,6 +23,7 @@ use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use big_os_kit::settings::{UserDir, home_dir, user_dir};
+use big_relm4_components::layout::widget_container::clear_box_children;
 use gtk::{gio, glib};
 
 use super::{BrowserState, VideoBrowserSidebarOutput};
@@ -37,6 +38,9 @@ const SHOWN: usize = 40;
 const TS_READ: usize = 200;
 /// A daemon that does not answer quickly is left out, not waited on.
 const TIMEOUT: Duration = Duration::from_secs(3);
+
+/// A search answered sooner than this shows no spinner, which would only blink.
+const SPINNER_DELAY: Duration = Duration::from_millis(300);
 
 /// How long a scanned folder answers searches before it is read again: a name
 /// typed at an easy pace, not the changes other programs make meanwhile.
@@ -333,21 +337,26 @@ struct Found {
 }
 
 /// Videos in `folders` whose name matches `query`: the daemon for what it
-/// indexes, a scan (kept in `scanned`) for the rest.
+/// indexes, a scan (kept in `scanned`) for the rest and for what the daemon
+/// failed to answer.
 fn search(daemon: Option<&Daemon>, folders: &[String], query: &str, scanned: &mut Scans) -> Found {
     // A folder inside another chosen one would only count its videos twice.
     let outer = folders
         .iter()
         .filter(|dir| !folders.iter().any(|other| is_under(dir, other)));
-    let (indexed, rest): (Vec<&String>, Vec<&String>) =
+    let (indexed, mut rest): (Vec<&String>, Vec<&String>) =
         outer.partition(|dir| daemon.is_some_and(|daemon| daemon.indexes(dir)));
     let mut found = Found::default();
-    if let Some(daemon) = daemon {
-        for dir in indexed {
-            if let Some((paths, total)) = videos(daemon, query, "name", dir, SHOWN) {
-                found.paths.extend(paths);
-                found.total += total;
-            }
+    let mut answering = daemon;
+    for dir in indexed {
+        let answer = answering.and_then(|daemon| videos(daemon, query, "name", dir, SHOWN));
+        if let Some((paths, total)) = answer {
+            found.paths.extend(paths);
+            found.total += total;
+        } else {
+            // Each question more could wait [`TIMEOUT`] again.
+            answering = None;
+            rest.push(dir);
         }
     }
     let query = query.to_lowercase();
@@ -538,6 +547,17 @@ pub(super) fn refresh(state: &Rc<BrowserState>, query_text: String) {
     let mut scanned = std::mem::take(&mut *state.scanned.borrow_mut());
     let state = state.clone();
     glib::spawn_future_local(async move {
+        let spinner = big_gtk_kit::timer::OnceTimer::new();
+        spinner.arm(SPINNER_DELAY, {
+            let (state, section) = (state.clone(), section.downgrade());
+            move || {
+                if state.search_gen.get() == generation
+                    && let Some(section) = section.upgrade()
+                {
+                    show_searching(&section);
+                }
+            }
+        });
         let wanted = query_text.clone();
         let (mut found, scanned) = gio::spawn_blocking(move || {
             let daemon = socket().and_then(|socket| Daemon::find(&socket));
@@ -551,6 +571,7 @@ pub(super) fn refresh(state: &Rc<BrowserState>, query_text: String) {
         })
         .await
         .unwrap_or_default();
+        spinner.cancel();
         state.scanned.borrow_mut().extend(scanned);
         if state.search_gen.get() != generation {
             return;
@@ -565,11 +586,28 @@ pub(super) fn refresh(state: &Rc<BrowserState>, query_text: String) {
     });
 }
 
+/// A spinner in place of the results until they come.
+fn show_searching(section: &gtk::Box) {
+    clear_box_children(section);
+    let row = gtk::Box::builder()
+        .spacing(8)
+        .halign(gtk::Align::Center)
+        .margin_top(12)
+        .build();
+    row.append(&adw::Spinner::new());
+    row.append(
+        &gtk::Label::builder()
+            .label(i18n("Searching…"))
+            .css_classes(["dim-label"])
+            .build(),
+    );
+    section.append(&row);
+    section.set_visible(true);
+}
+
 fn fill(state: &Rc<BrowserState>, section: &gtk::Box, found: &Found, in_folder: bool) {
     let hits = &found.paths;
-    while let Some(child) = section.first_child() {
-        section.remove(&child);
-    }
+    clear_box_children(section);
     if hits.is_empty() {
         // On the places page the answer is said; under a folder's own
         // matches an empty section would only repeat the folder's.
@@ -977,6 +1015,26 @@ mod tests {
         );
         assert_eq!(found.paths, ["/home/u/recording", "/home/u/clip.ts"]);
         assert_eq!(found.total, 3);
+    }
+
+    #[test]
+    fn unanswered_folder_is_scanned() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("Holiday Trip.mp4"), b"").unwrap();
+        let folder = dir.path().to_string_lossy().into_owned();
+        let socket = dir.path().join("indexd.sock");
+        let server = serve(
+            &socket,
+            vec![
+                r#"{"kind":"status","v":2,"capabilities":["sources","mime-filter"]}"#.into(),
+                format!(r#"{{"kind":"sources","v":2,"roots":[{{"path":{folder:?}}}]}}"#),
+                "not an answer".into(),
+            ],
+        );
+        let daemon = Daemon::find(&socket).unwrap();
+        let found = search(Some(&daemon), &[folder], "holiday", &mut HashMap::new());
+        assert_eq!(server.join().unwrap().len(), 3);
+        assert_eq!((found.total, found.paths.len()), (1, 1));
     }
 
     #[test]
