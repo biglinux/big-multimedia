@@ -93,28 +93,78 @@ pub(super) fn shows_password(text: &str, password: &str) -> bool {
 /// `12`, is found in the numbers of most addresses.
 const MIN_DISTINCT_PASSWORD_BYTES: usize = 6;
 
-/// Whether the query of `text` carries `password`: anywhere in it, or for a
-/// short one, as a whole value.
-fn query_shows_password(text: &str, password: &str) -> bool {
-    let Some((_, query)) = text.split_once('?') else {
+/// Whether `address` carries the account's password: in its query, or outside
+/// it where nothing but the login is written so. A short password counts only
+/// as a whole query value or beside the user name.
+fn shows_login(address: &str, username: &str, password: &str) -> bool {
+    if password.is_empty() {
         return false;
-    };
-    if password.len() >= MIN_DISTINCT_PASSWORD_BYTES {
-        return shows_password(query, password);
     }
-    !password.is_empty()
-        && query
-            .split(['&', '=', '"'])
-            .any(|value| spells(value, password))
+    let query = address.split_once('?').map_or("", |(_, query)| query);
+    let is_value = query.split(['&', '#', ';']).any(|part| {
+        let value = part.split_once('=').map_or(part, |(_, value)| value);
+        spells(value, password) || spells(&value.replace('+', " "), password)
+    });
+    let distinct = password.len() >= MIN_DISTINCT_PASSWORD_BYTES;
+    if is_value || (distinct && shows_password(query, password)) {
+        return true;
+    }
+    let logins = if distinct {
+        vec![password.to_owned()]
+    } else if username.is_empty() {
+        Vec::new()
+    } else {
+        vec![
+            format!("{username}:{password}"),
+            format!("{username}/{password}"),
+        ]
+    };
+    // Piece by piece, so one malformed escape does not hide the others.
+    let plain: Vec<u8> = address
+        .split_inclusive(['/', '?', '&', '=', ':', '@'])
+        .flat_map(decoded)
+        .collect();
+    logins.iter().any(|login| {
+        stands_alone(address.as_bytes(), login.as_bytes()) || stands_alone(&plain, login.as_bytes())
+    })
 }
 
-/// Whether `url` carries `password` in its query, or as a path segment when it
-/// is too long to be a stream id by chance.
-fn url_shows_password(url: &str, password: &str) -> bool {
-    let path = url.split('?').next().unwrap_or(url);
-    query_shows_password(url, password)
-        || (password.len() >= MIN_DISTINCT_PASSWORD_BYTES
-            && path.split('/').any(|segment| spells(segment, password)))
+/// Whether `text` holds `part` with no letter or digit against either end, so
+/// the password `123456` is not found in the stream number `1234567`.
+fn stands_alone(text: &[u8], part: &[u8]) -> bool {
+    text.windows(part.len()).enumerate().any(|(at, window)| {
+        window == part
+            && !at
+                .checked_sub(1)
+                .is_some_and(|before| text[before].is_ascii_alphanumeric())
+            && !text
+                .get(at + part.len())
+                .is_some_and(u8::is_ascii_alphanumeric)
+    })
+}
+
+/// A `#` line without the addresses that show the login: a quoted value is
+/// emptied, and an address outside quotes goes with the text after it.
+fn without_login_addresses(line: &str, username: &str, password: &str) -> String {
+    let pieces: Vec<&str> = line
+        .split('"')
+        .enumerate()
+        .map(|(index, piece)| {
+            let start = match piece.find("://") {
+                Some(at) => piece[..at]
+                    .trim_end_matches(|c: char| c.is_ascii_alphanumeric())
+                    .len(),
+                None if index % 2 == 1 => 0,
+                None => return piece,
+            };
+            if shows_login(&piece[start..], username, password) {
+                &piece[..start]
+            } else {
+                piece
+            }
+        })
+        .collect();
+    pieces.join("\"")
 }
 
 /// Whether `piece` is `text`, as written or in any percent-encoding.
@@ -158,7 +208,7 @@ fn drop_account_icons(streams: &mut [LiveStream], username: &str, password: &str
     for stream in streams {
         let icon = &mut stream.stream_icon;
         if with_credentials_marked(icon, username, password) != *icon
-            || query_shows_password(icon, password)
+            || shows_login(icon, username, password)
         {
             icon.clear();
         }
@@ -177,7 +227,7 @@ pub(super) struct LineUp {
 }
 
 /// `m3u` with the account's `/user/password/` path segments replaced by
-/// [`CREDENTIALS`]. An entry that carries the password in its query cannot be
+/// [`CREDENTIALS`]. An entry whose address shows the login elsewhere cannot be
 /// rebuilt that way, and is left out with the lines that describe it.
 fn without_credentials(m3u: &str, username: &str, password: &str) -> LineUp {
     let mut line_up = LineUp {
@@ -187,27 +237,30 @@ fn without_credentials(m3u: &str, username: &str, password: &str) -> LineUp {
         left_out: 0,
     };
     let mut described = String::new();
-    let mut described_shows = false;
     for original in m3u.lines() {
         let line = with_credentials_marked(original, username, password);
-        if line.starts_with("#EXTINF") || (line.starts_with('#') && !described.is_empty()) {
-            described_shows |= query_shows_password(&line, password);
-            described.push_str(&line);
-            described.push('\n');
+        if line.starts_with('#') {
+            let line = without_login_addresses(&line, username, password);
+            let kept = if line.starts_with("#EXTINF") || !described.is_empty() {
+                &mut described
+            } else {
+                &mut line_up.m3u
+            };
+            kept.push_str(&line);
+            kept.push('\n');
             continue;
         }
-        if line.starts_with('#') || !(described_shows || url_shows_password(&line, password)) {
+        if shows_login(&line, username, password) {
+            line_up.left_out += 1;
+        } else {
             line_up.m3u.push_str(&described);
             line_up.m3u.push_str(&line);
             line_up.m3u.push('\n');
             if line != original {
                 line_up.marked.push((original.to_owned(), line));
             }
-        } else {
-            line_up.left_out += 1;
         }
         described.clear();
-        described_shows = false;
     }
     line_up.m3u.push_str(&described);
     line_up
@@ -640,7 +693,8 @@ mod tests {
             played,
             [
                 "http://srv/joe/s3cr%3Ft/1",
-                "http://srv/live/joe/s3cr%3Ft/2.ts"
+                "http://srv/live/joe/s3cr%3Ft/2.ts",
+                "http://srv/4.ts"
             ]
         );
     }
@@ -656,6 +710,51 @@ mod tests {
         assert_eq!(line_up.left_out, 1);
         let lone = without_credentials("http://srv/s/s3cr%3Ft/5.ts\n", "joe", "s3cr?t");
         assert_eq!((lone.m3u.as_str(), lone.left_out), ("", 1));
+    }
+
+    #[test]
+    fn login_outside_the_usual_places_is_not_stored() {
+        let stored = |list: &str, user: &str, password: &str| {
+            let line_up = without_credentials(list, user, password);
+            (line_up.m3u, line_up.left_out)
+        };
+        for url in [
+            "http://ana:secret99@srv/live/1.ts",
+            "http://srv/live/ana/secret99.m3u8",
+            "http://srv/play/ana:secret99/1.ts",
+            "http://srv/play/ana-secret99.ts",
+        ] {
+            assert_eq!(stored(url, "ana", "secret99"), (String::new(), 1), "{url}");
+        }
+        for url in [
+            "http://j:12@srv/x.ts",
+            "http://srv/live/j/12",
+            "http://srv/live/j/12.ts",
+            "http://srv/x?p=12#a",
+            "http://srv/x?t=j:12",
+        ] {
+            assert_eq!(stored(url, "j", "12"), (String::new(), 1), "{url}");
+        }
+        assert_eq!(stored("http://srv/x?p=a+b", "j", "a b").1, 1);
+        assert_eq!(stored("http://srv/x?p=a=b", "j", "a=b").1, 1);
+        // Numbers that only hold the password are other channels.
+        let other = "http://srv/1234567.ts\n";
+        assert_eq!(stored(other, "ana", "123456"), (other.to_owned(), 0));
+
+        let (list, left_out) = stored(
+            "#EXTM3U url-tvg=\"http://srv/xmltv.php?username=ana&password=secret99\"\n\
+             #EXTINF:-1 tvg-logo=\"http://ana:secret99@srv/1.png\" group-title=\"News\",One\n\
+             http://srv/1.ts\n",
+            "ana",
+            "secret99",
+        );
+        assert_eq!(
+            (list.as_str(), left_out),
+            (
+                "#EXTM3U url-tvg=\"\"\n#EXTINF:-1 tvg-logo=\"\" group-title=\"News\",One\nhttp://srv/1.ts\n",
+                0
+            )
+        );
     }
 
     #[test]

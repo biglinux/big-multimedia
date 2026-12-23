@@ -84,6 +84,13 @@ pub(super) fn retire(provider_id: &str) {
     remove(provider_id);
 }
 
+/// Let the list of `provider_id` be cached again: a provider saved under an
+/// identity once retired.
+pub(super) fn admit(provider_id: &str) {
+    let mut retired = RETIRED.lock().unwrap_or_else(PoisonError::into_inner);
+    retired.remove(provider_id);
+}
+
 /// Delete the cached playlist of `provider_id` (best-effort).
 fn remove(provider_id: &str) {
     let Some(path) = cache_path(provider_id) else {

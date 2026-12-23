@@ -113,7 +113,7 @@ pub fn parse_m3u_content(content: &str) -> PlaylistEntries<IptvChannel> {
             };
         } else if !line.is_empty() && !line.starts_with('#') {
             let mut ch = std::mem::take(&mut pending);
-            if ch.name.is_empty() {
+            if ch.name.is_empty() || ch.name.contains("://") {
                 ch.name = unnamed_channel(line);
             }
             ch.url = line.to_string();
@@ -189,27 +189,29 @@ fn extract_display_name(line: &str) -> String {
             _ => {}
         }
     }
+    if !quoted {
+        return String::new();
+    }
     // A stray quote hides every comma after it.
-    line.rsplit_once(',')
+    line.rsplit_once("\",")
         .map_or_default(|(_, name)| name.trim().to_string())
 }
 
-/// What a channel without a name is called: the last part of its path. The
-/// whole address may carry the account's login, and the name reaches the window
-/// title and other programs.
+/// What a channel without a name is called: the file its address names, or else
+/// the server. Any other part of the address may be the account's login, and the
+/// name reaches the window title and other programs.
 fn unnamed_channel(url: &str) -> String {
     let Some((_, address)) = url.split_once("://") else {
         return url.to_string();
     };
-    let address = address.split(['?', '#']).next().unwrap_or_default();
-    let address = address.trim_end_matches('/');
-    match address.rsplit_once('/') {
-        Some((_, last)) => last.to_string(),
-        None => address
-            .rsplit_once('@')
-            .map_or(address, |(_, host)| host)
-            .to_string(),
-    }
+    let address = address
+        .split(['?', '#', '|', ';'])
+        .next()
+        .unwrap_or_default();
+    let address = address.rsplit_once('@').map_or(address, |(_, rest)| rest);
+    let (server, path) = address.split_once('/').unwrap_or((address, ""));
+    let file = path.rsplit('/').next().unwrap_or_default();
+    if file.contains('.') { file } else { server }.to_string()
 }
 
 #[cfg(test)]
@@ -263,6 +265,38 @@ mod tests {
             .map(|channel| channel.name)
             .collect();
         assert_eq!(names, ["Canal 24", "25.ts", "srv", "/films/a.mkv"]);
+    }
+
+    #[test]
+    fn unnamed_channels_hide_the_login() {
+        for (list, name) in [
+            ("http://srv/live/ana/pw/", "srv"),
+            ("http://srv/live/ana/pw", "srv"),
+            (
+                "http://srv/live/ana/pw/24.ts|User-Agent=x&Referer=http://h/ana/pw",
+                "24.ts",
+            ),
+            ("http://ana:p/w@srv", "srv"),
+            ("http://srv/live.php;user=ana;pw=x", "live.php"),
+            (
+                "#EXTINF:-1,http://ana:pw@srv/7.ts\nhttp://ana:pw@srv/7.ts",
+                "7.ts",
+            ),
+            (
+                "#EXTINF:-1 group-title=\"News, Sports\"\nhttp://srv/7.ts",
+                "7.ts",
+            ),
+            (
+                "#EXTINF:-1 tvg-logo=\"http://srv/l?u=ana,pw=x\"\nhttp://srv/7.ts",
+                "7.ts",
+            ),
+            (
+                "#EXTINF:-1 tvg-name=\"G\"\" group-title=\"TV\",Globo, SP\nhttp://srv/7.ts",
+                "Globo, SP",
+            ),
+        ] {
+            assert_eq!(parse_m3u_content(list).entries[0].name, name, "{list}");
+        }
     }
 
     #[test]
@@ -398,11 +432,11 @@ http://cnn.example.com
     }
 
     #[test]
-    fn url_without_extinf_is_named_by_its_path() {
+    fn url_without_extinf_is_named_by_its_server() {
         let input = "http://stream.example.com/live\n";
         let channels = parse_m3u_content(input).entries;
         assert_eq!(channels.len(), 1);
-        assert_eq!(channels[0].name, "live");
+        assert_eq!(channels[0].name, "stream.example.com");
     }
 
     #[test]

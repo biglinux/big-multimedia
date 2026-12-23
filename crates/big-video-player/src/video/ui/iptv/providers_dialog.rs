@@ -34,6 +34,7 @@ use relm4::ComponentSender;
 
 use crate::i18n::i18n;
 use crate::media::iptv::{IptvKind, IptvProvider, IptvProviderStore, SECRET_SCOPE};
+use crate::video::ui::iptv::fetcher::provider_identifier;
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
 
 /// Present the providers-management dialog over `parent`, notifying the browser
@@ -82,6 +83,7 @@ pub(super) fn present_providers_dialog(
         let store = store_for_add.clone();
         let sender = sender_for_add.clone();
         show_provider_form(Some(parent.dialog()), IptvProvider::default(), move |p| {
+            super::cache::admit(&provider_identifier(&p));
             store.borrow_mut().add(p);
             if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
                 rebuild_list(&list, &store, &note, &sender);
@@ -209,15 +211,15 @@ fn edit_provider(
     let sender = sender.clone();
     show_provider_form(parent.as_ref(), provider, move |p| {
         // Read now: a password may have moved to the keyring since the form opened.
-        let replaced = store
-            .borrow()
-            .providers
-            .get(index)
-            .map(|current| current.secret_id.clone())
-            .filter(|current| *current != p.secret_id);
+        let replaced = store.borrow().providers.get(index).cloned();
+        let secret_id = p.secret_id.clone();
+        super::cache::admit(&provider_identifier(&p));
         store.borrow_mut().update(index, p);
-        if let Some(secret_id) = replaced {
-            forget_secret(secret_id, &store, note.clone());
+        if let Some(replaced) = replaced {
+            forget_list(&replaced, &store);
+            if replaced.secret_id != secret_id {
+                forget_secret(replaced.secret_id, &store, note.clone());
+            }
         }
         if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
             rebuild_list(&list, &store, &note, &sender);
@@ -240,11 +242,24 @@ fn remove_provider(
         .input_sender()
         .send(VideoIptvBrowserInput::ProviderRemoved(index));
     if let Some(provider) = removed {
-        super::cache::retire(&super::fetcher::provider_identifier(&provider));
+        forget_list(&provider, store);
         forget_secret(provider.secret_id, store, note.clone());
     }
     if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
         rebuild_list(&list, store, &note, sender);
+    }
+}
+
+/// Delete the cached list of `provider` unless another entry has it too.
+fn forget_list(provider: &IptvProvider, store: &Rc<RefCell<IptvProviderStore>>) {
+    let identity = provider_identifier(provider);
+    let shared = store
+        .borrow()
+        .providers
+        .iter()
+        .any(|other| provider_identifier(other) == identity);
+    if !shared {
+        super::cache::retire(&identity);
     }
 }
 
