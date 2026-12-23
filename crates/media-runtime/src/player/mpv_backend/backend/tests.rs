@@ -304,7 +304,7 @@ fn wakeups_in_one_second(thread: &str) -> u64 {
 }
 
 #[test]
-fn a_rotation_lasts_one_file() {
+fn a_rotation_and_a_crop_last_one_file() {
     let temp = tempfile::tempdir().unwrap();
     let input = write_silence(temp.path());
     let (backend, rx) = null_output_backend("test-rotation");
@@ -314,10 +314,13 @@ fn a_rotation_lasts_one_file() {
             matches!(event, PlayerEvent::FileLoaded(_))
         });
         assert_eq!(backend.get_video_rotate(), 0);
+        assert_eq!(backend.video_crop(), "");
         for degrees in [90, 180] {
             backend.set_video_rotate(degrees);
             assert_eq!(backend.get_video_rotate(), degrees);
         }
+        backend.set_video_crop("160x180+160+0");
+        assert_eq!(backend.video_crop(), "160x180+160+0");
     }
 }
 

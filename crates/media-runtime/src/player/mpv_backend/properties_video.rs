@@ -170,9 +170,10 @@ impl MpvBackend {
         self.get_property_string("video-crop")
     }
 
+    /// Crop the picture of the file playing; the next one starts whole.
     pub fn set_video_crop(&self, crop: &str) {
         self.with_mpv(|m| {
-            m.set_property_logged("video-crop", crop.to_string());
+            m.set_property_logged("file-local-options/video-crop", crop.to_string());
         });
     }
 
