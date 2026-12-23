@@ -17,6 +17,7 @@ use std::sync::Arc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
+use big_media_components::text::search_text;
 use big_player_ui::media_list::{MediaListView, MediaRow, RowImage};
 use relm4::ComponentSender;
 
@@ -187,7 +188,7 @@ impl ChannelListView {
     /// Build the flat row model (group headers + channel rows) for `query` and
     /// splice it into the view.
     fn resplice(&self, query: &str) {
-        let query_lower = query.trim().to_lowercase();
+        let wanted = search_text(query.trim());
         let channels = self.all_channels.borrow();
         // Nothing was listed, so nothing was searched: the status says why.
         if channels.is_empty() {
@@ -197,9 +198,9 @@ impl ChannelListView {
         let filtered: Vec<&IptvChannel> = channels
             .iter()
             .filter(|c| {
-                query_lower.is_empty()
-                    || c.name.to_lowercase().contains(&query_lower)
-                    || c.group.to_lowercase().contains(&query_lower)
+                wanted.is_empty()
+                    || search_text(&c.name).contains(&wanted)
+                    || search_text(&c.group).contains(&wanted)
             })
             .collect();
 

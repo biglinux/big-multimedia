@@ -1,13 +1,13 @@
 //! Fuzzy string matching for search-as-you-type filtering.
 
-use big_media_components::text::without_accents;
+use big_media_components::text::search_text;
 
 /// Returns score (lower = better) when all `query` chars appear in order, case
 /// and accents aside. `None` = no match.
 #[must_use]
 pub fn fuzzy_match(query: &str, text: &str) -> Option<u32> {
-    let query_lower = without_accents(query).to_lowercase();
-    let text_lower = without_accents(text).to_lowercase();
+    let query_lower = search_text(query);
+    let text_lower = search_text(text);
     let query_chars: Vec<char> = query_lower.chars().collect();
     let text_chars: Vec<char> = text_lower.chars().collect();
 

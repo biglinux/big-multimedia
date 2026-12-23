@@ -105,6 +105,12 @@ pub fn without_accents(text: &str) -> Cow<'_, str> {
     Cow::Owned(plain)
 }
 
+/// `text` as a search reads it: without accents or case.
+#[must_use]
+pub fn search_text(text: &str) -> String {
+    without_accents(text).to_lowercase()
+}
+
 #[cfg(test)]
 mod tests {
     use super::{

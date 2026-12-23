@@ -14,6 +14,7 @@ use big_item_view::{
     Column as ViewColumn, ColumnHeader, ColumnShows, Geometry, ItemContent, ItemPresenter, ItemView,
 };
 use big_media_app::mpris::PlaybackStatus;
+use big_media_components::playlist_order::natural_cmp;
 use gtk::{gdk, gio, glib};
 
 use crate::db::models::Track;
@@ -145,12 +146,9 @@ impl Column {
 
     /// How two tracks compare by this column, ascending.
     pub(super) fn compare(self, a: &Track, b: &Track) -> Ordering {
-        let text = |key: fn(&Track) -> &str| key(a).to_lowercase().cmp(&key(b).to_lowercase());
+        let text = |key: fn(&Track) -> &str| natural_cmp(key(a), key(b));
         match self {
-            Self::Title => a
-                .display_title()
-                .to_lowercase()
-                .cmp(&b.display_title().to_lowercase()),
+            Self::Title => natural_cmp(&a.display_title(), &b.display_title()),
             Self::Artist => text(Track::display_artist),
             Self::Album => text(Track::display_album),
             Self::Duration => a.duration_secs.total_cmp(&b.duration_secs),
@@ -287,8 +285,10 @@ impl Columns {
             let column = Column::ALL
                 .into_iter()
                 .find(|c| !name.is_empty() && (c.key() == name || c.title() == name));
-            if let (Some(column), Ok(width)) = (column, value.parse::<i32>()) {
-                self.resize(column, width);
+            if let Some(column) = column {
+                if let Ok(width) = value.parse::<i32>() {
+                    self.resize(column, width);
+                }
                 if !named.contains(&column) {
                     named.push(column);
                 }
@@ -807,6 +807,15 @@ mod tests {
             ]
         );
         assert_eq!(later.order.len(), Column::ALL.len());
+
+        // A width that cannot be read loses only itself.
+        let mut damaged = Columns::queue();
+        damaged.apply_layout("title=200,artist=1x,album=,hidden=artist");
+        assert!(!damaged.shown(Column::Artist) && damaged.shown(Column::Album));
+        assert_eq!(
+            damaged.widths[Column::Artist.id() as usize],
+            Columns::queue().widths[Column::Artist.id() as usize]
+        );
 
         for spec in ["", "hidden=", "hidden", ",=,"] {
             let mut columns = Columns::queue();

@@ -15,13 +15,25 @@ use crate::text::without_accents;
 /// total.
 #[must_use]
 pub fn natural_cmp(a: &str, b: &str) -> Ordering {
-    let (a_plain, b_plain) = (without_accents(a), without_accents(b));
-    let (mut left, mut right) = (a_plain.chars().peekable(), b_plain.chars().peekable());
+    // Most names differ before their first accent, and taking accents out
+    // copies both.
+    cmp_until(a, b, |character| !character.is_ascii())
+        .or_else(|| cmp_until(&without_accents(a), &without_accents(b), |_| false))
+        .unwrap_or(Ordering::Equal)
+        .then_with(|| a.cmp(b))
+}
+
+/// How two names without accents compare, or `None` when neither comes first
+/// before a character `stops` at.
+fn cmp_until(a: &str, b: &str, stops: fn(char) -> bool) -> Option<Ordering> {
+    let (mut left, mut right) = (a.chars().peekable(), b.chars().peekable());
     loop {
         match (left.peek().copied(), right.peek().copied()) {
-            (None, None) => return a.cmp(b),
-            (None, Some(_)) => return Ordering::Less,
-            (Some(_), None) => return Ordering::Greater,
+            (Some(x), _) if stops(x) => return None,
+            (_, Some(y)) if stops(y) => return None,
+            (None, None) => return Some(Ordering::Equal),
+            (None, Some(_)) => return Some(Ordering::Less),
+            (Some(_), None) => return Some(Ordering::Greater),
             (Some(x), Some(y)) if x.is_ascii_digit() && y.is_ascii_digit() => {
                 let take = |chars: &mut std::iter::Peekable<std::str::Chars>| {
                     let mut digits = String::new();
@@ -34,13 +46,13 @@ pub fn natural_cmp(a: &str, b: &str) -> Ordering {
                 let (x, y) = (x.trim_start_matches('0'), y.trim_start_matches('0'));
                 let order = x.len().cmp(&y.len()).then_with(|| x.cmp(y));
                 if order != Ordering::Equal {
-                    return order;
+                    return Some(order);
                 }
             }
             (Some(x), Some(y)) => {
                 let order = x.to_lowercase().cmp(y.to_lowercase());
                 if order != Ordering::Equal {
-                    return order;
+                    return Some(order);
                 }
                 left.next();
                 right.next();
