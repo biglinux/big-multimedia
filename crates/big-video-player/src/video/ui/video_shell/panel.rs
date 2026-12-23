@@ -557,7 +557,7 @@ impl VideoShell {
     fn show_menu_expanded(&self) {
         let open = self.panel.is_open()
             && !matches!(self.panel.page.get(), PanelPage::Tv | PanelPage::Recent);
-        if let Some(menu) = self.header_buttons.menu() {
+        if let Some(menu) = self.osd_buttons.menu() {
             menu.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
         }
     }
@@ -575,7 +575,7 @@ impl VideoShell {
         // The keyboard goes back to the main menu button, or, for a section
         // opened on its own (a shortcut, the TV button), where it was.
         let menu = self
-            .header_buttons
+            .osd_buttons
             .menu()
             .filter(|_| !self.panel.direct.get())
             .filter(|menu| menu.grab_focus());

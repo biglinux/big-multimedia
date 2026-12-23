@@ -1,5 +1,6 @@
-//! The header buttons the Appearance > Buttons page places: which show, and on
-//! which side in which order, from the `ui-zone-top-*` / `ui-show-*` settings.
+//! The buttons the Buttons page places over the video: which show, and in
+//! which zone of the header or the bottom bar and in which order, from the
+//! `ui-zone-*` / `ui-show-*` settings.
 
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -10,49 +11,52 @@ use big_media_widgets::input::zone_layout::{ZoneLayout, ZonePlacement, slot_key}
 use big_media_widgets::layout::zone_applier::apply_zone_layout;
 
 use crate::settings::Settings;
-use crate::video::ui::appearance::layout::{CONTROLS, OsdControl};
-use crate::video::ui::video_controls_bar::read_zones;
+use crate::video::ui::appearance::layout::{CONTROLS, ZONE_KEYS};
+use crate::video::ui::video_controls_bar::{BarButtons, EDIT};
 
-/// The Buttons page's top-bar controls; `playlist` is the Files/Playlist switch.
-fn header_controls() -> impl Iterator<Item = &'static OsdControl> {
-    CONTROLS.iter().filter(|control| control.bar == "top")
-}
-
-/// The header's start and end zones and the buttons placed in them. The
-/// window controls, the title and the status pills stay outside the zones.
+/// The zones of both bars and the buttons placed in them. The window
+/// controls, the title and the status pills stay outside the zones.
 #[derive(Clone)]
-pub(super) struct HeaderButtons {
-    pub(super) start_zone: gtk::Box,
-    pub(super) end_zone: gtk::Box,
+pub(super) struct OsdButtons {
+    pub(super) header_start: gtk::Box,
+    pub(super) header_end: gtk::Box,
+    bottom_zones: [gtk::Box; 3],
     controls: HashMap<String, gtk::Widget>,
     /// Whether this session can keep the window above the others; the pin
     /// stays hidden until it is known.
     pin_available: Rc<Cell<bool>>,
+    /// A file is open. Without one the controls that act on it are hidden,
+    /// whatever the layout says: on the welcome screen they did nothing.
+    has_media: Rc<Cell<bool>>,
 }
 
-impl HeaderButtons {
+impl OsdButtons {
     pub(super) fn new(
         pin: &impl IsA<gtk::Widget>,
         open: &impl IsA<gtk::Widget>,
         sidebar_switch: &impl IsA<gtk::Widget>,
         menu: &impl IsA<gtk::Widget>,
+        bottom: BarButtons,
     ) -> Self {
         // The header bar's own spacing, so a zone reads as its siblings do.
         let zone = || gtk::Box::new(gtk::Orientation::Horizontal, 6);
         let controls = [
-            ("pin", pin.as_ref()),
-            ("open", open.as_ref()),
-            ("playlist", sidebar_switch.as_ref()),
-            ("menu", menu.as_ref()),
+            ("pin", pin.as_ref().clone()),
+            ("open", open.as_ref().clone()),
+            ("playlist", sidebar_switch.as_ref().clone()),
+            ("menu", menu.as_ref().clone()),
         ]
         .into_iter()
-        .map(|(id, widget)| (id.to_owned(), widget.clone()))
+        .chain(bottom.controls)
+        .map(|(id, widget)| (id.to_owned(), widget))
         .collect();
         Self {
-            start_zone: zone(),
-            end_zone: zone(),
+            header_start: zone(),
+            header_end: zone(),
+            bottom_zones: bottom.zones,
             controls,
-            pin_available: Rc::new(Cell::new(false)),
+            pin_available: Rc::default(),
+            has_media: Rc::default(),
         }
     }
 
@@ -64,29 +68,51 @@ impl HeaderButtons {
     /// Place and show the buttons as the settings say; a hidden button's
     /// action and accelerator stay.
     pub(super) fn apply_settings(&self, settings: &Settings) {
-        let start = slot_key("top", ZonePlacement::Start);
-        let end = slot_key("top", ZonePlacement::End);
-        let fallback_slots: Vec<(&str, String)> = header_controls()
+        let [start, center, end] = &self.bottom_zones;
+        let zones = [&self.header_start, &self.header_end, start, center, end];
+        let keys: Vec<String> = ZONE_KEYS
+            .iter()
+            .map(|(bar, placement, _)| slot_key(bar, *placement))
+            .collect();
+        let slots: Vec<(&str, &gtk::Box)> = keys.iter().map(String::as_str).zip(zones).collect();
+
+        let defaults: Vec<(&str, String)> = CONTROLS
+            .iter()
             .map(|control| (control.id, slot_key(control.bar, control.placement)))
             .collect();
-        let fallback: Vec<(&str, &str)> = fallback_slots
+        let fallback: Vec<(&str, &str)> = defaults
             .iter()
             .map(|(id, slot)| (*id, slot.as_str()))
             .collect();
-        let mut layout = read_header_layout(settings);
-        if !self.pin_available.get() {
-            layout.set_visible("pin", false);
-        }
+
         apply_zone_layout(
-            &layout,
+            &read_zones(settings),
             &self.controls,
-            &[
-                (start.as_str(), &self.start_zone),
-                (end.as_str(), &self.end_zone),
-            ],
+            &slots,
             &fallback,
-            &HashMap::new(),
+            &self.visibility(settings),
         );
+    }
+
+    /// Which buttons show: the `ui-show-*` flags, for what acts on the open
+    /// file one being open, and for some what this computer can do. The Edit
+    /// button has no flag of its own.
+    fn visibility(&self, settings: &Settings) -> HashMap<String, bool> {
+        let media = self.has_media.get();
+        CONTROLS
+            .iter()
+            .map(|control| {
+                let usable = match control.id {
+                    "pin" => self.pin_available.get(),
+                    "voice" => big_media_runtime::audio_effects::has_noise_reduction_backend(),
+                    "prev" | "play" | "next" | "subtitle" | "audio-track" | "tv" => media,
+                    _ => true,
+                };
+                let shown = settings.get_bool(control.show) && usable;
+                (control.id.to_owned(), shown)
+            })
+            .chain([(EDIT.to_owned(), media)])
+            .collect()
     }
 
     /// Show the pin, where the settings place it, once the session is known
@@ -95,14 +121,27 @@ impl HeaderButtons {
         self.pin_available.set(available);
         self.apply_settings(settings);
     }
+
+    /// Show what acts on the open file only while one is. Volume, speed,
+    /// voice and fullscreen stay, as they hold for the next file too.
+    pub(super) fn set_has_media(&self, open: bool, settings: &Settings) {
+        self.has_media.set(open);
+        self.apply_settings(settings);
+    }
 }
 
-/// The header's layout: its two zones and the buttons hidden.
-fn read_header_layout(settings: &Settings) -> ZoneLayout {
-    let ids: Vec<&str> = header_controls().map(|control| control.id).collect();
-    let mut layout = read_zones(settings, "top", &ids);
-    for control in header_controls() {
-        layout.set_visible(control.id, settings.get_bool(control.show));
+/// The `ui-zone-*` lists, each into its slot, with the Edit button, which the
+/// Buttons page shows but does not move, leading the bottom bar's end. Unknown and repeated ids are
+/// left to [`apply_zone_layout`], which places a button once, in the first
+/// zone that names it.
+fn read_zones(settings: &Settings) -> ZoneLayout {
+    let mut layout = ZoneLayout::default();
+    for (bar, placement, key) in ZONE_KEYS {
+        let saved = settings.get_string(*key);
+        let ids = saved.split(',').map(|id| id.trim().to_owned());
+        let edit = (*bar == "bottom" && *placement == ZonePlacement::End).then(|| EDIT.to_owned());
+        let ids = edit.into_iter().chain(ids).collect();
+        layout.slots.insert(slot_key(bar, *placement), ids);
     }
     layout
 }
@@ -112,90 +151,100 @@ mod tests {
     use super::*;
     use crate::settings::keys;
 
-    #[test]
-    fn header_zones_follow_the_top_keys() {
-        let settings = Settings::memory_only();
-        settings.set_string(keys::UI_ZONE_TOP_LEFT.0, "menu, pin,volume,ghost");
-        settings.set_string(keys::UI_ZONE_TOP_RIGHT.0, "playlist,,open");
-
-        let layout = read_header_layout(&settings);
-
-        assert_eq!(layout.zone("top", ZonePlacement::Start), ["menu", "pin"]);
-        assert_eq!(layout.zone("top", ZonePlacement::End), ["playlist", "open"]);
+    /// Both bars with a plain button for each control.
+    fn buttons() -> OsdButtons {
+        let [pin, open, switch, menu] = [(); 4].map(|()| gtk::Button::new());
+        let bottom = BarButtons {
+            zones: [(); 3].map(|()| gtk::Box::new(gtk::Orientation::Horizontal, 0)),
+            controls: [
+                "volume",
+                "speed",
+                "voice",
+                "prev",
+                "play",
+                "next",
+                EDIT,
+                "subtitle",
+                "audio-track",
+                "tv",
+                "fullscreen",
+            ]
+            .map(|id| (id, gtk::Button::new().upcast())),
+        };
+        OsdButtons::new(&pin, &open, &switch, &menu, bottom)
     }
 
-    #[test]
-    fn header_hides_the_buttons_turned_off() {
-        let settings = Settings::memory_only();
-        settings.set_boolean(keys::UI_SHOW_OPEN.0, false);
-        settings.set_boolean(keys::UI_SHOW_MENU.0, false);
+    impl OsdButtons {
+        /// The ids in `zone`, in order.
+        fn placed(&self, zone: &gtk::Box) -> Vec<&str> {
+            big_gtk_kit::widget_tree::children(zone)
+                .map(|child| {
+                    let control = self.controls.iter().find(|(_, widget)| **widget == child);
+                    control.unwrap().0.as_str()
+                })
+                .collect()
+        }
 
-        let layout = read_header_layout(&settings);
-
-        assert!(layout.is_visible("pin"));
-        assert!(!layout.is_visible("open"));
-        assert!(layout.is_visible("playlist"));
-        assert!(!layout.is_visible("menu"));
-    }
-
-    /// The header before it read these keys: Keep Above, Open and the
-    /// Files/Playlist switch on the left, Settings on the right.
-    #[test]
-    fn default_header_keeps_its_places() {
-        let layout = read_header_layout(&Settings::memory_only());
-
-        assert_eq!(
-            layout.zone("top", ZonePlacement::Start),
-            ["pin", "open", "playlist"]
-        );
-        assert_eq!(layout.zone("top", ZonePlacement::End), ["menu"]);
-        assert!(layout.hidden.is_empty());
-    }
-
-    fn children(zone: &gtk::Box) -> Vec<gtk::Widget> {
-        big_gtk_kit::widget_tree::children(zone).collect()
-    }
-
-    fn widgets(buttons: &[&gtk::Button]) -> Vec<gtk::Widget> {
-        buttons
-            .iter()
-            .map(|button| button.upcast_ref::<gtk::Widget>().clone())
-            .collect()
+        fn shows(&self, id: &str) -> bool {
+            self.controls[id].is_visible()
+        }
     }
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn apply_places_the_header_buttons_live() {
+    fn buttons_follow_the_layout_across_bars() {
         gtk::init().unwrap();
-        let [pin, open, switch, menu] = [(); 4].map(|()| gtk::Button::new());
-        let header = HeaderButtons::new(&pin, &open, &switch, &menu);
+        let buttons = buttons();
+        let [bottom_start, bottom_center, bottom_end] = buttons.bottom_zones.clone();
         let settings = Settings::memory_only();
-        settings.set_string(keys::UI_ZONE_TOP_LEFT.0, "menu,pin,menu,ghost");
-        settings.set_string(keys::UI_ZONE_TOP_RIGHT.0, "playlist,pin");
-        settings.set_boolean(keys::UI_SHOW_OPEN.0, false);
 
-        header.apply_settings(&settings);
+        let default_places = || {
+            assert_eq!(
+                buttons.placed(&buttons.header_start),
+                ["pin", "open", "playlist"]
+            );
+            assert_eq!(buttons.placed(&buttons.header_end), ["menu"]);
+            assert_eq!(buttons.placed(&bottom_start), ["volume", "speed", "voice"]);
+            assert_eq!(buttons.placed(&bottom_center), ["prev", "play", "next"]);
+            assert_eq!(
+                buttons.placed(&bottom_end),
+                [EDIT, "subtitle", "audio-track", "tv", "fullscreen"]
+            );
+        };
+        buttons.apply_settings(&settings);
+        default_places();
         assert!(
-            !pin.is_visible(),
+            !buttons.shows("pin"),
             "hidden until the session can keep it above"
         );
-        header.set_pin_available(true, &settings);
+        assert!(!buttons.shows("play") && !buttons.shows(EDIT));
+        assert!(buttons.shows("volume") && buttons.shows("menu"));
 
-        // A repeat keeps its first place; `open`, named nowhere, goes to its
-        // default side.
-        assert_eq!(children(&header.start_zone), widgets(&[&menu, &pin, &open]));
-        assert_eq!(children(&header.end_zone), widgets(&[&switch]));
-        assert!(!open.is_visible());
-        assert!(menu.is_visible());
+        // A repeat keeps its first place; a button named nowhere goes to its
+        // default one.
+        settings.set_string(keys::UI_ZONE_TOP_LEFT.0, "volume, pin,volume,ghost");
+        settings.set_string(keys::UI_ZONE_TOP_RIGHT.0, "playlist,,pin");
+        settings.set_string(keys::UI_ZONE_BOTTOM_LEFT.0, "speed,voice,volume");
+        settings.set_string(keys::UI_ZONE_BOTTOM_RIGHT.0, "menu,tv,fullscreen");
+        settings.set_boolean(keys::UI_SHOW_OPEN.0, false);
+        buttons.set_pin_available(true, &settings);
+        buttons.set_has_media(true, &settings);
+        assert_eq!(
+            buttons.placed(&buttons.header_start),
+            ["volume", "pin", "open"]
+        );
+        assert_eq!(buttons.placed(&buttons.header_end), ["playlist"]);
+        assert_eq!(buttons.placed(&bottom_start), ["speed", "voice"]);
+        assert_eq!(
+            buttons.placed(&bottom_end),
+            [EDIT, "menu", "tv", "fullscreen", "subtitle", "audio-track"]
+        );
+        assert!(!buttons.shows("open"));
+        assert!(buttons.shows("pin") && buttons.shows("play") && buttons.shows(EDIT));
 
         settings.reset_to_defaults();
-        header.apply_settings(&settings);
-
-        assert_eq!(
-            children(&header.start_zone),
-            widgets(&[&pin, &open, &switch])
-        );
-        assert_eq!(children(&header.end_zone), widgets(&[&menu]));
-        assert!(open.is_visible());
+        buttons.apply_settings(&settings);
+        default_places();
+        assert!(buttons.shows("open"));
     }
 }

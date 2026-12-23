@@ -53,7 +53,6 @@ mod component;
 mod dialogs;
 mod edit;
 mod export;
-mod header_buttons;
 mod idle_wallpaper;
 mod input;
 mod input_gestures;
@@ -61,6 +60,7 @@ mod keyboard;
 mod menus;
 mod mpris;
 mod osd;
+mod osd_buttons;
 mod panel;
 pub(crate) use panel::{focus_first, panel_holding};
 mod playback;
@@ -73,8 +73,8 @@ mod tv;
 
 pub use input::{VideoShellInput, mark_opening_files, send_to_shell};
 
-use header_buttons::HeaderButtons;
 use osd::{AspectSnap, IdleBackground, OsdState, SubtitleLift};
+use osd_buttons::OsdButtons;
 
 pub struct VideoShell {
     /// OSD controls bar (seek row + volume/speed/voice + transport + tracks).
@@ -94,7 +94,7 @@ pub struct VideoShell {
     /// Guard shared with the header toggles to avoid re-entrant state changes.
     sidebar_toggle_updating: Rc<Cell<bool>>,
     /// The header buttons the Buttons page places, re-placed when it changes.
-    header_buttons: HeaderButtons,
+    osd_buttons: OsdButtons,
     /// IPTV browser (providers / channels / favorites). Presented in a dialog
     /// from the header button; emits play intents routed to mpv.
     iptv: Controller<VideoIptvBrowser>,

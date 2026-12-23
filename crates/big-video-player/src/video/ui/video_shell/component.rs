@@ -86,7 +86,6 @@ impl Component for VideoShell {
                 edit_content: edit.bar_widget(),
             })
             .forward(sender.input_sender(), VideoShellInput::Controls);
-        controls.emit(VideoControlsBarInput::SetHasMedia(false));
 
         // Folder-browser playlist sidebar (folder scan = the playlist).
         let playlist = VideoBrowserSidebar::builder()
@@ -198,27 +197,28 @@ impl Component for VideoShell {
         settings_button.set_action_name(Some("win.settings"));
         settings_button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
         settings_button.update_state(&[gtk::accessible::State::Expanded(Some(false))]);
-        let header_buttons = HeaderButtons::new(
+        let osd_buttons = OsdButtons::new(
             &keep_above_toggle_button,
             &open_menu_root,
             &sidebar_switch,
             &settings_button,
+            controls.model().buttons(),
         );
-        header_buttons.apply_settings(&settings);
+        osd_buttons.apply_settings(&settings);
         glib::spawn_future_local({
-            let header_buttons = header_buttons.clone();
+            let osd_buttons = osd_buttons.clone();
             let settings = settings.clone();
             let display = root.display();
             async move {
                 let support = keep_above_support(&display).await;
                 keep_above.set(support);
-                header_buttons.set_pin_available(support.is_some(), &settings);
+                osd_buttons.set_pin_available(support.is_some(), &settings);
             }
         });
         // The end zone takes the primary button's place, beside the window
         // controls; the status pills pack on its left.
-        let chrome = BigMediaChrome::new(&header_buttons.end_zone, true);
-        chrome.add_header_start(&header_buttons.start_zone);
+        let chrome = BigMediaChrome::new(&osd_buttons.header_end, true);
+        chrome.add_header_start(&osd_buttons.header_start);
         // The OSD header floats over edge-to-edge video with the compositor's
         // native title buttons disabled, so the standalone window has to draw
         // its own minimize/maximize/close.
@@ -505,8 +505,8 @@ impl Component for VideoShell {
             &main_overlay,
             chrome.header(),
             vec![
-                header_buttons.start_zone.clone().upcast(),
-                header_buttons.end_zone.clone().upcast(),
+                osd_buttons.header_start.clone().upcast(),
+                osd_buttons.header_end.clone().upcast(),
                 pills.upcast(),
             ],
             &edit_act,
@@ -676,7 +676,7 @@ impl Component for VideoShell {
                 files_sidebar_button: files_sidebar_toggle_button,
                 playlist_sidebar_button: playlist_sidebar_toggle_button,
                 sidebar_toggle_updating: toggles_updating,
-                header_buttons,
+                osd_buttons,
                 iptv,
                 main_overlay,
                 welcome_overlay: welcome,
