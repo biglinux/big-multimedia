@@ -234,7 +234,7 @@ pub(super) fn fetch_text(url: &str, headers: &RequestHeaders<'_>) -> Result<Stri
 /// # Errors
 ///
 /// The keyring does not give the password back, the list cannot be fetched
-/// or read ([`FetchError`] says how), or it holds no entry at all. A list
+/// or read ([`FetchError`] says how), or it is no list or holds no entry. A list
 /// whose every entry was skipped returns no channel and its skipped count.
 pub fn fetch_provider_channels(
     provider: &IptvProvider,
@@ -274,12 +274,12 @@ pub fn fetch_provider_channels(
     let mut channels = parse_channel_list(&content, provider.source.list_origin());
     channels.truncated |= cut_short;
     channels.skipped += left_out;
-    if channels.entries.is_empty() && channels.skipped == 0 {
+    if channels.entries.is_empty() && (channels.skipped == 0 || !names_a_list(&content)) {
         return Err(FetchError::Empty);
     }
     if provider.lists_secret_urls() {
         cache::retire(provider_id);
-    } else {
+    } else if !channels.entries.is_empty() {
         cache::write(provider_id, &content);
     }
     if let IptvKind::Xtream {
@@ -295,6 +295,15 @@ pub fn fetch_provider_channels(
         channels,
         favorite_renames,
     })
+}
+
+/// Whether `content` says it is a channel list. Any text parses into entries,
+/// such as the sign-in page a hotel network answers with.
+fn names_a_list(content: &str) -> bool {
+    content
+        .trim_start_matches('\u{feff}')
+        .trim_start()
+        .starts_with("#EXTM3U")
 }
 
 #[cfg(test)]
@@ -378,6 +387,17 @@ mod tests {
         fetch_provider_channels(&list("?username=ana&password=s3cret"), &secret).unwrap();
         assert_eq!(cache::read(&secret), None);
         cache::retire(&public);
+    }
+
+    #[test]
+    fn sign_in_page_keeps_the_saved_list() {
+        let url = list_server("<html>\n<body>Sign in</body>\n</html>\n");
+        let id = format!("sign-in {url}");
+        cache::write(&id, "the saved list");
+        let answer = fetch_provider_channels(&provider("List", IptvKind::M3uUrl { url }), &id);
+        assert!(matches!(answer, Err(FetchError::Empty)));
+        assert_eq!(cache::read(&id).as_deref(), Some("the saved list"));
+        cache::retire(&id);
     }
 
     #[test]
