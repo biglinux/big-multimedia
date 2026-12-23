@@ -89,11 +89,37 @@ pub(super) fn shows_password(text: &str, password: &str) -> bool {
             .any(|piece| holds(&decoded(piece)) || holds(&decoded(&piece.replace('+', " "))))
 }
 
-/// [`shows_password`] in the query of `text` only: a short password would
-/// match the stream ids of a path.
+/// Shortest password looked for inside longer text. A shorter one, such as
+/// `12`, is found in the numbers of most addresses.
+const MIN_DISTINCT_PASSWORD_BYTES: usize = 6;
+
+/// Whether the query of `text` carries `password`: anywhere in it, or for a
+/// short one, as a whole value.
 fn query_shows_password(text: &str, password: &str) -> bool {
-    text.split_once('?')
-        .is_some_and(|(_, query)| shows_password(query, password))
+    let Some((_, query)) = text.split_once('?') else {
+        return false;
+    };
+    if password.len() >= MIN_DISTINCT_PASSWORD_BYTES {
+        return shows_password(query, password);
+    }
+    !password.is_empty()
+        && query
+            .split(['&', '=', '"'])
+            .any(|value| spells(value, password))
+}
+
+/// Whether `url` carries `password` in its query, or as a path segment when it
+/// is too long to be a stream id by chance.
+fn url_shows_password(url: &str, password: &str) -> bool {
+    let path = url.split('?').next().unwrap_or(url);
+    query_shows_password(url, password)
+        || (password.len() >= MIN_DISTINCT_PASSWORD_BYTES
+            && path.split('/').any(|segment| spells(segment, password)))
+}
+
+/// Whether `piece` is `text`, as written or in any percent-encoding.
+fn spells(piece: &str, text: &str) -> bool {
+    piece == text || (piece.contains('%') && decoded(piece) == text.as_bytes())
 }
 
 /// `line` with each pair of path segments that spells the account, as written
@@ -104,9 +130,6 @@ fn with_credentials_marked(line: &str, username: &str, password: &str) -> String
     }
     // A user name or password with a raw slash spans several segments.
     let line = line.replace(&format!("/{username}/{password}/"), CREDENTIALS);
-    let spells = |segment: &str, part: &str| {
-        segment == part || (segment.contains('%') && decoded(segment) == part.as_bytes())
-    };
     let segments: Vec<&str> = line.split('/').collect();
     let mut marked = String::with_capacity(line.len());
     let mut index = 0;
@@ -149,6 +172,8 @@ pub(super) struct LineUp {
     pub marked: Vec<(String, String)>,
     /// The panel lists more channels than `m3u` holds.
     pub cut_short: bool,
+    /// Channels not in `m3u`, as their address shows the password elsewhere.
+    pub left_out: usize,
 }
 
 /// `m3u` with the account's `/user/password/` path segments replaced by
@@ -159,6 +184,7 @@ fn without_credentials(m3u: &str, username: &str, password: &str) -> LineUp {
         m3u: String::with_capacity(m3u.len()),
         marked: Vec::new(),
         cut_short: false,
+        left_out: 0,
     };
     let mut described = String::new();
     let mut described_shows = false;
@@ -170,13 +196,15 @@ fn without_credentials(m3u: &str, username: &str, password: &str) -> LineUp {
             described.push('\n');
             continue;
         }
-        if line.starts_with('#') || !(described_shows || query_shows_password(&line, password)) {
+        if line.starts_with('#') || !(described_shows || url_shows_password(&line, password)) {
             line_up.m3u.push_str(&described);
             line_up.m3u.push_str(&line);
             line_up.m3u.push('\n');
             if line != original {
                 line_up.marked.push((original.to_owned(), line));
             }
+        } else {
+            line_up.left_out += 1;
         }
         described.clear();
         described_shows = false;
@@ -218,6 +246,7 @@ pub(super) fn fetch_xtream_m3u(
         m3u,
         marked: Vec::new(),
         cut_short,
+        left_out: 0,
     })
 }
 
@@ -614,6 +643,19 @@ mod tests {
                 "http://srv/live/joe/s3cr%3Ft/2.ts"
             ]
         );
+    }
+
+    #[test]
+    fn short_passwords_hide_no_other_channel() {
+        let export = "#EXTINF:-1,Later\nhttp://srv/live/j/12/4.ts?t=120\n#EXTINF:-1,Named\nhttp://srv/x?p=12\n";
+        let line_up = without_credentials(export, "j", "12");
+        assert_eq!(
+            line_up.m3u,
+            "#EXTINF:-1,Later\nhttp://srv/live/{credentials}/4.ts?t=120\n"
+        );
+        assert_eq!(line_up.left_out, 1);
+        let lone = without_credentials("http://srv/s/s3cr%3Ft/5.ts\n", "joe", "s3cr?t");
+        assert_eq!((lone.m3u.as_str(), lone.left_out), ("", 1));
     }
 
     #[test]

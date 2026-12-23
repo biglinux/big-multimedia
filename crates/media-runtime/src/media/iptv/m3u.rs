@@ -114,7 +114,7 @@ pub fn parse_m3u_content(content: &str) -> PlaylistEntries<IptvChannel> {
         } else if !line.is_empty() && !line.starts_with('#') {
             let mut ch = std::mem::take(&mut pending);
             if ch.name.is_empty() {
-                ch.name = line.to_string();
+                ch.name = unnamed_channel(line);
             }
             ch.url = line.to_string();
             if !channels.push(ch) {
@@ -189,7 +189,27 @@ fn extract_display_name(line: &str) -> String {
             _ => {}
         }
     }
-    String::new()
+    // A stray quote hides every comma after it.
+    line.rsplit_once(',')
+        .map_or_default(|(_, name)| name.trim().to_string())
+}
+
+/// What a channel without a name is called: the last part of its path. The
+/// whole address may carry the account's login, and the name reaches the window
+/// title and other programs.
+fn unnamed_channel(url: &str) -> String {
+    let Some((_, address)) = url.split_once("://") else {
+        return url.to_string();
+    };
+    let address = address.split(['?', '#']).next().unwrap_or_default();
+    let address = address.trim_end_matches('/');
+    match address.rsplit_once('/') {
+        Some((_, last)) => last.to_string(),
+        None => address
+            .rsplit_once('@')
+            .map_or(address, |(_, host)| host)
+            .to_string(),
+    }
 }
 
 #[cfg(test)]
@@ -231,6 +251,18 @@ mod tests {
             proptest::prop_assert_eq!(parsed.entries, expected);
             proptest::prop_assert!(!parsed.truncated);
         }
+    }
+
+    #[test]
+    fn stray_quote_keeps_the_name_and_hides_the_login() {
+        let list = "#EXTINF:-1 tvg-name=\"TV 24\"\" group-title=\"News\",Canal 24\nhttp://srv/live/ana/pw/24.ts\n\
+                    http://ana:pw@srv/live/ana/pw/25.ts?token=pw\nhttp://ana:pw@srv\n/films/a.mkv\n";
+        let names: Vec<String> = parse_m3u_content(list)
+            .entries
+            .into_iter()
+            .map(|channel| channel.name)
+            .collect();
+        assert_eq!(names, ["Canal 24", "25.ts", "srv", "/films/a.mkv"]);
     }
 
     #[test]
@@ -366,11 +398,11 @@ http://cnn.example.com
     }
 
     #[test]
-    fn url_without_extinf_uses_url_as_name() {
+    fn url_without_extinf_is_named_by_its_path() {
         let input = "http://stream.example.com/live\n";
         let channels = parse_m3u_content(input).entries;
         assert_eq!(channels.len(), 1);
-        assert_eq!(channels[0].name, "http://stream.example.com/live");
+        assert_eq!(channels[0].name, "live");
     }
 
     #[test]

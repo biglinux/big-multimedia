@@ -71,8 +71,8 @@ pub(super) fn read(provider_id: &str) -> Option<String> {
     fs::read_to_string(cache_path(provider_id)?).ok()
 }
 
-/// Provider identities whose list may hold credentials, retired by moving
-/// them into the keyring. Held across each write, so a fetch that started
+/// Provider identities whose list is not to be cached: it may hold credentials,
+/// or the provider was removed. Held across each write, so a fetch that started
 /// before the retirement cannot write that list again after it.
 static RETIRED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 

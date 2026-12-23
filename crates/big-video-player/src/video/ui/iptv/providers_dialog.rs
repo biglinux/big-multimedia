@@ -225,7 +225,8 @@ fn edit_provider(
     });
 }
 
-/// Remove the provider at `index` and the keyring item it named.
+/// Remove the provider at `index`, its cached channels and the keyring item it
+/// named.
 fn remove_provider(
     index: usize,
     store: &Rc<RefCell<IptvProviderStore>>,
@@ -233,17 +234,14 @@ fn remove_provider(
     note: &glib::WeakRef<gtk::Label>,
     sender: &ComponentSender<VideoIptvBrowser>,
 ) {
-    let removed_secret = store
-        .borrow()
-        .providers
-        .get(index)
-        .map(|provider| provider.secret_id.clone());
+    let removed = store.borrow().providers.get(index).cloned();
     store.borrow_mut().remove(index);
     let _ = sender
         .input_sender()
         .send(VideoIptvBrowserInput::ProviderRemoved(index));
-    if let Some(secret_id) = removed_secret {
-        forget_secret(secret_id, store, note.clone());
+    if let Some(provider) = removed {
+        super::cache::retire(&super::fetcher::provider_identifier(&provider));
+        forget_secret(provider.secret_id, store, note.clone());
     }
     if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
         rebuild_list(&list, store, &note, sender);
