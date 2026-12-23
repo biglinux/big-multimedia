@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:09-0300\n"
+"POT-Creation-Date: 2026-12-23 10:18-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2158,6 +2158,7 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "Redimensiona também os botões minimizar, maximizar e fechar"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Sharpness"
 msgstr "Nitidez"
 
@@ -2175,6 +2176,7 @@ msgid "Too much draws bright outlines around edges"
 msgstr "Demais desenha contornos claros em volta das bordas"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Smooth Gradients"
 msgstr "Suavizar degradês"
 
@@ -4102,6 +4104,19 @@ msgid "Open Recent"
 msgstr "Abrir recente"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Background noise reduced"
+msgstr "Ruído de fundo reduzido"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Even volume"
+msgstr "Volume uniforme"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, rust-format
+msgid "Volume at {percent}%"
+msgstr "Volume em {percent}%"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
 msgid "{n} change"
 msgid_plural "{n} changes"
@@ -4501,11 +4516,6 @@ msgid "The cuts marked now are replaced by the ones found."
 msgstr "Os trechos marcados agora são substituídos pelos encontrados."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Finding silences needs the dpdfnet-native package."
-msgstr "Encontrar silêncios precisa do pacote dpdfnet-native."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} silence found."
 msgid_plural "{count} silences found."
@@ -4619,6 +4629,14 @@ msgid "Sound only"
 msgstr "Só o som"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Changes to the picture:"
+msgstr "Mudanças na imagem:"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Changes to the sound:"
+msgstr "Mudanças no som:"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
 msgstr "Não incluídos, só no reprodutor:"
 
@@ -4628,12 +4646,10 @@ msgstr "Continuar no Conversor de Áudio"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid ""
-"Big Audio Converter opens with the sound to save. Converting there saves a "
-"new file and keeps the original, unless you turned on deleting originals in "
+"Big Audio Converter opens with the sound to save. Converting there keeps the original file, unless you turned on deleting originals in "
 "it. You can close it: the player keeps playing."
 msgstr ""
-"O Big Audio Converter abre com o som a salvar. Converter lá salva um arquivo "
-"novo e mantém o original, a não ser que você tenha ligado a exclusão dos "
+"O Big Audio Converter abre com o som a salvar. Converter lá mantém o arquivo original, a não ser que você tenha ligado a exclusão dos "
 "originais nele. Você pode fechá-lo: o reprodutor continua tocando."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -4663,10 +4679,8 @@ msgid "Nothing is left to save: the cuts cover the whole video."
 msgstr "Não sobra nada a salvar: os trechos cobrem o vídeo inteiro."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid ""
-"Your changes go into the picture, so the video is made again: it takes "
-"longer."
-msgstr "Seus ajustes entram na imagem, então o vídeo é refeito: demora mais."
+msgid "The video is made again with your changes: it takes longer."
+msgstr "O vídeo é refeito com as suas mudanças: demora mais."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -4683,6 +4697,21 @@ msgstr "De"
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Whole video"
 msgstr "Vídeo inteiro"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+msgid "Picture stabilized"
+msgstr "Imagem estabilizada"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid ""
+"Big Audio Converter saves {count} separate file, unless you choose there to "
+"join the segments."
+msgid_plural ""
+"Big Audio Converter saves {count} separate files, unless you choose there to "
+"join the segments."
+msgstr[0] "O Big Audio Converter salva {count} arquivo separado, a menos que você escolha nele unir os trechos."
+msgstr[1] "O Big Audio Converter salva {count} arquivos separados, a menos que você escolha nele unir os trechos."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -4713,10 +4742,10 @@ msgstr[1] "Novo vídeo: {length}, {count} trechos juntos"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
-msgid "Sound only: {length}, {count} cut joined"
-msgid_plural "Sound only: {length}, {count} cuts joined"
+msgid "Sound only: {length}, {count} cut"
+msgid_plural "Sound only: {length}, {count} cuts"
 msgstr[0] "Só o som: {length}, {count} trecho"
-msgstr[1] "Só o som: {length}, {count} trechos juntos"
+msgstr[1] "Só o som: {length}, {count} trechos"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -4771,13 +4800,21 @@ msgstr "Como ler as cores"
 msgid "Saved with the video"
 msgstr "Salvo com o vídeo"
 
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no sound, so there are no silences to find."
+msgstr "Este vídeo não tem som, então não há silêncios para encontrar."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr "Encontrar silêncios precisa do pacote dpdfnet-native."
+
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Update dpdfnet-native to find silences."
 msgstr "Atualize o dpdfnet-native para encontrar silêncios."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "FFmpeg reported a level that is not a number."
-msgstr "O FFmpeg informou um nível que não é um número."
+msgid "The sound of this video could not be analyzed."
+msgstr "Não foi possível analisar o som deste vídeo."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
@@ -6420,6 +6457,21 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Your changes go into the picture, so the video is made again: it takes "
+#~ "longer."
+#~ msgstr ""
+#~ "Seus ajustes entram na imagem, então o vídeo é refeito: demora mais."
+
+#, rust-format
+#~ msgid "Sound only: {length}, {count} cut joined"
+#~ msgid_plural "Sound only: {length}, {count} cuts joined"
+#~ msgstr[0] "Só o som: {length}, {count} trecho"
+#~ msgstr[1] "Só o som: {length}, {count} trechos juntos"
+
+#~ msgid "FFmpeg reported a level that is not a number."
+#~ msgstr "O FFmpeg informou um nível que não é um número."
 
 #~ msgid ""
 #~ "Some provider passwords are still in a plain text file, because your "
