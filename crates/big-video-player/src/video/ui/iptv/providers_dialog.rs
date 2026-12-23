@@ -179,8 +179,15 @@ fn rebuild_list(
         let note_weak = note.downgrade();
         let store_for_remove = store.clone();
         let sender = sender.clone();
-        remove_btn.connect_clicked(move |_| {
-            remove_provider(idx, &store_for_remove, &list_weak, &note_weak, &sender);
+        remove_btn.connect_clicked(move |button| {
+            confirm_removal(
+                button,
+                idx,
+                &store_for_remove,
+                &list_weak,
+                &note_weak,
+                &sender,
+            );
         });
 
         list.append(&row);
@@ -229,6 +236,39 @@ fn edit_provider(
             rebuild_list(&list, &store, &note, &sender);
         }
     });
+}
+
+/// Ask before [`remove_provider`]: the password it deletes from the keyring
+/// cannot be read back from the player.
+fn confirm_removal(
+    button: &gtk::Button,
+    index: usize,
+    store: &Rc<RefCell<IptvProviderStore>>,
+    list: &glib::WeakRef<gtk::ListBox>,
+    note: &glib::WeakRef<gtk::Label>,
+    sender: &ComponentSender<VideoIptvBrowser>,
+) {
+    let Some(name) = store.borrow().providers.get(index).map(|p| p.name.clone()) else {
+        return;
+    };
+    let store = store.clone();
+    let list = list.clone();
+    let note = note.clone();
+    let sender = sender.clone();
+    big_relm4_components::feedback::confirm::confirm_destructive(
+        Some(button),
+        &i18n("Remove “{provider}”?").replace("{provider}", &name),
+        &i18n(
+            "Its address and saved password are deleted too. To use it again, you will need to type them.",
+        ),
+        &i18n("Remove"),
+        &i18n("Cancel"),
+        move |remove| {
+            if remove {
+                remove_provider(index, &store, &list, &note, &sender);
+            }
+        },
+    );
 }
 
 /// Remove the provider at `index`, its cached channels and the keyring item it
@@ -344,10 +384,8 @@ where
     let status_weak = form_status.downgrade();
     let on_save = Rc::new(on_save);
     footer.accept_button().connect_clicked(move |button| {
-        let Some(mut provider) = inputs.collect(&initial) else {
-            return;
-        };
-        if let Some(problem) = address_problem(&initial, &provider) {
+        let mut provider = inputs.collect(&initial);
+        if let Some(problem) = form_problem(&initial, &provider) {
             if let Some(status) = status_weak.upgrade() {
                 show_form_status(&status, &problem, true);
             }
@@ -551,13 +589,9 @@ impl ProviderFormInputs {
         }
     }
 
-    /// Read the form into a provider, or `None` if the (required) name is blank.
-    /// A typed password or address stays in plain text until saved.
-    fn collect(&self, initial: &IptvProvider) -> Option<IptvProvider> {
-        let name = self.name_row.text().trim().to_string();
-        if name.is_empty() {
-            return None;
-        }
+    /// Read the form into a provider. A typed password or address stays in
+    /// plain text until saved.
+    fn collect(&self, initial: &IptvProvider) -> IptvProvider {
         let source = match self.type_row.selected() {
             0 => IptvKind::M3uUrl {
                 url: self.url_row.text().trim().to_string(),
@@ -571,14 +605,14 @@ impl ProviderFormInputs {
                 password: self.password_row.text().to_string(),
             },
         };
-        Some(IptvProvider {
-            name,
+        IptvProvider {
+            name: self.name_row.text().trim().to_string(),
             secret_id: kept_secret(initial, &source),
             source,
             user_agent: self.ua_row.text().trim().to_string(),
             referer: self.referer_row.text().trim().to_string(),
             order: 0,
-        })
+        }
     }
 }
 
@@ -586,6 +620,20 @@ fn lost_login_text() -> String {
     i18n(
         "The address still shows *** in place of the username and password. Type the whole address again.",
     )
+}
+
+/// What to fill in or correct before `provider`, as typed over `initial`, can
+/// be saved.
+fn form_problem(initial: &IptvProvider, provider: &IptvProvider) -> Option<String> {
+    if provider.name.is_empty() {
+        return Some(i18n("Type a name for this provider."));
+    }
+    if let IptvKind::M3uLocal { path } = &provider.source
+        && path.is_empty()
+    {
+        return Some(i18n("Type the path of the M3U file."));
+    }
+    address_problem(initial, provider)
 }
 
 /// Why the address of `provider`, as typed over `initial`, cannot be saved: it
@@ -744,6 +792,23 @@ mod tests {
         ] {
             let problem = address_problem(before, typed);
             assert_eq!(problem.is_some(), refused, "{:?}", typed.source.summary());
+        }
+    }
+
+    #[test]
+    fn unfilled_forms_are_refused() {
+        let named = |name: &str, path: &str| IptvProvider {
+            name: name.into(),
+            source: IptvKind::M3uLocal { path: path.into() },
+            ..IptvProvider::default()
+        };
+        let empty = IptvProvider::default();
+        for (typed, refused) in [
+            (named("", "/lists/tv.m3u"), true),
+            (named("TV", ""), true),
+            (named("TV", "/lists/tv.m3u"), false),
+        ] {
+            assert_eq!(form_problem(&empty, &typed).is_some(), refused);
         }
     }
 
