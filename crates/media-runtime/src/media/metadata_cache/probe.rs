@@ -1,11 +1,11 @@
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_data::media_probe::probe_json;
 
 use crate::media::playlist::VideoMeta;
 
 use super::cache::{
-    ACTIVE_PROBES, MAX_PROBES, acquire_slot, cached, has_streams, meta_cache, queue_save,
+    ACTIVE_PROBES, MAX_PROBES, UNSAVED, acquire_slot, cached, has_streams, meta_cache, queue_save,
     release_slot, remember,
 };
 
@@ -26,6 +26,9 @@ pub fn probe_metadata_cached(path: &str) -> Option<VideoMeta> {
     let mtime =
         big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
     let cached = cached(&mut *meta_cache().lock().ok()?, path, mtime);
+    if cached.as_ref().is_some_and(has_streams) {
+        UNSAVED.store(true, Ordering::Release);
+    }
     let meta = cached.or_else(|| {
         acquire_slot(&ACTIVE_PROBES, MAX_PROBES);
         let meta = probe_metadata(path);

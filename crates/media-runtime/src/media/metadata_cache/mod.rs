@@ -9,6 +9,7 @@ mod cache;
 mod display;
 mod probe;
 
+pub use cache::save_metadata_cache;
 pub use display::{meta_summary, resolution_label};
 pub use probe::{probe_metadata, probe_metadata_cached};
 

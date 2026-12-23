@@ -82,9 +82,13 @@ pub(super) fn has_streams(meta: &VideoMeta) -> bool {
 /// How long new entries gather before the file is written once for all of them.
 const SAVE_DELAY: Duration = Duration::from_secs(2);
 
+/// Whether memory holds an entry or a last use the file does not.
+pub(super) static UNSAVED: AtomicBool = AtomicBool::new(false);
+
 /// Saves the cache in the background, once for every entry added until then.
 pub(super) fn queue_save() {
     static QUEUED: AtomicBool = AtomicBool::new(false);
+    UNSAVED.store(true, Ordering::Release);
     if QUEUED.swap(true, Ordering::AcqRel) {
         return;
     }
@@ -94,7 +98,7 @@ pub(super) fn queue_save() {
             std::thread::sleep(SAVE_DELAY);
             // Before the entries are read, so one added later queues its own save.
             QUEUED.store(false, Ordering::Release);
-            save_meta_cache_to_disk();
+            save_metadata_cache();
         });
     if let Err(error) = spawned {
         QUEUED.store(false, Ordering::Release);
@@ -102,7 +106,12 @@ pub(super) fn queue_save() {
     }
 }
 
-fn save_meta_cache_to_disk() {
+/// Write what the cache file does not have yet. Uses alone wait for this call,
+/// made when the player closes, as they are not worth a write each.
+pub fn save_metadata_cache() {
+    if !UNSAVED.swap(false, Ordering::AcqRel) {
+        return;
+    }
     let Some(path) = meta_cache_path() else {
         return;
     };

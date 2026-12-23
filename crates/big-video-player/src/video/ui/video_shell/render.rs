@@ -502,5 +502,6 @@ pub(super) fn wire_close(
             mpv.save_resume_position();
             mpv.shutdown_audio();
         }
+        crate::media::playlist::save_metadata_cache();
     });
 }
