@@ -516,8 +516,8 @@ impl AudioShell {
 }
 
 /// Drops every queue entry whose file was deleted and returns the library ids to
-/// forget, with the current entry if it went. Entries match by path, because files opened from outside the library
-/// all share id 0.
+/// forget, with the current entry if it went. Entries match by path, because
+/// files opened from outside the library all share id 0.
 fn remove_deleted_files(
     queue: &mut PlayQueue,
     deleted: &[(i64, String)],

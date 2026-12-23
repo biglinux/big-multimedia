@@ -10,9 +10,9 @@ impl AudioShell {
         // While the TV has the transport it shows the TV, not the paused mpv.
         let tv = self.tv.attached().is_some();
         match event {
-            // Radio streams never auto-advance the music queue.
             // Moving on would take the song away from the cuts being marked.
             PlayerEvent::EndFile(EndReason::Eof) if self.trim_active => self.hold_trimmed_end(),
+            // Radio streams never auto-advance the music queue.
             PlayerEvent::EndFile(EndReason::Eof) if !self.is_stream => {
                 if self.step_forward() {
                     self.play_current();
