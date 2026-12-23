@@ -949,24 +949,28 @@ fn clearing_the_date_clears_the_release_and_the_recording() {
 
 #[test]
 #[cfg_attr(miri, ignore)]
-fn matroska_tags_of_another_level_are_refused() {
+fn matroska_tags_ffmpeg_would_drop_are_refused() {
     let dir = tempfile::tempdir().unwrap();
     let element = |id: &[u8], content: &[u8]| [id, &[0x80 | content.len() as u8], content].concat();
-    let performer = [
-        element(&[0x45, 0xa3], b"PERFORMER"),
-        element(&[0x44, 0x87], b"Bia"),
+    let performer = |more: &[u8]| {
+        let name = element(&[0x45, 0xa3], b"PERFORMER");
+        let text = element(&[0x44, 0x87], b"Bia");
+        element(&[0x67, 0xc8], &[&name, &text, more].concat())
+    };
+    let level: &[u8] = &[0x68, 0xca];
+    let binary = element(&[0x44, 0x85], b"\x01");
+    let rows: [(&[u8], &[u8], &[u8], bool); 6] = [
+        (level, &[50], b"", true),
+        (level, &[0, 50], b"", true),
+        (level, &[30], b"", false),
+        (&[0x63, 0xca], b"ALBUM", b"", false),
+        (level, &[50], &binary, false),
+        (level, &[50], &performer(b""), false),
     ];
-    let performer = element(&[0x67, 0xc8], &performer.concat());
-    let targets: [(&[u8], &[u8], bool); 4] = [
-        (&[0x68, 0xca], &[50], true),
-        (&[0x68, 0xca], &[0, 50], true),
-        (&[0x68, 0xca], &[30], false),
-        (&[0x63, 0xca], b"ALBUM", false),
-    ];
-    for (id, value, saved) in targets {
+    for (id, value, more, saved) in rows {
         let path = song(dir.path(), "a.mka", &["-c:a", "flac"]);
         let target = element(&[0x63, 0xc0], &element(id, value));
-        let tag = element(&[0x73, 0x73], &[target, performer.clone()].concat());
+        let tag = element(&[0x73, 0x73], &[target, performer(more)].concat());
         let tags = element(&[0x12, 0x54, 0xc3, 0x67], &tag);
         let mut file = fs::read(&path).unwrap();
         let segment = [0x18, 0x53, 0x80, 0x67, 0x01];
@@ -977,7 +981,11 @@ fn matroska_tags_of_another_level_are_refused() {
         file.extend(tags);
         fs::write(&path, &file).unwrap();
         let edited = edit(&path, TagField::Title, "Novo");
-        assert_eq!(edited.is_ok(), saved, "{id:x?} {value:?}: {edited:?}");
+        assert_eq!(
+            edited.is_ok(),
+            saved,
+            "{id:x?} {value:?} {more:x?}: {edited:?}"
+        );
         assert_eq!(fs::read(&path).unwrap() == file, !saved);
     }
 }
