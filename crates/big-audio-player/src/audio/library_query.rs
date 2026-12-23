@@ -129,10 +129,10 @@ fn compilations(tracks: &[Track]) -> Vec<(&str, Vec<&Track>)> {
         .filter_map(|(album, mut songs)| {
             let mut artists: HashMap<Option<&Path>, HashSet<&str>> = HashMap::new();
             for song in songs.iter().filter(|song| album_artist(song).is_empty()) {
-                artists
+                let artists = artists
                     .entry(Path::new(&song.file_path).parent())
-                    .or_default()
-                    .insert(song.artist.as_deref().unwrap_or_default());
+                    .or_default();
+                artists.extend(song.artist.as_deref().filter(|artist| !artist.is_empty()));
             }
             songs.retain(|song| {
                 let name = album_artist(song);
@@ -720,6 +720,9 @@ mod tests {
             ("/va/1", "Carol", "Various Artists", "Greatest Hits"),
             ("/mix/1", "Carol", "", "Mix"),
             ("/mix/2", "Dave", "", "Mix"),
+            // One artist's, with a song that names none.
+            ("/eva/1", "Eva", "", "Sol"),
+            ("/eva/2", "", "", "Sol"),
             // Songs without an album share none.
             ("/loose/1", "Carol", "", ""),
             ("/loose/2", "Dave", "", ""),
