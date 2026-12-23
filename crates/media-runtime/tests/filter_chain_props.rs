@@ -13,14 +13,14 @@ use big_media_runtime::player::mpv_backend::filters::build_audio_filter_chain;
 use proptest::prelude::*;
 
 // Builds effects from raw flags and finite numbers.
-fn make_fx(normalize: bool, eq_bands: &[(f64, f64)]) -> AudioEffects<'_> {
+fn make_fx(normalize: bool, eq_points: [f64; 10]) -> AudioEffects {
     AudioEffects {
         normalize,
         nr_strength: 0.0, // nr requires ladspa plugin lookup; skip
         nr_model: 0,
         nr_mono: false,
         nr_voice_only: None,
-        eq_bands,
+        eq_points,
     }
 }
 
@@ -60,25 +60,19 @@ proptest! {
     #[test]
     fn filter_chain_well_formed(
         normalize in any::<bool>(),
-        eq_bands in proptest::collection::vec(
-            (50.0_f64..=20_000.0, -20.0_f64..=20.0),
-            0..6,
-        ),
+        eq_points in proptest::array::uniform10(-12.0_f64..=12.0),
     ) {
-        let fx = make_fx(normalize, &eq_bands);
+        let fx = make_fx(normalize, eq_points);
         let chain = build_audio_filter_chain(&fx);
         assert_chain_invariants(&chain);
     }
 
     #[test]
     fn filter_chain_all_disabled_is_empty(
-        // EQ bands all below 0.1 dB threshold
-        eq_bands in proptest::collection::vec(
-            (50.0_f64..=20_000.0, -0.05_f64..=0.05),
-            0..6,
-        ),
+        // Too little for any filter
+        eq_points in proptest::array::uniform10(-0.03_f64..=0.03),
     ) {
-        let fx = make_fx(false, &eq_bands);
+        let fx = make_fx(false, eq_points);
         let chain = build_audio_filter_chain(&fx);
         prop_assert!(chain.is_empty(), "expected empty, got: {chain:?}");
     }

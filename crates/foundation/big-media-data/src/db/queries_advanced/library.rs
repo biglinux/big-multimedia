@@ -55,46 +55,6 @@ pub fn get_library_tracks(
     Ok(tracks)
 }
 
-/// Albums with >1 distinct artist (compilations). Songs without an album form
-/// none.
-///
-/// # Errors
-///
-/// A parent filter names a column that cannot be grouped, or SQLite refuses
-/// the query.
-pub fn get_compilation_albums(
-    conn: &Connection,
-    filter_text: &str,
-    parent_filters: &[(&str, &str)],
-    age_secs: Option<i64>,
-) -> crate::Result<Vec<(String, i64)>> {
-    let mut sql =
-        String::from("SELECT album AS alb, COUNT(*) AS cnt FROM tracks WHERE album <> ''");
-    let mut param_values: Vec<String> = Vec::new();
-
-    append_parent_filters(&mut sql, &mut param_values, parent_filters)?;
-    append_text_filter(&mut sql, &mut param_values, filter_text);
-    append_age_filter(&mut sql, &mut param_values, age_secs);
-    sql.push_str(
-        " GROUP BY alb HAVING COUNT(DISTINCT COALESCE(artist, '')) > 1 ORDER BY alb COLLATE NOCASE",
-    );
-
-    query_string_count_pairs(conn, &sql, &param_values)
-}
-
-fn query_string_count_pairs(
-    conn: &Connection,
-    sql: &str,
-    param_values: &[String],
-) -> crate::Result<Vec<(String, i64)>> {
-    let mut stmt = conn.prepare(sql)?;
-    let params_ref = params_ref(param_values);
-    let rows = crate::db::decoded_rows(stmt.query_map(params_ref.as_slice(), |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-    })?)?;
-    Ok(rows)
-}
-
 fn append_parent_filters(
     sql: &mut String,
     param_values: &mut Vec<String>,

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 /// Parameters for building the audio filter chain.
-pub struct AudioEffects<'a> {
+pub struct AudioEffects {
     pub normalize: bool,
     /// Voice noise reduction strength; 0 turns it off.
     pub nr_strength: f64,
@@ -10,7 +10,8 @@ pub struct AudioEffects<'a> {
     pub nr_mono: bool,
     /// Keep only speech, at this voice sensitivity (1 to 5).
     pub nr_voice_only: Option<u8>,
-    pub eq_bands: &'a [(f64, f64)],
+    /// Level in dB wanted at each equalizer band.
+    pub eq_points: [f64; 10],
 }
 
 #[derive(Debug, Clone)]

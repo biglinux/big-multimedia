@@ -543,6 +543,26 @@ impl VideoShell {
         }
     }
 
+    /// Read the adjustments again for a new file, and redraw the open page
+    /// when it still shows what the last file had changed.
+    pub(super) fn refresh_panel_of_file(&self) {
+        let page = self.panel.page.get();
+        let changed = self.adjustments.iter().any(|adjustment| {
+            matches!(
+                adjustment,
+                Adjustment::SourceColors(_)
+                    | Adjustment::Rotation(_)
+                    | Adjustment::Flip { .. }
+                    | Adjustment::Crop { .. }
+            ) && page_of(adjustment) == Some(page)
+        });
+        super::send_to_shell(if changed && self.panel.is_open() {
+            VideoShellInput::PanelNavigate(page)
+        } else {
+            VideoShellInput::RefreshAdjustments
+        });
+    }
+
     pub(super) fn panel_back(&mut self, escape: bool, sender: &ComponentSender<Self>) {
         let parent = self.panel.page.get().parent();
         match parent {
