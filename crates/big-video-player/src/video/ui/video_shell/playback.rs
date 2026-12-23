@@ -839,9 +839,13 @@ impl VideoShell {
                 mpv.playlist_move(from, current + 1);
             }
             // Moved up from before the playing one, the playing one slid up.
-            if now && from != current {
+            if now {
                 self.open_generation += 1;
-                let target = if from < current { current } else { current + 1 };
+                let target = if from <= current {
+                    current
+                } else {
+                    current + 1
+                };
                 self.hand_to_tv(&mpv);
                 mpv.playlist_play_index(target);
             }
