@@ -82,105 +82,124 @@ pub fn show_shortcut_capture_dialog<FK, FF, FA>(
     FF: Fn(&str) -> String + 'static,
     FA: Fn(String) + 'static,
 {
-    let capture_dialog = secondary_window(|builder| {
-        builder
-            .title(&labels.title)
-            .default_width(360)
-            .default_height(200)
-            .transient_for(transient_for)
-            .modal(true)
-    });
-
-    let toolbar_view = adw::ToolbarView::new();
-    toolbar_view.add_top_bar(&big_relm4_components::layout::window_handle::header_bar(
-        adw::HeaderBar::builder(),
-    ));
-
-    let CapturePrompt {
-        content,
-        key_field,
-        shown_binding,
-        refusal_reason,
-        reset_button,
-        set_button,
-    } = capture_prompt(display_name, &labels);
-    toolbar_view.set_content(Some(&content));
-    capture_dialog.set_content(Some(&toolbar_view));
-
+    let prompt = capture_prompt(display_name, &labels);
+    let capture_dialog = prompt_window(transient_for, &labels.title, &prompt.content);
     let captured_binding: Rc<RefCell<Option<String>>> = Rc::new(RefCell::new(None));
-    let BigShortcutCaptureHandlers {
-        key_to_binding,
-        format_binding,
-        default_binding,
-        validate_binding,
-        on_apply,
-    } = handlers;
     // Shows a binding, or the reason it is refused, and captures one it accepts.
     let capture: Rc<dyn Fn(&gtk::Widget, String)> = Rc::new({
         let captured_binding = captured_binding.clone();
-        let set_button = set_button.clone();
+        let shown = prompt.shown.clone();
         move |focus, binding| {
-            let shown = format_binding(&binding);
-            let refusal = validate_binding(&binding);
-            shown_binding.set_label(&shown);
-            refusal_reason.set_label(refusal.as_deref().unwrap_or_default());
-            refusal_reason.set_visible(refusal.is_some());
-            set_button.set_sensitive(refusal.is_none());
-            focus.announce(
-                refusal.as_deref().unwrap_or(&shown),
-                gtk::AccessibleAnnouncementPriority::Medium,
+            let refusal = (handlers.validate_binding)(&binding);
+            shown.show(
+                focus,
+                &(handlers.format_binding)(&binding),
+                refusal.as_deref(),
             );
             *captured_binding.borrow_mut() = refusal.is_none().then_some(binding);
         }
     });
-
-    let keys = gtk::EventControllerKey::new();
-    keys.connect_key_pressed({
+    take_keys(&prompt.key_field, {
         let capture = capture.clone();
-        move |keys, keyval, _keycode, state| {
-            if is_modifier_key(keyval) || leaves_the_field(keyval, state) {
-                return glib::Propagation::Proceed;
-            }
-            if let Some(field) = keys.widget() {
-                capture(&field, key_to_binding(keyval, state));
-            }
-            glib::Propagation::Stop
-        }
+        move |field, keyval, state| capture(field, (handlers.key_to_binding)(keyval, state))
     });
-    key_field.add_controller(keys);
 
     let dialog_weak = capture_dialog.downgrade();
     let apply_captured = Rc::new(move || {
         let Some(binding) = captured_binding.take() else {
             return;
         };
-        on_apply(binding);
+        (handlers.on_apply)(binding);
         if let Some(dialog) = dialog_weak.upgrade() {
             dialog.close();
         }
     });
-    reset_button.connect_clicked({
+    prompt.reset_button.connect_clicked({
         let apply_captured = apply_captured.clone();
         move |button| {
             // Another action may have taken the default keys since.
-            capture(button.upcast_ref(), default_binding.clone());
+            capture(button.upcast_ref(), handlers.default_binding.clone());
             apply_captured();
         }
     });
-    set_button.connect_clicked(move |_| apply_captured());
+    prompt
+        .shown
+        .set_button
+        .connect_clicked(move |_| apply_captured());
 
-    gtk::prelude::GtkWindowExt::set_focus(&capture_dialog, Some(&key_field));
+    gtk::prelude::GtkWindowExt::set_focus(&capture_dialog, Some(&prompt.key_field));
     capture_dialog.present();
+}
+
+fn prompt_window(
+    transient_for: &impl IsA<gtk::Window>,
+    title: &str,
+    content: &gtk::Box,
+) -> adw::Window {
+    let toolbar_view = adw::ToolbarView::new();
+    toolbar_view.add_top_bar(&big_relm4_components::layout::window_handle::header_bar(
+        adw::HeaderBar::builder(),
+    ));
+    toolbar_view.set_content(Some(content));
+    let window = secondary_window(|builder| {
+        builder
+            .title(title)
+            .default_width(360)
+            .default_height(200)
+            .transient_for(transient_for)
+            .modal(true)
+    });
+    window.set_content(Some(&toolbar_view));
+    window
+}
+
+/// Hands `captured` every key pressed on the field that does not leave it.
+fn take_keys(
+    field: &adw::Bin,
+    captured: impl Fn(&gtk::Widget, gdk::Key, gdk::ModifierType) + 'static,
+) {
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(move |keys, keyval, _keycode, state| {
+        if is_modifier_key(keyval) || leaves_the_field(keyval, state) {
+            return glib::Propagation::Proceed;
+        }
+        if let Some(field) = keys.widget() {
+            captured(&field, keyval, state);
+        }
+        glib::Propagation::Stop
+    });
+    field.add_controller(keys);
 }
 
 /// What the prompt shows: the field that takes the keys and the two buttons.
 struct CapturePrompt {
     content: gtk::Box,
     key_field: adw::Bin,
-    shown_binding: gtk::Label,
-    refusal_reason: gtk::Label,
     reset_button: gtk::Button,
+    shown: ShownKeys,
+}
+
+/// The widgets that follow the keys. The key field and the reset button hold
+/// these in their handlers, so neither belongs here.
+#[derive(Clone)]
+struct ShownKeys {
+    binding: gtk::Label,
+    refusal_reason: gtk::Label,
     set_button: gtk::Button,
+}
+
+impl ShownKeys {
+    /// Shows the keys and why they are refused, and says it from `focus`.
+    fn show(&self, focus: &gtk::Widget, keys: &str, refusal: Option<&str>) {
+        self.binding.set_label(keys);
+        self.refusal_reason.set_label(refusal.unwrap_or_default());
+        self.refusal_reason.set_visible(refusal.is_some());
+        self.set_button.set_sensitive(refusal.is_none());
+        focus.announce(
+            refusal.unwrap_or(keys),
+            gtk::AccessibleAnnouncementPriority::Medium,
+        );
+    }
 }
 
 fn capture_prompt(display_name: &str, labels: &BigShortcutCaptureLabels) -> CapturePrompt {
@@ -194,7 +213,6 @@ fn capture_prompt(display_name: &str, labels: &BigShortcutCaptureLabels) -> Capt
         .halign(gtk::Align::Center)
         .valign(gtk::Align::Center)
         .build();
-
     let title = gtk::Label::builder().label(display_name).build();
     title.add_css_class("title-3");
     content.append(&title);
@@ -219,12 +237,6 @@ fn capture_prompt(display_name: &str, labels: &BigShortcutCaptureLabels) -> Capt
     refusal_reason.add_css_class("error");
     content.append(&refusal_reason);
 
-    let button_box = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .halign(gtk::Align::Center)
-        .spacing(8)
-        .margin_top(8)
-        .build();
     let reset_button = gtk::Button::builder()
         .label(&labels.reset_to_default)
         .build();
@@ -233,18 +245,30 @@ fn capture_prompt(display_name: &str, labels: &BigShortcutCaptureLabels) -> Capt
         .sensitive(false)
         .css_classes(["suggested-action"])
         .build();
-    button_box.append(&reset_button);
-    button_box.append(&set_button);
-    content.append(&button_box);
+    content.append(&button_row(&reset_button, &set_button));
 
     CapturePrompt {
         content,
         key_field,
-        shown_binding,
-        refusal_reason,
         reset_button,
-        set_button,
+        shown: ShownKeys {
+            binding: shown_binding,
+            refusal_reason,
+            set_button,
+        },
     }
+}
+
+fn button_row(reset_button: &gtk::Button, set_button: &gtk::Button) -> gtk::Box {
+    let row = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .halign(gtk::Align::Center)
+        .spacing(8)
+        .margin_top(8)
+        .build();
+    row.append(reset_button);
+    row.append(set_button);
+    row
 }
 
 /// Tab moves the focus and a bare Escape closes the window; neither is captured.
