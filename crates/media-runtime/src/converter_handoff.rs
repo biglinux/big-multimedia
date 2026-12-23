@@ -1,14 +1,14 @@
 //! Hand files to the BigLinux converter GUIs. The players do no conversion of
 //! their own. A video edited in the player travels as a job file
 //! ([`VideoJob`], the format Big Video Converter's `docs/player-job.md`
-//! describes); otherwise cuts travel as `--segments=START-END,...` (seconds),
-//! which both GUIs read into their queue before the user converts, and the
-//! video converter takes `--source-hdr=pq|hlg|sdr` for a file whose colors the
-//! user told the player how to read.
+//! describes); a sound's cuts travel as `--segments=START-END,...` (seconds),
+//! which the audio converter reads into its queue before the user converts,
+//! with `--join` when they are to become one file.
 
 use std::ffi::{OsStr, OsString};
 use std::os::unix::fs::DirBuilderExt;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 use gdk::prelude::*;
 use serde::Serialize;
@@ -26,17 +26,60 @@ pub fn is_installed(program: &str) -> bool {
     gtk::glib::find_program_in_path(program).is_some()
 }
 
-/// Open `paths` in the converter `program`, with the cuts to keep and how
-/// to read their colors, if any. Returns what to tell the person when the
-/// converter could not be started.
-pub fn open(
-    program: &str,
-    paths: &[String],
-    cuts: &[(f64, f64)],
-    source_hdr: Option<&str>,
-) -> Option<String> {
-    start(program, &converter_args(cuts, source_hdr), paths)
+/// Open `paths` in the converter `program`, with the cuts to keep, if any.
+/// Returns what to tell the person when the converter could not be started.
+pub fn open(program: &str, paths: &[String], cuts: &[(f64, f64)]) -> Option<String> {
+    start(program, &converter_args(cuts), paths)
 }
+
+/// Open the sound of `path` in Big Audio Converter, `cuts` set there to become
+/// one file. `tell` gets what to say to the person when it could not be
+/// started, or is too old to be asked to join: it then opens with the cuts
+/// alone, for the person to join them there.
+pub fn open_joined(path: &str, cuts: &[(f64, f64)], tell: impl FnOnce(String) + 'static) {
+    open_joined_in(AUDIO_CONVERTER.to_owned(), path, cuts, tell);
+}
+
+fn open_joined_in(
+    program: String,
+    path: &str,
+    cuts: &[(f64, f64)],
+    tell: impl FnOnce(String) + 'static,
+) {
+    let mut args = vec![OsString::from(&program), "--join".into()];
+    args.extend(converter_args(cuts));
+    let file = gio::File::for_commandline_arg(path);
+    args.push(file.path().map_or_else(|| path.into(), Into::into));
+    let argv: Vec<&OsStr> = args.iter().map(OsString::as_os_str).collect();
+    let started = Instant::now();
+    let process = match converter_launcher().spawn(&argv) {
+        Ok(process) => process,
+        Err(error) => {
+            log::warn!("could not launch {program}: {error}");
+            tell(i18n("Could not launch the converter"));
+            return;
+        }
+    };
+    let (path, cuts) = (path.to_owned(), cuts.to_vec());
+    let waited = process.clone();
+    process.wait_async(None::<&gio::Cancellable>, move |result| {
+        let refused = result.is_ok()
+            && waited.has_exited()
+            && waited.exit_status() == UNKNOWN_OPTION
+            && started.elapsed() < OPTIONS_READ_WITHIN;
+        if refused {
+            tell(open(&program, &[path], &cuts).unwrap_or_else(|| {
+                i18n("This version of Big Audio Converter does not join the cuts by itself. Choose there to join the segments, or update it.")
+            }));
+        }
+    });
+}
+
+/// The status a GLib program exits with, before any window, for an option it
+/// does not know.
+const UNKNOWN_OPTION: i32 = 1;
+/// Past this, an exit with that status is a window the person already used.
+const OPTIONS_READ_WITHIN: Duration = Duration::from_secs(30);
 
 /// A video edited in the player, as Big Video Converter takes it: the
 /// format its `docs/player-job.md` describes, version 1.
@@ -300,8 +343,8 @@ fn escape_field_codes(arg: &OsStr) -> OsString {
     OsString::from_vec(escaped)
 }
 
-fn converter_args(cuts: &[(f64, f64)], source_hdr: Option<&str>) -> Vec<OsString> {
-    let mut args = Vec::with_capacity(3);
+fn converter_args(cuts: &[(f64, f64)]) -> Vec<OsString> {
+    let mut args = Vec::with_capacity(2);
     if !cuts.is_empty() {
         let ranges: Vec<String> = cuts
             .iter()
@@ -310,9 +353,6 @@ fn converter_args(cuts: &[(f64, f64)], source_hdr: Option<&str>) -> Vec<OsString
             .map(|(start, end)| format!("{start}-{end}"))
             .collect();
         args.push(format!("--segments={}", ranges.join(",")).into());
-    }
-    if let Some(mode) = source_hdr {
-        args.push(format!("--source-hdr={mode}").into());
     }
     // A file name starting with `-` must not read as an option.
     args.push("--".into());
@@ -323,7 +363,7 @@ fn converter_args(cuts: &[(f64, f64)], source_hdr: Option<&str>) -> Vec<OsString
 mod tests {
     use super::{
         JobAdjust, JobCrop, JobEffect, JobPicture, JobRange, JobSource, VideoJob, converter_args,
-        launch,
+        launch, open_joined_in,
     };
     use std::os::unix::fs::PermissionsExt;
     use std::time::{Duration, Instant};
@@ -331,10 +371,10 @@ mod tests {
     #[test]
     fn cuts_precede_the_end_of_options_marker() {
         assert_eq!(
-            converter_args(&[(1.5, 3.0), (10.0, 12.345_678_9)], Some("pq")),
-            ["--segments=1.5-3,10-12.3456789", "--source-hdr=pq", "--"]
+            converter_args(&[(1.5, 3.0), (10.0, 12.345_678_9)]),
+            ["--segments=1.5-3,10-12.3456789", "--"]
         );
-        assert_eq!(converter_args(&[], None), ["--"]);
+        assert_eq!(converter_args(&[]), ["--"]);
     }
 
     /// Arguments and paths reach one converter process separate and unparsed.
@@ -357,7 +397,7 @@ mod tests {
             "/v/-dash.mkv".to_string(),
             "file:///v/u%20ri.mkv".to_string(),
         ];
-        let mut args = converter_args(&[(1.5, 3.0)], Some("hlg"));
+        let mut args = converter_args(&[(1.5, 3.0)]);
         args.push("50%f%%".into());
         launch(program.to_str().unwrap(), &args, &paths, None).unwrap();
         let deadline = Instant::now() + Duration::from_secs(5);
@@ -367,8 +407,50 @@ mod tests {
         }
         assert_eq!(
             std::fs::read_to_string(&record).unwrap(),
-            "--segments=1.5-3\n--source-hdr=hlg\n--\n50%f%%\n/v/a b'c$HOME%f.mkv\n/v/-dash.mkv\n/v/u ri.mkv\n"
+            "--segments=1.5-3\n--\n50%f%%\n/v/a b'c$HOME%f.mkv\n/v/-dash.mkv\n/v/u ri.mkv\n"
         );
+    }
+
+    /// Runs `script` as the converter asked to join two cuts, and returns each
+    /// command line it got and what the person was told.
+    fn joined_in(script: &str) -> (String, Vec<String>) {
+        let temp = tempfile::tempdir().unwrap();
+        let record = temp.path().join("argv");
+        let program = temp.path().join("converter");
+        let text = format!(
+            "#!/bin/sh\necho \"$*\" >> '{}'\n{script}\n",
+            record.display()
+        );
+        std::fs::write(&program, text).unwrap();
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let told = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let heard = told.clone();
+        open_joined_in(
+            program.to_str().unwrap().to_owned(),
+            "/v/-a.mkv",
+            &[(1.0, 2.0), (3.0, 4.0)],
+            move |message| heard.borrow_mut().push(message),
+        );
+        let end = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < end {
+            glib::MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let told = told.borrow().clone();
+        (std::fs::read_to_string(&record).unwrap(), told)
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn converter_without_join_opens_with_the_cuts() {
+        gtk::init().unwrap();
+        let joined = "--join --segments=1-2,3-4 -- /v/-a.mkv\n";
+        assert_eq!(joined_in("exit 0"), (joined.to_owned(), vec![]));
+
+        let (lines, told) = joined_in("[ \"$1\" != --join ]");
+        assert_eq!(lines, format!("{joined}--segments=1-2,3-4 -- /v/-a.mkv\n"));
+        assert_eq!(told.len(), 1);
+        assert!(told[0].contains("join the segments"), "{}", told[0]);
     }
 
     /// Guards: persisted format: the job reads as Big Video Converter's

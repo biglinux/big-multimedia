@@ -4,11 +4,12 @@
 use super::*;
 
 impl VideoShell {
-    /// Open the playing local file in `program`, keeping only `cuts` when any.
-    pub(in crate::video::ui::video_shell) fn open_in_converter(
+    /// Open the sound of the playing local file in the audio converter: `cuts`
+    /// joined in one file, or all of it when there are none.
+    pub(in crate::video::ui::video_shell) fn hand_sound(
         &self,
-        program: &str,
         cuts: &[(f64, f64)],
+        sender: &ComponentSender<Self>,
     ) {
         if self.current_file().is_none() {
             self.notify(&i18n("No file is playing"));
@@ -18,12 +19,15 @@ impl VideoShell {
             self.notify(&i18n("Cannot export a network stream"));
             return;
         };
-        // The converter reads the colors as the player was told to.
-        let colors = self.video_transform.source_colors();
-        let source_hdr =
-            (program == converter_handoff::VIDEO_CONVERTER && colors != "auto").then_some(colors);
         let input = big_media_engines::url::path_text(&input).into_owned();
-        if let Some(failure) = converter_handoff::open(program, &[input], cuts, source_hdr) {
+        if cuts.len() > 1 {
+            let shell = sender.input_sender().clone();
+            converter_handoff::open_joined(&input, cuts, move |message| {
+                let _ = shell.send(VideoShellInput::Notify(message));
+            });
+        } else if let Some(failure) =
+            converter_handoff::open(converter_handoff::AUDIO_CONVERTER, &[input], cuts)
+        {
             self.notify(&failure);
         }
     }

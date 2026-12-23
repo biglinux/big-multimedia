@@ -44,7 +44,6 @@ struct SaveForm {
     from: adw::ToggleGroup,
     source: adw::ActionRow,
     summary: gtk::Label,
-    separate_files: gtk::Label,
     /// The changes made to the picture and the sound of the new file.
     in_picture: gtk::Label,
     in_sound: gtk::Label,
@@ -70,7 +69,7 @@ impl SaveForm {
             .xalign(0.0)
             .css_classes(["heading"])
             .build();
-        let [separate_files, in_picture, in_sound, left_out] =
+        let [in_picture, in_sound, left_out] =
             std::array::from_fn(|_| gtk::Label::builder().wrap(true).xalign(0.0).build());
         let problem = gtk::Label::builder()
             .wrap(true)
@@ -86,7 +85,6 @@ impl SaveForm {
         for widget in [
             choices.upcast_ref::<gtk::Widget>(),
             summary.upcast_ref(),
-            separate_files.upcast_ref(),
             in_picture.upcast_ref(),
             in_sound.upcast_ref(),
             left_out.upcast_ref(),
@@ -103,7 +101,6 @@ impl SaveForm {
             from,
             source,
             summary,
-            separate_files,
             in_picture,
             in_sound,
             left_out,
@@ -116,10 +113,6 @@ impl SaveForm {
         self.source.set_visible(plan.source_choice);
         self.summary.set_visible(!plan.nothing_left);
         self.summary.set_label(&plan.summary);
-        self.separate_files
-            .set_visible(plan.separate_files.is_some());
-        self.separate_files
-            .set_label(plan.separate_files.as_deref().unwrap_or_default());
         for (label, heading, names) in [
             (
                 &self.in_picture,

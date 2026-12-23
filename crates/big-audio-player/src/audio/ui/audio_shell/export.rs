@@ -21,7 +21,6 @@ impl AudioShell {
             converter_handoff::AUDIO_CONVERTER,
             &[big_media_engines::url::path_text(&input).into_owned()],
             cuts,
-            None,
         ) {
             self.notify(&failure);
         }

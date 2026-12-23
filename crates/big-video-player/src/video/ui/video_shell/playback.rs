@@ -666,7 +666,7 @@ impl VideoShell {
     fn send_to_converter(&self, paths: &[String]) {
         if !paths.is_empty()
             && let Some(failure) =
-                converter_handoff::open(converter_handoff::VIDEO_CONVERTER, paths, &[], None)
+                converter_handoff::open(converter_handoff::VIDEO_CONVERTER, paths, &[])
         {
             self.notify(&failure);
         }

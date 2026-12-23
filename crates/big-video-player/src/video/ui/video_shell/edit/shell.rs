@@ -63,7 +63,7 @@ impl VideoShell {
                 if program == converter_handoff::VIDEO_CONVERTER {
                     self.hand_video_job(&ranges, sender);
                 } else {
-                    self.open_in_converter(program, &ranges);
+                    self.hand_sound(&ranges, sender);
                 }
                 self.leave_edit();
             }

@@ -148,7 +148,7 @@ impl AudioShell {
             }
             PlaylistPanelOutput::ConvertTracks(paths) => {
                 if let Some(failure) =
-                    converter_handoff::open(converter_handoff::AUDIO_CONVERTER, &paths, &[], None)
+                    converter_handoff::open(converter_handoff::AUDIO_CONVERTER, &paths, &[])
                 {
                     self.notify(&failure);
                 }

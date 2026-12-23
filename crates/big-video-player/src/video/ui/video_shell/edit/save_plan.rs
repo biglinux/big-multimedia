@@ -50,8 +50,6 @@ pub(super) struct SavePlan {
     pub(super) source_choice: bool,
     /// The new file in one line: its length and what of the video it holds.
     pub(super) summary: String,
-    /// Sound in several pieces: that each one becomes a file.
-    pub(super) separate_files: Option<String>,
     /// Removing the marked parts leaves nothing to save.
     pub(super) nothing_left: bool,
     /// The changes the new video takes into its picture and sound, by name.
@@ -253,24 +251,11 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
         nothing_left: use_parts && ranges.is_empty(),
         source_choice: case.target == SaveTarget::Sound && !case.parts.is_empty(),
         summary: summary(case, use_parts.then_some(ranges.as_slice())),
-        separate_files: (case.target == SaveTarget::Sound && ranges.len() > 1)
-            .then(|| separate_files(ranges.len())),
         in_picture,
         in_sound,
         left_out: left_out(case.player_changes, case.player_only_sound, case.target),
         ranges,
     }
-}
-
-/// Big Audio Converter's own setting says whether the pieces of a sound are
-/// joined, and it takes no option for it.
-fn separate_files(count: usize) -> String {
-    ni18n(
-        "Big Audio Converter saves {count} separate file, unless you choose there to join the segments.",
-        "Big Audio Converter saves {count} separate files, unless you choose there to join the segments.",
-        count as u64,
-    )
-    .replace("{count}", &count.to_string())
 }
 
 /// The length of what `kept` keeps (the whole video when `None`) and which
@@ -293,8 +278,8 @@ fn summary(case: &SaveCase, kept: Option<&[(f64, f64)]>) -> String {
             count,
         ),
         (Sound, true, Keep, _) => ni18n(
-            "Sound only: {length}, {count} cut",
-            "Sound only: {length}, {count} cuts",
+            "Sound only: {length}, {count} cut joined",
+            "Sound only: {length}, {count} cuts joined",
             count,
         ),
         (Video, true, Remove, _) => ni18n(
@@ -365,7 +350,7 @@ mod tests {
         let audio = converter_handoff::AUDIO_CONVERTER;
         let line = str::to_owned;
         type Row<'a> = (SaveTarget, PartsMode, &'a [(f64, f64)], bool, Offered);
-        let table: [Row; 9] = [
+        let table: [Row; 10] = [
             // Nothing marked: the whole video.
             (
                 Video,
@@ -456,6 +441,18 @@ mod tests {
                     vec![(11.0, 16.0)],
                     true,
                     line("Sound only: 0:05, from 0:11.0–0:16.0"),
+                ),
+            ),
+            (
+                Sound,
+                Keep,
+                &TWO,
+                true,
+                (
+                    audio,
+                    TWO.to_vec(),
+                    true,
+                    line("Sound only: 0:12, 2 cuts joined"),
                 ),
             ),
             // Sound of the whole video, parts marked.
@@ -635,22 +632,6 @@ mod tests {
                 "Background noise reduced".into()
             ]
         );
-    }
-
-    /// Oracle: Big Audio Converter's `--segments` writes one file per range at
-    /// its default "Separate files", and a cut taken out leaves two ranges.
-    #[test]
-    fn sound_pieces_are_separate_files() {
-        use PartsMode::{Keep, Remove};
-        use SaveTarget::{Sound, Video};
-        let files = |target, mode, parts: &[_]| plan(target, mode, parts, true).separate_files;
-        let two = files(Sound, Remove, &TWO[..1]).expect("two pieces");
-        assert!(two.contains('2'), "{two}");
-        assert!(files(Sound, Keep, &TWO).is_some());
-        assert_eq!(files(Sound, Keep, &TWO[..1]), None);
-        assert_eq!(files(Sound, Remove, &[(0.0, 10.0)]), None);
-        assert_eq!(files(Video, Keep, &TWO), None);
-        assert!(!plan(Sound, Keep, &TWO, true).summary.contains("joined"));
     }
 
     #[test]
