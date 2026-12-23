@@ -31,6 +31,7 @@ impl VideoShell {
                     let mpv = self.mpv.borrow().clone();
                     if let Some(mpv) = mpv.filter(|mpv| !mpv.eof_reached()) {
                         self.ended = false;
+                        self.follow_ending(&mpv);
                         self.playing = !mpv.is_paused();
                         self.sync_screen_inhibit(root);
                         self.controls
@@ -74,12 +75,8 @@ impl VideoShell {
                 self.set_opening(false);
                 self.settle_renamed_entries();
                 self.show_edited_file();
-                // Idle mode ("close player" / "close after first file") is only
-                // safe with a file loaded: on an empty playlist `idle=no` would
-                // make mpv quit at startup.
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    mpv.follow_keep_open(&self.settings.get_string(keys::KEEP_OPEN));
-                    mpv.set_idle(&self.settings.get_string(keys::IDLE_MODE));
+                    self.follow_ending(mpv);
                     self.video_transform.reset_for_new_file(mpv);
                     // `EndFile` cleared `playing`, but mpv keeps playing into
                     // the next file without a pause change to report it.
@@ -632,15 +629,27 @@ impl VideoShell {
         true
     }
 
-    /// Whether a video is open here or on the TV; when none is, say `needed`,
-    /// or why nothing can play.
+    /// Hand mpv the ending chosen in Preferences. Only with a file loaded and
+    /// not held at its end: `idle=no` makes mpv quit on an empty playlist, and
+    /// a held file would end at once.
+    fn follow_ending(&self, mpv: &MpvBackend) {
+        mpv.follow_keep_open(&self.settings.get_string(keys::KEEP_OPEN));
+        mpv.set_idle(&self.settings.get_string(keys::IDLE_MODE));
+    }
+
+    /// Whether a video is open here or on the TV; see [`Self::holds_file`].
     pub(crate) fn holds_media(&self, needed: &str) -> bool {
-        let holds = self.tv.attached().is_some()
-            || self
-                .mpv
-                .borrow()
-                .as_ref()
-                .is_some_and(|mpv| mpv.get_current_file().is_some());
+        self.tv.attached().is_some() || self.holds_file(needed)
+    }
+
+    /// Whether a video is open here; when none is, say `needed`, or why
+    /// nothing can play.
+    pub(super) fn holds_file(&self, needed: &str) -> bool {
+        let holds = self
+            .mpv
+            .borrow()
+            .as_ref()
+            .is_some_and(|mpv| mpv.get_current_file().is_some());
         if !holds && !self.report_missing_engine() {
             self.notify(needed);
         }
@@ -1029,7 +1038,7 @@ impl VideoShell {
             return;
         };
         match out {
-            VideoControlsBarOutput::TogglePlay => toggle_play(mpv, &self.settings),
+            VideoControlsBarOutput::TogglePlay => toggle_play(mpv),
             // mpv's own commands end the list past either end of it.
             VideoControlsBarOutput::Next => {
                 if self.playlist_neighbors(mpv).1 {
@@ -1089,17 +1098,17 @@ fn trashed_notice(trashed: usize, total: usize) -> String {
 }
 
 /// Play or pause; held at the end of a file, Play starts over.
-pub(super) fn toggle_play(mpv: &MpvBackend, settings: &Settings) {
+pub(super) fn toggle_play(mpv: &MpvBackend) {
     if mpv.eof_reached() {
-        play_from_end(mpv, settings);
+        play_from_end(mpv);
     } else {
         mpv.toggle_pause();
     }
 }
 
-pub(super) fn play(mpv: &MpvBackend, settings: &Settings) {
+pub(super) fn play(mpv: &MpvBackend) {
     if mpv.eof_reached() {
-        play_from_end(mpv, settings);
+        play_from_end(mpv);
     } else {
         mpv.play();
     }
@@ -1107,9 +1116,9 @@ pub(super) fn play(mpv: &MpvBackend, settings: &Settings) {
 
 /// Play once mpv holds the end of a file: the next file when the player stops
 /// after each one and there is a next, else this file from its start.
-fn play_from_end(mpv: &MpvBackend, settings: &Settings) {
+fn play_from_end(mpv: &MpvBackend) {
     let has_next = mpv.get_playlist_pos() + 1 < mpv.get_playlist_count();
-    if has_next && settings.get_string(keys::KEEP_OPEN) == "always" && !mpv.holds_at_end() {
+    if has_next && mpv.stops_after_each() {
         mpv.playlist_next();
     } else {
         mpv.seek_absolute(0.0);

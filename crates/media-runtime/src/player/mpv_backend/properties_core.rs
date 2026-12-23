@@ -278,6 +278,16 @@ impl MpvBackend {
             .held
     }
 
+    /// Whether mpv was asked to stop after each file of the list, and not only
+    /// by [`Self::hold_at_end`].
+    pub fn stops_after_each(&self) -> bool {
+        let keep_open = self
+            .keep_open
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        keep_open.mode == "always" && !keep_open.held
+    }
+
     fn update_keep_open(&self, change: impl FnOnce(&mut KeepOpen)) {
         let value = {
             let mut keep_open = self

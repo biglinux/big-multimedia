@@ -920,7 +920,7 @@ impl Component for VideoShell {
                 if self.tv.attached().is_some() || self.tv.switching() {
                     self.tv.toggle_pause();
                 } else if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    super::playback::toggle_play(mpv, &self.settings);
+                    super::playback::toggle_play(mpv);
                 }
             }
             VideoShellInput::TvChanged => self.on_tv_changed(),

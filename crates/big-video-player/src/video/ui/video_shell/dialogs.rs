@@ -226,7 +226,7 @@ impl VideoShell {
 
     /// Present the live media-details dialog for the loaded media.
     pub(super) fn show_media_details(&self, root: &adw::ApplicationWindow) {
-        if !self.holds_media(&i18n("Open a video to see its details")) {
+        if !self.holds_file(&i18n("Open a video to see its details")) {
             return;
         }
         if let Some(mpv) = self.mpv.borrow().as_ref() {
