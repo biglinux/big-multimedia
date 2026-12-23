@@ -274,13 +274,13 @@ fn accepted_rename_name(input: &str, old: &Path) -> Option<String> {
                 .any(|kind| kind.contains(&known.as_str()))
         })
     };
+    // In the file's own case.
     let kept = old
-        .to_str()
-        .and_then(|old| old.rsplit_once('.'))
+        .extension()
         .filter(|_| is_media(old) && !is_media(Path::new(name)));
     Some(kept.map_or_else(
         || name.to_string(),
-        |(_, extension)| format!("{name}.{extension}"),
+        |extension| format!("{name}.{}", extension.display()),
     ))
 }
 
@@ -526,6 +526,7 @@ mod tests {
     /// Without its extension the file would leave the panel.
     #[test]
     fn rename_keeps_the_extension_not_typed() {
+        use std::os::unix::ffi::OsStrExt as _;
         let old = Path::new("/v/Broken.MP4");
         for (typed, name) in [
             ("foo", "foo.MP4"),
@@ -538,6 +539,11 @@ mod tests {
         assert_eq!(
             accepted_rename_name("foo", song).as_deref(),
             Some("foo.mp3")
+        );
+        let latin1 = std::ffi::OsStr::from_bytes(b"/v/F\xe9rias.mp4");
+        assert_eq!(
+            accepted_rename_name("Férias", Path::new(latin1)).as_deref(),
+            Some("Férias.mp4")
         );
         let bare = Path::new("/v/recording");
         assert_eq!(accepted_rename_name("foo", bare).as_deref(), Some("foo"));
