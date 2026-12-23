@@ -9,6 +9,7 @@ use std::path::Path;
 use lofty::TextEncoding;
 use lofty::aac::AacFile;
 use lofty::ape::{ApeFile, ApeItem, ApeTag};
+pub(super) use lofty::config::ParsingMode;
 use lofty::config::{ParseOptions, WriteOptions};
 use lofty::dsf::DsfFile;
 use lofty::file::{AudioFile, FileType};
@@ -19,7 +20,7 @@ use lofty::id3::v2::{
 };
 use lofty::iff::aiff::{AiffFile, AiffTextChunks};
 use lofty::iff::wav::{RiffInfoList, WavFile};
-use lofty::mp4::{Atom, AtomData, AtomIdent, Ilst, Mp4File};
+use lofty::mp4::{Atom, AtomData, AtomIdent, DataType, Ilst, Mp4File};
 use lofty::mpeg::MpegFile;
 use lofty::musepack::MpcFile;
 use lofty::ogg::tag::VorbisComments;
@@ -28,6 +29,7 @@ use lofty::tag::items::Timestamp;
 use lofty::tag::{Accessor, ItemValue, TagExt};
 use lofty::wavpack::WavPackFile;
 
+use super::unseen::{self, DATE_FRAMES};
 use super::{TagEdits, TagField};
 use crate::error::{Error, Result};
 
@@ -118,18 +120,19 @@ pub(super) fn song_kind(probe: &serde_json::Value) -> Option<FileType> {
 }
 
 impl SongTags {
-    pub(super) fn read(path: &Path, kind: FileType) -> Result<Self> {
+    pub(super) fn read(path: &Path, kind: FileType, mode: ParsingMode) -> Result<Self> {
         let xiph = matches!(
             kind,
             FileType::Flac | FileType::Vorbis | FileType::Opus | FileType::Speex
         );
         let options = ParseOptions::new()
             .read_properties(false)
+            .parsing_mode(mode)
             // Joins the date parts of ID3v2.3, and rewrites a Vorbis `03`.
             .implicit_conversions(!xiph);
         let mut tags = Self::parse(&mut BufReader::new(File::open(path)?), kind, options)
             .map_err(|e| Error::internal(format!("tags not read: {e}")))?;
-        tags.settle(kind)?;
+        tags.settle();
         Ok(tags)
     }
 
@@ -260,16 +263,35 @@ impl SongTags {
         self.values(field).join(VALUE_SEPARATOR)
     }
 
+    /// Refuse a file with more ID3v2 frames than were read: a later one of the
+    /// same kind takes the place of the first, and a broken one is skipped.
+    pub(super) fn check_complete(&self, path: &Path, kind: FileType) -> Result<()> {
+        let Some(tag) = &self.id3v2 else {
+            return Ok(());
+        };
+        let read = tag.iter().map(Frame::id_str);
+        let read = read.filter(|id| !DATE_FRAMES.contains(id)).count();
+        match unseen::id3v2_frames(path, kind)? {
+            Some(frames) if frames <= read => Ok(()),
+            _ => Err(unseen::would_lose()),
+        }
+    }
+
+    /// Whether the song has the oldest kind of tag alone.
+    pub(super) fn has_only_id3v1(&self) -> bool {
+        self.id3v1.is_some() && self.each().count() == 1
+    }
+
     pub(super) fn edit(&mut self, kind: FileType, edits: &TagEdits) -> Result<()> {
         // ID3v1 holds neither long text nor every field, and no reader looks
         // at it beside another tag.
-        if let Some(old) = self.id3v1.take() {
-            if self.each().next().is_none() {
-                let main = self.main_tag(kind);
-                for field in TagField::ALL {
-                    if let [value] = &old.values(field)[..] {
-                        main.set(field, &[value])?;
-                    }
+        if self.has_only_id3v1()
+            && let Some(old) = self.id3v1.take()
+        {
+            let main = self.main_tag(kind);
+            for field in TagField::ALL {
+                if let [value] = &old.values(field)[..] {
+                    main.set(field, &[value])?;
                 }
             }
             self.id3v1 = Some(old);
@@ -292,23 +314,13 @@ impl SongTags {
                 self.main_tag(kind).set(*field, &values)?;
             }
         }
-        self.settle(kind)
-    }
-
-    /// Bring the tags to the shape they have when read back from a file.
-    fn settle(&mut self, kind: FileType) -> Result<()> {
-        if let Some(tag) = &mut self.id3v2 {
-            // The parts of an ID3v2.3 date and its credits move to the end.
-            let mut frames = tag.to_vec();
-            frames.sort_by(|a, b| a.id_str().cmp(b.id_str()));
-            tag.clear();
-            for frame in frames {
-                if matches!(frame.id(), FrameId::Outdated(_)) {
-                    let id = frame.id_str();
-                    return Err(Error::internal(format!("the frame {id} would be lost")));
-                }
-                tag.insert(frame);
-            }
+        if let Some(tag) = &self.id3v2
+            && let Some(frame) = tag
+                .iter()
+                .find(|frame| matches!(frame.id(), FrameId::Outdated(_)))
+        {
+            let id = frame.id_str();
+            return Err(Error::internal(format!("the frame {id} would be lost")));
         }
         if let Some(tag) = &mut self.vorbis
             && kind == FileType::Flac
@@ -317,7 +329,27 @@ impl SongTags {
             // FLAC drops the block that names the encoder with its last comment.
             tag.set_vendor(String::new());
         }
+        self.settle();
         Ok(())
+    }
+
+    /// Bring the tags to the shape they have when read back from a file.
+    fn settle(&mut self) {
+        if let Some(tag) = &mut self.id3v2 {
+            // The parts of an ID3v2.3 date and its credits move to the end.
+            let mut frames = tag.to_vec();
+            frames.sort_by(|a, b| a.id_str().cmp(b.id_str()));
+            tag.clear();
+            for frame in frames {
+                tag.insert(frame);
+            }
+            let mut flags = *tag.flags();
+            flags.unsynchronisation = false;
+            tag.set_flags(flags);
+        }
+        if let Some(tag) = &mut self.ilst {
+            keep_integer_sizes(tag);
+        }
     }
 
     /// Whether the song keeps ID3v2.3, for the players that read nothing
@@ -360,6 +392,31 @@ impl SongTags {
     }
 }
 
+/// Hold the atoms of a fixed size as the bytes they are: lofty would write four
+/// for each, and other programs would then read another number.
+fn keep_integer_sizes(tag: &mut Ilst) {
+    const SIZES: [([u8; 4], usize); 4] =
+        [(*b"stik", 1), (*b"rtng", 1), (*b"akID", 1), (*b"tmpo", 2)];
+    for atom in std::mem::take(tag) {
+        let id = atom.ident().clone().into_owned();
+        let size = SIZES
+            .iter()
+            .find(|(name, _)| id == AtomIdent::Fourcc(*name))
+            .map(|(_, size)| *size);
+        let number = atom.data().find_map(|data| match data {
+            AtomData::SignedInteger(number) => Some(*number),
+            _ => None,
+        });
+        if let (Some(size), Some(number)) = (size, number) {
+            let data = number.to_be_bytes()[4 - size..].to_vec();
+            let code = DataType::BeSignedInteger;
+            tag.insert(Atom::new(id, AtomData::Unknown { code, data }));
+        } else {
+            tag.insert(atom);
+        }
+    }
+}
+
 fn write_options(id3v23: bool) -> WriteOptions {
     let mut options = WriteOptions::default();
     options.use_id3v23(id3v23);
@@ -394,26 +451,42 @@ impl FieldTag for VorbisComments {
         let names = vorbis_names(self, field);
         let totals = vorbis_totals(field);
         let is_one = |names: &[&str], key: &str| names.iter().any(|n| n.eq_ignore_ascii_case(key));
-        let mut name = names[0].to_owned();
-        let mut total_name = totals.first().map(|&name| name.to_owned());
+        // A song may repeat the field under each name, for different players.
+        let mut used: Vec<String> = Vec::new();
+        let mut totals_used: Vec<String> = Vec::new();
         let items: Vec<_> = self.take_items().collect();
         for (key, value) in items {
-            if is_one(names, &key) {
-                name = key;
+            let used = if is_one(names, &key) {
+                &mut used
             } else if is_one(totals, &key) {
-                total_name = Some(key);
+                &mut totals_used
             } else {
                 self.push(key, value);
+                continue;
+            };
+            if !used.iter().any(|name| name.eq_ignore_ascii_case(&key)) {
+                used.push(key);
             }
         }
+        if used.is_empty() {
+            used.push(names[0].to_owned());
+        }
+        if totals_used.is_empty() {
+            totals_used.extend(totals.first().map(|&name| name.to_owned()));
+        }
         for value in values {
-            let (number, total) = match total_name {
-                Some(_) => number_and_total(value),
-                None => (*value, None),
+            let (number, total) = if totals.is_empty() {
+                (*value, None)
+            } else {
+                number_and_total(value)
             };
-            self.push(name.clone(), number.to_owned());
-            if let (Some(name), Some(total)) = (&total_name, total) {
-                self.push(name.clone(), total.to_owned());
+            for name in &used {
+                self.push(name.clone(), number.to_owned());
+            }
+            for name in &totals_used {
+                if let Some(total) = total {
+                    self.push(name.clone(), total.to_owned());
+                }
             }
         }
         Ok(())
@@ -467,6 +540,21 @@ fn id3v2_frame(tag: &Id3v2Tag, field: TagField) -> FrameId<'static> {
     }))
 }
 
+/// The date of an ID3v2.4 tag that gives it in the frames of ID3v2.3, as some
+/// programs do: a year, and a day before its month.
+fn id3v23_date(tag: &Id3v2Tag) -> Option<String> {
+    let text = |name| tag.get_text(&FrameId::Valid(Cow::Borrowed(name)));
+    let year = text("TYER")?;
+    let day_and_month = text("TDAT").and_then(|text| {
+        let digits = text.len() == 4 && text.bytes().all(|byte| byte.is_ascii_digit());
+        digits.then(|| text.split_at(2))
+    });
+    Some(match day_and_month {
+        Some((day, month)) => format!("{year}-{month}-{day}"),
+        None => year.to_owned(),
+    })
+}
+
 impl FieldTag for Id3v2Tag {
     fn values(&self, field: TagField) -> Vec<String> {
         let id = id3v2_frame(self, field);
@@ -476,7 +564,7 @@ impl FieldTag for Id3v2Tag {
                 .map_or_default(|genres| genres.map(str::to_owned).collect()),
             TagField::Date => match self.get(&id) {
                 Some(Frame::Timestamp(date)) => vec![date.timestamp.to_string()],
-                _ => Vec::new(),
+                _ => id3v23_date(self).into_iter().collect(),
             },
             TagField::Comment => self
                 .comments()
@@ -520,6 +608,11 @@ impl FieldTag for Id3v2Tag {
             return Ok(());
         }
         drop(self.remove(&id));
+        if field == TagField::Date {
+            for old in ["TYER", "TDAT", "TIME"] {
+                drop(self.remove(&FrameId::Valid(Cow::Borrowed(old))));
+            }
+        }
         if text.is_empty() {
             return Ok(());
         }
@@ -543,14 +636,17 @@ impl FieldTag for ApeTag {
 
     fn set(&mut self, field: TagField, values: &[&str]) -> Result<()> {
         let names = ape_names(field);
-        let name = names.iter().find_map(|name| Some(self.get(name)?.key()));
-        let name = name.unwrap_or(names[0]).to_owned();
-        for name in names {
-            self.remove(name);
+        let used = names.iter().filter_map(|name| Some(self.get(name)?.key()));
+        let mut used: Vec<String> = used.map(str::to_owned).collect();
+        if used.is_empty() {
+            used.push(names[0].to_owned());
         }
-        if !values.is_empty() {
-            let value = ItemValue::Text(values.join("\0"));
-            self.insert(ApeItem::new(name, value).map_err(edit_failed)?);
+        for name in used {
+            self.remove(&name);
+            if !values.is_empty() {
+                let value = ItemValue::Text(values.join("\0"));
+                self.insert(ApeItem::new(name, value).map_err(edit_failed)?);
+            }
         }
         Ok(())
     }

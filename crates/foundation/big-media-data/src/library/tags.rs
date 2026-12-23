@@ -14,12 +14,13 @@ use std::time::Duration;
 use big_os_kit::subprocess::{BigSubprocessOutput, BigSubprocessOutputMode, BigSubprocessSpec};
 use tempfile::NamedTempFile;
 
-use self::formats::{SongTags, song_kind};
+use self::formats::{ParsingMode, SongTags, song_kind};
 use super::metadata::{parse_tag_i32, tag_value};
 use crate::error::{Error, Result};
 use crate::media_probe::{LOCAL_INPUT_PROTOCOLS, probe_json};
 
 mod formats;
+mod unseen;
 
 /// Stream copy of a large file on slow storage; still bounded.
 const REWRITE_TIMEOUT: Duration = Duration::from_secs(600);
@@ -126,7 +127,9 @@ impl TagField {
 pub fn read_tags(path: &str) -> Result<[String; 9]> {
     let probe = probe_json(path, &AtomicBool::new(false))?;
     if let Some(kind) = song_kind(&probe) {
-        let tags = SongTags::read(&big_media_engines::url::media_path(path), kind)?;
+        // A frame against its standard hides only itself; no save drops it.
+        let path = big_media_engines::url::media_path(path);
+        let tags = SongTags::read(&path, kind, ParsingMode::Relaxed)?;
         return Ok(TagField::ALL.map(|field| tags.text(field)));
     }
     Ok(TagField::ALL.map(|field| tag_value(&probe, field.probe_keys()).unwrap_or_default()))
@@ -163,18 +166,25 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
 
     let before = probe_file(source)?;
     if let Some(kind) = song_kind(&before) {
-        let mut tags = SongTags::read(source, kind)?;
+        let mut tags = SongTags::read(source, kind, ParsingMode::BestAttempt)?;
+        tags.check_complete(source, kind)?;
+        let from_id3v1 = tags.has_only_id3v1();
         tags.edit(kind, edits)?;
         // Not `fs::copy`, whose copy of a read-only song could not be edited.
         io::copy(&mut fs::File::open(source)?, &mut staged.as_file())?;
         tags.save(staged.path())?;
-        let written = SongTags::read(staged.path(), kind)?;
+        let written = SongTags::read(staged.path(), kind, ParsingMode::BestAttempt)?;
         if written.encoded(tags.id3v23())? != tags.encoded(tags.id3v23())? {
             return Err(Error::internal("the tags do not read back as written"));
         }
-        if tags.keeps_frame_names() {
-            check_kept(&before, &probe_file(staged.path())?, edits)?;
+        let mut changed = edited_fields(edits);
+        if from_id3v1 {
+            // ffprobe reads its text in another encoding; the tag that now
+            // holds the same fields was read back above.
+            changed.extend(TagField::ALL);
         }
+        let renamed = !tags.keeps_frame_names();
+        check_kept(&before, &probe_file(staged.path())?, &changed, renamed)?;
     } else {
         check_remux(source, &before)?;
         remux(source, staged.path(), &extension, edits)?;
@@ -183,7 +193,7 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
             return Err(Error::internal("the song would change to another format"));
         }
         check_duration(&before, &after)?;
-        check_kept(&before, &after, edits)?;
+        check_kept(&before, &after, &edited_fields(edits), false)?;
         check_edits(&after, edits)?;
     }
     if sound_hash(staged.path())? != sound_hash(source)? {
@@ -283,10 +293,15 @@ fn check_remux(source: &Path, probe: &serde_json::Value) -> Result<()> {
             io::Read::read_exact(&mut fs::File::open(source)?, &mut start)?;
             start == *b"ID3"
         }
+        Some("matroska,webm") => return unseen::check_matroska(source),
+        // ffmpeg joins the values of a repeated name so.
+        Some("ogg") => tags_of(probe)
+            .values()
+            .any(|text| text.as_str().is_some_and(|text| text.contains(';'))),
         _ => false,
     };
     if lossy {
-        return Err(Error::internal("this kind of file would lose other tags"));
+        return Err(unseen::would_lose());
     }
     Ok(())
 }
@@ -348,24 +363,36 @@ fn check_duration(before: &serde_json::Value, after: &serde_json::Value) -> Resu
     }
 }
 
-/// Refuse a copy that lost a picture, or whose other tags changed.
+fn edited_fields(edits: &TagEdits) -> Vec<TagField> {
+    edits.iter().map(|(field, _)| *field).collect()
+}
+
+/// Refuse a copy that lost a picture, or whose tags outside `changed` differ;
+/// where frames were `renamed`, their text may be under a new name.
 fn check_kept(
     before: &serde_json::Value,
     after: &serde_json::Value,
-    edits: &TagEdits,
+    changed: &[TagField],
+    renamed: bool,
 ) -> Result<()> {
     let edited = |name: &str| {
-        edits.iter().any(|(field, _)| {
+        changed.iter().any(|field| {
             field.probe_keys().contains(&name)
                 || field.companion_keys().contains(&name)
                 // ffprobe adds the language.
                 || *field == TagField::Comment && name.starts_with("comment-")
         })
     };
-    let kept = tags_of(after);
-    if let Some(name) = tags_of(before)
+    let (tags, kept) = (tags_of(before), tags_of(after));
+    let moved = |text| {
+        renamed
+            && kept
+                .iter()
+                .any(|(name, kept)| *kept == text && !tags.contains_key(name))
+    };
+    if let Some(name) = tags
         .iter()
-        .find(|(name, text)| !edited(name) && kept.get(*name) != Some(text))
+        .find(|(name, text)| !edited(name) && kept.get(*name) != Some(text) && !moved(**text))
         .map(|(name, _)| name)
     {
         return Err(Error::internal(format!("the tag {name} would change")));
