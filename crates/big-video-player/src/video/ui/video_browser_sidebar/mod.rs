@@ -18,8 +18,8 @@
 //! (`chrome`, `views`) and signal closures; the UI is cleared and rebuilt
 //! imperatively rather than via a
 //! `view!` tree, because the layout swaps wholesale between list/grid and
-//! empty/populated states. The current entry's highlight refreshes in O(1) via
-//! `store.splice()` on the old + new positions only.
+//! empty/populated states. The current entry's highlight refreshes in O(1) by
+//! repainting the bound rows of the old + new positions only.
 //!
 //! Manual `impl Component` idiom (relm4's `factory`/macro features are off in
 //! this workspace).
@@ -43,6 +43,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::i18n::{i18n, ni18n};
 use crate::settings::{Settings, keys};
+use crate::video::ui::video_shell::focus_first;
 
 /// "N video" or "N videos", in the person's language.
 fn video_count_text(count: usize) -> String {
@@ -115,6 +116,8 @@ pub enum VideoBrowserSidebarOutput {
     /// Show the other tab ("Choose From a Folder" on an empty playlist): the
     /// shell keeps its header buttons in step.
     ShowTab(SidebarMode),
+    /// What was opened chose this tab, whether or not the panel shows.
+    TurnedTo(SidebarMode),
     /// The playlist row for `path` was moved to position `to` (dragged, or
     /// Alt+Up/Down): the queue already shows it there.
     MoveEntry { path: String, to: usize },
@@ -136,6 +139,18 @@ pub enum VideoBrowserSidebarOutput {
     SetLoopMode(String),
     /// Shuffle was toggled; already persisted.
     SetShuffle(bool),
+}
+
+/// Where the keyboard goes once the list is built again, when the old one
+/// had it.
+#[derive(Debug)]
+enum Refocus {
+    /// The playing video, or the first row.
+    List,
+    /// The video at this position, or the last one before it.
+    Row(u32),
+    /// The video with this path.
+    File(String),
 }
 
 /// Shared browser state, held in an `Rc` so the builder free-functions and
@@ -170,6 +185,9 @@ pub(crate) struct BrowserState {
     prev_pos: Cell<i64>,
     /// Backing model of the active view (`None` between rebuilds).
     store: RefCell<Option<gio::ListStore>>,
+    /// The active view, whose bound rows are repainted in place.
+    view: RefCell<Option<glib::WeakRef<gtk::Widget>>>,
+    refocus: RefCell<Option<Refocus>>,
     /// Number of leading folder rows (offset from `pos` to the store index).
     folder_entry_count: Cell<u32>,
     /// Wrapping counter bumped on each folder navigation to cancel in-flight scans.
@@ -194,12 +212,12 @@ pub(crate) struct BrowserState {
     /// Files mode: the library's search results.
     results: RefCell<Option<glib::WeakRef<gtk::Box>>>,
     /// Files mode, no folder open: the places, hidden while searching.
-    places: RefCell<Option<glib::WeakRef<gtk::Box>>>,
+    places: RefCell<Option<glib::WeakRef<gtk::ScrolledWindow>>>,
     /// Files mode: choosing the library's folders.
     customizing: Cell<bool>,
     /// Videos found by scanning library folders the index daemon does not
-    /// cover, kept for the session so each search does not rescan them.
-    scanned: RefCell<std::collections::HashMap<String, Vec<String>>>,
+    /// cover, kept for a while so each key typed does not rescan them.
+    scanned: RefCell<library::Scans>,
     /// How many videos each place holds, once the daemon counted them.
     counts: RefCell<std::collections::HashMap<String, usize>>,
     /// Playlist mode: the count, total length and end time over the list.
@@ -395,7 +413,9 @@ impl BrowserState {
         let Some(container) = self.container() else {
             return;
         };
+        self.keep_focus(&container);
         self.store.replace(None);
+        self.view.replace(None);
         self.filter.replace(None);
         self.recompute_pos();
         clear_sidebar_container(&container);
@@ -409,6 +429,18 @@ impl BrowserState {
         match self.mode.get() {
             SidebarMode::Files => self.rebuild_files(),
             SidebarMode::Playlist => self.rebuild_playlist(),
+        }
+        // No list was built to take it.
+        if self.refocus.take().is_some() {
+            focus_first(container.upcast_ref());
+        }
+    }
+
+    /// Remember, before the widgets of `container` go away, that the keyboard
+    /// was in them: GTK would give it to the first button left.
+    fn keep_focus(&self, container: &gtk::Box) {
+        if self.refocus.borrow().is_none() && container.focus_child().is_some() {
+            self.refocus.replace(Some(Refocus::List));
         }
     }
 
@@ -436,7 +468,8 @@ impl BrowserState {
                     .root()
                     .and_then(|root| root.focus())
                     .is_none_or(|focus| !focus.is_ancestor(&container));
-                if lost && container.is_mapped() {
+                if (lost || self.refocus.take().is_some()) && container.is_mapped() {
+                    self.refocus.replace(None);
                     search_entry.grab_focus();
                 }
             }
@@ -502,31 +535,33 @@ impl BrowserState {
         chrome::add_key_controller(self, &search_entry);
     }
 
-    /// O(1) highlight refresh: replace the old + new positions so the factory
-    /// rebinds just those rows (drop / add the accent). With a copy: the same
-    /// object put back is taken for no change, and the row kept its old look.
+    /// Move the playing mark from the row it was on to the current one.
     fn update_highlight(&self) {
-        let store_ref = self.store.borrow();
-        let Some(store) = store_ref.as_ref() else {
-            return;
-        };
         let old_pos = self.prev_pos.get();
         let new_pos = self.pos.get();
         self.prev_pos.set(new_pos);
-        if old_pos == new_pos {
-            return;
-        }
-        let folder_count = self.folder_entry_count.get();
-        for p in [old_pos, new_pos] {
-            if p >= 0 {
-                let idx = folder_count + p as u32;
-                if let Some(item) = store.item(idx).and_downcast::<glib::BoxedAnyObject>() {
-                    let entry = item
-                        .borrow::<crate::media::playlist::PlaylistEntry>()
-                        .clone();
-                    store.splice(idx, 1, &[glib::BoxedAnyObject::new(entry)]);
+        if old_pos != new_pos {
+            for index in [old_pos, new_pos] {
+                if let Ok(index) = usize::try_from(index) {
+                    self.repaint_row(index);
                 }
             }
+        }
+    }
+
+    /// Whether the keyboard is on a row of the active view, or in one.
+    fn focus_in_view(&self) -> bool {
+        self.view
+            .borrow()
+            .as_ref()
+            .and_then(glib::WeakRef::upgrade)
+            .is_some_and(|view| view.focus_child().is_some())
+    }
+
+    fn repaint_row(&self, index: usize) {
+        let view = self.view.borrow().as_ref().and_then(glib::WeakRef::upgrade);
+        if let Some(view) = view {
+            views::repaint_row(self, &view, index);
         }
     }
 
@@ -566,6 +601,15 @@ impl BrowserState {
         }
     }
 
+    /// Take `mode` for the next rebuild, a turn the header buttons did not ask
+    /// for.
+    fn turn_to(&self, mode: SidebarMode) {
+        self.mode.set(mode);
+        let _ = self
+            .sender
+            .output(VideoBrowserSidebarOutput::TurnedTo(mode));
+    }
+
     /// Switch the active mode and rebuild (no-op if already in it).
     fn switch_mode(self: &Rc<Self>, mode: SidebarMode) {
         if self.mode.get() != mode {
@@ -596,37 +640,15 @@ impl BrowserState {
         if let Some(label) = self.select_count_label.borrow().as_ref() {
             label.set_label(&fileops::selection_count_text(count));
         }
-        self.refresh_path_row(path);
+        let index = self.entries.borrow().iter().position(|p| p == path);
+        if let Some(index) = index {
+            self.repaint_row(index);
+        }
     }
 
     /// Whether `path` is in the current selection.
     fn is_selected(&self, path: &str) -> bool {
         self.selection.borrow().contains(path)
-    }
-
-    /// Splice the store row for `path` so the factory rebinds it (e.g. to repaint
-    /// its selection check). Files mode only (uses the folder-row offset). A
-    /// *fresh* boxed entry is inserted so GTK always re-runs `bind` (re-splicing
-    /// the identical object can be coalesced into a no-op).
-    fn refresh_path_row(&self, path: &str) {
-        use crate::media::playlist::{self, EntryKind, PlaylistEntry};
-        let store_ref = self.store.borrow();
-        let Some(store) = store_ref.as_ref() else {
-            return;
-        };
-        let Some(idx) = self.entries.borrow().iter().position(|p| p == path) else {
-            return;
-        };
-        let store_idx = self.folder_entry_count.get() + idx as u32;
-        if store_idx < store.n_items() {
-            let fresh = glib::BoxedAnyObject::new(PlaylistEntry {
-                display_name: playlist::display_name(path),
-                path: path.to_string(),
-                kind: EntryKind::Video,
-                index: idx,
-            });
-            store.splice(store_idx, 1, &[fresh]);
-        }
     }
 }
 
@@ -670,6 +692,8 @@ impl Component for VideoBrowserSidebar {
             pos: Cell::new(-1),
             prev_pos: Cell::new(-1),
             store: RefCell::new(None),
+            view: RefCell::new(None),
+            refocus: RefCell::new(None),
             folder_entry_count: Cell::new(0),
             scan_generation: Cell::new(0),
             truncated_total: Cell::new(None),
@@ -713,7 +737,7 @@ impl Component for VideoBrowserSidebar {
                     self.state.entries.replace(paths);
                     self.state.subfolders.replace(Vec::new());
                     self.state.truncated_total.set(None);
-                    self.state.mode.set(SidebarMode::Files);
+                    self.state.turn_to(SidebarMode::Files);
                     self.state.recompute_pos();
                     self.state.rebuild();
                     // Enumerate sub-folders off-thread, then re-run the listing
@@ -721,7 +745,7 @@ impl Component for VideoBrowserSidebar {
                     // the browse context without blocking the loop on `read_dir`).
                     self.state.refresh_subfolders();
                 } else {
-                    self.state.mode.set(SidebarMode::Playlist);
+                    self.state.turn_to(SidebarMode::Playlist);
                     self.state.recompute_pos();
                     self.state.rebuild();
                 }
@@ -743,14 +767,7 @@ impl Component for VideoBrowserSidebar {
                 self.state.update_highlight();
             }
             VideoBrowserSidebarInput::SetMode(mode) => self.state.switch_mode(mode),
-            VideoBrowserSidebarInput::RefreshFolder => {
-                let folder = self.state.folder.borrow().clone();
-                if let Some(folder) = folder {
-                    self.state.navigate_to_folder(&folder);
-                } else {
-                    self.state.rebuild();
-                }
-            }
+            VideoBrowserSidebarInput::RefreshFolder => self.state.refresh_current_folder(),
         }
     }
 }

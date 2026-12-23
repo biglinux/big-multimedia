@@ -72,6 +72,7 @@ pub(super) fn present_providers_dialog(
     let store_for_add = store.clone();
     let list_weak = list.downgrade();
     let note_weak = keyring_note.downgrade();
+    let sender_for_add = sender.clone();
     add_provider_button.connect_clicked(move |_| {
         let Some(parent) = dialog_weak.upgrade() else {
             return;
@@ -79,15 +80,16 @@ pub(super) fn present_providers_dialog(
         let list = list_weak.clone();
         let note = note_weak.clone();
         let store = store_for_add.clone();
+        let sender = sender_for_add.clone();
         show_provider_form(Some(parent.dialog()), IptvProvider::default(), move |p| {
             store.borrow_mut().add(p);
             if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
-                rebuild_list(&list, &store, &note);
+                rebuild_list(&list, &store, &note, &sender);
             }
         });
     });
 
-    rebuild_list(&list, &store, &keyring_note);
+    rebuild_list(&list, &store, &keyring_note, &sender);
 
     dialog.connect_closed(move |_| {
         let _ = sender
@@ -111,7 +113,12 @@ fn keyring_leftover_note() -> gtk::Label {
         .build()
 }
 
-fn rebuild_list(list: &gtk::ListBox, store: &Rc<RefCell<IptvProviderStore>>, note: &gtk::Label) {
+fn rebuild_list(
+    list: &gtk::ListBox,
+    store: &Rc<RefCell<IptvProviderStore>>,
+    note: &gtk::Label,
+    sender: &ComponentSender<VideoIptvBrowser>,
+) {
     clear_list_box_rows(list);
 
     let providers = store.borrow().providers.clone();
@@ -153,15 +160,24 @@ fn rebuild_list(list: &gtk::ListBox, store: &Rc<RefCell<IptvProviderStore>>, not
         let list_weak = list.downgrade();
         let note_weak = note.downgrade();
         let store_for_edit = store.clone();
+        let sender_for_edit = sender.clone();
         edit_btn.connect_clicked(move |btn| {
-            edit_provider(btn, idx, &store_for_edit, &list_weak, &note_weak);
+            edit_provider(
+                btn,
+                idx,
+                &store_for_edit,
+                &list_weak,
+                &note_weak,
+                &sender_for_edit,
+            );
         });
 
         let list_weak = list.downgrade();
         let note_weak = note.downgrade();
         let store_for_remove = store.clone();
+        let sender = sender.clone();
         remove_btn.connect_clicked(move |_| {
-            remove_provider(idx, &store_for_remove, &list_weak, &note_weak);
+            remove_provider(idx, &store_for_remove, &list_weak, &note_weak, &sender);
         });
 
         list.append(&row);
@@ -176,6 +192,7 @@ fn edit_provider(
     store: &Rc<RefCell<IptvProviderStore>>,
     list: &glib::WeakRef<gtk::ListBox>,
     note: &glib::WeakRef<gtk::Label>,
+    sender: &ComponentSender<VideoIptvBrowser>,
 ) {
     let parent = button
         .ancestor(adw::Dialog::static_type())
@@ -189,6 +206,7 @@ fn edit_provider(
     let list = list.clone();
     let note = note.clone();
     let store = store.clone();
+    let sender = sender.clone();
     show_provider_form(parent.as_ref(), provider, move |p| {
         // Read now: a password may have moved to the keyring since the form opened.
         let replaced = store
@@ -202,7 +220,7 @@ fn edit_provider(
             forget_secret(secret_id, &store, note.clone());
         }
         if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
-            rebuild_list(&list, &store, &note);
+            rebuild_list(&list, &store, &note, &sender);
         }
     });
 }
@@ -213,6 +231,7 @@ fn remove_provider(
     store: &Rc<RefCell<IptvProviderStore>>,
     list: &glib::WeakRef<gtk::ListBox>,
     note: &glib::WeakRef<gtk::Label>,
+    sender: &ComponentSender<VideoIptvBrowser>,
 ) {
     let removed_secret = store
         .borrow()
@@ -220,11 +239,14 @@ fn remove_provider(
         .get(index)
         .map(|provider| provider.secret_id.clone());
     store.borrow_mut().remove(index);
+    let _ = sender
+        .input_sender()
+        .send(VideoIptvBrowserInput::ProviderRemoved(index));
     if let Some(secret_id) = removed_secret {
         forget_secret(secret_id, store, note.clone());
     }
     if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
-        rebuild_list(&list, store, &note);
+        rebuild_list(&list, store, &note, sender);
     }
 }
 

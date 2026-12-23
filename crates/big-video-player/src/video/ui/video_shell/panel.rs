@@ -257,8 +257,10 @@ impl SettingsPanel {
                 })
                 .and_then(|(_, block)| block.upgrade())
         };
-        if let Some(block) = block {
-            block.grab_focus();
+        let chapter = big_gtk_kit::widget_tree::descendants(&page)
+            .find(|widget| widget.has_css_class(CURRENT_CHAPTER));
+        if let Some(target) = block.map(Cast::upcast).or(chapter) {
+            target.grab_focus();
         } else {
             focus_first(&page);
         }
@@ -338,7 +340,10 @@ fn page_of(adjustment: &Adjustment) -> Option<PanelPage> {
         | Adjustment::Rotation(_)
         | Adjustment::Flip { .. }
         | Adjustment::Crop { .. } => Some(PanelPage::Framing),
-        Adjustment::VideoEffects(_) | Adjustment::ImageEnhancement(_) => Some(PanelPage::Effects),
+        Adjustment::Sharpness(_)
+        | Adjustment::SmoothGradients(_)
+        | Adjustment::VideoEffects(_)
+        | Adjustment::ImageEnhancement(_) => Some(PanelPage::Effects),
         _ => None,
     }
 }
@@ -354,7 +359,7 @@ fn group(title: &str, description: Option<&str>) -> adw::PreferencesGroup {
 /// Focus the first control of `page` in reading order: the first focusable
 /// widget that holds no other, as a list holds its rows. GTK's own Tab order
 /// sorts by position, which a page not laid out yet does not have.
-fn focus_first(page: &gtk::Widget) {
+pub(crate) fn focus_first(page: &gtk::Widget) {
     let takes_focus = |widget: &gtk::Widget| widget.is_focusable() && widget.is_drawable();
     let _ = big_gtk_kit::widget_tree::descendants(page).find(|widget| {
         takes_focus(widget)
@@ -374,22 +379,69 @@ pub(super) fn page_box() -> gtk::Box {
         .build()
 }
 
+fn layout_between_bars(
+    overlay: &gtk::Overlay,
+    header_revealer: &gtk::Revealer,
+    controls_revealer: &gtk::Revealer,
+    settings: &Settings,
+) -> PanelLayout {
+    // The header bar itself: in the gradient look its box also holds
+    // 80 px of fade.
+    let header = header_revealer
+        .child()
+        .and_then(|header| header.first_child())
+        .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
+    panel_layout(
+        overlay.width(),
+        overlay.height(),
+        header,
+        super::osd::controls_bar_height(controls_revealer, settings),
+    )
+}
+
+/// Keep `panels`, children of `overlay`, in the room between the header and
+/// the controls while they are open too: the controls grow a seek bar with
+/// the first video, and a notice over the content makes the window shorter.
+pub(super) fn keep_between_bars(
+    overlay: &gtk::Overlay,
+    panels: &[&gtk::Revealer],
+    osd: &super::osd::OsdState,
+    settings: &Settings,
+) {
+    let panels: Vec<_> = panels.iter().map(|panel| panel.downgrade()).collect();
+    let (header, controls) = (
+        osd.header_revealer.downgrade(),
+        osd.controls_revealer.downgrade(),
+    );
+    let settings = settings.clone();
+    overlay.connect_get_child_position(move |overlay, child| {
+        if !panels
+            .iter()
+            .any(|panel| panel.upgrade().is_some_and(|panel| *child == panel))
+        {
+            return None;
+        }
+        let layout =
+            layout_between_bars(overlay, &header.upgrade()?, &controls.upgrade()?, &settings);
+        // The panel aligns itself inside, and gets at least what it asks for.
+        let least = child.measure(gtk::Orientation::Vertical, -1).0;
+        Some(gtk::gdk::Rectangle::new(
+            0,
+            layout.top,
+            overlay.width(),
+            (overlay.height() - layout.top - layout.bottom).max(least),
+        ))
+    });
+}
+
 impl VideoShell {
     /// Where the floating panels sit in the window at its current size.
     fn panel_layout_now(&self) -> PanelLayout {
-        // The header bar itself: in the gradient look its box also holds
-        // 80 px of fade.
-        let header = self
-            .osd
-            .header_revealer
-            .child()
-            .and_then(|b| b.first_child())
-            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
-        panel_layout(
-            self.main_overlay.width(),
-            self.main_overlay.height(),
-            header,
-            super::osd::controls_bar_height(&self.osd.controls_revealer, &self.settings),
+        layout_between_bars(
+            &self.main_overlay,
+            &self.osd.header_revealer,
+            &self.osd.controls_revealer,
+            &self.settings,
         )
     }
 
@@ -428,10 +480,8 @@ impl VideoShell {
         if !panel.is_open() || (panel.revealer.halign(), panel.card.valign()) != (halign, valign) {
             let layout = self.panel_layout_now();
             panel.columns.set(layout.columns);
-            // The revealer spans the room between header and controls; the
-            // card hangs at its top or rests on its bottom, never past it.
-            panel.revealer.set_margin_top(layout.top);
-            panel.revealer.set_margin_bottom(layout.bottom);
+            // The card hangs at the top of the room between header and controls
+            // or rests on its bottom, never past it.
             panel.revealer.set_halign(halign);
             let on_left = halign == gtk::Align::Start;
             panel.revealer.set_margin_start(if on_left { 8 } else { 0 });
@@ -944,31 +994,71 @@ fn block_button(block: Block, sender: &ComponentSender<VideoShell>) -> gtk::Butt
     button
 }
 
+/// The style class of the row of the chapter that plays.
+const CURRENT_CHAPTER: &str = "current-chapter";
+const CHAPTER_ICON: &str = "chapter-icon";
+
 fn chapters_page(mpv: &MpvBackend, sender: &ComponentSender<VideoShell>) -> gtk::Widget {
     let chapters = group(&i18n("Jump to a Chapter"), None);
     let current = mpv.get_current_chapter();
+    let marked = Rc::new(glib::WeakRef::<adw::ActionRow>::new());
     for (index, (time, title)) in (0_i64..).zip(mpv.chapters()) {
         let row = adw::ActionRow::builder()
-            .title(title)
+            .title(glib::markup_escape_text(&title))
             .subtitle(big_media_components::time::playback_time(time))
             .activatable(true)
             .build();
-        if index == current {
-            row.add_prefix(&gtk::Image::from_icon_name("media-playback-start-symbolic"));
-        }
+        row.add_prefix(
+            &gtk::Image::builder()
+                .icon_name("media-playback-start-symbolic")
+                .css_classes([CHAPTER_ICON])
+                .opacity(0.0)
+                .accessible_role(gtk::AccessibleRole::Presentation)
+                .build(),
+        );
         let sender = sender.clone();
         big_gtk_kit::list::offer_activation(&row);
-        row.connect_activated(move |_| {
+        if index == current {
+            mark_chapter(&row, true);
+            marked.set(Some(&row));
+        }
+        // Marked in place: a page built again would lose the row's focus.
+        let marked = marked.clone();
+        row.connect_activated(move |row| {
             let _ = sender
                 .input_sender()
                 .send(VideoShellInput::SetChapter(index));
-            let _ = sender
-                .input_sender()
-                .send(VideoShellInput::PanelNavigate(PanelPage::Chapters));
+            if let Some(previous) = marked.upgrade() {
+                mark_chapter(&previous, false);
+            }
+            mark_chapter(row, true);
+            marked.set(Some(row));
         });
         chapters.add(&row);
     }
     chapters.upcast()
+}
+
+/// Say on a chapter's `row`, to the eye and in its name, whether it plays.
+fn mark_chapter(row: &adw::ActionRow, playing: bool) {
+    let icon = big_gtk_kit::widget_tree::descendants(row.upcast_ref::<gtk::Widget>())
+        .find(|widget| widget.has_css_class(CHAPTER_ICON));
+    if let Some(icon) = icon {
+        icon.set_opacity(if playing { 1.0 } else { 0.0 });
+    }
+    if playing {
+        row.add_css_class(CURRENT_CHAPTER);
+        row.reset_relation(gtk::AccessibleRelation::LabelledBy);
+        let title = gtk::pango::parse_markup(&row.title(), '\0')
+            .map_or_else(|_| row.title(), |(_, title, _)| title);
+        row.update_property(&[gtk::accessible::Property::Label(&format!(
+            "{title}, {}",
+            i18n("Playing")
+        ))]);
+    } else {
+        row.remove_css_class(CURRENT_CHAPTER);
+        row.reset_property(gtk::AccessibleProperty::Label);
+    }
 }
 
 #[cfg(test)]

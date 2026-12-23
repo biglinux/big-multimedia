@@ -98,11 +98,7 @@ impl PlaylistPanel {
         self.revealer.reveals_child()
     }
 
-    /// Show between the header and the controls, `top` and `bottom` pixels
-    /// from the edges.
-    pub(super) fn show(&self, top: i32, bottom: i32) {
-        self.revealer.set_margin_top(top);
-        self.revealer.set_margin_bottom(bottom);
+    pub(super) fn show(&self) {
         self.revealer.set_reveal_child(true);
     }
 

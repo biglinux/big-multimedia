@@ -251,6 +251,7 @@ pub fn fetch_provider_channels(
         })
         .map_err(|_| FetchError::Keyring)?;
     let mut favorite_renames = Vec::new();
+    let mut cut_short = false;
     let content = match &source {
         IptvKind::M3uUrl { url } => fetch_text(url, &headers)?,
         IptvKind::M3uLocal { path } => {
@@ -264,10 +265,12 @@ pub fn fetch_provider_channels(
         } => {
             let line_up = xtream::fetch_xtream_m3u(server, username, password, &headers)?;
             favorite_renames = line_up.marked;
+            cut_short = line_up.cut_short;
             line_up.m3u
         }
     };
-    let channels = parse_channel_list(&content, provider.source.list_origin());
+    let mut channels = parse_channel_list(&content, provider.source.list_origin());
+    channels.truncated |= cut_short;
     if channels.entries.is_empty() && channels.skipped == 0 {
         return Err(FetchError::Empty);
     }
@@ -333,6 +336,45 @@ mod tests {
                 },
             )
         }
+    }
+
+    /// Serve `body` to every request on a loopback port, whose address it
+    /// returns.
+    fn list_server(body: &'static str) -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let _ = stream.read(&mut [0; 4096]);
+                let length = body.len();
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n{body}"
+                );
+            }
+        });
+        address
+    }
+
+    #[test]
+    fn only_lists_without_secrets_are_cached() {
+        let server = list_server("#EXTM3U\n#EXTINF:-1,One\nhttp://tv.test/1\n");
+        let list = |query: &str| {
+            let url = format!("{server}/list.m3u{query}");
+            provider("List", IptvKind::M3uUrl { url })
+        };
+
+        let public = format!("public {server}");
+        fetch_provider_channels(&list(""), &public).unwrap();
+        assert!(cache::read(&public).is_some());
+
+        let secret = format!("secret {server}");
+        cache::write(&secret, "cached before its password was known");
+        fetch_provider_channels(&list("?username=ana&password=s3cret"), &secret).unwrap();
+        assert_eq!(cache::read(&secret), None);
+        cache::retire(&public);
     }
 
     #[test]

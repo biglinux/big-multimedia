@@ -103,6 +103,7 @@ crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 crates/big-video-player/src/video/ui/video_shell/panel.rs
 crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 crates/big-video-player/src/video/ui/video_shell/playback.rs
+crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 crates/big-video-player/src/video/ui/video_shell/render.rs
 crates/big-video-player/src/video/ui/video_shell/tv.rs
@@ -147,4 +148,5 @@ crates/ui/media/big-player-ui/src/preferences_window.rs
 crates/ui/media/big-player-ui/src/radio_panel.rs
 crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+crates/ui/media/big-player-ui/src/search_notice.rs
 crates/ui/media/big-player-ui/src/trim_bar.rs

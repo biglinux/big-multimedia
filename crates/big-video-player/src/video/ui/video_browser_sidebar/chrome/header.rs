@@ -115,7 +115,7 @@ pub(crate) fn pick_folder(state: &Rc<BrowserState>) {
             let Some(folder) = file_dialog::local_path(answer) else {
                 return;
             };
-            state.mode.set(SidebarMode::Files);
+            state.turn_to(SidebarMode::Files);
             state.navigate_to_folder(&big_media_engines::url::path_text(&folder));
         },
     );

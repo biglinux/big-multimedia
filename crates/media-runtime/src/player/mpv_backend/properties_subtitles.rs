@@ -11,8 +11,20 @@ impl MpvBackend {
     }
 
     /// Show track `id`; a negative id shows no subtitle, since mpv refuses a
-    /// negative track id.
+    /// negative track id. mpv shows a track once: the one already shown second
+    /// trades places with the main one.
     pub fn set_subtitle_track(&self, id: i64) {
+        let main = self.subtitle_track();
+        if id >= 0 && id == self.secondary_subtitle_track() && id != main {
+            self.with_mpv(|m| {
+                m.set_property_logged("secondary-sid", false);
+                m.set_property_logged("sid", id);
+                if main >= 0 {
+                    m.set_property_logged("secondary-sid", main);
+                }
+            });
+            return;
+        }
         self.with_mpv(|m| {
             if id < 0 {
                 m.set_property_logged("sid", false);

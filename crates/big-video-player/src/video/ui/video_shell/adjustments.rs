@@ -47,6 +47,11 @@ pub enum Adjustment {
         bands: String,
         preset: String,
     },
+    /// mpv's `sharpen`.
+    Sharpness(f64),
+    /// mpv's `deband` against the picture quality setting, which turns it on
+    /// by itself at its highest.
+    SmoothGradients(bool),
     /// `vf` entries from the filters dialog, as `get_vf` lists them.
     VideoEffects(Vec<String>),
     /// The saved enlargement of a small video.
@@ -131,6 +136,14 @@ pub(super) fn detect(
             preset: settings.get_string(keys::EQ_PRESET),
         });
     }
+    let sharpen = mpv.sharpen();
+    if changed(sharpen) {
+        found.push(Adjustment::Sharpness(sharpen));
+    }
+    let deband = mpv.deband();
+    if deband != profile_debands(settings) {
+        found.push(Adjustment::SmoothGradients(deband));
+    }
     let effects: Vec<String> = crate::video::ui::filters::vf_entries(&vf)
         .into_iter()
         .filter(|entry| vf_label(entry).is_some_and(|label| !OWNED_VF_LABELS.contains(&label)))
@@ -161,6 +174,10 @@ pub(super) fn player_only_sound(noise_reduced: bool, evened: bool, volume: f64) 
         names.push(i18n("Volume at {percent}%").replace("{percent}", &format!("{percent:.0}")));
     }
     names
+}
+
+fn profile_debands(settings: &Settings) -> bool {
+    MpvBackend::profile_debands(&settings.get_string(keys::RENDER_PROFILE))
 }
 
 fn vf_label(entry: &str) -> Option<&str> {
@@ -232,6 +249,9 @@ impl Adjustment {
                     })
                     .map_or_else(|| i18n("by hand"), i18n),
             ),
+            Self::Sharpness(_) => i18n("Sharpness"),
+            Self::SmoothGradients(true) => i18n("Smooth Gradients"),
+            Self::SmoothGradients(false) => i18n("Smooth Gradients off"),
             Self::VideoEffects(_) => i18n("Video effects on"),
             Self::ImageEnhancement(_) => i18n("Picture enhanced"),
             Self::SleepTimer(secs) => {
@@ -263,7 +283,10 @@ impl Adjustment {
             Self::SubtitleDelay(_) => Some("win.subtitle-sync"),
             Self::AudioDelay(_) => Some("win.audio-sync"),
             Self::Equalizer { .. } => Some("win.audio-options"),
-            Self::VideoEffects(_) | Self::ImageEnhancement(_) => Some("win.filters"),
+            Self::Sharpness(_)
+            | Self::SmoothGradients(_)
+            | Self::VideoEffects(_)
+            | Self::ImageEnhancement(_) => Some("win.filters"),
             Self::SleepTimer(_) => Some("win.sleep-timer"),
         }
     }
@@ -326,6 +349,12 @@ impl Adjustment {
                     mpv.vf_add_entry(entry);
                 }
             }
+            Self::Sharpness(value) => mpv.set_sharpen(if normal { 0.0 } else { *value }),
+            Self::SmoothGradients(on) => mpv.set_deband(if normal {
+                profile_debands(settings)
+            } else {
+                *on
+            }),
             Self::VideoEffects(entries) => {
                 for entry in entries {
                     if normal {
@@ -442,7 +471,7 @@ impl VideoShell {
 
 #[cfg(test)]
 mod tests {
-    use super::{Adjustment, player_only_sound, vf_label};
+    use super::{Adjustment, MpvBackend, player_only_sound, vf_label};
     use crate::video::ui::filters::vf_entries;
 
     /// Below the 6500 K daylight white is warmer, above it cooler.
@@ -456,6 +485,20 @@ mod tests {
         assert_eq!(warm.label(), "Warmer picture");
         assert_eq!(cool.label(), "Cooler picture");
         assert_eq!(warm.section_action(), Some("win.show-image-adjust"));
+    }
+
+    /// The highest picture quality turns smooth gradients on by itself, so
+    /// there on is normal.
+    #[test]
+    fn smooth_gradients_follow_the_picture_quality() {
+        assert_eq!(
+            MpvBackend::RENDER_PROFILES.map(MpvBackend::profile_debands),
+            [false, false, true]
+        );
+        assert_eq!(
+            Adjustment::SmoothGradients(false).label(),
+            "Smooth Gradients off"
+        );
     }
 
     #[test]

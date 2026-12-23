@@ -28,7 +28,8 @@ or Retry does what its store allows:
   restart the player to load it; edits that were not saved are lost.
 
 A file refused when the player loaded it is never saved over, whichever store it
-belongs to, until a restart reads it again.
+belongs to, until a restart reads it again. The TV panel says so when it is the
+provider list.
 
 Preferences pages show a banner with Retry Saving only when a settings write
 failed, and one without it when the settings file was refused at start. The IPTV provider and channel lists show a status line (saved, saving or
@@ -67,8 +68,8 @@ nor listed. `iptv-providers.toml` holds the item's random 128-bit `secret_id`
 and, for an M3U URL, its redacted form. Saving the provider form stores the item
 first and adds the provider only after the keyring accepts it; a refusal keeps
 the form open with the reason. A file that still holds a plain password is moved
-into the keyring when the TV panel opens, reloads or closes the provider editor,
-and rewritten only for providers nobody edited meanwhile. Until the file without
+into the keyring when the player starts, the TV panel reloads or its provider
+editor closes, and rewritten only for providers nobody edited meanwhile. Until the file without
 it is written, the panel says a password is still in plain text. Two windows
 that move the same password at once list the provider twice, since the file
 cannot tell that from a password typed anew. A server or list address must be a

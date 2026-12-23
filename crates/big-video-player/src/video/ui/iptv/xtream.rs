@@ -29,11 +29,21 @@ use serde::de::{
 use serde_json::Value;
 
 use super::fetcher::{FetchError, fetch_text};
-use crate::media::iptv::MAX_PLAYLIST_ENTRIES;
+use crate::media::iptv::{MAX_PLAYLIST_BYTES, MAX_PLAYLIST_ENTRIES};
 
 /// Largest account answer parsed into a JSON tree; a real one is a few
 /// kilobytes.
 const MAX_ACCOUNT_BYTES: usize = 1024 * 1024;
+
+/// Longest name, category or guide id written into a line-up. A category name
+/// is repeated for each of its channels.
+const MAX_FIELD_BYTES: usize = 512;
+
+/// Longest logo address written into a line-up; a cut one would not load.
+const MAX_ICON_BYTES: usize = 4096;
+
+/// Longest stream id written into a line-up, past any 64-bit number.
+const MAX_STREAM_ID_BYTES: usize = 20;
 
 /// The path segment standing for `user/password` in a stored stream URL.
 /// Braces are not valid in a URL path, so no panel URL holds it.
@@ -137,6 +147,8 @@ pub(super) struct LineUp {
     pub m3u: String,
     /// `(as the panel wrote it, as stored)` for each stream URL changed.
     pub marked: Vec<(String, String)>,
+    /// The panel lists more channels than `m3u` holds.
+    pub cut_short: bool,
 }
 
 /// `m3u` with the account's `/user/password/` path segments replaced by
@@ -146,6 +158,7 @@ fn without_credentials(m3u: &str, username: &str, password: &str) -> LineUp {
     let mut line_up = LineUp {
         m3u: String::with_capacity(m3u.len()),
         marked: Vec::new(),
+        cut_short: false,
     };
     let mut described = String::new();
     let mut described_shows = false;
@@ -197,13 +210,14 @@ pub(super) fn fetch_xtream_m3u(
     let categories = first_entries(&categories, |_: &Category| true)?;
     let mut streams = live_streams(&streams)?;
     drop_account_icons(&mut streams, username, password);
-    let m3u = live_m3u(base, extension, &categories, &streams);
+    let (m3u, cut_short) = live_m3u(base, extension, &categories, &streams, MAX_PLAYLIST_BYTES);
     if m3u.lines().count() <= 1 {
         return Err(FetchError::Empty);
     }
     Ok(LineUp {
         m3u,
         marked: Vec::new(),
+        cut_short,
     })
 }
 
@@ -233,7 +247,8 @@ struct LiveStream {
 /// form a panel's stream URL takes.
 fn live_streams(json: &str) -> Result<Vec<LiveStream>, FetchError> {
     first_entries(json, |stream: &LiveStream| {
-        !stream.stream_id.is_empty() && stream.stream_id.bytes().all(|b| b.is_ascii_digit())
+        (1..=MAX_STREAM_ID_BYTES).contains(&stream.stream_id.len())
+            && stream.stream_id.bytes().all(|b| b.is_ascii_digit())
     })
 }
 
@@ -399,24 +414,31 @@ fn one_line(text: &str) -> String {
     text.replace(['\n', '\r'], " ")
 }
 
+/// The start of `text`, at most [`MAX_FIELD_BYTES`] of it.
+fn capped(text: &str) -> &str {
+    &text[..text.floor_char_boundary(MAX_FIELD_BYTES)]
+}
+
 /// An M3U attribute value: a double quote would end it early.
 fn attribute(text: &str) -> String {
     one_line(&text.replace('"', "'"))
 }
 
-/// The live streams as M3U, grouped by their category names.
+/// The live streams as M3U, grouped by their category names, and whether some
+/// were left out to keep the text within `max_bytes`.
 fn live_m3u(
     base: &str,
     extension: &str,
     categories: &[Category],
     streams: &[LiveStream],
-) -> String {
-    let names: std::collections::HashMap<&str, &str> = categories
+    max_bytes: u64,
+) -> (String, bool) {
+    let names: std::collections::HashMap<&str, String> = categories
         .iter()
         .map(|category| {
             (
                 category.category_id.as_str(),
-                category.category_name.as_str(),
+                attribute(capped(&category.category_name)),
             )
         })
         .collect();
@@ -425,18 +447,26 @@ fn live_m3u(
     for stream in streams {
         let group = names
             .get(stream.category_id.as_str())
-            .copied()
-            .unwrap_or_default();
-        m3u.push_str(&format!(
+            .map_or("", String::as_str);
+        let icon = if stream.stream_icon.len() > MAX_ICON_BYTES {
+            String::new()
+        } else {
+            attribute(&stream.stream_icon)
+        };
+        let entry = format!(
             "#EXTINF:-1 tvg-id=\"{}\" tvg-logo=\"{}\" group-title=\"{}\",{}\n{base}/live{CREDENTIALS}{}.{extension}\n",
-            attribute(&stream.epg_channel_id),
-            attribute(&stream.stream_icon),
-            attribute(group),
-            one_line(&stream.name),
+            attribute(capped(&stream.epg_channel_id)),
+            icon,
+            group,
+            one_line(capped(&stream.name)),
             stream.stream_id,
-        ));
+        );
+        if (m3u.len() + entry.len()) as u64 > max_bytes {
+            return (m3u, true);
+        }
+        m3u.push_str(&entry);
     }
-    m3u
+    (m3u, false)
 }
 
 #[cfg(test)]
@@ -493,7 +523,13 @@ mod tests {
         ]"#;
         let categories = first_entries(categories, |_: &Category| true).unwrap();
         let streams = live_streams(streams).unwrap();
-        let m3u = live_m3u("http://srv", "m3u8", &categories, &streams);
+        let (m3u, _) = live_m3u(
+            "http://srv",
+            "m3u8",
+            &categories,
+            &streams,
+            MAX_PLAYLIST_BYTES,
+        );
         assert!(m3u.contains("tvg-id=\"globo.br\""));
         let channels = parse_m3u_content(&m3u).entries;
         assert_eq!(channels.len(), 2);
@@ -515,6 +551,38 @@ mod tests {
     }
 
     #[test]
+    fn long_panel_text_stays_bounded() {
+        let categories = [Category {
+            category_id: "1".into(),
+            category_name: "\u{e9}".repeat(100_000),
+        }];
+        let streams: Vec<LiveStream> = (0..50)
+            .map(|id| LiveStream {
+                name: "n".repeat(100_000),
+                stream_id: id.to_string(),
+                stream_icon: "i".repeat(100_000),
+                epg_channel_id: "e".repeat(100_000),
+                category_id: "1".into(),
+            })
+            .collect();
+        let (whole, cut_short) = live_m3u(
+            "http://srv",
+            "ts",
+            &categories,
+            &streams,
+            MAX_PLAYLIST_BYTES,
+        );
+        assert!(!cut_short);
+        assert!(whole.len() < 50 * 2048, "{} bytes", whole.len());
+        assert_eq!(parse_m3u_content(&whole).entries.len(), 50);
+
+        let (part, cut_short) = live_m3u("http://srv", "ts", &categories, &streams, 10_000);
+        assert!(cut_short);
+        assert!(part.len() <= 10_000);
+        assert!(!parse_m3u_content(&part).entries.is_empty());
+    }
+
+    #[test]
     fn invalid_records_skip_alone() {
         let streams = live_streams(r#"[null, 5, "x", {"name": "News", "stream_id": 7}]"#).unwrap();
         assert_eq!(streams.len(), 1);
@@ -524,7 +592,7 @@ mod tests {
     #[test]
     fn stored_line_ups_hold_no_credentials() {
         let streams = live_streams(r#"[{"name": "One", "stream_id": 1}]"#).unwrap();
-        let json_api = live_m3u("http://srv", "ts", &[], &streams);
+        let (json_api, _) = live_m3u("http://srv", "ts", &[], &streams, MAX_PLAYLIST_BYTES);
         let export = without_credentials(
             "#EXTM3U\n#EXTINF:-1,One\nhttp://srv/joe/s3cr%3Ft/1\n#EXTINF:-1,Two\nhttp://srv/live/joe/s3cr?t/2.ts\n#EXTINF:-1,Three\nhttp://srv/live.php?username=joe&password=s3cr%3Ft&stream=3\n#EXTINF:-1 tvg-logo=\"http://srv/l.png?k=s3cr%3ft\",Four\nhttp://srv/4.ts\n",
             "joe",
@@ -608,7 +676,13 @@ mod tests {
         let categories = r#"[{"category_id": "1", "category_name": "G\nfdclose://0"}]"#;
         let categories = first_entries(categories, |_: &Category| true).unwrap();
         let streams = live_streams(streams).unwrap();
-        let m3u = live_m3u("http://srv\n/x", "ts", &categories, &streams);
+        let (m3u, _) = live_m3u(
+            "http://srv\n/x",
+            "ts",
+            &categories,
+            &streams,
+            MAX_PLAYLIST_BYTES,
+        );
         assert_eq!(m3u.lines().count(), 3, "{m3u}");
         let channels = parse_m3u_content(&m3u).entries;
         assert_eq!(channels.len(), 1, "{m3u}");
@@ -626,7 +700,7 @@ mod tests {
         assert_eq!(streams.len(), 100_001);
         assert_eq!(streams[0].stream_id, "0");
 
-        let m3u = live_m3u("http://srv", "ts", &[], &streams);
+        let (m3u, _) = live_m3u("http://srv", "ts", &[], &streams, MAX_PLAYLIST_BYTES);
         let channels = parse_m3u_content(&m3u);
         assert_eq!(
             (channels.entries.len(), channels.truncated),

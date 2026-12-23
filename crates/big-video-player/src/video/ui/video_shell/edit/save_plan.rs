@@ -96,7 +96,10 @@ fn leaves_out(change: &Adjustment, target: SaveTarget) -> bool {
         | Adjustment::Rotation(_)
         | Adjustment::Flip { .. }
         | Adjustment::Crop { .. }
-        | Adjustment::AudioDelay(_) => false,
+        | Adjustment::AudioDelay(_)
+        // `SaveCase::shader_effects` names them.
+        | Adjustment::Sharpness(_)
+        | Adjustment::SmoothGradients(_) => false,
         Adjustment::Speed(_) => true,
         Adjustment::Equalizer { .. } => target == SaveTarget::Sound,
         Adjustment::Zoom { .. }
@@ -137,6 +140,8 @@ fn changed_part(change: &Adjustment) -> Option<ChangedPart> {
         | Adjustment::Speed(_)
         | Adjustment::SubtitleDelay(_)
         | Adjustment::ImageEnhancement(_)
+        | Adjustment::Sharpness(_)
+        | Adjustment::SmoothGradients(_)
         | Adjustment::SleepTimer(_) => None,
     }
 }
@@ -195,6 +200,8 @@ pub(super) fn job_adjust(
             | Adjustment::Speed(_)
             | Adjustment::SubtitleDelay(_)
             | Adjustment::ImageEnhancement(_)
+            | Adjustment::Sharpness(_)
+            | Adjustment::SmoothGradients(_)
             | Adjustment::SleepTimer(_) => {}
         }
     }

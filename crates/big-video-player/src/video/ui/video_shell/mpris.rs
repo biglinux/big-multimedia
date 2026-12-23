@@ -108,11 +108,16 @@ impl VideoShell {
                 let neighbors = mpv.map(|mpv| self.playlist_neighbors(&mpv));
                 let known = (state.can_prev, state.can_next);
                 (state.can_prev, state.can_next) = neighbors.unwrap_or(known);
-                return (state.can_prev, state.can_next) != known;
+                // Away from the last frame it was held at, by a seek or Play.
+                let resumed = self.playing && state.status == PlaybackStatus::Paused;
+                if resumed {
+                    state.status = PlaybackStatus::Playing;
+                }
+                return resumed || (state.can_prev, state.can_next) != known;
             }
             PlayerEvent::DurationChanged(duration) => state.duration_secs = finite(*duration),
             PlayerEvent::PauseChanged(paused) if state.track_id.is_some() => {
-                state.status = if *paused {
+                state.status = if *paused || self.ended {
                     PlaybackStatus::Paused
                 } else {
                     PlaybackStatus::Playing
@@ -126,9 +131,14 @@ impl VideoShell {
                     mpris.emit_seeked(state.position_secs);
                 }
             }
+            // Held on its last frame, the file is still there to play again. One
+            // that gives way to the next stays as it is until that loads.
+            PlayerEvent::EndFile(_) if self.holds_last_frame(mpv.as_deref()) => {
+                state.status = PlaybackStatus::Paused;
+            }
             // Nothing is left to resume, so nothing is offered until a file loads
-            // again. An entry that gives way to the next stays until that loads.
-            event if self.ends_playback(event, mpv.as_deref()) => {
+            // again.
+            PlayerEvent::Idle => {
                 *state = PlayerState {
                     volume_pct: state.volume_pct,
                     rate: state.rate,
@@ -140,23 +150,20 @@ impl VideoShell {
         true
     }
 
-    /// Whether `event` leaves nothing playing: mpv sits idle, or `keep-open`
-    /// holds the last frame instead of going on to the next entry.
-    fn ends_playback(&self, event: &PlayerEvent, mpv: Option<&MpvBackend>) -> bool {
-        match event {
-            PlayerEvent::Idle => true,
-            PlayerEvent::EndFile(_) if self.ended => mpv.is_none_or(|mpv| {
+    /// Whether `keep-open` holds the ended file's last frame instead of going
+    /// on to the next entry.
+    fn holds_last_frame(&self, mpv: Option<&MpvBackend>) -> bool {
+        self.ended
+            && mpv.is_some_and(|mpv| {
                 mpv.holds_at_end()
                     || self.settings.get_string(keys::KEEP_OPEN) == "always"
                     || !self.playlist_neighbors(mpv).1
-            }),
-            _ => false,
-        }
+            })
     }
 
     /// Whether the playlist has an entry before and after the playing one;
     /// repeat-playlist wraps past the last entry.
-    fn playlist_neighbors(&self, mpv: &MpvBackend) -> (bool, bool) {
+    pub(super) fn playlist_neighbors(&self, mpv: &MpvBackend) -> (bool, bool) {
         let (index, count) = (mpv.get_playlist_pos(), mpv.get_playlist_count());
         let wraps = count > 1 && self.settings.get_string(keys::LOOP_MODE) == "playlist";
         (index > 0, wraps || (index >= 0 && index + 1 < count))
