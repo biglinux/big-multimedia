@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 13:07-0300\n"
+"POT-Creation-Date: 2026-12-23 07:08-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -860,11 +860,20 @@ msgid "Recording to"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast has no episodes to play."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "This podcast has no episodes to play."
+#, rust-format
+msgid "The podcast is larger than {} MB."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast is in a format the player cannot read."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs

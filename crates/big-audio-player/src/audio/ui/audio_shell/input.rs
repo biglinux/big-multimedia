@@ -61,8 +61,8 @@ pub enum AudioShellInput {
     PodcastFeedResolved {
         /// The `podcast_feed_request` it answers.
         request: u64,
-        /// The feed, or `None` when it could not be fetched or read.
-        feed: Option<PodcastFeed>,
+        /// The feed, or why none was loaded.
+        feed: Result<PodcastFeed, FeedError>,
     },
     /// The visible view-stack tab changed → enter/leave podcast mode.
     ViewTabChanged(String),
