@@ -1,4 +1,5 @@
 use super::*;
+use std::collections::HashSet;
 
 impl AudioShell {
     /// Show the saved queue unless the person already edited this one, and on
@@ -446,12 +447,12 @@ fn is_idle(loaded: &str, is_playing: bool, status: PlaybackStatus) -> bool {
 /// the first opened path wherever it now sits. Opening a file twice used to
 /// queue it twice.
 fn plan_open(queued: &[&str], resolved: &[String]) -> (Vec<String>, Option<usize>) {
-    let mut added: Vec<String> = Vec::new();
-    for path in resolved {
-        if !queued.contains(&path.as_str()) && !added.contains(path) {
-            added.push(path.clone());
-        }
-    }
+    let mut seen: HashSet<&str> = queued.iter().copied().collect();
+    let added: Vec<String> = resolved
+        .iter()
+        .filter(|path| seen.insert(path))
+        .cloned()
+        .collect();
     let target = resolved.first().map(|first| {
         queued
             .iter()
