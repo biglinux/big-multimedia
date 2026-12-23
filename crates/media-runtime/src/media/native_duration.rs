@@ -13,7 +13,8 @@ pub(crate) fn fast_read_duration(path: &str) -> Option<f64> {
         _ => return None,
     };
     // A plain file only: a pipe named like a video would never answer.
-    let mut file = big_os_kit::file_io::open_regular(path.as_ref()).ok()?;
+    let mut file =
+        big_os_kit::file_io::open_regular(&big_media_engines::url::media_path(path)).ok()?;
     let file_size = file.metadata().ok()?.len();
     read_duration(&mut file, file_size)
 }

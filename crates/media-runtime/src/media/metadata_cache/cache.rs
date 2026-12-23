@@ -29,12 +29,9 @@ pub(in crate::media) fn acquire_slot(counter: &AtomicU32, max: u32) {
     let (lock, cvar) = &*PROBE_CONDVAR;
     let mut guard = lock.lock().unwrap_or_else(PoisonError::into_inner);
     loop {
-        let current = counter.load(Ordering::Acquire);
-        if current < max
-            && counter
-                .compare_exchange_weak(current, current + 1, Ordering::AcqRel, Ordering::Relaxed)
-                .is_ok()
-        {
+        // The lock is what every change to the counter holds.
+        if counter.load(Ordering::Acquire) < max {
+            counter.fetch_add(1, Ordering::AcqRel);
             return;
         }
         guard = cvar.wait(guard).unwrap_or_else(PoisonError::into_inner);
