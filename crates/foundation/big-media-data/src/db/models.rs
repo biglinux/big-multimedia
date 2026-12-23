@@ -104,6 +104,13 @@ impl Track {
         }
     }
 
+    /// Whether the track has a library row, which ratings and playlists need.
+    /// Files opened from outside have the id 0, podcast episodes negative ones.
+    #[must_use]
+    pub fn in_library(&self) -> bool {
+        self.id > 0
+    }
+
     #[must_use]
     pub fn display_title(&self) -> std::borrow::Cow<'_, str> {
         if let Some(title) = &self.title {

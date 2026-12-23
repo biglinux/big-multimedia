@@ -21,7 +21,7 @@ use std::rc::Rc;
 use big_media_app::mpris::PlaybackStatus;
 use big_media_widgets::layout::toolbar_pane::{BigToolbarPane, BigToolbarPaneSpec};
 
-use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, track_of};
+use crate::audio::ui::track_list::{Behavior, Columns, ListEvent, TrackList, press_star, track_of};
 use crate::audio::ui::{
     playlist_chrome, playlist_interactions, track_count_duration_text, track_count_text,
 };
@@ -225,11 +225,11 @@ pub enum PlaylistPanelOutput {
         /// The queue position of each row, in the new (sorted) order.
         order: Vec<usize>,
     },
-    /// Persist a new rating for a track (0–5 stars).
+    /// Persist a new rating for a library track.
     RateTrack {
         /// Track DB id.
         id: i64,
-        /// New rating 1–5.
+        /// 1 to 5 stars, or 0 for none.
         rating: i32,
     },
     /// Show the track-info dialog (shell owns the dialog + metadata).
@@ -819,8 +819,8 @@ fn on_list_event(
         ListEvent::Widths(spec) => {
             let _ = out.output(PlaylistPanelOutput::PersistColumnWidths(spec));
         }
-        ListEvent::Rate(position, rating) => {
-            if let Some(id) = crate::audio::ui::track_list::rate_in_place(store, position, rating) {
+        ListEvent::Rate(position, star) => {
+            if let Some((id, rating)) = press_star(store, position, star) {
                 let _ = out.output(PlaylistPanelOutput::RateTrack { id, rating });
             }
         }

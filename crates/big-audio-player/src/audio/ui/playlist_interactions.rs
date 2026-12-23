@@ -18,6 +18,7 @@ use big_media_runtime::converter_handoff;
 
 use super::playlist_panel::{PlaylistPanel, PlaylistPanelOutput};
 use super::track_count_text;
+use super::track_list::press_star;
 
 fn is_queue_delete_key(keyval: gdk::Key) -> bool {
     keyval == gdk::Key::Delete || keyval == gdk::Key::BackSpace
@@ -98,6 +99,10 @@ pub(super) fn show_track_context_menu(
     let count = selected.len();
     let first_idx = selected[0].0;
     let first_track = selected[0].1.clone();
+    // Streams are no files to show, delete or convert.
+    let local = selected
+        .iter()
+        .all(|(_, track)| !big_media_engines::url::is_stream_uri(&track.file_path));
 
     let menu = BigContextPopover::new(false);
 
@@ -118,20 +123,12 @@ pub(super) fn show_track_context_menu(
         });
     }
 
-    if should_show_single_track_actions(count) {
+    if should_show_single_track_actions(count) && first_track.in_library() {
         let view = widget.downgrade();
         let out = sender.clone();
-        let track_id = first_track.id;
-        let stars: Vec<(&str, String)> = (1..=5)
-            .map(|n| {
-                (
-                    "starred-symbolic",
-                    i18n("{} of 5 stars").replace("{}", &n.to_string()),
-                )
-            })
-            .collect();
+        let stars = rating_stars(first_track.rating);
         menu.append_icon_choices(&i18n("Rating"), &stars, move |chosen| {
-            let rating = i32::try_from(chosen + 1).unwrap_or(5);
+            let star = i32::try_from(chosen + 1).unwrap_or(5);
             if let Some(view) = view.upgrade()
                 && let Some(store) = view
                     .model()
@@ -139,13 +136,12 @@ pub(super) fn show_track_context_menu(
                     .and_then(|selection| selection.model())
                     .and_downcast::<gtk::gio::ListStore>()
             {
-                super::track_list::rate_in_place(&store, first_idx as u32, rating);
-                view.refresh(first_idx as u32..first_idx as u32 + 1);
+                let position = first_idx as u32;
+                if let Some((id, rating)) = press_star(&store, position, star) {
+                    view.refresh(position..position + 1);
+                    let _ = out.output(PlaylistPanelOutput::RateTrack { id, rating });
+                }
             }
-            let _ = out.output(PlaylistPanelOutput::RateTrack {
-                id: track_id,
-                rating,
-            });
         });
     }
 
@@ -158,14 +154,14 @@ pub(super) fn show_track_context_menu(
                 let _ = out.output(PlaylistPanelOutput::ShowTrackInfo(t.clone()));
             });
         }
-        {
+        if first_track.in_library() {
             let out = sender.clone();
             let track_id = first_track.id;
             menu.append_button(i18n("Add to Playlist…"), &[], move || {
                 let _ = out.output(PlaylistPanelOutput::ShowAddToPlaylistDialog(track_id));
             });
         }
-        {
+        if local {
             let out = sender.clone();
             let fp = first_track.file_path;
             menu.append_button(i18n("Show in File Manager"), &[], move || {
@@ -183,8 +179,9 @@ pub(super) fn show_track_context_menu(
         });
     }
 
-    menu.append_separator();
-    {
+    let convertible = local && converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER);
+    if local {
+        menu.append_separator();
         let label = delete_storage_heading(count);
         let out = sender.clone();
         let items = selected.clone();
@@ -193,7 +190,7 @@ pub(super) fn show_track_context_menu(
             show_delete_confirm(parent.as_ref(), items.clone(), &out);
         });
     }
-    if converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER) {
+    if convertible {
         let out = sender.clone();
         let paths: Vec<String> = selected.iter().map(|(_, t)| t.file_path.clone()).collect();
         menu.append_button(i18n("Edit / Convert…"), &[], move || {
@@ -205,6 +202,26 @@ pub(super) fn show_track_context_menu(
     menu.popup_at(widget, x, y);
 }
 
+/// The Rating line's five stars, `rating` of them filled. The last filled one
+/// says that pressing it takes the rating back.
+fn rating_stars(rating: i32) -> Vec<(&'static str, String)> {
+    (1..=5)
+        .map(|star| {
+            let icon = if star <= rating {
+                "starred-symbolic"
+            } else {
+                "non-starred-symbolic"
+            };
+            let name = if star == rating {
+                i18n("Remove Rating")
+            } else {
+                i18n("{} of 5 stars").replace("{}", &star.to_string())
+            };
+            (icon, name)
+        })
+        .collect()
+}
+
 /// Trash-vs-permanent confirm; on confirm emits `DeleteTracksFromStorage`.
 fn show_delete_confirm(
     parent: Option<&gtk::Window>,
@@ -212,13 +229,10 @@ fn show_delete_confirm(
     sender: &ComponentSender<PlaylistPanel>,
 ) {
     let heading = delete_storage_heading(items.len());
-    let body = delete_storage_body(
-        items.len(),
-        items
-            .first()
-            .map(|(_, track)| track.display_title())
-            .as_deref(),
-    );
+    let count = items.len();
+    let title = items
+        .first()
+        .map(|(_, track)| track.display_title().into_owned());
 
     let dialog = big_gtk_kit::dialog::Dialog::builder(parent)
         .title(&heading)
@@ -227,7 +241,7 @@ fn show_delete_confirm(
         .build();
     let page = BigDialogPage::plain();
     page.content().set_spacing(12);
-    page.append_description(&body);
+    let question = page.append_description("");
 
     let group = BigPreferencesGroupSpec::untitled().build();
     let perm_row = adw::SwitchRow::builder()
@@ -239,9 +253,24 @@ fn show_delete_confirm(
     page.content().append(&group);
 
     let footer = BigDialogFooter::new(
-        &BigDialogFooterSpec::new(i18n("Cancel"), i18n("Delete"))
-            .with_accept_css_classes(&["destructive-action"]),
+        &BigDialogFooterSpec::new(i18n("Cancel"), "").with_accept_css_classes(&[]),
     );
+    let accept = footer.accept_button().downgrade();
+    let ask = move |permanent: bool| {
+        question.set_label(&delete_storage_body(count, title.as_deref(), permanent));
+        let Some(accept) = accept.upgrade() else {
+            return;
+        };
+        if permanent {
+            accept.set_label(&i18n("Delete Permanently"));
+            accept.add_css_class("destructive-action");
+        } else {
+            accept.set_label(&i18n("Move to Trash"));
+            accept.remove_css_class("destructive-action");
+        }
+    };
+    ask(perm_row.is_active());
+    perm_row.connect_active_notify(move |row| ask(row.is_active()));
     page.root().add_bottom_bar(footer.root());
     dialog.set_child(Some(page.root()));
 
@@ -258,6 +287,7 @@ fn show_delete_confirm(
     });
 
     footer.close_on_cancel(&dialog);
+    dialog.set_focus(Some(footer.cancel_button()));
     dialog.present();
 }
 
@@ -269,20 +299,19 @@ fn delete_storage_heading(count: usize) -> String {
     }
 }
 
-fn delete_storage_body(count: usize, single_title: Option<&str>) -> String {
-    if count == 1 {
-        format!(
-            "{}\n\n{}",
-            i18n("Move this file to the trash?"),
-            single_title.unwrap_or_default()
-        )
+fn delete_storage_body(count: usize, single_title: Option<&str>, permanent: bool) -> String {
+    let question = match (count == 1, permanent) {
+        (true, false) => i18n("Move this file to the trash?"),
+        (true, true) => i18n("Delete this file permanently?"),
+        (false, false) => i18n("Move these files to the trash?"),
+        (false, true) => i18n("Delete these files permanently?"),
+    };
+    let what = if count == 1 {
+        single_title.unwrap_or_default().to_owned()
     } else {
-        format!(
-            "{}\n\n{}",
-            i18n("Move these files to the trash?"),
-            track_count_text(count as u64)
-        )
-    }
+        track_count_text(count as u64)
+    };
+    format!("{question}\n\n{what}")
 }
 
 #[cfg(test)]

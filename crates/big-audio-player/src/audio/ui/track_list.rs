@@ -329,16 +329,21 @@ pub(super) fn track_of(item: &glib::Object) -> Option<std::cell::Ref<'_, Track>>
     )
 }
 
-/// Show `rating` on the row at `position` at once; the track's id for the
-/// shell to keep it.
-pub(super) fn rate_in_place(store: &gio::ListStore, position: u32, rating: i32) -> Option<i64> {
+/// Press the `star`th star of the row at `position`: that rating shows at
+/// once, or none when it was the track's already. The track's id and new
+/// rating for the shell to keep; `None` for a track outside the library, whose
+/// rating nothing would keep.
+pub(super) fn press_star(store: &gio::ListStore, position: u32, star: i32) -> Option<(i64, i32)> {
     let item = store
         .item(position)?
         .downcast::<glib::BoxedAnyObject>()
         .ok()?;
     let mut track = item.borrow_mut::<Track>();
-    track.rating = rating;
-    Some(track.id)
+    if !track.in_library() {
+        return None;
+    }
+    track.rating = if track.rating == star { 0 } else { star };
+    Some((track.id, track.rating))
 }
 
 /// What dragging these positions carries.
