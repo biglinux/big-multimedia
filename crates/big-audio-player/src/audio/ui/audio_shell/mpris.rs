@@ -281,8 +281,13 @@ impl AudioShell {
             can_pause: operational && present,
             can_seek: operational && present && s.seekable.load(Ordering::Relaxed),
         };
+        // Between two songs the desktop keeps showing the one that ended.
+        let next_song_loads =
+            snapshot.status != PlaybackStatus::Stopped && !present && !self.is_stream;
         *s.snapshot.lock().unwrap_or_else(PoisonError::into_inner) = snapshot;
-        self.mpris.sync();
+        if !next_song_loads {
+            self.mpris.sync();
+        }
     }
 }
 fn finite(x: f64) -> f64 {

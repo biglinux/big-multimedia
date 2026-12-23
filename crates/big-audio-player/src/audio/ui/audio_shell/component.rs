@@ -607,7 +607,15 @@ impl Component for AudioShell {
         // instead of leaving an orphaned dead window; the host process and
         // every sibling module/surface keep running.
         big_media_app::containment::contain_embedded_update(root, "player-audio", || {
+            let position_moved = matches!(
+                message,
+                AudioShellInput::Player(PlayerEvent::PositionChanged(_))
+            );
             self.handle_shell_input(message, sender);
+            if position_moved {
+                self.mpris_state.move_snapshot();
+                return;
+            }
             self.publish_mpris_snapshot();
             // Nothing to play or pause: the bar would offer controls that do
             // nothing, unless it drives a TV or carries a status line.

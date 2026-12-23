@@ -730,7 +730,9 @@ impl Component for VideoShell {
                     // After the shell reacts (a load-time shuffle reorders the
                     // playlist), so MPRIS sees the final position.
                     self.on_player_event(event.clone(), window_ref);
-                    self.mirror_mpris(&event);
+                    if !self.mirror_mpris(&event) {
+                        return;
+                    }
                 }
                 VideoShellInput::EngineFailed(message) => {
                     self.notify(&message);

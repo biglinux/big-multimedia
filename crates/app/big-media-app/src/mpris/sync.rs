@@ -15,6 +15,9 @@ pub(super) struct Publisher {
     pub(super) desktop_uri: String,
     pub(super) taskbar: Rc<Cell<bool>>,
     previous: RefCell<Option<PlayerState>>,
+    /// Whether the length last sent was longer than the one before, for the
+    /// same track: it may be a stream whose length keeps growing.
+    lengthening: Cell<bool>,
     /// The launcher progress last sent; `None` until the first is sent.
     #[expect(clippy::option_option, reason = "the progress sent is itself optional")]
     sent_launcher: Cell<Option<Option<f64>>>,
@@ -36,6 +39,7 @@ impl Publisher {
             desktop_uri,
             taskbar,
             previous: RefCell::new(None),
+            lengthening: Cell::new(false),
             sent_launcher: Cell::new(None),
             tick: RefCell::new(None),
         }
@@ -71,18 +75,23 @@ impl Publisher {
                 launcher.unwrap_or(0.0),
             );
         }
+        self.lengthening.set(previous.as_ref().is_some_and(|old| {
+            old.track_id == next.track_id
+                && old.duration_secs > 0.0
+                && next.duration_secs > old.duration_secs
+        }));
         let playing = next.status == PlaybackStatus::Playing;
         *previous = Some(next);
         playing
     }
 
     /// Whether nothing differs from the last publication but what the tick
-    /// publishes, as in the ten position updates a playing file sends a second.
+    /// publishes.
     fn only_advanced(&self) -> bool {
         let mut next = (self.state)();
         self.previous.borrow().as_ref().is_some_and(|sent| {
             next.position_secs = sent.position_secs;
-            if sent.duration_secs > 0.0 && next.duration_secs > 0.0 {
+            if self.lengthening.get() && next.duration_secs > sent.duration_secs {
                 next.duration_secs = sent.duration_secs;
             }
             next == *sent

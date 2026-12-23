@@ -234,8 +234,8 @@ impl Mpris {
     }
 
     /// Publish what changed in the state the callback reads; the owner calls
-    /// this after changing it. While playing, the taskbar progress and a
-    /// changed length follow within a second.
+    /// this after changing it, except for a position alone. While playing, the
+    /// taskbar progress and a length that keeps growing follow within a second.
     pub fn sync(&self) {
         if let Some(exported) = self.exported.get() {
             exported.publisher.sync();
@@ -342,17 +342,18 @@ mod tests {
         }
     }
 
-    /// A pause while playing reaches the desktop at once; a position alone
-    /// sends nothing.
+    /// While playing, a corrected length and a pause reach the desktop at once;
+    /// a position alone sends nothing, and a length that keeps growing waits.
     #[test]
     #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-media-app mpris -- --ignored"]
-    fn pause_is_published_at_once() {
+    fn changes_are_published_at_once() {
         let host = glib::MainContext::default()
             .block_on(private_session_bus())
             .unwrap();
         let name = "org.mpris.MediaPlayer2.BigPausedPlayer";
         let state = Arc::new(Mutex::new(PlayerState {
             status: PlaybackStatus::Playing,
+            track_id: Some("/br/com/biglinux/TestPlayer/Track/1".to_owned()),
             duration_secs: 60.0,
             ..PlayerState::default()
         }));
@@ -379,17 +380,39 @@ mod tests {
         // A round trip on the bus: the subscription is in place after it.
         assert!(has_owner(&host, name));
 
-        state.lock().unwrap().position_secs = 1.0;
-        player.sync();
-        state.lock().unwrap().status = PlaybackStatus::Paused;
-        let paused = Instant::now();
-        player.sync();
-        iterate_until(|| !changes.borrow().is_empty());
-        let delay = paused.elapsed();
+        let started = Instant::now();
+        let set = |position, duration, status| {
+            let mut state = state.lock().unwrap();
+            state.position_secs = position;
+            state.duration_secs = duration;
+            state.status = status;
+            drop(state);
+            player.sync();
+        };
+        set(1.0, 60.0, PlaybackStatus::Playing);
+        set(1.0, 58.0, PlaybackStatus::Playing);
+        set(1.0, 59.0, PlaybackStatus::Playing);
+        set(1.0, 59.5, PlaybackStatus::Playing);
+        set(1.0, 60.0, PlaybackStatus::Paused);
+        iterate_until(|| changes.borrow().len() >= 3);
+        let delay = started.elapsed();
         assert!(delay < Duration::from_millis(500), "after {delay:?}");
-        assert_eq!(changes.borrow().len(), 1);
-        assert!(changes.borrow()[0].contains("'PlaybackStatus': <'Paused'>"));
+        let expected = [
+            "'mpris:length': <int64 58000000>",
+            "'mpris:length': <int64 59000000>",
+            "'PlaybackStatus': <'Paused'>",
+        ];
+        assert_eq!(changes.borrow().len(), expected.len());
+        for (change, expected) in changes.borrow().iter().zip(expected) {
+            assert!(change.contains(expected), "{change}");
+        }
         drop(subscription);
+        // Closed here, the drop leaves nothing on the main context the next test shares.
+        let publisher = &player.exported.get().unwrap().publisher;
+        publisher
+            .connection
+            .close_sync(gio::Cancellable::NONE)
+            .unwrap();
         drop(player);
         let _ = host.close_sync(gio::Cancellable::NONE);
         let context = glib::MainContext::default();
@@ -414,7 +437,7 @@ mod tests {
             Box::new(PlayerState::default),
             false,
         );
-        iterate_until(|| has_owner(&host, name));
+        iterate_until(|| player.exported.get().is_some());
         let exported = player.exported.get().unwrap();
         exported
             .publisher

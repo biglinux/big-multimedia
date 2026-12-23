@@ -52,6 +52,17 @@ impl SharedMprisState {
             .unwrap_or_else(std::sync::PoisonError::into_inner) =
             Some(format!("/br/com/biglinux/AudioPlayer/Track/{id}"));
     }
+    /// Take the position into the snapshot, where the desktop reads it.
+    pub(crate) fn move_snapshot(&self) {
+        let position = *self
+            .position
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        self.snapshot
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .position_secs = position;
+    }
     pub(crate) fn invalidate(&self) {
         self.track_id
             .lock()

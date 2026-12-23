@@ -575,7 +575,10 @@ pub(crate) mod tests {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while !done() {
             assert!(std::time::Instant::now() < deadline, "timed out");
-            context.iteration(true);
+            // What `done` asks the bus about can change with nothing to iterate.
+            if !context.iteration(false) {
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
         }
     }
 
