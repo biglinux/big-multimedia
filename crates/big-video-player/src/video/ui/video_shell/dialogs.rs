@@ -193,7 +193,7 @@ impl VideoShell {
             // Unset, yt-dlp takes the best it finds.
             let is_current = in_use == format || (in_use.is_empty() && format == BEST_QUALITY);
             let subtitle = if is_current {
-                format!("{subtitle}\n{}", i18n("Playing now"))
+                format!("{subtitle}\n{}", i18n("Playing"))
             } else {
                 subtitle
             };

@@ -443,6 +443,11 @@ pub(super) struct AspectSnap {
     pub(super) aspect: Cell<f64>,
     /// True during a programmatic resize so the size-notify does not re-enter.
     pub(super) resizing: Cell<bool>,
+    /// The window size the person last chose, which every fit starts from: from
+    /// the last fit instead, each video would leave the window smaller.
+    pub(super) chosen: Cell<(i32, i32)>,
+    /// The size the last fit gave the window.
+    pub(super) fitted: Cell<(i32, i32)>,
     /// Debounce token: a scheduled snap runs only if it is still the latest.
     pub(super) resize_gen: Cell<u64>,
 }
@@ -517,10 +522,16 @@ impl AspectSnap {
         if !self.should_snap() {
             return;
         }
-        let (w, h) = window.default_size();
-        let Some((target_w, target_h)) = aspect_snap_target(w, h, self.aspect.get()) else {
+        let size = window.default_size();
+        if size != self.fitted.get() {
+            self.chosen.set(size);
+        }
+        let (w, h) = self.chosen.get();
+        let (target_w, target_h) = aspect_snap_target(w, h, self.aspect.get()).unwrap_or((w, h));
+        self.fitted.set((target_w, target_h));
+        if size == (target_w, target_h) {
             return;
-        };
+        }
 
         self.resizing.set(true);
         window.set_default_size(target_w, target_h);

@@ -278,13 +278,40 @@ fn set_menu(
         glib::Propagation::Stop
     });
     content.add_controller(keys);
-    popover.set_child(Some(content));
+    // A film can have more tracks than the window has room for.
+    let scroller = popover
+        .child()
+        .and_downcast::<gtk::ScrolledWindow>()
+        .unwrap_or_else(|| {
+            let scroller = gtk::ScrolledWindow::builder()
+                .hscrollbar_policy(gtk::PolicyType::Never)
+                .propagate_natural_height(true)
+                .build();
+            popover.set_child(Some(&scroller));
+            popover.connect_show({
+                let scroller = scroller.downgrade();
+                move |popover| {
+                    let window = popover.parent().and_then(|anchor| anchor.root());
+                    if let (Some(window), Some(scroller)) = (window, scroller.upgrade()) {
+                        scroller.set_max_content_height(menu_height(window.height()));
+                    }
+                }
+            });
+            scroller
+        });
+    scroller.set_child(Some(content));
     on_open();
     content.connect_map(move |_| {
         if let Some(row) = on_open() {
             row.grab_focus();
         }
     });
+}
+
+/// The most a menu over the controls takes of a window `window` pixels tall:
+/// what is left above them, and a few rows in the shortest one.
+fn menu_height(window: i32) -> i32 {
+    (window - 160).max(200)
 }
 
 /// The row of `content` holding the keyboard focus.

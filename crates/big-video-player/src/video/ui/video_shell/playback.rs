@@ -1,5 +1,4 @@
 use super::*;
-use crate::video::ui::iptv::fetch_error_text;
 use crate::video::ui::iptv::fetcher::ChannelUrls;
 use big_media_components::surface::toggle_surface_fullscreened;
 use big_media_runtime::player::mpv_backend::TargetSource;
@@ -137,7 +136,7 @@ impl VideoShell {
                         super::send_to_shell(VideoShellInput::SuggestHdr(path));
                     });
                 }
-                let preview_path = current_file.filter(|p| !is_remote_uri(p));
+                let preview_path = current_file.and_then(file_on_disk);
                 if let Some(path) = &preview_path {
                     crate::recent::add_recent_async("video", path.clone());
                 }
@@ -351,21 +350,13 @@ impl VideoShell {
     /// Apply a resolved open request on the main thread: load the playlist into
     /// mpv and push the listing to the sidebar.
     pub(super) fn apply_open(&mut self, list: OpenedList) {
-        if let Some(error) = &list.channel_error {
-            self.notify(&fetch_error_text(error));
+        if let Some(reason) = list.refusal() {
+            self.notify(&reason);
             self.reveal_pending_welcome();
             return;
         }
         if let Some(notice) = crate::media::iptv::left_out_notice(list.truncated, list.skipped) {
             self.notify(&notice);
-        }
-        if list.entries.is_empty() {
-            // The left-out notice already says why.
-            if list.skipped == 0 {
-                self.notify(&i18n("Nothing to play was found in what you opened"));
-            }
-            self.reveal_pending_welcome();
-            return;
         }
         if self.report_missing_engine() {
             self.reveal_pending_welcome();
@@ -1019,6 +1010,12 @@ impl VideoShell {
             VideoControlsBarOutput::ToggleFullscreen | VideoControlsBarOutput::GotoTimeClicked => {}
         }
     }
+}
+
+/// The loaded `path` when it is a file here: only then does the seek bar
+/// preview it and Recent list it, where an address could show a password.
+fn file_on_disk(path: String) -> Option<String> {
+    (!is_remote_uri(&path)).then_some(path)
 }
 
 /// Name mpv's playlist entry at `index`, not the one it plays, `path`.

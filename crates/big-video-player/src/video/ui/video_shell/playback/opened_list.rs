@@ -7,7 +7,9 @@ use crate::media::iptv::keyring::SecretService;
 use big_media_engines::url::ListOrigin;
 use big_media_runtime::player::mpv_backend::TargetSource;
 
+use crate::i18n::i18n;
 use crate::media::iptv::IptvProvider;
+use crate::video::ui::iptv::fetch_error_text;
 use crate::video::ui::iptv::fetcher::{FetchError, played_channels};
 
 /// What an open request resolved to.
@@ -34,6 +36,17 @@ impl OpenedList {
             entries,
             ..Self::default()
         }
+    }
+
+    /// Why none of it plays, `None` when it does.
+    pub(super) fn refusal(&self) -> Option<String> {
+        if let Some(error) = &self.channel_error {
+            return Some(fetch_error_text(error));
+        }
+        self.entries.is_empty().then(|| {
+            crate::media::iptv::left_out_notice(self.truncated, self.skipped)
+                .unwrap_or_else(|| i18n("Nothing to play was found in what you opened"))
+        })
     }
 }
 

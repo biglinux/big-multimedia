@@ -495,6 +495,12 @@ impl Component for VideoShell {
         let panel = super::panel::SettingsPanel::new(&sender);
         main_overlay.add_overlay(&panel.revealer);
         main_overlay.add_overlay(&playlist_panel.revealer);
+        super::panel::keep_between_bars(
+            &main_overlay,
+            &[&panel.revealer, &playlist_panel.revealer],
+            &osd,
+            &settings,
+        );
         edit.install(
             &main_overlay,
             chrome.header(),
@@ -630,6 +636,8 @@ impl Component for VideoShell {
             mpv: mpv.clone(),
             gl_area,
             playlist_panel: playlist_panel.revealer.downgrade(),
+            chosen: Cell::new((0, 0)),
+            fitted: Cell::new((0, 0)),
             aspect: Cell::new(0.0),
             resizing: Cell::new(false),
             resize_gen: Cell::new(0),

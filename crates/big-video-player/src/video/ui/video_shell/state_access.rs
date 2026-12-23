@@ -55,7 +55,6 @@ impl VideoShell {
 
         self.sidebar_mode.set(mode);
         self.playlist.emit(VideoBrowserSidebarInput::SetMode(mode));
-        let (top, bottom) = self.panel_edges();
-        self.playlist_panel.show(top, bottom);
+        self.playlist_panel.show();
     }
 }

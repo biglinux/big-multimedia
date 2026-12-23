@@ -279,6 +279,35 @@ mod dispatch_logic_tests {
     }
 }
 
+/// A channel whose login cannot be read must not be opened by its stored
+/// address, which names no account.
+#[test]
+fn refused_list_says_why() {
+    use super::OpenedList;
+    use crate::video::ui::iptv::fetcher::FetchError;
+    let channels = OpenedList {
+        entries: vec!["http://srv/live/{credentials}/1.ts".into()],
+        ..OpenedList::default()
+    };
+    assert_eq!(channels.refusal(), None);
+    let locked = OpenedList {
+        channel_error: Some(FetchError::Keyring),
+        ..channels
+    };
+    assert!(locked.refusal().is_some());
+    assert_eq!(
+        OpenedList::default().refusal().as_deref(),
+        Some("Nothing to play was found in what you opened")
+    );
+}
+
+#[test]
+fn only_files_reach_recent_and_the_preview() {
+    use super::file_on_disk;
+    assert_eq!(file_on_disk("/v/a.mkv".into()).as_deref(), Some("/v/a.mkv"));
+    assert_eq!(file_on_disk("http://srv/live/ana/s3cret/1.ts".into()), None);
+}
+
 #[test]
 fn trash_notice_says_what_failed() {
     use super::trashed_notice;

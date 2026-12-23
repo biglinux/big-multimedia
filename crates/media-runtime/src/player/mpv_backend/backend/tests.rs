@@ -889,3 +889,34 @@ fn delays_last_one_file() {
     open(&first);
     assert_eq!(delays(), (-0.5, 0.25));
 }
+
+#[test]
+fn second_subtitle_trades_places_with_the_main_one() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let mpv = MpvClient::with_initializer(|init| {
+        init.set_option("vo", "null")?;
+        init.set_option("ao", "null")
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-second", "test second", false);
+    backend.load_file(&input, TargetSource::Person);
+    wait_for_event(&rx, &mut Vec::new(), "file loaded", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    for name in ["one.srt", "two.srt"] {
+        let path = temp.path().join(name);
+        std::fs::write(&path, "1\n00:00:00,000 --> 00:00:03,000\nHi\n").unwrap();
+        assert!(backend.add_subtitle_file(path.to_str().unwrap()));
+    }
+    let shown = || (backend.subtitle_track(), backend.secondary_subtitle_track());
+    backend.set_subtitle_track(1);
+    backend.set_secondary_sid(2);
+    assert_eq!(shown(), (1, 2));
+    backend.set_subtitle_track(2);
+    assert_eq!(shown(), (2, 1));
+    backend.set_subtitle_track(-1);
+    backend.set_subtitle_track(1);
+    assert_eq!(shown().0, 1);
+}

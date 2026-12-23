@@ -5,7 +5,7 @@ use std::time::Duration;
 use adw::prelude::*;
 use gtk::{gio, glib};
 
-use super::super::{BrowserState, FilterKind};
+use super::super::{BrowserState, FilterKind, Refocus};
 use crate::i18n::i18n;
 use crate::media::playlist::{self, EntryKind, PlaylistEntry};
 
@@ -167,6 +167,9 @@ pub(super) fn finish_view<V: IsA<gtk::Widget>>(
 ) -> gtk::ScrolledWindow {
     state.store.replace(Some(store.clone()));
     state.filter.replace(Some(filter));
+    state
+        .view
+        .replace(Some(view.upcast_ref::<gtk::Widget>().downgrade()));
     state.folder_entry_count.set(folder_count);
 
     let scroll = gtk::ScrolledWindow::builder()
@@ -181,16 +184,24 @@ pub(super) fn finish_view<V: IsA<gtk::Widget>>(
     let n_items = store.n_items();
     let selection = selection.clone();
     let state_weak = Rc::downgrade(state);
+    let refocus = state.refocus.take();
     let show_current = move || {
         let Some(state) = state_weak.upgrade() else {
             return;
         };
-        let Ok(current) = u32::try_from(state.pos.get()) else {
-            return;
+        let current = u32::try_from(state.pos.get())
+            .ok()
+            .map(|current| folder_count + current)
+            .filter(|current| *current < n_items);
+        if let Some(current) = current {
+            selection.set_selected(current);
+        }
+        let target = match refocus {
+            Some(Refocus::Row(row)) => Some((folder_count + row).min(n_items.saturating_sub(1))),
+            Some(Refocus::List) => current.or(Some(0)),
+            None => current,
         };
-        let target = folder_count + current;
-        if target < n_items {
-            selection.set_selected(target);
+        if let Some(target) = target {
             glib::timeout_add_local_once(Duration::from_millis(100), move || scroll_to(target));
         }
     };
