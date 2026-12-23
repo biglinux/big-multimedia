@@ -44,6 +44,7 @@ struct SaveForm {
     from: adw::ToggleGroup,
     source: adw::ActionRow,
     summary: gtk::Label,
+    separate_files: gtk::Label,
     /// The changes made to the picture and the sound of the new file.
     in_picture: gtk::Label,
     in_sound: gtk::Label,
@@ -69,7 +70,7 @@ impl SaveForm {
             .xalign(0.0)
             .css_classes(["heading"])
             .build();
-        let [in_picture, in_sound, left_out] =
+        let [separate_files, in_picture, in_sound, left_out] =
             std::array::from_fn(|_| gtk::Label::builder().wrap(true).xalign(0.0).build());
         let problem = gtk::Label::builder()
             .wrap(true)
@@ -85,6 +86,7 @@ impl SaveForm {
         for widget in [
             choices.upcast_ref::<gtk::Widget>(),
             summary.upcast_ref(),
+            separate_files.upcast_ref(),
             in_picture.upcast_ref(),
             in_sound.upcast_ref(),
             left_out.upcast_ref(),
@@ -101,6 +103,7 @@ impl SaveForm {
             from,
             source,
             summary,
+            separate_files,
             in_picture,
             in_sound,
             left_out,
@@ -113,6 +116,10 @@ impl SaveForm {
         self.source.set_visible(plan.source_choice);
         self.summary.set_visible(!plan.nothing_left);
         self.summary.set_label(&plan.summary);
+        self.separate_files
+            .set_visible(plan.separate_files.is_some());
+        self.separate_files
+            .set_label(plan.separate_files.as_deref().unwrap_or_default());
         for (label, heading, names) in [
             (
                 &self.in_picture,
@@ -137,7 +144,7 @@ impl SaveForm {
             (
                 i18n("Continue in Audio Converter"),
                 i18n(
-                    "Big Audio Converter opens with the sound to save. Converting there saves a new file and keeps the original, unless you turned on deleting originals in it. You can close it: the player keeps playing.",
+                    "Big Audio Converter opens with the sound to save. Converting there keeps the original file, unless you turned on deleting originals in it. You can close it: the player keeps playing.",
                 ),
                 i18n("Install Big Audio Converter to save the sound."),
             )
