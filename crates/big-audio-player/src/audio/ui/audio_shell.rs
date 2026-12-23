@@ -70,7 +70,7 @@ use big_media_app::mpris::{
     CommandCallback, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
 use big_media_components::media::file_metadata_dialog::{
-    BigMediaFileMetadataDialogLabels, BigMediaFileMetadataDialogSpec,
+    BigMediaFileMetadataDialogLabels, BigMediaFileMetadataDialogSpec, BigMediaFileReport,
     show_media_file_metadata_dialog,
 };
 use big_media_components::media::files::PLAYLIST_EXTENSIONS;

@@ -10,7 +10,7 @@ use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::copyable_detail_row::{
     BigCopyableDetailRow, BigCopyableDetailRowSpec, BigDetailLines, copy_all_button,
 };
-use relm4::gtk;
+use relm4::gtk::{self, glib};
 
 use crate::bytes::decimal_compact;
 use crate::time::duration_hms;
@@ -26,6 +26,11 @@ pub struct BigMediaFileMetadataDialogLabels {
     pub copy: String,
     pub copy_all: String,
     pub open_folder: String,
+    pub track_title: String,
+    pub artist: String,
+    pub album: String,
+    pub missing: String,
+    pub unreadable: String,
     pub file_size: String,
     pub duration: String,
     pub container: String,
@@ -52,6 +57,15 @@ impl BigMediaFileMetadataDialogLabels {
             copy: text("Copy"),
             copy_all: text("Copy All"),
             open_folder: text("Open Folder"),
+            track_title: text("Title"),
+            artist: text("Artist"),
+            album: text("Album"),
+            missing: text(
+                "This file was not found. It may have been moved, renamed or deleted, or its drive may be disconnected.",
+            ),
+            unreadable: text(
+                "The format of this file could not be read. It may be damaged, or you may not have permission to open it.",
+            ),
             file_size: text("File Size"),
             duration: text("Duration"),
             container: text("Container"),
@@ -73,26 +87,30 @@ impl BigMediaFileMetadataDialogLabels {
 
 /// Builder spec for [`show_media_file_metadata_dialog`].
 ///
-/// Build with [`BigMediaFileMetadataDialogSpec::new`] then chain the `.media_metadata`,
-/// `.duration_secs`, and `.open_folder` builders to enrich the dialog.
+/// Build with [`BigMediaFileMetadataDialogSpec::new`], then add what is known
+/// before the file is read.
 #[expect(missing_docs, reason = "each field is named for the text it holds")]
 #[derive(Clone)]
 pub struct BigMediaFileMetadataDialogSpec {
     pub file_path: PathBuf,
     pub labels: BigMediaFileMetadataDialogLabels,
-    pub media_metadata: Option<serde_json::Value>,
+    pub track_title: String,
+    pub artist: String,
+    pub album: String,
     pub duration_secs: Option<f64>,
     pub open_folder: Option<OpenContainingFolderCallback>,
 }
 
 impl BigMediaFileMetadataDialogSpec {
-    /// Build a spec showing only the basic file size/duration rows.
+    /// Build a spec that names only the file; empty words get no row.
     #[must_use]
     pub fn new(file_path: PathBuf, labels: BigMediaFileMetadataDialogLabels) -> Self {
         Self {
             file_path,
             labels,
-            media_metadata: None,
+            track_title: String::new(),
+            artist: String::new(),
+            album: String::new(),
             duration_secs: None,
             open_folder: None,
         }
@@ -106,11 +124,95 @@ impl BigMediaFileMetadataDialogSpec {
     }
 }
 
-/// Present a copyable media file information dialog as a transient child of `parent`.
+/// What reading the file gave, for [`BigMediaFileMetadataDialog::show_report`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum BigMediaFileReport {
+    /// A stream, not a file on this computer: nothing more to show.
+    Stream,
+    /// No file is at the path.
+    Missing,
+    /// The file is there, but its format could not be read.
+    Unreadable {
+        /// The file's size in bytes, when that much could be read.
+        size: Option<u64>,
+    },
+    /// The file was read.
+    Read {
+        /// The file's size in bytes.
+        size: u64,
+        /// ffprobe's JSON report: `format` and `streams`.
+        media_metadata: serde_json::Value,
+    },
+}
+
+/// An open file information dialog, waiting for what the file holds. It does
+/// not keep the dialog's widgets once the dialog is closed.
+pub struct BigMediaFileMetadataDialog {
+    content: glib::WeakRef<gtk::Box>,
+    basic_group: glib::WeakRef<adw::PreferencesGroup>,
+    spinner: glib::WeakRef<adw::Spinner>,
+    labels: BigMediaFileMetadataDialogLabels,
+    copyable_metadata_lines: CopyableMetadataLines,
+}
+
+impl BigMediaFileMetadataDialog {
+    /// Replace the spinner by `report`; nothing once the dialog is closed.
+    pub fn show_report(self, report: &BigMediaFileReport) {
+        let (Some(content), Some(basic_group)) =
+            (self.content.upgrade(), self.basic_group.upgrade())
+        else {
+            return;
+        };
+        if let Some(spinner) = self.spinner.upgrade() {
+            content.remove(&spinner);
+        }
+        let (size, problem) = match report {
+            BigMediaFileReport::Stream => (None, None),
+            BigMediaFileReport::Missing => (None, Some(&self.labels.missing)),
+            BigMediaFileReport::Unreadable { size } => (*size, Some(&self.labels.unreadable)),
+            BigMediaFileReport::Read { size, .. } => (Some(*size), None),
+        };
+        if let Some(size) = size {
+            basic_group.add(&copyable_metadata_row(
+                &self.labels.file_size,
+                &decimal_compact(size),
+                &self.labels,
+                &self.copyable_metadata_lines,
+            ));
+        }
+        if let Some(problem) = problem {
+            let label = gtk::Label::builder()
+                .label(problem)
+                .wrap(true)
+                .xalign(0.0)
+                .build();
+            content.append(&label);
+            label.announce(problem, gtk::AccessibleAnnouncementPriority::Medium);
+        }
+        if let BigMediaFileReport::Read { media_metadata, .. } = report {
+            append_container_group(
+                &content,
+                media_metadata,
+                &self.labels,
+                &self.copyable_metadata_lines,
+            );
+            append_stream_groups(
+                &content,
+                media_metadata,
+                &self.labels,
+                &self.copyable_metadata_lines,
+            );
+        }
+    }
+}
+
+/// Present a copyable media file information dialog as a transient child of
+/// `parent`, with a spinner until the returned handle shows the file's report.
+#[must_use]
 pub fn show_media_file_metadata_dialog(
     parent: &impl IsA<gtk::Window>,
     spec: BigMediaFileMetadataDialogSpec,
-) {
+) -> BigMediaFileMetadataDialog {
     let dialog = secondary_window(|builder| {
         builder
             .title(&spec.labels.title)
@@ -127,25 +229,20 @@ pub fn show_media_file_metadata_dialog(
 
     let content = page.content().clone();
     content.set_spacing(12);
-    append_basic_group(&content, &spec, &copyable_metadata_lines);
-    if let Some(media_metadata) = &spec.media_metadata {
-        append_container_group(
-            &content,
-            media_metadata,
-            &spec.labels,
-            &copyable_metadata_lines,
-        );
-        append_stream_groups(
-            &content,
-            media_metadata,
-            &spec.labels,
-            &copyable_metadata_lines,
-        );
-    }
+    let basic_group = append_basic_group(&content, &spec, &copyable_metadata_lines);
+    let spinner = adw::Spinner::builder().height_request(32).build();
+    content.append(&spinner);
 
     let root = page.into_root();
     dialog.set_content(Some(&root));
     dialog.present();
+    BigMediaFileMetadataDialog {
+        content: content.downgrade(),
+        basic_group: basic_group.downgrade(),
+        spinner: spinner.downgrade(),
+        labels: spec.labels,
+        copyable_metadata_lines,
+    }
 }
 
 fn copyable_metadata_row(
@@ -166,7 +263,7 @@ fn append_basic_group(
     list: &gtk::Box,
     spec: &BigMediaFileMetadataDialogSpec,
     copyable_metadata_lines: &CopyableMetadataLines,
-) {
+) -> adw::PreferencesGroup {
     let filename = spec
         .file_path
         .file_name()
@@ -178,13 +275,19 @@ fn append_basic_group(
         append_open_folder_button(&group, spec);
     }
 
-    if let Ok(meta) = std::fs::metadata(&spec.file_path) {
-        group.add(&copyable_metadata_row(
-            &spec.labels.file_size,
-            &decimal_compact(meta.len()),
-            &spec.labels,
-            copyable_metadata_lines,
-        ));
+    for (title, value) in [
+        (&spec.labels.track_title, &spec.track_title),
+        (&spec.labels.artist, &spec.artist),
+        (&spec.labels.album, &spec.album),
+    ] {
+        if !value.is_empty() {
+            group.add(&copyable_metadata_row(
+                title,
+                value,
+                &spec.labels,
+                copyable_metadata_lines,
+            ));
+        }
     }
 
     if let Some(duration) = spec.duration_secs {
@@ -197,6 +300,7 @@ fn append_basic_group(
     }
 
     list.append(&group);
+    group
 }
 
 fn append_open_folder_button(group: &adw::PreferencesGroup, spec: &BigMediaFileMetadataDialogSpec) {

@@ -224,17 +224,79 @@ impl AudioShell {
         dialog.present();
     }
 
-    /// Show the read-only track metadata dialog (reuses the shared media dialog).
+    /// Show the read-only track metadata dialog; the file itself is read in a
+    /// worker, for it may sit on a slow or sleeping drive.
     pub(super) fn show_track_metadata_dialog(&self, track: &Track) {
         let Some(win) = self.window() else {
             return;
         };
         let labels = BigMediaFileMetadataDialogLabels::translated(i18n);
-        let spec = BigMediaFileMetadataDialogSpec::new(
+        let mut spec = BigMediaFileMetadataDialogSpec::new(
             big_media_engines::url::media_path(&track.file_path).into_owned(),
             labels,
         )
         .duration_secs(track.duration_secs);
-        show_media_file_metadata_dialog(&win, spec);
+        spec.track_title = track.display_title().into_owned();
+        track.display_artist().clone_into(&mut spec.artist);
+        track.display_album().clone_into(&mut spec.album);
+        let dialog = show_media_file_metadata_dialog(&win, spec);
+        let path = track.file_path.clone();
+        spawn_blocking_result(
+            move || read_file_report(&path),
+            move |report| dialog.show_report(&report),
+        );
+    }
+}
+
+/// What the file at `path` holds. A stream is not probed: its address, which
+/// may hold a login, would show on ffprobe's command line.
+fn read_file_report(path: &str) -> BigMediaFileReport {
+    if big_media_engines::url::is_stream_uri(path) {
+        return BigMediaFileReport::Stream;
+    }
+    let size = match std::fs::metadata(big_media_engines::url::media_path(path)) {
+        Ok(file) => file.len(),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return BigMediaFileReport::Missing;
+        }
+        Err(error) => {
+            log::warn!("track information could not be read: {error}");
+            return BigMediaFileReport::Unreadable { size: None };
+        }
+    };
+    let never_cancelled = std::sync::atomic::AtomicBool::new(false);
+    match big_media_data::media_probe::probe_json(path, &never_cancelled) {
+        Ok(media_metadata) => BigMediaFileReport::Read {
+            size,
+            media_metadata,
+        },
+        Err(error) => {
+            log::warn!("track information could not be read: {error}");
+            BigMediaFileReport::Unreadable { size: Some(size) }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{BigMediaFileReport, read_file_report};
+
+    #[test]
+    fn track_info_tells_unread_files_apart() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = |name: &str| dir.path().join(name).to_str().unwrap().to_owned();
+        std::fs::write(path("damaged.m4a"), b"no music here").unwrap();
+        assert_eq!(
+            read_file_report(&path("gone.flac")),
+            BigMediaFileReport::Missing
+        );
+        assert_eq!(
+            read_file_report(&path("damaged.m4a")),
+            BigMediaFileReport::Unreadable { size: Some(13) }
+        );
+        assert_eq!(
+            read_file_report("https://feed.test/show.mp3?token=secret"),
+            BigMediaFileReport::Stream
+        );
     }
 }
