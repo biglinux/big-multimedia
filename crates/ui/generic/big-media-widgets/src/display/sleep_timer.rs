@@ -365,6 +365,8 @@ pub fn connect_sleep_timer_start_with_close<W>(
         if let (Some(window), Some(spin), Some(combo)) =
             (window_ref.upgrade(), spin.upgrade(), combo.upgrade())
         {
+            // Digits still being typed count too.
+            spin.update();
             let minutes = spin.value() as u32;
             let action = actions
                 .get(combo.selected() as usize)
