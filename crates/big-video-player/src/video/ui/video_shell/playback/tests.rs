@@ -309,6 +309,17 @@ fn only_files_reach_recent_and_the_preview() {
 }
 
 #[test]
+fn opened_list_keeps_each_file_once() {
+    use super::each_once;
+    let listed = |entries: &[&str]| entries.iter().map(ToString::to_string).collect::<Vec<_>>();
+    let twice = listed(&["/a.mkv", "/b.mkv", "/a.mkv", "/c.mkv"]);
+    let once = listed(&["/a.mkv", "/b.mkv", "/c.mkv"]);
+    assert_eq!(each_once(twice.clone(), 2), (once.clone(), 0));
+    assert_eq!(each_once(twice, 3), (once, 2));
+    assert_eq!(each_once(Vec::new(), 0), (Vec::new(), 0));
+}
+
+#[test]
 fn trash_notice_says_what_failed() {
     use super::trashed_notice;
     assert_eq!(trashed_notice(1, 1), "1 file moved to trash");

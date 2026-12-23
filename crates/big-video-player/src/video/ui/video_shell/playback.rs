@@ -377,7 +377,8 @@ impl VideoShell {
             .iter()
             .map(|entry| self.stored_urls.stored_url(entry).to_owned())
             .collect();
-        self.load_playlist(&entries, list.start, list.source);
+        let (entries, start) = each_once(entries, list.start);
+        self.load_playlist(&entries, start, list.source);
         self.playlist.emit(VideoBrowserSidebarInput::SetPlaylist {
             paths: entries,
             folder: list.folder,
@@ -712,8 +713,6 @@ impl VideoShell {
     /// is loaded yet, start them. Pushes the updated queue back to the sidebar
     /// (which reveals Playlist mode).
     fn enqueue_paths(&mut self, paths: &[String]) {
-        // The queue holds each file once, as "Play Next" keeps it: a second
-        // copy would make remove and play act on the first one.
         let mut seen: std::collections::HashSet<&str> =
             self.playlist_paths.iter().map(String::as_str).collect();
         let paths: Vec<String> = paths
@@ -1115,6 +1114,19 @@ pub(super) fn seek_target_secs(frac: f64, duration: f64) -> Option<f64> {
 /// instead of reloading).
 fn is_same_playlist(incoming: &[String], loaded: &[String]) -> bool {
     incoming == loaded
+}
+
+/// `entries` with each file once, and where the one at `start` is among them:
+/// the queue is keyed by path, so removing or playing a second copy would act
+/// on the first.
+fn each_once(mut entries: Vec<String>, start: usize) -> (Vec<String>, usize) {
+    let chosen = entries.get(start).cloned();
+    let mut seen = std::collections::HashSet::new();
+    entries.retain(|entry| seen.insert(entry.clone()));
+    let start = chosen
+        .and_then(|chosen| playlist_index_of(&entries, &chosen))
+        .unwrap_or(0);
+    (entries, start)
 }
 
 /// Index of `target` within the tracked mpv playlist, if present.
