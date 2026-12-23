@@ -1,4 +1,8 @@
 use super::*;
+use lofty::config::{ParseOptions, WriteOptions};
+use lofty::file::AudioFile;
+use lofty::flac::FlacFile;
+use lofty::tag::TagExt;
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -70,7 +74,7 @@ fn edit(path: &Path, field: TagField, text: &str) -> Result<()> {
     write_tags(path.to_str().unwrap(), &[(field, text.to_owned())])
 }
 
-const FORMATS: [(&str, &[&str]); 12] = [
+const FORMATS: [(&str, &[&str]); 13] = [
     ("song.mp3", &["-write_id3v1", "1"]),
     ("old.mp3", &["-id3v2_version", "3"]),
     ("song.flac", &[]),
@@ -81,7 +85,8 @@ const FORMATS: [(&str, &[&str]); 12] = [
     ("song.aac", &["-write_id3v2", "1"]),
     ("song.aiff", &["-write_id3v2", "1"]),
     ("song.wav", &[]),
-    ("song.wma", &[]),
+    ("song.wv", &[]),
+    ("song.tta", &[]),
     ("song.mka", &["-c:a", "flac"]),
 ];
 
@@ -260,11 +265,310 @@ fn refused_edit_leaves_the_file() {
     assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 3);
 }
 
+/// An ID3v2 tag of `version` 3 or 4 holding `frames`, each its name and body.
+fn id3(version: u8, frames: &[(&str, &[u8])]) -> Vec<u8> {
+    let size = |size: usize| [size >> 21, size >> 14, size >> 7, size].map(|b| b as u8 & 0x7f);
+    let mut body = Vec::new();
+    for (name, content) in frames {
+        body.extend(name.as_bytes());
+        // These frames are short enough for both ways to write a size.
+        assert!(content.len() < 128);
+        body.extend(size(content.len()));
+        body.extend([0, 0]);
+        body.extend(*content);
+    }
+    let mut tag = vec![b'I', b'D', b'3', version, 0, 0];
+    tag.extend(size(body.len()));
+    tag.extend(body);
+    tag
+}
+
+/// An mp3 at `name` that starts with `tag`.
+fn mp3_with(dir: &Path, name: &str, tag: &[u8]) -> PathBuf {
+    let path = dir.join(name);
+    let bare = ["-f", "lavfi", "-i", "sine=duration=0.5"];
+    let bare = [&bare[..], &["-map_metadata", "-1", "-id3v2_version", "0"]].concat();
+    ffmpeg(&[&bare[..], &["-f", "mp3"]].concat(), &path);
+    let sound = fs::read(&path).unwrap();
+    fs::write(&path, [tag, &sound].concat()).unwrap();
+    path
+}
+
+fn holds(file: &[u8], bytes: &[u8]) -> bool {
+    file.windows(bytes.len()).any(|window| window == bytes)
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn unedited_id3_frames_stay_as_they_are() {
+    let dir = tempfile::tempdir().unwrap();
+    let common: [(&str, &[u8]); 7] = [
+        ("POPM", b"MusicBee\0\xba\0\0\0\x07"),
+        ("POPM", b"no@email\0\x36\0"),
+        ("WOAR", b"http://ana.example"),
+        ("UFID", b"http://musicbrainz.org\0\xe9id"),
+        ("TXXX", b"\0replaygain_track_gain\0-3 dB"),
+        ("TRCK", b"\x0003/12"),
+        ("COMM", b"\0eng\0mine"),
+    ];
+    let v3: [(&str, &[u8]); 2] = [("TCON", b"\0(17)(13)"), ("TYER", b"\x002004")];
+    let v4: [(&str, &[u8]); 3] = [
+        ("TCON", b"\x0017"),
+        ("TIPL", b"\0producer\0P\0producer\0Q\0x\0Y"),
+        ("TSOP", b"\0Ana, B"),
+    ];
+    for (version, own) in [(3, &v3[..]), (4, &v4[..])] {
+        let frames = [&common[..], own].concat();
+        let path = mp3_with(dir.path(), "a.mp3", &id3(version, &frames));
+        edit(&path, TagField::Title, "Novo").unwrap();
+        let file = fs::read(&path).unwrap();
+        assert_eq!(file[..4], [b'I', b'D', b'3', version]);
+        for (name, content) in frames {
+            // A play count takes four bytes at least.
+            let content = content.strip_suffix(b"\x36\0").unwrap_or(content);
+            assert!(holds(&file, content), "{name} of version {version}");
+        }
+        assert_eq!(field(&path, TagField::Title), "Novo");
+    }
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn id3v23_moves_on_only_for_a_newer_frame() {
+    let dir = tempfile::tempdir().unwrap();
+    let sorted = id3(3, &[("TIT2", b"\0Old"), ("TSOP", b"\0Ana, B")]);
+    let path = mp3_with(dir.path(), "a.mp3", &sorted);
+    edit(&path, TagField::Album, "Mar").unwrap();
+    let file = fs::read(&path).unwrap();
+    assert_eq!(file[3], 4);
+    assert!(holds(&file, b"Ana, B"));
+
+    let path = mp3_with(dir.path(), "b.mp3", &id3(3, &[("TIT2", b"\0Old")]));
+    edit(&path, TagField::Date, "2004-05").unwrap();
+    assert_eq!(field(&path, TagField::Date), "2004-05");
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn old_id3_tags_are_edited() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut v2 = b"ID3\x02\0\0\0\0\0\x1a".to_vec();
+    v2.extend(b"TT2\0\0\x04\0OldTBP\0\0\x04\x00128");
+    v2.extend([0; 6]);
+    let path = mp3_with(dir.path(), "a.mp3", &v2);
+    edit(&path, TagField::Title, "Novo").unwrap();
+    assert!(holds(&fs::read(&path).unwrap(), b"TBPM"));
+
+    let mut v1 = b"TAG".to_vec();
+    v1.extend(b"Old".iter().chain(&[0; 27]));
+    v1.extend(b"Ana".iter().chain(&[0; 27]));
+    v1.extend([0; 30]);
+    v1.extend(b"2004");
+    v1.extend([b'c'; 30]);
+    v1.push(17);
+    let path = mp3_with(dir.path(), "b.mp3", &[]);
+    let sound = fs::read(&path).unwrap();
+    fs::write(&path, [sound, v1].concat()).unwrap();
+    let long = "A title no ID3v1 tag has the place for";
+    edit(&path, TagField::Title, long).unwrap();
+    let written = read_tags(path.to_str().unwrap()).unwrap();
+    let comment = "c".repeat(30);
+    assert_eq!(
+        written,
+        [long, "Ana", "", "", "Rock", "2004", "", "", &comment]
+    );
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn comment_with_a_language_is_edited() {
+    let dir = tempfile::tempdir().unwrap();
+    let comments: [(&str, &[u8]); 2] = [("COMM", b"\0eng\0mine"), ("COMM", b"\0engiTunNORM\0 000")];
+    let path = mp3_with(dir.path(), "a.mp3", &id3(4, &comments));
+    assert_eq!(field(&path, TagField::Comment), "mine");
+    edit(&path, TagField::Comment, "yours").unwrap();
+    assert_eq!(field(&path, TagField::Comment), "yours");
+    edit(&path, TagField::Comment, "").unwrap();
+    assert_eq!(field(&path, TagField::Comment), "");
+    assert!(holds(&fs::read(&path).unwrap(), b"iTunNORM"));
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn several_values_stay_apart() {
+    let dir = tempfile::tempdir().unwrap();
+    let ana_and_bia = id3(4, &[("TPE1", b"\0Ana\0Bia")]);
+    let path = mp3_with(dir.path(), "a.mp3", &ana_and_bia);
+    assert_eq!(field(&path, TagField::Artist), "Ana; Bia");
+    edit(&path, TagField::Artist, "Ana; Caio").unwrap();
+    assert!(holds(&fs::read(&path).unwrap(), b"Ana\0Caio"));
+
+    let path = song(dir.path(), "a.flac", &["-metadata", "artist=Ana; Bia"]);
+    edit(&path, TagField::Artist, "Ana; Caio").unwrap();
+    assert!(holds(&fs::read(&path).unwrap(), b"=Ana; Caio"));
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn vorbis_names_of_other_programs_stay() {
+    let dir = tempfile::tempdir().unwrap();
+    let names = [
+        "album artist=Todos",
+        "TRACKNUMBER=03",
+        "totaltracks=12",
+        "ORGANIZATION=Selo",
+        "originalyear=1999",
+        "COMMENT=mine",
+        "DESCRIPTION=other",
+    ];
+    let path = dir.path().join("a.flac");
+    let mut args = vec!["-f", "lavfi", "-i", "sine=duration=0.5"];
+    // ffmpeg would write its own name for these two.
+    for name in &names[..5] {
+        args.extend(["-metadata", name]);
+    }
+    ffmpeg(&args, &path);
+    let mut file = FlacFile::read_from(
+        &mut fs::File::open(&path).unwrap(),
+        ParseOptions::new().implicit_conversions(false),
+    )
+    .unwrap();
+    let mut tag = file.remove_vorbis_comments().unwrap();
+    drop(tag.take_items());
+    for name in names {
+        let (name, text) = name.split_once('=').unwrap();
+        tag.push(name.to_owned(), text.to_owned());
+    }
+    tag.save_to_path(&path, WriteOptions::default()).unwrap();
+
+    assert_eq!(field(&path, TagField::Track), "03/12");
+    edit(&path, TagField::Comment, "yours").unwrap();
+    edit(&path, TagField::Track, "4/12").unwrap();
+    edit(&path, TagField::AlbumArtist, "Ana").unwrap();
+    let written = fs::read(&path).unwrap();
+    for text in [
+        "album artist=Ana",
+        "TRACKNUMBER=4",
+        "totaltracks=12",
+        "ORGANIZATION=Selo",
+        "originalyear=1999",
+        "COMMENT=yours",
+        "DESCRIPTION=other",
+    ] {
+        assert!(holds(&written, text.as_bytes()), "{text}");
+    }
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn song_under_a_wrong_name_keeps_its_format() {
+    let dir = tempfile::tempdir().unwrap();
+    for (made, name) in [("a.mp3", "b.mka"), ("a.flac", "b.wma"), ("a.aac", "b.m4a")] {
+        let path = dir.path().join(name);
+        fs::copy(song(dir.path(), made, &[]), &path).unwrap();
+        let format = |path| probe_file(path).unwrap()["format"]["format_name"].clone();
+        let (before, sound) = (format(&path), packets(&path));
+        edit(&path, TagField::Title, "Novo").unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!((format(&path), packets(&path)), (before, sound), "{name}");
+    }
+    let path = dir.path().join("b.mka");
+    fs::copy(song(dir.path(), "a.au", &[]), &path).unwrap();
+    let before = fs::read(&path).unwrap();
+    assert!(edit(&path, TagField::Title, "Novo").is_err());
+    assert_eq!(fs::read(&path).unwrap(), before);
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn song_that_would_lose_something_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    // Every later fragment of this kind points at its sound from the start of
+    // the file, which a longer tag moves.
+    let fragments = ["-movflags", "+frag_keyframe+empty_moov"];
+    let fragments = [&fragments[..], &["-af", "apad=whole_dur=8"]].concat();
+    let wma = song(dir.path(), "a.wma", &[]);
+    let fragmented = song(dir.path(), "a.m4a", &fragments);
+    let tta = song(dir.path(), "a.tta", &["-map_metadata", "-1"]);
+    let sound = fs::read(&tta).unwrap();
+    let tag = id3(
+        4,
+        &[("TIT2", b"\0Old"), ("POPM", b"MusicBee\0\xba\0\0\0\x07")],
+    );
+    fs::write(&tta, [tag, sound].concat()).unwrap();
+    // Programs of Windows write these texts in its own encoding.
+    let wav = song(dir.path(), "a.wav", &["-metadata", "copyright=Selo A"]);
+    let mut bytes = fs::read(&wav).unwrap();
+    let at = bytes.windows(6).position(|w| w == b"Selo A").unwrap();
+    bytes[at + 5] = 0xe9;
+    fs::write(&wav, bytes).unwrap();
+    for path in [wma, fragmented, tta, wav] {
+        let before = fs::read(&path).unwrap();
+        let long = "Um título mais comprido do que o antigo".repeat(40);
+        let saved = edit(&path, TagField::Album, &long);
+        assert!(saved.is_err(), "{path:?}");
+        assert_eq!(fs::read(&path).unwrap(), before, "{path:?}");
+    }
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn two_saves_at_once_both_stay() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "a.flac", &[]);
+    std::thread::scope(|scope| {
+        for (field, text) in [(TagField::Album, "Rio"), (TagField::Artist, "Caio")] {
+            let path = &path;
+            scope.spawn(move || edit(path, field, text).unwrap());
+        }
+    });
+    assert_eq!(field(&path, TagField::Album), "Rio");
+    assert_eq!(field(&path, TagField::Artist), "Caio");
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn song_changed_meanwhile_is_not_replaced() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("a.flac");
+    fs::write(&path, "old").unwrap();
+    let version = file_version(&path).unwrap();
+    let staged = || {
+        let staged = NamedTempFile::new_in(dir.path()).unwrap();
+        fs::write(staged.path(), "edited").unwrap();
+        staged
+    };
+    fs::write(&path, "new").unwrap();
+    assert!(publish(staged(), &path, version).is_err());
+    assert_eq!(fs::read(&path).unwrap(), b"new");
+    publish(staged(), &path, file_version(&path).unwrap()).unwrap();
+    assert_eq!(fs::read(&path).unwrap(), b"edited");
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn permissions_and_attributes_stay() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "a.flac", &[]);
+    let (name, stars) = ("user.baloo.rating", b"8");
+    rustix::fs::setxattr(&path, name, stars, rustix::fs::XattrFlags::empty()).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o444)).unwrap();
+    let old = fs::metadata(&path).unwrap().modified().unwrap();
+    edit(&path, TagField::Title, "Novo").unwrap();
+    let written = fs::metadata(&path).unwrap();
+    assert_eq!(written.permissions().mode() & 0o777, 0o444);
+    assert!(written.modified().unwrap() > old);
+    let mut value = [0; 8];
+    let len = rustix::fs::getxattr(&path, name, &mut value).unwrap();
+    assert_eq!(&value[..len], stars);
+}
+
 #[test]
 fn incomplete_copy_is_refused() {
     let probe = |tags: serde_json::Value, pictures: usize| {
         let mut streams = vec![serde_json::json!({"codec_type": "audio"})];
-        streams.extend(vec![serde_json::json!({"codec_type": "video"}); pictures]);
+        let picture = serde_json::json!({"disposition": {"attached_pic": 1}});
+        streams.extend(vec![picture; pictures]);
         serde_json::json!({"format": {"tags": tags}, "streams": streams})
     };
     let before = probe(
@@ -272,11 +576,13 @@ fn incomplete_copy_is_refused() {
         1,
     );
     let edits = [(TagField::Title, "New".to_owned())];
-    let check = |tags, pictures| check_tags(&before, &probe(tags, pictures), &edits);
+    let check = |tags, pictures| check_kept(&before, &probe(tags, pictures), &edits);
     assert!(check(serde_json::json!({"TITLE": "New", "OWN": "x"}), 1).is_ok());
     assert!(check(serde_json::json!({"title": "New"}), 1).is_err());
     assert!(check(serde_json::json!({"title": "New", "own": "x"}), 0).is_err());
-    assert!(check(serde_json::json!({"title": "Old", "own": "x"}), 1).is_err());
+    assert!(check(serde_json::json!({"title": "New", "own": "y"}), 1).is_err());
+    let after = probe(serde_json::json!({"title": "Old", "own": "x"}), 1);
+    assert!(check_edits(&after, &edits).is_err());
 }
 
 #[test]

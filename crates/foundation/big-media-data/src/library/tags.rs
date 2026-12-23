@@ -2,22 +2,24 @@
 //! rewritten in a staged copy that replaces the file only once it was read
 //! back with every other tag in place.
 
-use std::collections::BTreeSet;
-use std::fs::{self, File};
-use std::io::{self, BufReader, Read, Seek};
+use std::collections::BTreeMap;
+use std::fs;
+use std::io;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
+use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
-use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
-use lofty::config::WriteOptions;
-use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
-use lofty::probe::Probe;
-use lofty::tag::{ItemKey, ItemValue, Tag, TagItem, TagType};
+use big_os_kit::subprocess::{BigSubprocessOutput, BigSubprocessOutputMode, BigSubprocessSpec};
+use tempfile::NamedTempFile;
 
+use self::formats::{SongTags, song_kind};
 use super::metadata::{parse_tag_i32, tag_value};
 use crate::error::{Error, Result};
 use crate::media_probe::{LOCAL_INPUT_PROTOCOLS, probe_json};
+
+mod formats;
 
 /// Stream copy of a large file on slow storage; still bounded.
 const REWRITE_TIMEOUT: Duration = Duration::from_secs(600);
@@ -69,7 +71,7 @@ impl TagField {
             Self::Title => &["title"],
             Self::Artist => &["artist"],
             Self::Album => &["album"],
-            Self::AlbumArtist => &["album_artist", "albumartist"],
+            Self::AlbumArtist => &["album_artist", "albumartist", "album artist"],
             Self::Genre => &["genre"],
             Self::Date => &["date", "year"],
             Self::Track => &["track", "tracknumber"],
@@ -86,20 +88,6 @@ impl TagField {
             Self::Track => &["tracktotal", "totaltracks", "ifrm"],
             Self::Disc => &["disctotal", "totaldiscs"],
             _ => &[],
-        }
-    }
-
-    fn item_key(self) -> ItemKey {
-        match self {
-            Self::Title => ItemKey::TrackTitle,
-            Self::Artist => ItemKey::TrackArtist,
-            Self::Album => ItemKey::AlbumTitle,
-            Self::AlbumArtist => ItemKey::AlbumArtist,
-            Self::Genre => ItemKey::Genre,
-            Self::Date => ItemKey::RecordingDate,
-            Self::Track => ItemKey::TrackNumber,
-            Self::Disc => ItemKey::DiscNumber,
-            Self::Comment => ItemKey::Comment,
         }
     }
 
@@ -129,26 +117,40 @@ impl TagField {
 }
 
 /// The text of every field of [`TagField::ALL`] in the file at `path`, in that
-/// order; empty where the file has no such tag. Blocking.
+/// order; empty where the file has no such tag, and `; ` between the values of
+/// one that has several. Blocking.
 ///
 /// # Errors
 ///
-/// ffprobe cannot read the file.
+/// The file or its tags cannot be read.
 pub fn read_tags(path: &str) -> Result<[String; 9]> {
     let probe = probe_json(path, &AtomicBool::new(false))?;
+    if let Some(kind) = song_kind(&probe) {
+        let tags = SongTags::read(&big_media_engines::url::media_path(path), kind)?;
+        return Ok(TagField::ALL.map(|field| tags.text(field)));
+    }
     Ok(TagField::ALL.map(|field| tag_value(&probe, field.probe_keys()).unwrap_or_default()))
 }
 
-/// Write `edits` into the file at `path`, a link's target included. Blocking.
+/// Write `edits` into the file at `path`, a link's target included. A second
+/// name of the file (a hard link) keeps the old tags. Blocking.
 ///
 /// # Errors
 ///
-/// The file cannot be read, copied, edited or replaced, or the edited copy
-/// lacks a tag the file has or an edit asked for. The file is then unchanged.
+/// The file cannot be read, copied, edited or replaced, another program
+/// changed it meanwhile, or the edited copy has other sound, lacks a tag the
+/// file has or lacks an edit. The file is then unchanged.
 pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
+    /// Two saves of one file would each start from the tags the other replaces.
+    static SAVING: Mutex<()> = Mutex::new(());
+    let _saving = SAVING.lock().unwrap_or_else(PoisonError::into_inner);
+
     let named = big_media_engines::url::media_path(path);
     let source = &fs::canonicalize(&named)?;
-    let parent = source.parent().unwrap_or_else(|| Path::new("/"));
+    let version = file_version(source)?;
+    let parent = source
+        .parent()
+        .ok_or(Error::not_found("folder of the song"))?;
     let extension = big_media_engines::media_files::extension(&named).unwrap_or_default();
     // This exclusively created file stays ours until the rename, so nothing
     // can be planted at its name meanwhile.
@@ -160,18 +162,49 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
         .map_err(|e| Error::internal(format!("cannot create tag temp file: {e}")))?;
 
     let before = probe_file(source)?;
-    if !edit_copy(source, staged.path(), &extension, edits)? {
+    if let Some(kind) = song_kind(&before) {
+        let mut tags = SongTags::read(source, kind)?;
+        tags.edit(kind, edits)?;
+        // Not `fs::copy`, whose copy of a read-only song could not be edited.
+        io::copy(&mut fs::File::open(source)?, &mut staged.as_file())?;
+        tags.save(staged.path())?;
+        let written = SongTags::read(staged.path(), kind)?;
+        if written.encoded(tags.id3v23())? != tags.encoded(tags.id3v23())? {
+            return Err(Error::internal("the tags do not read back as written"));
+        }
+        if tags.keeps_frame_names() {
+            check_kept(&before, &probe_file(staged.path())?, edits)?;
+        }
+    } else {
+        check_remux(source, &before)?;
         remux(source, staged.path(), &extension, edits)?;
-        check_duration(&before, &probe_file(staged.path())?)?;
+        let after = probe_file(staged.path())?;
+        if after["format"]["format_name"] != before["format"]["format_name"] {
+            return Err(Error::internal("the song would change to another format"));
+        }
+        check_duration(&before, &after)?;
+        check_kept(&before, &after, edits)?;
+        check_edits(&after, edits)?;
     }
-    check_tags(&before, &probe_file(staged.path())?, edits)?;
+    if sound_hash(staged.path())? != sound_hash(source)? {
+        return Err(Error::internal("the song would sound different"));
+    }
 
-    if let Ok(meta) = fs::metadata(source) {
-        let _ = staged.as_file().set_permissions(meta.permissions());
-    }
+    publish(staged, source, version)
+}
+
+/// Put the edited copy in the place of the song, unless `source` is no longer
+/// at `version`, the one the copy was made from.
+fn publish(staged: NamedTempFile, source: &Path, version: [i64; 7]) -> Result<()> {
+    copy_attributes(source, staged.path())?;
     // The rewrite replaces the user's only copy of the file: its data must be
     // on disk before the rename can expose it.
     staged.as_file().sync_all()?;
+    if file_version(source)? != version {
+        return Err(Error::internal(
+            "another program changed the song meanwhile",
+        ));
+    }
     staged
         .persist(source)
         .map_err(|e| Error::internal(format!("failed to promote rewritten tags: {}", e.error)))?;
@@ -181,136 +214,90 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
     Ok(())
 }
 
+/// What changes when another program writes the file, its attributes included.
+fn file_version(path: &Path) -> io::Result<[i64; 7]> {
+    let meta = fs::metadata(path)?;
+    Ok([
+        meta.dev().cast_signed(),
+        meta.ino().cast_signed(),
+        meta.size().cast_signed(),
+        meta.mtime(),
+        meta.mtime_nsec(),
+        meta.ctime(),
+        meta.ctime_nsec(),
+    ])
+}
+
 fn probe_file(path: &Path) -> Result<serde_json::Value> {
     let path = big_media_engines::url::path_text(path);
     probe_json(&path, &AtomicBool::new(false))
 }
 
-/// Copy `source` over `staged` and edit the tags there. `false` when its
-/// content is not of the kind `extension` names: judged by its bytes alone, a
-/// container lofty does not know can pass for another.
-fn edit_copy(source: &Path, staged: &Path, extension: &str, edits: &TagEdits) -> Result<bool> {
-    let mut original = File::open(source)?;
-    let id3v23 = is_id3v23(&mut original)?;
-    let content = Probe::new(BufReader::new(&original))
-        .guess_file_type()?
-        .file_type();
-    let Some(kind) = content.filter(|kind| names_kind(extension, *kind)) else {
-        return Ok(false);
-    };
-    original.rewind()?;
-    io::copy(&mut original, &mut File::create(staged)?)?;
-
-    let mut song = Probe::with_file_type(BufReader::new(File::open(staged)?), kind)
-        .read()
-        .map_err(edit_failed)?;
-    apply_edits(&mut song, edits);
-    let mut options = WriteOptions::default();
-    options.use_id3v23(id3v23);
-    song.save_to_path(staged, options).map_err(edit_failed)?;
-    Ok(true)
-}
-
-fn edit_failed(error: impl std::fmt::Display) -> Error {
-    Error::internal(format!("tag edit failed: {error}"))
-}
-
-fn names_kind(extension: &str, kind: FileType) -> bool {
-    let extensions: &[&str] = match kind {
-        FileType::Mpeg => &["mp3", "mpga"],
-        FileType::Flac => &["flac"],
-        FileType::Vorbis | FileType::Opus => &["ogg", "oga", "opus"],
-        FileType::Mp4 => &["m4a", "m4b", "f4a", "f4b"],
-        FileType::Aac => &["aac", "adts"],
-        FileType::Wav => &["wav"],
-        FileType::Aiff => &["aiff", "aif", "aifc", "aiffc"],
-        _ => &[],
-    };
-    extensions.contains(&extension)
-}
-
-/// Players that read ID3v2.3 alone still read a song that came with it.
-fn is_id3v23(file: &mut File) -> io::Result<bool> {
-    let mut start = [0; 4];
-    let read = file.read(&mut start)?;
-    file.rewind()?;
-    Ok(start[..read] == *b"ID3\x03")
-}
-
-fn apply_edits(song: &mut TaggedFile, edits: &TagEdits) {
-    // Older kinds such as ID3v1 hold neither every field nor long text.
-    let main = song.primary_tag_type();
-    if song.primary_tag().is_none() {
-        let mut tag = song.first_tag().cloned().unwrap_or(Tag::new(main));
-        tag.re_map(main);
-        song.insert_tag(tag);
+fn run(spec: &BigSubprocessSpec, task: &str) -> Result<BigSubprocessOutput> {
+    let output = spec
+        .run()
+        .map_err(|e| Error::internal(format!("{task} failed: {e}")))?;
+    if output.status.success() {
+        return Ok(output);
     }
-    let kinds: Vec<TagType> = song.tags().iter().map(Tag::tag_type).collect();
-    for kind in kinds {
-        if let Some(tag) = song.tag_mut(kind) {
-            for (field, text) in edits {
-                set_field(tag, *field, text);
-            }
+    let reason = output.stderr_lossy();
+    Err(Error::internal(format!("{task} failed: {reason}")))
+}
+
+/// Give the copy the permissions, group and extended attributes of the song;
+/// file managers keep stars and labels in the last.
+fn copy_attributes(source: &Path, staged: &Path) -> Result<()> {
+    let spec = BigSubprocessSpec::builder()
+        .program("cp")
+        .args(["--attributes-only", "--preserve=all"])
+        // The new date tells a library scan to read the song again.
+        .args(["--no-preserve=timestamps,links", "--"])
+        .args([source, staged])
+        .timeout(REWRITE_TIMEOUT)
+        .build();
+    run(&spec, "attribute copy").map(drop)
+}
+
+/// A hash of the compressed sound, which editing tags leaves alone.
+fn sound_hash(path: &Path) -> Result<Vec<u8>> {
+    let spec = BigSubprocessSpec::builder()
+        .program("ffmpeg")
+        .args(["-hide_banner", "-loglevel", "error"])
+        .args(LOCAL_INPUT_PROTOCOLS)
+        .arg("-i")
+        .arg(path)
+        .args(["-map", "0:a", "-c", "copy", "-f", "md5", "-"])
+        .timeout(REWRITE_TIMEOUT)
+        .build();
+    run(&spec, "sound check").map(|output| output.stdout)
+}
+
+/// Refuse a song whose tags ffmpeg drops without ffprobe showing it.
+fn check_remux(source: &Path, probe: &serde_json::Value) -> Result<()> {
+    let lossy = match probe["format"]["format_name"].as_str() {
+        // Its numbers become text, its binary attributes go.
+        Some("asf") => true,
+        // Its ID3 tag becomes an APE tag with the plain texts alone.
+        Some("tta") => {
+            let mut start = [0; 3];
+            io::Read::read_exact(&mut fs::File::open(source)?, &mut start)?;
+            start == *b"ID3"
         }
-    }
-}
-
-fn set_field(tag: &mut Tag, field: TagField, text: &str) {
-    match field {
-        TagField::Track => set_number(tag, field, ItemKey::TrackTotal, text),
-        TagField::Disc => set_number(tag, field, ItemKey::DiscTotal, text),
-        TagField::Comment => {
-            // A described comment is another program's own data.
-            tag.retain(|item| item.key() != ItemKey::Comment || !item.description().is_empty());
-            if tag.tag_type() == TagType::VorbisComments {
-                // The name ffmpeg gives a comment there.
-                tag.remove_key(ItemKey::Description);
-            }
-            push_text(tag, field.item_key(), text);
-        }
-        _ => {
-            if field == TagField::Date {
-                tag.remove_key(ItemKey::Year);
-            }
-            tag.remove_key(field.item_key());
-            push_text(tag, field.item_key(), text);
-        }
-    }
-}
-
-/// A total stays when `text` names none, unless the number itself goes.
-fn set_number(tag: &mut Tag, field: TagField, total_key: ItemKey, text: &str) {
-    let (number, total) = match text.split_once('/') {
-        Some((number, total)) => (number, Some(total)),
-        None => (text, None),
+        _ => false,
     };
-    tag.remove_key(field.item_key());
-    push_text(tag, field.item_key(), number);
-    if total.is_some() || text.is_empty() {
-        tag.remove_key(total_key);
-        push_text(tag, total_key, total.unwrap_or_default());
+    if lossy {
+        return Err(Error::internal("this kind of file would lose other tags"));
     }
-}
-
-fn push_text(tag: &mut Tag, key: ItemKey, text: &str) {
-    if !text.is_empty() {
-        // A kind with no place for the field is caught when the copy is read back.
-        let _placed = tag.push(TagItem::new(key, ItemValue::Text(text.to_owned())));
-    }
+    Ok(())
 }
 
 /// Write the tags with ffmpeg, for the containers lofty does not know.
 fn remux(source: &Path, staged: &Path, extension: &str, edits: &TagEdits) -> Result<()> {
-    let output = remux_spec(source, staged, extension, edits)
-        .run()
-        .map_err(|e| Error::internal(format!("ffmpeg tag rewrite failed: {e}")))?;
-    if output.status.success() {
-        return Ok(());
-    }
-    Err(Error::internal(format!(
-        "ffmpeg tag rewrite failed: {}",
-        output.stderr_lossy()
-    )))
+    run(
+        &remux_spec(source, staged, extension, edits),
+        "ffmpeg tag rewrite",
+    )
+    .map(drop)
 }
 
 fn remux_spec(
@@ -361,35 +348,42 @@ fn check_duration(before: &serde_json::Value, after: &serde_json::Value) -> Resu
     }
 }
 
-/// Refuse a copy that lost a picture or a tag, or that lacks an edit.
-fn check_tags(
+/// Refuse a copy that lost a picture, or whose other tags changed.
+fn check_kept(
     before: &serde_json::Value,
     after: &serde_json::Value,
     edits: &TagEdits,
 ) -> Result<()> {
-    let edited: Vec<&str> = edits
+    let edited = |name: &str| {
+        edits.iter().any(|(field, _)| {
+            field.probe_keys().contains(&name)
+                || field.companion_keys().contains(&name)
+                // ffprobe adds the language.
+                || *field == TagField::Comment && name.starts_with("comment-")
+        })
+    };
+    let kept = tags_of(after);
+    if let Some(name) = tags_of(before)
         .iter()
-        .flat_map(|(field, _)| field.probe_keys().iter().chain(field.companion_keys()))
-        .copied()
-        .collect();
-    let kept = tag_names(after);
-    if let Some(lost) = tag_names(before)
-        .iter()
-        .find(|name| !kept.contains(*name) && !edited.contains(&name.as_str()))
+        .find(|(name, text)| !edited(name) && kept.get(*name) != Some(text))
+        .map(|(name, _)| name)
     {
-        return Err(Error::internal(format!("the tag {lost} would be lost")));
+        return Err(Error::internal(format!("the tag {name} would change")));
     }
     let pictures = |probe: &serde_json::Value| {
-        probe["streams"].as_array().map_or(0, |streams| {
-            streams
-                .iter()
-                .filter(|s| s["codec_type"] == "video")
-                .count()
-        })
+        let streams = probe["streams"].as_array().into_iter().flatten();
+        streams
+            .filter(|stream| stream["disposition"]["attached_pic"] == 1)
+            .count()
     };
     if pictures(after) != pictures(before) {
         return Err(Error::internal("the song's picture would be lost"));
     }
+    Ok(())
+}
+
+/// Refuse a remuxed copy that does not hold what the person typed.
+fn check_edits(after: &serde_json::Value, edits: &TagEdits) -> Result<()> {
     for (field, text) in edits {
         let written = tag_value(after, field.probe_keys()).unwrap_or_default();
         let holds = match field {
@@ -403,9 +397,9 @@ fn check_tags(
     Ok(())
 }
 
-/// The names of the tags a person or a program gave the song, without those a
-/// container writes about itself.
-fn tag_names(probe: &serde_json::Value) -> BTreeSet<String> {
+/// The tags a person or a program gave the song, without those a container
+/// writes about itself.
+fn tags_of(probe: &serde_json::Value) -> BTreeMap<String, &serde_json::Value> {
     const CONTAINER: [&str; 9] = [
         "encoder",
         "major_brand",
@@ -422,9 +416,9 @@ fn tag_names(probe: &serde_json::Value) -> BTreeSet<String> {
         .filter(|stream| stream["codec_type"] == "audio")
         .chain([&probe["format"]])
         .filter_map(|part| part["tags"].as_object())
-        .flat_map(serde_json::Map::keys)
-        .map(|name| name.to_lowercase())
-        .filter(|name| !CONTAINER.contains(&name.as_str()))
+        .flatten()
+        .map(|(name, text)| (name.to_lowercase(), text))
+        .filter(|(name, _)| !CONTAINER.contains(&name.as_str()))
         .collect()
 }
 

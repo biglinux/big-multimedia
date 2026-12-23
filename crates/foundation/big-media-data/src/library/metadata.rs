@@ -46,7 +46,7 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
     let title = tag_value(&probe, &["title"]);
     let artist = tag_value(&probe, &["artist", "album_artist"]);
     let album = tag_value(&probe, &["album"]);
-    let album_artist = tag_value(&probe, &["album_artist", "albumartist"]);
+    let album_artist = tag_value(&probe, &["album_artist", "albumartist", "album artist"]);
     let track_number = tag_value(&probe, &["track", "tracknumber"]).and_then(|s| parse_tag_i32(&s));
     let disc_number = tag_value(&probe, &["disc", "discnumber"]).and_then(|s| parse_tag_i32(&s));
     let year = tag_value(&probe, &["date", "year"]).and_then(|s| parse_year(&s));

@@ -174,7 +174,8 @@ impl EditRows {
                 TagField::Date => i18n("Type a year, such as 1975, or a date, such as 1975-10-31"),
                 _ => i18n("Type a number, such as 3, or 3/12"),
             };
-            row.set_tooltip_text(refused.then_some(hint.as_str()));
+            // In the title, where touch and a screen reader find it too.
+            row.set_title(&if refused { hint } else { field_title(field) });
             if refused {
                 row.add_css_class("error");
                 row.update_state(&[gtk::accessible::State::Invalid(

@@ -271,10 +271,7 @@ impl AudioShell {
             move |written| {
                 let _ = input.send(match written {
                     Ok(None) => return,
-                    Ok(Some(track)) => AudioShellInput::TagsWritten {
-                        track_id,
-                        track: Box::new(track),
-                    },
+                    Ok(Some(track)) => AudioShellInput::TagsWritten(Box::new(track)),
                     Err(error) => {
                         log::warn!("tag write failed: {error}");
                         AudioShellInput::Notify(i18n(
@@ -284,28 +281,6 @@ impl AudioShell {
                 });
             },
         );
-    }
-
-    /// Patch any in-memory queue rows of `track_id` with the tags in `written`.
-    pub(super) fn apply_written_tags(&mut self, track_id: i64, written: &Track) {
-        let mut changed = false;
-        for track in self.queue.tracks_mut() {
-            if track.id != track_id {
-                continue;
-            }
-            track.title.clone_from(&written.title);
-            track.artist.clone_from(&written.artist);
-            track.album.clone_from(&written.album);
-            track.album_artist.clone_from(&written.album_artist);
-            track.genre.clone_from(&written.genre);
-            track.track_number = written.track_number;
-            track.disc_number = written.disc_number;
-            track.year = written.year;
-            changed = true;
-        }
-        if changed {
-            self.sync_queue_to_panels();
-        }
     }
 
     /// Create a playlist from the current queue tracks.

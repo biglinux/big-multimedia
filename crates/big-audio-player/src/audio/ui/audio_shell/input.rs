@@ -117,13 +117,9 @@ pub enum AudioShellInput {
     PlaylistReadFailed,
     /// Reload playlist dialog data after any playlist DB change.
     RefreshPlaylists,
-    /// Edited tags were written to file + DB → patch the queue + rebuild tree.
-    TagsWritten {
-        /// Track DB id.
-        track_id: i64,
-        /// What the file holds after the edit.
-        track: Box<Track>,
-    },
+    /// Edited tags were written to the file and the library: what the file
+    /// holds now.
+    TagsWritten(Box<Track>),
     /// MusicBrainz metadata resolved for the currently open tag editor.
     MusicBrainzLookupResolved {
         /// Track DB id the lookup was requested for.
