@@ -106,7 +106,9 @@ pub(crate) fn remove_from_queue(state: &Rc<BrowserState>, path: &str) {
             return;
         };
         if state.focus_in_view() {
-            state.refocus.set(u32::try_from(pos).ok().map(Refocus::Row));
+            state
+                .refocus
+                .replace(u32::try_from(pos).ok().map(Refocus::Row));
         }
         queue.remove(pos)
     };

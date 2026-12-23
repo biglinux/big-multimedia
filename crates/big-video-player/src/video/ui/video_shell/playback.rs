@@ -220,6 +220,9 @@ impl VideoShell {
                         self.leave_edit();
                     }
                     self.reveal_pending_welcome();
+                    if let Some(root) = root {
+                        root.set_title(Some(&i18n("Big Video Player")));
+                    }
                 }
             }
             PlayerEvent::EndFile(reason) => {
@@ -562,6 +565,10 @@ impl VideoShell {
             VideoBrowserSidebarOutput::PlayNext { path, now } => self.play_next(path, now),
             VideoBrowserSidebarOutput::MoveEntry { path, to } => self.move_entry(&path, to),
             VideoBrowserSidebarOutput::ShowTab(mode) => self.show_sidebar_mode(mode),
+            VideoBrowserSidebarOutput::TurnedTo(mode) => {
+                self.sidebar_mode.set(mode);
+                self.press_sidebar_button(self.playlist_panel.shows().then_some(mode));
+            }
             VideoBrowserSidebarOutput::RemoveEntry(path) => self.remove_playlist_entry(&path),
             VideoBrowserSidebarOutput::Clear => {
                 if let Some(mpv) = self.mpv.borrow().as_ref() {

@@ -15,7 +15,7 @@ use big_media_engines::media_files::extension;
 use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
 use big_os_kit::file_io::rename_no_replace;
 
-use super::{BrowserState, VideoBrowserSidebarOutput};
+use super::{BrowserState, Refocus, VideoBrowserSidebarOutput};
 use crate::i18n::{i18n, ni18n};
 use crate::media::playlist;
 
@@ -232,6 +232,10 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
                                 big_media_engines::url::path_text(&old).into_owned(),
                                 big_media_engines::url::path_text(&dest).into_owned(),
                             );
+                            // The prompt has the keyboard until it closes.
+                            state
+                                .refocus
+                                .replace(Some(Refocus::File(renamed.1.clone())));
                             let _ = state
                                 .sender
                                 .output(VideoBrowserSidebarOutput::Renamed(vec![renamed]));

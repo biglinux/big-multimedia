@@ -528,6 +528,10 @@ impl AspectSnap {
         }
         let (w, h) = self.chosen.get();
         let (target_w, target_h) = aspect_snap_target(w, h, self.aspect.get()).unwrap_or((w, h));
+        // The window never gets smaller than its content: asked to, it would
+        // answer with another size, which reads as one the person chose.
+        let target_w = target_w.max(window.measure(gtk::Orientation::Horizontal, -1).0);
+        let target_h = target_h.max(window.measure(gtk::Orientation::Vertical, target_w).0);
         self.fitted.set((target_w, target_h));
         if size == (target_w, target_h) {
             return;

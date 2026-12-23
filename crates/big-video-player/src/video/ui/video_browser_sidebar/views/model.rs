@@ -154,6 +154,35 @@ pub(super) fn finish_list_view(
     )
 }
 
+/// Space on a focused row plays or pauses, and marks the row while videos are
+/// being chosen. GTK would only select the row, which shows nothing here.
+fn space_on_rows(state: &Rc<BrowserState>) -> gtk::EventControllerKey {
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let state = Rc::downgrade(state);
+    keys.connect_key_pressed(move |keys, key, _, modifiers| {
+        let row = keys
+            .widget()
+            .and_then(|view| view.focus_child())
+            .filter(gtk::Widget::has_focus);
+        let (Some(row), Some(state)) = (row, state.upgrade()) else {
+            return glib::Propagation::Proceed;
+        };
+        if !matches!(key, gtk::gdk::Key::space | gtk::gdk::Key::KP_Space)
+            || modifiers.intersects(gtk::accelerator_get_default_mod_mask())
+        {
+            return glib::Propagation::Proceed;
+        }
+        if state.select_mode.get() {
+            row.activate();
+        } else {
+            let _ = row.activate_action("win.play-pause", None);
+        }
+        glib::Propagation::Stop
+    });
+    keys
+}
+
 /// Wire a selection model + scroll-to-current onto a freshly built view, and
 /// record the store + folder offset on the shared state.
 pub(super) fn finish_view<V: IsA<gtk::Widget>>(
@@ -171,6 +200,7 @@ pub(super) fn finish_view<V: IsA<gtk::Widget>>(
         .view
         .replace(Some(view.upcast_ref::<gtk::Widget>().downgrade()));
     state.folder_entry_count.set(folder_count);
+    view.add_controller(space_on_rows(state));
 
     let scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -185,6 +215,7 @@ pub(super) fn finish_view<V: IsA<gtk::Widget>>(
     let selection = selection.clone();
     let state_weak = Rc::downgrade(state);
     let refocus = state.refocus.take();
+    let view_weak = view.downgrade();
     let show_current = move || {
         let Some(state) = state_weak.upgrade() else {
             return;
@@ -198,11 +229,22 @@ pub(super) fn finish_view<V: IsA<gtk::Widget>>(
         }
         let target = match refocus {
             Some(Refocus::Row(row)) => Some((folder_count + row).min(n_items.saturating_sub(1))),
+            Some(Refocus::File(ref path)) => store
+                .iter::<glib::BoxedAnyObject>()
+                .flatten()
+                .position(|row| row.borrow::<PlaylistEntry>().path == *path)
+                .and_then(|row| u32::try_from(row).ok()),
             Some(Refocus::List) => current.or(Some(0)),
             None => current,
         };
         if let Some(target) = target {
-            glib::timeout_add_local_once(Duration::from_millis(100), move || scroll_to(target));
+            glib::timeout_add_local_once(Duration::from_millis(100), move || {
+                scroll_to(target);
+                // Scrolling only names the row; the keyboard may be elsewhere.
+                if let Some(view) = view_weak.upgrade().filter(|_| refocus.is_some()) {
+                    view.grab_focus();
+                }
+            });
         }
     };
     // A list scrolled before it is ever shown keeps that estimated layout:

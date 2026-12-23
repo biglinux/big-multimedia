@@ -116,6 +116,8 @@ pub enum VideoBrowserSidebarOutput {
     /// Show the other tab ("Choose From a Folder" on an empty playlist): the
     /// shell keeps its header buttons in step.
     ShowTab(SidebarMode),
+    /// What was opened chose this tab, whether or not the panel shows.
+    TurnedTo(SidebarMode),
     /// The playlist row for `path` was moved to position `to` (dragged, or
     /// Alt+Up/Down): the queue already shows it there.
     MoveEntry { path: String, to: usize },
@@ -141,12 +143,14 @@ pub enum VideoBrowserSidebarOutput {
 
 /// Where the keyboard goes once the list is built again, when the old one
 /// had it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Debug)]
 enum Refocus {
     /// The playing video, or the first row.
     List,
     /// The video at this position, or the last one before it.
     Row(u32),
+    /// The video with this path.
+    File(String),
 }
 
 /// Shared browser state, held in an `Rc` so the builder free-functions and
@@ -183,7 +187,7 @@ pub(crate) struct BrowserState {
     store: RefCell<Option<gio::ListStore>>,
     /// The active view, whose bound rows are repainted in place.
     view: RefCell<Option<glib::WeakRef<gtk::Widget>>>,
-    refocus: Cell<Option<Refocus>>,
+    refocus: RefCell<Option<Refocus>>,
     /// Number of leading folder rows (offset from `pos` to the store index).
     folder_entry_count: Cell<u32>,
     /// Wrapping counter bumped on each folder navigation to cancel in-flight scans.
@@ -435,8 +439,8 @@ impl BrowserState {
     /// Remember, before the widgets of `container` go away, that the keyboard
     /// was in them: GTK would give it to the first button left.
     fn keep_focus(&self, container: &gtk::Box) {
-        if self.refocus.get().is_none() && container.focus_child().is_some() {
-            self.refocus.set(Some(Refocus::List));
+        if self.refocus.borrow().is_none() && container.focus_child().is_some() {
+            self.refocus.replace(Some(Refocus::List));
         }
     }
 
@@ -465,7 +469,7 @@ impl BrowserState {
                     .and_then(|root| root.focus())
                     .is_none_or(|focus| !focus.is_ancestor(&container));
                 if (lost || self.refocus.take().is_some()) && container.is_mapped() {
-                    self.refocus.set(None);
+                    self.refocus.replace(None);
                     search_entry.grab_focus();
                 }
             }
@@ -597,6 +601,15 @@ impl BrowserState {
         }
     }
 
+    /// Take `mode` for the next rebuild, a turn the header buttons did not ask
+    /// for.
+    fn turn_to(&self, mode: SidebarMode) {
+        self.mode.set(mode);
+        let _ = self
+            .sender
+            .output(VideoBrowserSidebarOutput::TurnedTo(mode));
+    }
+
     /// Switch the active mode and rebuild (no-op if already in it).
     fn switch_mode(self: &Rc<Self>, mode: SidebarMode) {
         if self.mode.get() != mode {
@@ -680,7 +693,7 @@ impl Component for VideoBrowserSidebar {
             prev_pos: Cell::new(-1),
             store: RefCell::new(None),
             view: RefCell::new(None),
-            refocus: Cell::new(None),
+            refocus: RefCell::new(None),
             folder_entry_count: Cell::new(0),
             scan_generation: Cell::new(0),
             truncated_total: Cell::new(None),
@@ -724,7 +737,7 @@ impl Component for VideoBrowserSidebar {
                     self.state.entries.replace(paths);
                     self.state.subfolders.replace(Vec::new());
                     self.state.truncated_total.set(None);
-                    self.state.mode.set(SidebarMode::Files);
+                    self.state.turn_to(SidebarMode::Files);
                     self.state.recompute_pos();
                     self.state.rebuild();
                     // Enumerate sub-folders off-thread, then re-run the listing
@@ -732,7 +745,7 @@ impl Component for VideoBrowserSidebar {
                     // the browse context without blocking the loop on `read_dir`).
                     self.state.refresh_subfolders();
                 } else {
-                    self.state.mode.set(SidebarMode::Playlist);
+                    self.state.turn_to(SidebarMode::Playlist);
                     self.state.recompute_pos();
                     self.state.rebuild();
                 }
