@@ -11,6 +11,8 @@ impl AudioShell {
         let tv = self.tv.attached().is_some();
         match event {
             // Radio streams never auto-advance the music queue.
+            // Moving on would take the song away from the cuts being marked.
+            PlayerEvent::EndFile(EndReason::Eof) if self.trim_active => self.hold_trimmed_end(),
             PlayerEvent::EndFile(EndReason::Eof) if !self.is_stream => {
                 if self.step_forward() {
                     self.play_current();
@@ -170,11 +172,7 @@ impl AudioShell {
                     self.mpv.as_ref().is_some_and(|mpv| mpv.is_seekable()),
                     Ordering::Relaxed,
                 );
-                if self.trim_active {
-                    self.exit_trim_mode();
-                }
-                self.trim.emit(TrimBarInput::ClearSegments);
-                self.trim_ranges.clear();
+                self.show_trimmed_file();
                 self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
                 self.sync_now_playing();
                 if !self.is_stream {

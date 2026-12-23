@@ -292,3 +292,68 @@ fn failed_recording_says_so() {
     std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700)).unwrap();
     assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0);
 }
+
+/// Guards: regression: the end of the song, or moving to another, dropped the
+/// marked cuts.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn cuts_stay_with_their_song() {
+    let dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav"].map(|name| song(dir.path(), name, 3));
+    let journey = Journey::open();
+    journey.play(&songs);
+    journey.send(AudioShellInput::ShowTrimExport);
+    // The last cut reaches the end of the song.
+    let cuts = [(0.5, 1.0), (2.0, 3.0)];
+    for mark in cuts.iter().flat_map(|&(start, end)| [start, end]) {
+        journey.shell(|shell| {
+            shell.trim.emit(TrimBarInput::SetPlayhead(mark));
+            shell.trim.emit(TrimBarInput::MarkHere);
+        });
+    }
+    journey.wait("cuts marked", |shell| shell.trim_ranges == cuts);
+
+    journey.wait("the end held", |shell| {
+        shell.mpv.as_ref().unwrap().is_at_end() && !shell.is_playing
+    });
+    let trims_first = |shell: &AudioShell| shell.current_file == songs[0] && shell.trim_active;
+    assert!(journey.shell(trims_first));
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::PlayPause));
+    journey.wait("played again from the start", |shell| {
+        let mpv = shell.mpv.as_ref().unwrap();
+        shell.is_playing && (0.1..1.0).contains(&mpv.get_position())
+    });
+
+    journey.send(AudioShellInput::Trim(TrimBarOutput::PlaySelection(true)));
+    let mut loops = 0;
+    let mut last = 0.0;
+    let end = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < end {
+        journey.settle(Duration::from_millis(20));
+        let position = journey.shell(|shell| shell.mpv.as_ref().unwrap().get_position());
+        loops += usize::from(position < last - 0.5);
+        last = position;
+        assert!(journey.shell(trims_first));
+    }
+    assert!(loops >= 2, "{loops} loops of 1.5 s of cuts in 5 s");
+    journey.send(AudioShellInput::Trim(TrimBarOutput::PlaySelection(false)));
+
+    let next_ways = [
+        AudioShellInput::Playback(AudioPlaybackBarOutput::Next),
+        AudioShellInput::MprisCommand(MprisCommand::Next),
+        AudioShellInput::Playlist(PlaylistPanelOutput::JumpTo { index: 1 }),
+    ];
+    for next in next_ways {
+        let way = format!("{next:?}");
+        journey.send(next);
+        journey.wait_loaded(&songs[1]);
+        journey.wait("the other song has none", |shell| {
+            shell.trim_ranges.is_empty()
+        });
+        journey.send(AudioShellInput::Playback(AudioPlaybackBarOutput::Previous));
+        journey.wait_loaded(&songs[0]);
+        journey.wait(&format!("cuts back after {way}"), |shell| {
+            shell.trim_active && shell.trim_ranges == cuts
+        });
+    }
+}

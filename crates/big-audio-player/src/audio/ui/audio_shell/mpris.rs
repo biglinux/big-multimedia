@@ -83,7 +83,11 @@ impl AudioShell {
                         self.play_current();
                     }
                 } else if let Some(mpv) = &self.mpv {
-                    if matches!(command, MprisCommand::PlayPause) {
+                    // Trim mode waits at the end of the song.
+                    if mpv.is_at_end() {
+                        mpv.seek_absolute(0.0);
+                        mpv.play();
+                    } else if matches!(command, MprisCommand::PlayPause) {
                         mpv.toggle_pause();
                     } else {
                         mpv.play();

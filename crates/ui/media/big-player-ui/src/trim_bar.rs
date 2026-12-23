@@ -13,6 +13,8 @@ use big_media_components::time;
 use big_media_data::i18n::i18n;
 use big_media_widgets::input::button_content::{BigButtonContentSpec, build_button};
 
+use std::collections::HashMap;
+
 use crate::cut_list::{Cut, CutList};
 
 /// The words of a [`TrimBar`], in the player's language.
@@ -69,6 +71,9 @@ pub struct TrimBarInit {
 /// Messages into [`TrimBar`].
 #[derive(Debug)]
 pub enum TrimBarInput {
+    /// Show the cuts of this file and keep those of the one it replaces for
+    /// when it is shown again.
+    ShowFile(String),
     /// Set current media duration.
     SetDuration(f64),
     /// Set live playhead time.
@@ -120,7 +125,11 @@ pub enum TrimBarOutput {
 /// Relm4 trim controls row.
 pub struct TrimBar {
     labels: TrimBarLabels,
+    /// The file `cuts` belong to.
+    file: String,
     cuts: CutList,
+    /// The marks of the files shown before, lost when the program ends.
+    other_files: HashMap<String, CutList>,
     playhead: f64,
     segments_strip: gtk::Box,
     segments_scroll: gtk::ScrolledWindow,
@@ -131,6 +140,19 @@ pub struct TrimBar {
 }
 
 impl TrimBar {
+    fn show_file(&mut self, file: String) {
+        if file == self.file {
+            return;
+        }
+        let cuts = self.other_files.remove(&file).unwrap_or_default();
+        let left = std::mem::replace(&mut self.cuts, cuts);
+        let left_file = std::mem::replace(&mut self.file, file);
+        if !left.cuts().is_empty() || left.pending().is_some() {
+            self.other_files.insert(left_file, left);
+        }
+        self.play_selection_button.set_active(false);
+    }
+
     fn refresh(&self, sender: &ComponentSender<Self>) {
         while let Some(child) = self.segments_strip.first_child() {
             self.segments_strip.remove(&child);
@@ -298,7 +320,9 @@ impl Component for TrimBar {
 
         let model = Self {
             labels,
+            file: String::new(),
             cuts: CutList::default(),
+            other_files: HashMap::new(),
             playhead: 0.0,
             segments_strip,
             segments_scroll,
@@ -314,6 +338,7 @@ impl Component for TrimBar {
 
     fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
+            TrimBarInput::ShowFile(file) => self.show_file(file),
             TrimBarInput::SetDuration(duration) => {
                 self.cuts.set_duration(duration);
             }
