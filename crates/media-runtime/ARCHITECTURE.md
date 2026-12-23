@@ -61,7 +61,6 @@ compositor gets an activation token and raises their window.
 |---|---|
 | `player/thumbnail.rs`, `media/thumbnail.rs` | `ffmpeg`, `ffprobe` |
 | `media/metadata_cache/` | `ffprobe`, through `big_media_data::media_probe` |
-| `media/playlist_scan/scan.rs` | `fd`, with a walker of its own when `fd` is missing |
 | `converter_handoff.rs` | `big-{video,audio}-converter-gui` |
 
 Program names are fixed strings. User paths are passed as separate argv
