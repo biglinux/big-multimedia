@@ -121,22 +121,20 @@ impl AudioShell {
         }
     }
 
-    /// Stop monitoring a watch folder, preserving its tracks, then refresh.
-    pub(super) fn remove_watch_folder(&self, id: i64, sender: &ComponentSender<Self>) {
+    /// Stop monitoring a watch folder, preserving its tracks, and tell the
+    /// folder manager how it went.
+    pub(super) fn remove_watch_folder(&self, id: i64) {
+        let panel = self.library.sender().clone();
         let Some(db) = self.writer() else {
+            panel.emit(LibraryPanelInput::WatchFolderRemoved { id, removed: false });
             return;
         };
-        let input = sender.input_sender().clone();
-        glib::spawn_future_local(async move {
-            let complete = matches!(
-                gio::spawn_blocking(move || {
-                    library_scan_engine::remove_watch_folder_blocking(&db, id)
-                })
-                .await,
-                Ok(true)
-            );
-            let _ = input.send(AudioShellInput::ScanFinished(complete));
-        });
+        spawn_blocking_result(
+            move || library_scan_engine::remove_watch_folder_blocking(&db, id),
+            move |removed| {
+                let _ = panel.send(LibraryPanelInput::WatchFolderRemoved { id, removed });
+            },
+        );
     }
 
     /// Scan every watched folder, or show the scan that already runs.

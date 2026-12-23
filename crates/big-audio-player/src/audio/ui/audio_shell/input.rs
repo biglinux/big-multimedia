@@ -72,8 +72,6 @@ pub enum AudioShellInput {
     ViewTabChanged(String),
     /// Saved radio stations resolved (async DB result) → push to the radio panel.
     RadioStationsResolved(Vec<RadioStation>),
-    /// A folder scan finished → rebuild the library tree + playlist dialog data.
-    ScanFinished(bool),
     /// A bounded, cancellable import finished (earlier commits are preserved).
     LibraryScanFinished(Arc<library_scan_engine::ScanControl>),
     /// Dropped/opened paths resolved to tracks (async DB result) → insert

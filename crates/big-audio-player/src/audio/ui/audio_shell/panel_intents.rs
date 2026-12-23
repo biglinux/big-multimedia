@@ -66,7 +66,7 @@ impl AudioShell {
                 }
             }
             LibraryPanelOutput::ScanNow => self.scan_all_watch_folders(sender),
-            LibraryPanelOutput::RemoveWatchFolder { id } => self.remove_watch_folder(id, sender),
+            LibraryPanelOutput::RemoveWatchFolder { id } => self.remove_watch_folder(id),
             LibraryPanelOutput::WriteTags {
                 track_id,
                 file_path,

@@ -125,18 +125,6 @@ impl AudioShell {
             AudioShellInput::LibraryScanFinished(control) => {
                 self.library_scan_finished(&control, &sender);
             }
-            AudioShellInput::ScanFinished(complete) => {
-                let status = if complete {
-                    String::new()
-                } else {
-                    i18n(
-                        "The operation was incomplete. Imported tracks were kept; check the folder and try again.",
-                    )
-                };
-                self.set_bar_status(status);
-                self.rebuild_library_tree(&sender);
-                self.refresh_playlist_dialog_entries(&sender);
-            }
             AudioShellInput::Player(event) => self.handle_player_event(event, &sender),
             AudioShellInput::DroppedResolved { insert_pos, tracks } => {
                 // A drop among podcast episodes goes to the end of the music

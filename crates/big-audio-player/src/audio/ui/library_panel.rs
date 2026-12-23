@@ -51,6 +51,13 @@ pub enum LibraryPanelInput {
     },
     /// Open the watch-folder manager (shell resolved the folder list).
     ShowManageFolders(Vec<WatchFolder>),
+    /// A removal asked in the watch-folder manager ended.
+    WatchFolderRemoved {
+        /// Folder DB id.
+        id: i64,
+        /// False when the folder is still watched.
+        removed: bool,
+    },
     /// Whether the queue shows the first-run welcome, which then speaks for
     /// an empty library too.
     SetWelcomeShown(bool),
@@ -146,6 +153,8 @@ pub struct LibraryPanel {
     /// Weak handle to the currently open tag editor, used for async lookup
     /// results.
     tag_editor: Rc<RefCell<Option<library_tag_editor::TagEditorHandle>>>,
+    /// The folder list of the watch-folder manager opened last.
+    pub(super) watch_folders: Option<library_io::WatchFolderList>,
 }
 
 impl Component for LibraryPanel {
@@ -219,6 +228,7 @@ impl Component for LibraryPanel {
             welcome_shown: false,
             failed_to_open: false,
             tag_editor: Rc::new(RefCell::new(None)),
+            watch_folders: None,
         };
         ComponentParts { model, widgets: () }
     }
@@ -266,7 +276,13 @@ impl Component for LibraryPanel {
             }
             LibraryPanelInput::ShowManageFolders(folders) => {
                 if let Some(win) = parent.as_ref() {
-                    library_io::show_manage_folders(win, &folders, &sender);
+                    self.watch_folders =
+                        Some(library_io::show_manage_folders(win, &folders, &sender));
+                }
+            }
+            LibraryPanelInput::WatchFolderRemoved { id, removed } => {
+                if let Some(folders) = &self.watch_folders {
+                    folders.removal_ended(id, removed);
                 }
             }
         }
