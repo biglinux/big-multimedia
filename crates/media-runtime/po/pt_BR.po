@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:29-0300\n"
+"POT-Creation-Date: 2026-12-23 10:41-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2386,12 +2386,22 @@ msgstr ""
 "Desbloqueie seu chaveiro e recarregue os canais."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "No providers configured. Click “Manage…” to add one."
-msgstr "Nenhum provedor configurado. Clique em “Organizar…” para adicionar um."
-
-#: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "Mostrando os canais salvos; atualizando…"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid ""
+"Your list of providers could not be read, and providers you add now will not "
+"be saved. Repair or delete the file iptv-providers.toml, then restart the "
+"player."
+msgstr ""
+"Não foi possível ler sua lista de provedores, e os que você adicionar agora "
+"não serão salvos. Conserte ou apague o arquivo iptv-providers.toml e "
+"reinicie o reprodutor."
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "No providers configured. Click “Manage…” to add one."
+msgstr "Nenhum provedor configurado. Clique em “Organizar…” para adicionar um."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Reloading channels…"
@@ -2407,12 +2417,13 @@ msgid "Showing the first {} channels; the list has more."
 msgstr "Mostrando os primeiros {} canais; a lista tem mais."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid ""
-"Could not reach the provider. Check the address and your connection; a saved "
-"list stays on screen."
+msgid "The channels below are from an earlier list."
+msgstr "Os canais abaixo são de uma lista anterior."
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
-"Não foi possível alcançar o provedor. Confira o endereço e sua conexão; uma "
-"lista salva continua na tela."
+"Não foi possível alcançar o provedor. Confira o endereço e sua conexão."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -6024,8 +6035,24 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "Assinaturas de podcasts indisponíveis"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Connection error; try again"
-msgstr "Não foi possível conectar. Tente de novo."
+msgid "No Podcasts Found"
+msgstr "Nenhum podcast encontrado"
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, rust-format
+msgid "No podcast matches “{}”. Check the spelling or try another name."
+msgstr ""
+"Nenhum podcast corresponde a “{}”. Confira a grafia ou tente outro nome."
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+msgid "Could Not Search Podcasts"
+msgstr "Não foi possível buscar podcasts"
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+msgid ""
+"The podcast directory did not answer. Check your connection, then try again."
+msgstr ""
+"O diretório de podcasts não respondeu. Confira sua conexão e tente de novo."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -6223,6 +6250,33 @@ msgid "Flashback"
 msgstr "Flashback"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, rust-format
+msgid ""
+"No station in the directory matches “{}”. Check the spelling or try another "
+"name."
+msgstr ""
+"Nenhuma rádio do diretório corresponde a “{}”. Confira a grafia ou tente "
+"outro nome."
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "The station directory has no station of this genre."
+msgstr "O diretório de rádios não tem nenhuma rádio deste gênero."
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "No Stations Found"
+msgstr "Nenhuma rádio encontrada"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "Could Not Load Stations"
+msgstr "Não foi possível carregar as rádios"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid ""
+"The station directory did not answer. Check your connection, then try again."
+msgstr ""
+"O diretório de rádios não respondeu. Confira sua conexão e tente de novo."
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
 msgstr "Minhas rádios"
 
@@ -6311,6 +6365,10 @@ msgstr "Link da transmissão da rádio"
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Add"
 msgstr "Adicionar"
+
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+msgid "Try Again"
+msgstr "Tentar de novo"
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
@@ -6479,6 +6537,16 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Could not reach the provider. Check the address and your connection; a "
+#~ "saved list stays on screen."
+#~ msgstr ""
+#~ "Não foi possível alcançar o provedor. Confira o endereço e sua conexão; "
+#~ "uma lista salva continua na tela."
+
+#~ msgid "Connection error; try again"
+#~ msgstr "Não foi possível conectar. Tente de novo."
 
 #~ msgid ""
 #~ "Big Audio Converter opens with the sound to save. Converting there saves "

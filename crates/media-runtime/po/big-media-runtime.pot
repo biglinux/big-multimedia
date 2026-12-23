@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:29-0300\n"
+"POT-Creation-Date: 2026-12-23 10:41-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2299,11 +2299,18 @@ msgid ""
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "No providers configured. Click “Manage…” to add one."
+msgid "Showing cached channels, updating…"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Showing cached channels, updating…"
+msgid ""
+"Your list of providers could not be read, and providers you add now will not "
+"be saved. Repair or delete the file iptv-providers.toml, then restart the "
+"player."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "No providers configured. Click “Manage…” to add one."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -2320,9 +2327,11 @@ msgid "Showing the first {} channels; the list has more."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid ""
-"Could not reach the provider. Check the address and your connection; a saved "
-"list stays on screen."
+msgid "The channels below are from an earlier list."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
@@ -5801,7 +5810,21 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Connection error; try again"
+msgid "No Podcasts Found"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, rust-format
+msgid "No podcast matches “{}”. Check the spelling or try another name."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+msgid "Could Not Search Podcasts"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+msgid ""
+"The podcast directory did not answer. Check your connection, then try again."
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -5998,6 +6021,30 @@ msgid "Flashback"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, rust-format
+msgid ""
+"No station in the directory matches “{}”. Check the spelling or try another "
+"name."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "The station directory has no station of this genre."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "No Stations Found"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "Could Not Load Stations"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid ""
+"The station directory did not answer. Check your connection, then try again."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
 msgstr ""
 
@@ -6085,6 +6132,10 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Add"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+msgid "Try Again"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
