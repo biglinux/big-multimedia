@@ -12,6 +12,7 @@ fn shortcut_capture_labels() -> big_media_widgets::input::shortcut_capture::BigS
         i18n("Press the desired key combination…"),
         i18n("Waiting…"),
         i18n("Reset to Default"),
+        i18n("“{owner}” already uses this shortcut."),
     )
 }
 

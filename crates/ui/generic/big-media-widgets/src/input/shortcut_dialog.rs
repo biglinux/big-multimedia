@@ -5,15 +5,18 @@
 
 use adw::prelude::*;
 use big_media_app::keybindings::{
-    parse_custom, remove_custom_override, serialize_custom, set_custom_override,
+    lookup_shortcut, parse_custom, serialize_custom, set_custom_override,
 };
+use big_media_app_core::keybindings::canonical_accel;
 use relm4::gtk;
-use relm4::gtk::gdk;
-use std::{cell::RefCell, rc::Rc};
+use relm4::gtk::{gdk, glib};
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 use crate::layout::secondary_window::secondary_window;
 
-use super::shortcut_capture::{BigShortcutCaptureLabels, show_shortcut_capture_dialog};
+use super::shortcut_capture::{
+    BigShortcutCaptureHandlers, BigShortcutCaptureLabels, show_shortcut_capture_dialog,
+};
 
 const DEFAULT_WIDTH: i32 = 520;
 const DEFAULT_HEIGHT: i32 = 580;
@@ -259,6 +262,7 @@ impl BigShortcutDialog {
 /// component owns the rendered row activation and capture dialog lifecycle.
 /// After each reset or rebind, `on_serialized_changed` receives the full
 /// serialized custom-override string so apps can persist it in their settings.
+/// Keys that already reach another row's action are refused, naming it.
 /// The capture prompt is modal over the shortcuts window, so one opens at a time.
 pub fn connect_shortcut_dialog_rebinds<FK, FF, FS>(
     dialog: &BigShortcutDialog,
@@ -274,63 +278,119 @@ pub fn connect_shortcut_dialog_rebinds<FK, FF, FS>(
 {
     let overrides = Rc::new(RefCell::new(parse_custom(custom_value)));
     let parent_weak = dialog.window().downgrade();
+    let shortcuts: Rc<[ListedShortcut]> = dialog
+        .rows()
+        .iter()
+        .map(|row| ListedShortcut {
+            action_id: row.action_id.clone(),
+            title: row.title.clone(),
+            default_accel: row.default_accel.clone(),
+        })
+        .collect();
 
     for shortcut_row in dialog.rows() {
         let display_name = shortcut_row.title.clone();
         let action_id = shortcut_row.action_id.clone();
         let default_accel = shortcut_row.default_accel.clone();
-        let overrides_ref = overrides.clone();
+        let overrides = overrides.clone();
         let key_label = shortcut_row.key_label().clone();
         let labels = labels.clone();
         let key_to_binding = key_to_binding.clone();
         let format_binding = format_binding.clone();
         let on_serialized_changed = on_serialized_changed.clone();
         let parent_weak = parent_weak.clone();
+        let shortcuts = shortcuts.clone();
 
         shortcut_row.row().connect_activated(move |_| {
             let Some(parent) = parent_weak.upgrade() else {
                 return;
             };
 
-            let action_id_reset = action_id.clone();
-            let action_id_apply = action_id.clone();
-            let default_accel_reset = default_accel.clone();
-            let default_accel_apply = default_accel.clone();
-            let overrides_reset = overrides_ref.clone();
-            let overrides_apply = overrides_ref.clone();
-            let key_label_reset = key_label.clone();
-            let key_label_apply = key_label.clone();
-            let format_reset = format_binding.clone();
-            let format_apply = format_binding.clone();
-            let on_reset_changed = on_serialized_changed.clone();
-            let on_apply_changed = on_serialized_changed.clone();
+            let validate_binding = Rc::new(glib::clone!(
+                #[strong]
+                shortcuts,
+                #[strong]
+                overrides,
+                #[strong]
+                action_id,
+                #[strong(rename_to = conflict)]
+                labels.conflict,
+                move |binding: &str| {
+                    shortcut_using(&shortcuts, &overrides.borrow(), &action_id, binding)
+                        .map(|owner| conflict.replace("{owner}", &owner))
+                }
+            ));
+            let on_apply = glib::clone!(
+                #[strong]
+                overrides,
+                #[strong]
+                action_id,
+                #[strong]
+                default_accel,
+                #[strong]
+                key_label,
+                #[strong]
+                format_binding,
+                #[strong]
+                on_serialized_changed,
+                move |new_accel: String| {
+                    key_label.set_label(&format_binding(&new_accel));
+                    let mut overrides = overrides.borrow_mut();
+                    set_custom_override(
+                        &mut overrides,
+                        action_id.clone(),
+                        new_accel,
+                        &default_accel,
+                    );
+                    on_serialized_changed(serialize_custom(&overrides));
+                }
+            );
 
             show_shortcut_capture_dialog(
                 &parent,
                 &display_name,
                 labels.clone(),
-                key_to_binding.clone(),
-                format_binding.clone(),
-                move || {
-                    let mut overrides = overrides_reset.borrow_mut();
-                    remove_custom_override(&mut overrides, &action_id_reset);
-                    key_label_reset.set_label(&format_reset(&default_accel_reset));
-                    on_reset_changed(serialize_custom(&overrides));
-                },
-                move |new_accel| {
-                    key_label_apply.set_label(&format_apply(&new_accel));
-                    let mut overrides = overrides_apply.borrow_mut();
-                    set_custom_override(
-                        &mut overrides,
-                        action_id_apply.clone(),
-                        new_accel,
-                        &default_accel_apply,
-                    );
-                    on_apply_changed(serialize_custom(&overrides));
+                BigShortcutCaptureHandlers {
+                    key_to_binding: key_to_binding.clone(),
+                    format_binding: format_binding.clone(),
+                    default_binding: default_accel.clone(),
+                    validate_binding,
+                    on_apply,
                 },
             );
         });
     }
+}
+
+/// What the search for a taken key needs of each row; the rows themselves
+/// would hold the closures that keep this list.
+struct ListedShortcut {
+    action_id: String,
+    title: String,
+    default_accel: String,
+}
+
+/// The title of the shortcut other than `action_id` that pressing `binding`
+/// reaches, read as the players read a press.
+fn shortcut_using(
+    shortcuts: &[ListedShortcut],
+    overrides: &[(String, String)],
+    action_id: &str,
+    binding: &str,
+) -> Option<String> {
+    let (key, modifiers) = gtk::accelerator_parse(binding)?;
+    let others: HashMap<String, String> = shortcuts
+        .iter()
+        .filter(|shortcut| shortcut.action_id != action_id)
+        .map(|shortcut| {
+            let accel = overrides
+                .iter()
+                .find(|(action, _)| *action == shortcut.action_id)
+                .map_or(&shortcut.default_accel, |(_, accel)| accel);
+            (canonical_accel(accel), shortcut.title.clone())
+        })
+        .collect();
+    lookup_shortcut(&others, key, modifiers).map(str::to_owned)
 }
 
 /// Collect the `entries for category` entries derived from the supplied inputs.
@@ -412,6 +472,40 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
+    fn taken_keys_name_their_shortcut() {
+        gtk::init().expect("isolated GTK session");
+        let listed = |action_id: &str, title: &str, default_accel: &str| ListedShortcut {
+            action_id: action_id.to_string(),
+            title: title.to_string(),
+            default_accel: default_accel.to_string(),
+        };
+        let shortcuts = [
+            listed("next-track", "Next Track", "<Ctrl>Right"),
+            listed("show-equalizer", "Equalizer", "<Ctrl>e"),
+            listed("redo", "Redo", "<Ctrl><Shift>z"),
+            listed("playlist-next", "Next in Playlist", "greater"),
+        ];
+        let custom = parse_custom("redo=<Primary>y");
+        for (binding, owner) in [
+            ("<Ctrl>e", Some("Equalizer")),
+            // Caps Lock gives the capital letter; the players read both.
+            ("<Ctrl>E", Some("Equalizer")),
+            ("<Ctrl>y", Some("Redo")),
+            ("<Shift>greater", Some("Next in Playlist")),
+            ("<Ctrl><Shift>z", None),
+            ("<Ctrl>Right", None),
+            ("F8", None),
+        ] {
+            assert_eq!(
+                shortcut_using(&shortcuts, &custom, "next-track", binding).as_deref(),
+                owner,
+                "{binding}"
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
     #[expect(
         clippy::disallowed_methods,
         reason = "tests the dialog the owner builds"
@@ -431,7 +525,13 @@ mod tests {
         connect_shortcut_dialog_rebinds(
             &dialog,
             "",
-            BigShortcutCaptureLabels::new("Set Shortcut", "Press keys", "Waiting", "Reset"),
+            BigShortcutCaptureLabels::new(
+                "Set Shortcut",
+                "Press keys",
+                "Waiting",
+                "Reset",
+                "{owner}",
+            ),
             |_, _| String::new(),
             str::to_owned,
             |_| {},

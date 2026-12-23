@@ -11,12 +11,8 @@ use std::rc::Rc;
 
 use crate::layout::secondary_window::secondary_window;
 
-/// Big Shortcut Validator alias.
+/// Why a binding cannot be used, or `None` when it can.
 pub type BigShortcutValidator = dyn Fn(&str) -> Option<String>;
-
-fn no_shortcut_validation(_: &str) -> Option<String> {
-    None
-}
 
 /// Localized strings the shortcut capture dialog needs at build
 /// time.
@@ -31,6 +27,8 @@ pub struct BigShortcutCaptureLabels {
     pub waiting: String,
     /// Reset to default.
     pub reset_to_default: String,
+    /// Sentence naming the shortcut that already has the keys, with `{owner}`.
+    pub conflict: String,
 }
 
 impl BigShortcutCaptureLabels {
@@ -41,75 +39,47 @@ impl BigShortcutCaptureLabels {
         instruction: impl Into<String>,
         waiting: impl Into<String>,
         reset_to_default: impl Into<String>,
+        conflict: impl Into<String>,
     ) -> Self {
         Self {
             title: title.into(),
             instruction: instruction.into(),
             waiting: waiting.into(),
             reset_to_default: reset_to_default.into(),
+            conflict: conflict.into(),
         }
     }
 }
 
 /// Closure bag wiring the shortcut capture dialog to the host
 /// (binding formatting, validation, reset, apply).
-pub struct BigShortcutCaptureHandlers<FK, FF, FR, FA> {
+pub struct BigShortcutCaptureHandlers<FK, FF, FA> {
     /// Key to binding.
     pub key_to_binding: FK,
     /// Format binding.
     pub format_binding: FF,
-    /// Validate binding.
+    /// The binding that Reset to Default gives back.
+    pub default_binding: String,
+    /// Refuses a binding, the default one included, with the reason to show.
     pub validate_binding: Rc<BigShortcutValidator>,
-    /// On reset.
-    pub on_reset: FR,
-    /// On apply.
+    /// Takes the accepted binding, or the default one on Reset to Default.
     pub on_apply: FA,
 }
 
 /// Present the shortcut capture dialog surface.
-pub fn show_shortcut_capture_dialog<FK, FF, FR, FA>(
-    transient_for: &impl IsA<gtk::Window>,
-    display_name: &str,
-    labels: BigShortcutCaptureLabels,
-    key_to_binding: FK,
-    format_binding: FF,
-    on_reset: FR,
-    on_apply: FA,
-) where
-    FK: Fn(gdk::Key, gdk::ModifierType) -> String + 'static,
-    FF: Fn(&str) -> String + 'static,
-    FR: Fn() + 'static,
-    FA: Fn(String) + 'static,
-{
-    show_shortcut_capture_dialog_with_validator(
-        transient_for,
-        display_name,
-        labels,
-        BigShortcutCaptureHandlers {
-            key_to_binding,
-            format_binding,
-            validate_binding: Rc::new(no_shortcut_validation),
-            on_reset,
-            on_apply,
-        },
-    );
-}
-
-/// Present the shortcut capture dialog with validator surface.
 ///
 /// The keys shown apply through the button named by the title alone: Escape
 /// and closing the window leave the shortcut as it was. While the field that
 /// shows them has the focus it takes every key but Tab and Escape, so Space
 /// and Enter can be shortcuts too; Tab goes on to the buttons.
-pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
+pub fn show_shortcut_capture_dialog<FK, FF, FA>(
     transient_for: &impl IsA<gtk::Window>,
     display_name: &str,
     labels: BigShortcutCaptureLabels,
-    handlers: BigShortcutCaptureHandlers<FK, FF, FR, FA>,
+    handlers: BigShortcutCaptureHandlers<FK, FF, FA>,
 ) where
     FK: Fn(gdk::Key, gdk::ModifierType) -> String + 'static,
     FF: Fn(&str) -> String + 'static,
-    FR: Fn() + 'static,
     FA: Fn(String) + 'static,
 {
     let capture_dialog = secondary_window(|builder| {
@@ -126,6 +96,94 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
         adw::HeaderBar::builder(),
     ));
 
+    let CapturePrompt {
+        content,
+        key_field,
+        shown_binding,
+        refusal_reason,
+        reset_button,
+        set_button,
+    } = capture_prompt(display_name, &labels);
+    toolbar_view.set_content(Some(&content));
+    capture_dialog.set_content(Some(&toolbar_view));
+
+    let captured_binding: Rc<RefCell<Option<String>>> = Rc::new(RefCell::new(None));
+    let BigShortcutCaptureHandlers {
+        key_to_binding,
+        format_binding,
+        default_binding,
+        validate_binding,
+        on_apply,
+    } = handlers;
+    // Shows a binding, or the reason it is refused, and captures one it accepts.
+    let capture: Rc<dyn Fn(&gtk::Widget, String)> = Rc::new({
+        let captured_binding = captured_binding.clone();
+        let set_button = set_button.clone();
+        move |focus, binding| {
+            let shown = format_binding(&binding);
+            let refusal = validate_binding(&binding);
+            shown_binding.set_label(&shown);
+            refusal_reason.set_label(refusal.as_deref().unwrap_or_default());
+            refusal_reason.set_visible(refusal.is_some());
+            set_button.set_sensitive(refusal.is_none());
+            focus.announce(
+                refusal.as_deref().unwrap_or(&shown),
+                gtk::AccessibleAnnouncementPriority::Medium,
+            );
+            *captured_binding.borrow_mut() = refusal.is_none().then_some(binding);
+        }
+    });
+
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed({
+        let capture = capture.clone();
+        move |keys, keyval, _keycode, state| {
+            if is_modifier_key(keyval) || leaves_the_field(keyval, state) {
+                return glib::Propagation::Proceed;
+            }
+            if let Some(field) = keys.widget() {
+                capture(&field, key_to_binding(keyval, state));
+            }
+            glib::Propagation::Stop
+        }
+    });
+    key_field.add_controller(keys);
+
+    let dialog_weak = capture_dialog.downgrade();
+    let apply_captured = Rc::new(move || {
+        let Some(binding) = captured_binding.take() else {
+            return;
+        };
+        on_apply(binding);
+        if let Some(dialog) = dialog_weak.upgrade() {
+            dialog.close();
+        }
+    });
+    reset_button.connect_clicked({
+        let apply_captured = apply_captured.clone();
+        move |button| {
+            // Another action may have taken the default keys since.
+            capture(button.upcast_ref(), default_binding.clone());
+            apply_captured();
+        }
+    });
+    set_button.connect_clicked(move |_| apply_captured());
+
+    gtk::prelude::GtkWindowExt::set_focus(&capture_dialog, Some(&key_field));
+    capture_dialog.present();
+}
+
+/// What the prompt shows: the field that takes the keys and the two buttons.
+struct CapturePrompt {
+    content: gtk::Box,
+    key_field: adw::Bin,
+    shown_binding: gtk::Label,
+    refusal_reason: gtk::Label,
+    reset_button: gtk::Button,
+    set_button: gtk::Button,
+}
+
+fn capture_prompt(display_name: &str, labels: &BigShortcutCaptureLabels) -> CapturePrompt {
     let content = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(16)
@@ -145,21 +203,21 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
     instruction.add_css_class("dim-label");
     content.append(&instruction);
 
-    let current_display = gtk::Label::builder().label(&labels.waiting).build();
-    current_display.add_css_class("monospace");
-    current_display.add_css_class("title-2");
+    let shown_binding = gtk::Label::builder().label(&labels.waiting).build();
+    shown_binding.add_css_class("monospace");
+    shown_binding.add_css_class("title-2");
     // GtkLabel refuses the focus unless its text can be selected.
     let key_field = adw::Bin::builder()
-        .child(&current_display)
+        .child(&shown_binding)
         .focusable(true)
         .accessible_role(gtk::AccessibleRole::Group)
         .build();
     key_field.update_property(&[gtk::accessible::Property::Label(&labels.instruction)]);
     content.append(&key_field);
 
-    let validation_label = gtk::Label::builder().visible(false).wrap(true).build();
-    validation_label.add_css_class("error");
-    content.append(&validation_label);
+    let refusal_reason = gtk::Label::builder().visible(false).wrap(true).build();
+    refusal_reason.add_css_class("error");
+    content.append(&refusal_reason);
 
     let button_box = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
@@ -179,67 +237,14 @@ pub fn show_shortcut_capture_dialog_with_validator<FK, FF, FR, FA>(
     button_box.append(&set_button);
     content.append(&button_box);
 
-    toolbar_view.set_content(Some(&content));
-    capture_dialog.set_content(Some(&toolbar_view));
-
-    let captured_binding: Rc<RefCell<Option<String>>> = Rc::new(RefCell::new(None));
-    let BigShortcutCaptureHandlers {
-        key_to_binding,
-        format_binding,
-        validate_binding,
-        on_reset,
-        on_apply,
-    } = handlers;
-
-    let keys = gtk::EventControllerKey::new();
-    keys.connect_key_pressed({
-        let captured_binding = captured_binding.clone();
-        let set_button = set_button.clone();
-        move |keys, keyval, _keycode, state| {
-            if is_modifier_key(keyval) || leaves_the_field(keyval, state) {
-                return glib::Propagation::Proceed;
-            }
-            let binding = key_to_binding(keyval, state);
-            let shown = format_binding(&binding);
-            current_display.set_label(&shown);
-            // A refused key is shown with the reason but never applied.
-            let refusal = validate_binding(&binding);
-            validation_label.set_label(refusal.as_deref().unwrap_or_default());
-            validation_label.set_visible(refusal.is_some());
-            set_button.set_sensitive(refusal.is_none());
-            *captured_binding.borrow_mut() = refusal.is_none().then_some(binding);
-            if let Some(field) = keys.widget() {
-                field.announce(
-                    refusal.as_deref().unwrap_or(&shown),
-                    gtk::AccessibleAnnouncementPriority::Medium,
-                );
-            }
-            glib::Propagation::Stop
-        }
-    });
-    key_field.add_controller(keys);
-
-    let dialog_weak = capture_dialog.downgrade();
-    reset_button.connect_clicked({
-        let dialog_weak = dialog_weak.clone();
-        move |_| {
-            on_reset();
-            if let Some(dialog) = dialog_weak.upgrade() {
-                dialog.close();
-            }
-        }
-    });
-    set_button.connect_clicked(move |_| {
-        if let Some(binding) = captured_binding.take() {
-            on_apply(binding);
-        }
-        if let Some(dialog) = dialog_weak.upgrade() {
-            dialog.close();
-        }
-    });
-
-    gtk::prelude::GtkWindowExt::set_focus(&capture_dialog, Some(&key_field));
-    capture_dialog.present();
+    CapturePrompt {
+        content,
+        key_field,
+        shown_binding,
+        refusal_reason,
+        reset_button,
+        set_button,
+    }
 }
 
 /// Tab moves the focus and a bare Escape closes the window; neither is captured.
@@ -265,7 +270,8 @@ mod tests {
     use super::*;
     use gtk::glib::translate::IntoGlib;
 
-    /// The open prompt's window, its key field and its Set button.
+    /// The open prompt's window, its key field and its Set button. Its default
+    /// key, `e`, is taken.
     fn open_prompt(
         parent: &gtk::Window,
         applied: &Rc<RefCell<Vec<String>>>,
@@ -274,11 +280,20 @@ mod tests {
         show_shortcut_capture_dialog(
             parent,
             "Next Track",
-            BigShortcutCaptureLabels::new("Set Shortcut", "Press keys", "Waiting", "Reset"),
-            |key, _| key.name().unwrap_or_default().to_string(),
-            str::to_owned,
-            || {},
-            move |binding| applied.borrow_mut().push(binding),
+            BigShortcutCaptureLabels::new(
+                "Set Shortcut",
+                "Press keys",
+                "Waiting",
+                "Reset",
+                "{owner}",
+            ),
+            BigShortcutCaptureHandlers {
+                key_to_binding: |key: gdk::Key, _| key.name().unwrap_or_default().to_string(),
+                format_binding: str::to_owned,
+                default_binding: "e".to_string(),
+                validate_binding: Rc::new(|binding| (binding == "e").then(|| "taken".to_string())),
+                on_apply: move |binding| applied.borrow_mut().push(binding),
+            },
         );
         let window = gtk::Window::list_toplevels()
             .into_iter()
@@ -325,6 +340,28 @@ mod tests {
         press(&keys, gdk::Key::F8);
         set.emit_clicked();
         assert_eq!(*applied.borrow(), ["F8"]);
+        parent.destroy();
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn taken_keys_wait_for_others() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let parent = gtk::Window::new();
+        let applied = Rc::new(RefCell::new(Vec::new()));
+        let (window, keys, set) = open_prompt(&parent, &applied);
+
+        press(&keys, gdk::Key::F8);
+        press(&keys, gdk::Key::e);
+        assert!(!set.is_sensitive());
+        let reset = set.prev_sibling().and_downcast::<gtk::Button>();
+        reset.expect("the Reset button").emit_clicked();
+        assert!(window.is_visible(), "the refusal stays on screen");
+
+        press(&keys, gdk::Key::F9);
+        set.emit_clicked();
+        assert_eq!(*applied.borrow(), ["F9"]);
         parent.destroy();
     }
 
