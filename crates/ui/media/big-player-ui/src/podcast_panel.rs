@@ -74,6 +74,13 @@ pub enum PodcastPanelInput {
         /// Resolved title, or `None` when the feed could not be fetched.
         title: Option<String>,
     },
+    /// The feed at `url` loaded for playing, and names itself `title`.
+    FeedLoaded {
+        /// Feed URL.
+        url: String,
+        /// The title it carries.
+        title: String,
+    },
     /// Open the "add RSS feed" dialog.
     AddFeedDialog,
 }
@@ -356,6 +363,13 @@ impl Component for PodcastPanel {
                     self.failed_title_fetches.insert(url);
                 }
                 self.rebuild_list();
+            }
+            PodcastPanelInput::FeedLoaded { url, title } => {
+                if self.failed_title_fetches.remove(&url) {
+                    self.titles.insert(url.clone(), title.clone());
+                    self.rebuild_list();
+                    gio::spawn_blocking(move || cache_feed_title(&url, &title));
+                }
             }
             PodcastPanelInput::AddFeedDialog => present_add_feed_dialog(root, &sender),
         }

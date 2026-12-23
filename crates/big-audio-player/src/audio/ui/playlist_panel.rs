@@ -178,6 +178,8 @@ pub enum PlaylistPanelInput {
         playlist_name: String,
         /// The queue holds podcast episodes, not music.
         podcasts: bool,
+        /// The last [`PlaylistPanelOutput::MoveRows`] these tracks include.
+        moves: u64,
     },
     /// Incremental append (fast path; avoids a full `SetQueue`).
     AppendTracks(Vec<Track>),
@@ -248,11 +250,22 @@ pub enum PlaylistPanelOutput {
         /// Destination queue index.
         to: usize,
     },
-    /// The person sorted by a column header or moved the selected rows: the
-    /// shell gives the queue this order and records undo.
+    /// The person sorted by a column header: the shell gives the queue this
+    /// order and records undo.
     CommitOrder {
         /// The queue position of each row, in the new order.
         order: Vec<usize>,
+    },
+    /// The person moved the selected rows one place, and the list shows it
+    /// already. The shell gives the queue this order and answers with a
+    /// [`PlaylistPanelInput::SetQueue`] naming `number`.
+    MoveRows {
+        /// The queue position of each row, in the new order.
+        order: Vec<usize>,
+        /// How many such moves there have been, this one included.
+        number: u64,
+        /// It moves on the rows the last one moved, so both undo together.
+        continues: bool,
     },
     /// Persist a new rating for a library track.
     RateTrack {
@@ -368,6 +381,11 @@ pub struct PlaylistPanel {
     restoring: bool,
     /// A podcast feed is being fetched; the list shows loading instead.
     loading_episodes: bool,
+    /// Moves of the selected rows told to the shell. A queue that lacks one is
+    /// older than what the list shows.
+    moves: Cell<u64>,
+    /// The rows the last move left selected.
+    moved: RefCell<gtk::Bitset>,
     /// The main menu's queue actions: save, remove duplicates, clear.
     queue_actions: gio::SimpleActionGroup,
 }
@@ -401,9 +419,8 @@ impl PlaylistPanel {
     /// first, so the next press acts on the order the person sees.
     fn move_selected(&self, down: bool, sender: &ComponentSender<Self>) {
         let count = self.store.n_items();
-        let selected: Vec<bool> = (0..count)
-            .map(|row| self.selection.is_selected(row))
-            .collect();
+        let selection = self.selection.selection();
+        let selected: Vec<bool> = (0..count).map(|row| selection.contains(row)).collect();
         let Some(order) = moved_order(&selected, down) else {
             return;
         };
@@ -442,7 +459,14 @@ impl PlaylistPanel {
             view.scroll_to(cursor, gtk::ListScrollFlags::FOCUS);
         }
         view.scroll_to(edge, gtk::ListScrollFlags::NONE);
-        let _ = sender.output(PlaylistPanelOutput::CommitOrder { order });
+        let number = self.moves.get() + 1;
+        self.moves.set(number);
+        let continues = self.moved.replace(moved).equals(&selection);
+        let _ = sender.output(PlaylistPanelOutput::MoveRows {
+            order,
+            number,
+            continues,
+        });
     }
 
     /// Show `tracks`, replacing only the rows that differ, so GTK keeps the
@@ -775,6 +799,8 @@ impl Component for PlaylistPanel {
             podcasts: false,
             restoring: true,
             loading_episodes: false,
+            moves: Cell::new(0),
+            moved: RefCell::new(gtk::Bitset::new_empty()),
             queue_actions,
         };
         // Empty queue at boot → show loading until the shell pushes the saved
@@ -792,7 +818,12 @@ impl Component for PlaylistPanel {
                 current_idx,
                 playlist_name,
                 podcasts,
+                moves,
             } => {
+                // The shell answers each move, so the newer queue follows.
+                if moves < self.moves.get() {
+                    return;
+                }
                 self.playlist_name = playlist_name;
                 self.podcasts = podcasts;
                 let path_of = |identity: &Option<glib::Object>| {
@@ -1094,6 +1125,7 @@ mod tests {
                 current_idx: names.iter().position(|name| *name == playing),
                 playlist_name: String::new(),
                 podcasts: false,
+                moves: 0,
             });
             while glib::MainContext::default().iteration(false) {}
         };

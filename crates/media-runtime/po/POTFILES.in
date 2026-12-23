@@ -139,9 +139,11 @@ crates/ui/media/big-player-ui/src/appearance/video_colors.rs
 crates/ui/media/big-player-ui/src/audio_preferences.rs
 crates/ui/media/big-player-ui/src/browser_node.rs
 crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+crates/ui/media/big-player-ui/src/download/transfer.rs
 crates/ui/media/big-player-ui/src/download_panel.rs
 crates/ui/media/big-player-ui/src/file_browser.rs
 crates/ui/media/big-player-ui/src/lyrics_panel.rs
+crates/ui/media/big-player-ui/src/media_list.rs
 crates/ui/media/big-player-ui/src/playback_bar.rs
 crates/ui/media/big-player-ui/src/podcast_panel.rs
 crates/ui/media/big-player-ui/src/preferences_window.rs

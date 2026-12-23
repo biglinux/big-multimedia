@@ -512,9 +512,17 @@ impl AudioShell {
                 self.playlist
                     .emit(PlaylistPanelInput::LoadingEpisodes(true));
                 let input = sender.input_sender().clone();
+                let podcasts = self.podcast.sender().clone();
+                let feed_url = url.clone();
                 spawn_blocking_result(
-                    move || crate::library::podcast::load_feed(&url),
+                    move || crate::library::podcast::load_feed(&feed_url),
                     move |feed| {
+                        if let Ok(feed) = &feed {
+                            podcasts.emit(PodcastPanelInput::FeedLoaded {
+                                url,
+                                title: feed.title.clone(),
+                            });
+                        }
                         let _ = input.send(AudioShellInput::PodcastFeedResolved { request, feed });
                     },
                 );

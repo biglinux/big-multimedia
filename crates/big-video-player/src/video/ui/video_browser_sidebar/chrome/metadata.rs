@@ -145,8 +145,8 @@ pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
         .margin_bottom(4)
         .build();
 
-    let count_text = if state.unreadable.get() {
-        i18n("This folder could not be opened. Check its permissions.")
+    let count_text = if let Some(error) = state.unreadable.get() {
+        big_player_ui::media_list::unreadable_folder_text(error)
     } else if count == 0 {
         i18n("No videos in this folder")
     } else {

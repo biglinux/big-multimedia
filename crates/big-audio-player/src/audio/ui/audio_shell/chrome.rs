@@ -11,6 +11,7 @@ impl AudioShell {
             current_idx,
             playlist_name: self.current_playlist_name.clone(),
             podcasts: self.podcast_mode,
+            moves: self.queue_moves,
         });
         self.sync_now_playing();
     }
@@ -232,7 +233,13 @@ impl AudioShell {
         };
         let labels = BigMediaFileMetadataDialogLabels::translated(i18n);
         let mut spec = BigMediaFileMetadataDialogSpec::new(
-            big_media_engines::url::media_path(&track.file_path).into_owned(),
+            // The query of a stream's address may be its login.
+            big_media_engines::url::media_path(if is_stream_uri(&track.file_path) {
+                track.file_path.split(['?', '#']).next().unwrap_or_default()
+            } else {
+                &track.file_path
+            })
+            .into_owned(),
             labels,
         )
         .duration_secs(track.duration_secs);

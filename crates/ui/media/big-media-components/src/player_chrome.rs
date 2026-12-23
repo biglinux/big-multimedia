@@ -82,6 +82,9 @@ pub const SPEED_PRESETS: &[f64] = &[1.0, 1.25, 1.50, 1.75, 2.0];
 /// Cycled by clicking the voice button while popover is open.
 pub const VOICE_PRESETS: &[f64] = &[0.0, 50.0, 70.0, 80.0, 90.0, 100.0];
 
+/// Volume sliders built so far, which numbers the style class of the next.
+static VOLUME_SCALES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
 /// Trough gradient (accent → warning → error) wired internally; caller wires
 /// `value-changed` for mpv/settings/mute. `title` heads the popover and
 /// `scale_label` names its slider.
@@ -109,15 +112,22 @@ pub fn build_volume_popover(
         None,
     );
 
+    // Style sheets are display-wide, and a player has a slider for its own
+    // volume and one for the PC's: each colors only its own.
+    let trough_class = format!(
+        "volume-scale-{}",
+        VOLUME_SCALES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    );
+    scale.add_css_class(&trough_class);
     let trough = big_gtk_kit::css::provider();
     let initial_color = volume_trough_color(initial_volume_percent, maximum_volume_percent);
-    update_scale_trough(&trough, "volume-scale", &initial_color);
+    update_scale_trough(&trough, &trough_class, &initial_color);
     big_gtk_kit::css::add_provider_for_widget_lifetime(
         &scale,
         &trough,
         trough_style_provider_priority(),
     );
-    follow_volume_trough(&scale.adjustment(), trough, initial_color);
+    follow_volume_trough(&scale.adjustment(), trough, trough_class, initial_color);
 
     add_nudges(
         &popover,
@@ -156,12 +166,17 @@ fn add_nudges(popover: &gtk::Popover, scale: &gtk::Scale, step: f64, up: String,
 /// Recolor `trough` when the value or the top of `adjustment` moves. The
 /// provider is display-wide and reloading it restyles every widget, so it
 /// reloads only when the color changes (it is constant up to 100 %).
-fn follow_volume_trough(adjustment: &gtk::Adjustment, trough: gtk::CssProvider, shown: String) {
+fn follow_volume_trough(
+    adjustment: &gtk::Adjustment,
+    trough: gtk::CssProvider,
+    trough_class: String,
+    shown: String,
+) {
     let shown = std::cell::RefCell::new(shown);
     let recolor = std::rc::Rc::new(move |adjustment: &gtk::Adjustment| {
         let color = volume_trough_color(adjustment.value(), adjustment.upper());
         if *shown.borrow() != color {
-            update_scale_trough(&trough, "volume-scale", &color);
+            update_scale_trough(&trough, &trough_class, &color);
             *shown.borrow_mut() = color;
         }
     });
@@ -603,7 +618,12 @@ mod tests {
         let trough = big_gtk_kit::css::provider();
         let color = volume_trough_color(120.0, 150.0);
         update_scale_trough(&trough, "volume-scale", &color);
-        follow_volume_trough(&scale.adjustment(), trough.clone(), color);
+        follow_volume_trough(
+            &scale.adjustment(),
+            trough.clone(),
+            "volume-scale".into(),
+            color,
+        );
 
         set_volume_maximum(&scale, 200.0);
 

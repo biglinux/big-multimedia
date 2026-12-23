@@ -179,9 +179,12 @@ pub fn language_name(tag: &str) -> Option<String> {
     let name = gettextrs::dgettext(ISO_639_DOMAIN, *english);
     #[cfg(miri)]
     let name = (*english).to_owned();
+    // iso-codes adds what tells apart codes no one meets in a track:
+    // "Modern Greek (1453-)", "Malay (macrolanguage)".
+    let name = name.split(" (").next().unwrap_or(&name);
     Some(match region.filter(|region| !region.is_empty()) {
         Some(region) => format!("{name} ({})", region.to_ascii_uppercase()),
-        None => name,
+        None => name.to_owned(),
     })
 }
 
@@ -209,10 +212,7 @@ mod tests {
         assert_eq!(language_name("ENG").as_deref(), Some("English"));
         assert_eq!(language_name("pt-BR").as_deref(), Some("Portuguese (BR)"));
         assert_eq!(language_name("pt_br").as_deref(), Some("Portuguese (BR)"));
-        assert_eq!(
-            language_name("may").as_deref(),
-            Some("Malay (macrolanguage)")
-        );
+        assert_eq!(language_name("may").as_deref(), Some("Malay"));
         assert_eq!(language_name("qaa").as_deref(), Some("qaa"));
         assert_eq!(language_name("und"), None);
         assert_eq!(language_name(""), None);

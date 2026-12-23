@@ -185,7 +185,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `ui-bg-color` | string | `#2A2A30` |  |
+| `ui-bg-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
 | `ui-bg-opacity` | number | `0.90` |  |
 | `ui-button-custom` | bool | `false` |  |
 | `ui-button-radius` | integer | `18` |  |
@@ -198,9 +198,9 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-controls-padding-right` | integer | `0` |  |
 | `ui-controls-padding-top` | integer | `0` |  |
 | `ui-controls-radius` | integer | `0` |  |
-| `ui-dialog-color` | string | `#2A2A30` |  |
-| `ui-font-color` | string | `#FFFFFF` |  |
-| `ui-icon-color` | string | `#FFFFFF` |  |
+| `ui-dialog-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
+| `ui-font-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
+| `ui-icon-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
 | `ui-menu-opacity` | number | `0.95` |  |
 | `ui-osd-shadow` | bool | `true` | Draws an outline around the bars' icons and text, so they read over bright video. |
 | `ui-show-audio-track` | bool | `true` |  |
@@ -231,10 +231,10 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | Key | Type | Default | Notes |
 |---|---|---|---|
 | `audio-ui-color-source` | string | `gtk-default` |  |
-| `audio-ui-bg-color` | string | `#2A2A30` |  |
-| `audio-ui-font-color` | string | `#FFFFFF` |  |
-| `audio-ui-icon-color` | string | `#FFFFFF` |  |
-| `audio-ui-dialog-color` | string | `#2A2A30` |  |
+| `audio-ui-bg-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
+| `audio-ui-font-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
+| `audio-ui-icon-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
+| `audio-ui-dialog-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
 | `audio-ui-translucent` | bool | `false` | The window shows what is behind it, blurred where the compositor blurs (big-compositor, KWin). Works with every color source. |
 | `audio-ui-bg-opacity` | number | `0.75` | How opaque the translucent window's background is, 0.3 to 1; read only while `audio-ui-translucent` is on. |
 | `audio-high-contrast` | bool | `false` |  |

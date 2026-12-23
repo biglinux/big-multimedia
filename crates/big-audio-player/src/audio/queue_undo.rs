@@ -19,6 +19,9 @@ const MAX_UNDO: usize = 30;
 pub(crate) struct QueueHistory {
     undo: VecDeque<Vec<Track>>,
     redo: VecDeque<Vec<Track>>,
+    /// The last snapshot is of a move by the keyboard, which the next step of
+    /// that move shares.
+    moving: bool,
 }
 
 impl QueueHistory {
@@ -54,11 +57,23 @@ impl QueueHistory {
         }
         self.undo.push_back(current);
         self.redo.clear();
+        self.moving = false;
+    }
+
+    /// Record the list before a step of a move by the keyboard. A held key makes
+    /// some thirty steps a second: those that continue one move are undone
+    /// together, and do not push older edits out.
+    pub(crate) fn snapshot_step(&mut self, before: impl FnOnce() -> Vec<Track>, continues: bool) {
+        if !(continues && self.moving) {
+            self.snapshot(before());
+        }
+        self.moving = true;
     }
 
     /// Pop the last snapshot, stashing `current` onto the redo stack. Returns the
     /// track list to restore, or `None` when there is nothing to undo.
     pub(crate) fn undo(&mut self, current: Vec<Track>) -> Option<Vec<Track>> {
+        self.moving = false;
         let previous = self.undo.pop_back()?;
         self.redo.push_back(current);
         Some(previous)
@@ -67,6 +82,7 @@ impl QueueHistory {
     /// Re-apply the last undone edit, stashing `current` back onto the undo
     /// stack. Returns the track list to restore, or `None` when redo is empty.
     pub(crate) fn redo(&mut self, current: Vec<Track>) -> Option<Vec<Track>> {
+        self.moving = false;
         let next = self.redo.pop_back()?;
         self.undo.push_back(current);
         Some(next)
@@ -106,6 +122,20 @@ mod tests {
         assert_eq!(ids(&h.undo(v1)), Some(vec![1]));
         assert_eq!(ids(&h.redo(v0.clone())), Some(vec![1, 2]));
         assert_eq!(ids(&h.undo(v0)), Some(vec![1]));
+    }
+
+    #[test]
+    fn a_held_move_is_one_step_to_undo() {
+        let mut h = QueueHistory::default();
+        h.snapshot(vec![track(1)]);
+        for step in 0..100 {
+            h.snapshot_step(|| vec![track(2 + step)], step > 0);
+        }
+        assert_eq!(ids(&h.undo(vec![track(200)])), Some(vec![2]));
+        // After an undo the same selection starts another move.
+        h.snapshot_step(|| vec![track(2)], true);
+        assert_eq!(ids(&h.undo(vec![track(3)])), Some(vec![2]));
+        assert_eq!(ids(&h.undo(vec![track(2)])), Some(vec![1]));
     }
 
     #[test]

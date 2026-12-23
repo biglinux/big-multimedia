@@ -94,7 +94,8 @@ impl BrowserState {
                 } else {
                     playlist::list_subfolders(path)
                 };
-                (scan, subfolders, std::fs::read_dir(path).is_err())
+                let unreadable = std::fs::read_dir(path).err().map(|error| error.kind());
+                (scan, subfolders, unreadable)
             })
             .await
             .unwrap_or_default();

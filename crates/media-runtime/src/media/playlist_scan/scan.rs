@@ -71,14 +71,22 @@ pub fn scan_folder_recursive(folder: &Path) -> ScanResult {
 /// `visited` holds the `(device, inode)` of each folder read, against links
 /// that loop.
 fn walk_dir(dir: &Path, files: &mut Vec<String>, visited: &mut HashSet<(u64, u64)>, depth: u32) {
-    let Ok(metadata) = std::fs::metadata(dir) else {
-        return;
+    let metadata = match std::fs::metadata(dir) {
+        Ok(metadata) => metadata,
+        Err(error) => {
+            log::warn!("folder left out of the list: {error}");
+            return;
+        }
     };
     if !visited.insert((metadata.dev(), metadata.ino())) {
         return;
     }
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(error) => {
+            log::warn!("folder left out of the list: {error}");
+            return;
+        }
     };
     for entry in entries.flatten() {
         let name = entry.file_name();

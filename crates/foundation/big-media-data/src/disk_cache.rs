@@ -48,8 +48,14 @@ pub fn trim_once(folder: &Path, max_bytes: u64) {
 }
 
 fn trim(folder: &Path, max_bytes: u64) {
-    let Ok(entries) = std::fs::read_dir(folder) else {
-        return;
+    let entries = match std::fs::read_dir(folder) {
+        Ok(entries) => entries,
+        Err(error) => {
+            if error.kind() != std::io::ErrorKind::NotFound {
+                log::warn!("cache not cut to its size: {error}");
+            }
+            return;
+        }
     };
     let mut files: Vec<(SystemTime, u64, PathBuf)> = entries
         .flatten()

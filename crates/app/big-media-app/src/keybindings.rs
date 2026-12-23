@@ -18,14 +18,20 @@ pub use big_media_app_core::keybindings::{
 };
 
 /// Format a `(keyval, modifiers)` pair as the GTK accelerator string, in
-/// [`accel_text`]'s modifier order. Use the result with
-/// [`gtk::accelerator_parse`] or shortcut controllers.
+/// [`accel_text`]'s modifier order, a letter without Shift in lower case
+/// whatever Caps Lock says. Use the result with [`gtk::accelerator_parse`] or
+/// shortcut controllers.
 #[must_use]
 pub fn key_to_accel_string(keyval: gdk::Key, state: gdk::ModifierType) -> String {
     let modifiers = AccelModifiers {
         ctrl: state.contains(gdk::ModifierType::CONTROL_MASK),
         shift: state.contains(gdk::ModifierType::SHIFT_MASK),
         alt: state.contains(gdk::ModifierType::ALT_MASK),
+    };
+    let keyval = if modifiers.shift {
+        keyval
+    } else {
+        keyval.to_lower()
     };
     accel_text(modifiers, &key_name_for_accel_string(keyval))
 }
@@ -181,6 +187,16 @@ mod tests {
         assert_eq!(
             key_to_accel_string(gdk::Key::m, state),
             "<Ctrl><Shift><Alt>m"
+        );
+    }
+
+    #[test]
+    fn caps_lock_does_not_reach_the_accel_string() {
+        let ctrl = gdk::ModifierType::CONTROL_MASK;
+        assert_eq!(key_to_accel_string(gdk::Key::F, ctrl), "<Ctrl>f");
+        assert_eq!(
+            key_to_accel_string(gdk::Key::F, ctrl | gdk::ModifierType::SHIFT_MASK),
+            "<Ctrl><Shift>F"
         );
     }
 

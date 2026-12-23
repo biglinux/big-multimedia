@@ -5,7 +5,7 @@ pub struct AudioEffects {
     pub normalize: bool,
     /// Voice noise reduction strength; 0 turns it off.
     pub nr_strength: f64,
-    pub nr_model: i32,
+    pub nr_model: big_audio_effects::noise_reduction::NoiseModel,
     /// Mix to mono before the denoiser.
     pub nr_mono: bool,
     /// Keep only speech, at this voice sensitivity (1 to 5).

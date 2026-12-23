@@ -17,7 +17,7 @@ fn make_fx(normalize: bool, eq_points: [f64; 10]) -> AudioEffects {
     AudioEffects {
         normalize,
         nr_strength: 0.0, // nr requires ladspa plugin lookup; skip
-        nr_model: 0,
+        nr_model: big_audio_effects::noise_reduction::NoiseModel::default(),
         nr_mono: false,
         nr_voice_only: None,
         eq_points,

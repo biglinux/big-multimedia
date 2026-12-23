@@ -110,6 +110,20 @@ impl AudioShell {
                     self.commit_queue();
                 }
             }
+            PlaylistPanelOutput::MoveRows {
+                order,
+                number,
+                continues,
+            } => {
+                self.queue_moves = number;
+                let before = self.queue.tracks().to_vec();
+                if self.queue.reorder(&order) {
+                    self.history().snapshot_step(|| before, continues);
+                    self.commit_queue();
+                } else {
+                    self.sync_queue_to_panels();
+                }
+            }
             PlaylistPanelOutput::ClearQueue { .. } => {
                 self.cancel_pending_opens();
                 self.snapshot_queue();

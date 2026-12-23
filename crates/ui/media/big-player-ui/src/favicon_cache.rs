@@ -75,9 +75,13 @@ const MAX_CACHE_BYTES: u64 = 32 * 1024 * 1024;
 /// again at every scroll, and a dead server takes the whole timeout.
 const RETRY_AFTER: Duration = Duration::from_mins(10);
 
+/// How long an address that could not be reached is left alone: the computer
+/// itself may have been offline.
+const RETRY_UNREACHED_AFTER: Duration = Duration::from_secs(30);
+
 /// The picture at `url`: from `cache_file`, else fetched with `headers` and kept
 /// there. `None` for an answer over `max_bytes` or that is no image, and without
-/// asking again for [`RETRY_AFTER`]. Blocking.
+/// asking again for a while. Blocking.
 pub fn cached_image(
     url: &str,
     cache_file: Option<&Path>,
@@ -90,13 +94,17 @@ pub fn cached_image(
     if let Some(path) = cache_file
         && disk_cache::mark_used(path)
         && let Ok(bytes) = std::fs::read(path)
-        && is_known_image(&bytes)
     {
-        return Some(bytes);
+        if is_known_image(&bytes) {
+            return Some(bytes);
+        }
+        if let Err(error) = std::fs::remove_file(path) {
+            log::debug!("cached file that is no picture not removed: {error}");
+        }
     }
     if refused()
         .get(url)
-        .is_some_and(|since| since.elapsed() < RETRY_AFTER)
+        .is_some_and(|until| Instant::now() < *until)
     {
         return None;
     }
@@ -105,11 +113,16 @@ pub fn cached_image(
         Ok(response) if response.status == 200 && is_known_image(&response.bytes) => response.bytes,
         // The address stays out of the log: it may carry a login.
         answer => {
+            let wait = if answer.is_ok() {
+                RETRY_AFTER
+            } else {
+                RETRY_UNREACHED_AFTER
+            };
             log::debug!(
                 "picture not fetched: {:?}",
                 answer.map(|answer| answer.status)
             );
-            refused().insert(url.to_owned(), Instant::now());
+            refused().insert(url.to_owned(), Instant::now() + wait);
             return None;
         }
     };
@@ -156,20 +169,12 @@ pub fn save_explore_cache(results: &[RadioExploreEntry]) {
         warn!("[radio] explore cache: no XDG cache dir; skipping save");
         return;
     };
-    let json: Vec<serde_json::Value> = results
-        .iter()
-        .map(|(name, url, country, tags, favicon_url)| {
-            serde_json::json!([name, url, country, tags, favicon_url])
-        })
-        .collect();
-    if let Ok(explore_cache_json) = serde_json::to_string(&json) {
+    let saved = serde_json::to_vec(results)
+        .map_err(std::io::Error::from)
         // atomic_write creates the directory; a torn file would read as empty.
-        if let Err(error) = big_os_kit::storage::atomic_write(&path, explore_cache_json.as_bytes())
-        {
-            warn!("[radio] explore cache write fail: {error}");
-        }
-    } else {
-        warn!("[radio] explore cache serialize fail");
+        .and_then(|json| big_os_kit::storage::atomic_write(&path, &json));
+    if let Err(error) = saved {
+        warn!("[radio] explore cache write fail: {error}");
     }
 }
 
@@ -183,31 +188,10 @@ pub fn load_explore_cache() -> Vec<RadioExploreEntry> {
     let Ok(explore_cache_json) = std::fs::read_to_string(&path) else {
         return Vec::new();
     };
-    let cached_station_values: Vec<serde_json::Value> =
-        match serde_json::from_str(&explore_cache_json) {
-            Ok(station_values) => station_values,
-            Err(error) => {
-                warn!("[radio] explore cache JSON parse fail: {error}");
-                return Vec::new();
-            }
-        };
-    cached_station_values
-        .iter()
-        .filter_map(|entry_value| {
-            let entry_fields = entry_value.as_array()?;
-            if entry_fields.len() >= 5 {
-                Some((
-                    entry_fields[0].as_str().unwrap_or("").to_string(),
-                    entry_fields[1].as_str().unwrap_or("").to_string(),
-                    entry_fields[2].as_str().unwrap_or("").to_string(),
-                    entry_fields[3].as_str().unwrap_or("").to_string(),
-                    entry_fields[4].as_str().unwrap_or("").to_string(),
-                ))
-            } else {
-                None
-            }
-        })
-        .collect()
+    serde_json::from_str(&explore_cache_json).unwrap_or_else(|error| {
+        warn!("[radio] explore cache JSON parse fail: {error}");
+        Vec::new()
+    })
 }
 
 #[cfg(test)]
@@ -271,9 +255,16 @@ mod tests {
         assert_ne!(k1, k2);
     }
 
+    /// The file as every version wrote it: an array of five texts a station.
+    #[cfg(feature = "audio-panels")]
+    const EXPLORE_CACHE_JSON: &str = concat!(
+        r#"[["Station A","https://a.com","US","pop,rock","https://favicon.a.com/icon.png"],"#,
+        r#"["Station B","https://b.com","BR","jazz",""]]"#,
+    );
+
     #[cfg(feature = "audio-panels")]
     #[test]
-    fn explore_cache_roundtrip() {
+    fn explore_cache_keeps_its_format() {
         let entries: Vec<RadioExploreEntry> = vec![
             (
                 "Station A".into(),
@@ -291,37 +282,9 @@ mod tests {
             ),
         ];
 
-        let json: Vec<serde_json::Value> = entries
-            .iter()
-            .map(|(name, url, country, tags, favicon_url)| {
-                serde_json::json!([name, url, country, tags, favicon_url])
-            })
-            .collect();
-        let explore_cache_json = serde_json::to_string(&json).unwrap();
-        let cached_station_values: Vec<serde_json::Value> =
-            serde_json::from_str(&explore_cache_json).unwrap();
-        let restored: Vec<RadioExploreEntry> = cached_station_values
-            .iter()
-            .filter_map(|entry_value| {
-                let entry_fields = entry_value.as_array()?;
-                if entry_fields.len() >= 5 {
-                    Some((
-                        entry_fields[0].as_str().unwrap_or("").to_string(),
-                        entry_fields[1].as_str().unwrap_or("").to_string(),
-                        entry_fields[2].as_str().unwrap_or("").to_string(),
-                        entry_fields[3].as_str().unwrap_or("").to_string(),
-                        entry_fields[4].as_str().unwrap_or("").to_string(),
-                    ))
-                } else {
-                    None
-                }
-            })
-            .collect();
-
-        assert_eq!(restored.len(), 2);
-        assert_eq!(restored[0].0, "Station A");
-        assert_eq!(restored[1].3, "jazz");
-        assert_eq!(restored[1].4, "");
+        assert_eq!(serde_json::to_string(&entries).unwrap(), EXPLORE_CACHE_JSON);
+        let restored: Vec<RadioExploreEntry> = serde_json::from_str(EXPLORE_CACHE_JSON).unwrap();
+        assert_eq!(restored, entries);
     }
 
     /// Serves an error page with status 200 to one request; a second one would
@@ -432,21 +395,5 @@ mod tests {
         let k2 = favicon_cache_key("https://example.com/icon.png?v=2");
         assert_ne!(k1, k2);
         assert_eq!(k1.len(), 16);
-    }
-
-    #[cfg(feature = "audio-panels")]
-    #[test]
-    fn explore_cache_empty_roundtrip() {
-        let entries: Vec<RadioExploreEntry> = vec![];
-        let json: Vec<serde_json::Value> = entries
-            .iter()
-            .map(|(name, url, country, tags, favicon_url)| {
-                serde_json::json!([name, url, country, tags, favicon_url])
-            })
-            .collect();
-        let explore_cache_json = serde_json::to_string(&json).unwrap();
-        let cached_station_values: Vec<serde_json::Value> =
-            serde_json::from_str(&explore_cache_json).unwrap();
-        assert!(cached_station_values.is_empty());
     }
 }

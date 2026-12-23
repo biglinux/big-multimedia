@@ -16,8 +16,8 @@ mod response_curve;
 mod voice_strength;
 
 pub use equalizer::{
-    create_equalizer_content, create_equalizer_dialog, equalizer_preset_matching,
-    equalizer_preset_names, store_normal_equalizer,
+    create_equalizer_content, equalizer_preset_matching, equalizer_preset_names,
+    present_equalizer_dialog, store_normal_equalizer,
 };
 pub use voice_strength::{VoiceStrength, handle_voice_strength_changed};
 
@@ -44,18 +44,23 @@ pub fn has_noise_reduction_backend() -> bool {
     any_model_available()
 }
 
+/// The noise model saved, or the one installed when that is missing: each
+/// comes in an optional package of its own.
+fn noise_model(settings: &crate::settings::Settings) -> NoiseModel {
+    NoiseModel::from_i32_or_default(settings.get_int(keys::NOISE_MODEL)).or_installed()
+}
+
 pub fn rebuild_filters(
     settings: &crate::settings::Settings,
     eq_gains: &[f64; 10],
     mpv: &MpvBackend,
 ) {
     let nr_strength = settings.noise_strength();
-    let nr_model = settings.get_int(keys::NOISE_MODEL);
 
     mpv.apply_audio_effects(&crate::player::mpv_backend::AudioEffects {
         normalize: settings.get_bool(keys::AUDIO_NORMALIZE),
         nr_strength,
-        nr_model,
+        nr_model: noise_model(settings),
         nr_mono: settings.get_bool(keys::NOISE_MONO),
         nr_voice_only: settings.noise_voice_only(),
         eq_points: *eq_gains,
@@ -182,8 +187,7 @@ fn append_model_choice(
         .build();
     panel.append(&quality);
     let (models, missing) = model_toggles();
-    let stored = NoiseModel::from_i32_or_default(settings.get_int(keys::NOISE_MODEL));
-    models.set_active_name(Some(&stored.index().to_string()));
+    models.set_active_name(Some(&noise_model(settings).index().to_string()));
     {
         let s = settings.clone();
         let on_change = on_change.clone();

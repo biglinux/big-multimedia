@@ -1,7 +1,7 @@
 //! Binds equalizer dialog to app settings/mpv callbacks.
 
 use adw::prelude::*;
-use big_media_widgets::layout::secondary_window::secondary_window;
+use big_media_widgets::layout::secondary_window::{present_open, secondary_window};
 use big_media_widgets::layout::toolbar_pane::{
     BigToolbarHeader, BigToolbarHeaderSpec, BigToolbarPane, BigToolbarPaneSpec,
 };
@@ -97,12 +97,18 @@ fn preset_matching_gains(gains: &[f64; 10]) -> Option<usize> {
     })
 }
 
-pub fn create_equalizer_dialog(
+const EQUALIZER_WINDOW_NAME: &str = "equalizer";
+
+/// The equalizer in a window over `parent`; one already open comes forward.
+pub fn present_equalizer_dialog(
+    parent: &impl IsA<gtk::Window>,
     settings: &crate::settings::Settings,
     mpv: Option<Arc<MpvBackend>>,
-    on_change: Option<Rc<dyn Fn()>>,
-) -> adw::Window {
-    let main_box = create_equalizer_content(settings, mpv, on_change);
+) {
+    if present_open(parent, EQUALIZER_WINDOW_NAME) {
+        return;
+    }
+    let main_box = create_equalizer_content(settings, mpv, None);
     let dialog = secondary_window(|builder| {
         builder
             .title(i18n("Equalizer"))
@@ -125,8 +131,9 @@ pub fn create_equalizer_dialog(
     toolbar_pane.set_content(&main_box);
     let toolbar_view = toolbar_pane.into_root();
     dialog.set_content(Some(&toolbar_view));
-
-    dialog
+    dialog.set_widget_name(EQUALIZER_WINDOW_NAME);
+    dialog.set_transient_for(Some(parent));
+    dialog.present();
 }
 
 /// The equalizer itself (preset pills over the response curve), to show in a
@@ -153,6 +160,7 @@ pub fn create_equalizer_content(
         // The stored text is clamped like every other reader of it: a
         // hand-edited value outside the sliders' range would otherwise reach mpv.
         gains: RefCell::new(parse_eq_bands(&settings.get_string(keys::EQ_BANDS))),
+        custom: Cell::new(None),
         syncing: Cell::new(false),
         debounce: big_gtk_kit::timer::OnceTimer::new(),
     });
@@ -180,7 +188,7 @@ pub fn create_equalizer_content(
     let adjustments: Rc<[gtk::Adjustment; 10]> = Rc::new(std::array::from_fn(|band| {
         gtk::Adjustment::new(initial_gains[band], -12.0, 12.0, 0.5, 3.0, 0.0)
     }));
-    select_pill(&preset_pills, &custom_pill, &bands.syncing, &initial_gains);
+    bands.select_pill(&preset_pills, &custom_pill);
     let pills: Vec<gtk::ToggleButton> =
         preset_pills.iter().chain([&custom_pill]).cloned().collect();
     big_media_widgets::input::radio_group::make_radio_group(&pills);
@@ -210,7 +218,7 @@ pub fn create_equalizer_content(
             let pills: Option<Vec<gtk::ToggleButton>> =
                 pill_refs.iter().map(glib::WeakRef::upgrade).collect();
             if let (Some(pills), Some(custom)) = (pills, custom_ref.upgrade()) {
-                select_pill(&pills, &custom, &bands.syncing, &bands.gains.borrow());
+                bands.select_pill(&pills, &custom);
             }
             let pending = bands.clone();
             bands
@@ -220,8 +228,7 @@ pub fn create_equalizer_content(
     }
 
     for (pill, preset) in preset_pills.iter().zip(presets()) {
-        let (bands, adjustments, custom) =
-            (bands.clone(), adjustments.clone(), custom_pill.clone());
+        let (bands, adjustments) = (bands.clone(), adjustments.clone());
         pill.connect_toggled(move |pill| {
             if !pill.is_active() || bands.syncing.get() {
                 return;
@@ -230,9 +237,18 @@ pub fn create_equalizer_content(
             let _ = bands.settings.put_string(keys::EQ_PRESET, preset.id);
             bands.show(&adjustments[..], preset.gains);
             bands.commit();
-            custom.set_visible(false);
         });
     }
+    custom_pill.connect_toggled(move |pill| {
+        if !pill.is_active() || bands.syncing.get() {
+            return;
+        }
+        if let Some(gains) = bands.custom.get() {
+            bands.debounce.cancel();
+            bands.show(&adjustments[..], gains);
+            bands.commit();
+        }
+    });
 
     main_box
 }
@@ -260,37 +276,35 @@ fn preset_pill(name: &str) -> gtk::ToggleButton {
     pill
 }
 
-/// Choose the pill of the preset `gains` match; the "Custom" pill shows only
-/// when they match none.
-fn select_pill(
-    pills: &[gtk::ToggleButton],
-    custom: &gtk::ToggleButton,
-    syncing: &Cell<bool>,
-    gains: &[f64; 10],
-) {
-    syncing.set(true);
-    if let Some(preset) = preset_matching_gains(gains) {
-        pills[preset].set_active(true);
-        custom.set_visible(false);
-    } else {
-        custom.set_visible(true);
-        custom.set_active(true);
-    }
-    syncing.set(false);
-}
-
 /// The band gains of one equalizer, and where they go when they change.
 struct Bands {
     settings: crate::settings::Settings,
     mpv: Option<Arc<MpvBackend>>,
     on_change: Option<Rc<dyn Fn()>>,
     gains: RefCell<[f64; 10]>,
+    /// The last curve set by hand, which "Custom" brings back.
+    custom: Cell<Option<[f64; 10]>>,
     /// Set while the code, not the person, moves the bands or the pills.
     syncing: Cell<bool>,
     debounce: big_gtk_kit::timer::OnceTimer,
 }
 
 impl Bands {
+    /// Choose the pill of the preset the gains match, else "Custom", which
+    /// shows only once there is a curve set by hand.
+    fn select_pill(&self, presets: &[gtk::ToggleButton], custom: &gtk::ToggleButton) {
+        let gains = *self.gains.borrow();
+        self.syncing.set(true);
+        if let Some(preset) = preset_matching_gains(&gains) {
+            presets[preset].set_active(true);
+        } else {
+            self.custom.set(Some(gains));
+            custom.set_active(true);
+        }
+        custom.set_visible(self.custom.get().is_some());
+        self.syncing.set(false);
+    }
+
     /// Move the sliders to `values` without each one saving on its own.
     fn show(&self, adjustments: &[gtk::Adjustment], values: [f64; 10]) {
         self.syncing.set(true);

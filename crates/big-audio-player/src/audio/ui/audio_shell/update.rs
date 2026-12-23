@@ -243,13 +243,11 @@ impl AudioShell {
             }
             AudioShellInput::ShowEqualizer => {
                 if let Some(win) = self.window() {
-                    let dialog = big_media_runtime::audio_effects::create_equalizer_dialog(
+                    big_media_runtime::audio_effects::present_equalizer_dialog(
+                        &win,
                         &self.settings,
                         self.mpv.clone(),
-                        None,
                     );
-                    dialog.set_transient_for(Some(&win));
-                    dialog.present();
                 }
             }
             AudioShellInput::ShowManageFolders => self.resolve_watch_folders(&sender),

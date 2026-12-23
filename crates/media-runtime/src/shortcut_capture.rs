@@ -34,19 +34,11 @@ pub fn present_shortcuts_dialog(
         BigShortcutCategory, BigShortcutDialog, BigShortcutDialogSpec,
         connect_shortcut_dialog_rebinds,
     };
-    use gtk::prelude::{Cast, GtkWindowExt, WidgetExt};
+    use gtk::prelude::{GtkWindowExt, WidgetExt};
 
     use crate::settings::keys;
 
-    let open = gtk::Window::list_toplevels()
-        .into_iter()
-        .filter_map(|toplevel| toplevel.downcast::<gtk::Window>().ok())
-        .find(|window| {
-            window.widget_name() == SHORTCUTS_WINDOW_NAME
-                && window.transient_for().as_ref() == Some(parent.upcast_ref())
-        });
-    if let Some(window) = open {
-        window.present();
+    if big_media_widgets::layout::secondary_window::present_open(parent, SHORTCUTS_WINDOW_NAME) {
         return;
     }
 

@@ -18,30 +18,59 @@ pub(super) fn audio_client_name() -> String {
 }
 
 /// Parse `key=value,key2="a,b"` into owned pairs: a comma between quotes
-/// belongs to the value, and quotes around a whole value are taken off. A bare
-/// key means `yes`, and empty segments are dropped.
+/// belongs to the value, and quotes around a whole value are taken off. Quotes
+/// open right after a `=` and close before a comma or the end. A bare key means `yes`, and empty segments are dropped.
 pub(super) fn parse_custom_options(custom: &str) -> Vec<(String, String)> {
-    let mut quoted = false;
-    custom
-        .split(move |character| {
-            quoted ^= character == '"';
-            character == ',' && !quoted
-        })
-        .filter_map(|opt| {
-            let opt = opt.trim();
-            if opt.is_empty() {
-                return None;
-            }
-            let mut parts = opt.splitn(2, '=');
-            let key = parts.next()?.trim().to_string();
-            let value = parts.next().unwrap_or("yes").trim();
-            let value = value
-                .strip_prefix('"')
-                .and_then(|value| value.strip_suffix('"'))
-                .unwrap_or(value);
-            Some((key, value.to_string()))
-        })
-        .collect()
+    let mut rest = custom;
+    std::iter::from_fn(move || {
+        if rest.is_empty() {
+            return None;
+        }
+        let (option, after) = rest.split_at(option_end(rest));
+        rest = after.strip_prefix(',').unwrap_or(after);
+        Some(option)
+    })
+    .filter_map(|opt| {
+        let opt = opt.trim();
+        if opt.is_empty() {
+            return None;
+        }
+        let mut parts = opt.splitn(2, '=');
+        let key = parts.next()?.trim().to_string();
+        let value = parts.next().unwrap_or("yes").trim();
+        let value = value
+            .strip_prefix('"')
+            .and_then(|value| value.strip_suffix('"'))
+            .unwrap_or(value);
+        Some((key, value.to_string()))
+    })
+    .collect()
+}
+
+/// Where the first option of `options` ends: at its first comma outside quotes.
+fn option_end(options: &str) -> usize {
+    let mut from = 0;
+    loop {
+        let comma = options[from..].find(',').map(|at| from + at);
+        let end = comma.unwrap_or(options.len());
+        let Some(open) = options[from..end].find("=\"").map(|at| from + at + 2) else {
+            return end;
+        };
+        // A quote that never closes is a character of the value.
+        let Some(close) = options[open..]
+            .match_indices('"')
+            .map(|(at, _)| open + at + 1)
+            .find(|&close| {
+                matches!(
+                    options[close..].trim_start().chars().next(),
+                    None | Some(',')
+                )
+            })
+        else {
+            return end;
+        };
+        from = close;
+    }
 }
 
 /// mpv starts a Lua VM and thread for each of its built-in scripts. The players

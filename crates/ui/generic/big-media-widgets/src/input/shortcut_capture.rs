@@ -154,13 +154,17 @@ fn prompt_window(
 }
 
 /// Hands `captured` every key pressed on the field that does not leave it.
+/// Keys with Super are the desktop's, and the players ignore Super.
 fn take_keys(
     field: &adw::Bin,
     captured: impl Fn(&gtk::Widget, gdk::Key, gdk::ModifierType) + 'static,
 ) {
     let keys = gtk::EventControllerKey::new();
     keys.connect_key_pressed(move |keys, keyval, _keycode, state| {
-        if is_modifier_key(keyval) || leaves_the_field(keyval, state) {
+        if is_modifier_key(keyval)
+            || leaves_the_field(keyval, state)
+            || state.contains(gdk::ModifierType::SUPER_MASK)
+        {
             return glib::Propagation::Proceed;
         }
         if let Some(field) = keys.widget() {

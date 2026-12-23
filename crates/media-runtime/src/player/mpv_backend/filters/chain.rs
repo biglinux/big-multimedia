@@ -1,5 +1,5 @@
 use big_audio_effects::equalizer::{EQ_BAND_FREQUENCIES_F64, filter_gains, highest_boost};
-use big_audio_effects::noise_reduction::{NoiseModel, lavfi_chain};
+use big_audio_effects::noise_reduction::lavfi_chain;
 
 use crate::player::mpv_backend::AudioEffects;
 
@@ -15,10 +15,9 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
 
     if fx.nr_strength > 0.0 {
         // A missing plugin would fail the whole graph, silencing playback.
-        let model = NoiseModel::from_i32_or_default(fx.nr_model);
-        if model.plugin_available() {
+        if fx.nr_model.plugin_available() {
             filters.push(lavfi_chain(
-                model,
+                fx.nr_model,
                 fx.nr_strength,
                 fx.nr_mono,
                 fx.nr_voice_only,
@@ -50,12 +49,13 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use big_audio_effects::noise_reduction::NoiseModel;
 
     fn effects(normalize: bool, nr_strength: f64, eq_points: [f64; 10]) -> AudioEffects {
         AudioEffects {
             normalize,
             nr_strength,
-            nr_model: NoiseModel::DpdfNet2.index() as i32,
+            nr_model: NoiseModel::DpdfNet2,
             nr_mono: false,
             nr_voice_only: None,
             eq_points,

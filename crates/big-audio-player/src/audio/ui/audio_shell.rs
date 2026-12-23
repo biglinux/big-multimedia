@@ -81,7 +81,7 @@ use big_media_components::playback::audio_transport::{
 };
 use big_media_components::player_chrome::{spawn_blocking_result, volume_icon_name};
 use big_media_components::time;
-use big_media_engines::url::ListOrigin;
+use big_media_engines::url::{ListOrigin, is_stream_uri};
 use big_media_runtime::converter_handoff;
 use big_media_runtime::db_query::spawn_db_query;
 use big_player_ui::download::filename_from_url;
@@ -91,7 +91,7 @@ use big_player_ui::lyrics_panel::{LyricsPanel, LyricsPanelInput, LyricsPanelOutp
 use big_player_ui::playback_bar::{
     AudioPlaybackBar, AudioPlaybackBarInit, AudioPlaybackBarInput, AudioPlaybackBarOutput,
 };
-use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelOutput};
+use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelInput, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
 use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
 
@@ -127,8 +127,8 @@ pub struct AudioShell {
     /// once fed an `Enqueue`.
     downloads: Controller<DownloadQueuePanel>,
     /// Podcast tab (subscriptions + search); self-renders + emits `LoadFeed`,
-    /// so the shell holds it only for its lifetime (never sends it inputs).
-    _podcast: Controller<PodcastPanel>,
+    /// and is told the title of each feed the shell loads.
+    podcast: Controller<PodcastPanel>,
     /// Messages for the person, in a row above the transport.
     notice: big_media_components::surface::MediaNotice,
     /// Whether the queue currently holds podcast episodes (suppresses the music
@@ -143,6 +143,8 @@ pub struct AudioShell {
     /// Set while the loaded track is not the queue's current entry.
     beside_queue: Option<queue_state::BesideQueue>,
     queue: PlayQueue,
+    /// Moves by the keyboard the queue includes, as the queue panel counts them.
+    queue_moves: u64,
     queue_persistence: queue_persistence::QueuePersistence,
     /// Set by the first `QueueRestored`, which also brings the database handles.
     queue_ready: bool,

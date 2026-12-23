@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:12-0300\n"
+"POT-Creation-Date: 2026-12-23 12:26-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -774,6 +774,7 @@ msgstr "Aleatório"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "Repeat"
 msgstr "Repetir"
 
@@ -4087,10 +4088,6 @@ msgid "Your folders"
 msgstr "Suas pastas"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-msgid "This folder could not be opened. Check its permissions."
-msgstr "Não foi possível abrir esta pasta. Verifique as permissões dela."
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "No videos in this folder"
 msgstr "Nenhum vídeo nesta pasta"
 
@@ -4154,7 +4151,8 @@ msgstr[0] "Não foi possível mover {failed} de {total} arquivo"
 msgstr[1] "Não foi possível mover {failed} de {total} arquivos"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Home folder"
+#: crates/media-runtime/src/media/playlist_scan/display.rs
+msgid "Home"
 msgstr "Meus arquivos"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
@@ -4244,8 +4242,8 @@ msgid "Scanning…"
 msgstr "Varrendo…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-msgid "Previous folder"
-msgstr "Pasta anterior"
+msgid "Parent folder"
+msgstr "Pasta acima"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5481,6 +5479,10 @@ msgid "Chromecast"
 msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
+msgid "BigNetScreen stopped answering. Choose the TV again."
+msgstr "O BigNetScreen parou de responder. Escolha a TV de novo."
+
+#: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
 msgstr "Esta TV não consegue tocar este arquivo."
 
@@ -5702,10 +5704,6 @@ msgstr ""
 #: crates/media-runtime/src/media/playlist_export.rs
 msgid "Playlist Export"
 msgstr "Exportação de playlist"
-
-#: crates/media-runtime/src/media/playlist_scan/display.rs
-msgid "Home"
-msgstr "Início"
 
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Seek Forward 5 s"
@@ -6220,6 +6218,39 @@ msgstr "Use os botões de relógio para copiar a posição de reprodução atual
 msgid "Use current playback position"
 msgstr "Usar posição de reprodução atual"
 
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "The server did not answer. Check your connection, then try again."
+msgstr "O servidor não respondeu. Verifique sua conexão e tente de novo."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "This file is no longer on the server."
+msgstr "Este arquivo não está mais no servidor."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, rust-format
+msgid "The server refused the download ({})."
+msgstr "O servidor recusou o download ({})."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "The connection was lost before the download ended. Try again."
+msgstr "A conexão caiu antes do fim do download. Tente de novo."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "The server sent an empty file."
+msgstr "O servidor enviou um arquivo vazio."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "A file with this name is already in the folder."
+msgstr "Já existe um arquivo com este nome na pasta."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "There is no space left to save this file."
+msgstr "Não há mais espaço para salvar este arquivo."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "The file could not be saved in this folder. Check its permissions."
+msgstr "O arquivo não pôde ser salvo nesta pasta. Verifique as permissões dela."
+
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
 msgstr "Downloads"
@@ -6267,6 +6298,24 @@ msgstr "Procurando letra…"
 #: crates/ui/media/big-player-ui/src/lyrics_panel.rs
 msgid "No lyrics found"
 msgstr "Nenhuma letra encontrada"
+
+#: crates/ui/media/big-player-ui/src/media_list.rs
+msgid ""
+"This folder is not there any more. If it is on a drive, connect the drive."
+msgstr ""
+"Esta pasta não está mais lá. Se ela fica em uma unidade, conecte a unidade."
+
+#: crates/ui/media/big-player-ui/src/media_list.rs
+msgid "This folder could not be opened. Check its permissions."
+msgstr "Não foi possível abrir esta pasta. Verifique as permissões dela."
+
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Repeat All"
+msgstr "Repetir todas"
+
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Repeat One"
+msgstr "Repetir uma"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -6341,7 +6390,7 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Title unavailable"
-msgstr "Sem título"
+msgstr "Título indisponível"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Unsubscribe"
@@ -6795,6 +6844,12 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "Home folder"
+#~ msgstr "Meus arquivos"
+
+#~ msgid "Previous folder"
+#~ msgstr "Pasta anterior"
 
 #~ msgid "Shuffle, repeat and undo queue changes"
 #~ msgstr "Reproduzir em ordem aleatória, repetir e desfazer mudanças na fila"

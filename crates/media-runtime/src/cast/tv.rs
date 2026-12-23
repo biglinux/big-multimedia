@@ -505,6 +505,18 @@ fn protocol_name(protocol: &str) -> String {
 
 /// Words for the daemon's errors that a viewer can act on.
 fn failure_text(error: &glib::Error) -> String {
+    if matches!(
+        error.kind::<gio::DBusError>(),
+        Some(
+            gio::DBusError::NameHasNoOwner
+                | gio::DBusError::ServiceUnknown
+                | gio::DBusError::NoReply
+        )
+    ) {
+        return i18n("BigNetScreen stopped answering. Choose the TV again.");
+    }
+    let mut error = error.clone();
+    gio::DBusError::strip_remote_error(&mut error);
     let message = error.message();
     if message.contains("not a format") {
         i18n("This TV cannot play this file.")

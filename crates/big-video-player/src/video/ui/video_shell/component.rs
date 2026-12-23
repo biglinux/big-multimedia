@@ -912,6 +912,8 @@ impl Component for VideoShell {
                 if let Some(notice) = self.sleep_timer.tick(mpv.as_deref()) {
                     self.tv.pause();
                     self.notify(&notice);
+                    self.refresh_adjustments(&sender);
+                    self.refresh_panel_home(&sender);
                 }
             }
             VideoShellInput::TogglePlayback => {

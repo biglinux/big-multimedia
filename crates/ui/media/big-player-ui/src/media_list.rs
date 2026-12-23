@@ -26,6 +26,17 @@ use crate::favicon_cache::FaviconLruCache;
 /// a closure so callers can capture per-request state (e.g. provider headers).
 pub type ImageFetcher = Arc<dyn Fn(&str) -> Option<Vec<u8>> + Send + Sync>;
 
+/// Why the list of a folder is empty when reading the folder failed.
+#[must_use]
+pub fn unreadable_folder_text(error: std::io::ErrorKind) -> String {
+    use big_media_data::i18n::i18n;
+    if error == std::io::ErrorKind::NotFound {
+        i18n("This folder is not there any more. If it is on a drive, connect the drive.")
+    } else {
+        i18n("This folder could not be opened. Check its permissions.")
+    }
+}
+
 /// How a row's leading image is sourced.
 #[derive(Clone)]
 pub enum RowImage {

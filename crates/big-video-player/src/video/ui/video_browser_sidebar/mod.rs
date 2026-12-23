@@ -196,7 +196,7 @@ pub(crate) struct BrowserState {
     /// `SCAN_LIMIT` and the listing shows fewer.
     truncated_total: Cell<Option<usize>>,
     /// The last folder scanned could not be opened.
-    unreadable: Cell<bool>,
+    unreadable: Cell<Option<std::io::ErrorKind>>,
     /// Files mode: whether multi-select (triage) mode is on.
     select_mode: Cell<bool>,
     /// Files mode: the set of selected video paths (for batch actions).
@@ -699,7 +699,7 @@ impl Component for VideoBrowserSidebar {
             folder_entry_count: Cell::new(0),
             scan_generation: Cell::new(0),
             truncated_total: Cell::new(None),
-            unreadable: Cell::new(false),
+            unreadable: Cell::new(None),
             select_mode: Cell::new(false),
             selection: RefCell::new(HashSet::new()),
             select_count_label: RefCell::new(None),
@@ -740,7 +740,7 @@ impl Component for VideoBrowserSidebar {
                     self.state.entries.replace(paths);
                     self.state.subfolders.replace(Vec::new());
                     self.state.truncated_total.set(None);
-                    self.state.unreadable.set(false);
+                    self.state.unreadable.set(None);
                     self.state.turn_to(SidebarMode::Files);
                     self.state.recompute_pos();
                     self.state.rebuild();

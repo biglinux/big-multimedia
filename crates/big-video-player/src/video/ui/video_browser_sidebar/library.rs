@@ -137,7 +137,7 @@ fn is_under(path: &str, dir: &str) -> bool {
 fn place_name(dir: &str) -> String {
     let path = big_media_engines::url::media_path(dir);
     if home_dir().as_deref() == Some(&*path) {
-        return i18n("Home folder");
+        return i18n("Home");
     }
     path.file_name().map_or_else(
         || dir.to_string(),

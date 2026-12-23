@@ -31,7 +31,7 @@ pub(crate) fn build_store(
                 path: big_media_engines::url::path_text(parent).into_owned(),
                 kind: EntryKind::ParentFolder,
                 index: 0,
-                display_name: i18n("Previous folder"),
+                display_name: i18n("Parent folder"),
             }));
         }
         for sub in subfolders {

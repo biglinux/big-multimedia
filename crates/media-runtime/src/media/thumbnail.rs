@@ -210,6 +210,7 @@ fn get_or_generate_thumbnail(video_path: &str, hash: &str) -> Option<PathBuf> {
     let published = render_card_frame(video_path, seek_position(video_path), &thumb_path);
     release_slot(&ACTIVE_THUMBS);
     if !published {
+        log::debug!("no thumbnail: ffmpeg made no picture of the video");
         refused().insert(hash.to_owned());
     }
     published.then_some(thumb_path)
