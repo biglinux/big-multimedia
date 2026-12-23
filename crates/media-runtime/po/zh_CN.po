@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 13:07-0300\n"
+"POT-Creation-Date: 2026-12-23 07:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -864,12 +864,21 @@ msgid "Recording to"
 msgstr "录制到"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast has no episodes to play."
+msgstr "此播客没有可播放的单集。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
 msgstr "无法加载播客。请检查网络连接后重试。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "This podcast has no episodes to play."
-msgstr "此播客没有可播放的单集。"
+#, rust-format
+msgid "The podcast is larger than {} MB."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast is in a format the player cannot read."
+msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording Saved"
@@ -5234,6 +5243,11 @@ msgstr "正在等待…"
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Reset to Default"
 msgstr "恢复默认值"
+
+#: crates/media-runtime/src/shortcut_capture.rs
+#, rust-format
+msgid "“{owner}” already uses this shortcut."
+msgstr ""
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"

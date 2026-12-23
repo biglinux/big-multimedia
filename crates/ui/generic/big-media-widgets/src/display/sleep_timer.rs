@@ -172,6 +172,7 @@ impl BigSleepTimerSetupPage {
                 0.0,
             ))
             .build();
+        crate::input::spin_button::read_typed_numbers(&spin);
         if let Some(prefix) = spin_prefix {
             spin.add_prefix(&prefix);
         }

@@ -2,6 +2,9 @@
 
 use crate::i18n::i18n;
 
+/// Tells the Keyboard Shortcuts window from a player's other windows.
+const SHORTCUTS_WINDOW_NAME: &str = "keyboard-shortcuts";
+
 fn shortcut_capture_labels() -> big_media_widgets::input::shortcut_capture::BigShortcutCaptureLabels
 {
     big_media_widgets::input::shortcut_capture::BigShortcutCaptureLabels::new(
@@ -9,12 +12,15 @@ fn shortcut_capture_labels() -> big_media_widgets::input::shortcut_capture::BigS
         i18n("Press the desired key combination…"),
         i18n("Waiting…"),
         i18n("Reset to Default"),
+        i18n("“{owner}” already uses this shortcut."),
     )
 }
 
 /// A player's Keyboard Shortcuts dialog over `parent`: `shortcuts` under
 /// `categories` (msgids, each with the line `describe` gives it), with the
-/// person's rebinds saved to `CUSTOM_KEYBINDINGS`.
+/// person's rebinds saved to `CUSTOM_KEYBINDINGS`. One already open over
+/// `parent` comes forward instead: each keeps its own copy of the rebinds and
+/// saves all of them.
 pub fn present_shortcuts_dialog(
     parent: &impl gtk::prelude::IsA<gtk::Window>,
     settings: &crate::settings::Settings,
@@ -27,9 +33,21 @@ pub fn present_shortcuts_dialog(
         BigShortcutCategory, BigShortcutDialog, BigShortcutDialogSpec,
         connect_shortcut_dialog_rebinds,
     };
-    use gtk::prelude::GtkWindowExt;
+    use gtk::prelude::{Cast, GtkWindowExt, WidgetExt};
 
     use crate::settings::keys;
+
+    let open = gtk::Window::list_toplevels()
+        .into_iter()
+        .filter_map(|toplevel| toplevel.downcast::<gtk::Window>().ok())
+        .find(|window| {
+            window.widget_name() == SHORTCUTS_WINDOW_NAME
+                && window.transient_for().as_ref() == Some(parent.upcast_ref())
+        });
+    if let Some(window) = open {
+        window.present();
+        return;
+    }
 
     let custom = settings.get_string(keys::CUSTOM_KEYBINDINGS);
     let resolved = resolve_accels(shortcuts, &custom);
@@ -49,6 +67,7 @@ pub fn present_shortcuts_dialog(
         &categories,
         &entries,
     );
+    dialog.window().set_widget_name(SHORTCUTS_WINDOW_NAME);
     dialog.window().set_transient_for(Some(parent));
 
     let settings = settings.clone();
@@ -86,4 +105,44 @@ fn shortcut_entries(
             )
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gtk::prelude::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn shortcuts_window_opens_once() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let parent = gtk::Window::new();
+        parent.present();
+        let settings = crate::settings::Settings::memory_only();
+        let shortcuts = &[crate::playback_shortcuts::PLAY_PAUSE];
+        let present = || {
+            present_shortcuts_dialog(&parent, &settings, shortcuts, &["Playback"], |_| {
+                String::new()
+            });
+        };
+        let open = || -> Vec<gtk::Window> {
+            gtk::Window::list_toplevels()
+                .into_iter()
+                .filter_map(|toplevel| toplevel.downcast::<gtk::Window>().ok())
+                .filter(|window| window.transient_for().as_ref() == Some(&parent))
+                .collect()
+        };
+
+        present();
+        present();
+        let windows = open();
+        assert_eq!(windows.len(), 1);
+
+        windows[0].close();
+        assert!(open().is_empty());
+        present();
+        assert_eq!(open().len(), 1, "a closed window opens again");
+        parent.destroy();
+    }
 }

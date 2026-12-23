@@ -59,13 +59,15 @@ fn drop_paths_from_value(value: &glib::Value) -> Vec<PathBuf> {
 /// Build a [`gtk::DropTarget`] that accepts file/path payloads.
 ///
 /// The returned target reports the supplied [`gdk::DragAction`] and recognizes
-/// `gio::File`, `gdk::FileList`, and plain string drops. Pair with
+/// `gdk::FileList`, `gio::File`, and plain string drops. Pair with
 /// [`drop_text_paths`] to read the paths from the drop signal.
 pub fn path_drop_target(action: gdk::DragAction) -> gtk::DropTarget {
     let drop_target = gtk::DropTarget::builder().actions(action).build();
+    // GTK hands over the first of these the source offers, and a `gio::File`
+    // holds only the first of several files.
     drop_target.set_types(&[
-        gio::File::static_type(),
         gdk::FileList::static_type(),
+        gio::File::static_type(),
         String::static_type(),
     ]);
     drop_target
@@ -228,6 +230,19 @@ mod tests {
                 std::path::PathBuf::from("/tmp/b.mp3")
             ]
         );
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn several_dropped_files_all_arrive() {
+        gtk::init().expect("isolated GTK session");
+        let offered = gdk::ContentFormatsBuilder::new()
+            .add_type(gio::File::static_type())
+            .add_type(gdk::FileList::static_type())
+            .build();
+        let target = path_drop_target(gdk::DragAction::COPY);
+        let accepted = target.formats().expect("the target's types");
+        assert_eq!(accepted.match_type(&offered), gdk::FileList::static_type());
     }
 
     #[test]
