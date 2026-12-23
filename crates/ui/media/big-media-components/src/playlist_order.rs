@@ -77,7 +77,7 @@ pub fn natural_path_cmp(a: &str, b: &str) -> Ordering {
 ///
 /// Recognized keys are `"date"` (filesystem modified time), `"size"`
 /// (filesystem length in bytes), and anything else, which falls back to a
-/// case-insensitive sort on the file-stem. Filesystem errors on individual
+/// case-insensitive sort on the file-stem, each folder's files together. Filesystem errors on individual
 /// entries silently sort those entries as `UNIX_EPOCH` or `0`.
 pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
     match sort_key {
@@ -91,7 +91,10 @@ pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
                 .map_or(0, |metadata| metadata.len())
         }),
         _ => {
-            paths.sort_by(|a, b| natural_cmp(&display_stem(a), &display_stem(b)));
+            paths.sort_by(|a, b| {
+                natural_path_cmp(folder(a), folder(b))
+                    .then_with(|| natural_cmp(&display_stem(a), &display_stem(b)))
+            });
             if descending {
                 paths.reverse();
             }
@@ -123,6 +126,11 @@ pub fn apply_permutation(playlist_entries: &mut [String], permutation: &[usize])
     {
         playlist_entries[target_index].clone_from(&original_playlist_entries[source_index]);
     }
+}
+
+/// The folder part of `path`, a path or a URI.
+fn folder(path: &str) -> &str {
+    path.rsplit_once('/').map_or("", |(folder, _)| folder)
 }
 
 fn sort_paths_by_metadata_key<T: Ord>(
@@ -306,6 +314,31 @@ mod tests {
                 "/videos/alice.mp4",
                 "/videos/bob.mp4",
                 "/videos/charlie.mp4"
+            ]
+        );
+    }
+
+    #[test]
+    fn name_sort_keeps_each_folder_together() {
+        let mut paths = [
+            "/show/Season 2/01.mkv",
+            "/show/Season 10/01.mkv",
+            "/show/Season 1/02 b.mkv",
+            "/show/Season 1/02.mkv",
+            "/show/Season 1/01.mkv",
+            "/show/trailer.mkv",
+        ]
+        .map(String::from);
+        sort_paths(&mut paths, "name", false);
+        assert_eq!(
+            paths,
+            [
+                "/show/trailer.mkv",
+                "/show/Season 1/01.mkv",
+                "/show/Season 1/02.mkv",
+                "/show/Season 1/02 b.mkv",
+                "/show/Season 2/01.mkv",
+                "/show/Season 10/01.mkv",
             ]
         );
     }

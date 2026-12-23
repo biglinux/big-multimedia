@@ -40,10 +40,7 @@ use seek_preview::{
     build_seek_preview, wire_neighbor_preview, wire_seek_hover, wire_thumb_consumer,
 };
 use signals::wire_signals;
-pub(crate) use zones::read_zones;
-use zones::{
-    ButtonLayoutWidgets, StartBoxWidgets, build_center_box, build_end_box, build_start_box,
-};
+use zones::{StartBoxWidgets, build_center_box, build_end_box, build_start_box};
 
 /// Characters each time label keeps at least, the width of "0:00:00".
 const TIME_CHARS: u32 = 7;
@@ -72,8 +69,7 @@ pub struct VideoControlsBarInit {
 /// Display state pushed into the bar by the shell.
 #[derive(Debug)]
 pub enum VideoControlsBarInput {
-    /// A file is open (shows the seek row, transport and per-file menus) or
-    /// not (the welcome screen).
+    /// A file is open (shows the seek row) or not (the welcome screen).
     SetHasMedia(bool),
     /// Reflect the paused state on the play button icon.
     SetPaused(bool),
@@ -136,6 +132,16 @@ pub enum VideoControlsBarOutput {
 /// How long after the user moves the seek bar position ticks leave it.
 const USER_SEEK_HOLD: std::time::Duration = std::time::Duration::from_millis(400);
 
+/// The Edit button's id among the bar's buttons.
+pub(crate) const EDIT: &str = "edit";
+
+/// The bar's start, center and end zones and what goes in them, by id.
+#[derive(Clone)]
+pub(crate) struct BarButtons {
+    pub(crate) zones: [gtk::Box; 3],
+    pub(crate) controls: [(&'static str, gtk::Widget); 11],
+}
+
 /// App-local OSD controls bar.
 pub struct VideoControlsBar {
     position_label: gtk::Inscription,
@@ -161,14 +167,13 @@ pub struct VideoControlsBar {
     /// for a moment, or a drag would jump back under the pointer.
     user_seek_at: Rc<Cell<Option<std::time::Instant>>>,
     /// For re-applying the button layout when a file opens.
-    settings: Settings,
     /// Live mpv handle shared with the popover callbacks (for track menus).
     mpv: MpvSlot,
     /// The hover popovers (volume / speed / voice) built in the start box.
     hover_popovers: Vec<gtk::Popover>,
     /// Bottom OSD button-zone handles used by the Appearance dialog's live
     /// layout editor.
-    button_layout: ButtonLayoutWidgets,
+    bar_buttons: BarButtons,
     /// The seek row, or the edit bar in edit mode; hidden without a file.
     top_stack: gtk::Stack,
     /// Pressed in edit mode; a click asks the shell, which says back.
@@ -346,22 +351,27 @@ impl Component for VideoControlsBar {
             }
         });
         center.set_end_widget(Some(&end_widgets.end_box));
-        let button_layout = ButtonLayoutWidgets {
-            start_zone: start_box,
-            center_zone: controls_center,
-            end_zone: end_widgets.end_box,
-            volume_box: volume_zone,
-            speed_box,
-            voice_box,
-            previous_button: previous_button.clone(),
-            play_button: play_button.clone(),
-            next_button: next_button.clone(),
-            edit_button: end_widgets.edit_button.clone(),
-            subtitle_menu_button: end_widgets.subtitle_menu_button.clone(),
-            audio_track_menu_button: end_widgets.audio_track_menu_button.clone(),
-            tv_button: end_widgets.tv_button.clone(),
-            fullscreen_button: end_widgets.fullscreen_button.clone(),
-            has_media: Rc::new(std::cell::Cell::new(false)),
+        let bar_buttons = BarButtons {
+            zones: [start_box, controls_center, end_widgets.end_box],
+            controls: [
+                ("volume", volume_zone.upcast::<gtk::Widget>()),
+                ("speed", speed_box.upcast()),
+                ("voice", voice_box.upcast()),
+                ("prev", previous_button.clone().upcast()),
+                ("play", play_button.clone().upcast()),
+                ("next", next_button.clone().upcast()),
+                (EDIT, end_widgets.edit_button.clone().upcast()),
+                (
+                    "subtitle",
+                    end_widgets.subtitle_menu_button.clone().upcast(),
+                ),
+                (
+                    "audio-track",
+                    end_widgets.audio_track_menu_button.clone().upcast(),
+                ),
+                ("tv", end_widgets.tv_button.clone().upcast()),
+                ("fullscreen", end_widgets.fullscreen_button.clone().upcast()),
+            ],
         };
 
         // Responsive OSD: below a narrow width, hide the value readouts (volume %,
@@ -400,7 +410,6 @@ impl Component for VideoControlsBar {
             top_stack,
             edit_button: end_widgets.edit_button,
             edit_button_syncing,
-            settings: init.settings.clone(),
             position_label,
             duration_label,
             seek_bar,
@@ -417,21 +426,21 @@ impl Component for VideoControlsBar {
             user_seek_at,
             mpv: init.mpv,
             hover_popovers,
-            button_layout,
+            bar_buttons,
             duration_secs,
             chapters,
             current_file,
             thumb_gen,
             preview_popover,
         };
-        model.set_has_media(false);
+        model.top_stack.set_visible(false);
 
         ComponentParts { model, widgets: () }
     }
 
     fn update(&mut self, message: Self::Input, _sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
-            VideoControlsBarInput::SetHasMedia(on) => self.set_has_media(on),
+            VideoControlsBarInput::SetHasMedia(on) => self.top_stack.set_visible(on),
             VideoControlsBarInput::SetPaused(paused) => {
                 set_play_pause(&self.play_button, paused, &i18n("Play"), &i18n("Pause"));
             }
@@ -558,21 +567,9 @@ impl VideoControlsBar {
         self.edit_button.clone().upcast()
     }
 
-    pub(crate) fn button_layout(&self) -> ButtonLayoutWidgets {
-        self.button_layout.clone()
-    }
-
-    pub(crate) fn apply_button_layout(&self, settings: &Settings) {
-        self.button_layout.apply_settings(settings);
-    }
-
-    /// Show what acts on the open file only while one is: the seek row, the
-    /// transport and the per-file menus. Volume, speed, voice and fullscreen
-    /// stay, as they hold for the next file too.
-    fn set_has_media(&self, on: bool) {
-        self.top_stack.set_visible(on);
-        self.button_layout.has_media.set(on);
-        self.apply_button_layout(&self.settings);
+    /// The bar's zones and buttons, for the shell to place.
+    pub(crate) fn buttons(&self) -> BarButtons {
+        self.bar_buttons.clone()
     }
 
     /// Redraw the seek-bar chapter marks. The scale runs `0.0..=1.0`, so each

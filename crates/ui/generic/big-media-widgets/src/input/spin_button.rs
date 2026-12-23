@@ -173,8 +173,8 @@ impl BigSpinRow {
     }
 }
 
-/// Read what a person types in `row` as [`typed_number`] does, keeping the
-/// current value when that is not a number of the row's range.
+/// Let a person type a number in `row` with either a point or a comma, and
+/// keep the current value when what they type is not in the row's range.
 pub fn read_typed_numbers(row: &adw::SpinRow) {
     row.set_update_policy(gtk::SpinButtonUpdatePolicy::IfValid);
     row.connect_input(|row| Some(typed_number(&row.text(), row.digits()).ok_or(())));
