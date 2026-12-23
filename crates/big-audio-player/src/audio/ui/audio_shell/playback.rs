@@ -21,6 +21,8 @@ impl AudioShell {
             return;
         }
         match out {
+            // It plays by itself on the TV once that has it.
+            AudioPlaybackBarOutput::TogglePlay if self.tv.switching() => {}
             AudioPlaybackBarOutput::TogglePlay => {
                 self.handle_mpris_command(MprisCommand::PlayPause, sender);
             }

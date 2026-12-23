@@ -365,6 +365,7 @@ impl AudioShell {
             AudioShellInput::SleepTimerCancel => self.sleep_timer.cancel(self.mpv.as_deref()),
             AudioShellInput::SleepTick => {
                 if let Some(notice) = self.sleep_timer.tick(self.mpv.as_deref()) {
+                    self.tv.pause();
                     self.notify(&notice);
                 }
             }
@@ -381,7 +382,7 @@ impl AudioShell {
                     &sender,
                 );
             }
-            AudioShellInput::MprisCommand(command) => self.handle_mpris_command(command, &sender),
+            AudioShellInput::MprisCommand(command) => self.on_media_control(command, &sender),
             AudioShellInput::ArtResolved { r#gen, art } => {
                 if is_current_generation(r#gen, self.now_playing_gen) {
                     self.apply_resolved_art(art);

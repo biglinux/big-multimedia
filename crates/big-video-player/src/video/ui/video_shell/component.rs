@@ -648,7 +648,8 @@ impl Component for VideoShell {
         let mpris_state = Arc::new(std::sync::Mutex::new(
             big_media_app::mpris::PlayerState::default(),
         ));
-        let mpris = super::mpris::build_mpris_service(&sender, &mpris_state, &settings);
+        let mpris_tv = Arc::default();
+        let mpris = super::mpris::build_mpris_service(&sender, &mpris_state, &mpris_tv, &settings);
 
         ComponentParts {
             model: Self {
@@ -704,6 +705,7 @@ impl Component for VideoShell {
                 edit,
                 mpris,
                 mpris_state,
+                mpris_tv,
                 mpris_track_seq: 0,
                 playing: false,
                 ended: false,
@@ -741,7 +743,7 @@ impl Component for VideoShell {
                     self.engine_failure = Some(message);
                 }
                 VideoShellInput::Mpris(command) => {
-                    self.handle_mpris_command(command, &sender, gtk_window_ref);
+                    self.on_media_control(command, &sender, gtk_window_ref);
                 }
                 VideoShellInput::Controls(out) => self.on_controls(out, window_ref),
                 VideoShellInput::Playlist(out) => self.on_playlist(out, &sender),
@@ -891,11 +893,12 @@ impl Component for VideoShell {
                 VideoShellInput::SleepTick => {
                     let mpv = self.mpv.borrow().clone();
                     if let Some(notice) = self.sleep_timer.tick(mpv.as_deref()) {
+                        self.tv.pause();
                         self.notify(&notice);
                     }
                 }
                 VideoShellInput::TogglePlayback => {
-                    if self.tv.attached().is_some() {
+                    if self.tv.attached().is_some() || self.tv.switching() {
                         self.tv.toggle_pause();
                     } else if let Some(mpv) = self.mpv.borrow().as_ref() {
                         super::playback::toggle_play(mpv, &self.settings);

@@ -117,6 +117,7 @@ impl VideoShell {
                 source: mpv.get_current_file()?,
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: false,
+                format: mpv.get_file_format(),
                 start: PlaybackStart::from_player(mpv),
                 tracks: TvTracks::of(mpv),
                 subtitle_style: crate::cast::daemon::tv_subtitle_style(&settings),

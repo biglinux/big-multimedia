@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:09-0300\n"
+"POT-Creation-Date: 2026-12-23 10:14-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -350,6 +350,16 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Playing a song again continues from where it stopped"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Find Covers and Lyrics Online"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"For a song without them, sends its artist, album and title to MusicBrainz "
+"and lyrics sites"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -4981,6 +4991,10 @@ msgstr ""
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Could not reach BigNetScreen"
+msgstr ""
+
+#: crates/media-runtime/src/cast/tv.rs
+msgid "A TV cannot play this kind of stream."
 msgstr ""
 
 #: crates/media-runtime/src/cast/tv.rs

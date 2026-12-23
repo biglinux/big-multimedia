@@ -26,12 +26,12 @@ pub enum TvChange {
 
 /// One per player, built with the player's [`TvLink`].
 pub struct TvSession {
-    link: Rc<TvLink>,
+    pub(super) link: Rc<TvLink>,
     settings: Settings,
     /// Sound only: sent as audio, with no frame height.
     audio: bool,
     /// The session's last report, for its sound level and whether it ended.
-    last: Option<State>,
+    pub(super) last: Option<State>,
     was_released: bool,
     /// The receiver that gets the next item the player loads.
     follow: Option<String>,
@@ -42,6 +42,8 @@ pub struct TvSession {
     started: bool,
     /// Playing along with the TV: the mute the player had before.
     here: Option<bool>,
+    /// What the desktop's media controls were last told, and when.
+    pub(super) announced: Option<(std::time::Instant, super::TvPlayback)>,
 }
 
 impl TvSession {
@@ -56,6 +58,7 @@ impl TvSession {
             catch_up: false,
             started: false,
             here: None,
+            announced: None,
         }
     }
 
@@ -102,6 +105,7 @@ impl TvSession {
                 source,
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: self.audio,
+                format: mpv.get_file_format(),
                 start: PlaybackStart {
                     paused,
                     ..PlaybackStart::with_tv_sound(seconds, replaced, height)
@@ -112,8 +116,17 @@ impl TvSession {
         );
     }
 
+    /// The TV that gets what the person plays: the one the controls drive, or
+    /// that is moving to another item.
+    pub fn receiver(&self) -> Option<String> {
+        if self.link.switching() {
+            return self.last.as_ref().map(|state| state.receiver_id.clone());
+        }
+        self.link.attached().map(|state| state.receiver_id)
+    }
+
     /// The next item the player loads goes to `receiver`: after Next,
-    /// Previous, or the end of one on the TV.
+    /// Previous, another choice, or the end of one on the TV.
     pub fn follow_next(&mut self, receiver: String) {
         self.follow = Some(receiver);
     }

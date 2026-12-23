@@ -177,7 +177,8 @@ impl AudioShell {
                 self.radio_retry.reset();
                 self.mpris_state.invalidate();
                 self.beside_queue = None;
-                self.is_playing = true;
+                let status = self.status_for_chosen();
+                self.is_playing = status == PlaybackStatus::Playing;
                 self.is_stream = true;
                 if self.tv.attached().is_none() {
                     self.playback_bar.emit(AudioPlaybackBarInput::SetLive(true));
@@ -197,7 +198,11 @@ impl AudioShell {
                         TargetSource::List(ListOrigin::Network),
                         AudioCacheProfile::Radio,
                     );
-                    mpv.play();
+                    if status == PlaybackStatus::Playing {
+                        mpv.play();
+                    } else {
+                        mpv.pause();
+                    }
                 }
                 // Tuning in reads as playing, also while a first try fails.
                 if self.tv.attached().is_none() {

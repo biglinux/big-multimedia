@@ -615,7 +615,10 @@ impl Component for AudioShell {
             );
             self.handle_shell_input(message, sender);
             if position_moved {
-                self.mpris_state.move_snapshot();
+                // The desktop shows the TV's while it has the transport.
+                if self.tv.attached().is_none() {
+                    self.mpris_state.move_snapshot();
+                }
                 return;
             }
             self.publish_mpris_snapshot();

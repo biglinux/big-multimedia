@@ -156,6 +156,7 @@ impl AudioShell {
                     .and_then(|mpv| mpv.get_media_title())
                     .unwrap_or_default(),
                 audio: true,
+                format: current.as_ref().map_or_default(|mpv| mpv.get_file_format()),
                 start: current
                     .as_deref()
                     .map_or_else(PlaybackStart::default, PlaybackStart::from_player),

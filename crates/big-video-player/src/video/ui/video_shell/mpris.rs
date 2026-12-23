@@ -5,6 +5,7 @@ use super::*;
 use big_media_app::mpris::{
     CommandCallback, LoopStatus, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
+use big_media_runtime::cast::tv::{TvCommand, TvPlayback};
 use std::sync::{Mutex, PoisonError};
 
 /// Start the service. Commands cross a `Send` channel because the shell's own
@@ -12,6 +13,7 @@ use std::sync::{Mutex, PoisonError};
 pub(super) fn build_mpris_service(
     sender: &ComponentSender<VideoShell>,
     state: &Arc<Mutex<PlayerState>>,
+    tv: &Arc<Mutex<Option<TvPlayback>>>,
     settings: &Settings,
 ) -> Mpris {
     let (command_tx, command_rx) = relm4::channel::<MprisCommand>();
@@ -26,6 +28,7 @@ pub(super) fn build_mpris_service(
     });
     let command_cb: CommandCallback = Box::new(move |command| command_tx.emit(command));
     let state = state.clone();
+    let tv = tv.clone();
     let settings = settings.clone();
     let state_cb: StateCallback = Box::new(move || {
         let mut snapshot = state.lock().unwrap_or_else(PoisonError::into_inner).clone();
@@ -37,6 +40,9 @@ pub(super) fn build_mpris_service(
             _ => LoopStatus::None,
         };
         snapshot.shuffle = settings.get_bool(keys::PLAYLIST_SHUFFLE);
+        if let Some(tv) = &*tv.lock().unwrap_or_else(PoisonError::into_inner) {
+            tv.apply_to(&mut snapshot);
+        }
         snapshot
     });
     Mpris::new(
@@ -116,7 +122,9 @@ impl VideoShell {
             PlayerEvent::RateChanged(rate) => state.rate = *rate,
             PlayerEvent::Seeked(position) => {
                 state.position_secs = finite(*position);
-                mpris.emit_seeked(state.position_secs);
+                if self.tv.attached().is_none() {
+                    mpris.emit_seeked(state.position_secs);
+                }
             }
             // Nothing is left to resume, so nothing is offered until a file loads
             // again. An entry that gives way to the next stays until that loads.
@@ -154,8 +162,39 @@ impl VideoShell {
         (index > 0, wraps || (index >= 0 && index + 1 < count))
     }
 
+    /// A command from the desktop, for the TV while it has the controls.
+    pub(super) fn on_media_control(
+        &mut self,
+        command: MprisCommand,
+        sender: &ComponentSender<Self>,
+        window: Option<&gtk::Window>,
+    ) {
+        let track_id = self
+            .mpris_state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .track_id
+            .clone();
+        match self.tv_session.command(command, track_id.as_deref()) {
+            TvCommand::Done => {}
+            TvCommand::Skip { forward, receiver } => {
+                self.tv_skip(forward, receiver);
+            }
+            TvCommand::Player(command) => self.handle_mpris_command(command, sender, window),
+        }
+    }
+
+    /// Show the desktop what the TV does, or mpv again.
+    pub(super) fn show_tv_in_mpris(&mut self) {
+        let position = self.tv_session.take_jump();
+        *self.mpris_tv.lock().unwrap_or_else(PoisonError::into_inner) = self.tv_session.playback();
+        if let Some(position) = position {
+            self.mpris.emit_seeked(position);
+        }
+    }
+
     /// Act on a command from the bus, revalidated against the current snapshot.
-    pub(super) fn handle_mpris_command(
+    fn handle_mpris_command(
         &self,
         command: MprisCommand,
         sender: &ComponentSender<Self>,
