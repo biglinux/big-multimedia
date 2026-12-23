@@ -615,15 +615,35 @@ fn list_targets_never_reach_loadfile() {
     for origin in [ListOrigin::Network, ListOrigin::LocalFile] {
         let source = TargetSource::List(origin);
         let target = file_writing_graph(&temp.path().join(format!("{origin:?}")));
-        backend.load_file(&target, source);
-        backend.load_channel(&target, source, "Channel", false);
-        backend.load_file_append(&target, source);
-        backend.load_files_append(std::slice::from_ref(&target), source);
-        backend.load_files_at(std::slice::from_ref(&target), source, Some(0));
-        backend.load_audio_paused(&target, source, AudioCacheProfile::Podcast, false);
-        backend.load_file_with_audio_profile(&target, source, AudioCacheProfile::Radio);
+        let files = std::slice::from_ref(&target);
+        let loads: [(&str, &dyn Fn()); 7] = [
+            ("load_file", &|| backend.load_file(&target, source)),
+            ("load_channel", &|| {
+                backend.load_channel(&target, source, "Channel", false);
+            }),
+            ("load_file_append", &|| {
+                backend.load_file_append(&target, source);
+            }),
+            ("load_files_append", &|| {
+                backend.load_files_append(files, source);
+            }),
+            ("load_files_at", &|| {
+                backend.load_files_at(files, source, Some(0));
+            }),
+            ("load_audio_paused", &|| {
+                backend.load_audio_paused(&target, source, AudioCacheProfile::Podcast, false);
+            }),
+            ("load_file_with_audio_profile", &|| {
+                backend.load_file_with_audio_profile(&target, source, AudioCacheProfile::Radio);
+            }),
+        ];
+        for (name, load) in loads {
+            load();
+            // Loads are queued, and `loadlist` has a thread of its own.
+            std::thread::sleep(Duration::from_millis(50));
+            assert_eq!(backend.get_playlist_count(), 0, "{name} from {origin:?}");
+        }
     }
-    assert_eq!(backend.get_playlist_count(), 0);
     // The same graph from the person loads and writes, so the checks here
     // would see a list entry that got through.
     let control = temp.path().join("person");
@@ -729,6 +749,49 @@ fn rejected_custom_option_keeps_the_rest() {
     })
     .unwrap();
     assert_eq!(mpv.get_property::<f64>("cache-secs").unwrap(), 7.0);
+}
+
+#[test]
+fn custom_options_outlast_replaced_values() {
+    let custom = "cache-secs=77,script-opts=a=b,glsl-shaders=/x.glsl,no-such-option=1";
+    let options = parse_custom_options(custom);
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_custom_options(init, &options);
+        Ok(())
+    })
+    .unwrap();
+    let (tx, _rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-custom", "test-custom", true);
+    let values = || {
+        ["cache-secs", "script-opts", "glsl-shaders"].map(|key| backend.get_property_string(key))
+    };
+    let at_start = values();
+    let kept = backend.custom_option_values(custom);
+    backend.set_cache_secs(10);
+    backend.set_custom_shaders("");
+    assert_ne!(values(), at_start);
+    backend.restore_custom_options(&kept);
+    assert_eq!(values(), at_start);
+    assert_eq!(at_start[2], "/x.glsl");
+}
+
+#[test]
+fn listed_shaders_reach_mpv_one_by_one() {
+    let (backend, _rx) = null_output_backend("test-shaders");
+    for files in [
+        "/a b.glsl, /c.glsl",
+        "/a b.glsl:/c.glsl",
+        "/a b.glsl,/c.glsl,",
+    ] {
+        backend.set_custom_shaders(files);
+        assert_eq!(
+            backend.get_property_string("glsl-shaders"),
+            "/a b.glsl:/c.glsl",
+            "{files}"
+        );
+    }
+    backend.set_custom_shaders("");
+    assert_eq!(backend.get_property_string("glsl-shaders"), "");
 }
 
 #[test]

@@ -290,15 +290,18 @@ button.adjustment-reset {{
             );
         }
 
-        if self.win_btn_custom {
+        if self.btn_custom && self.win_btn_custom {
             css += &format!(
-                "windowcontrols button {{\n\
+                ".osd-header headerbar button.big-media-window-control {{\n\
                    min-width: {bsz}px;\n\
                    min-height: {bsz}px;\n\
                    border-radius: {brad}px;\n\
+                   padding: 0;\n\
+                   -gtk-icon-size: {isz}px;\n\
                  }}\n",
                 bsz = self.btn_size,
-                brad = self.btn_radius
+                brad = self.btn_radius,
+                isz = (self.btn_size / 2).max(12),
             );
         }
 
@@ -316,7 +319,7 @@ button.adjustment-reset {{
                  .osd-btn image,\n\
                  .osd-btn-play image,\n\
                  menubutton.osd-btn > button image,\n\
-                 windowcontrols button image,\n\
+                 .osd-header .big-media-window-control image,\n\
                  .osd-header headerbar .osd-btn image {\n\
                    -gtk-icon-shadow:\n\
                      -1px -1px 0 @window_bg_color,  1px -1px 0 @window_bg_color,\n\

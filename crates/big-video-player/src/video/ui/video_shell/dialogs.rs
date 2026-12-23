@@ -407,14 +407,13 @@ impl VideoShell {
 
     /// Open the preferences window bound to the live settings and mpv backend:
     /// rows persist and apply mpv properties live, and an appearance change
-    /// re-applies the OSD CSS through the shell's theme slot and the header and
-    /// bottom bar button zones.
+    /// re-applies the OSD CSS through the shell's theme slot and places the
+    /// buttons again.
     fn open_preferences(&self, root: &adw::ApplicationWindow, open_at: OpenAt) {
         let mpv = self.mpv.borrow().as_ref().map(Arc::clone);
         let settings = self.settings.clone();
         let theme = self.theme.clone();
-        let button_layout = self.controls.model().button_layout();
-        let header_buttons = self.header_buttons.clone();
+        let osd_buttons = self.osd_buttons.clone();
         let window = crate::video::ui::preferences::show_preferences(
             root,
             &self.settings,
@@ -427,8 +426,7 @@ impl VideoShell {
             },
             move || {
                 crate::video::ui::appearance::apply_appearance(&settings, &theme);
-                button_layout.apply_settings(&settings);
-                header_buttons.apply_settings(&settings);
+                osd_buttons.apply_settings(&settings);
             },
             |preferences| {
                 // The preferences show the old values after a reset, so close them.
@@ -460,11 +458,7 @@ impl VideoShell {
         self.controls
             .emit(VideoControlsBarInput::SetMaxVolume(volume_max));
         crate::video::ui::appearance::apply_appearance(&self.settings, &self.theme);
-        self.controls
-            .model()
-            .button_layout()
-            .apply_settings(&self.settings);
-        self.header_buttons.apply_settings(&self.settings);
+        self.osd_buttons.apply_settings(&self.settings);
         self.playlist.emit(VideoBrowserSidebarInput::RefreshFolder);
         self.sync_screen_inhibit(window);
     }

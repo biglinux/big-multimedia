@@ -109,6 +109,7 @@ impl VideoShell {
                 self.sync_screen_inhibit(root);
                 self.shuffle_when_listed();
                 self.controls.emit(VideoControlsBarInput::SetHasMedia(true));
+                self.osd_buttons.set_has_media(true, &self.settings);
                 // Hand the loaded *path* to the controls bar so the seek-hover
                 // preview can render thumbnail frames (local files only). The
                 // `FileLoaded` payload is the media title, not the path: read
@@ -539,6 +540,7 @@ impl VideoShell {
         self.idle_bg.show();
         self.controls
             .emit(VideoControlsBarInput::SetHasMedia(false));
+        self.osd_buttons.set_has_media(false, &self.settings);
         self.osd.is_welcome_visible.set(true);
         self.osd.show_and_schedule_hide();
     }
