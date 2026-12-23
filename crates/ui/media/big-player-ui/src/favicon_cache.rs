@@ -1,8 +1,15 @@
 //! Radio favicon cache (memory + disk), explore-results cache, and
 //! initials-texture generator for stations without icons.
 
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
+
 #[cfg(test)]
 use big_media_components::initials_avatar::{extract_initials, hsl_to_rgb};
+use big_media_components::media::images::is_known_image;
+use big_media_data::disk_cache;
 // Only the radio panel's explore cache needs the radio data types. `media_list`
 // (which the video player mounts) uses the texture cache above and nothing else,
 // so gating here keeps `big-media-data/radio` out of the video build.
@@ -10,6 +17,7 @@ use big_media_components::initials_avatar::{extract_initials, hsl_to_rgb};
 use big_media_data::radio::RadioExploreEntry;
 use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use gtk::gdk;
+#[cfg(feature = "audio-panels")]
 use log::warn;
 
 const MAX_FAVICON_BYTES: u64 = 256 * 1024;
@@ -60,51 +68,75 @@ fn favicon_cache_key(url: &str) -> String {
     format!("{:016x}", big_os_kit::stable_hash::hash(&[url.as_bytes()]))
 }
 
-/// Disk-cached favicon fetch; silent on bad URLs since many Radio Browser
-/// entries have broken/missing links.
+/// Most bytes of pictures a cache folder keeps from one run to the next.
+const MAX_CACHE_BYTES: u64 = 32 * 1024 * 1024;
+
+/// How long an address that gave no picture is left alone: its row may be shown
+/// again at every scroll, and a dead server takes the whole timeout.
+const RETRY_AFTER: Duration = Duration::from_mins(10);
+
+/// The picture at `url`: from `cache_file`, else fetched with `headers` and kept
+/// there. `None` for an answer over `max_bytes` or that is no image, and without
+/// asking again for [`RETRY_AFTER`]. Blocking.
+pub fn cached_image(
+    url: &str,
+    cache_file: Option<&Path>,
+    headers: &RequestHeaders<'_>,
+    max_bytes: u64,
+) -> Option<Vec<u8>> {
+    static REFUSED: Mutex<BTreeMap<String, Instant>> = Mutex::new(BTreeMap::new());
+    let refused = || REFUSED.lock().unwrap_or_else(PoisonError::into_inner);
+
+    if let Some(path) = cache_file
+        && disk_cache::mark_used(path)
+        && let Ok(bytes) = std::fs::read(path)
+        && is_known_image(&bytes)
+    {
+        return Some(bytes);
+    }
+    if refused()
+        .get(url)
+        .is_some_and(|since| since.elapsed() < RETRY_AFTER)
+    {
+        return None;
+    }
+    let timeout = Duration::from_secs(15);
+    let bytes = match http_get_bytes_capped(url, headers, max_bytes, timeout) {
+        Ok(response) if response.status == 200 && is_known_image(&response.bytes) => response.bytes,
+        // The address stays out of the log: it may carry a login.
+        answer => {
+            log::debug!(
+                "picture not fetched: {:?}",
+                answer.map(|answer| answer.status)
+            );
+            refused().insert(url.to_owned(), Instant::now());
+            return None;
+        }
+    };
+    if let Some(path) = cache_file {
+        if let Some(folder) = path.parent() {
+            disk_cache::trim_once(folder, MAX_CACHE_BYTES);
+        }
+        if let Err(error) = big_os_kit::storage::atomic_write(path, &bytes) {
+            log::debug!("picture not kept: {error}");
+        }
+    }
+    Some(bytes)
+}
+
+/// [`cached_image`] of a station's icon. Many Radio Browser entries have none,
+/// or a broken link.
 pub fn fetch_favicon_bytes(url: &str) -> Option<Vec<u8>> {
     if !big_media_engines::url::is_http_url(url) {
         return None;
     }
-
-    let Some(cache_dir) = favicon_cache_dir() else {
-        log::debug!("[radio] favicon cache: no XDG cache dir; skipping fetch");
-        return None;
-    };
-    let cache_file = cache_dir.join(favicon_cache_key(url));
-
-    if let Ok(cached_favicon_bytes) = std::fs::read(&cache_file)
-        && !cached_favicon_bytes.is_empty()
-    {
-        return Some(cached_favicon_bytes);
-    }
-    let favicon_response = match http_get_bytes_capped(
+    let cache_file = favicon_cache_dir().map(|folder| folder.join(favicon_cache_key(url)));
+    cached_image(
         url,
+        cache_file.as_deref(),
         &RequestHeaders::default(),
         MAX_FAVICON_BYTES,
-        std::time::Duration::from_secs(15),
-    ) {
-        Ok(response) => response,
-        Err(error) => {
-            log::debug!("[radio] favicon fetch skip: {error}");
-            return None;
-        }
-    };
-    if favicon_response.status != 200 {
-        log::debug!(
-            "[radio] favicon HTTP {}: {}",
-            favicon_response.status,
-            big_media_engines::url::MediaLogTarget(url)
-        );
-        return None;
-    }
-    let favicon_bytes = favicon_response.bytes;
-
-    if let Err(error) = big_os_kit::storage::atomic_write(&cache_file, &favicon_bytes) {
-        warn!("[radio] favicon cache write fail: {error}");
-    }
-
-    Some(favicon_bytes)
+    )
 }
 
 #[cfg(feature = "audio-panels")]
@@ -290,6 +322,40 @@ mod tests {
         assert_eq!(restored[0].0, "Station A");
         assert_eq!(restored[1].3, "jazz");
         assert_eq!(restored[1].4, "");
+    }
+
+    /// Serves an error page with status 200 to one request; a second one would
+    /// find nobody listening and prove nothing, so the server counts them.
+    #[test]
+    fn page_in_place_of_picture_is_not_kept() {
+        use std::io::{Read as _, Write as _};
+        let folder = tempfile::tempdir().unwrap();
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/logo.png", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _ = stream.read(&mut [0; 2048]).unwrap();
+            let page = "<html>gone</html>";
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{page}",
+                page.len()
+            )
+            .unwrap();
+            drop(stream);
+            listener.set_nonblocking(true).unwrap();
+            listener
+        });
+        let file = folder.path().join("logo.png");
+        let fetch = || cached_image(&url, Some(&file), &RequestHeaders::default(), 1024);
+        assert!(fetch().is_none());
+        let listener = server.join().unwrap();
+        assert!(!file.exists());
+        assert!(fetch().is_none());
+        assert!(listener.accept().is_err(), "asked again");
+
+        std::fs::write(&file, b"\x89PNG\r\n\x1a\n").unwrap();
+        assert!(fetch().is_some());
     }
 
     #[test]

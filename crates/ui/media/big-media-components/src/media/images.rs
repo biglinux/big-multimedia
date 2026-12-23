@@ -11,7 +11,8 @@ use gtk::{gdk, gio, glib};
 /// a loader by sniffing, and besides the sandboxed glycin loaders it still runs
 /// legacy ones in-process (WMF through libwmf, BMP, ICO, TGA, XPM…): a forged
 /// cover must not reach them. These formats all go to glycin.
-fn is_known_image(bytes: &[u8]) -> bool {
+#[must_use]
+pub fn is_known_image(bytes: &[u8]) -> bool {
     let text = bytes
         .strip_prefix(b"\xef\xbb\xbf")
         .unwrap_or(bytes)
