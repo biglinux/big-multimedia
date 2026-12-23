@@ -341,7 +341,7 @@ fn cuts_stay_with_their_song() {
     journey.wait("cuts marked", |shell| shell.trim_ranges == cuts);
 
     journey.wait("the end held", |shell| {
-        shell.mpv.as_ref().unwrap().is_at_end() && !shell.is_playing
+        shell.mpv.as_ref().unwrap().eof_reached() && !shell.is_playing
     });
     let trims_first = |shell: &AudioShell| shell.current_file == songs[0] && shell.trim_active;
     assert!(journey.shell(trims_first));
