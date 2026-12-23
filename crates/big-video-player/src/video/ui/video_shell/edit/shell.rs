@@ -13,6 +13,7 @@ use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
 use big_media_runtime::converter_handoff::{self, JobRange, JobSource, VideoJob};
+use big_media_runtime::settings::keys;
 
 use super::super::adjustments::Adjustment;
 use super::super::{VideoShell, VideoShellInput};
@@ -21,7 +22,7 @@ use super::clock::step_frames;
 use super::cuts_page::{CutsPage, CutsView, SilenceView};
 use super::parts::Edge;
 use super::save_dialog::{SaveRequest, present_save_dialog};
-use super::save_plan::{SaveTarget, job_adjust, leaves_out};
+use super::save_plan::{SaveTarget, job_adjust, left_out};
 use super::tools::{CardPlace, purpose_note};
 use super::{EditAction, SilenceState, Tool};
 
@@ -310,14 +311,19 @@ impl VideoShell {
         if let Some((page, silences)) = &self.edit.cuts {
             page.show(&self.cuts_view(*silences));
         }
-        if let Some(header) = &self.edit.header {
-            let left_out: Vec<String> = self
-                .player_changes()
-                .iter()
-                .filter(|change| leaves_out(change, SaveTarget::Video))
-                .map(Adjustment::label)
-                .collect();
-            header.set_left_out(&left_out);
+        self.show_left_out();
+    }
+
+    /// Say in the editor's header what a saved video leaves out.
+    pub(in crate::video::ui::video_shell) fn show_left_out(&self) {
+        if self.edit.active.get()
+            && let Some(header) = &self.edit.header
+        {
+            header.set_left_out(&left_out(
+                &self.player_changes(),
+                &self.player_only_sound(),
+                SaveTarget::Video,
+            ));
         }
     }
 
@@ -325,6 +331,17 @@ impl VideoShell {
     fn player_changes(&self) -> Vec<Adjustment> {
         self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
             super::super::adjustments::detect(mpv, &self.settings, &self.video_transform)
+        })
+    }
+
+    fn player_only_sound(&self) -> Vec<String> {
+        self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
+            super::super::adjustments::player_only_sound(
+                self.settings.noise_strength() > 0.0
+                    && big_media_runtime::audio_effects::has_noise_reduction_backend(),
+                self.settings.get_bool(keys::AUDIO_NORMALIZE),
+                mpv.get_volume(),
+            )
         })
     }
 
@@ -726,6 +743,7 @@ impl VideoShell {
             duration: self.edit.parts.duration(),
             recolor: self.video_transform.source_colors() != "auto",
             player_changes: self.player_changes(),
+            player_only_sound: self.player_only_sound(),
             stabilize: self.edit.stabilize.get(),
             shader_effects: self.mpv.borrow().as_ref().is_some_and(|mpv| {
                 let (deband, sharpness) = crate::video::ui::filters::job_shader_effects(mpv);

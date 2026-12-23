@@ -28,6 +28,8 @@ pub(super) struct SaveRequest {
     pub(super) recolor: bool,
     /// Every change from normal the player shows.
     pub(super) player_changes: Vec<Adjustment>,
+    /// The sound changes only the player makes, by name.
+    pub(super) player_only_sound: Vec<String>,
     /// Whether the Stabilize tool asks for a steadied picture.
     pub(super) stabilize: bool,
     /// Whether the GPU effects the converter takes (sharpness, smooth
@@ -178,6 +180,7 @@ impl SaveChoice {
             sound_from_parts: self.from_parts.get(),
             recolor: self.request.recolor,
             player_changes: &self.request.player_changes,
+            player_only_sound: &self.request.player_only_sound,
             stabilize: self.request.stabilize,
             shader_effects: self.request.shader_effects,
         })

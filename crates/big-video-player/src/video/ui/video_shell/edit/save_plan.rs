@@ -33,6 +33,8 @@ pub(super) struct SaveCase<'a> {
     pub(super) recolor: bool,
     /// Every change from normal the player shows.
     pub(super) player_changes: &'a [Adjustment],
+    /// The sound changes only the player makes, by name.
+    pub(super) player_only_sound: &'a [String],
     /// Whether the Stabilize tool asks for a steadied picture.
     pub(super) stabilize: bool,
     /// Whether the GPU effects the converter takes (sharpness, smooth
@@ -59,11 +61,26 @@ pub(super) struct SavePlan {
     pub(super) left_out: Vec<String>,
 }
 
+/// The names of the player's `changes`, and of the sound changes only it makes,
+/// that a file saved as `target` does not take.
+pub(super) fn left_out(
+    changes: &[Adjustment],
+    player_only_sound: &[String],
+    target: SaveTarget,
+) -> Vec<String> {
+    changes
+        .iter()
+        .filter(|change| leaves_out(change, target))
+        .map(Adjustment::label)
+        .chain(player_only_sound.iter().cloned())
+        .collect()
+}
+
 /// Whether a file saved as `target` leaves out `change`, which the player
 /// shows. A video takes the picture, its effects and the sound's equalizer and
 /// delay; zoom and enlargement only fit the picture to the window, and the
 /// audio converter takes the parts alone. Sound alone has no picture to change.
-pub(super) fn leaves_out(change: &Adjustment, target: SaveTarget) -> bool {
+fn leaves_out(change: &Adjustment, target: SaveTarget) -> bool {
     match change {
         Adjustment::SourceColors(_)
         | Adjustment::SleepTimer(_)
@@ -207,12 +224,7 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
                 || case.stabilize
                 || case.shader_effects
                 || case.player_changes.iter().any(changes_the_file)),
-        left_out: case
-            .player_changes
-            .iter()
-            .filter(|change| leaves_out(change, case.target))
-            .map(Adjustment::label)
-            .collect(),
+        left_out: left_out(case.player_changes, case.player_only_sound, case.target),
         ranges,
     }
 }
@@ -286,6 +298,7 @@ mod tests {
             sound_from_parts,
             recolor: false,
             player_changes: &[],
+            player_only_sound: &[],
             stabilize: false,
             shader_effects: false,
         })
@@ -452,6 +465,7 @@ mod tests {
             sound_from_parts: true,
             recolor: true,
             player_changes: &[],
+            player_only_sound: &[],
             stabilize: false,
             shader_effects: false,
         };
@@ -476,6 +490,7 @@ mod tests {
                 sound_from_parts: true,
                 recolor: false,
                 player_changes: changes,
+                player_only_sound: &[],
                 stabilize: false,
                 shader_effects,
             })
@@ -517,6 +532,7 @@ mod tests {
                 sound_from_parts: true,
                 recolor: true,
                 player_changes: &changes,
+                player_only_sound: &["Background noise reduced".into()],
                 stabilize: false,
                 shader_effects: false,
             })
@@ -524,11 +540,19 @@ mod tests {
         };
         assert_eq!(
             left_out(SaveTarget::Video),
-            [unknown.label(), speed.label()]
+            [
+                unknown.label(),
+                speed.label(),
+                "Background noise reduced".into()
+            ]
         );
         assert_eq!(
             left_out(SaveTarget::Sound),
-            [speed.label(), equalizer.label()]
+            [
+                speed.label(),
+                equalizer.label(),
+                "Background noise reduced".into()
+            ]
         );
     }
 
