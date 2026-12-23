@@ -146,9 +146,20 @@ impl AudioShell {
         self.save_queue_to_db();
     }
 
-    /// Start playback only when nothing is currently playing (used by enqueue).
+    /// Whether a song added to the queue starts at once: nothing is loaded, or
+    /// it was stopped. A paused song waits for the person.
+    pub(super) fn is_idle(&self) -> bool {
+        let status = *self
+            .mpris_state
+            .status
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        is_idle(&self.current_file, self.is_playing, status)
+    }
+
+    /// Start the song just added when the player [is idle](Self::is_idle).
     pub(super) fn play_if_idle(&mut self) {
-        if !self.is_playing || self.current_file.is_empty() {
+        if self.is_idle() {
             let last = self.queue.len().saturating_sub(1);
             self.queue.jump_to(last);
             self.play_current();
@@ -167,7 +178,7 @@ impl AudioShell {
         for track in tracks {
             self.queue.add_track(track);
         }
-        if play_now || !self.is_playing || self.current_file.is_empty() {
+        if play_now || self.is_idle() {
             self.queue.jump_to(start);
             self.play_current();
         }
@@ -365,6 +376,12 @@ impl AudioShell {
         }
         self.commit_queue();
     }
+}
+
+/// `status` still reads `Stopped` while the first song after a stop loads;
+/// `is_playing` is already true then.
+fn is_idle(loaded: &str, is_playing: bool, status: PlaybackStatus) -> bool {
+    loaded.is_empty() || (!is_playing && status == PlaybackStatus::Stopped)
 }
 
 /// What opening `resolved` does to a queue holding `queued`: the paths to
@@ -780,10 +797,20 @@ mod podcast_queue_tests {
 
 #[cfg(test)]
 mod open_tests {
-    use super::plan_open;
+    use super::{PlaybackStatus, is_idle, plan_open};
 
     fn paths(items: &[&str]) -> Vec<String> {
         items.iter().map(|item| (*item).to_string()).collect()
+    }
+
+    #[test]
+    fn added_song_starts_only_when_idle() {
+        use PlaybackStatus::{Paused, Playing, Stopped};
+        assert!(is_idle("", false, Stopped));
+        assert!(is_idle("/a.mp3", false, Stopped));
+        assert!(!is_idle("/a.mp3", true, Playing));
+        assert!(!is_idle("/a.mp3", false, Paused));
+        assert!(!is_idle("/a.mp3", true, Stopped), "still loading");
     }
 
     #[test]

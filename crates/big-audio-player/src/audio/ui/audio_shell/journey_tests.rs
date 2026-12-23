@@ -357,3 +357,36 @@ fn cuts_stay_with_their_song() {
         });
     }
 }
+
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn adding_songs_keeps_the_paused_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav", "c.wav", "d.wav"].map(|name| song(dir.path(), name, 30));
+    let journey = Journey::open();
+    journey.play(&songs[..1]);
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::Pause));
+    journey.wait("paused", |shell| !shell.is_playing);
+
+    let track = |index: usize| Track::new_external_path(&songs[index]);
+    let additions = [
+        AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(track(1))),
+        AudioShellInput::NodeTracksResolved {
+            tracks: vec![track(2)],
+            play_now: false,
+        },
+        AudioShellInput::DroppedResolved {
+            insert_pos: 0,
+            tracks: vec![track(3)],
+        },
+    ];
+    for (added, addition) in additions.into_iter().enumerate() {
+        journey.send(addition);
+        journey.settle(Duration::from_millis(300));
+        journey.shell(|shell| {
+            assert_eq!(shell.queue.len(), 2 + added);
+            assert_eq!(shell.current_file, songs[0]);
+            assert!(!shell.is_playing);
+        });
+    }
+}
