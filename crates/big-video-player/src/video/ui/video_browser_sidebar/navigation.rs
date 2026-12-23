@@ -77,7 +77,7 @@ impl BrowserState {
             // Sub-folder rows (flat mode only) are enumerated in the same
             // off-thread pass as the file scan, so the view builder reads them
             // from the cache instead of doing a blocking `read_dir` on the loop.
-            let (scan, subfolders) = gio::spawn_blocking(move || {
+            let (scan, subfolders, unreadable) = gio::spawn_blocking(move || {
                 use crate::media::playlist;
                 let path = &*big_media_engines::url::media_path(&folder_clone);
                 let mut scan = if recursive {
@@ -94,7 +94,8 @@ impl BrowserState {
                 } else {
                     playlist::list_subfolders(path)
                 };
-                (scan, subfolders)
+                let unreadable = std::fs::read_dir(path).err().map(|error| error.kind());
+                (scan, subfolders, unreadable)
             })
             .await
             .unwrap_or_default();
@@ -107,6 +108,7 @@ impl BrowserState {
             state
                 .truncated_total
                 .set(scan.truncated.then_some(scan.total_found));
+            state.unreadable.set(unreadable);
             state.entries.replace(scan.files);
             state.subfolders.replace(subfolders);
             state.recompute_pos();

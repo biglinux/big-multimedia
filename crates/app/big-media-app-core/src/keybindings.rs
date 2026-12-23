@@ -99,6 +99,7 @@ pub fn accel_text(modifiers: AccelModifiers, key: &str) -> String {
 
 /// `accel` in [`accel_text`]'s order. `<Control>` and `<Primary>` read as
 /// `<Ctrl>` and `<Mod1>` as `<Alt>`, in any case; other modifiers follow these.
+/// A letter without Shift is in lower case, as a key press gives it.
 #[must_use]
 pub fn canonical_accel(accel: &str) -> String {
     let mut modifiers = AccelModifiers::default();
@@ -115,7 +116,12 @@ pub fn canonical_accel(accel: &str) -> String {
         }
         rest = tail;
     }
-    key.push_str(rest);
+    // A letter saved with Caps Lock on is the same key.
+    if !modifiers.shift && rest.len() == 1 {
+        key.push_str(&rest.to_ascii_lowercase());
+    } else {
+        key.push_str(rest);
+    }
     accel_text(modifiers, &key)
 }
 
@@ -236,6 +242,8 @@ mod tests {
         for (accel, canonical) in [
             ("", ""),
             ("space", "space"),
+            ("<Ctrl>F", "<Ctrl>f"),
+            ("<Ctrl><Shift>F", "<Ctrl><Shift>F"),
             ("<Ctrl><Shift>z", "<Ctrl><Shift>z"),
             ("<Mod1><SHIFT>F9", "<Shift><Alt>F9"),
             ("<Super><Shift>k", "<Shift><Super>k"),

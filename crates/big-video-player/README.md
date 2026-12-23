@@ -93,7 +93,7 @@ big-video-player [--new-window] [--maximized] [FILE|URI...]
 | Exit status | Meaning |
 |---|---|
 | 0 | The player ran and closed, or handed its files to the running player |
-| 1 | GLib refused the command line, such as an unknown option, and printed why |
+| 1 | GLib refused the command line, such as an unknown option, or GTK could not open a display; the reason is printed |
 
 ## Layout
 

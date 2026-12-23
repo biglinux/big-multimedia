@@ -48,6 +48,9 @@ impl VideoShell {
     /// Accepts `H:MM:SS`, `M:SS`, or plain seconds; on confirm the shell seeks
     /// there, on the TV when one plays.
     pub(super) fn show_goto_time_dialog(&self, root: &adw::ApplicationWindow) {
+        if !self.holds_media(&i18n("Open a video to go to a time in it")) {
+            return;
+        }
         let spec = BigNamePromptSpec {
             title: i18n("Go to Time"),
             description: Some(i18n("Use H:MM:SS, M:SS, or seconds.")),

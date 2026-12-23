@@ -11,8 +11,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use big_audio_effects::noise_reduction::NoiseModel;
-
 /// Voice slider state kept by each player between slider events.
 pub struct VoiceStrength {
     active: Cell<bool>,
@@ -78,7 +76,7 @@ pub fn handle_voice_strength_changed(
     if was_active != is_active {
         audio_effects::apply_voice_change(settings, mpv);
     } else if is_active {
-        let model = NoiseModel::from_i32_or_default(settings.get_int(keys::NOISE_MODEL));
+        let model = audio_effects::noise_model(settings);
         mpv.set_noise_strength(model, strength);
         let settings = settings.clone();
         let mpv = Arc::downgrade(mpv);

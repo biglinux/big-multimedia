@@ -25,8 +25,10 @@ use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::browser_node::{BrowserNode, BrowserNodeKind};
+use crate::media_list::unreadable_folder_text;
 use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_components::playlist_order::natural_cmp;
+use big_media_components::text::search_text;
 use big_media_data::i18n::i18n;
 use big_media_data::settings::{Settings, keys};
 
@@ -124,6 +126,15 @@ impl Component for FileBrowser {
         toolbar.append(&path_label);
         toolbar.append(&filter_entry);
         root.append(&toolbar);
+        let unreadable = gtk::Label::builder()
+            .wrap(true)
+            .margin_start(12)
+            .margin_end(12)
+            .margin_top(12)
+            .margin_bottom(12)
+            .visible(false)
+            .build();
+        root.append(&unreadable);
 
         let store = gio::ListStore::new::<BrowserNode>();
 
@@ -139,7 +150,7 @@ impl Component for FileBrowser {
                     return false;
                 };
                 // `..` parent entry must stay visible regardless of filter.
-                node.label() == ".." || node.label().to_lowercase().contains(&needle)
+                node.label() == ".." || search_text(&node.label()).contains(&needle)
             }
         ));
         let filter_model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
@@ -167,9 +178,11 @@ impl Component for FileBrowser {
                 current_dir,
                 #[weak]
                 path_label,
+                #[weak]
+                unreadable,
                 move |start_dir: PathBuf| {
                     current_dir.replace(start_dir.clone());
-                    populate_dir(&store, &scan_gen, &start_dir, is_media_file);
+                    populate_dir(&store, &scan_gen, &start_dir, is_media_file, &unreadable);
                     path_label.set_label(&start_dir.to_string_lossy());
                 }
             ),
@@ -184,6 +197,7 @@ impl Component for FileBrowser {
             &filter_entry,
             &filter_text,
             &path_label,
+            &unreadable,
             &settings,
             is_media_file,
             &sender,
@@ -193,7 +207,7 @@ impl Component for FileBrowser {
             #[strong] // strong: Rc filter-text data, so no widget⇄closure cycle
             filter_text,
             move |entry| {
-                filter_text.replace(entry.text().trim().to_lowercase());
+                filter_text.replace(search_text(entry.text().trim()));
                 filter.changed(gtk::FilterChange::Different);
             }
         ));
@@ -300,6 +314,7 @@ fn wire_activate(
     filter_entry: &gtk::SearchEntry,
     filter_text: &Rc<RefCell<String>>,
     path_label: &gtk::Label,
+    unreadable: &gtk::Label,
     settings: &Settings,
     is_media_file: fn(&str) -> bool,
     sender: &ComponentSender<FileBrowser>,
@@ -311,6 +326,7 @@ fn wire_activate(
     let filter_entry = filter_entry.clone();
     let filter_text = filter_text.clone();
     let path_label = path_label.clone();
+    let unreadable = unreadable.clone();
     let settings = settings.clone();
     let sender = sender.clone();
     list_view.connect_activate(move |_lv, pos| {
@@ -326,7 +342,7 @@ fn wire_activate(
                 filter_entry.set_text("");
                 filter_text.replace(String::new());
                 current_dir.replace(new_dir.clone());
-                populate_dir(&store, &scan_gen, &new_dir, is_media_file);
+                populate_dir(&store, &scan_gen, &new_dir, is_media_file, &unreadable);
                 path_label.set_label(&new_dir.to_string_lossy());
                 let _ = settings.put_string(
                     keys::FILES_LAST_DIR,
@@ -421,7 +437,10 @@ fn install_library_menu(
 
     open_context_menu_on_pointer(list_view, {
         let open_menu = open_menu.clone();
-        move |_, x, y| open_menu(x, y)
+        move |_, x, y| {
+            open_menu(x, y);
+            true
+        }
     });
 
     let list = list_view.downgrade();
@@ -441,7 +460,7 @@ fn install_library_menu(
 
 /// Populate `store` with the media files (per `is_media_file`) and sub-folders
 /// of `dir` (folders first, then case-insensitive alphabetical; `.` files
-/// skipped).
+/// skipped), and show `unreadable` when `dir` cannot be read.
 ///
 /// The `read_dir` + per-entry `stat` walk runs OFF the main thread (it can hit
 /// a network mount or a huge directory and would otherwise freeze the UI on
@@ -453,8 +472,10 @@ fn populate_dir(
     scan_gen: &Rc<Cell<u64>>,
     dir: &Path,
     is_media_file: fn(&str) -> bool,
+    unreadable: &gtk::Label,
 ) {
     store.remove_all();
+    unreadable.set_visible(false);
 
     if let Some(parent) = dir.parent() {
         store.append(&BrowserNode::folder(
@@ -473,12 +494,26 @@ fn populate_dir(
     let dir = dir.to_path_buf();
     let store = store.clone();
     let scan_gen = scan_gen.clone();
+    let unreadable = unreadable.clone();
     spawn_blocking_result(
         move || scan_dir_entries(&dir, is_media_file),
         move |entries| {
             if scan_gen.get() != generation {
                 return;
             }
+            let entries = match entries {
+                Ok(entries) => entries,
+                Err(error) => {
+                    log::warn!("[files] folder not read: {error}");
+                    unreadable.set_label(&unreadable_folder_text(error.kind()));
+                    unreadable.set_visible(true);
+                    unreadable.announce(
+                        &unreadable.label(),
+                        gtk::AccessibleAnnouncementPriority::Medium,
+                    );
+                    return;
+                }
+            };
             for (name, path_str, is_dir) in entries {
                 if is_dir {
                     store.append(&BrowserNode::folder(&name, &path_str));
@@ -493,26 +528,27 @@ fn populate_dir(
 /// Blocking directory walk run off the main thread: returns
 /// `(name, path, is_dir)` for each visible sub-folder and media file, folders
 /// first, then in [`natural_cmp`] order.
-fn scan_dir_entries(dir: &Path, is_media_file: fn(&str) -> bool) -> Vec<(String, String, bool)> {
+fn scan_dir_entries(
+    dir: &Path,
+    is_media_file: fn(&str) -> bool,
+) -> std::io::Result<Vec<(String, String, bool)>> {
     let mut entries: Vec<(String, PathBuf, bool)> = Vec::new();
-    if let Ok(read) = std::fs::read_dir(dir) {
-        for entry in read.flatten() {
-            let path = entry.path();
-            let name = entry.file_name().to_string_lossy().to_string();
-            if name.starts_with('.') {
-                continue;
-            }
-            if path.is_dir() {
-                entries.push((name, path, true));
-            } else if is_media_file(&path.to_string_lossy()) {
-                entries.push((name, path, false));
-            }
+    for entry in std::fs::read_dir(dir)?.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        if path.is_dir() {
+            entries.push((name, path, true));
+        } else if is_media_file(&path.to_string_lossy()) {
+            entries.push((name, path, false));
         }
     }
 
     entries.sort_by(|a, b| b.2.cmp(&a.2).then_with(|| natural_cmp(&a.0, &b.0)));
 
-    entries
+    Ok(entries
         .into_iter()
         .map(|(name, path, is_dir)| {
             (
@@ -521,7 +557,7 @@ fn scan_dir_entries(dir: &Path, is_media_file: fn(&str) -> bool) -> Vec<(String,
                 is_dir,
             )
         })
-        .collect()
+        .collect())
 }
 
 #[cfg(test)]
@@ -537,9 +573,13 @@ mod tests {
         std::fs::create_dir(dir.path().join("z album")).expect("create a folder");
         let names: Vec<_> =
             scan_dir_entries(dir.path(), big_media_engines::media_files::is_audio_file)
+                .expect("readable folder")
                 .into_iter()
                 .map(|(name, _, _)| name)
                 .collect();
         assert_eq!(names, ["z album", "Faixa 2.mp3", "faixa 10.mp3"]);
+        let missing = dir.path().join("missing");
+        scan_dir_entries(&missing, big_media_engines::media_files::is_audio_file)
+            .expect_err("an unread folder is not an empty one");
     }
 }

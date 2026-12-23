@@ -3,6 +3,7 @@ use std::io;
 use std::os::unix::fs::MetadataExt as _;
 use std::path::{Component, Path, PathBuf};
 
+use big_media_data::staging::{CommitOutcome, StagedFile};
 use big_media_engines::url::{ListOrigin, accepts_list_entry, is_stream_uri};
 use big_os_kit::uri_path::local_path;
 
@@ -177,9 +178,12 @@ pub fn write_m3u(path: &Path, items: &[String]) -> Result<()> {
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
     }
-    let stage = big_media_data::staging::StagedFile::new(path)?;
+    let stage = StagedFile::new(path)?;
     std::fs::write(stage.path(), content)?;
-    stage.publish(path)?.into_io_result()?;
+    // The list is there and whole; only its survival of a power cut is unknown.
+    if let CommitOutcome::PublishedNotSynced(error) = stage.publish(path)? {
+        log::warn!("exported playlist not synced: {error}");
+    }
     Ok(())
 }
 

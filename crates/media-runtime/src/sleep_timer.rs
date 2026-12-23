@@ -5,6 +5,7 @@ use big_media_widgets::display::sleep_timer::{
     BigSleepTimerAction, BigSleepTimerSetupLabels, standard_sleep_timer_actions,
 };
 use gtk::prelude::*;
+use std::rc::Rc;
 use std::time::Duration;
 
 use crate::i18n::i18n;
@@ -256,8 +257,8 @@ pub struct SleepTimerArt {
 
 /// The page a player shows for its sleep timer: the countdown with Cancel
 /// while `timer` runs, else the minutes and action to start one, read from
-/// and saved to `settings`. `close` runs after Cancel or Start; `on_start`
-/// gets the minutes and the action id.
+/// and saved to `settings`. `close` runs after Cancel or Start and when the
+/// countdown ends; `on_start` gets the minutes and the action id.
 pub fn sleep_timer_page(
     timer: &SleepTimer,
     settings: &Settings,
@@ -273,10 +274,13 @@ pub fn sleep_timer_page(
         icon_sizes: (active_size, setup_size),
     } = art;
     if timer.is_armed() {
-        return countdown_page(timer.remaining_secs(), active, active_size, move || {
-            on_cancel();
-            close();
-        });
+        return countdown_page(
+            timer.remaining_secs(),
+            active,
+            active_size,
+            on_cancel,
+            Rc::new(close),
+        );
     }
     let saved_to = settings.clone();
     start_page(
@@ -296,7 +300,8 @@ fn countdown_page(
     remaining: u32,
     header: Option<gtk::Widget>,
     icon_size: i32,
-    cancel: impl Fn() + 'static,
+    on_cancel: impl Fn() + 'static,
+    close: Rc<dyn Fn()>,
 ) -> adw::PreferencesPage {
     use big_media_widgets::display::sleep_timer::{
         BigSleepTimerActiveLabels, BigSleepTimerActivePage, BigSleepTimerActiveSpec,
@@ -316,8 +321,12 @@ fn countdown_page(
         },
         header,
     );
-    page.start_preview_countdown(remaining);
-    page.cancel_button().connect_clicked(move |_| cancel());
+    let ended = close.clone();
+    page.start_preview_countdown(remaining, move || ended());
+    page.cancel_button().connect_clicked(move |_| {
+        on_cancel();
+        close();
+    });
     page.into_page()
 }
 

@@ -116,6 +116,7 @@ impl AudioShell {
             .as_ref()
             .is_some_and(|active| Arc::ptr_eq(active, control));
         self.apply_file_tags(control.take_retagged(), sender);
+        self.find_imported_songs(sender);
         self.rebuild_library_tree(sender);
         // An import changes which tracks a playlist can offer, so the open
         // dialog goes stale exactly as it does after a folder's removal.
@@ -512,9 +513,17 @@ impl AudioShell {
                 self.playlist
                     .emit(PlaylistPanelInput::LoadingEpisodes(true));
                 let input = sender.input_sender().clone();
+                let podcasts = self.podcast.sender().clone();
+                let feed_url = url.clone();
                 spawn_blocking_result(
-                    move || crate::library::podcast::load_feed(&url),
+                    move || crate::library::podcast::load_feed(&feed_url),
                     move |feed| {
+                        if let Ok(feed) = &feed {
+                            podcasts.emit(PodcastPanelInput::FeedLoaded {
+                                url,
+                                title: feed.title.clone(),
+                            });
+                        }
                         let _ = input.send(AudioShellInput::PodcastFeedResolved { request, feed });
                     },
                 );

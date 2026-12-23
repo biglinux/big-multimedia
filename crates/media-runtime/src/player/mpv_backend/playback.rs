@@ -300,6 +300,8 @@ impl MpvBackend {
                 super::MpvError::Raw(status).to_string(),
             ))
         } else {
+            // Paused, the loop sleeps without looking at the request's deadline.
+            self.wake_event_loop();
             Ok(id)
         }
     }

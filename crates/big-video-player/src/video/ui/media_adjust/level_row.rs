@@ -100,7 +100,7 @@ impl LevelRow {
             adjustment,
             move |_| adjustment.set_value(normal)
         ));
-        step_aside_while_moving(&root, &adjustment);
+        step_aside_while_moving(&root, &scale);
         Self { root, adjustment }
     }
 }
@@ -163,20 +163,22 @@ pub(crate) fn whole_number(level: f64) -> String {
 
 /// While the person moves `row`'s slider, by pointer or keys, the settings
 /// panel shows only that row; it comes back once the slider rests.
-fn step_aside_while_moving(row: &gtk::ListBoxRow, adjustment: &gtk::Adjustment) {
+fn step_aside_while_moving(row: &gtk::ListBoxRow, scale: &gtk::Scale) {
     // Every step re-arms the timer, so a drag keeps the panel aside while it
     // moves. Press and release are not watched: the slider claims the
     // pointer, and a release never reaches another controller.
     let settle = Rc::new(big_gtk_kit::timer::OnceTimer::new());
-    adjustment.connect_value_changed(glib::clone!(
+    // The slider's own signal for a pointer, wheel or key: a look or a reset
+    // sets the adjustment without it.
+    scale.connect_change_value(glib::clone!(
         #[weak]
         row,
-        move |_| {
-            // Moved from the row, not by a look or a reset chosen elsewhere.
-            if row.focus_child().is_some() {
-                set_aside(&row, true);
-                come_back_later(&row, &settle);
-            }
+        #[upgrade_or]
+        glib::Propagation::Proceed,
+        move |_, _, _| {
+            set_aside(&row, true);
+            come_back_later(&row, &settle);
+            glib::Propagation::Proceed
         }
     ));
 }

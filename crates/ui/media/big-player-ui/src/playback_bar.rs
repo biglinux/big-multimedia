@@ -15,6 +15,7 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use big_media_components::playback::audio_transport::{BigAudioTransport, BigAudioTransportSpec};
 use big_media_components::playback::queue::RepeatMode;
+use big_media_data::i18n::i18n;
 
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover, set_volume_maximum,
@@ -161,11 +162,15 @@ pub struct AudioPlaybackBar {
 
 /// Map a [`RepeatMode`] to its toggle (active, icon-name) indicator pair.
 #[must_use]
-fn repeat_indicator(mode: RepeatMode) -> (bool, &'static str) {
+fn repeat_indicator(mode: RepeatMode) -> (bool, &'static str, String) {
     match mode {
-        RepeatMode::None => (false, "media-playlist-repeat-symbolic"),
-        RepeatMode::All => (true, "media-playlist-repeat-symbolic"),
-        RepeatMode::One => (true, "media-playlist-repeat-song-symbolic"),
+        RepeatMode::None => (false, "media-playlist-repeat-symbolic", i18n("Repeat")),
+        RepeatMode::All => (true, "media-playlist-repeat-symbolic", i18n("Repeat All")),
+        RepeatMode::One => (
+            true,
+            "media-playlist-repeat-song-symbolic",
+            i18n("Repeat One"),
+        ),
     }
 }
 
@@ -336,10 +341,10 @@ impl Component for AudioPlaybackBar {
                 self.with_guard(|| t.shuffle_button().set_active(active));
             }
             AudioPlaybackBarInput::SetRepeat(mode) => {
-                let (active, icon) = repeat_indicator(mode);
+                let (active, icon, name) = repeat_indicator(mode);
                 self.with_guard(|| {
                     t.repeat_button().set_active(active);
-                    t.set_repeat_icon(icon);
+                    t.set_repeat_mode(icon, &name);
                 });
             }
             AudioPlaybackBarInput::SetStatus(text) => t.status_label().set_label(&text),
@@ -644,15 +649,19 @@ mod tests {
     fn repeat_mode_maps_to_indicator() {
         assert_eq!(
             repeat_indicator(RepeatMode::None),
-            (false, "media-playlist-repeat-symbolic")
+            (false, "media-playlist-repeat-symbolic", "Repeat".into())
         );
         assert_eq!(
             repeat_indicator(RepeatMode::All),
-            (true, "media-playlist-repeat-symbolic")
+            (true, "media-playlist-repeat-symbolic", "Repeat All".into())
         );
         assert_eq!(
             repeat_indicator(RepeatMode::One),
-            (true, "media-playlist-repeat-song-symbolic")
+            (
+                true,
+                "media-playlist-repeat-song-symbolic",
+                "Repeat One".into()
+            )
         );
     }
 }

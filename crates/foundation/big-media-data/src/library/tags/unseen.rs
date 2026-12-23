@@ -128,7 +128,8 @@ fn id3v2_start(song: &mut BufReader<File>, kind: FileType) -> Result<Option<u64>
 }
 
 /// Refuse a Matroska song whose tags ffmpeg would not all copy: a binary one,
-/// one inside another, or two of one name for the same part of the file.
+/// one inside another, one for a level such as the album or the movement, or
+/// two of one name for the same part of the file.
 pub(super) fn check_matroska(path: &Path) -> Result<()> {
     const SEGMENT: u64 = 0x1853_8067;
     const TAGS: u64 = 0x1254_c367;
@@ -169,6 +170,10 @@ fn check_matroska_tags(tags: &[u8], named: &mut HashSet<Vec<u8>>) -> Result<()> 
     const TARGETS: u64 = 0x63c0;
     /// Track, edition, chapter and attachment.
     const TARGET_IDS: [u64; 4] = [0x63c5, 0x63c9, 0x63c4, 0x63c6];
+    const LEVEL: u64 = 0x68ca;
+    /// The level of a tag that names none.
+    const DEFAULT_LEVEL: u8 = 50;
+    const LEVEL_NAME: u64 = 0x63ca;
     const SIMPLE_TAG: u64 = 0x67c8;
     const NAME: u64 = 0x45a3;
     const LANGUAGE: u64 = 0x447a;
@@ -178,6 +183,11 @@ fn check_matroska_tags(tags: &[u8], named: &mut HashSet<Vec<u8>>) -> Result<()> 
         let mut target = Vec::new();
         for (_, targets) in tag.iter().filter(|(id, _)| *id == TARGETS) {
             for (id, value) in children(targets)? {
+                let zeros = value.iter().take_while(|&&byte| byte == 0).count();
+                let level_kept = matches!(value[zeros..], [] | [DEFAULT_LEVEL]);
+                if id == LEVEL_NAME || id == LEVEL && !level_kept {
+                    return Err(would_lose());
+                }
                 // Zero means every part, as no target does.
                 if TARGET_IDS.contains(&id) && value.iter().any(|&byte| byte != 0) {
                     target.extend(id.to_be_bytes());

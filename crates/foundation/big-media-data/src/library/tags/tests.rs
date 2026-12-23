@@ -885,3 +885,176 @@ fn repeated_names_ffmpeg_would_join_are_refused() {
         assert_eq!(fs::read(&path).unwrap(), before);
     }
 }
+
+/// An APEv2 tag of `items`, each its name and text.
+fn ape(items: &[(&str, &str)]) -> Vec<u8> {
+    let mut body = Vec::new();
+    for (name, text) in items {
+        body.extend((text.len() as u32).to_le_bytes());
+        body.extend([0; 4]);
+        body.extend(name.bytes().chain([0]).chain(text.bytes()));
+    }
+    let edge = |kind: u8| {
+        let mut edge = b"APETAGEX".to_vec();
+        for number in [2000, body.len() as u32 + 32, items.len() as u32] {
+            edge.extend(number.to_le_bytes());
+        }
+        edge.extend([0, 0, 0, kind]);
+        edge.extend([0; 8]);
+        edge
+    };
+    [edge(0xa0), body.clone(), edge(0x80)].concat()
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn mp3_with_an_ape_tag_is_edited_where_players_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let gain = ("REPLAYGAIN_TRACK_GAIN", "-3 dB");
+    let mut v1 = b"TAGOld".to_vec();
+    v1.resize(33, 0);
+    v1.extend(b"Ana");
+    v1.resize(127, 0);
+    v1.push(17);
+    let named = ape(&[gain, ("Title", "Old"), ("Artist", "Ana"), ("Genre", "Rock")]);
+    let ends = [
+        ("gain beside ID3v1", [ape(&[gain]), v1].concat()),
+        ("APE alone", named),
+    ];
+    for (what, end) in ends {
+        let path = mp3_with(dir.path(), "a.mp3", &[]);
+        let sound = fs::read(&path).unwrap();
+        fs::write(&path, [sound, end].concat()).unwrap();
+        let long = "A title no ID3v1 tag has the place for";
+        edit(&path, TagField::Title, long).unwrap();
+        edit(&path, TagField::AlbumArtist, "Bia").unwrap();
+        let tags = all_tags(&path);
+        let shown = ["title", "artist", "genre", "album_artist"].map(|name| tags[name].as_str());
+        assert_eq!(shown, [long, "Ana", "Rock", "Bia"], "{what}");
+        assert!(holds(&fs::read(&path).unwrap(), b"-3 dB"), "{what}");
+    }
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn clearing_the_date_clears_the_release_and_the_recording() {
+    let dir = tempfile::tempdir().unwrap();
+    let dates: [(&str, &[u8]); 2] = [("TDRL", b"\x002004"), ("TDRC", b"\x001999")];
+    let path = mp3_with(dir.path(), "a.mp3", &id3(4, &dates));
+    assert_eq!(field(&path, TagField::Date), "2004");
+    edit(&path, TagField::Date, "").unwrap();
+    assert_eq!(field(&path, TagField::Date), "");
+    assert_eq!(all_tags(&path).get("date"), None);
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn matroska_tags_of_another_level_are_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let element = |id: &[u8], content: &[u8]| [id, &[0x80 | content.len() as u8], content].concat();
+    let performer = [
+        element(&[0x45, 0xa3], b"PERFORMER"),
+        element(&[0x44, 0x87], b"Bia"),
+    ];
+    let performer = element(&[0x67, 0xc8], &performer.concat());
+    let targets: [(&[u8], &[u8], bool); 4] = [
+        (&[0x68, 0xca], &[50], true),
+        (&[0x68, 0xca], &[0, 50], true),
+        (&[0x68, 0xca], &[30], false),
+        (&[0x63, 0xca], b"ALBUM", false),
+    ];
+    for (id, value, saved) in targets {
+        let path = song(dir.path(), "a.mka", &["-c:a", "flac"]);
+        let target = element(&[0x63, 0xc0], &element(id, value));
+        let tag = element(&[0x73, 0x73], &[target, performer.clone()].concat());
+        let tags = element(&[0x12, 0x54, 0xc3, 0x67], &tag);
+        let mut file = fs::read(&path).unwrap();
+        let segment = [0x18, 0x53, 0x80, 0x67, 0x01];
+        let size = file.windows(5).position(|w| w == segment).unwrap() + 4;
+        let whole = u64::from_be_bytes(file[size..size + 8].try_into().unwrap());
+        let whole = whole + tags.len() as u64;
+        file[size..size + 8].copy_from_slice(&whole.to_be_bytes());
+        file.extend(tags);
+        fs::write(&path, &file).unwrap();
+        let edited = edit(&path, TagField::Title, "Novo");
+        assert_eq!(edited.is_ok(), saved, "{id:x?} {value:?}: {edited:?}");
+        assert_eq!(fs::read(&path).unwrap() == file, !saved);
+    }
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn odd_dates_stop_no_edit_and_none_is_lost() {
+    let dir = tempfile::tempdir().unwrap();
+    let with = |tags: &[&[u8]]| {
+        let path = mp3_with(dir.path(), "a.mp3", &[]);
+        let sound = fs::read(&path).unwrap();
+        fs::write(&path, [&sound, tags.concat().as_slice()].concat()).unwrap();
+        path
+    };
+    for (year, shown) in [
+        ("1999/05/03", Some("1999")),
+        ("1999-5-3", Some("1999")),
+        ("1999-2000", Some("1999")),
+        ("2004\x002005", Some("2004")),
+        ("2004-05-03", Some("2004-05-03")),
+        ("1998-99", Some("1998")),
+        ("2004-13-45", Some("2004")),
+        ("2004-05-01T25:00:00", Some("2004")),
+        ("20040501", Some("2004-05-01")),
+        (" 2004", Some("2004")),
+        ("c. 1985", None),
+        ("85", None),
+    ] {
+        let path = with(&[&ape(&[("Year", year)])]);
+        edit(&path, TagField::Title, "Novo").unwrap_or_else(|e| panic!("{year}: {e}"));
+        let date = all_tags(&path).get("date").cloned();
+        assert_eq!(date.as_deref(), shown, "{year}");
+        assert!(holds(&fs::read(&path).unwrap(), year.as_bytes()), "{year}");
+    }
+
+    // A year no tag can hold would go with the ID3v1 that has it.
+    let mut v1 = b"TAGOld".to_vec();
+    v1.resize(93, 0);
+    v1.extend(b"85");
+    v1.resize(128, 0);
+    let path = with(&[&ape(&[("REPLAYGAIN_TRACK_GAIN", "-3 dB")]), &v1]);
+    let before = fs::read(&path).unwrap();
+    assert!(edit(&path, TagField::Title, "Novo").is_err());
+    assert_eq!(fs::read(&path).unwrap(), before);
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn id3v1_padding_and_empty_year_are_not_copied() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = mp3_with(dir.path(), "a.mp3", &[]);
+    let sound = fs::read(&path).unwrap();
+    for year in ["0\0\0\0", "0000"] {
+        let v1 = format!("TAG{:30}{:30}{:30}{year}{:30}\u{11}", "Old", "Ana", "", "");
+        fs::write(&path, [&sound, v1.as_bytes()].concat()).unwrap();
+        edit(&path, TagField::Title, "Novo").unwrap();
+        let tags = all_tags(&path);
+        assert_eq!(tags["title"], "Novo");
+        assert_eq!(tags["artist"], "Ana");
+        assert_eq!(tags["genre"], "Rock");
+        for absent in ["album", "comment", "date"] {
+            assert_eq!(tags.get(absent), None, "{absent}");
+        }
+    }
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn fields_an_id3v2_tag_lacks_come_from_the_others() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = mp3_with(dir.path(), "a.mp3", &id3(4, &[("TSSE", b"\0Lavf")]));
+    let sound = fs::read(&path).unwrap();
+    let tags = ape(&[("Artist", "Ana"), ("Comment", "one\0two")]);
+    fs::write(&path, [sound, tags].concat()).unwrap();
+    edit(&path, TagField::Title, "Novo").unwrap();
+    assert_eq!(all_tags(&path)["artist"], "Ana");
+    assert_eq!(field(&path, TagField::Comment), "one; two");
+    edit(&path, TagField::Album, "Mar").unwrap();
+    assert!(holds(&fs::read(&path).unwrap(), b"one\0two"));
+}

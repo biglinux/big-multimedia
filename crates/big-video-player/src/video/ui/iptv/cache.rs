@@ -71,8 +71,8 @@ pub(super) fn read(provider_id: &str) -> Option<String> {
     fs::read_to_string(cache_path(provider_id)?).ok()
 }
 
-/// Provider identities whose list may hold credentials, retired by moving
-/// them into the keyring. Held across each write, so a fetch that started
+/// Provider identities whose list is not to be cached: it may hold credentials,
+/// or the provider was removed. Held across each write, so a fetch that started
 /// before the retirement cannot write that list again after it.
 static RETIRED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
@@ -82,6 +82,13 @@ pub(super) fn retire(provider_id: &str) {
     let mut retired = RETIRED.lock().unwrap_or_else(PoisonError::into_inner);
     retired.insert(provider_id.to_owned());
     remove(provider_id);
+}
+
+/// Let the list of `provider_id` be cached again: a provider saved under an
+/// identity once retired.
+pub(super) fn admit(provider_id: &str) {
+    let mut retired = RETIRED.lock().unwrap_or_else(PoisonError::into_inner);
+    retired.remove(provider_id);
 }
 
 /// Delete the cached playlist of `provider_id` (best-effort).

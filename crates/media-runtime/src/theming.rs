@@ -1,9 +1,9 @@
 //! App settings adapter for shared libadwaita theme helpers.
 
 pub use big_media_widgets::theme::{
-    ColorPalette, HIGH_CONTRAST_CSS, build_adwaita_color_overrides, parse_hex_color,
-    parse_hex_to_rgba,
+    ColorPalette, HIGH_CONTRAST_CSS, build_adwaita_color_overrides,
 };
+use big_player_ui::appearance::saved_color;
 
 /// libadwaita's palette for the scheme in force. libadwaita derives these
 /// variables from named colors that follow the scheme; a desktop theme that
@@ -54,10 +54,7 @@ pub fn apply_color_scheme(
     color_source: &str,
     bg_key: crate::settings::keys::StringKey,
 ) {
-    big_media_widgets::theme::apply_color_scheme(
-        color_source,
-        parse_hex_color(&settings.get_string(bg_key)),
-    );
+    big_media_widgets::theme::apply_color_scheme(color_source, saved_color(settings, bg_key.0));
 }
 
 /// The palette CSS for `color_source`: the user's colors over libadwaita's
@@ -78,10 +75,10 @@ pub fn build_palette_css(
         COLOR_SOURCE_CUSTOM => Some(
             SCHEME_PALETTE_CSS.to_owned()
                 + &build_adwaita_color_overrides(&ColorPalette {
-                    bg: parse_hex_color(&settings.get_string(bg_key)),
-                    fg: parse_hex_color(&settings.get_string(fg_key)),
-                    icon: parse_hex_color(&settings.get_string(icon_key)),
-                    dialog: parse_hex_color(&settings.get_string(dialog_key)),
+                    bg: saved_color(settings, bg_key.0),
+                    fg: saved_color(settings, fg_key.0),
+                    icon: saved_color(settings, icon_key.0),
+                    dialog: saved_color(settings, dialog_key.0),
                 }),
         ),
         COLOR_SOURCE_LIGHT | COLOR_SOURCE_DARK | COLOR_SOURCE_GRADIENT => {

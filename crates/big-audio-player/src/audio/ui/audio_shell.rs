@@ -29,6 +29,15 @@ mod update;
 #[cfg(test)]
 mod journey_tests;
 
+/// The player opens the library and settings its home holds, and saves them.
+#[cfg(test)]
+fn assert_isolated_home() {
+    assert_eq!(
+        std::env::var("BIG_MEDIA_TEST_HOME_ISOLATED").as_deref(),
+        Ok("1")
+    );
+}
+
 pub use input::{AudioShellInput, send_to_shell};
 pub(crate) use tray::close_hides_window;
 
@@ -52,7 +61,9 @@ use crate::audio::ui::playlist_library_dialog::{
     PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput,
     prompt_playlist_name, save_queue_prompt_spec,
 };
-use crate::audio::ui::playlist_panel::{PlaylistPanel, PlaylistPanelInput, PlaylistPanelOutput};
+use crate::audio::ui::playlist_panel::{
+    PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput, PlaylistPanelOutput, QUEUE_LIST_CLASS,
+};
 use crate::db::models::{RadioStation, Track, WatchFolder};
 use crate::db::queries_advanced::{TrackMetadataUpdate, update_track_metadata};
 use crate::db::{self, DbHandle, queries};
@@ -70,7 +81,7 @@ use big_media_app::mpris::{
     CommandCallback, Mpris, MprisCommand, PlaybackStatus, PlayerState, StateCallback,
 };
 use big_media_components::media::file_metadata_dialog::{
-    BigMediaFileMetadataDialogLabels, BigMediaFileMetadataDialogSpec,
+    BigMediaFileMetadataDialogLabels, BigMediaFileMetadataDialogSpec, BigMediaFileReport,
     show_media_file_metadata_dialog,
 };
 use big_media_components::media::files::PLAYLIST_EXTENSIONS;
@@ -79,7 +90,7 @@ use big_media_components::playback::audio_transport::{
 };
 use big_media_components::player_chrome::{spawn_blocking_result, volume_icon_name};
 use big_media_components::time;
-use big_media_engines::url::ListOrigin;
+use big_media_engines::url::{ListOrigin, is_stream_uri};
 use big_media_runtime::converter_handoff;
 use big_media_runtime::db_query::spawn_db_query;
 use big_player_ui::download::filename_from_url;
@@ -89,7 +100,7 @@ use big_player_ui::lyrics_panel::{LyricsPanel, LyricsPanelInput, LyricsPanelOutp
 use big_player_ui::playback_bar::{
     AudioPlaybackBar, AudioPlaybackBarInit, AudioPlaybackBarInput, AudioPlaybackBarOutput,
 };
-use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelOutput};
+use big_player_ui::podcast_panel::{PodcastPanel, PodcastPanelInput, PodcastPanelOutput};
 use big_player_ui::radio_panel::{RadioPanel, RadioPanelInput, RadioPanelOutput};
 use big_player_ui::trim_bar::{TrimBar, TrimBarInit, TrimBarInput, TrimBarOutput};
 
@@ -116,7 +127,7 @@ pub struct AudioShell {
     radio: Controller<RadioPanel>,
     /// Lyrics panel; shares the Queue tab's vertical space with the playlist.
     lyrics: Controller<LyricsPanel>,
-    /// Vertical split holding the lyrics panel (start) over the queue (end);
+    /// Vertical split holding the lyrics panel (start) over the queue's list (end);
     /// the shell drives its position on show/expand.
     lyrics_paned: gtk::Paned,
     /// Whether the lyrics panel is shown (gates the on-demand fetch).
@@ -125,8 +136,8 @@ pub struct AudioShell {
     /// once fed an `Enqueue`.
     downloads: Controller<DownloadQueuePanel>,
     /// Podcast tab (subscriptions + search); self-renders + emits `LoadFeed`,
-    /// so the shell holds it only for its lifetime (never sends it inputs).
-    _podcast: Controller<PodcastPanel>,
+    /// and is told the title of each feed the shell loads.
+    podcast: Controller<PodcastPanel>,
     /// Messages for the person, in a row above the transport.
     notice: big_media_components::surface::MediaNotice,
     /// Whether the queue currently holds podcast episodes (suppresses the music
@@ -141,6 +152,8 @@ pub struct AudioShell {
     /// Set while the loaded track is not the queue's current entry.
     beside_queue: Option<queue_state::BesideQueue>,
     queue: PlayQueue,
+    /// Moves by the keyboard the queue includes, as the queue panel counts them.
+    queue_moves: u64,
     queue_persistence: queue_persistence::QueuePersistence,
     /// Set by the first `QueueRestored`, which also brings the database handles.
     queue_ready: bool,
@@ -167,9 +180,9 @@ pub struct AudioShell {
     radio_station_name: String,
     /// The speed the person chose; a station plays at 1× and files at this.
     chosen_speed: f64,
-    /// The playback bar shows a status line, so it stays visible with nothing
-    /// to play.
-    bar_status_shown: std::cell::Cell<bool>,
+    /// The playback bar's status line. While it says something the bar shows,
+    /// with nothing to play too.
+    bar_status: std::cell::RefCell<String>,
     /// The playing station's icon once fetched; the radio icon stands in.
     radio_station_icon: Option<gtk::gdk::Texture>,
     /// Destination of the in-progress radio recording (None = not recording).

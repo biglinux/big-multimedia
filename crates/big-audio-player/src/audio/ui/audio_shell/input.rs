@@ -8,6 +8,10 @@ pub enum AudioShellInput {
     /// The library database opened and the saved queue was read, or the
     /// database could not be opened for the reason given.
     QueueRestored(Result<super::queue_persistence::RestoredQueue, String>),
+    /// The person gave up the saved queue that could not be read.
+    StartNewQueue,
+    /// The library's records of songs queued before a scan found them.
+    QueuedSongsImported(Vec<Track>),
     RetryQueueSave,
     /// The library id (0 for an external file) and path of each file deleted or
     /// trashed off the main loop.
@@ -127,8 +131,8 @@ pub enum AudioShellInput {
     MusicBrainzLookupResolved {
         /// Track DB id the lookup was requested for.
         track_id: i64,
-        /// Returned MusicBrainz fields, or `None` when no confident match exists.
-        metadata: Option<crate::library::musicbrainz::MbMetadata>,
+        /// The fields found, `None` without a confident match.
+        found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
     },
     /// Imported playlist file parsed to paths → resolve + append to the queue.
     ImportPaths(Vec<String>),
@@ -213,6 +217,11 @@ pub enum AudioShellInput {
     ScrollToPlaying,
     /// Keyboard: select every track of the queue.
     SelectAllInQueue,
+    /// Keyboard: move the queue's selected songs one place.
+    MoveSelectedInQueue {
+        /// Towards the end of the queue.
+        down: bool,
+    },
     /// Keyboard seek by this many seconds from the current position.
     SeekBy(f64),
     /// Typed MPRIS command, with track identity preserved across thread dispatch.

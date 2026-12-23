@@ -168,8 +168,7 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
     if let Some(kind) = song_kind(&before) {
         let mut tags = SongTags::read(source, kind, ParsingMode::BestAttempt)?;
         tags.check_complete(source, kind)?;
-        let from_id3v1 = tags.has_only_id3v1();
-        tags.edit(kind, edits)?;
+        let copied = tags.edit(kind, edits)?;
         // Not `fs::copy`, whose copy of a read-only song could not be edited.
         io::copy(&mut fs::File::open(source)?, &mut staged.as_file())?;
         tags.save(staged.path())?;
@@ -178,11 +177,9 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
             return Err(Error::internal("the tags do not read back as written"));
         }
         let mut changed = edited_fields(edits);
-        if from_id3v1 {
-            // ffprobe reads its text in another encoding; the tag that now
-            // holds the same fields was read back above.
-            changed.extend(TagField::ALL);
-        }
+        // ffprobe reads ID3v1 in another encoding, and no APE tag of an MP3; the
+        // tag that now holds these fields was read back above.
+        changed.extend(copied);
         let renamed = !tags.keeps_frame_names();
         check_kept(&before, &probe_file(staged.path())?, &changed, renamed)?;
     } else {
@@ -383,6 +380,13 @@ fn check_kept(
                 || *field == TagField::Comment && name.starts_with("comment-")
         })
     };
+    // An ID3v1 year of zeros is none.
+    let none = |name: &str, text: &serde_json::Value| {
+        name == "date"
+            && text
+                .as_str()
+                .is_some_and(|text| text.bytes().all(|b| b == b'0'))
+    };
     let (tags, kept) = (tags_of(before), tags_of(after));
     let moved = |text| {
         renamed
@@ -392,7 +396,9 @@ fn check_kept(
     };
     if let Some(name) = tags
         .iter()
-        .find(|(name, text)| !edited(name) && kept.get(*name) != Some(text) && !moved(**text))
+        .find(|(name, text)| {
+            !edited(name) && kept.get(*name) != Some(text) && !moved(**text) && !none(name, text)
+        })
         .map(|(name, _)| name)
     {
         return Err(Error::internal(format!("the tag {name} would change")));

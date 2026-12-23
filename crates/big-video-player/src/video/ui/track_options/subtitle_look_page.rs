@@ -10,7 +10,9 @@ use gtk::{gdk, pango};
 
 use super::color_choices::{ColorChoices, Swatch};
 use super::subtitle_preview::SubtitlePreview;
-use super::subtitle_style::{Backdrop, NORMAL_SIZE, SubtitleStyle, matching_look, named_looks};
+use super::subtitle_style::{
+    Backdrop, Look, NORMAL_SIZE, SubtitleStyle, matching_look, named_looks,
+};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
@@ -57,6 +59,8 @@ struct LookPage {
     gallery: gtk::Box,
     tiles: Vec<(gtk::ToggleButton, SubtitlePreview)>,
     custom: (gtk::ToggleButton, SubtitlePreview),
+    /// The last look set by hand, which "Custom" brings back.
+    last_custom: RefCell<Option<Look>>,
     font: gtk::FontDialogButton,
     size: SliderRow,
     text_colors: (adw::ActionRow, ColorChoices),
@@ -144,6 +148,7 @@ impl LookPage {
             gallery,
             tiles,
             custom,
+            last_custom: RefCell::default(),
             font: font_button(weak),
             size: size_row(weak),
             text_colors: color_row(weak, &i18n("Color"), &TEXT_COLORS, |style, color| {
@@ -247,10 +252,20 @@ impl LookPage {
             }
         }
         let (custom, custom_preview) = &self.custom;
-        custom_preview.set_style(style, margin);
-        custom.set_visible(matching.is_none());
         if matching.is_none() {
+            self.last_custom.replace(Some(style.look.clone()));
             custom.set_active(true);
+        }
+        let last_custom = self.last_custom.borrow().clone();
+        custom.set_visible(last_custom.is_some());
+        if let Some(look) = last_custom {
+            custom_preview.set_style(
+                &SubtitleStyle {
+                    look,
+                    ..style.clone()
+                },
+                margin,
+            );
         }
     }
 
@@ -368,6 +383,16 @@ fn gallery(
         tiles.push(tile);
     }
     let custom = style_tile(&i18n("Custom"), still);
+    custom
+        .0
+        .connect_toggled(on_page(page, |page, tile: &gtk::ToggleButton| {
+            let look = page.last_custom.borrow().clone();
+            if tile.is_active()
+                && let Some(look) = look
+            {
+                page.change(|style| style.look = look);
+            }
+        }));
     let first = tiles[0].0.clone();
     for (index, (tile, _)) in tiles.iter().chain([&custom]).enumerate() {
         if index > 0 {

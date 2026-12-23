@@ -203,8 +203,8 @@ fn pointer_is_over(widget: &gtk::Widget) -> bool {
             .is_some_and(|bounds| bounds.contains_point(&point))
 }
 
-/// A tap on `anchor` opens `popover`, and a second one closes it without
-/// pressing the control again.
+/// A tap on `anchor` opens `popover` and a second one closes it, neither
+/// pressing the control under the finger.
 fn install_touch_access(
     anchor: &gtk::Box,
     popover: &gtk::Popover,
@@ -219,8 +219,8 @@ fn install_touch_access(
         if pressed_inside(tap, &popover) {
             return;
         }
+        tap.set_state(gtk::EventSequenceState::Claimed);
         if popover.is_visible() {
-            tap.set_state(gtk::EventSequenceState::Claimed);
             popover.popdown();
         } else {
             popdown_all_others(&popover, &others);
@@ -253,7 +253,9 @@ fn close_on_tap_elsewhere(anchor: &gtk::Box, popover: &gtk::Popover) {
                 .compute_bounds(&root)
                 .is_some_and(|bounds| bounds.contains_point(&point));
             if !on_anchor && !pressed_inside(tap, &popover) {
-                popover.popdown();
+                // Unmapping removes this gesture, and the press would then
+                // never reach the control under the finger.
+                glib::idle_add_local_once(move || popover.popdown());
             }
         });
         root.add_controller(tap.clone());
@@ -415,15 +417,45 @@ fn install_keyboard_access(
                 cancel_pending_close(&state);
                 popdown_all_others(&popover, &others);
                 popover.popup();
-                // The slider of a scale popover comes first; Tab entered the
-                // video bar's volume popover at its Mute button.
-                big_relm4_components::layout::widget_container::focus_first_control(&popover);
+                if !focus_slider(popover.upcast_ref()) {
+                    big_relm4_components::layout::widget_container::focus_first_control(&popover);
+                }
                 return glib::Propagation::Stop;
             }
             glib::Propagation::Proceed
         });
         widget.add_controller(controller);
     }
+    keep_arrows_inside(popover);
+}
+
+/// Focus the slider of a scale popover, which its buttons come before.
+fn focus_slider(widget: &gtk::Widget) -> bool {
+    big_gtk_kit::widget_tree::children(widget)
+        .any(|child| (child.is::<gtk::Scale>() && child.grab_focus()) || focus_slider(&child))
+}
+
+/// GTK moves the focus out of a popover on an arrow with nowhere to go inside,
+/// and the next keys would act on the player.
+fn keep_arrows_inside(popover: &gtk::Popover) {
+    let arrows = gtk::EventControllerKey::new();
+    arrows.connect_key_pressed(|arrows, key, _, modifiers| {
+        if modifiers.intersects(gtk::accelerator_get_default_mod_mask()) {
+            return glib::Propagation::Proceed;
+        }
+        let direction = match key {
+            gtk::gdk::Key::Up => gtk::DirectionType::Up,
+            gtk::gdk::Key::Down => gtk::DirectionType::Down,
+            gtk::gdk::Key::Left => gtk::DirectionType::Left,
+            gtk::gdk::Key::Right => gtk::DirectionType::Right,
+            _ => return glib::Propagation::Proceed,
+        };
+        if let Some(popover) = arrows.widget() {
+            popover.child_focus(direction);
+        }
+        glib::Propagation::Stop
+    });
+    popover.add_controller(arrows);
 }
 
 #[cfg(test)]
@@ -483,6 +515,7 @@ mod tests {
         assert!(!popover.is_visible(), "a second tap closes it");
         tap(anchor.upcast_ref());
         tap(window.upcast_ref());
+        while glib::MainContext::default().iteration(false) {}
         assert!(!popover.is_visible(), "a tap elsewhere closes it");
         assert!(taps(window.upcast_ref()).is_empty());
         window.destroy();

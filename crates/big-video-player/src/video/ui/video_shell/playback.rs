@@ -31,6 +31,7 @@ impl VideoShell {
                     let mpv = self.mpv.borrow().clone();
                     if let Some(mpv) = mpv.filter(|mpv| !mpv.eof_reached()) {
                         self.ended = false;
+                        self.follow_ending(&mpv);
                         self.playing = !mpv.is_paused();
                         self.sync_screen_inhibit(root);
                         self.controls
@@ -59,7 +60,7 @@ impl VideoShell {
             }
             PlayerEvent::PauseChanged(paused) => {
                 self.playing = !paused;
-                self.speech_steps.show_playing(!paused);
+                self.refresh_speech_steps();
                 self.sync_screen_inhibit(root);
                 if !tv {
                     self.controls
@@ -74,11 +75,8 @@ impl VideoShell {
                 self.set_opening(false);
                 self.settle_renamed_entries();
                 self.show_edited_file();
-                // Idle mode ("close player" / "close after first file") is only
-                // safe with a file loaded: on an empty playlist `idle=no` would
-                // make mpv quit at startup.
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    mpv.set_idle(&self.settings.get_string(keys::IDLE_MODE));
+                    self.follow_ending(mpv);
                     self.video_transform.reset_for_new_file(mpv);
                     // `EndFile` cleared `playing`, but mpv keeps playing into
                     // the next file without a pause change to report it.
@@ -155,6 +153,7 @@ impl VideoShell {
                 self.subtitle_lift.apply();
                 self.tv_follow_loaded();
                 self.tv_catch_up_loaded();
+                self.offer_tv_file();
             }
             PlayerEvent::Buffering(buffering) => {
                 self.buffering = buffering;
@@ -162,6 +161,7 @@ impl VideoShell {
             }
             PlayerEvent::TracksChanged(tracks) => {
                 self.controls.emit(VideoControlsBarInput::SetTracks(tracks));
+                self.refresh_speech_steps();
                 self.tv_follow_tracks();
             }
             PlayerEvent::ChaptersChanged(chapters) => {
@@ -242,10 +242,12 @@ impl VideoShell {
                 }
                 match reason {
                     EndReason::Error => {
+                        self.notify(&if self.opening {
+                            i18n("Could not open this address or disc. Check that it can be reached, then try again.")
+                        } else {
+                            i18n("Could not play this file: it may be unsupported or corrupt.")
+                        });
                         self.set_opening(false);
-                        self.notify(&i18n(
-                            "Could not play this file: it may be unsupported or corrupt.",
-                        ));
                         self.reveal_pending_welcome();
                     }
                     EndReason::AudioOutputFailed => {
@@ -255,6 +257,12 @@ impl VideoShell {
                 }
             }
             _ => {}
+        }
+    }
+
+    fn refresh_speech_steps(&self) {
+        if let Some(mpv) = self.mpv.borrow().as_ref() {
+            self.speech_steps.refresh(mpv);
         }
     }
 
@@ -375,7 +383,8 @@ impl VideoShell {
             .iter()
             .map(|entry| self.stored_urls.stored_url(entry).to_owned())
             .collect();
-        self.load_playlist(&entries, list.start, list.source);
+        let (entries, start) = each_once(entries, list.start);
+        self.load_playlist(&entries, start, list.source);
         self.playlist.emit(VideoBrowserSidebarInput::SetPlaylist {
             paths: entries,
             folder: list.folder,
@@ -620,6 +629,33 @@ impl VideoShell {
         true
     }
 
+    /// Hand mpv the ending chosen in Preferences. Only with a file loaded and
+    /// not held at its end: `idle=no` makes mpv quit on an empty playlist, and
+    /// a held file would end at once.
+    fn follow_ending(&self, mpv: &MpvBackend) {
+        mpv.follow_keep_open(&self.settings.get_string(keys::KEEP_OPEN));
+        mpv.set_idle(&self.settings.get_string(keys::IDLE_MODE));
+    }
+
+    /// Whether a video is open here or on the TV; see [`Self::holds_file`].
+    pub(crate) fn holds_media(&self, needed: &str) -> bool {
+        self.tv.attached().is_some() || self.holds_file(needed)
+    }
+
+    /// Whether a video is open here; when none is, say `needed`, or why
+    /// nothing can play.
+    pub(super) fn holds_file(&self, needed: &str) -> bool {
+        let holds = self
+            .mpv
+            .borrow()
+            .as_ref()
+            .is_some_and(|mpv| mpv.get_current_file().is_some());
+        if !holds && !self.report_missing_engine() {
+            self.notify(needed);
+        }
+        holds
+    }
+
     /// Queue the chosen files in the video converter (an already-running
     /// instance enqueues them).
     fn send_to_converter(&self, paths: &[String]) {
@@ -710,8 +746,6 @@ impl VideoShell {
     /// is loaded yet, start them. Pushes the updated queue back to the sidebar
     /// (which reveals Playlist mode).
     fn enqueue_paths(&mut self, paths: &[String]) {
-        // The queue holds each file once, as "Play Next" keeps it: a second
-        // copy would make remove and play act on the first one.
         let mut seen: std::collections::HashSet<&str> =
             self.playlist_paths.iter().map(String::as_str).collect();
         let paths: Vec<String> = paths
@@ -1004,7 +1038,7 @@ impl VideoShell {
             return;
         };
         match out {
-            VideoControlsBarOutput::TogglePlay => toggle_play(mpv, &self.settings),
+            VideoControlsBarOutput::TogglePlay => toggle_play(mpv),
             // mpv's own commands end the list past either end of it.
             VideoControlsBarOutput::Next => {
                 if self.playlist_neighbors(mpv).1 {
@@ -1064,17 +1098,17 @@ fn trashed_notice(trashed: usize, total: usize) -> String {
 }
 
 /// Play or pause; held at the end of a file, Play starts over.
-pub(super) fn toggle_play(mpv: &MpvBackend, settings: &Settings) {
+pub(super) fn toggle_play(mpv: &MpvBackend) {
     if mpv.eof_reached() {
-        play_from_end(mpv, settings);
+        play_from_end(mpv);
     } else {
         mpv.toggle_pause();
     }
 }
 
-pub(super) fn play(mpv: &MpvBackend, settings: &Settings) {
+pub(super) fn play(mpv: &MpvBackend) {
     if mpv.eof_reached() {
-        play_from_end(mpv, settings);
+        play_from_end(mpv);
     } else {
         mpv.play();
     }
@@ -1082,9 +1116,9 @@ pub(super) fn play(mpv: &MpvBackend, settings: &Settings) {
 
 /// Play once mpv holds the end of a file: the next file when the player stops
 /// after each one and there is a next, else this file from its start.
-fn play_from_end(mpv: &MpvBackend, settings: &Settings) {
+fn play_from_end(mpv: &MpvBackend) {
     let has_next = mpv.get_playlist_pos() + 1 < mpv.get_playlist_count();
-    if has_next && settings.get_string(keys::KEEP_OPEN) == "always" && !mpv.holds_at_end() {
+    if has_next && mpv.stops_after_each() {
         mpv.playlist_next();
     } else {
         mpv.seek_absolute(0.0);
@@ -1113,6 +1147,19 @@ pub(super) fn seek_target_secs(frac: f64, duration: f64) -> Option<f64> {
 /// instead of reloading).
 fn is_same_playlist(incoming: &[String], loaded: &[String]) -> bool {
     incoming == loaded
+}
+
+/// `entries` with each file once, and where the one at `start` is among them:
+/// the queue is keyed by path, so removing or playing a second copy would act
+/// on the first.
+fn each_once(mut entries: Vec<String>, start: usize) -> (Vec<String>, usize) {
+    let chosen = entries.get(start).cloned();
+    let mut seen = std::collections::HashSet::new();
+    entries.retain(|entry| seen.insert(entry.clone()));
+    let start = chosen
+        .and_then(|chosen| playlist_index_of(&entries, &chosen))
+        .unwrap_or(0);
+    (entries, start)
 }
 
 /// Index of `target` within the tracked mpv playlist, if present.

@@ -168,16 +168,7 @@ impl AudioShell {
                     mpv.seek_absolute_async(target);
                 }
             }
-            MprisCommand::OpenUri(path) => {
-                self.cancel_pending_opens();
-                self.leave_podcast_mode();
-                self.snapshot_queue();
-                self.queue
-                    .set_tracks(vec![Track::new_external_path(path.clone())]);
-                self.play_current();
-                self.commit_queue();
-                Self::load_external_metadata(vec![path], sender);
-            }
+            MprisCommand::OpenUri(path) => self.open_paths(vec![path], sender),
             MprisCommand::SetVolume(volume) => {
                 if let Some(mpv) = &self.mpv {
                     let volume_max = f64::from(self.settings.volume_max_percent());

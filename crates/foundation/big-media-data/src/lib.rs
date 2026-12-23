@@ -32,6 +32,7 @@ pub mod config;
 #[cfg(feature = "db")]
 pub mod db;
 pub mod deferred;
+pub mod disk_cache;
 pub mod error;
 pub mod i18n;
 #[cfg(feature = "library")]

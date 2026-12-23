@@ -168,6 +168,16 @@ impl VideoShell {
         }
     }
 
+    /// Offer in the "On the TV" menu what fits the file just loaded, while the
+    /// TV plays without the controls.
+    pub(super) fn offer_tv_file(&self) {
+        if self.tv.released()
+            && let Some(state) = self.tv.playing()
+        {
+            self.tv_menu.show_released(&state, !self.holds_the_tvs());
+        }
+    }
+
     /// Whether the player holds the file the TV plays.
     fn holds_the_tvs(&self) -> bool {
         let opened_as = self

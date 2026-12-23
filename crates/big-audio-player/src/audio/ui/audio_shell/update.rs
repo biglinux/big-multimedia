@@ -12,7 +12,16 @@ impl AudioShell {
                 self.queue_ready = true;
                 let library_open = result.is_ok() || self.db.is_some();
                 match result {
-                    Ok(restored) => self.restore_queue(restored, &sender),
+                    Ok(restored) => {
+                        // Asked once a retry reads the open library no better.
+                        if restored.session.is_none()
+                            && self.db.is_some()
+                            && !self.queue_persistence.is_loaded()
+                        {
+                            self.offer_new_queue(&sender);
+                        }
+                        self.restore_queue(restored, &sender);
+                    }
                     Err(detail) => self.queue_persistence.open_failed(detail),
                 }
                 self.playlist
@@ -26,6 +35,13 @@ impl AudioShell {
             AudioShellInput::RetryQueueSave => {
                 self.queue_persistence.load(&sender);
             }
+            AudioShellInput::StartNewQueue => {
+                if let Some(db) = self.db.clone() {
+                    self.queue_persistence.loaded(db, true);
+                    self.save_queue_to_db();
+                }
+            }
+            AudioShellInput::QueuedSongsImported(songs) => self.adopt_library_songs(songs),
             AudioShellInput::ShowPreferences => {
                 if let Some(window) = self.notice.widget().root().and_downcast::<gtk::Window>() {
                     let (taskbar_input, tray_input, volume_input, appearance_input) = (
@@ -155,9 +171,7 @@ impl AudioShell {
             AudioShellInput::RebuildLibraryTree => self.rebuild_library_tree(&sender),
             AudioShellInput::LibraryTreeFailed { generation } => {
                 if self.library_generation.is_current(generation) {
-                    self.set_bar_status(i18n(
-                        "The library could not be read. Previous results were kept; try searching again.",
-                    ));
+                    self.set_bar_status(library_unread_text());
                 }
             }
             AudioShellInput::LibraryTreeResolved {
@@ -166,6 +180,9 @@ impl AudioShell {
                 has_items,
             } => {
                 if self.library_generation.is_current(generation) {
+                    if *self.bar_status.borrow() == library_unread_text() {
+                        self.set_bar_status(String::new());
+                    }
                     self.library.emit(LibraryPanelInput::SetLibraryTree {
                         tree: data,
                         has_items,
@@ -209,9 +226,9 @@ impl AudioShell {
                 self.apply_file_tags(vec![*track], &sender);
                 self.rebuild_library_tree(&sender);
             }
-            AudioShellInput::MusicBrainzLookupResolved { track_id, metadata } => {
+            AudioShellInput::MusicBrainzLookupResolved { track_id, found } => {
                 self.library
-                    .emit(LibraryPanelInput::MusicBrainzLookupResolved { track_id, metadata });
+                    .emit(LibraryPanelInput::MusicBrainzLookupResolved { track_id, found });
             }
             AudioShellInput::ImportPaths(paths) => {
                 self.resolve_and_insert(self.queue.len(), paths, &sender);
@@ -243,13 +260,11 @@ impl AudioShell {
             }
             AudioShellInput::ShowEqualizer => {
                 if let Some(win) = self.window() {
-                    let dialog = big_media_runtime::audio_effects::create_equalizer_dialog(
+                    big_media_runtime::audio_effects::present_equalizer_dialog(
+                        &win,
                         &self.settings,
                         self.mpv.clone(),
-                        None,
                     );
-                    dialog.set_transient_for(Some(&win));
-                    dialog.present();
                 }
             }
             AudioShellInput::ShowManageFolders => self.resolve_watch_folders(&sender),
@@ -326,6 +341,10 @@ impl AudioShell {
             AudioShellInput::SeekBy(seconds) => self.seek_by(seconds),
             AudioShellInput::ScrollToPlaying => self.sync_current_to_panels(),
             AudioShellInput::SelectAllInQueue => self.playlist.emit(PlaylistPanelInput::SelectAll),
+            AudioShellInput::MoveSelectedInQueue { down } => {
+                self.playlist
+                    .emit(PlaylistPanelInput::MoveSelected { down });
+            }
             AudioShellInput::ToggleShuffleShortcut => {
                 self.handle_playback(
                     AudioPlaybackBarOutput::ToggleShuffle(next_shuffle_state(self.queue.shuffle())),
@@ -350,6 +369,10 @@ pub(super) fn lyrics_paned_position(height: i32, only_lyrics: bool) -> i32 {
     } else {
         (f64::from(height) * 0.4).max(150.0) as i32
     }
+}
+
+fn library_unread_text() -> String {
+    i18n("The library could not be read. Previous results were kept; try searching again.")
 }
 
 /// Whether resolved lyrics text is worth showing (present and not blank).

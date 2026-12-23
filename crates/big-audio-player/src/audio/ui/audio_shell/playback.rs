@@ -124,44 +124,27 @@ impl AudioShell {
         if !self.lyrics_visible {
             return;
         }
-        let file_path = self.current_file.clone();
-        if file_path.is_empty() {
+        let Some(track) = self
+            .loaded_track()
+            .filter(|track| track.file_path == self.current_file)
+            .cloned()
+        else {
             self.lyrics
                 .emit(LyricsPanelInput::SetState(LyricsState::Empty));
-            return;
-        }
-        let Some(db) = self.deferred_reader() else {
-            self.lyrics
-                .emit(LyricsPanelInput::SetState(if self.queue_ready {
-                    LyricsState::Empty
-                } else {
-                    LyricsState::Loading
-                }));
             return;
         };
         self.lyrics
             .emit(LyricsPanelInput::SetState(LyricsState::Loading));
         let r#gen = self.now_playing_gen;
-        let online = self.settings.get_bool(keys::ONLINE_COVERS_AND_LYRICS);
+        // An episode is no song a lyrics service knows.
+        let online = track.id >= 0 && self.settings.get_bool(keys::ONLINE_COVERS_AND_LYRICS);
         let input = sender.input_sender().clone();
-        glib::spawn_future_local(async move {
-            let text = match gio::spawn_blocking(move || {
-                lyrics_fetch_engine::fetch_lyrics_blocking(&db, &file_path, online)
-            })
-            .await
-            {
-                Ok(Ok(text)) => text,
-                Ok(Err(error)) => {
-                    log::warn!("lyrics lookup could not read the library: {error}");
-                    let _ = input.send(AudioShellInput::Notify(i18n(
-                        "The library could not be read, so lyrics were not searched online.",
-                    )));
-                    None
-                }
-                Err(_) => None,
-            };
-            let _ = input.send(AudioShellInput::LyricsResolved { r#gen, text });
-        });
+        spawn_blocking_result(
+            move || lyrics_fetch_engine::fetch_lyrics_blocking(&track, online),
+            move |text| {
+                let _ = input.send(AudioShellInput::LyricsResolved { r#gen, text });
+            },
+        );
     }
 }
 

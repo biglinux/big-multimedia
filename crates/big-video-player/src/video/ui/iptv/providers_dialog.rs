@@ -19,7 +19,7 @@ use big_gtk_kit::tooltip;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_media_widgets::list::bounded_list_box::{
-    BigBoundedListBox, BigBoundedListBoxSpec, clear_list_box_rows,
+    BigBoundedListBox, BigBoundedListBoxSpec, FocusedRow, clear_list_box_rows,
 };
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_media_widgets::list::editable_action_row::{
@@ -34,6 +34,7 @@ use relm4::ComponentSender;
 
 use crate::i18n::i18n;
 use crate::media::iptv::{IptvKind, IptvProvider, IptvProviderStore, SECRET_SCOPE};
+use crate::video::ui::iptv::fetcher::provider_identifier;
 use crate::video::ui::iptv::{VideoIptvBrowser, VideoIptvBrowserInput};
 
 /// Present the providers-management dialog over `parent`, notifying the browser
@@ -82,6 +83,7 @@ pub(super) fn present_providers_dialog(
         let store = store_for_add.clone();
         let sender = sender_for_add.clone();
         show_provider_form(Some(parent.dialog()), IptvProvider::default(), move |p| {
+            super::cache::admit(&provider_identifier(&p));
             store.borrow_mut().add(p);
             if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
                 rebuild_list(&list, &store, &note, &sender);
@@ -119,6 +121,7 @@ fn rebuild_list(
     note: &gtk::Label,
     sender: &ComponentSender<VideoIptvBrowser>,
 ) {
+    let focused = FocusedRow::of(list);
     clear_list_box_rows(list);
 
     let providers = store.borrow().providers.clone();
@@ -129,6 +132,9 @@ fn rebuild_list(
         )
         .into_root();
         list.append(&row);
+        if let Some(focused) = focused {
+            focused.restore(list);
+        }
         return;
     }
 
@@ -176,11 +182,21 @@ fn rebuild_list(
         let note_weak = note.downgrade();
         let store_for_remove = store.clone();
         let sender = sender.clone();
-        remove_btn.connect_clicked(move |_| {
-            remove_provider(idx, &store_for_remove, &list_weak, &note_weak, &sender);
+        remove_btn.connect_clicked(move |button| {
+            confirm_removal(
+                button,
+                idx,
+                &store_for_remove,
+                &list_weak,
+                &note_weak,
+                &sender,
+            );
         });
 
         list.append(&row);
+    }
+    if let Some(focused) = focused {
+        focused.restore(list);
     }
 }
 
@@ -209,15 +225,15 @@ fn edit_provider(
     let sender = sender.clone();
     show_provider_form(parent.as_ref(), provider, move |p| {
         // Read now: a password may have moved to the keyring since the form opened.
-        let replaced = store
-            .borrow()
-            .providers
-            .get(index)
-            .map(|current| current.secret_id.clone())
-            .filter(|current| *current != p.secret_id);
+        let replaced = store.borrow().providers.get(index).cloned();
+        let secret_id = p.secret_id.clone();
+        super::cache::admit(&provider_identifier(&p));
         store.borrow_mut().update(index, p);
-        if let Some(secret_id) = replaced {
-            forget_secret(secret_id, &store, note.clone());
+        if let Some(replaced) = replaced {
+            forget_list(&replaced, &store);
+            if replaced.secret_id != secret_id {
+                forget_secret(replaced.secret_id, &store, note.clone());
+            }
         }
         if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
             rebuild_list(&list, &store, &note, &sender);
@@ -225,7 +241,41 @@ fn edit_provider(
     });
 }
 
-/// Remove the provider at `index` and the keyring item it named.
+/// Ask before [`remove_provider`]: the password it deletes from the keyring
+/// cannot be read back from the player.
+fn confirm_removal(
+    button: &gtk::Button,
+    index: usize,
+    store: &Rc<RefCell<IptvProviderStore>>,
+    list: &glib::WeakRef<gtk::ListBox>,
+    note: &glib::WeakRef<gtk::Label>,
+    sender: &ComponentSender<VideoIptvBrowser>,
+) {
+    let Some(name) = store.borrow().providers.get(index).map(|p| p.name.clone()) else {
+        return;
+    };
+    let store = store.clone();
+    let list = list.clone();
+    let note = note.clone();
+    let sender = sender.clone();
+    big_relm4_components::feedback::confirm::confirm_destructive(
+        Some(button),
+        &i18n("Remove “{provider}”?").replace("{provider}", &name),
+        &i18n(
+            "Its address and saved password are deleted too. To use it again, you will need to type them.",
+        ),
+        &i18n("Remove"),
+        &i18n("Cancel"),
+        move |remove| {
+            if remove {
+                remove_provider(index, &store, &list, &note, &sender);
+            }
+        },
+    );
+}
+
+/// Remove the provider at `index`, its cached channels and the keyring item it
+/// named.
 fn remove_provider(
     index: usize,
     store: &Rc<RefCell<IptvProviderStore>>,
@@ -233,20 +283,30 @@ fn remove_provider(
     note: &glib::WeakRef<gtk::Label>,
     sender: &ComponentSender<VideoIptvBrowser>,
 ) {
-    let removed_secret = store
-        .borrow()
-        .providers
-        .get(index)
-        .map(|provider| provider.secret_id.clone());
+    let removed = store.borrow().providers.get(index).cloned();
     store.borrow_mut().remove(index);
     let _ = sender
         .input_sender()
         .send(VideoIptvBrowserInput::ProviderRemoved(index));
-    if let Some(secret_id) = removed_secret {
-        forget_secret(secret_id, store, note.clone());
+    if let Some(provider) = removed {
+        forget_list(&provider, store);
+        forget_secret(provider.secret_id, store, note.clone());
     }
     if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
         rebuild_list(&list, store, &note, sender);
+    }
+}
+
+/// Delete the cached list of `provider` unless another entry has it too.
+fn forget_list(provider: &IptvProvider, store: &Rc<RefCell<IptvProviderStore>>) {
+    let identity = provider_identifier(provider);
+    let shared = store
+        .borrow()
+        .providers
+        .iter()
+        .any(|other| provider_identifier(other) == identity);
+    if !shared {
+        super::cache::retire(&identity);
     }
 }
 
@@ -327,20 +387,19 @@ where
     let status_weak = form_status.downgrade();
     let on_save = Rc::new(on_save);
     footer.accept_button().connect_clicked(move |button| {
-        let Some(mut provider) = inputs.collect(&initial) else {
-            return;
-        };
-        if let Some(problem) = address_problem(&initial, &provider) {
+        let mut provider = inputs.collect(&initial);
+        if let Some(problem) = form_problem(&initial, &provider) {
             if let Some(status) = status_weak.upgrade() {
                 show_form_status(&status, &problem, true);
             }
             return;
         }
         if provider.plaintext_secret().is_none() {
-            on_save(provider);
+            // Closed first, so the focus is back in the list that saving fills.
             if let Some(f) = form_weak.upgrade() {
                 f.close();
             }
+            on_save(provider);
             return;
         }
         button.set_sensitive(false);
@@ -376,10 +435,10 @@ where
                 }
                 let problem = match result {
                     Ok(provider) => {
-                        on_save(provider);
                         if let Some(f) = form.upgrade() {
                             f.close();
                         }
+                        on_save(provider);
                         return;
                     }
                     Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => i18n(
@@ -533,13 +592,9 @@ impl ProviderFormInputs {
         }
     }
 
-    /// Read the form into a provider, or `None` if the (required) name is blank.
-    /// A typed password or address stays in plain text until saved.
-    fn collect(&self, initial: &IptvProvider) -> Option<IptvProvider> {
-        let name = self.name_row.text().trim().to_string();
-        if name.is_empty() {
-            return None;
-        }
+    /// Read the form into a provider. A typed password or address stays in
+    /// plain text until saved.
+    fn collect(&self, initial: &IptvProvider) -> IptvProvider {
         let source = match self.type_row.selected() {
             0 => IptvKind::M3uUrl {
                 url: self.url_row.text().trim().to_string(),
@@ -553,14 +608,14 @@ impl ProviderFormInputs {
                 password: self.password_row.text().to_string(),
             },
         };
-        Some(IptvProvider {
-            name,
+        IptvProvider {
+            name: self.name_row.text().trim().to_string(),
             secret_id: kept_secret(initial, &source),
             source,
             user_agent: self.ua_row.text().trim().to_string(),
             referer: self.referer_row.text().trim().to_string(),
             order: 0,
-        })
+        }
     }
 }
 
@@ -568,6 +623,20 @@ fn lost_login_text() -> String {
     i18n(
         "The address still shows *** in place of the username and password. Type the whole address again.",
     )
+}
+
+/// What to fill in or correct before `provider`, as typed over `initial`, can
+/// be saved.
+fn form_problem(initial: &IptvProvider, provider: &IptvProvider) -> Option<String> {
+    if provider.name.is_empty() {
+        return Some(i18n("Type a name for this provider."));
+    }
+    if let IptvKind::M3uLocal { path } = &provider.source
+        && path.is_empty()
+    {
+        return Some(i18n("Type the path of the M3U file."));
+    }
+    address_problem(initial, provider)
 }
 
 /// Why the address of `provider`, as typed over `initial`, cannot be saved: it
@@ -726,6 +795,23 @@ mod tests {
         ] {
             let problem = address_problem(before, typed);
             assert_eq!(problem.is_some(), refused, "{:?}", typed.source.summary());
+        }
+    }
+
+    #[test]
+    fn unfilled_forms_are_refused() {
+        let named = |name: &str, path: &str| IptvProvider {
+            name: name.into(),
+            source: IptvKind::M3uLocal { path: path.into() },
+            ..IptvProvider::default()
+        };
+        let empty = IptvProvider::default();
+        for (typed, refused) in [
+            (named("", "/lists/tv.m3u"), true),
+            (named("TV", ""), true),
+            (named("TV", "/lists/tv.m3u"), false),
+        ] {
+            assert_eq!(form_problem(&empty, &typed).is_some(), refused);
         }
     }
 

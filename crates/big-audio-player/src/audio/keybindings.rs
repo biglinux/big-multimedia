@@ -96,6 +96,20 @@ pub const SHORTCUTS: &[ShortcutDef] = &[
         single_key: false,
     },
     ShortcutDef {
+        action: "move-selected-up",
+        display_name: gettext_noop("Move Selected Songs Up"),
+        category: gettext_noop("Queue"),
+        default_accel: "<Alt>Up",
+        single_key: false,
+    },
+    ShortcutDef {
+        action: "move-selected-down",
+        display_name: gettext_noop("Move Selected Songs Down"),
+        category: gettext_noop("Queue"),
+        default_accel: "<Alt>Down",
+        single_key: false,
+    },
+    ShortcutDef {
         action: "undo",
         display_name: gettext_noop("Undo"),
         category: gettext_noop("Queue"),
@@ -128,7 +142,7 @@ pub fn category_description(category: &str) -> String {
         "Playback" => i18n("Play, pause, seek and navigate"),
         "Navigation" => i18n("Search, select and find the playing track"),
         "Library" => i18n("Music folders and the equalizer"),
-        "Queue" => i18n("Shuffle, repeat and undo queue changes"),
+        "Queue" => i18n("Shuffle, repeat, move songs and undo queue changes"),
         _ => i18n("Miscellaneous shortcuts"),
     }
 }

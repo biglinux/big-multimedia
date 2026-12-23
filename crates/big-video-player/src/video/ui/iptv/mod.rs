@@ -87,6 +87,8 @@ pub enum VideoIptvBrowserInput {
     },
     /// A channel could not play: the keyring kept its provider's password.
     KeyringUnavailable,
+    /// The shell has the channel and says from here how it plays.
+    ChannelHandedOver,
 }
 
 /// Intents emitted by the browser for the shell to act on.
@@ -125,6 +127,8 @@ pub struct VideoIptvBrowser {
     /// Shown while a provider's password stays in the file for want of a
     /// keyring.
     keyring_status: gtk::Label,
+    /// How opening the chosen channel goes, hidden while there is nothing to say.
+    playing_status: gtk::Label,
     /// A move into the keyring is running; a second would store twice.
     protecting: bool,
     /// Monotonic load token; off-thread results for an older value are dropped.
@@ -247,6 +251,16 @@ impl Component for VideoIptvBrowser {
             .visible(false)
             .build();
         root.append(&keyring_status);
+        let playing_status = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .margin_start(12)
+            .margin_end(12)
+            .margin_top(6)
+            .css_classes(["caption"])
+            .visible(false)
+            .build();
+        root.append(&playing_status);
 
         let scrolled = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -292,6 +306,7 @@ impl Component for VideoIptvBrowser {
             selected: 0,
             status,
             keyring_status,
+            playing_status,
             protecting: false,
             load_generation: 0,
             loading: None,
@@ -385,9 +400,9 @@ impl Component for VideoIptvBrowser {
                 }
             }
             VideoIptvBrowserInput::KeyringUnavailable => {
-                self.status
-                    .set_label(&fetch_error_text(&FetchError::Keyring));
+                self.show_playing_status(&fetch_error_text(&FetchError::Keyring));
             }
+            VideoIptvBrowserInput::ChannelHandedOver => self.show_playing_status(""),
         }
     }
 }
@@ -462,6 +477,15 @@ impl VideoIptvBrowser {
         });
     }
 
+    fn show_playing_status(&self, text: &str) {
+        self.playing_status.set_label(text);
+        self.playing_status.set_visible(!text.is_empty());
+        if !text.is_empty() {
+            self.playing_status
+                .announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+        }
+    }
+
     /// Hand the channel at `url` of the selected provider to the shell, with
     /// the Xtream account's credentials read back from the keyring, and close
     /// the dialog over the video, which also covers what the player reports.
@@ -475,6 +499,7 @@ impl VideoIptvBrowser {
         let Some(provider) = self.shown.clone() else {
             return;
         };
+        self.show_playing_status(&i18n("Opening the channel…"));
         let origin = provider.source.list_origin();
         let sender = sender.clone();
         let _ = sender.output(VideoIptvBrowserOutput::ChannelChosen);
@@ -493,6 +518,9 @@ impl VideoIptvBrowser {
             move |urls: std::io::Result<ChannelUrls>| match urls {
                 _ if activation.get() != this_activation => {}
                 Ok(urls) => {
+                    let _ = sender
+                        .input_sender()
+                        .send(VideoIptvBrowserInput::ChannelHandedOver);
                     let _ = sender.output(VideoIptvBrowserOutput::PlayChannel {
                         urls,
                         title,
@@ -579,6 +607,7 @@ impl VideoIptvBrowser {
         // removed one, may come back.
         self.load_generation += 1;
         self.activation.set(self.activation.get() + 1);
+        self.show_playing_status("");
         let provider = self.store.borrow().providers.get(index).cloned();
         let Some(provider) = provider else {
             self.loading = None;

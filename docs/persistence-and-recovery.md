@@ -97,9 +97,9 @@ open and the player says why. Recent files never take a stream.
 
 ## Unavailable files and scanning
 
-Library menu → Review unavailable files scans a fixed ID snapshot in bounded
+Review Unavailable Files, in the Music Folders dialog (Ctrl+O), scans a fixed ID snapshot in bounded
 pages: at most 2,048 examined records and 100 review entries per page. New imports
-are included only after Restart review. Only NotFound entries are selectable;
+are included only after Restart Review. Only NotFound entries are selectable;
 permission failures, nonregular paths and remote items are shown but not removable.
 There is no automatic selection. The dialog shows ratings/playlist impact and
 which records are in the saved playback queue, asks for confirmation with Cancel
@@ -123,8 +123,8 @@ metadata/album-art probes check cancellation. Probes have supervised deadlines;
 metadata reads occur outside short 64-record write batches. Earlier committed
 batches survive a later failure/cancellation and progress counts only confirmed
 imports. Closing the scan dialog or owning shell requests cancellation. Failed
-or cancelled work is not a completed scan. Native non-UTF-8 library paths are
-refused without destructive replacement.
+or cancelled work is not a completed scan. A file
+whose name is not UTF-8 is imported under its `file://` address.
 
 Playlist file imports are bounded and parsed before locking the DB, create each
 playlist atomically, and report partial folder imports. Read errors do not replace

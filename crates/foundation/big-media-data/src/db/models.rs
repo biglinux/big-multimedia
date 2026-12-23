@@ -25,11 +25,20 @@ pub struct Track {
 }
 
 impl Track {
-    /// Merge a file probe without replacing library identity or listening history.
-    /// A late probe for another path must never rename the selected track.
+    /// Merge a file probe as [`Self::with_file_metadata`] does; whether that
+    /// changed the track.
     pub fn apply_file_metadata(&mut self, metadata: &Self) -> bool {
+        let updated = self.with_file_metadata(metadata);
+        updated.map(|updated| *self = updated).is_some()
+    }
+
+    /// The track with what a probe read from its file, keeping its library
+    /// identity and listening history. `None` when that changes nothing, or the
+    /// probe is of another path.
+    #[must_use]
+    pub fn with_file_metadata(&self, metadata: &Self) -> Option<Self> {
         if self.file_path != metadata.file_path {
-            return false;
+            return None;
         }
         let updated = Self {
             id: self.id,
@@ -44,11 +53,7 @@ impl Track {
             },
             ..metadata.clone()
         };
-        if *self == updated {
-            return false;
-        }
-        *self = updated;
-        true
+        (*self != updated).then_some(updated)
     }
 
     #[must_use]
@@ -102,6 +107,13 @@ impl Track {
             genre: Some("Podcast".to_string()),
             ..Self::new_external_path_with_title(audio_url, Some(episode_title.into()))
         }
+    }
+
+    /// Whether the track has a library row, which ratings and playlists need.
+    /// Files opened from outside have the id 0, podcast episodes negative ones.
+    #[must_use]
+    pub fn in_library(&self) -> bool {
+        self.id > 0
     }
 
     #[must_use]

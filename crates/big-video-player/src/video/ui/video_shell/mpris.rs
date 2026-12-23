@@ -235,9 +235,9 @@ impl VideoShell {
                     return;
                 };
                 match command {
-                    MprisCommand::Play => super::playback::play(&mpv, &self.settings),
+                    MprisCommand::Play => super::playback::play(&mpv),
                     MprisCommand::Pause => mpv.pause(),
-                    MprisCommand::PlayPause => super::playback::toggle_play(&mpv, &self.settings),
+                    MprisCommand::PlayPause => super::playback::toggle_play(&mpv),
                     MprisCommand::Stop => mpv.stop(),
                     MprisCommand::Next if state.can_next => mpv.playlist_next(),
                     MprisCommand::Previous if state.can_prev => mpv.playlist_prev(),

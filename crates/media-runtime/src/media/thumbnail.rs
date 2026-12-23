@@ -1,9 +1,12 @@
 //! Thumbnail extraction (ffmpeg) with Freedesktop file-manager cache reuse.
 
+use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::{Mutex, PoisonError};
 
+use big_media_data::disk_cache;
 use big_media_data::media_probe::input_protocols;
 use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use gtk::glib;
@@ -13,6 +16,9 @@ use big_image::{BigRgbaImage, pixbuf_to_rgba, rgba_to_texture};
 use super::metadata_cache::{acquire_slot, meta_cache, release_slot};
 
 const MAX_THUMBS: u32 = 6;
+
+/// Most bytes of thumbnails kept from one run to the next, some thousands.
+const MAX_CACHE_BYTES: u64 = 128 * 1024 * 1024;
 
 static ACTIVE_THUMBS: AtomicU32 = AtomicU32::new(0);
 static PARTIAL_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -37,20 +43,32 @@ fn thumb_hash(path: &str) -> String {
 /// Spec: `$XDG_CACHE_HOME/thumbnails/{size}/{md5(file URI)}.png`, the URI
 /// percent-encoded.
 fn find_freedesktop_thumbnail(cache_root: &Path, video_path: &str) -> Option<PathBuf> {
-    let uri = glib::filename_to_uri(big_media_engines::url::media_path(video_path), None).ok()?;
+    let video = big_media_engines::url::media_path(video_path);
+    let uri = glib::filename_to_uri(&video, None).ok()?;
     let checksum = glib::compute_checksum_for_string(glib::ChecksumType::Md5, &uri)?;
     let filename = format!("{checksum}.png");
     let base = cache_root.join("thumbnails");
 
+    let modified = big_os_kit::file_io::modified_secs(&video).unwrap_or(0);
     // `large` (256 px) covers the 240 px cards; bigger ones are only scaled
     // down, and `normal` (128 px) is the last resort.
     for subdir in ["large", "x-large", "xx-large", "normal"] {
         let path = base.join(subdir).join(&filename);
-        if path.is_file() {
+        if path.is_file() && pictured_time(&path) == Some(modified) {
             return Some(path);
         }
     }
     None
+}
+
+/// The modification time, in seconds, of the file a file manager's thumbnail
+/// was made from. A video replaced under the same name has another.
+fn pictured_time(thumbnail: &Path) -> Option<u64> {
+    gtk::gdk_pixbuf::Pixbuf::from_file(thumbnail)
+        .ok()?
+        .option("tEXt::Thumb::MTime")?
+        .parse()
+        .ok()
 }
 
 fn duration_probe_spec(video_path: &str) -> BigSubprocessSpec {
@@ -164,16 +182,19 @@ fn seek_position(video_path: &str) -> f64 {
 /// Synchronous; semaphore-gated to cap concurrent ffmpeg children. `None`
 /// without a private cache directory, and for a network stream, which
 /// [`render_card_frame`] does not open.
-fn get_or_generate_thumbnail(video_path: &str) -> Option<PathBuf> {
+fn get_or_generate_thumbnail(video_path: &str, hash: &str) -> Option<PathBuf> {
+    /// Videos ffmpeg could not picture, not tried again while unchanged.
+    static REFUSED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+    let refused = || REFUSED.lock().unwrap_or_else(PoisonError::into_inner);
+
     if big_media_engines::url::is_stream_uri(video_path) {
         return None;
     }
     let cache_root = big_os_kit::settings::cache_home_checked()?;
     let cache = thumbnail_cache_dir(&cache_root)?;
-    let hash = thumb_hash(video_path);
     let thumb_path = cache.join(format!("{hash}.png"));
 
-    if thumb_path.exists() {
+    if disk_cache::mark_used(&thumb_path) {
         return Some(thumb_path);
     }
 
@@ -181,10 +202,17 @@ fn get_or_generate_thumbnail(video_path: &str) -> Option<PathBuf> {
         return Some(fd_thumb);
     }
 
+    if refused().contains(hash) {
+        return None;
+    }
+    disk_cache::trim_once(&cache, MAX_CACHE_BYTES);
     acquire_slot(&ACTIVE_THUMBS, MAX_THUMBS);
-
     let published = render_card_frame(video_path, seek_position(video_path), &thumb_path);
     release_slot(&ACTIVE_THUMBS);
+    if !published {
+        log::debug!("no thumbnail: ffmpeg made no picture of the video");
+        refused().insert(hash.to_owned());
+    }
     published.then_some(thumb_path)
 }
 
@@ -197,17 +225,18 @@ const THUMB_DECODE_EDGE: i32 = 256;
 /// The thumbnail of `video_path` as a texture, made and decoded off the main
 /// loop; `None` when the video has none and ffmpeg cannot make one.
 pub async fn load_texture(video_path: String) -> Option<gtk::gdk::Texture> {
-    let (thumb, image) = gtk::gio::spawn_blocking(move || load_thumbnail(&video_path))
+    let (key, image) = gtk::gio::spawn_blocking(move || load_thumbnail(&video_path))
         .await
         .ok()
         .flatten()?;
-    thumbnail_texture(thumb, image)
+    thumbnail_texture(key, image)
 }
 
-/// Worker side: the thumbnail file for `video_path`, decoded no larger than the
-/// cards show it.
-fn load_thumbnail(video_path: &str) -> Option<(PathBuf, BigRgbaImage)> {
-    let thumb = get_or_generate_thumbnail(video_path)?;
+/// Worker side: the thumbnail of `video_path`, decoded no larger than the cards
+/// show it, and its [`thumb_hash`].
+fn load_thumbnail(video_path: &str) -> Option<(String, BigRgbaImage)> {
+    let hash = thumb_hash(video_path);
+    let thumb = get_or_generate_thumbnail(video_path, &hash)?;
     let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(
         &thumb,
         THUMB_DECODE_EDGE,
@@ -216,20 +245,19 @@ fn load_thumbnail(video_path: &str) -> Option<(PathBuf, BigRgbaImage)> {
     )
     .ok()?;
     let image = pixbuf_to_rgba(&pixbuf)?;
-    Some((thumb, image))
+    Some((hash, image))
 }
 
 thread_local! {
-    /// Main-thread cache of decoded thumbnail textures, keyed by the thumbnail
-    /// file path (which already encodes the source path + mtime via `thumb_hash`,
-    /// so it self-invalidates on edit/rename). The playlist grid and queue views
+    /// Main-thread cache of decoded thumbnail textures, keyed by
+    /// [`thumb_hash`], so an edit or a rename leaves the old one behind. The playlist grid and queue views
     /// rebuild on every file-open and re-bind the same handful of videos. Every
     /// distinct `GdkTexture` costs a GSK GL-texture upload the renderer never
     /// reclaims, so one canonical texture per thumb lets the renderer reuse its
     /// cached GL texture and keeps memory flat across file-opens.
     static TEXTURE_CACHE: std::cell::RefCell<(
-        std::collections::HashMap<PathBuf, gtk::gdk::Texture>,
-        std::collections::VecDeque<PathBuf>,
+        std::collections::HashMap<String, gtk::gdk::Texture>,
+        std::collections::VecDeque<String>,
     )> = std::cell::RefCell::new((
         std::collections::HashMap::new(),
         std::collections::VecDeque::new(),
@@ -237,19 +265,19 @@ thread_local! {
 }
 
 /// Main-loop side of [`load_thumbnail`]: the one cached texture for
-/// `thumb_path`, built from `image` only on a miss. Every card showing the same
+/// `key`, built from `image` only on a miss. Every card showing the same
 /// thumb then feeds the renderer one identical `GdkTexture` (one GL upload, not
 /// one per bind). Bounded LRU so a long browse session cannot grow it without
 /// limit.
-fn thumbnail_texture(thumb_path: PathBuf, image: BigRgbaImage) -> Option<gtk::gdk::Texture> {
+fn thumbnail_texture(key: String, image: BigRgbaImage) -> Option<gtk::gdk::Texture> {
     TEXTURE_CACHE.with(|cell| {
         let (map, order) = &mut *cell.borrow_mut();
-        if let Some(existing) = map.get(&thumb_path) {
+        if let Some(existing) = map.get(&key) {
             return Some(existing.clone());
         }
         let texture = rgba_to_texture(&image)?;
-        map.insert(thumb_path.clone(), texture.clone());
-        order.push_back(thumb_path);
+        map.insert(key.clone(), texture.clone());
+        order.push_back(key);
         while order.len() > MAX_TEXTURE_CACHE {
             if let Some(evicted) = order.pop_front() {
                 map.remove(&evicted);
@@ -330,7 +358,7 @@ mod tests {
         let url = format!("http://{}/live/1.ts", listener.local_addr().unwrap());
         let dir = tempfile::tempdir().unwrap();
         assert!(crate::media::playlist::probe_metadata_cached(&url).is_none());
-        assert!(get_or_generate_thumbnail(&url).is_none());
+        assert!(get_or_generate_thumbnail(&url, &thumb_hash(&url)).is_none());
         assert!(!render_card_frame(&url, 1.0, &dir.path().join("0.jpg")));
         let connection = listener.accept().map(|_| ()).map_err(|error| error.kind());
         assert_eq!(connection, Err(std::io::ErrorKind::WouldBlock));
@@ -360,21 +388,32 @@ mod tests {
     }
 
     #[test]
-    fn freedesktop_thumbnail_uses_encoded_uri() {
+    fn freedesktop_thumbnail_pictures_this_file() {
         let cache = tempfile::tempdir().unwrap();
-        let video = "/videos/My Film ç.mkv";
-        let checksum = glib::compute_checksum_for_string(
-            glib::ChecksumType::Md5,
-            "file:///videos/My%20Film%20%C3%A7.mkv",
-        )
-        .unwrap();
+        let videos = tempfile::tempdir().unwrap();
+        let video = videos.path().join("My Film ç.mkv");
+        std::fs::write(&video, b"video").unwrap();
+        let uri = format!("file://{}/My%20Film%20%C3%A7.mkv", videos.path().display());
+        let checksum = glib::compute_checksum_for_string(glib::ChecksumType::Md5, &uri).unwrap();
         let large = cache.path().join("thumbnails/large");
         std::fs::create_dir_all(&large).unwrap();
-        std::fs::write(large.join(format!("{checksum}.png")), b"png").unwrap();
-        assert_eq!(
-            find_freedesktop_thumbnail(cache.path(), video),
-            Some(large.join(format!("{checksum}.png")))
-        );
+        let thumbnail = large.join(format!("{checksum}.png"));
+        let modified = big_os_kit::file_io::modified_secs(&video).unwrap();
+        let picture =
+            gtk::gdk_pixbuf::Pixbuf::new(gtk::gdk_pixbuf::Colorspace::Rgb, false, 8, 1, 1).unwrap();
+        for (pictured, found) in [(modified, true), (modified - 60, false)] {
+            picture
+                .savev(
+                    &thumbnail,
+                    "png",
+                    &[("tEXt::Thumb::MTime", pictured.to_string().as_str())],
+                )
+                .unwrap();
+            assert_eq!(
+                find_freedesktop_thumbnail(cache.path(), video.to_str().unwrap()),
+                found.then(|| thumbnail.clone())
+            );
+        }
     }
 
     #[test]

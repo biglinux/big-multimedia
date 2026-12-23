@@ -9,6 +9,7 @@ use relm4::ComponentSender;
 
 use crate::favicon_cache::fetch_favicon_bytes;
 use crate::media_list::{MediaRow, RowImage};
+use big_media_components::text::search_text;
 use big_media_data::db::models::RadioStation;
 use big_media_data::i18n::{country_name, i18n};
 use big_media_data::radio::api::{
@@ -140,15 +141,15 @@ impl RadioPanel {
     pub(super) fn build_rows(&self) -> Vec<MediaRow> {
         let mut rows = Vec::new();
 
-        let filter_lower = self.filter.to_lowercase();
+        let wanted = search_text(&self.filter);
         let filtered: Vec<&RadioStation> = if self.filter.is_empty() {
             self.stations.iter().collect()
         } else {
             self.stations
                 .iter()
                 .filter(|s| {
-                    s.name.to_lowercase().contains(&filter_lower)
-                        || s.group_name.to_lowercase().contains(&filter_lower)
+                    search_text(&s.name).contains(&wanted)
+                        || search_text(&s.group_name).contains(&wanted)
                 })
                 .collect()
         };

@@ -1,7 +1,7 @@
 //! The audio library tree: a drawn `ItemView` over a `GtkTreeListModel`.
 //!
 //! Groups open in place under their expander; a song shows its cover, artist
-//! and length. A group's button (and a double click) shows its tracks.
+//! and length. A group's button (and a double click) queues its songs.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -33,10 +33,11 @@ use super::presentation::{file_leaf_presentation, library_tree_row_presentation}
 
 /// The picture's edge in a row; covers and initials are made at twice that.
 const PICTURE_PX: i32 = 32;
-/// Column ids: the name, the count or length, the show-tracks button.
+/// Column ids: the name, the count or length, the add-to-queue button.
 const NAME: u32 = 0;
 const COUNT: u32 = 1;
-const SHOW_TRACKS: u32 = 2;
+const ADD_TO_QUEUE: u32 = 2;
+const ADD_BUTTON_WIDTH: i32 = 32;
 
 /// Pictures by cover hash or initials: rows are drawn again on every scroll,
 /// and each cover costs an ffmpeg run.
@@ -103,7 +104,7 @@ impl ItemPresenter for TreePresenter {
         };
         let row = library_tree_row_presentation(node);
         out.title.clone_from(&row.label);
-        out.hides_button = !row.show_tracks_button;
+        out.hides_button = !row.add_button;
         if row.is_heading {
             // A letter over the names under it.
             out.emphasized = true;
@@ -215,6 +216,7 @@ pub(in crate::audio::ui) fn build_library_tree(
     view.update_property(&[gtk::accessible::Property::Label(&i18n("Music library"))]);
 
     wire_activation(&view, sender);
+    wire_add_button_tip(&view);
     wire_context_menu(&view, &leaf_tracks, sender);
 
     let handle = LibraryTreeHandle {
@@ -227,7 +229,7 @@ pub(in crate::audio::ui) fn build_library_tree(
 }
 
 /// A row per node: its picture and name, its count or length, and the button
-/// that shows a group's tracks.
+/// that queues a group's songs.
 fn tree_geometry() -> Geometry {
     let mut geometry = Geometry::rows(PICTURE_PX);
     geometry.subtitle = true;
@@ -251,10 +253,10 @@ fn tree_geometry() -> Geometry {
             sort: None,
         },
         Column {
-            id: SHOW_TRACKS,
+            id: ADD_TO_QUEUE,
             title: String::new(),
-            shows: ColumnShows::Button("go-next-symbolic"),
-            width: 32,
+            shows: ColumnShows::Button("list-add-symbolic"),
+            width: ADD_BUTTON_WIDTH,
             expand: false,
             xalign: 0.5,
             sort: None,
@@ -326,9 +328,29 @@ fn wire_activation(view: &ItemView, sender: &ComponentSender<LibraryPanel>) {
     });
     let out = sender.clone();
     view.connect_cell_pressed(move |view, position, column, _| {
-        if column == SHOW_TRACKS {
+        if column == ADD_TO_QUEUE {
             queue(&out, nodes_at(view, vec![position]), false);
         }
+    });
+}
+
+/// Say what the button at the end of a group does.
+fn wire_add_button_tip(view: &ItemView) {
+    big_gtk_kit::tooltip::set_area_tips(view, |view, x, y| {
+        let view = view.downcast_ref::<ItemView>()?;
+        let row = view.item_rect(view.position_at(x, y)?)?;
+        let node = nodes_at(view, vec![view.position_at(x, y)?]).pop()?;
+        let from_end = if view.direction() == gtk::TextDirection::Rtl {
+            x as f32 - row.x()
+        } else {
+            row.x() + row.width() - x as f32
+        };
+        let edge = tree_geometry().margin.1 as f32;
+        let on_button = (edge..edge + ADD_BUTTON_WIDTH as f32).contains(&from_end);
+        (on_button && node.kind != BrowserNodeKind::File).then(|| {
+            let area = gdk::Rectangle::new(x as i32, row.y() as i32, 1, row.height() as i32);
+            (i18n("Add to Queue"), area)
+        })
     });
 }
 

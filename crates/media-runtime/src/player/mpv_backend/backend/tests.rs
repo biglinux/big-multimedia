@@ -741,6 +741,39 @@ fn target_peak_reaches_mpv() {
 }
 
 #[test]
+fn quoted_custom_values_keep_their_commas() {
+    let options = parse_custom_options(
+        r#"sub-fonts-dir="/a,/b", vf=lavfi="[scale=640:-2,hflip]",cache,,title=x"#,
+    );
+    let expected = [
+        ("sub-fonts-dir", "/a,/b"),
+        ("vf", r#"lavfi="[scale=640:-2,hflip]""#),
+        ("cache", "yes"),
+        ("title", "x"),
+    ];
+    assert_eq!(
+        options,
+        expected.map(|(key, value)| (key.into(), value.into()))
+    );
+}
+
+#[test]
+fn an_unpaired_quote_hides_no_option() {
+    for (custom, title) in [
+        (r#"title=5" screen,cache=yes,volume=3"#, r#"5" screen"#),
+        (r#"title="open,cache=yes,volume=3"#, r#""open"#),
+        (r#"title="a" b,cache=yes,volume=3"#, r#""a" b"#),
+    ] {
+        let expected = [("title", title), ("cache", "yes"), ("volume", "3")];
+        assert_eq!(
+            parse_custom_options(custom),
+            expected.map(|(key, value)| (key.into(), value.into())),
+            "{custom}"
+        );
+    }
+}
+
+#[test]
 fn rejected_custom_option_keeps_the_rest() {
     let options = parse_custom_options("no-such-option=1,cache-secs=7");
     let mpv = MpvClient::with_initializer(|init| {

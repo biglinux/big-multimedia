@@ -25,7 +25,7 @@ use big_media_widgets::layout::{
     sidebar_dialog::{BigSidebarDialog, BigSidebarDialogSpec},
 };
 use big_media_widgets::list::{
-    bounded_list_box::{BigBoundedListBox, BigBoundedListBoxSpec},
+    bounded_list_box::{BigBoundedListBox, BigBoundedListBoxSpec, FocusedRow},
     navigation_row::{BigNavigationRow, BigNavigationRowSpec},
 };
 use big_relm4_components::layout::{
@@ -249,6 +249,11 @@ impl PlaylistLibraryDialog {
         sender: &ComponentSender<Self>,
         root: &adw::Window,
     ) {
+        let focused = self
+            .list_slot
+            .first_child()
+            .and_downcast::<gtk::ListBox>()
+            .and_then(|list| FocusedRow::of(&list));
         clear_box_children(&self.list_slot);
 
         if entries.is_empty() {
@@ -283,6 +288,9 @@ impl PlaylistLibraryDialog {
             list.append(&build_playlist_row(entry, &self.names, sender, root));
         }
         self.list_slot.append(&list);
+        if let Some(focused) = focused {
+            focused.restore(&list);
+        }
     }
 }
 
@@ -372,6 +380,7 @@ fn build_playlist_row(
             .action_label(i18n(row_spec.load_label)),
     )
     .into_root();
+    row.set_widget_name(&format!("playlist-{id}"));
     {
         let out = sender.clone();
         row.connect_activated(move |_| {

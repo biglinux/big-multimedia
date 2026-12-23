@@ -157,7 +157,7 @@ fn stale_editor_rejects_result() {
     };
 
     assert_eq!(handle.track_id(), 42);
-    assert!(!handle.apply_musicbrainz_result(None));
+    assert!(!handle.apply_musicbrainz_result(Ok(None)));
 }
 
 #[cfg(not(miri))]

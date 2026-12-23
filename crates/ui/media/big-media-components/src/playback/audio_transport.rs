@@ -385,9 +385,10 @@ impl BigAudioTransport {
         self.repeat_button.set_visible(!live);
     }
 
-    /// Show the repeat mode's icon on the repeat button.
-    pub fn set_repeat_icon(&self, icon_name: &str) {
+    /// Show the repeat mode on the repeat button: its icon and its name.
+    pub fn set_repeat_mode(&self, icon_name: &str, name: &str) {
         self.repeat_icon.set_icon_name(Some(icon_name));
+        tooltip::name_control(&self.repeat_button, name);
     }
 
     /// Borrow the elapsed-position label.

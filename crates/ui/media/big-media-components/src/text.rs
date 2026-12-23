@@ -5,6 +5,7 @@
 //! function via [`install_media_components_translator`] at startup, and
 //! [`text`] funnels every UI string through it.
 
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -90,6 +91,24 @@ pub fn text(message: &str) -> String {
             .as_ref()
             .map_or_else(|| message.to_string(), |translator| translator(message))
     })
+}
+
+/// `text` with its letters stripped of accents, for matching and ordering
+/// names people write either way ("Ágata", "Agata").
+#[must_use]
+pub fn without_accents(text: &str) -> Cow<'_, str> {
+    if text.is_ascii() {
+        return Cow::Borrowed(text);
+    }
+    let mut plain = gtk::glib::normalize(text, gtk::glib::NormalizeMode::Default).to_string();
+    plain.retain(|character| !('\u{300}'..='\u{36f}').contains(&character));
+    Cow::Owned(plain)
+}
+
+/// `text` as a search reads it: without accents or case.
+#[must_use]
+pub fn search_text(text: &str) -> String {
+    without_accents(text).to_lowercase()
 }
 
 #[cfg(test)]

@@ -5,9 +5,12 @@
 //! big-gtk-kit's `hamburger_menu::build_flat_action_popover`, and the same items
 //! as a `GMenuModel`.
 
+use std::cell::Cell;
+use std::rc::Rc;
+
 use relm4::gtk;
-use relm4::gtk::gio;
 use relm4::gtk::prelude::*;
+use relm4::gtk::{gio, glib};
 
 const ACTION_POPOVER_QDATA_KEY: &str = "big-action-popover";
 
@@ -111,8 +114,19 @@ pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActio
     root.set_valign(gtk::Align::Center);
     root.append(&button);
     let popover = build_flat_action_popover(&button, &spec.items);
+    name_list_rows(&popover, &spec.items);
     attach_popover_to_button_with_parent(&root, &button, &popover);
     BigActionPopoverButton { root, popover }
+}
+
+/// Name the list rows the menu buttons sit in, which take the keyboard first.
+fn name_list_rows(popover: &gtk::Popover, items: &[BigMenuActionItem]) {
+    let Some(list) = popover.child() else {
+        return;
+    };
+    for (row, item) in big_gtk_kit::widget_tree::children(&list).zip(items) {
+        row.update_property(&[gtk::accessible::Property::Label(&item.label)]);
+    }
 }
 
 /// Parent `popover` to `button` and open it when the button is activated.
@@ -120,7 +134,8 @@ pub fn attach_popover_to_button(button: &gtk::Button, popover: &gtk::Popover) {
     attach_popover_to_button_with_parent(button, button, popover);
 }
 
-/// Parent `popover` to a layout-managed root and open it from `button`.
+/// Parent `popover` to a layout-managed root and open it from `button`, which
+/// gets the keyboard back when Escape closes it.
 pub fn attach_popover_to_button_with_parent(
     popover_parent: &impl IsA<gtk::Widget>,
     button: &gtk::Button,
@@ -149,6 +164,34 @@ pub fn attach_popover_to_button_with_parent(
             }
         });
     }
+    return_focus_on_escape(button, popover);
+}
+
+fn return_focus_on_escape(button: &gtk::Button, popover: &gtk::Popover) {
+    let dismissed = Rc::new(Cell::new(false));
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    keys.connect_key_pressed({
+        let dismissed = Rc::clone(&dismissed);
+        move |_, key, _, _| {
+            dismissed.set(key == gtk::gdk::Key::Escape);
+            glib::Propagation::Proceed
+        }
+    });
+    popover.add_controller(keys);
+    let button = button.downgrade();
+    popover.connect_closed(move |_| {
+        if !dismissed.take() {
+            return;
+        }
+        // GTK moves the focus itself after this signal.
+        let button = button.clone();
+        glib::idle_add_local_once(move || {
+            if let Some(button) = button.upgrade() {
+                button.grab_focus();
+            }
+        });
+    });
 }
 
 #[cfg(test)]

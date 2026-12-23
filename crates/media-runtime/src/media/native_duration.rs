@@ -1,10 +1,10 @@
 //! Native container duration parsers (MP4/MOV, Matroska/WebM).
-//! Avoids spawning ffprobe for fast duration lookup.
+//! For a file ffprobe names no duration of.
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 
-/// `None` for unsupported formats or parse failures; the caller falls back to ffprobe.
+/// `None` for unsupported formats or parse failures.
 pub(crate) fn fast_read_duration(path: &str) -> Option<f64> {
     let ext = big_media_components::media::files::extension(path)?;
     let read_duration: fn(&mut File, u64) -> Option<f64> = match ext.as_str() {
@@ -65,6 +65,10 @@ fn read_atom_header(
     })
 }
 
+/// Atoms looked at in one container. A real file has a few dozen, and a damaged
+/// one can be made of nothing but 8-byte atoms.
+const MAX_ATOMS: usize = 1024;
+
 fn find_atom(
     f: &mut (impl Read + Seek),
     start: u64,
@@ -72,7 +76,8 @@ fn find_atom(
     target: [u8; 4],
 ) -> Option<AtomHeader> {
     let mut pos = start;
-    while let Some(atom) = read_atom_header(f, pos, end) {
+    for _ in 0..MAX_ATOMS {
+        let atom = read_atom_header(f, pos, end)?;
         if atom.atom_type == target {
             return Some(atom);
         }
@@ -123,7 +128,7 @@ fn read_mvhd_payload(
         _ => return None,
     };
     // A fragmented MP4 leaves the movie duration 0 and puts the length in
-    // its fragments: unknown here, not zero, so the slower probe finds it.
+    // its fragments: unknown here, not zero.
     if timescale > 0.0 && duration > 0.0 {
         Some(duration / timescale)
     } else {
@@ -317,6 +322,23 @@ mod tests {
         let path = dir.path().join(name);
         std::fs::write(&path, bytes).unwrap();
         (dir, path.to_str().unwrap().to_owned())
+    }
+
+    /// A `moov` past the cap stands for the walk of a damaged file, which would
+    /// go on to its end.
+    #[test]
+    fn atom_walk_is_bounded() {
+        let minimal = |count: usize| {
+            let mut bytes = [0, 0, 0, 8, b'f', b'r', b'e', b'e'].repeat(count);
+            bytes.extend([0, 0, 0, 8, b'm', b'o', b'o', b'v']);
+            bytes
+        };
+        for (count, found) in [(MAX_ATOMS - 1, true), (MAX_ATOMS, false)] {
+            let bytes = minimal(count);
+            let end = bytes.len() as u64;
+            let atom = find_atom(&mut std::io::Cursor::new(bytes), 0, end, *b"moov");
+            assert_eq!(atom.is_some(), found);
+        }
     }
 
     #[test]

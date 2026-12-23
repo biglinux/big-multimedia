@@ -132,6 +132,23 @@ impl NoiseModel {
         }
     }
 
+    /// This model, or one whose plugin is installed when this one's is not.
+    /// Performs a `stat` per model tried.
+    #[must_use]
+    pub fn or_installed(self) -> Self {
+        self.or_available(Self::plugin_available)
+    }
+
+    fn or_available(self, available: impl Fn(Self) -> bool) -> Self {
+        if available(self) {
+            return self;
+        }
+        MODELS
+            .into_iter()
+            .find(|model| available(*model))
+            .unwrap_or(self)
+    }
+
     /// Whether the plugin file is installed. Performs a `stat`.
     #[must_use]
     pub fn plugin_available(self) -> bool {
@@ -217,6 +234,15 @@ pub fn lavfi_chain(model: NoiseModel, strength: f64, mono: bool, voice_only: Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_model_gives_way_to_the_installed_one() {
+        let (light, high) = (NoiseModel::DeepFilterNet3, NoiseModel::DpdfNet2);
+        assert_eq!(light.or_available(|model| model == high), high);
+        assert_eq!(high.or_available(|model| model == light), light);
+        assert_eq!(high.or_available(|_| true), high);
+        assert_eq!(high.or_available(|_| false), high);
+    }
 
     #[test]
     fn stored_values_keep_their_dropdown_index() {

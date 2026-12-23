@@ -33,6 +33,7 @@ impl AudioShell {
                 .queue
                 .tracks()
                 .iter()
+                // The saved queue holds no genre, year, bitrate or format.
                 .filter(|track| track.id == 0)
                 .map(|track| track.file_path.clone())
                 .collect();
@@ -44,10 +45,78 @@ impl AudioShell {
             self.rebuild_library_tree(sender);
             self.refresh_playlist_dialog_entries(sender);
             self.load_radio_stations(sender);
-            self.fetch_lyrics_for_current(sender);
         }
         self.queue_persistence
             .loaded(restored.writer, restored.session.is_some());
+    }
+
+    /// Ask whether to give up the saved queue that cannot be read. Until the
+    /// person agrees it stays, and no other queue is saved over it.
+    pub(super) fn offer_new_queue(&self, sender: &ComponentSender<Self>) {
+        let input = sender.input_sender().clone();
+        big_relm4_components::feedback::confirm::confirm_destructive(
+            self.window().as_ref(),
+            &i18n("Start a new queue?"),
+            &i18n(
+                "The queue saved before still cannot be read. Starting a new one deletes it and saves the songs queued now. Music files, playlists and ratings stay.",
+            ),
+            &i18n("Start New Queue"),
+            &i18n("Cancel"),
+            move |start| {
+                if start {
+                    let _ = input.send(AudioShellInput::StartNewQueue);
+                }
+            },
+        );
+    }
+
+    /// After a scan, look up the queued songs that were not in the library.
+    pub(super) fn find_imported_songs(&mut self, sender: &ComponentSender<Self>) {
+        let paths: HashSet<String> = self
+            .queued_tracks_mut()
+            .filter(|track| track.id == 0)
+            .map(|track| track.file_path.clone())
+            .collect();
+        let Some(db) = self.deferred_reader().filter(|_| !paths.is_empty()) else {
+            return;
+        };
+        let input = sender.input_sender().clone();
+        spawn_db_query(
+            db,
+            move |conn| {
+                paths
+                    .iter()
+                    .filter_map(|path| queries::get_track_by_path(conn, path).transpose())
+                    .collect::<Result<Vec<_>, _>>()
+            },
+            move |songs| match songs {
+                Ok(songs) if songs.is_empty() => {}
+                Ok(songs) => {
+                    let _ = input.send(AudioShellInput::QueuedSongsImported(songs));
+                }
+                Err(error) => log::warn!("queued songs not looked up in the library: {error}"),
+            },
+        );
+    }
+
+    /// Make each queued file that `songs` holds that library song.
+    pub(super) fn adopt_library_songs(&mut self, songs: Vec<Track>) {
+        let songs: std::collections::HashMap<_, _> = songs
+            .into_iter()
+            .map(|song| (song.file_path.clone(), song))
+            .collect();
+        for track in self.queued_tracks_mut().filter(|track| track.id == 0) {
+            if let Some(song) = songs.get(&track.file_path) {
+                track.clone_from(song);
+            }
+        }
+        self.music_history.update(|track| {
+            songs
+                .get(&track.file_path)
+                .filter(|_| track.id == 0)
+                .cloned()
+        });
+        self.commit_queue();
     }
 
     /// Play the queue's current entry, on the TV while it has the transport.
@@ -63,6 +132,9 @@ impl AudioShell {
         let Some(path) = self.queue.current().map(|track| track.file_path.clone()) else {
             return;
         };
+        if status != PlaybackStatus::Stopped {
+            self.queue.current_started();
+        }
         self.stop_radio_recording();
         self.beside_queue = None;
         self.mpris_state.invalidate();
@@ -145,6 +217,21 @@ impl AudioShell {
             }
         };
         self.queue_persistence.replace(session);
+    }
+
+    /// Save which track is current, after a change that left both queues' tracks
+    /// as they were.
+    pub(super) fn save_queue_position(&self) {
+        let active = self.queue.current_index();
+        let stashed = |queue: &Option<StashedQueue>| queue.as_ref().and_then(|(_, at)| *at);
+        let (music, podcasts) = if self.podcast_mode {
+            (stashed(&self.saved_music_queue), active)
+        } else {
+            (active, stashed(&self.saved_podcast_queue))
+        };
+        if !self.queue_persistence.reposition(music, podcasts) {
+            self.save_queue_to_db();
+        }
     }
 
     /// Push the queue to the panels and persist it. Call after any track-set
@@ -296,8 +383,12 @@ impl AudioShell {
     /// Record the pre-edit queue snapshot. Call before a user-initiated queue
     /// mutation (add / remove / reorder / sort / clear / dedupe).
     pub(super) fn snapshot_queue(&mut self) {
-        let tracks = self.queue.tracks().to_vec();
-        self.history().snapshot(tracks);
+        let history = if self.podcast_mode {
+            &mut self.podcast_history
+        } else {
+            &mut self.music_history
+        };
+        history.snapshot(self.queue.tracks());
     }
 
     /// The history of the queue that plays.
@@ -337,7 +428,9 @@ impl AudioShell {
                 let mut truncated = false;
                 let mut skipped = 0;
                 for path in paths {
-                    if crate::media::playlist::is_playlist_file(&path) {
+                    if !big_media_engines::url::is_stream_uri(&path)
+                        && crate::media::playlist::is_playlist_file(&path)
+                    {
                         match crate::media::playlist::parse_playlist_file(
                             &big_media_engines::url::media_path(&path),
                         ) {
@@ -410,7 +503,7 @@ impl AudioShell {
     /// Restore the previous queue snapshot (Ctrl+Z).
     pub(super) fn undo_queue(&mut self, sender: &ComponentSender<Self>) {
         let current = self.queue.tracks().to_vec();
-        if let Some(previous) = self.history().undo(current) {
+        if let Some(previous) = self.history().undo(&current) {
             self.restore_queue_snapshot(previous, sender);
         }
     }
@@ -418,7 +511,7 @@ impl AudioShell {
     /// Re-apply the last undone queue edit (Ctrl+Shift+Z / Ctrl+Y).
     pub(super) fn redo_queue(&mut self, sender: &ComponentSender<Self>) {
         let current = self.queue.tracks().to_vec();
-        if let Some(next) = self.history().redo(current) {
+        if let Some(next) = self.history().redo(&current) {
             self.restore_queue_snapshot(next, sender);
         }
     }

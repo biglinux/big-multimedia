@@ -307,9 +307,9 @@ impl BigSleepTimerActivePage {
     }
 
     /// Animate the countdown label down to 0 from `remaining_seconds`,
-    /// ticking once per second. The timer auto-stops when the label is
-    /// dropped or the count reaches 0.
-    pub fn start_preview_countdown(&self, remaining_seconds: u32) {
+    /// ticking once per second, and run `ended` there. The timer stops when
+    /// the label is dropped or the count reaches 0.
+    pub fn start_preview_countdown(&self, remaining_seconds: u32, ended: impl Fn() + 'static) {
         let remaining = Rc::new(Cell::new(remaining_seconds));
         let label_weak = self.countdown.downgrade();
         let remaining_ref = Rc::clone(&remaining);
@@ -318,12 +318,13 @@ impl BigSleepTimerActivePage {
                 return gtk::glib::ControlFlow::Break;
             };
             let current = remaining_ref.get();
-            if current == 0 {
-                return gtk::glib::ControlFlow::Break;
-            }
             let next = current.saturating_sub(1);
             remaining_ref.set(next);
             label.set_label(&format_duration(next));
+            if next == 0 {
+                ended();
+                return gtk::glib::ControlFlow::Break;
+            }
             gtk::glib::ControlFlow::Continue
         });
     }

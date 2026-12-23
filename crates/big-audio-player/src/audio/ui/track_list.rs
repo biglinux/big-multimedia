@@ -14,6 +14,7 @@ use big_item_view::{
     Column as ViewColumn, ColumnHeader, ColumnShows, Geometry, ItemContent, ItemPresenter, ItemView,
 };
 use big_media_app::mpris::PlaybackStatus;
+use big_media_components::playlist_order::natural_cmp;
 use gtk::{gdk, gio, glib};
 
 use crate::db::models::Track;
@@ -63,7 +64,7 @@ impl Column {
         Self::ALL.get(id as usize).copied()
     }
 
-    /// The column's name in the saved widths, the same in every language.
+    /// The column's name in the saved layout, the same in every language.
     fn key(self) -> &'static str {
         match self {
             Self::Position => "position",
@@ -145,12 +146,9 @@ impl Column {
 
     /// How two tracks compare by this column, ascending.
     pub(super) fn compare(self, a: &Track, b: &Track) -> Ordering {
-        let text = |key: fn(&Track) -> &str| key(a).to_lowercase().cmp(&key(b).to_lowercase());
+        let text = |key: fn(&Track) -> &str| natural_cmp(key(a), key(b));
         match self {
-            Self::Title => a
-                .display_title()
-                .to_lowercase()
-                .cmp(&b.display_title().to_lowercase()),
+            Self::Title => natural_cmp(&a.display_title(), &b.display_title()),
             Self::Artist => text(Track::display_artist),
             Self::Album => text(Track::display_album),
             Self::Duration => a.duration_secs.total_cmp(&b.duration_secs),
@@ -163,6 +161,12 @@ impl Column {
         }
     }
 }
+
+/// The entry of the saved layout that names the hidden columns; no column's key.
+const HIDDEN_COLUMNS: &str = "hidden";
+
+/// The space on each side of a cell's words.
+const CELL_PADDING: i32 = 12;
 
 /// The queue's columns: which, in what order, how wide, sorted by which.
 #[derive(Clone, Debug)]
@@ -216,7 +220,11 @@ impl Columns {
 
     pub(super) fn resize(&mut self, column: Column, width: i32) {
         if let Some(slot) = self.widths.get_mut(column.id() as usize) {
-            *slot = width.clamp(24, 800);
+            // Title takes what the others leave, so a width of its own would
+            // only push them out of a narrower window.
+            if column != Column::Title {
+                *slot = width.clamp(24, 800);
+            }
         }
     }
 
@@ -257,43 +265,69 @@ impl Columns {
         self.sort
     }
 
-    /// Saved widths, `key=width,…` as the settings keep them.
-    pub(super) fn widths_spec(&self) -> Option<String> {
-        big_media_widgets::layout::column_persist::encode_column_width_entries(
+    /// The layout the settings keep: `key=width` for each column, in order,
+    /// then `hidden=key+key…`.
+    pub(super) fn layout_spec(&self) -> Option<String> {
+        let widths = big_media_widgets::layout::column_persist::encode_column_width_entries(
             self.order
                 .iter()
                 .map(|column| (column.key(), self.widths[column.id() as usize])),
-        )
+        )?;
+        let hidden: Vec<&str> = self.hidden.iter().map(|column| column.key()).collect();
+        Some(format!("{widths},{HIDDEN_COLUMNS}={}", hidden.join("+")))
     }
 
-    pub(super) fn apply_widths(&mut self, spec: &str) {
-        for (name, width) in spec
-            .split(',')
-            .filter_map(|entry| entry.split_once('='))
-            .filter(|(name, _)| !name.is_empty())
-        {
-            let Ok(width) = width.parse::<i32>() else {
+    /// Take a saved layout. A column it does not name keeps its width and
+    /// whether it shows, after the column it follows by default; without a
+    /// `hidden` entry, as saved before there was one, so does every column.
+    pub(super) fn apply_layout(&mut self, spec: &str) {
+        let mut named: Vec<Column> = Vec::new();
+        let mut hidden = None;
+        for (name, value) in spec.split(',').filter_map(|entry| entry.split_once('=')) {
+            if name == HIDDEN_COLUMNS {
+                hidden = Some(value);
                 continue;
-            };
+            }
             // Widths saved before the stable keys are named by the heading.
-            if let Some(column) = self
-                .order
-                .iter()
-                .copied()
-                .find(|c| c.key() == name || c.title() == name)
-            {
-                self.resize(column, width);
+            let column = Column::ALL
+                .into_iter()
+                .find(|c| !name.is_empty() && (c.key() == name || c.title() == name));
+            if let Some(column) = column {
+                if let Ok(width) = value.parse::<i32>() {
+                    self.resize(column, width);
+                }
+                if !named.contains(&column) {
+                    named.push(column);
+                }
             }
         }
+        if let Some(hidden) = hidden {
+            let hidden: Vec<&str> = hidden.split('+').collect();
+            for &column in &named {
+                if self.shown(column) == hidden.contains(&column.key()) {
+                    self.toggle(column);
+                }
+            }
+        }
+        let mut before = None;
+        for column in Column::ALL {
+            if !named.contains(&column) {
+                let after = before.and_then(|before| named.iter().position(|c| *c == before));
+                named.insert(after.map_or(0, |at| at + 1), column);
+            }
+            before = Some(column);
+        }
+        self.order = named;
     }
 
-    /// The view's shape for these columns.
-    pub(super) fn geometry(&self) -> Geometry {
+    /// The view's shape for these columns. Duration is never narrower than
+    /// `longest_time`, the width of an hours-long one's words.
+    pub(super) fn geometry(&self, longest_time: i32) -> Geometry {
         let mut geometry = Geometry::rows(0);
         // 48 px from one row to the next: a long list of short rows is hard
         // to follow across its columns.
         geometry.margin = (2, 6);
-        geometry.padding = 12;
+        geometry.padding = CELL_PADDING;
         geometry.columns = self
             .order
             .iter()
@@ -308,7 +342,12 @@ impl Columns {
                     Column::Action => ColumnShows::Button("edit-delete-symbolic"),
                     other => ColumnShows::Cell(other.id() as usize),
                 },
-                width: self.widths[column.id() as usize],
+                width: match column {
+                    Column::Duration => {
+                        self.widths[column.id() as usize].max(longest_time + 2 * CELL_PADDING)
+                    }
+                    other => self.widths[other.id() as usize],
+                },
                 expand: column == Column::Title,
                 xalign: column.xalign(),
                 sort: self
@@ -329,16 +368,21 @@ pub(super) fn track_of(item: &glib::Object) -> Option<std::cell::Ref<'_, Track>>
     )
 }
 
-/// Show `rating` on the row at `position` at once; the track's id for the
-/// shell to keep it.
-pub(super) fn rate_in_place(store: &gio::ListStore, position: u32, rating: i32) -> Option<i64> {
+/// Press the `star`th star of the row at `position`: that rating shows at
+/// once, or none when it was the track's already. The track's id and new
+/// rating for the shell to keep; `None` for a track outside the library, whose
+/// rating nothing would keep.
+pub(super) fn press_star(store: &gio::ListStore, position: u32, star: i32) -> Option<(i64, i32)> {
     let item = store
         .item(position)?
         .downcast::<glib::BoxedAnyObject>()
         .ok()?;
     let mut track = item.borrow_mut::<Track>();
-    track.rating = rating;
-    Some(track.id)
+    if !track.in_library() {
+        return None;
+    }
+    track.rating = if track.rating == star { 0 } else { star };
+    Some((track.id, track.rating))
 }
 
 /// What dragging these positions carries.
@@ -437,7 +481,7 @@ pub(super) struct TrackList {
     pub(super) view: ItemView,
     pub(super) header: ColumnHeader,
     pub(super) columns: Rc<RefCell<Columns>>,
-    /// Set while saved widths are applied, so they are not saved back.
+    /// Set while a saved layout is applied, so it is not saved back.
     applying: Rc<Cell<bool>>,
 }
 
@@ -445,9 +489,9 @@ pub(super) struct TrackList {
 pub(super) enum ListEvent {
     /// Sorted by a heading: the panel reorders its tracks with this order.
     Sorted(Column, gtk::SortType),
-    /// The widths changed: save them.
-    Widths(String),
-    /// A star pressed on a row: rate it.
+    /// The columns' widths, order or which show changed: save them.
+    Layout(String),
+    /// The star pressed on a row.
     Rate(u32, i32),
     /// The row's button pressed.
     Action(u32),
@@ -462,7 +506,8 @@ impl TrackList {
     ) -> Self {
         let columns = Rc::new(RefCell::new(columns));
         let presenter = Rc::new(TrackPresenter { behavior });
-        let view = ItemView::new(presenter, columns.borrow().geometry());
+        let view = ItemView::new(presenter, columns.borrow().geometry(0));
+        show_columns(&view, &columns.borrow());
         view.set_stripes(true);
         view.set_vexpand(true);
         view.set_enable_rubberband(false);
@@ -486,34 +531,39 @@ impl TrackList {
             let sorted =
                 Column::from_id(id).and_then(|column| columns.borrow_mut().sort_by(column));
             if let (Some((column, way)), Some(view)) = (sorted, view.upgrade()) {
-                view.set_geometry(columns.borrow().geometry());
+                show_columns(&view, &columns.borrow());
                 event(ListEvent::Sorted(column, way));
             }
         });
         let (columns, applying) = (Rc::clone(&self.columns), Rc::clone(&self.applying));
+        let view = self.view.downgrade();
         let event = Rc::clone(&on_event);
         self.header.connect_column_resized(move |_, id, width| {
             let Some(column) = Column::from_id(id) else {
                 return;
             };
             columns.borrow_mut().resize(column, width);
-            if !applying.get()
-                && let Some(spec) = columns.borrow().widths_spec()
+            if let Some(view) = view.upgrade()
+                && !applying.get()
             {
-                event(ListEvent::Widths(spec));
+                show_columns(&view, &columns.borrow());
+                save_layout(&columns, &*event);
             }
         });
         let (columns, view) = (Rc::clone(&self.columns), self.view.downgrade());
+        let event = Rc::clone(&on_event);
         self.header.connect_column_moved(move |_, id, to| {
             if let (Some(column), Some(view)) = (Column::from_id(id), view.upgrade()) {
                 columns.borrow_mut().reorder(column, to);
-                view.set_geometry(columns.borrow().geometry());
+                show_columns(&view, &columns.borrow());
+                save_layout(&columns, &*event);
             }
         });
         let (columns, view) = (Rc::clone(&self.columns), self.view.downgrade());
+        let event = Rc::clone(&on_event);
         self.header.connect_context_menu(move |header, _, x, y| {
             if let Some(view) = view.upgrade() {
-                show_column_menu(header, &view, &columns, x, y);
+                show_column_menu(header, &view, &columns, &event, x, y);
             }
         });
         let event = Rc::clone(&on_event);
@@ -531,11 +581,11 @@ impl TrackList {
             });
     }
 
-    /// Restore saved widths without saving them back.
-    pub(super) fn apply_widths(&self, spec: &str) {
+    /// Restore a saved layout without saving it back.
+    pub(super) fn apply_layout(&self, spec: &str) {
         self.applying.set(true);
-        self.columns.borrow_mut().apply_widths(spec);
-        self.view.set_geometry(self.columns.borrow().geometry());
+        self.columns.borrow_mut().apply_layout(spec);
+        show_columns(&self.view, &self.columns.borrow());
         self.applying.set(false);
     }
 
@@ -548,11 +598,25 @@ impl TrackList {
     }
 }
 
+/// Lay `view` out in `columns`, at the size its font has now.
+fn show_columns(view: &ItemView, columns: &Columns) {
+    let (longest_time, _) = view.create_pango_layout(Some("00:00:00")).pixel_size();
+    view.set_geometry(columns.geometry(longest_time));
+}
+
+fn save_layout(columns: &RefCell<Columns>, event: &dyn Fn(ListEvent)) {
+    let spec = columns.borrow().layout_spec();
+    if let Some(spec) = spec {
+        event(ListEvent::Layout(spec));
+    }
+}
+
 /// Which columns are shown, as checks under the heading pressed.
 fn show_column_menu(
     header: &ColumnHeader,
     view: &ItemView,
     columns: &Rc<RefCell<Columns>>,
+    on_event: &Rc<dyn Fn(ListEvent)>,
     x: f64,
     y: f64,
 ) {
@@ -566,12 +630,14 @@ fn show_column_menu(
             &columns.borrow().shown(column).to_variant(),
         );
         let (columns, view) = (Rc::clone(columns), view.downgrade());
+        let event = Rc::clone(on_event);
         action.connect_activate(move |action, _| {
             columns.borrow_mut().toggle(column);
             action.set_state(&columns.borrow().shown(column).to_variant());
             if let Some(view) = view.upgrade() {
-                view.set_geometry(columns.borrow().geometry());
+                show_columns(&view, &columns.borrow());
             }
+            save_layout(&columns, &*event);
         });
         actions.add_action(&action);
         menu.append(Some(&column.title()), Some(&format!("columns.{name}")));
@@ -680,18 +746,19 @@ mod tests {
     fn widths_round_trip_title_stays_visible() {
         let mut columns = Columns::queue();
         columns.resize(Column::Artist, 210);
-        let spec = columns.widths_spec().expect("titled columns");
+        let spec = columns.layout_spec().expect("titled columns");
         let mut restored = Columns::queue();
-        restored.apply_widths(&spec);
+        restored.apply_layout(&spec);
         assert_eq!(restored.widths, columns.widths);
-        restored.apply_widths("Artist=abc,Nothing=99,=5");
+        restored.apply_layout("Artist=abc,Nothing=99,=5");
         assert_eq!(restored.widths, columns.widths);
         assert_eq!(
             spec,
             "position=44,title=200,artist=210,album=150,duration=84,genre=100,\
-             year=60,bitrate=90,format=72,rating=90,action=36"
+             year=60,bitrate=90,format=72,rating=90,action=36,\
+             hidden=album+genre+year+bitrate+format+rating"
         );
-        restored.apply_widths("Album=180,#=50");
+        restored.apply_layout("Album=180,#=50");
         assert_eq!(restored.widths[Column::Album.id() as usize], 180);
         assert_eq!(restored.widths[Column::Position.id() as usize], 50);
 
@@ -703,19 +770,94 @@ mod tests {
         assert!(!columns.shown(Column::Album));
     }
 
+    fn shown(columns: &Columns) -> Vec<Column> {
+        let order = columns.order.iter().copied();
+        order.filter(|column| columns.shown(*column)).collect()
+    }
+
+    /// Guards: persisted format: the columns shown and their order.
+    #[test]
+    fn saved_layout_restores_order_and_hidden() {
+        let mut columns = Columns::queue();
+        columns.toggle(Column::Album);
+        columns.toggle(Column::Duration);
+        columns.reorder(Column::Artist, 0);
+        let mut restored = Columns::queue();
+        restored.apply_layout(&columns.layout_spec().unwrap());
+        assert_eq!(restored.order, columns.order);
+        assert_eq!(
+            shown(&restored),
+            [
+                Column::Artist,
+                Column::Position,
+                Column::Title,
+                Column::Album,
+                Column::Action
+            ]
+        );
+
+        for column in Column::ALL {
+            if !columns.shown(column) {
+                columns.toggle(column);
+            }
+        }
+        restored.apply_layout(&columns.layout_spec().unwrap());
+        assert_eq!(shown(&restored).len(), Column::ALL.len());
+    }
+
+    /// Guards: persisted format: values of earlier and later versions load.
+    #[test]
+    fn foreign_layouts_keep_every_column() {
+        let default = shown(&Columns::queue());
+        // Only widths, as saved before the hidden columns were.
+        let mut widths_only = Columns::queue();
+        widths_only.apply_layout(
+            "position=44,title=300,artist=210,album=150,duration=84,genre=100,\
+             year=60,bitrate=90,format=72,rating=90,action=36",
+        );
+        assert_eq!(shown(&widths_only), default);
+        assert_eq!(widths_only.widths[Column::Artist.id() as usize], 210);
+        // Title takes what the others leave.
+        assert_eq!(widths_only.widths[Column::Title.id() as usize], 200);
+
+        // Unknown and repeated columns, and columns that cannot be hidden.
+        let mut later = Columns::queue();
+        later.apply_layout("mood=70,artist=150,title=200,artist=160,hidden=mood+title+artist+");
+        assert_eq!(
+            shown(&later),
+            [
+                Column::Position,
+                Column::Duration,
+                Column::Action,
+                Column::Title,
+            ]
+        );
+        assert_eq!(later.order.len(), Column::ALL.len());
+
+        // A width that cannot be read loses only itself.
+        let mut damaged = Columns::queue();
+        damaged.apply_layout("title=200,artist=1x,album=,hidden=artist");
+        assert!(!damaged.shown(Column::Artist) && damaged.shown(Column::Album));
+        assert_eq!(
+            damaged.widths[Column::Artist.id() as usize],
+            Columns::queue().widths[Column::Artist.id() as usize]
+        );
+
+        for spec in ["", "hidden=", "hidden", ",=,"] {
+            let mut columns = Columns::queue();
+            columns.apply_layout(spec);
+            assert_eq!(shown(&columns), default, "{spec}");
+            assert_eq!(columns.order, Column::ALL, "{spec}");
+        }
+    }
+
     #[test]
     fn moved_heading_keeps_hidden_columns() {
         let mut columns = Columns::queue();
         // Shown: #, Title, Artist, Duration, (button). Artist to the front.
         columns.reorder(Column::Artist, 0);
-        let shown: Vec<Column> = columns
-            .order
-            .iter()
-            .copied()
-            .filter(|c| columns.shown(*c))
-            .collect();
         assert_eq!(
-            shown[..3],
+            shown(&columns)[..3],
             [Column::Artist, Column::Position, Column::Title]
         );
         assert_eq!(columns.order.len(), Column::ALL.len());
@@ -725,7 +867,17 @@ mod tests {
     fn geometry_places_stars_and_button() {
         let mut columns = Columns::queue();
         columns.toggle(Column::Rating);
-        let geometry = columns.geometry();
+        let geometry = columns.geometry(100);
+        let width = |id: Column| {
+            geometry
+                .columns
+                .iter()
+                .find(|c| c.id == id.id())
+                .unwrap()
+                .width
+        };
+        assert_eq!(width(Column::Duration), 100 + 2 * CELL_PADDING);
+        assert_eq!(width(Column::Artist), Column::Artist.default_width());
         let shows: Vec<ColumnShows> = geometry.columns.iter().map(|c| c.shows).collect();
         assert!(shows.contains(&ColumnShows::Primary));
         assert!(shows.contains(&ColumnShows::Stars(0)));

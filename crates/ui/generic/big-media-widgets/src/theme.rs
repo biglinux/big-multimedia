@@ -167,34 +167,21 @@ impl CssSlot {
     }
 }
 
-/// Decode a `#RRGGBB` or `RRGGBB` hex string into an `(R, G, B)` tuple.
-///
-/// The leading `#` is optional. Strings shorter than 6 hex digits, or with
-/// non-hex characters, fall back to the BigLinux placeholder `(42, 42, 48)`
-/// so callers always receive a renderable triple. The shorthand `#RGB`
-/// form is **not** expanded.
+/// Decode a `#RRGGBB` or `RRGGBB` hex string into an `(R, G, B)` tuple, or
+/// `None` for any other text; the shorthand `#RGB` form is not expanded.
 #[must_use]
-pub fn parse_hex_color(hex_str: &str) -> (u8, u8, u8) {
-    let hex = hex_str.trim_start_matches('#');
-    // ASCII only: byte slicing inside a multi-byte character would panic.
-    if hex.len() >= 6 && hex.is_ascii() {
-        (
-            u8::from_str_radix(&hex[0..2], 16).unwrap_or(42),
-            u8::from_str_radix(&hex[2..4], 16).unwrap_or(42),
-            u8::from_str_radix(&hex[4..6], 16).unwrap_or(48),
-        )
-    } else {
-        (42, 42, 48)
+pub fn parse_hex_color(hex_str: &str) -> Option<(u8, u8, u8)> {
+    let hex = hex_str.strip_prefix('#').unwrap_or(hex_str);
+    if hex.len() != 6 || !hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return None;
     }
+    let channel = |at: usize| u8::from_str_radix(&hex[at..at + 2], 16).ok();
+    Some((channel(0)?, channel(2)?, channel(4)?))
 }
 
-/// Decode a hex color string into an opaque [`gtk::gdk::RGBA`].
-///
-/// Delegates to [`parse_hex_color`], divides each channel by 255, and sets
-/// alpha to `1.0`. Inherits the same malformed-input fallback.
+/// An `(R, G, B)` color as an opaque [`gtk::gdk::RGBA`].
 #[must_use]
-pub fn parse_hex_to_rgba(hex_str: &str) -> gtk::gdk::RGBA {
-    let (r, g, b) = parse_hex_color(hex_str);
+pub fn opaque_rgba((r, g, b): (u8, u8, u8)) -> gtk::gdk::RGBA {
     gtk::gdk::RGBA::new(
         f32::from(r) / 255.0,
         f32::from(g) / 255.0,
@@ -244,21 +231,30 @@ mod tests {
 
     #[test]
     fn parse_hex_color_accepts_hash_and_plain() {
-        assert_eq!(parse_hex_color("#FF8000"), (255, 128, 0));
-        assert_eq!(parse_hex_color("00FF80"), (0, 255, 128));
+        assert_eq!(parse_hex_color("#FF8000"), Some((255, 128, 0)));
+        assert_eq!(parse_hex_color("00FF80"), Some((0, 255, 128)));
     }
 
     #[test]
     fn rgba_channels_scale_to_unit() {
-        let rgba = parse_hex_to_rgba("#FF3366");
+        let rgba = opaque_rgba((0xFF, 0x33, 0x66));
         assert_eq!((rgba.red(), rgba.green(), rgba.blue()), (1.0, 0.2, 0.4));
         assert_eq!(rgba.alpha(), 1.0);
     }
 
     #[test]
-    fn parse_hex_color_uses_visible_fallback() {
-        assert_eq!(parse_hex_color("#FFF"), (42, 42, 48));
-        assert_eq!(parse_hex_color(""), (42, 42, 48));
+    fn parse_hex_color_refuses_other_text() {
+        for text in [
+            "#FFF",
+            "",
+            "white",
+            "#GG0000",
+            "#+1+2+3",
+            "ééé",
+            "#FF800080",
+        ] {
+            assert_eq!(parse_hex_color(text), None, "{text}");
+        }
     }
 
     #[test]

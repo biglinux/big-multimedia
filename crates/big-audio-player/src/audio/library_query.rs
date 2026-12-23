@@ -12,6 +12,7 @@ use crate::audio::ui::library_tree::{LibraryTreeNode, LibraryTreeSelection, Libr
 use crate::db::models::Track;
 use crate::db::queries;
 use crate::i18n::i18n;
+use big_media_components::playlist_order::natural_cmp;
 
 /// Resolve the chosen library nodes into their tracks, in order. A song under
 /// several of them, such as an album chosen with its artist, comes once.
@@ -141,19 +142,8 @@ fn compilations(tracks: &[Track]) -> Vec<(&str, Vec<&Track>)> {
             (!songs.is_empty()).then_some((album, songs))
         })
         .collect();
-    compilations.sort_by(|(a, _), (b, _)| nocase_order(a, b));
+    compilations.sort_by(|(a, _), (b, _)| natural_cmp(a, b));
     compilations
-}
-
-/// The order of SQLite's `COLLATE NOCASE`, ASCII case folding, with equal
-/// names in byte order.
-fn nocase_order(a: &str, b: &str) -> std::cmp::Ordering {
-    let folded = |text: &str| {
-        text.bytes()
-            .map(|c| c.to_ascii_lowercase())
-            .collect::<Vec<_>>()
-    };
-    folded(a).cmp(&folded(b)).then_with(|| a.cmp(b))
 }
 
 /// Build the full nested library tree (the `SetLibraryTree` payload) from the
@@ -252,7 +242,7 @@ fn group_value(track: &Track, group_by: GroupBy) -> String {
 }
 
 /// The group nodes of `tracks` at `level_idx`: distinct values in
-/// [`nocase_order`], the songs without one in a last group, each counting all
+/// [`natural_cmp`], the songs without one in a last group, each counting all
 /// of its tracks. Past the last level
 /// the tracks become file leaves in their incoming order. `parent_filters`
 /// are the ancestors' filters, which each node carries in its `secondary`.
@@ -273,7 +263,7 @@ fn group_nodes(
     let mut groups: Vec<(String, Vec<&Track>)> = groups.into_iter().collect();
     groups.sort_by(|(a, _), (b, _)| {
         let last = a.is_empty().cmp(&b.is_empty());
-        last.then_with(|| nocase_order(a, b))
+        last.then_with(|| natural_cmp(a, b))
     });
     let next_idx = level_idx + 1;
     let kind = group_by.node_kind();

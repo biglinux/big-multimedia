@@ -58,7 +58,7 @@ impl TagEditorHandle {
 
     pub(super) fn apply_musicbrainz_result(
         &self,
-        metadata: Option<crate::library::musicbrainz::MbMetadata>,
+        found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
     ) -> bool {
         let lookup_button = self.lookup_button.upgrade();
         let genre_row = self.genre_row.upgrade();
@@ -77,7 +77,7 @@ impl TagEditorHandle {
         else {
             return false;
         };
-        apply_musicbrainz_result(&button, &genre_row, &year_row, &track_row, metadata);
+        apply_musicbrainz_result(&button, &genre_row, &year_row, &track_row, found);
         true
     }
 }
@@ -484,8 +484,17 @@ fn apply_musicbrainz_result(
     genre_row: &adw::EntryRow,
     year_row: &adw::EntryRow,
     track_row: &adw::EntryRow,
-    meta: Option<crate::library::musicbrainz::MbMetadata>,
+    found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
 ) {
+    let meta = match found {
+        Ok(meta) => meta,
+        Err(error) => {
+            log::warn!("MusicBrainz lookup: {error}");
+            lookup_button.set_label(&i18n("MusicBrainz could not be reached. Try Again"));
+            lookup_button.set_sensitive(true);
+            return;
+        }
+    };
     let genre_text = genre_row.text();
     let year_text = year_row.text();
     let track_number_text = track_row.text();

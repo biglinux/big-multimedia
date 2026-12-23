@@ -340,7 +340,7 @@ fn mpv_options_group(settings: &Settings) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title(i18n("mpv Options"))
         .description(i18n(
-            "Extra key=value options, separated by commas. They take effect after reopening the player.",
+            "Extra key=value options, separated by commas. Put a value that has a comma between quotes. They take effect after reopening the player.",
         ))
         .build();
     add_entry_row(

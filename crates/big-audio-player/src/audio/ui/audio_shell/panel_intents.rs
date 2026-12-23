@@ -103,11 +103,25 @@ impl AudioShell {
                 self.queue.move_track(from, to);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::CommitSortedOrder { order } => {
+            PlaylistPanelOutput::CommitOrder { order } => {
                 let before = self.queue.tracks().to_vec();
                 if self.queue.reorder(&order) {
-                    self.history().snapshot(before);
+                    self.history().snapshot(&before);
                     self.commit_queue();
+                }
+            }
+            PlaylistPanelOutput::MoveRows {
+                order,
+                number,
+                continues,
+            } => {
+                self.queue_moves = number;
+                let before = self.queue.tracks().to_vec();
+                if self.queue.reorder(&order) {
+                    self.history().snapshot_step(&before, continues);
+                    self.commit_queue();
+                } else {
+                    self.sync_queue_to_panels();
                 }
             }
             PlaylistPanelOutput::ClearQueue { .. } => {
@@ -129,7 +143,7 @@ impl AudioShell {
             }
             PlaylistPanelOutput::RateTrack { id, rating } => self.rate_track(id, rating),
             PlaylistPanelOutput::SaveQueueAsPlaylist => self.ask_queue_playlist_name(sender),
-            PlaylistPanelOutput::PersistColumnWidths(spec) => {
+            PlaylistPanelOutput::PersistColumnLayout(spec) => {
                 self.settings
                     .put_string(keys::PLAYLIST_COLUMN_WIDTHS, &spec);
             }
@@ -197,13 +211,12 @@ impl AudioShell {
         for track in self.queued_tracks_mut().filter(|track| track.id == id) {
             track.rating = rating;
         }
-        for track in self
-            .music_history
-            .tracks_mut()
-            .filter(|track| track.id == id)
-        {
-            track.rating = rating;
-        }
+        self.music_history.update(|track| {
+            (track.id == id).then(|| Track {
+                rating,
+                ..track.clone()
+            })
+        });
         let Some(db) = self.writer() else {
             return;
         };
@@ -421,9 +434,8 @@ impl AudioShell {
         let input = sender.input_sender().clone();
         spawn_blocking_result(
             move || crate::library::musicbrainz::lookup_metadata(&artist, &title),
-            move |metadata| {
-                let _ =
-                    input.send(AudioShellInput::MusicBrainzLookupResolved { track_id, metadata });
+            move |found| {
+                let _ = input.send(AudioShellInput::MusicBrainzLookupResolved { track_id, found });
             },
         );
     }

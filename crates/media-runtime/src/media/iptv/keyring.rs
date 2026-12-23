@@ -65,6 +65,9 @@ fn is_storable(value: &[u8]) -> bool {
         && std::str::from_utf8(value).is_ok()
         && !value.contains(&0)
 }
+/// How long one operation may take: the keyring may ask for its password first.
+const PROMPT_TIMEOUT: Duration = Duration::from_mins(2);
+
 impl SecretService<'_> {
     fn run(&self, verb: &str, scope: &str, id: &str, input: Option<&[u8]>) -> io::Result<Vec<u8>> {
         let label = item_label(scope, id)?;
@@ -89,7 +92,7 @@ impl SecretService<'_> {
         let builder = BigSubprocessSpec::builder()
             .program("secret-tool")
             .args(arguments)
-            .timeout(Duration::from_secs(30));
+            .timeout(PROMPT_TIMEOUT);
         let result = if let Some(value) = input {
             builder
                 .stdin(value.to_vec())

@@ -211,6 +211,12 @@ impl Settings {
         keys::defaults()
     }
 
+    /// The text a new file holds for `key`; empty for an unknown key.
+    #[must_use]
+    pub fn default_string(key: &str) -> &'static str {
+        keys::entry(key).map_or("", |entry| entry.default)
+    }
+
     #[inline]
     #[allow(
         unused_variables,

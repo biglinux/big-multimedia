@@ -80,8 +80,21 @@ impl Component for AudioShell {
             .max_sidebar_width(400.0)
             .sidebar_width_fraction(0.33)
             .build();
+        // Lyrics (start, hidden until toggled) over the queue's list (end),
+        // both under the queue panel's title row.
+        let lyrics_paned = gtk::Paned::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .vexpand(true)
+            .shrink_start_child(true)
+            .shrink_end_child(false)
+            .resize_start_child(true)
+            .resize_end_child(true)
+            .build();
         let playlist = PlaylistPanel::builder()
-            .launch(split_view.clone())
+            .launch(PlaylistPanelInit {
+                split_view: split_view.clone(),
+                lyrics_paned: lyrics_paned.clone(),
+            })
             .forward(sender.input_sender(), AudioShellInput::Playlist);
         let trim = TrimBar::builder()
             .launch(TrimBarInit {
@@ -135,18 +148,7 @@ impl Component for AudioShell {
             .launch(())
             .forward(sender.input_sender(), AudioShellInput::Podcast);
 
-        // The Queue tab is a vertical split: lyrics (start, hidden until toggled)
-        // over the playlist (end).
-        let lyrics_paned = gtk::Paned::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .vexpand(true)
-            .shrink_start_child(true)
-            .shrink_end_child(false)
-            .resize_start_child(true)
-            .resize_end_child(true)
-            .build();
         lyrics_paned.set_start_child(Some(lyrics.widget()));
-        lyrics_paned.set_end_child(Some(playlist.widget()));
         lyrics.widget().set_visible(false);
 
         // LEFT sidebar pane (distinct `.sidebar-pane` color): Music | Files |
@@ -305,7 +307,7 @@ impl Component for AudioShell {
         // the content box it contributes 0 px when collapsed, so the transport
         // (the sole bottom bar) sits flush to the window edge.
         let content_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content_box.append(&lyrics_paned);
+        content_box.append(playlist.widget());
         content_box.append(downloads.widget());
         let queue_save_banner = plain_banner();
         content_box.append(&queue_save_banner);
@@ -394,7 +396,13 @@ impl Component for AudioShell {
         }
 
         // Every shortcut of the catalog, bare or modified (see keyboard.rs).
-        super::keyboard::wire_keyboard_shortcuts(&root, &settings, &sender);
+        super::keyboard::wire_keyboard_shortcuts(
+            &root,
+            &settings,
+            &sender,
+            &split_view,
+            &view_stack,
+        );
 
         // Appearance: apply the saved palette + high-contrast now; Preferences
         // re-applies them live through the same two slots, which leave the
@@ -420,6 +428,16 @@ impl Component for AudioShell {
                     crate::audio::keybindings::SHORTCUTS,
                     crate::audio::keybindings::CATEGORIES,
                     crate::audio::keybindings::category_description,
+                    {
+                        let window = win.downgrade();
+                        move || {
+                            if let Some(app) =
+                                window.upgrade().and_then(|window| window.application())
+                            {
+                                crate::audio::app::install_audio_accels(&app);
+                            }
+                        }
+                    },
                 );
             });
         }
@@ -507,7 +525,7 @@ impl Component for AudioShell {
         // Sync the grouping dropdown to the restored preset (no re-emit); the
         // tree is built once the database opens.
         library.emit(LibraryPanelInput::SetGrouping(initial_grouping.clone()));
-        playlist.emit(PlaylistPanelInput::ApplyColumnWidths(
+        playlist.emit(PlaylistPanelInput::ApplyColumnLayout(
             settings.get_string(keys::PLAYLIST_COLUMN_WIDTHS),
         ));
 
@@ -536,7 +554,7 @@ impl Component for AudioShell {
                 lyrics_paned,
                 lyrics_visible: false,
                 downloads,
-                _podcast: podcast,
+                podcast,
                 notice,
                 podcast_mode: false,
                 podcast_feed_request: 0,
@@ -545,6 +563,7 @@ impl Component for AudioShell {
                 beside_queue: None,
                 queue: PlayQueue::new(),
                 queue_persistence,
+                queue_moves: 0,
                 queue_ready: false,
                 pending_opens: std::collections::VecDeque::new(),
                 open_generation: 0,
@@ -560,7 +579,7 @@ impl Component for AudioShell {
                 radio_station_name: String::new(),
                 radio_station_icon: None,
                 chosen_speed: 1.0,
-                bar_status_shown: std::cell::Cell::new(false),
+                bar_status: std::cell::RefCell::default(),
                 recording_path: None,
                 recording_generation: 0,
                 radio_retry: super::sources::RadioRetry::default(),
@@ -624,7 +643,7 @@ impl Component for AudioShell {
             !self.queue.is_empty()
                 || !self.current_file.is_empty()
                 || self.tv.attached().is_some()
-                || self.bar_status_shown.get(),
+                || !self.bar_status.borrow().is_empty(),
         );
     }
 }
@@ -653,8 +672,9 @@ mod lifetime_tests {
     use super::*;
 
     #[test]
-    #[ignore = "requires an isolated home and GTK session"]
+    #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
     fn closing_audio_releases_the_sleep_timer() {
+        assert_isolated_home();
         // A host keeps numbers in C for libmpv; the session's LC_NUMERIC may not be.
         gtk::disable_setlocale();
         gtk::init().unwrap();

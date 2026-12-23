@@ -11,7 +11,7 @@ pub(super) mod rows;
 
 pub(super) use grid_view::build_grid_view;
 pub(super) use list_view::build_list_view;
-pub(super) use model::build_store;
+pub(super) use model::{build_store, shown_counts};
 pub(super) use queue_view::build_queue_view;
 
 use adw::prelude::*;

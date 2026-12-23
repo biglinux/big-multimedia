@@ -18,7 +18,7 @@ pub(super) struct LibraryTreeRowPresentation {
     pub(super) avatar: Option<LibraryTreeAvatarPresentation>,
     pub(super) is_heading: bool,
     pub(super) is_file_leaf: bool,
-    pub(super) show_tracks_button: bool,
+    pub(super) add_button: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,7 +40,7 @@ pub(super) fn library_tree_row_presentation(node: &BrowserNode) -> LibraryTreeRo
             avatar: None,
             is_heading: true,
             is_file_leaf: false,
-            show_tracks_button: false,
+            add_button: false,
         };
     }
 
@@ -52,7 +52,7 @@ pub(super) fn library_tree_row_presentation(node: &BrowserNode) -> LibraryTreeRo
             avatar: None,
             is_heading: false,
             is_file_leaf: true,
-            show_tracks_button: false,
+            add_button: false,
         };
     }
 
@@ -80,7 +80,7 @@ pub(super) fn library_tree_row_presentation(node: &BrowserNode) -> LibraryTreeRo
         avatar,
         is_heading: false,
         is_file_leaf: false,
-        show_tracks_button: true,
+        add_button: true,
     }
 }
 

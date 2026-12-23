@@ -14,7 +14,6 @@ use big_media_app::keybindings::{attach_to_window, build_accel_map, focus_accept
 use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
 use crate::audio::keybindings::SHORTCUTS;
-use crate::audio::ui::library_grouping_ui::LIBRARY_FILTER_NAME;
 
 /// Install the shortcut controllers.
 ///
@@ -26,13 +25,16 @@ pub(super) fn wire_keyboard_shortcuts(
     root: &gtk::Box,
     settings: &Settings,
     sender: &ComponentSender<AudioShell>,
+    split_view: &adw::OverlaySplitView,
+    pages: &gtk::Stack,
 ) {
     let shortcuts = Rc::new(Shortcuts {
         keys: ShortcutKeys::new(settings.clone(), |custom| {
             build_accel_map(SHORTCUTS, custom, false)
         }),
         input: sender.input_sender().clone(),
-        root: root.downgrade(),
+        split_view: split_view.downgrade(),
+        pages: pages.downgrade(),
     });
 
     // Taken on the way down, before the focused widget: a list uses Space
@@ -58,6 +60,9 @@ pub(super) fn wire_keyboard_shortcuts(
                 !focus_accepts_text(&widget)
                     && !focus_in_menu(&widget)
                     && !focus_presses_on_space(&widget)
+            } else if action.starts_with("move-selected-") {
+                // The list would move its cursor, whatever modifier is held.
+                focused_list(&widget).is_some_and(|list| list.has_css_class(QUEUE_LIST_CLASS))
             } else {
                 false
             };
@@ -98,7 +103,8 @@ pub(super) fn wire_keyboard_shortcuts(
 struct Shortcuts {
     keys: ShortcutKeys,
     input: relm4::Sender<AudioShellInput>,
-    root: glib::WeakRef<gtk::Box>,
+    split_view: glib::WeakRef<adw::OverlaySplitView>,
+    pages: glib::WeakRef<gtk::Stack>,
 }
 
 impl Shortcuts {
@@ -133,7 +139,7 @@ impl Shortcuts {
     /// `app.quit` still reaches its application accelerator.
     fn dispatch(&self, action: &str) -> glib::Propagation {
         if action == "search" {
-            return self.focus_filter();
+            return self.focus_search();
         }
         let Some(message) = shortcut_message(action) else {
             return glib::Propagation::Proceed;
@@ -142,19 +148,22 @@ impl Shortcuts {
         glib::Propagation::Stop
     }
 
-    /// Ctrl+F: put the cursor in the library filter, when it is on screen.
-    fn focus_filter(&self) -> glib::Propagation {
-        let filter = self
-            .root
-            .upgrade()
-            .and_then(|root| find_named(root.upcast_ref(), LIBRARY_FILTER_NAME))
-            .filter(gtk::Widget::is_mapped);
-        match filter {
-            Some(filter) => {
-                filter.grab_focus();
+    /// Ctrl+F: put the cursor in the search field of the sidebar's page,
+    /// opening the sidebar first.
+    fn focus_search(&self) -> glib::Propagation {
+        let page = self.pages.upgrade().and_then(|pages| pages.visible_child());
+        let search = page.and_then(|page| {
+            // A drop-down keeps a search entry of its own in its popover.
+            big_gtk_kit::widget_tree::subtree(&page)
+                .find(|widget| widget.is::<gtk::SearchEntry>() && widget.native() == page.native())
+        });
+        match (self.split_view.upgrade(), search) {
+            (Some(split_view), Some(search)) => {
+                split_view.set_show_sidebar(true);
+                search.grab_focus();
                 glib::Propagation::Stop
             }
-            None => glib::Propagation::Proceed,
+            _ => glib::Propagation::Proceed,
         }
     }
 }
@@ -180,6 +189,8 @@ pub(super) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
         "redo" => AudioShellInput::Redo,
         "scroll-to-playing" => AudioShellInput::ScrollToPlaying,
         "select-all" => AudioShellInput::SelectAllInQueue,
+        "move-selected-up" => AudioShellInput::MoveSelectedInQueue { down: false },
+        "move-selected-down" => AudioShellInput::MoveSelectedInQueue { down: true },
         "add-folder" => AudioShellInput::ShowManageFolders,
         "show-equalizer" => AudioShellInput::ShowEqualizer,
         _ => return None,
@@ -220,9 +231,13 @@ fn focus_presses_on_space(widget: &gtk::Widget) -> bool {
         })
 }
 
-/// The first descendant of `widget` (or itself) with this widget name.
-fn find_named(widget: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
-    big_gtk_kit::widget_tree::subtree(widget).find(|current| current.widget_name() == name)
+/// The drawn list that has the focus.
+fn focused_list(widget: &gtk::Widget) -> Option<big_item_view::ItemView> {
+    widget
+        .root()
+        .and_downcast::<gtk::Window>()
+        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
+        .and_downcast()
 }
 
 fn media_key_action(keyval: gdk::Key) -> Option<&'static str> {
@@ -263,7 +278,7 @@ mod tests {
     #[test]
     fn every_listed_shortcut_has_a_target() {
         for shortcut in SHORTCUTS {
-            // Search focuses the filter; quit is the application's.
+            // Search focuses a field; quit is the application's.
             if matches!(shortcut.action, "search" | "app.quit") {
                 continue;
             }

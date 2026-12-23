@@ -39,8 +39,8 @@ pub enum LibraryPanelInput {
     MusicBrainzLookupResolved {
         /// Track DB id the lookup was requested for.
         track_id: i64,
-        /// Returned MusicBrainz fields, or `None` if no confident match exists.
-        metadata: Option<crate::library::musicbrainz::MbMetadata>,
+        /// The fields found, `None` without a confident match.
+        found: big_media_runtime::Result<Option<crate::library::musicbrainz::MbMetadata>>,
     },
     /// Open the add-to-playlist picker (shell resolved the playlist list).
     ShowAddToPlaylistPicker {
@@ -257,11 +257,11 @@ impl Component for LibraryPanel {
                 *self.tag_editor.borrow_mut() =
                     library_tag_editor::show_tag_editor(parent.as_ref(), &track, &sender);
             }
-            LibraryPanelInput::MusicBrainzLookupResolved { track_id, metadata } => {
+            LibraryPanelInput::MusicBrainzLookupResolved { track_id, found } => {
                 // The answer may come after another song's editor opened.
                 let mut open = self.tag_editor.borrow_mut();
                 if let Some(editor) = open.take_if(|editor| editor.track_id() == track_id)
-                    && editor.apply_musicbrainz_result(metadata)
+                    && editor.apply_musicbrainz_result(found)
                 {
                     *open = Some(editor);
                 }
@@ -491,10 +491,10 @@ mod tests {
         let answer = |track_id, genre: &str| {
             panel.emit(LibraryPanelInput::MusicBrainzLookupResolved {
                 track_id,
-                metadata: Some(crate::library::musicbrainz::MbMetadata {
+                found: Ok(Some(crate::library::musicbrainz::MbMetadata {
                     genre: Some(genre.into()),
                     ..Default::default()
-                }),
+                })),
             });
             settle();
         };

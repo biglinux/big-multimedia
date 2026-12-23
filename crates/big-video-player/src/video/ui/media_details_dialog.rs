@@ -146,10 +146,7 @@ fn build_metadata_group(
     lines: &BigDetailLines,
 ) -> Option<adw::PreferencesGroup> {
     let metadata = mpv.get_metadata();
-    if metadata.is_empty() {
-        return None;
-    }
-    let group = BigPreferencesGroupSpec::new(i18n("Metadata")).build();
+    let mut group = None;
     for (key, label) in [
         ("artist", gettext_noop("Artist")),
         ("album", gettext_noop("Album")),
@@ -158,10 +155,12 @@ fn build_metadata_group(
         ("track", gettext_noop("Track")),
     ] {
         if let Some(value) = metadata.get(key).filter(|v| !v.is_empty()) {
-            group.add(&media_detail_row(&i18n(label), value, lines));
+            group
+                .get_or_insert_with(|| BigPreferencesGroupSpec::new(i18n("Metadata")).build())
+                .add(&media_detail_row(&i18n(label), value, lines));
         }
     }
-    Some(group)
+    group
 }
 
 fn build_video_group(
@@ -181,7 +180,7 @@ fn build_video_group(
             lines,
         ));
     }
-    let fps = mpv.estimated_fps();
+    let fps = mpv.container_fps();
     if fps > 0.0 {
         group.add(&media_detail_row(
             &i18n("Frame Rate"),
@@ -198,7 +197,7 @@ fn build_video_group(
         ));
     }
     let hwdec = mpv.hwdec_current();
-    let decoder = if hwdec.is_empty() {
+    let decoder = if hwdec.is_empty() || hwdec == "no" {
         i18n("Software")
     } else {
         hwdec

@@ -52,6 +52,7 @@ isolated_home=(
 	CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
 	HOME="$scratch/home" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data"
 	XDG_CACHE_HOME="$scratch/cache" XDG_STATE_HOME="$scratch/state"
+	BIG_MEDIA_TEST_HOME_ISOLATED=1
 )
 env "${isolated_home[@]}" cargo test --locked -p big-video-player embedded_video_finalizes_after_close -- --ignored
 env "${isolated_home[@]}" cargo test --locked -p big-audio-player closing_audio_releases_the_sleep_timer -- --ignored

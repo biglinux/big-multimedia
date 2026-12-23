@@ -2,8 +2,8 @@
 
 use super::{
     delete_storage_body, delete_storage_heading, download_episode_label,
-    downloadable_episode_items, is_queue_delete_key, remove_from_queue_label,
-    should_show_single_track_actions, valid_reorder_source_index,
+    downloadable_episode_items, is_queue_delete_key, press_star, rating_stars,
+    remove_from_queue_label, should_show_single_track_actions, valid_reorder_source_index,
 };
 use crate::db::models::Track;
 use gtk::gdk;
@@ -21,13 +21,51 @@ fn delete_storage_heading_marks_plural_count() {
 #[test]
 fn delete_body_names_track_or_count() {
     assert_eq!(
-        delete_storage_body(1, Some("First Song")),
+        delete_storage_body(1, Some("First Song"), false),
         "Move this file to the trash?\n\nFirst Song"
     );
     assert_eq!(
-        delete_storage_body(3, None),
+        delete_storage_body(3, None, false),
         "Move these files to the trash?\n\n3 tracks"
     );
+    assert_eq!(
+        delete_storage_body(1, Some("First Song"), true),
+        "Delete this file permanently?\n\nFirst Song"
+    );
+}
+
+#[test]
+fn rating_line_fills_current_stars() {
+    let filled = |rating| {
+        let stars = rating_stars(rating);
+        stars
+            .iter()
+            .map(|(icon, _)| *icon == "starred-symbolic")
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(filled(0), [false; 5]);
+    assert_eq!(filled(3), [true, true, true, false, false]);
+    assert_eq!(rating_stars(3)[2].1, "Remove Rating");
+    assert_eq!(rating_stars(0)[2].1, "3 of 5 stars");
+}
+
+/// Guards: regression: a rating could not be taken back, and one of a track
+/// outside the library was shown and lost.
+#[cfg(not(miri))]
+#[test]
+fn same_star_takes_the_rating_back() {
+    use gtk::glib::BoxedAnyObject;
+    let store = gtk::gio::ListStore::new::<BoxedAnyObject>();
+    for id in [7, 0, -1] {
+        let mut song = track("/music/song.flac", "Song");
+        song.id = id;
+        store.append(&BoxedAnyObject::new(song));
+    }
+    assert_eq!(press_star(&store, 0, 3), Some((7, 3)));
+    assert_eq!(press_star(&store, 0, 4), Some((7, 4)));
+    assert_eq!(press_star(&store, 0, 4), Some((7, 0)));
+    assert_eq!(press_star(&store, 1, 4), None);
+    assert_eq!(press_star(&store, 2, 4), None);
 }
 
 #[test]

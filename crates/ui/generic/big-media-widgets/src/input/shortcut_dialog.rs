@@ -427,6 +427,14 @@ fn shortcut_row(entry: &BigShortcutEntry) -> (adw::ActionRow, gtk::Label) {
     key_label.add_css_class("dim-label");
     key_label.add_css_class("monospace");
     row.add_suffix(&key_label);
+    // A screen reader reads the row, not the labels inside it.
+    row.update_property(&[gtk::accessible::Property::Description(&entry.current_label)]);
+    let described = row.downgrade();
+    key_label.connect_label_notify(move |keys| {
+        if let Some(row) = described.upgrade() {
+            row.update_property(&[gtk::accessible::Property::Description(&keys.label())]);
+        }
+    });
 
     let edit_icon = gtk::Image::from_icon_name("document-edit-symbolic");
     edit_icon.add_css_class("dim-label");

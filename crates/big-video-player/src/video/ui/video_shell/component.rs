@@ -532,7 +532,7 @@ impl Component for VideoShell {
         // Pointer gestures over the video:
         // double-click → fullscreen, right-click → context menu, drag → move
         // the window (when not fullscreen).
-        wire_video_input(&root, &main_overlay, &sender);
+        wire_video_input(&root, &main_overlay, &osd_areas, &sender);
         // Window-level keyboard shortcuts (space/seek/volume/fullscreen/…).
         // Edit-mode keys (I, O, Esc) ride along: they act only in edit mode,
         // so they never shadow the normal bindings outside it.
@@ -912,13 +912,15 @@ impl Component for VideoShell {
                 if let Some(notice) = self.sleep_timer.tick(mpv.as_deref()) {
                     self.tv.pause();
                     self.notify(&notice);
+                    self.refresh_adjustments(&sender);
+                    self.refresh_panel_home(&sender);
                 }
             }
             VideoShellInput::TogglePlayback => {
                 if self.tv.attached().is_some() || self.tv.switching() {
                     self.tv.toggle_pause();
                 } else if let Some(mpv) = self.mpv.borrow().as_ref() {
-                    super::playback::toggle_play(mpv, &self.settings);
+                    super::playback::toggle_play(mpv);
                 }
             }
             VideoShellInput::TvChanged => self.on_tv_changed(),

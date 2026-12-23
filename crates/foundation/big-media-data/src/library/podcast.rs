@@ -298,7 +298,7 @@ pub fn cache_feed_title(feed_url: &str, title: &str) {
     titles.retain(|(url, _)| url != feed_url);
     titles.push((feed_url.to_string(), title.to_string()));
     if let (Some(path), Ok(json)) = (state_path(TITLE_CACHE_FILE), title_cache_json(&titles))
-        && let Err(error) = big_os_kit::storage::atomic_write(&path, &json)
+        && let Err(error) = big_os_kit::storage::atomic_write_private(&path, &json)
     {
         log::warn!("podcast title cache not saved: {error}");
     }

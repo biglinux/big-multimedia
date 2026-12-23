@@ -54,6 +54,8 @@ pub trait QueueEntry {
 pub struct PlayQueue<T> {
     tracks: Vec<T>,
     current_index: Option<usize>,
+    /// The current track is one the list only starts at, not one stepped to.
+    current_unplayed: bool,
     shuffle: bool,
     repeat: RepeatMode,
     shuffle_order: Vec<usize>,
@@ -65,6 +67,7 @@ impl<T> Default for PlayQueue<T> {
         Self {
             tracks: Vec::new(),
             current_index: None,
+            current_unplayed: true,
             shuffle: false,
             repeat: RepeatMode::None,
             shuffle_order: Vec::new(),
@@ -84,6 +87,7 @@ impl<T: QueueEntry> PlayQueue<T> {
     pub fn set_tracks(&mut self, tracks: Vec<T>) {
         log::debug!("[QUEUE] set_tracks: {} tracks", tracks.len());
         self.tracks = tracks;
+        self.current_unplayed = true;
         self.current_index = if self.tracks.is_empty() {
             None
         } else {
@@ -126,6 +130,7 @@ impl<T: QueueEntry> PlayQueue<T> {
     pub fn add_track(&mut self, track: T) {
         self.tracks.push(track);
         if self.current_index.is_none() {
+            self.current_unplayed = true;
             self.current_index = Some(0);
         }
         if self.shuffle {
@@ -138,6 +143,7 @@ impl<T: QueueEntry> PlayQueue<T> {
         let pos = index.min(self.tracks.len());
         self.tracks.insert(pos, track);
         if self.current_index.is_none() {
+            self.current_unplayed = true;
             self.current_index = Some(0);
         } else if let Some(cur) = self.current_index
             && pos <= cur
@@ -200,6 +206,7 @@ impl<T: QueueEntry> PlayQueue<T> {
             return None;
         }
 
+        self.current_unplayed = false;
         match self.repeat {
             RepeatMode::One => self.current(),
             _ if self.shuffle => self.advance_shuffled(old_idx),
@@ -213,6 +220,7 @@ impl<T: QueueEntry> PlayQueue<T> {
         if self.tracks.is_empty() {
             return None;
         }
+        self.current_unplayed = false;
         if self.shuffle {
             if self.shuffle_pos > 0 {
                 self.shuffle_pos -= 1;
@@ -232,12 +240,23 @@ impl<T: QueueEntry> PlayQueue<T> {
         self.current()
     }
 
+    /// The current track plays: [`Self::jump_to`] with shuffle leaves it behind.
+    /// Needed where no step of the queue led to it.
+    pub fn current_started(&mut self) {
+        self.current_unplayed = false;
+    }
+
     /// Set the current track to `index`, or return [`None`] if out of range.
     pub fn jump_to(&mut self, index: usize) -> Option<&T> {
         let old_idx = self.current_index;
         if index < self.tracks.len() {
             self.current_index = Some(index);
-            self.pin_current_in_shuffle();
+            if self.current_unplayed {
+                self.pin_current_in_shuffle();
+            } else {
+                self.step_shuffle_to_current();
+            }
+            self.current_unplayed = false;
             log::debug!(
                 "[QUEUE] jump_to({index}): {old_idx:?} -> {:?} (total={})",
                 self.current_index,
@@ -287,6 +306,7 @@ impl<T: QueueEntry> PlayQueue<T> {
         if self.tracks.is_empty() {
             self.current_index = None;
         } else if let Some(cur) = self.current_index {
+            self.current_unplayed |= index == cur;
             if index < cur {
                 self.current_index = Some(cur - 1);
             } else if index == cur && cur >= self.tracks.len() {
@@ -435,6 +455,23 @@ impl<T: QueueEntry> PlayQueue<T> {
             && let Some(place) = self.shuffle_order.iter().position(|&x| x == current)
         {
             self.shuffle_order.swap(self.shuffle_pos, place);
+        }
+    }
+
+    /// Give the current track the shuffle place after the one that played, which
+    /// stays among those heard.
+    fn step_shuffle_to_current(&mut self) {
+        if self.shuffle
+            && let Some(current) = self.current_index
+            && let Some(place) = self.shuffle_order.iter().position(|&x| x == current)
+            && place != self.shuffle_pos
+        {
+            self.shuffle_order.remove(place);
+            // Taking out an earlier place already moved the played one back.
+            if place > self.shuffle_pos {
+                self.shuffle_pos += 1;
+            }
+            self.shuffle_order.insert(self.shuffle_pos, current);
         }
     }
 }
@@ -606,6 +643,44 @@ mod tests {
         assert_eq!(played[0], 3);
         played.sort_unstable();
         assert_eq!(played, [0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn jump_leaves_played_tracks_behind() {
+        // A track still to come, then one already heard.
+        for (place, left) in [(4, 2), (0, 3)] {
+            let mut queue = PlayQueue::new();
+            queue.set_shuffle(true);
+            queue.set_tracks(tracks(6));
+            queue.jump_to(0);
+            queue.advance();
+            let interrupted = queue.advance().unwrap().id;
+            let chosen = queue.shuffle_order[place];
+            queue.jump_to(chosen);
+
+            let mut order = queue.shuffle_order.clone();
+            order.sort_unstable();
+            assert_eq!(order, [0, 1, 2, 3, 4, 5]);
+            assert_eq!(queue.previous().unwrap().id, interrupted);
+            assert_eq!(queue.advance().unwrap().id, chosen);
+            let to_come = std::iter::from_fn(|| queue.advance().map(|track| track.id));
+            let to_come: Vec<_> = to_come.collect();
+            assert!(!to_come.contains(&interrupted), "{to_come:?}");
+            assert_eq!(to_come.len(), left);
+        }
+    }
+
+    #[test]
+    fn started_track_is_left_behind_by_a_jump() {
+        let mut queue = PlayQueue::new();
+        queue.set_shuffle(true);
+        queue.set_tracks(tracks(6));
+        queue.jump_to(2);
+        queue.remove(2);
+        queue.current_started();
+        let handed_over = queue.current().unwrap().id;
+        queue.jump_to(0);
+        assert_eq!(queue.previous().unwrap().id, handed_over);
     }
 
     #[test]

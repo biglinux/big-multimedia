@@ -3,7 +3,7 @@
 use adw::prelude::*;
 use big_media_data::i18n::{gettext_noop, i18n};
 use big_media_data::settings::Settings;
-use big_media_widgets::theme::{self, parse_hex_to_rgba};
+use big_media_widgets::theme::{self, opaque_rgba, parse_hex_color};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 use big_relm4_components::list::button_strip_row::{BigButtonStripRow, BigButtonStripRowSpec};
 use gtk::gdk;
@@ -298,10 +298,16 @@ pub(super) fn add_custom_color_group(
             return;
         }
         if let Some(preset) = PRESETS.get(idx - 1) {
-            bg_button.set_rgba(&parse_hex_to_rgba(preset.bg));
-            fg_button.set_rgba(&parse_hex_to_rgba(preset.font));
-            icon_button.set_rgba(&parse_hex_to_rgba(preset.icon));
-            dialog_button.set_rgba(&parse_hex_to_rgba(preset.dialog));
+            for (button, color) in [
+                (&bg_button, preset.bg),
+                (&fg_button, preset.font),
+                (&icon_button, preset.icon),
+                (&dialog_button, preset.dialog),
+            ] {
+                if let Some(color) = parse_hex_color(color) {
+                    button.set_rgba(&opaque_rgba(color));
+                }
+            }
         }
     });
 
@@ -328,7 +334,7 @@ fn add_color_row(
         .valign(gtk::Align::Center)
         .build();
     button.set_dialog(&gtk::ColorDialog::new());
-    button.set_rgba(&parse_hex_to_rgba(&settings.string(key)));
+    button.set_rgba(&opaque_rgba(super::saved_color(settings, key)));
     let row_builder = BigButtonStripRow::new(BigButtonStripRowSpec::new(title));
     row_builder.append(&button);
     row_builder.root().set_activatable_widget(Some(&button));

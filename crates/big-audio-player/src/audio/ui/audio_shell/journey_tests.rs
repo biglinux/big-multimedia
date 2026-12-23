@@ -96,6 +96,7 @@ impl Journey {
     /// The open player with its saved queue read. The caller runs in an
     /// isolated home: this writes its settings.
     fn open() -> Self {
+        super::assert_isolated_home();
         // A host keeps numbers in C for libmpv; the session's LC_NUMERIC may not be.
         gtk::disable_setlocale();
         gtk::init().unwrap();
@@ -245,7 +246,7 @@ fn ways_to_leave_a_station(other: &str, song: &str) -> Vec<(&'static str, Vec<Au
 
 /// Guards: regression: whatever played after a recording was written over it.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn recording_survives_what_plays_next() {
     let songs_dir = tempfile::tempdir().unwrap();
     let songs = ["a.wav", "b.wav"].map(|name| song(songs_dir.path(), name, 30));
@@ -284,7 +285,7 @@ fn recording_survives_what_plays_next() {
 /// Guards: regression: an AAC station recorded to a file named `.mp3`, which
 /// mpv refuses to write.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn aac_station_records_as_aac() {
     let station = format!("{}/aac", radio(aac_frame()));
     let journey = Journey::open();
@@ -301,7 +302,7 @@ fn aac_station_records_as_aac() {
 }
 
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn failed_recording_says_so() {
     use std::os::unix::fs::PermissionsExt;
     let station = format!("{}/mp3", radio(mp3_frame()));
@@ -325,7 +326,7 @@ fn failed_recording_says_so() {
 /// Guards: regression: the end of the song, or moving to another, dropped the
 /// marked cuts.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn cuts_stay_with_their_song() {
     let dir = tempfile::tempdir().unwrap();
     let songs = ["a.wav", "b.wav"].map(|name| song(dir.path(), name, 3));
@@ -380,7 +381,7 @@ fn cuts_stay_with_their_song() {
 }
 
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn adding_songs_keeps_the_paused_one() {
     let dir = tempfile::tempdir().unwrap();
     let songs = ["a.wav", "b.wav", "c.wav"].map(|name| song(dir.path(), name, 30));
@@ -414,7 +415,7 @@ fn adding_songs_keeps_the_paused_one() {
 /// Guards: regression: the entry that took a removed song's place was taken
 /// for the playing one, so the title was wrong and Next skipped it.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn removed_song_plays_on() {
     let dir = tempfile::tempdir().unwrap();
     let songs = ["a.wav", "b.wav", "c.wav"].map(|name| song(dir.path(), name, 30));
@@ -464,7 +465,7 @@ fn removed_song_plays_on() {
 
 /// Guards: regression: the queue drew the old stars again at its next change.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn rating_stays_after_queue_changes() {
     let dir = tempfile::tempdir().unwrap();
     let path = song(dir.path(), "a.wav", 30);
@@ -497,7 +498,7 @@ fn rating_stays_after_queue_changes() {
 
 /// Guards: regression: Undo brought back the tags from before an edit.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn written_tags_reach_every_entry() {
     let dir = tempfile::tempdir().unwrap();
     let [path, episode] = ["a.wav", "episode.wav"].map(|name| song(dir.path(), name, 30));
@@ -539,21 +540,14 @@ fn written_tags_reach_every_entry() {
 
 /// Guards: regression: Undo among episodes replaced them with songs.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn undo_keeps_songs_and_episodes_apart() {
     let dir = tempfile::tempdir().unwrap();
     let paths =
         ["a.wav", "b.wav", "episode.wav", "opened.wav"].map(|name| song(dir.path(), name, 30));
     let [first, second, episode, opened] = &paths;
     let journey = Journey::open();
-    let queued = || {
-        journey.shell(|shell| {
-            let tracks = shell.queue.tracks().iter();
-            tracks
-                .map(|track| track.file_path.clone())
-                .collect::<Vec<_>>()
-        })
-    };
+    let queued = || journey.shell(queued);
     journey.play(std::slice::from_ref(first));
     journey.send(AudioShellInput::NodeTracksResolved {
         tracks: vec![Track::new_external_path(second)],
@@ -569,7 +563,7 @@ fn undo_keeps_songs_and_episodes_apart() {
         opened.clone(),
     )));
     journey.wait_loaded(opened);
-    assert_eq!(queued(), [opened.as_str()]);
+    assert_eq!(queued(), [first, second, opened].map(String::as_str));
     let episodes_kept = journey.shell(|shell| {
         let podcasts = shell.saved_podcast_queue.as_ref();
         podcasts.is_some_and(|(tracks, _)| tracks.len() == 1)
@@ -583,7 +577,7 @@ fn undo_keeps_songs_and_episodes_apart() {
 
 /// Guards: regression: Next started the same song again while it repeats.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn next_leaves_a_repeating_song() {
     let dir = tempfile::tempdir().unwrap();
     let songs = ["a.wav", "b.wav", "c.wav", "d.wav"].map(|name| song(dir.path(), name, 30));
@@ -621,7 +615,7 @@ fn next_leaves_a_repeating_song() {
 /// Guards: regression: the desktop's media controls kept the cover of the last
 /// song, and showed a length, while a station played.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn station_has_no_cover_or_length() {
     let dir = tempfile::tempdir().unwrap();
     let journey = Journey::open();
@@ -642,7 +636,7 @@ fn station_has_no_cover_or_length() {
 /// Guards: regression: a library song opened from the Files tab was queued
 /// without its id, so its rating and play count were not its own.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn file_opened_by_path_keeps_its_library_record() {
     let dir = tempfile::tempdir().unwrap();
     let path = song(dir.path(), "a.wav", 30);
@@ -690,7 +684,7 @@ fn wait_dialog(journey: &Journey, what: &str, open: bool) {
 /// Guards: regression: once closed, the scan window never opened again, so a
 /// running scan could not be cancelled.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn closed_scan_window_opens_again() {
     let journey = Journey::open();
     let db = journey.shell(|shell| shell.db.clone().unwrap());
@@ -727,7 +721,7 @@ fn closed_scan_window_opens_again() {
 /// Guards: recovery: after the library failed to open, the first file played
 /// replaced the saved queue once Retry opened it.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn retried_library_keeps_the_saved_queue() {
     use crate::db::queries_advanced::load_queue_session;
     let dir = tempfile::tempdir().unwrap();
@@ -758,10 +752,6 @@ fn retried_library_keeps_the_saved_queue() {
         shell.db.is_some() && !shell.queue_persistence.unsaved()
     });
 
-    let queued = |shell: &AudioShell| -> Vec<String> {
-        let tracks = shell.queue.tracks().iter();
-        tracks.map(|track| track.file_path.clone()).collect()
-    };
     assert_eq!(journey.shell(queued), [kept.clone(), opened]);
     journey.shell(|shell| {
         assert_eq!(shell.queue.current_index(), Some(1));
@@ -777,7 +767,7 @@ fn retried_library_keeps_the_saved_queue() {
 /// be outside the library, and one whose record is gone kept the queue from
 /// being saved as a playlist.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn queue_saves_the_songs_the_library_holds() {
     let dir = tempfile::tempdir().unwrap();
     let [added_later, removed] = ["later.wav", "removed.wav"].map(|n| song(dir.path(), n, 30));
@@ -816,7 +806,7 @@ fn queue_saves_the_songs_the_library_holds() {
 /// Guards: persisted data: a folder added while a scan ran was forgotten when
 /// the player closed before the scan ended.
 #[test]
-#[ignore = "requires an isolated home and GTK session"]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn folder_added_during_a_scan_is_saved() {
     let dir = tempfile::tempdir().unwrap();
     let journey = Journey::open();
@@ -851,4 +841,97 @@ fn folder_added_during_a_scan_is_saved() {
         shell.folders_waiting.is_empty() && shell.scan_slot.0.borrow().is_none()
     });
     assert!(watched().is_empty());
+}
+
+fn queued(shell: &AudioShell) -> Vec<String> {
+    let tracks = shell.queue.tracks().iter();
+    tracks.map(|track| track.file_path.clone()).collect()
+}
+
+/// Guards: regression: a file opened by another program replaced the queue, and
+/// a missing one was called corrupt under the name of the song before it.
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn opened_files_join_the_queue_and_missing_ones_say_so() {
+    let dir = tempfile::tempdir().unwrap();
+    let [first, opened] = ["a.wav", "b.wav"].map(|name| song(dir.path(), name, 30));
+    let journey = Journey::open();
+    journey.play(std::slice::from_ref(&first));
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::OpenUri(
+        opened.clone(),
+    )));
+    journey.wait_loaded(&opened);
+    assert_eq!(journey.shell(queued), [first, opened]);
+
+    let gone = dir.path().join("gone.wav").to_str().unwrap().to_owned();
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::OpenUri(gone)));
+    journey.wait("notice", |shell| {
+        shell.notice.widget().title().contains("moved or deleted")
+    });
+    assert_eq!(journey.shell(|shell| shell.np_title.label()), "gone");
+
+    // An address is played, not read as a list on this computer.
+    let live = "http://127.0.0.1:9/live.m3u8".to_owned();
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::OpenUri(
+        live.clone(),
+    )));
+    journey.wait("the address", |shell| queued(shell).contains(&live));
+}
+
+/// Guards: regression: a queued file that a scan then imported had no rating or
+/// playlists until the player opened again.
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn scanned_song_is_the_queued_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "a.wav", 30);
+    let journey = Journey::open();
+    journey.play(std::slice::from_ref(&path));
+    let db = journey.shell(|shell| shell.db.clone().unwrap());
+    let id = queries::insert_track(&db.lock().unwrap(), &Track::new_external_path(&path)).unwrap();
+    let scan = Arc::new(library_scan_engine::ScanControl::default());
+    journey.send(AudioShellInput::LibraryScanFinished(scan));
+    journey.wait("library record", |shell| shell.queue.tracks()[0].id == id);
+    queries::delete_track(&db.lock().unwrap(), id).unwrap();
+}
+
+/// Guards: recovery: a saved queue that cannot be read is given up only when
+/// the person agrees.
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn unreadable_queue_is_replaced_once_agreed() {
+    use crate::db::queries_advanced::load_queue_session;
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "a.wav", 30);
+    {
+        let conn = crate::db::open_database().unwrap();
+        conn.lock()
+            .unwrap()
+            .execute(
+                "INSERT INTO playback_queues (name, current_position) VALUES ('music', 9)
+                 ON CONFLICT(name) DO UPDATE SET current_position=9",
+                [],
+            )
+            .unwrap();
+    }
+    let journey = Journey::open();
+    journey.play(std::slice::from_ref(&path));
+    let db = journey.shell(|shell| shell.db.clone().unwrap());
+    let readable = || load_queue_session(&db.lock().unwrap()).is_ok();
+    let answer = |response: &str| {
+        journey.send(AudioShellInput::RetryQueueSave);
+        wait_dialog(&journey, "question", true);
+        let dialog = open_dialog(&journey).unwrap();
+        let button = big_gtk_kit::widget_tree::descendants(&dialog)
+            .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
+            .find(|button| button.label().as_deref() == Some(response));
+        button.unwrap().emit_clicked();
+        wait_dialog(&journey, "question answered", false);
+    };
+    answer("Cancel");
+    assert!(!readable());
+    answer("Start New Queue");
+    journey.wait("queue saved", |shell| !shell.queue_persistence.unsaved());
+    let saved = load_queue_session(&db.lock().unwrap()).unwrap().music;
+    assert_eq!(saved.tracks[0].file_path, path);
 }

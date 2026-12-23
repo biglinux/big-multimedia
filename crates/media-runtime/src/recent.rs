@@ -27,6 +27,15 @@ pub fn clear_recent_for(kind: &str) -> Result<(), String> {
     store().map_or(Ok(()), |store| store.clear(kind))
 }
 
+/// Take `path` off the recent files of `kind`.
+///
+/// # Errors
+///
+/// The history is busy or cannot be written.
+pub fn remove_recent_for(kind: &str, path: &str) -> Result<(), String> {
+    store().map_or(Ok(()), |store| store.remove(path, kind))
+}
+
 /// Record `path` as just opened, on a worker thread (file lock + atomic write).
 pub fn add_recent_async(kind: &'static str, path: String) {
     let Some(store) = store() else {
