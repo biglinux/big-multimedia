@@ -448,6 +448,75 @@ mod tests {
         assert!(doc.replace(Vec::new()).is_err());
         drain(&doc);
         assert_eq!(std::fs::read(&p).unwrap(), b"corrupt");
+
+        std::fs::write(&p, vec![b'x'; MAX_BYTES + 1]).unwrap();
+        let (oversized, doc) = Document::load(p.clone(), decode);
+        assert!(oversized.is_empty());
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(doc.replace(b"new".to_vec()).is_err());
+
+        std::fs::remove_file(&p).unwrap();
+        std::fs::create_dir(&p).unwrap();
+        let (unreadable, doc) = Document::load(p.clone(), decode);
+        assert!(unreadable.is_empty());
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(doc.replace(b"new".to_vec()).is_err());
+        std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn oversized_document_is_refused() {
+        let p = path("prefs.json");
+        let doc = Document::reviewed(p.clone(), Some(vec![b'x'; MAX_BYTES + 1]));
+        assert_eq!(doc.status().phase, Phase::Failed);
+
+        let doc = Document::reviewed(p.clone(), None);
+        assert!(doc.replace(vec![b'x'; MAX_BYTES + 1]).is_err());
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(!p.exists());
+        doc.replace(vec![b'x'; MAX_BYTES]).unwrap();
+        drain(&doc);
+        assert_eq!(doc.status().phase, Phase::Saved);
+        std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn rejected_update_blocks_retry() {
+        let p = path("prefs.json");
+        let doc = Document::reviewed(p.clone(), None);
+        doc.reject_update();
+        assert!(any_unsaved());
+        assert!(doc.retry().is_err());
+        assert_eq!(doc.status().phase, Phase::Failed);
+        doc.replace(b"valid".to_vec()).unwrap();
+        drain(&doc);
+        assert_eq!(std::fs::read(&p).unwrap(), b"valid");
+        std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn refused_merge_leaves_file() {
+        let p = path("prefs.txt");
+        let doc = Document::reviewed(p.clone(), None).merging(|_, _, _| None);
+        std::fs::write(&p, b"theirs").unwrap();
+        doc.replace(b"ours".to_vec()).unwrap();
+        drain(&doc);
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(any_unsaved());
+        assert_eq!(std::fs::read(&p).unwrap(), b"theirs");
+        std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    /// Guards: concurrency: a save never runs beside another process's.
+    #[test]
+    fn locked_document_is_left_alone() {
+        let p = path("prefs.json");
+        let doc = Document::reviewed(p.clone(), None);
+        let other = storage::BigStorageFileLock::try_acquire(&p).unwrap();
+        doc.replace(b"ours".to_vec()).unwrap();
+        drain(&doc);
+        assert_eq!(doc.status().phase, Phase::Failed);
+        assert!(!p.exists());
+        drop(other);
+        doc.retry().unwrap();
+        drain(&doc);
+        assert_eq!(std::fs::read(&p).unwrap(), b"ours");
         std::fs::remove_dir_all(p.parent().unwrap()).unwrap();
     }
     #[test]
