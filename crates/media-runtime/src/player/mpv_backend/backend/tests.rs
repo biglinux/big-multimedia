@@ -949,6 +949,28 @@ fn held_file_stops_at_its_end() {
     wait_until("the next file", || position() == 1);
 }
 
+/// A custom mpv option set over the preference stays until another ending is
+/// chosen, and a hold is no choice of the person.
+#[test]
+fn ending_follows_a_new_choice_only() {
+    let (backend, _rx) = null_output_backend("test-ending");
+    let in_mpv = || backend.get_property_string("keep-open");
+    backend.set_keep_open("always");
+    assert!(backend.stops_after_each());
+    backend
+        .with_mpv(|mpv| mpv.set_property("keep-open", "no"))
+        .unwrap();
+    backend.follow_keep_open("always");
+    assert_eq!(in_mpv(), "no");
+    backend.follow_keep_open("yes");
+    assert_eq!(in_mpv(), "yes");
+    assert!(!backend.stops_after_each());
+
+    backend.set_keep_open("always");
+    backend.hold_at_end(true);
+    assert!(!backend.stops_after_each());
+}
+
 /// The sync pages say "for this video only": the next file starts without the
 /// delays, and one saved with its position gets them back.
 #[test]
