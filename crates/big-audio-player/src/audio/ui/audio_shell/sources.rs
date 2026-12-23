@@ -357,8 +357,7 @@ impl AudioShell {
             return;
         };
         mpv.set_stream_record(record_path);
-        let filename = path.file_name().unwrap_or_default().to_string_lossy();
-        self.notify(&format!("{}: {filename}", i18n("Recording to")));
+        self.notify(&recording_notice(&path));
         self.recording_path = Some(path);
         self.radio.emit(RadioPanelInput::RecordingChanged(true));
     }
@@ -374,6 +373,7 @@ impl AudioShell {
             mpv.set_stream_record("");
         }
         self.radio.emit(RadioPanelInput::RecordingChanged(false));
+        self.notice.withdraw(&recording_notice(&path));
         let parent = self.window().map(|window| window.downgrade());
         let notice = self.notice.clone();
         spawn_blocking_result(
@@ -550,6 +550,12 @@ fn recording_saved_paths(path: &Path) -> RecordingSavedPaths {
             .parent()
             .map_or_default(|folder| folder.to_string_lossy().into_owned()),
     }
+}
+
+/// What the notice says while mpv records to `path`.
+fn recording_notice(path: &Path) -> String {
+    let filename = path.file_name().unwrap_or_default().to_string_lossy();
+    format!("{}: {filename}", i18n("Recording to"))
 }
 
 /// mpv's network timeout: how long a stalled station keeps its file open.

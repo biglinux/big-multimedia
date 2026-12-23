@@ -215,15 +215,18 @@ fn recording_survives_what_plays_next() {
         ),
         ("a podcast", vec![podcast()]),
     ];
+    let notice_shown = || journey.shell(|shell| shell.notice.widget().is_revealed());
     for (way, messages) in ways {
         journey.tune_in(&station);
         let recording = journey.record();
+        assert!(notice_shown());
         for message in messages {
             journey.send(message);
         }
         journey.wait(&format!("recording closed by {way}"), |_| {
             !sources::is_open_here(&recording)
         });
+        assert!(!notice_shown(), "{way}: still says it records");
         // mpv writes whole 256 KiB blocks while recording, the rest at the end.
         let saved = std::fs::metadata(&recording).unwrap().len();
         assert!(
