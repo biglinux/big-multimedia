@@ -54,7 +54,8 @@ impl AudioShell {
                 current_changed |= playing_song.as_ref() == Some(&track.file_path);
             }
         }
-        self.history.resolve_metadata(&tracks);
+        self.music_history.resolve_metadata(&tracks);
+        self.podcast_history.resolve_metadata(&tracks);
         if changed {
             self.commit_queue();
         }

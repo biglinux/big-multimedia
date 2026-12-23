@@ -475,3 +475,46 @@ fn rating_stays_after_queue_changes() {
     journey.send(AudioShellInput::Undo);
     assert_eq!(ratings(), [0, 4]);
 }
+
+/// Guards: regression: Undo among episodes replaced them with songs.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn undo_keeps_songs_and_episodes_apart() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths =
+        ["a.wav", "b.wav", "episode.wav", "opened.wav"].map(|name| song(dir.path(), name, 30));
+    let [first, second, episode, opened] = &paths;
+    let journey = Journey::open();
+    let queued = || {
+        journey.shell(|shell| {
+            let tracks = shell.queue.tracks().iter();
+            tracks
+                .map(|track| track.file_path.clone())
+                .collect::<Vec<_>>()
+        })
+    };
+    journey.play(std::slice::from_ref(first));
+    journey.send(AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(
+        Track::new_external_path(second),
+    )));
+
+    journey.send(podcast(episode));
+    journey.wait_loaded(episode);
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(queued(), [episode.as_str()]);
+
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::OpenUri(
+        opened.clone(),
+    )));
+    journey.wait_loaded(opened);
+    assert_eq!(queued(), [opened.as_str()]);
+    let episodes_kept = journey.shell(|shell| {
+        let podcasts = shell.saved_podcast_queue.as_ref();
+        podcasts.is_some_and(|(tracks, _)| tracks.len() == 1)
+    });
+    assert!(episodes_kept);
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(queued(), [first.as_str(), second.as_str()]);
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(queued(), [first.as_str()]);
+}

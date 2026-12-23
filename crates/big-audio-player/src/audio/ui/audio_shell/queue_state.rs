@@ -271,7 +271,17 @@ impl AudioShell {
     /// Record the pre-edit queue snapshot. Call before a user-initiated queue
     /// mutation (add / remove / reorder / sort / clear / dedupe).
     pub(super) fn snapshot_queue(&mut self) {
-        self.history.snapshot(self.queue.tracks().to_vec());
+        let tracks = self.queue.tracks().to_vec();
+        self.history().snapshot(tracks);
+    }
+
+    /// The history of the queue that plays.
+    pub(super) fn history(&mut self) -> &mut QueueHistory {
+        if self.podcast_mode {
+            &mut self.podcast_history
+        } else {
+            &mut self.music_history
+        }
     }
 
     /// Append files opened from the desktop / CLI as external queue tracks
@@ -375,7 +385,7 @@ impl AudioShell {
     /// Restore the previous queue snapshot (Ctrl+Z).
     pub(super) fn undo_queue(&mut self, sender: &ComponentSender<Self>) {
         let current = self.queue.tracks().to_vec();
-        if let Some(previous) = self.history.undo(current) {
+        if let Some(previous) = self.history().undo(current) {
             self.restore_queue_snapshot(previous, sender);
         }
     }
@@ -383,7 +393,7 @@ impl AudioShell {
     /// Re-apply the last undone queue edit (Ctrl+Shift+Z / Ctrl+Y).
     pub(super) fn redo_queue(&mut self, sender: &ComponentSender<Self>) {
         let current = self.queue.tracks().to_vec();
-        if let Some(next) = self.history.redo(current) {
+        if let Some(next) = self.history().redo(current) {
             self.restore_queue_snapshot(next, sender);
         }
     }

@@ -145,8 +145,9 @@ pub struct AudioShell {
     queue_ready: bool,
     pending_opens: std::collections::VecDeque<Vec<String>>,
     open_generation: u64,
-    /// Snapshot-based undo/redo history for user queue edits.
-    history: QueueHistory,
+    /// Undo and redo of the person's edits, apart for each queue.
+    music_history: QueueHistory,
+    podcast_history: QueueHistory,
     /// Bumped on every track load; async art/lyrics results carry the
     /// generation they were fetched for and are dropped if it has advanced
     /// (the user skipped to another track before the fetch returned).

@@ -110,7 +110,7 @@ impl AudioShell {
             PlaylistPanelOutput::CommitSortedOrder { order } => {
                 let before = self.queue.tracks().to_vec();
                 if self.queue.reorder(&order) {
-                    self.history.snapshot(before);
+                    self.history().snapshot(before);
                     self.commit_queue();
                 }
             }
@@ -202,7 +202,11 @@ impl AudioShell {
         for track in self.queued_tracks_mut().filter(|track| track.id == id) {
             track.rating = rating;
         }
-        for track in self.history.tracks_mut().filter(|track| track.id == id) {
+        for track in self
+            .music_history
+            .tracks_mut()
+            .filter(|track| track.id == id)
+        {
             track.rating = rating;
         }
         let Some(db) = self.writer() else {

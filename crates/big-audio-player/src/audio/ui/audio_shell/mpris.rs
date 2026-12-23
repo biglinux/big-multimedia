@@ -178,8 +178,8 @@ impl AudioShell {
             }
             MprisCommand::OpenUri(path) => {
                 self.cancel_pending_opens();
+                self.leave_podcast_mode();
                 self.snapshot_queue();
-                self.podcast_mode = false;
                 self.queue
                     .set_tracks(vec![Track::new_external_path(path.clone())]);
                 self.play_current();
