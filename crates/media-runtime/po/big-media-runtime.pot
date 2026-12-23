@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 14:58-0300\n"
+"POT-Creation-Date: 2026-12-23 15:08-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -624,8 +624,8 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid ""
-"This needs the music library, which could not be opened. Press Retry to try "
-"again."
+"This needs the music library, which could not be opened. Press Retry in the "
+"main window to try again."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
@@ -812,6 +812,11 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlists Folder"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "This folder could not be read to the end."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -1725,10 +1730,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "This folder could not be read to the end."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs

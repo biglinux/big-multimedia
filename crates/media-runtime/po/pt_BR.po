@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 14:58-0300\n"
+"POT-Creation-Date: 2026-12-23 15:08-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -645,11 +645,11 @@ msgstr "Verificação da biblioteca"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid ""
-"This needs the music library, which could not be opened. Press Retry to try "
-"again."
+"This needs the music library, which could not be opened. Press Retry in the "
+"main window to try again."
 msgstr ""
 "Isso precisa da biblioteca de músicas, que não pôde ser aberta. Pressione "
-"Tentar de novo."
+"Tentar de novo na janela principal."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -845,6 +845,11 @@ msgstr "Status"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlists Folder"
 msgstr "Importar pasta de playlists"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "This folder could not be read to the end."
+msgstr "Não foi possível ler esta pasta até o fim."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1804,10 +1809,6 @@ msgid ""
 msgstr ""
 "Esta pasta não foi encontrada. Se ela fica em um disco externo, conecte-o e "
 "verifique de novo."
-
-#: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "This folder could not be read to the end."
-msgstr "Não foi possível ler esta pasta até o fim."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
@@ -6934,6 +6935,13 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "This needs the music library, which could not be opened. Press Retry to "
+#~ "try again."
+#~ msgstr ""
+#~ "Isso precisa da biblioteca de músicas, que não pôde ser aberta. Pressione "
+#~ "Tentar de novo."
 
 #, rust-format
 #~ msgid ""

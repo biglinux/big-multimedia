@@ -213,13 +213,17 @@ impl AudioShell {
             false,
             move || {
                 let mut paths = Vec::new();
-                for (index, entry) in std::fs::read_dir(folder)?.enumerate() {
+                let unread = |error: std::io::Error| {
+                    log::warn!("{} could not be read: {error}", folder.display());
+                    std::io::Error::other(i18n("This folder could not be read to the end."))
+                };
+                for (index, entry) in std::fs::read_dir(&folder).map_err(unread)?.enumerate() {
                     if index >= 4096 {
                         return Err(std::io::Error::other(i18n(
                             "Too many entries in the chosen folder",
                         )));
                     }
-                    let path = entry?.path();
+                    let path = entry.map_err(unread)?.path();
                     if crate::media::playlist::is_playlist_file(&path.to_string_lossy()) {
                         paths.push(path);
                         if paths.len() > 100 {
@@ -233,8 +237,7 @@ impl AudioShell {
                 let mut imported = ImportedPlaylists::default();
                 for path in paths {
                     let name = imported_playlist_name(&path);
-                    if let Err(error) = import_one_playlist(&db, &path, &name, &mut imported) {
-                        log::warn!("{} could not be imported: {error}", path.display());
+                    if import_one_playlist(&db, &path, &name, &mut imported).is_err() {
                         return Err(std::io::Error::other(format!(
                             "{}: {}",
                             i18n("Import stopped. Confirmed tracks were kept"),
@@ -604,18 +607,21 @@ const MAX_EXPORTED_PLAYLISTS: usize = 1000;
 /// Write every playlist into `folder` as `<name>-<id>.m3u8` and return how many
 /// were published. Stops at the first failure; files already written stay.
 fn export_playlists(db: &DbHandle, folder: &Path) -> std::io::Result<usize> {
+    let unread = |error: rusqlite::Error| {
+        log::warn!("the playlists could not be read: {error}");
+        std::io::Error::other(i18n("Library unavailable"))
+    };
     let playlists = {
         let conn = lock_library(db)?;
         let mut statement = conn
             .prepare("SELECT id,name FROM playlists ORDER BY id LIMIT ?1")
-            .map_err(std::io::Error::other)?;
+            .map_err(unread)?;
         let rows = statement
             .query_map([MAX_EXPORTED_PLAYLISTS as i64 + 1], |row| {
                 Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
             })
-            .map_err(std::io::Error::other)?;
-        rows.collect::<rusqlite::Result<Vec<_>>>()
-            .map_err(std::io::Error::other)?
+            .map_err(unread)?;
+        rows.collect::<rusqlite::Result<Vec<_>>>().map_err(unread)?
     };
     if playlists.len() > MAX_EXPORTED_PLAYLISTS {
         return Err(std::io::Error::other(i18n(

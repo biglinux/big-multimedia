@@ -62,7 +62,7 @@ impl AudioShell {
     pub(super) fn writer(&self) -> Option<DbHandle> {
         if self.library_failed_to_open() {
             self.tell_playlists(Some(i18n(
-                "This needs the music library, which could not be opened. Press Retry to try again.",
+                "This needs the music library, which could not be opened. Press Retry in the main window to try again.",
             )));
         } else if self.db.is_none() {
             self.tell_playlists(Some(i18n(
