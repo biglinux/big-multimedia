@@ -14,13 +14,24 @@ Independent JSON state uses `deferred::Document` with the exact bytes it loaded.
 The same cooperating-writer lock covers compare and publication. Saves replace
 the file atomically and are not fsynced: losing the last seconds of player state
 to a power cut is acceptable, a sync per edit is not. Invalid source, external
-conflict and disk errors remain observable states. Retry does not implicitly
-rebase or overwrite an external revision. Resolve a conflict by restarting the
-player; edits that were not saved are lost. A failed save is not made
+conflict and disk errors remain observable states. A failed save is not made
 successful merely because the worker finished.
 
+When another window or program changed a file since it was loaded, the next save
+or Retry does what its store allows:
+
+- `settings.conf`, IPTV providers and IPTV favorites merge. The save keeps the
+  outside change and writes over it only the keys, providers or favorites this
+  player changed. A file that does not parse at that moment, or a merge over the
+  store's limit, refuses the save; Retry works once the file is repaired.
+- Podcast subscriptions refuse. Retry never overwrites the outside change:
+  restart the player to load it; edits that were not saved are lost.
+
+A file refused when the player loaded it is never saved over, whichever store it
+belongs to, until a restart reads it again.
+
 Preferences pages show a banner with Retry Saving only when a settings write
-failed. The IPTV provider and channel lists show a status line (saved, saving or
+failed, and one without it when the settings file was refused at start. The IPTV provider and channel lists show a status line (saved, saving or
 failed) with Retry saving. Main-store settings, generic JSON state, IPTV provider
 state, favorites, recents and playlist exports write to disk outside the GTK
 callback. Snapshot construction and widget updates stay on GTK. Initial loading
