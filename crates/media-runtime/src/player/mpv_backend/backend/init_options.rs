@@ -3,6 +3,7 @@
 
 use log::{error, warn};
 
+use super::MpvBackend;
 use super::client::{MpvError, MpvInitializer};
 
 /// PulseAudio/PipeWire client name reported to the sound server. mpv's default
@@ -193,6 +194,46 @@ pub(super) fn apply_custom_options(init: &MpvInitializer, opts: &[(String, Strin
         if let Err(error) = init.set_option(key, value) {
             error!("Custom mpv option {key:?} rejected: {error}");
         }
+    }
+}
+
+/// What the custom options left on a player, to survive its saved preferences.
+pub struct CustomOptionValues(Vec<(String, String)>);
+
+impl MpvBackend {
+    /// The values the options named in `custom` hold on this player. Read
+    /// before the saved preferences, for [`Self::restore_custom_options`].
+    #[must_use]
+    pub fn custom_option_values(&self, custom: &str) -> CustomOptionValues {
+        let values = parse_custom_options(custom)
+            .into_iter()
+            .filter_map(|(key, given)| {
+                // A profile sets other options and has no value to read.
+                if key == "profile" {
+                    return Some((key, given));
+                }
+                let value = self.with_mpv(|mpv| mpv.get_property::<String>(&key).ok())?;
+                Some((key, value))
+            });
+        CustomOptionValues(values.collect())
+    }
+
+    /// Put back each custom option the saved preferences replaced.
+    pub fn restore_custom_options(&self, values: &CustomOptionValues) {
+        self.with_mpv(|mpv| {
+            for (name, value) in &values.0 {
+                let restored = if name == "profile" {
+                    mpv.command("apply-profile", &[value])
+                } else if mpv.get_property::<String>(name).ok().as_ref() == Some(value) {
+                    Ok(())
+                } else {
+                    mpv.set_property(name, value.as_str())
+                };
+                if let Err(error) = restored {
+                    error!("Custom mpv option {name:?} not restored: {error}");
+                }
+            }
+        });
     }
 }
 

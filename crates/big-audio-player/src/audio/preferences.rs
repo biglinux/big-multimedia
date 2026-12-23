@@ -243,9 +243,11 @@ fn ask_what_to_reset(window: &gtk::Window, app: gtk::Application, stored: Vec<Re
         },
     );
     alert.set_extra_child(Some(&list));
-    // Wide, each row keeps its subtitle on one line and the list fits a
-    // 720 px screen.
-    alert.set_prefer_wide_layout(true);
+    // An alert is 372 px wide by itself. At this width each row keeps its
+    // subtitle on one line and the whole list fits a 720 px screen.
+    alert.set_follows_content_size(false);
+    alert.set_content_width(560);
+    alert.set_content_height(-1);
     enable_verb_while_checked(&alert, &checks);
 }
 

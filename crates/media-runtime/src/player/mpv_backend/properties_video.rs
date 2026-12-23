@@ -233,7 +233,7 @@ impl MpvBackend {
         });
     }
 
-    pub fn set_glsl_shaders(&self, shaders: &str) {
+    fn set_glsl_shaders(&self, shaders: &str) {
         log::info!("Setting glsl-shaders: {shaders:?}");
         self.with_mpv(|m| {
             let result = m.set_property("glsl-shaders", shaders.to_string());
@@ -245,6 +245,12 @@ impl MpvBackend {
                 Err(e) => log::error!("Failed to set glsl-shaders: {e}"),
             }
         });
+    }
+
+    /// Replace the shaders with the files a person listed, separated by
+    /// commas. mpv separates them by colons, which a list may also hold.
+    pub fn set_custom_shaders(&self, files: &str) {
+        self.set_glsl_shaders(&shader_list(files));
     }
 
     pub fn get_glsl_shaders(&self) -> String {
@@ -265,6 +271,15 @@ impl MpvBackend {
         let new = shader_list_remove_prefix(&current, prefix);
         self.set_glsl_shaders(&new);
     }
+}
+
+fn shader_list(files: &str) -> String {
+    let files: Vec<&str> = files
+        .split(',')
+        .map(str::trim)
+        .filter(|file| !file.is_empty())
+        .collect();
+    files.join(":")
 }
 
 /// Append `path` to colon-separated list. No-op if already present.

@@ -4581,6 +4581,7 @@ msgid "Delete {cut}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start"
 msgstr ""
 
@@ -4595,6 +4596,7 @@ msgid "Start of {cut}: one frame later"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "End"
 msgstr ""
 
@@ -5516,12 +5518,22 @@ msgstr ""
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
+"Episodes are still downloading, and the player waits for them to finish. "
+"Canceling deletes the unfinished files."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
 msgstr ""
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Finishing Pending Work"
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Cancel Downloads"
 msgstr ""
 
 #: crates/media-runtime/src/settings/saving.rs
@@ -5551,6 +5563,7 @@ msgid "Press the desired key combination…"
 msgstr ""
 
 #: crates/media-runtime/src/shortcut_capture.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Waiting…"
 msgstr ""
 
@@ -5718,6 +5731,7 @@ msgid "No sound"
 msgstr ""
 
 #: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr ""
@@ -5905,14 +5919,6 @@ msgid "Use the clock buttons to copy the current playback position"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start (seconds)"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End (seconds)"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Use current playback position"
 msgstr ""
 
@@ -5929,11 +5935,11 @@ msgid "Hide downloads panel"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
+msgid "Cancelled"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancelled"
+msgid "Cancel download"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs

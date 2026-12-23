@@ -42,7 +42,9 @@ policy.
 
 Normal window closing and requested quit/suspend/poweroff drain admitted jobs.
 Scans own a drain guard until terminal completion, not merely until the UI
-requests cancellation. Forced termination, kernel calls stuck in I/O, a panic
+requests cancellation. Episode downloads, waiting ones included, and tag saves
+hold the close too; the dialog that tells of the wait can cancel the downloads,
+since they may take long. Forced termination, kernel calls stuck in I/O, a panic
 (it ends the program) and power loss are not successful-save guarantees. Hosts bypassing these window/
 quit paths must honor the same drain contract. Error states remain errors.
 

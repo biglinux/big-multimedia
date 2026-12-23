@@ -8,12 +8,12 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use big_media_components::time::playback_time;
+use big_media_components::time::{parse_playback_time, playback_time};
 use big_media_runtime::audio_effects::{voice_detection_controls, voice_level_names};
 use big_player_ui::cut_list::Cut;
 
 use super::EditAction;
-use super::clock::{clock_text, parse_clock};
+use super::clock::clock_text;
 use super::parts::{Edge, PartsMode, kept_ranges};
 use crate::i18n::{i18n, ni18n};
 
@@ -750,7 +750,7 @@ fn typed_time(opened: &str, text: &str) -> Option<f64> {
     if text == opened {
         None
     } else {
-        parse_clock(text)
+        parse_playback_time(text)
     }
 }
 

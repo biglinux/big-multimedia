@@ -4,9 +4,7 @@
 //! [`ZoneLayout`](crate::input::zone_layout::ZoneLayout) model: reparent live
 //! controls into their zone containers and apply per-control visibility.
 //!
-//! This is the leak-safe, generic version of the video-player controls-bar
-//! `ButtonLayoutWidgets::apply_settings` code (the "button-zone live reparent"
-//! residual). It pairs with the GTK-free
+//! It pairs with the GTK-free
 //! [`ZoneLayout`](big_media_app_core::zone_layout::ZoneLayout) value and the visual
 //! [`BigZoneLayoutEditor`](crate::input::zone_layout_editor::BigZoneLayoutEditor):
 //! the editor produces a layout, this applier renders it onto live widgets.

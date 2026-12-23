@@ -1,7 +1,7 @@
-//! The times edit mode shows and reads: tenths of a second for a mark, and a
+//! The times edit mode shows: tenths of a second for a mark, and a
 //! frame step for its buttons.
 
-use big_media_components::time::{parse_playback_time, playback_time};
+use big_media_components::time::playback_time;
 
 /// mpv reports no frame rate until frames decode (paused right after a file
 /// loads); a step then moves by one frame of 25 fps video.
@@ -15,12 +15,6 @@ pub(super) fn clock_text(secs: f64) -> String {
         0
     };
     format!("{}.{}", playback_time((tenths / 10) as f64), tenths % 10)
-}
-
-/// A typed time in seconds: plain seconds, `M:SS` or `H:MM:SS`, with a
-/// decimal point or comma.
-pub(super) fn parse_clock(text: &str) -> Option<f64> {
-    parse_playback_time(&text.replace(',', "."))
 }
 
 /// `time` moved by `frames` whole frames of `fps` video, on the frame grid
@@ -38,6 +32,7 @@ pub(super) fn step_frames(time: f64, frames: i64, fps: f64, duration: f64) -> f6
 #[cfg(test)]
 mod tests {
     use super::*;
+    use big_media_components::time::parse_playback_time;
 
     #[test]
     fn clock_text_shows_tenths() {
@@ -49,21 +44,12 @@ mod tests {
         assert_eq!(clock_text(f64::NAN), "0:00.0");
     }
 
-    #[test]
-    fn parse_clock_takes_point_or_comma() {
-        assert_eq!(parse_clock("0:11,5"), Some(11.5));
-        assert_eq!(parse_clock("1:02:03.5"), Some(3723.5));
-        assert_eq!(parse_clock(" 75 "), Some(75.0));
-        assert_eq!(parse_clock("2:3x"), None);
-        assert_eq!(parse_clock(""), None);
-    }
-
     /// Oracle: every text [`clock_text`] writes reads back to its tenth.
     #[test]
-    fn parse_clock_reads_clock_text() {
+    fn typed_time_reads_clock_text() {
         for tenths in (0..400_000_u32).step_by(7) {
             let secs = f64::from(tenths) / 10.0;
-            let parsed = parse_clock(&clock_text(secs)).unwrap();
+            let parsed = parse_playback_time(&clock_text(secs)).unwrap();
             assert!((parsed - secs).abs() < 1e-9, "{secs} -> {parsed}");
         }
     }
