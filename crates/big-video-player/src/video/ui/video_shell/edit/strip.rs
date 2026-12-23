@@ -620,7 +620,8 @@ mod handle_imp {
         pub(super) part: Cell<Option<u64>>,
         pub(super) edge: Cell<Edge>,
         pub(super) time: Cell<f64>,
-        pub(super) drag_from: Cell<f64>,
+        /// Where a drag began: the edge's time and the pointer on the strip.
+        pub(super) drag_from: Cell<(f64, f64)>,
     }
 
     #[glib::object_subclass]
@@ -739,37 +740,54 @@ impl PartHandle {
         self.add_controller(keys);
     }
 
+    /// The pointer of `drag` across `strip`: the gesture measures from the
+    /// handle, which moves with the pointer.
+    fn pointer_on(&self, strip: &PartStrip, drag: &gtk::GestureDrag) -> Option<f64> {
+        let (start, _) = drag.start_point()?;
+        let (offset, _) = drag.offset()?;
+        let point = graphene::Point::new((start + offset) as f32, 0.0);
+        Some(f64::from(self.compute_point(strip, &point)?.x()))
+    }
+
     /// A drag moves the edge with the pointer, telling the shell on release.
     fn install_drag(&self) {
         let drag = gtk::GestureDrag::new();
         drag.connect_drag_begin({
             let handle = self.downgrade();
             move |gesture, _, _| {
-                if let Some(handle) = handle.upgrade() {
+                if let Some(handle) = handle.upgrade()
+                    && let Some(strip) = handle.strip()
+                    && let Some(pointer) = handle.pointer_on(&strip, gesture)
+                {
                     gesture.set_state(gtk::EventSequenceState::Claimed);
-                    handle.imp().drag_from.set(handle.imp().time.get());
+                    let imp = handle.imp();
+                    imp.drag_from.set((imp.time.get(), pointer));
                     handle.grab_focus();
                 }
             }
         });
         for done in [false, true] {
             let handle = self.downgrade();
-            let follow = move |offset_x: f64| {
+            let follow = move |gesture: &gtk::GestureDrag| {
                 let Some(handle) = handle.upgrade() else {
                     return;
                 };
                 let Some(strip) = handle.strip() else {
                     return;
                 };
+                let Some(pointer) = handle.pointer_on(&strip, gesture) else {
+                    return;
+                };
+                let (time, from) = handle.imp().drag_from.get();
                 let duration = strip.imp().view.borrow().duration;
-                let time = (handle.imp().drag_from.get() + offset_x * strip.seconds_per_pixel())
-                    .clamp(0.0, duration);
+                let time =
+                    (time + (pointer - from) * strip.seconds_per_pixel()).clamp(0.0, duration);
                 handle.moved(time, done);
             };
             if done {
-                drag.connect_drag_end(move |_, offset_x, _| follow(offset_x));
+                drag.connect_drag_end(move |gesture, _, _| follow(gesture));
             } else {
-                drag.connect_drag_update(move |_, offset_x, _| follow(offset_x));
+                drag.connect_drag_update(move |gesture, _, _| follow(gesture));
             }
         }
         self.add_controller(drag);
