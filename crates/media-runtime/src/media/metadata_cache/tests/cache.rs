@@ -1,5 +1,6 @@
-use super::super::cache::{cached, parse_meta_cache, remember};
+use super::super::cache::{MAX_CACHE_ENTRIES, cached, meta_cache_json, parse_meta_cache, remember};
 use super::super::probe::parse_ffprobe;
+use crate::media::playlist::VideoMeta;
 use std::collections::HashMap;
 
 /// Oracle: cache files with absent fields for unknown values and with nulls,
@@ -44,9 +45,30 @@ fn unchanged_file_is_remembered() {
         ("unread.mkv", "[]"),
     ] {
         let report = serde_json::from_str(&format!(r#"{{"streams": {streams}}}"#)).unwrap();
-        assert!(cached(&cache, name, 1).is_none(), "{name}");
+        assert!(cached(&mut cache, name, 1).is_none(), "{name}");
         remember(&mut cache, name, 1, parse_ffprobe(&report));
-        assert!(cached(&cache, name, 1).is_some(), "{name}");
-        assert!(cached(&cache, name, 2).is_none(), "{name}");
+        assert!(cached(&mut cache, name, 1).is_some(), "{name}");
+        assert!(cached(&mut cache, name, 2).is_none(), "{name}");
     }
+}
+
+/// Guards: persisted format: last uses survive a restart, and a file ffprobe
+/// could not read does not, so a later start tries it again.
+#[test]
+fn full_cache_drops_least_used() {
+    let film = |used: usize| serde_json::json!({"mtime": 1, "used": used, "codec": "H.264"});
+    let films: HashMap<_, _> = (0..MAX_CACHE_ENTRIES)
+        .map(|index| (index.to_string(), film(index + 1)))
+        .collect();
+    let mut cache = parse_meta_cache(&serde_json::to_vec(&films).unwrap());
+    assert!(cached(&mut cache, "0", 1).is_some());
+    let mut cache = parse_meta_cache(&meta_cache_json(&cache).unwrap());
+    remember(&mut cache, "unread", 1, VideoMeta::default());
+    assert!(cache.contains_key("unread"));
+    let kept = |name: &str| cache.contains_key(name);
+    assert!(kept("0") && !kept("1") && kept(&(MAX_CACHE_ENTRIES - 1).to_string()));
+
+    let saved = parse_meta_cache(&meta_cache_json(&cache).unwrap());
+    assert_eq!(saved.len(), cache.len() - 1);
+    assert!(!saved.contains_key("unread"));
 }

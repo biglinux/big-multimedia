@@ -5,8 +5,8 @@ use big_media_data::media_probe::probe_json;
 use crate::media::playlist::VideoMeta;
 
 use super::cache::{
-    ACTIVE_PROBES, MAX_PROBES, acquire_slot, cached, has_streams, meta_cache, release_slot,
-    remember, save_meta_cache_to_disk,
+    ACTIVE_PROBES, MAX_PROBES, acquire_slot, cached, has_streams, meta_cache, queue_save,
+    release_slot, remember,
 };
 
 /// Synchronous; call from a background thread.
@@ -25,7 +25,7 @@ pub fn probe_metadata_cached(path: &str) -> Option<VideoMeta> {
     }
     let mtime =
         big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
-    let cached = cached(&*meta_cache().lock().ok()?, path, mtime);
+    let cached = cached(&mut *meta_cache().lock().ok()?, path, mtime);
     let meta = cached.or_else(|| {
         acquire_slot(&ACTIVE_PROBES, MAX_PROBES);
         let meta = probe_metadata(path);
@@ -34,10 +34,9 @@ pub fn probe_metadata_cached(path: &str) -> Option<VideoMeta> {
         if meta.duration_secs.is_none() {
             meta.duration_secs = super::super::native_duration::fast_read_duration(path);
         }
-        let mut cache = meta_cache().lock().ok()?;
-        remember(&mut cache, path, mtime, meta.clone());
+        remember(&mut *meta_cache().lock().ok()?, path, mtime, meta.clone());
         if has_streams(&meta) {
-            save_meta_cache_to_disk(&cache);
+            queue_save();
         }
         Some(meta)
     })?;

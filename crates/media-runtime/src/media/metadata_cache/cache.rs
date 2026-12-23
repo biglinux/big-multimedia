@@ -2,11 +2,12 @@ use crate::media::playlist::VideoMeta;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Condvar, LazyLock, Mutex, OnceLock};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Condvar, LazyLock, Mutex, OnceLock, PoisonError};
+use std::time::Duration;
 
 pub(super) const MAX_PROBES: u32 = 4;
-const MAX_CACHE_ENTRIES: usize = 2000;
+pub(super) const MAX_CACHE_ENTRIES: usize = 2000;
 const CACHE_EVICT_COUNT: usize = 500;
 
 pub(super) static ACTIVE_PROBES: AtomicU32 = AtomicU32::new(0);
@@ -19,14 +20,14 @@ static PROBE_CONDVAR: LazyLock<(Mutex<()>, Condvar)> =
 pub(in crate::media) struct CacheEntry {
     pub(in crate::media) meta: VideoMeta,
     pub(in crate::media) mtime: u64,
+    /// `glib::real_time` of the last use; the least recently used are evicted.
+    used: i64,
 }
 
 /// Blocks via CondVar until a slot is available.
 pub(in crate::media) fn acquire_slot(counter: &AtomicU32, max: u32) {
     let (lock, cvar) = &*PROBE_CONDVAR;
-    let mut guard = lock
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut guard = lock.lock().unwrap_or_else(PoisonError::into_inner);
     loop {
         let current = counter.load(Ordering::Acquire);
         if current < max
@@ -36,9 +37,7 @@ pub(in crate::media) fn acquire_slot(counter: &AtomicU32, max: u32) {
         {
             return;
         }
-        guard = cvar
-            .wait(guard)
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard = cvar.wait(guard).unwrap_or_else(PoisonError::into_inner);
     }
 }
 
@@ -47,9 +46,7 @@ pub(in crate::media) fn acquire_slot(counter: &AtomicU32, max: u32) {
 /// share the condvar and one of the other kind would take the only wake-up.
 pub(in crate::media) fn release_slot(counter: &AtomicU32) {
     let (lock, cvar) = &*PROBE_CONDVAR;
-    let _guard = lock
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _guard = lock.lock().unwrap_or_else(PoisonError::into_inner);
     counter.fetch_sub(1, Ordering::Release);
     cvar.notify_all();
 }
@@ -66,6 +63,7 @@ pub(in crate::media) fn meta_cache() -> &'static Mutex<HashMap<String, CacheEntr
 #[serde(default)]
 struct StoredEntry {
     mtime: u64,
+    used: i64,
     duration: Option<f64>,
     resolution: Option<String>,
     codec: Option<String>,
@@ -81,16 +79,50 @@ pub(super) fn has_streams(meta: &VideoMeta) -> bool {
         || meta.subtitle_tracks > 0
 }
 
-pub(super) fn save_meta_cache_to_disk(cache: &HashMap<String, CacheEntry>) {
+/// How long new entries gather before the file is written once for all of them.
+const SAVE_DELAY: Duration = Duration::from_secs(2);
+
+/// Saves the cache in the background, once for every entry added until then.
+pub(super) fn queue_save() {
+    static QUEUED: AtomicBool = AtomicBool::new(false);
+    if QUEUED.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let spawned = std::thread::Builder::new()
+        .name("metadata-cache".to_owned())
+        .spawn(|| {
+            std::thread::sleep(SAVE_DELAY);
+            // Before the entries are read, so one added later queues its own save.
+            QUEUED.store(false, Ordering::Release);
+            save_meta_cache_to_disk();
+        });
+    if let Err(error) = spawned {
+        QUEUED.store(false, Ordering::Release);
+        log::warn!("metadata cache not saved: {error}");
+    }
+}
+
+fn save_meta_cache_to_disk() {
     let Some(path) = meta_cache_path() else {
         return;
     };
+    let json = meta_cache_json(&meta_cache().lock().unwrap_or_else(PoisonError::into_inner));
+    let saved = json
+        .map_err(std::io::Error::from)
+        .and_then(|json| big_os_kit::storage::atomic_write(&path, &json));
+    if let Err(error) = saved {
+        log::warn!("metadata cache not saved: {error}");
+    }
+}
+
+pub(super) fn meta_cache_json(cache: &HashMap<String, CacheEntry>) -> serde_json::Result<Vec<u8>> {
     let stored: HashMap<&str, StoredEntry> = cache
         .iter()
         .filter(|(_, entry)| has_streams(&entry.meta))
         .map(|(file_path, entry)| {
             let stored = StoredEntry {
                 mtime: entry.mtime,
+                used: entry.used,
                 duration: entry.meta.duration_secs,
                 resolution: entry.meta.resolution.clone(),
                 codec: entry.meta.codec.clone(),
@@ -100,25 +132,17 @@ pub(super) fn save_meta_cache_to_disk(cache: &HashMap<String, CacheEntry>) {
             (file_path.as_str(), stored)
         })
         .collect();
-    let json = match serde_json::to_vec(&stored) {
-        Ok(json) => json,
-        Err(error) => {
-            log::warn!("metadata cache not saved: {error}");
-            return;
-        }
-    };
-    if let Err(error) = big_os_kit::storage::atomic_write(&path, &json) {
-        log::warn!("metadata cache not saved: {error}");
-    }
+    serde_json::to_vec(&stored)
 }
 
 /// What is known of `path` while its file is unchanged, a failed probe included.
 pub(super) fn cached(
-    cache: &HashMap<String, CacheEntry>,
+    cache: &mut HashMap<String, CacheEntry>,
     path: &str,
     mtime: u64,
 ) -> Option<VideoMeta> {
-    let entry = cache.get(path).filter(|entry| entry.mtime == mtime)?;
+    let entry = cache.get_mut(path).filter(|entry| entry.mtime == mtime)?;
+    entry.used = glib::real_time();
     Some(entry.meta.clone())
 }
 
@@ -129,21 +153,28 @@ pub(super) fn remember(
     meta: VideoMeta,
 ) {
     if cache.len() >= MAX_CACHE_ENTRIES {
-        evict_oldest(cache, CACHE_EVICT_COUNT);
+        evict_least_used(cache, CACHE_EVICT_COUNT);
     }
-    cache.insert(path.to_string(), CacheEntry { meta, mtime });
+    cache.insert(
+        path.to_string(),
+        CacheEntry {
+            meta,
+            mtime,
+            used: glib::real_time(),
+        },
+    );
 }
 
-/// Evicts the `count` oldest entries by mtime.
-fn evict_oldest(cache: &mut HashMap<String, CacheEntry>, count: usize) {
+/// Evicts the `count` least recently used entries.
+fn evict_least_used(cache: &mut HashMap<String, CacheEntry>, count: usize) {
     if cache.len() <= count {
         cache.clear();
         return;
     }
 
     // O(n) partition instead of O(n log n) full sort.
-    let mut entries: Vec<(String, u64)> = cache.iter().map(|(k, v)| (k.clone(), v.mtime)).collect();
-    entries.select_nth_unstable_by_key(count, |&(_, mtime)| mtime);
+    let mut entries: Vec<(String, i64)> = cache.iter().map(|(k, v)| (k.clone(), v.used)).collect();
+    entries.select_nth_unstable_by_key(count, |&(_, used)| used);
     for (key, _) in entries.into_iter().take(count) {
         cache.remove(&key);
     }
@@ -193,6 +224,7 @@ pub(super) fn parse_meta_cache(bytes: &[u8]) -> HashMap<String, CacheEntry> {
                 subtitle_tracks: stored.subtitle_tracks,
             },
             mtime: stored.mtime,
+            used: stored.used,
         };
         // Older versions also stored the files ffprobe failed on.
         if has_streams(&entry.meta) {
