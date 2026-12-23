@@ -744,7 +744,7 @@ fn atoms_of_one_byte_keep_their_size() {
 #[cfg_attr(miri, ignore)]
 fn id3_frames_that_would_go_unseen_are_refused() {
     let dir = tempfile::tempdir().unwrap();
-    let refused: [(&str, u8, Frames); 5] = [
+    let refused: [(&str, u8, Frames); 6] = [
         ("links", 3, &[("WOAR", b"http://a"), ("WOAR", b"http://b")]),
         (
             "ratings",
@@ -763,6 +763,11 @@ fn id3_frames_that_would_go_unseen_are_refused() {
             "a name against the standard",
             3,
             &[("TSOP", b"\0A"), ("tx+y", b"\0x")],
+        ),
+        (
+            "a year of two digits",
+            3,
+            &[("TSOP", b"\0A"), ("TYER", b"\x0098")],
         ),
         (
             "a rating without its count",
