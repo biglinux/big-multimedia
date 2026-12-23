@@ -163,6 +163,33 @@ fn locked_settings_are_left_alone() {
     assert!(path.exists());
 }
 
+/// A settings file kept with other dotfiles is reached through a link, whose
+/// file may not exist yet.
+#[test]
+fn linked_settings_save_to_their_file() {
+    let dir = tempfile::tempdir().unwrap();
+    for (name, existing) in [("kept", true), ("new", false)] {
+        let target = dir.path().join(name);
+        let link = dir.path().join(format!("{name}.conf"));
+        if existing {
+            std::fs::write(&target, b"hwdec=vaapi\n").unwrap();
+        }
+        std::os::unix::fs::symlink(name, &link).unwrap();
+        let settings = Settings::from_path(link.clone());
+        settings.put_double(keys::VOLUME, 42.0);
+        settings.try_flush().unwrap();
+        assert!(link.is_symlink(), "{name}");
+        let saved = super::store::parse(&std::fs::read(&target).unwrap()).unwrap();
+        assert_eq!(
+            saved.get("volume").map(String::as_str),
+            Some("42"),
+            "{name}"
+        );
+        let kept = saved.get("hwdec").map(String::as_str);
+        assert_eq!(kept == Some("vaapi"), existing, "{name}");
+    }
+}
+
 #[test]
 fn memory_only_never_confirms_saves() {
     let settings = Settings::memory_only();

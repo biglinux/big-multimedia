@@ -10,7 +10,6 @@
 //! `big_media_app::<module>::…` paths work for both.
 //!
 //! - [`actions`]: application and window action contracts.
-//! - [`containment`]: panic containment for Relm4 `update()` bodies and raw glib callbacks.
 //! - [`desktop`]: desktop integration: action installers, file manager, power actions.
 //! - [`keybindings`]: keyboard shortcut parsing, overrides and accelerator labels.
 //! - [`mpris`]: MPRIS D-Bus service for media players.
@@ -18,7 +17,6 @@
 //! - [`widgets`]: file drag-and-drop helpers.
 
 pub mod actions;
-pub mod containment;
 pub mod desktop;
 pub mod keybindings;
 pub mod mpris;

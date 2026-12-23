@@ -156,12 +156,12 @@ impl QueuePersistence {
                         state.revision,
                     )
                 };
-                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let result = {
                     let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
                     save_queue_session(&conn, &session)
-                }));
+                };
                 let mut state = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
-                if matches!(result, Ok(Ok(()))) {
+                if result.is_ok() {
                     state.saved = revision;
                     if state.revision != revision {
                         continue;

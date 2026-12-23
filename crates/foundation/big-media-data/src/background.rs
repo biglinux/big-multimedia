@@ -110,11 +110,7 @@ fn admit(lane: &'static Lane, name: &'static str, capacity: usize, job: Job) -> 
                 .name(name.into())
                 .spawn(move || {
                     while let Ok(job) = rx.recv() {
-                        // In unwind builds one faulty task must not strand future saves.
-                        // Release panic=abort remains process-fatal by product policy.
-                        if std::panic::catch_unwind(std::panic::AssertUnwindSafe(job)).is_err() {
-                            log::error!("{name} task panicked");
-                        }
+                        job();
                     }
                 })?;
             Ok(tx)

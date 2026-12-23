@@ -78,10 +78,9 @@ impl fmt::Display for SearchError {
             Self::OldDenoiser => {
                 formatter.write_str(&i18n("Update dpdfnet-native to find silences."))
             }
-            Self::BadLevel => {
-                formatter.write_str(&i18n("FFmpeg reported a level that is not a number."))
+            Self::BadLevel | Self::Failed(_) => {
+                formatter.write_str(&i18n("The sound of this video could not be analyzed."))
             }
-            Self::Failed(message) => formatter.write_str(message),
         }
     }
 }
@@ -127,6 +126,9 @@ impl SilenceSearch {
                         Delivery::Progress(fraction) => on_progress(fraction),
                         Delivery::Done(result) => {
                             live.set(false);
+                            if let Err(error) = &result {
+                                log::warn!("silence search: {error:?}");
+                            }
                             on_done(result);
                             break;
                         }
@@ -745,6 +747,13 @@ mod tests {
             failure(b" \n", status),
             SearchError::Failed(status.to_string())
         );
+    }
+
+    #[test]
+    fn tool_output_stays_off_screen() {
+        let raw = "Stream map '' matches no streams.";
+        let shown = SearchError::Failed(raw.into()).to_string();
+        assert!(!shown.is_empty() && !shown.contains(raw), "{shown}");
     }
 
     #[test]

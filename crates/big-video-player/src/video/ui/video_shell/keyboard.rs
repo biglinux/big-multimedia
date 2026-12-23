@@ -57,6 +57,7 @@ pub(super) fn wire_keyboard_shortcuts(
 
     // Edit keys run before the normal map, and only in edit mode, so outside
     // it I, O and Esc keep their usual meaning.
+    let menus = Rc::clone(&shortcuts);
     let edit = Rc::new(
         move |keyval: gtk::gdk::Key, state: gtk::gdk::ModifierType| {
             use super::edit::EditAction;
@@ -70,6 +71,9 @@ pub(super) fn wire_keyboard_shortcuts(
             let action = match keyval {
                 Key::i | Key::I => EditAction::NewCut,
                 Key::o | Key::O => EditAction::FinishCut,
+                Key::Escape if close_open_popovers(&menus.popovers) => {
+                    return glib::Propagation::Stop;
+                }
                 Key::Escape => EditAction::Escape,
                 _ => return glib::Propagation::Proceed,
             };
@@ -361,8 +365,12 @@ fn dispatch_video_shortcut(
         "cycle-edition" => mpv.cycle("edition"),
         _ => return false,
     }
-    // Speed and zoom show as "away from normal" in the settings panel.
-    if action.starts_with("speed-") || action.starts_with("panscan-") {
+    // Speed and zoom show as "away from normal" in the settings panel, and a
+    // volume over 100% as left out of the video the editor saves.
+    if ["speed-", "panscan-", "volume-"]
+        .iter()
+        .any(|changed| action.starts_with(changed))
+    {
         let _ = input.send(VideoShellInput::RefreshAdjustments);
     }
     true

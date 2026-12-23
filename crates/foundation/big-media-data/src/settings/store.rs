@@ -155,6 +155,12 @@ impl Settings {
         {
             path = parent.join(name);
         }
+        // A save replaces the file, never a link to it kept with other dotfiles.
+        if let Ok(target) = fs::canonicalize(&path) {
+            path = target;
+        } else if let (Ok(target), Some(parent)) = (fs::read_link(&path), path.parent()) {
+            path = parent.join(target);
+        }
         let stores = STORES.get_or_init(|| Mutex::new(HashMap::new()));
         let mut stores = stores
             .lock()
@@ -483,11 +489,7 @@ impl Settings {
         }
         let settings = self.clone();
         let result = crate::background::submit(move || {
-            let result =
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| settings.try_flush()))
-                    .unwrap_or_else(|_| {
-                        Err(io::Error::other("settings persistence task panicked"))
-                    });
+            let result = settings.try_flush();
             let retry_latest = {
                 let mut inner = settings
                     .inner
