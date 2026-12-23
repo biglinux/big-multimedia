@@ -168,8 +168,7 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
     if let Some(kind) = song_kind(&before) {
         let mut tags = SongTags::read(source, kind, ParsingMode::BestAttempt)?;
         tags.check_complete(source, kind)?;
-        let gains_main_tag = tags.lacks_main_tag(kind);
-        tags.edit(kind, edits)?;
+        let copied = tags.edit(kind, edits)?;
         // Not `fs::copy`, whose copy of a read-only song could not be edited.
         io::copy(&mut fs::File::open(source)?, &mut staged.as_file())?;
         tags.save(staged.path())?;
@@ -178,11 +177,9 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
             return Err(Error::internal("the tags do not read back as written"));
         }
         let mut changed = edited_fields(edits);
-        if gains_main_tag {
-            // ffprobe reads ID3v1 in another encoding, and no APE tag of an
-            // MP3; the tag that now holds the fields was read back above.
-            changed.extend(TagField::ALL);
-        }
+        // ffprobe reads ID3v1 in another encoding, and no APE tag of an MP3; the
+        // tag that now holds these fields was read back above.
+        changed.extend(copied);
         let renamed = !tags.keeps_frame_names();
         check_kept(&before, &probe_file(staged.path())?, &changed, renamed)?;
     } else {

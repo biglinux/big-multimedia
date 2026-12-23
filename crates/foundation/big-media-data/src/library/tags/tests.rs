@@ -981,3 +981,55 @@ fn matroska_tags_of_another_level_are_refused() {
         assert_eq!(fs::read(&path).unwrap() == file, !saved);
     }
 }
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn odd_dates_stop_no_edit_and_none_is_lost() {
+    let dir = tempfile::tempdir().unwrap();
+    let with = |tags: &[&[u8]]| {
+        let path = mp3_with(dir.path(), "a.mp3", &[]);
+        let sound = fs::read(&path).unwrap();
+        fs::write(&path, [&sound, tags.concat().as_slice()].concat()).unwrap();
+        path
+    };
+    for (year, shown) in [
+        ("1999/05/03", Some("1999")),
+        ("1999-5-3", Some("1999")),
+        ("1999-2000", Some("1999")),
+        ("2004\x002005", Some("2004")),
+        ("2004-05-03", Some("2004-05-03")),
+        ("c. 1985", None),
+        ("85", None),
+    ] {
+        let path = with(&[&ape(&[("Year", year)])]);
+        edit(&path, TagField::Title, "Novo").unwrap_or_else(|e| panic!("{year}: {e}"));
+        let date = all_tags(&path).get("date").cloned();
+        assert_eq!(date.as_deref(), shown, "{year}");
+        assert!(holds(&fs::read(&path).unwrap(), year.as_bytes()), "{year}");
+    }
+
+    // A year no tag can hold would go with the ID3v1 that has it.
+    let mut v1 = b"TAGOld".to_vec();
+    v1.resize(93, 0);
+    v1.extend(b"85");
+    v1.resize(128, 0);
+    let path = with(&[&ape(&[("REPLAYGAIN_TRACK_GAIN", "-3 dB")]), &v1]);
+    let before = fs::read(&path).unwrap();
+    assert!(edit(&path, TagField::Title, "Novo").is_err());
+    assert_eq!(fs::read(&path).unwrap(), before);
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn fields_an_id3v2_tag_lacks_come_from_the_others() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = mp3_with(dir.path(), "a.mp3", &id3(4, &[("TSSE", b"\0Lavf")]));
+    let sound = fs::read(&path).unwrap();
+    let tags = ape(&[("Artist", "Ana"), ("Comment", "one\0two")]);
+    fs::write(&path, [sound, tags].concat()).unwrap();
+    edit(&path, TagField::Title, "Novo").unwrap();
+    assert_eq!(all_tags(&path)["artist"], "Ana");
+    assert_eq!(field(&path, TagField::Comment), "one; two");
+    edit(&path, TagField::Album, "Mar").unwrap();
+    assert!(holds(&fs::read(&path).unwrap(), b"one\0two"));
+}

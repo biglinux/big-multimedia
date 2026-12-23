@@ -277,27 +277,36 @@ impl SongTags {
         }
     }
 
-    /// Whether the song lacks the tag its fields belong in: ID3v1 holds neither
-    /// long text nor every field, and the library reads no APE tag of an MP3.
-    pub(super) fn lacks_main_tag(&self, kind: FileType) -> bool {
-        let others = self.each().count();
-        match kind {
-            FileType::Mpeg => self.id3v2.is_none() && others > 0,
-            _ => self.id3v1.is_some() && others == 1,
+    /// The value of `field` to copy into the format's main tag. For a date, the
+    /// first one a tag of any kind can hold: an APE tag takes any text.
+    fn to_copy(&self, field: TagField) -> Vec<String> {
+        if field != TagField::Date {
+            return self.values(field);
         }
+        let dates = self.each().flat_map(|tag| tag.values(field));
+        dates.filter_map(|date| whole_date(&date)).take(1).collect()
     }
 
-    pub(super) fn edit(&mut self, kind: FileType, edits: &TagEdits) -> Result<()> {
-        if self.lacks_main_tag(kind) {
-            let fields = TagField::ALL.into_iter();
-            let kept: Vec<_> = fields
-                .filter(|field| edits.iter().all(|(edited, _)| edited != field))
-                .map(|field| (field, self.values(field)))
-                .collect();
-            let main = self.main_tag(kind);
-            for (field, values) in &kept {
-                let values: Vec<&str> = values.iter().map(String::as_str).collect();
-                main.set(*field, &values)?;
+    /// Apply `edits`. A field another tag holds and the format's main one lacks
+    /// is copied into that one, and is among those returned.
+    pub(super) fn edit(&mut self, kind: FileType, edits: &TagEdits) -> Result<Vec<TagField>> {
+        let mut copied = Vec::new();
+        // Nothing reads the APE tag of an MP3, and ID3v1 holds neither long
+        // text nor every field.
+        let only_id3v1 = self.id3v1.is_some() && self.each().count() == 1;
+        if kind == FileType::Mpeg || only_id3v1 {
+            self.main_tag(kind);
+            for field in TagField::ALL {
+                let edited = edits.iter().any(|(edited, _)| *edited == field);
+                if edited || !self.main_tag(kind).values(field).is_empty() {
+                    continue;
+                }
+                let values = self.to_copy(field);
+                if !values.is_empty() {
+                    let values: Vec<&str> = values.iter().map(String::as_str).collect();
+                    self.main_tag(kind).set(field, &values)?;
+                    copied.push(field);
+                }
             }
         }
         for (field, text) in edits {
@@ -334,7 +343,7 @@ impl SongTags {
             tag.set_vendor(String::new());
         }
         self.settle();
-        Ok(())
+        Ok(copied)
     }
 
     /// Bring the tags to the shape they have when read back from a file.
@@ -524,6 +533,20 @@ fn vorbis_totals(field: TagField) -> &'static [&'static str] {
     }
 }
 
+/// `text` when ID3v2 holds all of it as a date, or the year it starts with.
+fn whole_date(text: &str) -> Option<String> {
+    let ends = |rest: &str| !rest.starts_with(|c: char| c.is_ascii_digit());
+    let whole = text
+        .parse::<Timestamp>()
+        .map(|date| date.to_string())
+        .ok()
+        .filter(|date| text.strip_prefix(date.as_str()).is_some_and(ends));
+    whole.or_else(|| {
+        let (year, rest) = text.split_at_checked(4)?;
+        (year.bytes().all(|byte| byte.is_ascii_digit()) && ends(rest)).then(|| year.to_owned())
+    })
+}
+
 /// ffmpeg writes a comment in a `TXXX` frame of this name.
 const FFMPEG_COMMENT: &str = "comment";
 
@@ -585,8 +608,9 @@ impl FieldTag for Id3v2Tag {
 
     fn set(&mut self, field: TagField, values: &[&str]) -> Result<()> {
         let id = id3v2_frame(self, field);
-        // ID3v2.3 has no way to tell two values from one.
-        let separator = if self.original_version() == Id3v2Version::V3 {
+        // Neither ID3v2.3 nor a comment has a way to tell two values from one.
+        let separator = if self.original_version() == Id3v2Version::V3 || field == TagField::Comment
+        {
             VALUE_SEPARATOR
         } else {
             "\0"
