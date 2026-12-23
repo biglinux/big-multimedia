@@ -4,7 +4,7 @@ use crate::i18n::gettext_noop;
 
 const _: &[&str] = &[
     gettext_noop(
-        "Its music folder is not connected; reconnect the drive, or remove the folder in Music Folders to forget its songs",
+        "Its music folder is not connected; reconnect the drive, or remove the folder in Music Folders and review again to forget its songs",
     ),
     gettext_noop("Access could not be verified; check permissions before reviewing"),
     gettext_noop("Available again"),

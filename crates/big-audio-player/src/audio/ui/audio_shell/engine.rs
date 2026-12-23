@@ -74,20 +74,7 @@ impl AudioShell {
             }
             PlayerEvent::EndFile(EndReason::Error) if !self.is_stream => {
                 self.failed_loads += 1;
-                let path = big_media_engines::url::media_path(&self.current_file);
-                let name = path
-                    .file_name()
-                    .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-                let reason = if big_media_engines::url::is_stream_uri(&self.current_file)
-                    || path.exists()
-                {
-                    i18n("Could not play “{file}”: it may be unsupported or corrupt.")
-                } else {
-                    i18n(
-                        "Could not play “{file}”: the file was moved or deleted, or its drive is not connected.",
-                    )
-                };
-                self.notify(&reason.replace("{file}", &name));
+                report_unplayed(self.current_file.clone(), sender);
                 let failed = self.queue.current_index();
                 // A track beside the queue is no entry of it: the one after it
                 // gets its turn, whatever failed before.
@@ -316,6 +303,30 @@ pub(super) fn build_mpv_backend(
     });
 
     Ok(Arc::new(mpv))
+}
+
+/// Say why `file` did not play. Its drive may take long to answer.
+fn report_unplayed(file: String, sender: &ComponentSender<AudioShell>) {
+    let input = sender.input_sender().clone();
+    spawn_blocking_result(
+        move || {
+            let path = big_media_engines::url::media_path(&file);
+            let name = path
+                .file_name()
+                .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
+            let reason = if big_media_engines::url::is_stream_uri(&file) || path.exists() {
+                i18n("Could not play “{file}”: it may be unsupported or corrupt.")
+            } else {
+                i18n(
+                    "Could not play “{file}”: the file was moved or deleted, or its drive is not connected.",
+                )
+            };
+            reason.replace("{file}", &name)
+        },
+        move |message| {
+            let _ = input.send(AudioShellInput::Notify(message));
+        },
+    );
 }
 
 #[cfg(test)]

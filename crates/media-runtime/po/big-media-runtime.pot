@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:45-0300\n"
+"POT-Creation-Date: 2026-12-23 13:21-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -590,6 +590,13 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
+msgid ""
+"The playback engine could not start: {error}. Update or reinstall the mpv "
+"package, then reopen the player."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
 msgstr ""
 
@@ -598,13 +605,6 @@ msgstr ""
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#, rust-format
-msgid ""
-"The playback engine could not start: {error}. Update or reinstall the mpv "
-"package, then reopen the player."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
@@ -5534,7 +5534,7 @@ msgstr ""
 #: crates/media-runtime/src/settings/messages.rs
 msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders to forget its songs"
+"in Music Folders and review again to forget its songs"
 msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs

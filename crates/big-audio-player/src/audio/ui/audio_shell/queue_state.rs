@@ -33,10 +33,8 @@ impl AudioShell {
                 .queue
                 .tracks()
                 .iter()
-                // The queue keeps what an earlier read found.
-                .filter(|track| {
-                    track.id == 0 && track.title.is_none() && track.duration_secs <= 0.0
-                })
+                // The saved queue holds no genre, year, bitrate or format.
+                .filter(|track| track.id == 0)
                 .map(|track| track.file_path.clone())
                 .collect();
             Self::load_external_metadata(paths, sender);
@@ -427,7 +425,9 @@ impl AudioShell {
                 let mut truncated = false;
                 let mut skipped = 0;
                 for path in paths {
-                    if crate::media::playlist::is_playlist_file(&path) {
+                    if !big_media_engines::url::is_stream_uri(&path)
+                        && crate::media::playlist::is_playlist_file(&path)
+                    {
                         match crate::media::playlist::parse_playlist_file(
                             &big_media_engines::url::media_path(&path),
                         ) {

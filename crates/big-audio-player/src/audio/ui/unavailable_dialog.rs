@@ -372,7 +372,7 @@ fn review_row(list: &gtk::ListBox, item: &ReviewItem) -> gtk::CheckButton {
     let reason = i18n(match item.availability {
         Availability::Missing => "Not found; select only if you want to forget this library record",
         Availability::FolderMissing => {
-            "Its music folder is not connected; reconnect the drive, or remove the folder in Music Folders to forget its songs"
+            "Its music folder is not connected; reconnect the drive, or remove the folder in Music Folders and review again to forget its songs"
         }
         Availability::NoAccess => {
             "Access could not be verified; check permissions before reviewing"

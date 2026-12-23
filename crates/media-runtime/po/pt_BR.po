@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:45-0300\n"
+"POT-Creation-Date: 2026-12-23 13:21-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -605,6 +605,15 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
+msgid ""
+"The playback engine could not start: {error}. Update or reinstall the mpv "
+"package, then reopen the player."
+msgstr ""
+"Não foi possível iniciar o mecanismo de reprodução: {error}. Atualize ou "
+"reinstale o pacote mpv e reabra o reprodutor."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
 msgstr ""
 "Não foi possível reproduzir “{file}”: o arquivo pode não ser compatível ou "
@@ -618,15 +627,6 @@ msgid ""
 msgstr ""
 "Não foi possível reproduzir “{file}”: o arquivo foi movido ou excluído, ou o "
 "disco dele não está conectado."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#, rust-format
-msgid ""
-"The playback engine could not start: {error}. Update or reinstall the mpv "
-"package, then reopen the player."
-msgstr ""
-"Não foi possível iniciar o mecanismo de reprodução: {error}. Atualize ou "
-"reinstale o pacote mpv e reabra o reprodutor."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -5763,10 +5763,10 @@ msgstr ""
 #: crates/media-runtime/src/settings/messages.rs
 msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
-"in Music Folders to forget its songs"
+"in Music Folders and review again to forget its songs"
 msgstr ""
 "A pasta de músicas dela não está conectada; reconecte o disco ou remova a "
-"pasta em Pastas de música para esquecer as músicas"
+"pasta em Pastas de música e revise de novo para esquecer as músicas"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"

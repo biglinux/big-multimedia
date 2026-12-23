@@ -13,8 +13,11 @@ impl AudioShell {
                 let library_open = result.is_ok() || self.db.is_some();
                 match result {
                     Ok(restored) => {
-                        // Asked for once a retry shows that waiting does not help.
-                        if restored.session.is_none() && !first_load {
+                        // Asked once a retry reads the open library no better.
+                        if restored.session.is_none()
+                            && self.db.is_some()
+                            && !self.queue_persistence.is_loaded()
+                        {
                             self.offer_new_queue(&sender);
                         }
                         self.restore_queue(restored, &sender);

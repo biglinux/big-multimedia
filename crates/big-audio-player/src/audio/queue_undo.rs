@@ -40,9 +40,14 @@ impl QueueHistory {
     /// Replace every track an undo or redo can bring back for which `change`
     /// answers another.
     pub(crate) fn update(&mut self, change: impl Fn(&Track) -> Option<Track>) {
+        // By address, with the old track beside the new one to keep it taken.
+        let mut replaced: HashMap<*const Track, (Arc<Track>, Option<Arc<Track>>)> = HashMap::new();
         for track in self.undo.iter_mut().chain(&mut self.redo).flatten() {
-            if let Some(changed) = change(track) {
-                *track = Arc::new(changed);
+            let (_, changed) = replaced
+                .entry(Arc::as_ptr(track))
+                .or_insert_with(|| (track.clone(), change(track).map(Arc::new)));
+            if let Some(changed) = changed {
+                *track = changed.clone();
             }
         }
     }
@@ -227,6 +232,14 @@ mod tests {
         history.snapshot(&moved[..99]);
         let distinct: HashSet<_> = history.undo.iter().flatten().map(Arc::as_ptr).collect();
         assert_eq!(distinct.len(), 102);
+        history.update(|track| {
+            Some(Track {
+                rating: 5,
+                ..track.clone()
+            })
+        });
+        let changed: HashSet<_> = history.undo.iter().flatten().map(Arc::as_ptr).collect();
+        assert_eq!(changed.len(), 102);
         assert_eq!(ids(&history.undo(&[])), ids(&Some(moved[..99].to_vec())));
         assert_eq!(ids(&history.undo(&[])), ids(&Some(moved)));
         assert_eq!(ids(&history.undo(&[])), ids(&Some(queue)));

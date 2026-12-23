@@ -869,6 +869,13 @@ fn opened_files_join_the_queue_and_missing_ones_say_so() {
         shell.notice.widget().title().contains("moved or deleted")
     });
     assert_eq!(journey.shell(|shell| shell.np_title.label()), "gone");
+
+    // An address is played, not read as a list on this computer.
+    let live = "http://127.0.0.1:9/live.m3u8".to_owned();
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::OpenUri(
+        live.clone(),
+    )));
+    journey.wait("the address", |shell| queued(shell).contains(&live));
 }
 
 /// Guards: regression: a queued file that a scan then imported had no rating or
