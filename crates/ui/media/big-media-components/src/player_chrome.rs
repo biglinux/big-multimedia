@@ -614,9 +614,9 @@ mod tests {
     fn volume_trough_follows_a_new_maximum() {
         gtk::init().expect("isolated GTK session");
         let scale = big_gtk_kit::slider::with_range(gtk::Orientation::Vertical, 0.0, 150.0, 1.0);
-        scale.set_value(120.0);
+        scale.set_value(140.0);
         let trough = big_gtk_kit::css::provider();
-        let color = volume_trough_color(120.0, 150.0);
+        let color = volume_trough_color(140.0, 150.0);
         update_scale_trough(&trough, "volume-scale", &color);
         follow_volume_trough(
             &scale.adjustment(),
@@ -631,10 +631,10 @@ mod tests {
         update_scale_trough(
             &expected,
             "volume-scale",
-            &volume_trough_color(120.0, 200.0),
+            &volume_trough_color(140.0, 200.0),
         );
         let stale = big_gtk_kit::css::provider();
-        update_scale_trough(&stale, "volume-scale", &volume_trough_color(120.0, 150.0));
+        update_scale_trough(&stale, "volume-scale", &volume_trough_color(140.0, 150.0));
         assert_ne!(expected.to_str(), stale.to_str());
         assert_eq!(trough.to_str(), expected.to_str());
     }
