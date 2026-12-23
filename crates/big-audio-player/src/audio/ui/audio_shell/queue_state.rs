@@ -423,13 +423,13 @@ impl AudioShell {
         }
     }
 
-    /// Append files opened from the desktop / CLI as external queue tracks
-    /// (playlists are expanded) and play from the first new entry.
     pub(super) fn cancel_pending_opens(&mut self) {
         self.pending_opens.clear();
         self.open_generation = self.open_generation.wrapping_add(1);
     }
 
+    /// Append files opened from the desktop / CLI as external queue tracks
+    /// (playlists are expanded) and play from the first new entry.
     pub(super) fn open_paths(&mut self, paths: Vec<String>, sender: &ComponentSender<Self>) {
         self.pending_opens.push_back(paths);
         if self.queue_ready && self.pending_opens.len() == 1 {
@@ -518,6 +518,7 @@ impl AudioShell {
         if !added.is_empty() || left_podcasts {
             self.commit_queue();
         }
+        self.sync_current_to_panels();
         if !added.is_empty() {
             Self::load_external_metadata(added, sender);
         }

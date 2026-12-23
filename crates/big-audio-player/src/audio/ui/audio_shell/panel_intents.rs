@@ -210,6 +210,10 @@ impl AudioShell {
         for track in self.queued_tracks_mut().filter(|track| track.id == id) {
             track.rating = rating;
         }
+        // The panel drew the row pressed; the song can have others.
+        if self.queue.tracks().iter().filter(|t| t.id == id).count() > 1 {
+            self.sync_queue_to_panels();
+        }
         self.music_history.update(|track| {
             (track.id == id).then(|| Track {
                 rating,

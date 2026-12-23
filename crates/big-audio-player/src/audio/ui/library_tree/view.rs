@@ -208,7 +208,9 @@ pub(in crate::audio::ui) fn build_library_tree(
         covers: Rc::new(lru(256)),
         view: Rc::clone(&shown),
     });
-    let view = ItemView::new(presenter, tree_geometry());
+    let view = ItemView::new(presenter, tree_geometry(0));
+    let (longest_time, _) = view.create_pango_layout(Some("00:00:00")).pixel_size();
+    view.set_geometry(tree_geometry(longest_time));
     shown.replace(view.downgrade());
     view.set_model(Some(&selection));
     view.set_vexpand(true);
@@ -229,8 +231,9 @@ pub(in crate::audio::ui) fn build_library_tree(
 }
 
 /// A row per node: its picture and name, its count or length, and the button
-/// that queues a group's songs.
-fn tree_geometry() -> Geometry {
+/// that queues a group's songs. A length is never narrower than `longest_time`,
+/// the width of an hours-long one.
+fn tree_geometry(longest_time: i32) -> Geometry {
     let mut geometry = Geometry::rows(PICTURE_PX);
     geometry.subtitle = true;
     geometry.columns = vec![
@@ -247,7 +250,7 @@ fn tree_geometry() -> Geometry {
             id: COUNT,
             title: String::new(),
             shows: ColumnShows::Cell(0),
-            width: 56,
+            width: longest_time.max(56),
             expand: false,
             xalign: 1.0,
             sort: None,
@@ -345,7 +348,7 @@ fn wire_add_button_tip(view: &ItemView) {
         } else {
             row.x() + row.width() - x as f32
         };
-        let edge = tree_geometry().margin.1 as f32;
+        let edge = tree_geometry(0).margin.1 as f32;
         let on_button = (edge..edge + ADD_BUTTON_WIDTH as f32).contains(&from_end);
         (on_button && node.kind != BrowserNodeKind::File).then(|| {
             let area = gdk::Rectangle::new(x as i32, row.y() as i32, 1, row.height() as i32);
