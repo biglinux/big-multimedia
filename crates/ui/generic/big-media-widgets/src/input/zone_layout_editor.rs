@@ -417,7 +417,7 @@ impl BigZoneLayoutEditor {
                         parent.remove(&button);
                     }
                     let children: Vec<gtk::Widget> =
-                        target.observe_children().iter().flatten().collect();
+                        big_gtk_kit::widget_tree::children(&target).collect();
                     let centers: Vec<f64> = children
                         .iter()
                         .map(|child| {
@@ -540,6 +540,7 @@ impl BigZoneLayoutEditor {
 
 #[cfg(test)]
 mod tests {
+    use super::super::zone_layout::{BarSpec, ZoneControl};
     use super::*;
 
     fn keys() -> Vec<String> {
@@ -573,6 +574,51 @@ mod tests {
         assert_eq!(children_before_drop(&right_to_left, 25.0, true), 2);
         assert_eq!(children_before_drop(&right_to_left, 5.0, true), 3);
         assert_eq!(children_before_drop(&[], 5.0, true), 0);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn dropped_control_joins_the_zone() {
+        gtk::init().expect("isolated GTK session");
+        let (top, bottom) = (
+            slot_key("top", ZonePlacement::Start),
+            slot_key("bottom", ZonePlacement::Start),
+        );
+        let spec = ZoneLayoutSpec::new(
+            vec![
+                ZoneControl::new("pin", "Pin", "view-pin-symbolic", &top),
+                ZoneControl::new("volume", "Volume", "audio-volume-high-symbolic", &bottom),
+            ],
+            vec![
+                BarSpec::new("top", vec![ZonePlacement::Start]),
+                BarSpec::new("bottom", vec![ZonePlacement::Start]),
+            ],
+        );
+        let editor = BigZoneLayoutEditor::new(&spec, &ZoneLayout::default());
+        let saved = Rc::new(RefCell::new(None));
+        editor.connect_changed({
+            let saved = saved.clone();
+            move |layout| *saved.borrow_mut() = Some(layout.clone())
+        });
+        let zone = big_gtk_kit::widget_tree::subtree(editor.root())
+            .find(|widget| widget.widget_name() == bottom)
+            .expect("the bottom zone");
+        let drop = zone
+            .observe_controllers()
+            .iter::<glib::Object>()
+            .flatten()
+            .find_map(|controller| controller.downcast::<gtk::DropTarget>().ok())
+            .expect("the zone takes drops");
+
+        let accepted: bool = drop.emit_by_name(
+            "drop",
+            &[&glib::BoxedValue("pin".to_value()), &500.0_f64, &5.0_f64],
+        );
+
+        assert!(accepted);
+        let layout = saved.take().expect("the new layout reaches the subscriber");
+        assert!(layout.slots[&top].is_empty());
+        assert_eq!(layout.slots[&bottom], ["volume", "pin"]);
     }
 
     #[test]
