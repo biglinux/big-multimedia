@@ -132,6 +132,9 @@ impl AudioShell {
         let Some(path) = self.queue.current().map(|track| track.file_path.clone()) else {
             return;
         };
+        if status != PlaybackStatus::Stopped {
+            self.queue.current_started();
+        }
         self.stop_radio_recording();
         self.beside_queue = None;
         self.mpris_state.invalidate();

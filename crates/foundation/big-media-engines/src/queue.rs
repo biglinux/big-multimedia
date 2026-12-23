@@ -240,6 +240,12 @@ impl<T: QueueEntry> PlayQueue<T> {
         self.current()
     }
 
+    /// The current track plays: [`Self::jump_to`] with shuffle leaves it behind.
+    /// Needed where no step of the queue led to it.
+    pub fn current_started(&mut self) {
+        self.current_unplayed = false;
+    }
+
     /// Set the current track to `index`, or return [`None`] if out of range.
     pub fn jump_to(&mut self, index: usize) -> Option<&T> {
         let old_idx = self.current_index;
@@ -662,6 +668,19 @@ mod tests {
             assert!(!to_come.contains(&interrupted), "{to_come:?}");
             assert_eq!(to_come.len(), left);
         }
+    }
+
+    #[test]
+    fn started_track_is_left_behind_by_a_jump() {
+        let mut queue = PlayQueue::new();
+        queue.set_shuffle(true);
+        queue.set_tracks(tracks(6));
+        queue.jump_to(2);
+        queue.remove(2);
+        queue.current_started();
+        let handed_over = queue.current().unwrap().id;
+        queue.jump_to(0);
+        assert_eq!(queue.previous().unwrap().id, handed_over);
     }
 
     #[test]
