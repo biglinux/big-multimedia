@@ -26,6 +26,9 @@ mod tray;
 mod tv;
 mod update;
 
+#[cfg(test)]
+mod journey_tests;
+
 pub use input::{AudioShellInput, send_to_shell};
 pub(crate) use tray::close_hides_window;
 

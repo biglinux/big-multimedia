@@ -55,6 +55,7 @@ impl AudioShell {
         let Some(path) = self.queue.current().map(|track| track.file_path.clone()) else {
             return;
         };
+        self.stop_radio_recording();
         self.episode_beside_songs = false;
         self.mpris_state.invalidate();
         self.current_file.clone_from(&path);

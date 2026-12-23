@@ -1,0 +1,240 @@
+//! The shell driven through its messages against a real mpv with no sound
+//! output, local silence and a radio on the loopback.
+
+use super::*;
+use std::io::{Read, Write};
+use std::time::{Duration, Instant};
+
+/// 26 ms of silence: an MPEG-1 Layer III frame, 128 kbit/s at 44.1 kHz, with
+/// empty side information.
+fn mp3_frame() -> Vec<u8> {
+    let mut frame = vec![0xFF, 0xFB, 0x90, 0x00];
+    frame.resize(417, 0);
+    frame
+}
+
+/// Serve `frame` without end at `/<any name>`, twenty times faster than it
+/// plays, and return the address.
+fn radio(frame: Vec<u8>) -> String {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for mut client in listener.incoming().flatten() {
+            let second = frame.repeat(38);
+            std::thread::spawn(move || {
+                let _ = client.read(&mut [0; 4096]);
+                let mut sent = client.write_all(b"HTTP/1.0 200 OK\r\n\r\n");
+                while sent.is_ok() {
+                    std::thread::sleep(Duration::from_millis(50));
+                    sent = client.write_all(&second);
+                }
+            });
+        }
+    });
+    address
+}
+
+/// `seconds` of 8 kHz mono silence at `dir/name`.
+fn song(dir: &Path, name: &str, seconds: u32) -> String {
+    let data_len = 16_000 * seconds;
+    let mut wav = b"RIFF".to_vec();
+    wav.extend((36 + data_len).to_le_bytes());
+    wav.extend(b"WAVEfmt ");
+    for field in [16_u32, 0x0001_0001, 8000, 16_000, 0x0010_0002] {
+        wav.extend(field.to_le_bytes());
+    }
+    wav.extend(b"data");
+    wav.extend(data_len.to_le_bytes());
+    wav.resize(wav.len() + data_len as usize, 0);
+    let path = dir.join(name);
+    std::fs::write(&path, wav).unwrap();
+    path.to_str().unwrap().to_owned()
+}
+
+struct Journey {
+    player: crate::AudioEmbed,
+    _relm: relm4::RelmApp<()>,
+}
+
+impl Journey {
+    /// The open player with its saved queue read. The caller runs in an
+    /// isolated home: this writes its settings.
+    fn open() -> Self {
+        // A host keeps numbers in C for libmpv; the session's LC_NUMERIC may not be.
+        gtk::disable_setlocale();
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        Settings::for_audio().put_string(keys::AUDIO_OUTPUT, "null");
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.AudioJourneyTest")
+            .build();
+        app.register(gio::Cancellable::NONE).unwrap();
+        let journey = Self {
+            _relm: relm4::RelmApp::<()>::from_app(app),
+            player: crate::open_in_application(),
+        };
+        journey.wait("queue restored", |shell| shell.queue_ready);
+        journey
+    }
+
+    fn send(&self, message: AudioShellInput) {
+        self.player.controller.emit(message);
+        self.settle(Duration::from_millis(20));
+    }
+
+    /// Run the main loop for `time`.
+    fn settle(&self, time: Duration) {
+        let end = Instant::now() + time;
+        while Instant::now() < end {
+            while glib::MainContext::default().iteration(false) {}
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    fn wait(&self, what: &str, done: impl Fn(&AudioShell) -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !done(&self.player.controller.model()) {
+            assert!(Instant::now() < deadline, "timed out: {what}");
+            self.settle(Duration::from_millis(20));
+        }
+    }
+
+    fn shell<T>(&self, read: impl FnOnce(&AudioShell) -> T) -> T {
+        read(&self.player.controller.model())
+    }
+
+    /// Wait until mpv has `path` loaded and the shell took note of it.
+    fn wait_loaded(&self, path: &str) {
+        self.wait(path, |shell| {
+            shell.current_file == path
+                && shell.mpris_state.track_id.lock().unwrap().is_some()
+                && shell.mpv.as_ref().unwrap().get_current_file().as_deref() == Some(path)
+        });
+    }
+
+    /// Fill the queue with `songs`, the first playing.
+    fn play(&self, songs: &[String]) {
+        self.send(AudioShellInput::PlaylistTracksForQueue(
+            songs.iter().map(Track::new_external_path).collect(),
+        ));
+        self.wait_loaded(&songs[0]);
+    }
+
+    fn tune_in(&self, url: &str) {
+        self.send(AudioShellInput::Radio(RadioPanelOutput::PlayStation {
+            url: url.to_owned(),
+            name: "Station".into(),
+            favicon: String::new(),
+        }));
+        self.wait_loaded(url);
+    }
+
+    /// Record until mpv has written part of the file, and return its path.
+    fn record(&self) -> PathBuf {
+        self.wait("station decoding", |shell| {
+            !shell
+                .mpv
+                .as_ref()
+                .unwrap()
+                .get_audio_codec_name()
+                .is_empty()
+        });
+        self.send(AudioShellInput::Radio(RadioPanelOutput::RecordStream));
+        self.wait("recording under way", |shell| {
+            shell.recording_path.as_ref().is_some_and(|path| {
+                std::fs::metadata(path).is_ok_and(|metadata| metadata.len() > 0)
+            })
+        });
+        self.shell(|shell| shell.recording_path.clone()).unwrap()
+    }
+}
+
+/// Guards: regression: whatever played after a recording was written over it.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn recording_survives_what_plays_next() {
+    let songs_dir = tempfile::tempdir().unwrap();
+    let songs = ["a.wav", "b.wav"].map(|name| song(songs_dir.path(), name, 30));
+    let radio = radio(mp3_frame());
+    let (station, other) = (format!("{radio}/one"), format!("{radio}/two"));
+    let journey = Journey::open();
+    journey.play(&songs);
+
+    let tray =
+        |entry: &str| AudioShellInput::Tray(big_media_app::tray::TrayCommand::Menu(entry.into()));
+    let play_other = || {
+        AudioShellInput::Radio(RadioPanelOutput::PlayStation {
+            url: other.clone(),
+            name: "Other".into(),
+            favicon: String::new(),
+        })
+    };
+    let stop = || AudioShellInput::MprisCommand(MprisCommand::Stop);
+    let play = || AudioShellInput::MprisCommand(MprisCommand::Play);
+    let podcast = || AudioShellInput::PodcastFeedResolved {
+        request: 0,
+        feed: Ok(PodcastFeed {
+            title: "Feed".into(),
+            description: String::new(),
+            image_url: None,
+            episodes: vec![crate::library::podcast::PodcastEpisode {
+                title: "Episode".into(),
+                description: String::new(),
+                audio_url: other.clone(),
+                duration: None,
+                pub_date: None,
+            }],
+            skipped: 0,
+        }),
+    };
+    let ways: Vec<(&str, Vec<AudioShellInput>)> = vec![
+        ("another station", vec![play_other()]),
+        ("stop, then play", vec![stop(), play()]),
+        (
+            "a song of the queue",
+            vec![AudioShellInput::Playlist(PlaylistPanelOutput::JumpTo {
+                index: 1,
+            })],
+        ),
+        (
+            "Next on the bar",
+            vec![AudioShellInput::Playback(AudioPlaybackBarOutput::Next)],
+        ),
+        ("Next in the tray", vec![tray("next")]),
+        (
+            "Next from a media key",
+            vec![AudioShellInput::MprisCommand(MprisCommand::Next)],
+        ),
+        (
+            "Previous on the bar",
+            vec![AudioShellInput::Playback(AudioPlaybackBarOutput::Previous)],
+        ),
+        (
+            "an opened file",
+            vec![AudioShellInput::OpenPaths(vec![songs[0].clone()])],
+        ),
+        ("a podcast", vec![podcast()]),
+    ];
+    for (way, messages) in ways {
+        journey.tune_in(&station);
+        let recording = journey.record();
+        for message in messages {
+            journey.send(message);
+        }
+        journey.wait(&format!("recording closed by {way}"), |_| {
+            !sources::is_open_here(&recording)
+        });
+        // mpv writes whole 256 KiB blocks while recording, the rest at the end.
+        let saved = std::fs::metadata(&recording).unwrap().len();
+        assert!(
+            saved > 256 * 1024 && !saved.is_multiple_of(256 * 1024),
+            "{way}: {saved} bytes saved"
+        );
+        journey.settle(Duration::from_millis(1100));
+        assert_eq!(
+            std::fs::metadata(&recording).unwrap().len(),
+            saved,
+            "{way}: written to after it ended"
+        );
+    }
+}

@@ -173,6 +173,7 @@ impl AudioShell {
                 if self.report_missing_engine() {
                     return;
                 }
+                self.stop_radio_recording();
                 self.radio_retry.reset();
                 self.mpris_state.invalidate();
                 self.episode_beside_songs = false;
@@ -212,7 +213,7 @@ impl AudioShell {
                 self.sync_now_playing_card();
             }
             RadioPanelOutput::RecordStream => self.record_radio_stream(sender),
-            RadioPanelOutput::StopRecording => self.stop_radio_recording(sender),
+            RadioPanelOutput::StopRecording => self.stop_radio_recording(),
         }
     }
 
@@ -247,10 +248,7 @@ impl AudioShell {
         if self.radio_retry.is_stopped() {
             return;
         }
-        // Tuning in again would write over the file from its start.
-        if self.recording_path.is_some() {
-            self.stop_radio_recording(sender);
-        }
+        self.stop_radio_recording();
         let Some((delay, generation)) = self.radio_retry.schedule(Instant::now()) else {
             self.handle_mpris_command(MprisCommand::Stop, sender);
             self.notify(&i18n(
@@ -365,34 +363,33 @@ impl AudioShell {
         self.radio.emit(RadioPanelInput::RecordingChanged(true));
     }
 
-    /// Stop the in-progress recording and show a saved dialog with open actions.
-    pub(super) fn stop_radio_recording(&mut self, sender: &ComponentSender<Self>) {
+    /// End the recording, if any, and show a saved dialog with open actions.
+    /// Runs before every load: mpv would write the next stream over the file.
+    pub(super) fn stop_radio_recording(&mut self) {
         self.recording_generation = self.recording_generation.wrapping_add(1);
+        let Some(path) = self.recording_path.take() else {
+            return;
+        };
         if let Some(mpv) = &self.mpv {
             mpv.set_stream_record("");
         }
         self.radio.emit(RadioPanelInput::RecordingChanged(false));
-        let Some(path) = self.recording_path.take() else {
-            return;
-        };
         let parent = self.window().map(|window| window.downgrade());
-        let input = sender.input_sender().clone();
-        glib::timeout_add_local_once(std::time::Duration::from_millis(750), move || {
-            spawn_blocking_result(
-                move || {
-                    let has_content = recording_file_has_content(&path);
-                    (path, has_content)
-                },
-                move |(path, has_content)| {
-                    if !has_content {
-                        let _ =
-                            input.send(AudioShellInput::Notify(i18n("Recording was not saved")));
-                    } else if let Some(parent) = parent.as_ref().and_then(glib::WeakRef::upgrade) {
-                        present_recording_saved_dialog(&parent, path);
-                    }
-                },
-            );
-        });
+        let notice = self.notice.clone();
+        spawn_blocking_result(
+            move || {
+                wait_until_written(&path);
+                let has_content = recording_file_has_content(&path);
+                (path, has_content)
+            },
+            move |(path, has_content)| {
+                if !has_content {
+                    notice.show(&i18n("Recording was not saved"));
+                } else if let Some(parent) = parent.as_ref().and_then(glib::WeakRef::upgrade) {
+                    present_recording_saved_dialog(&parent, path);
+                }
+            },
+        );
     }
 
     /// Resolve a podcast-panel intent: fetch the feed off-thread → enter podcast
@@ -553,6 +550,35 @@ fn recording_saved_paths(path: &Path) -> RecordingSavedPaths {
             .parent()
             .map_or_default(|folder| folder.to_string_lossy().into_owned()),
     }
+}
+
+/// mpv's network timeout: how long a stalled station keeps its file open.
+const RECORDING_CLOSE_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// mpv writes the last 256 KiB and closes the file only when the station's
+/// reader wakes, which a stalled station delays.
+fn wait_until_written(path: &Path) {
+    let deadline = Instant::now() + RECORDING_CLOSE_TIMEOUT;
+    while is_open_here(path) && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+/// Whether this process, mpv included, has the file at `path` open.
+pub(super) fn is_open_here(path: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let identity = |path: &Path| {
+        std::fs::metadata(path)
+            .ok()
+            .map(|metadata| (metadata.dev(), metadata.ino()))
+    };
+    let Some(file) = identity(path) else {
+        return false;
+    };
+    std::fs::read_dir("/proc/self/fd").is_ok_and(|open| {
+        open.flatten()
+            .any(|descriptor| identity(&descriptor.path()) == Some(file))
+    })
 }
 
 fn recording_file_has_content(path: &Path) -> bool {

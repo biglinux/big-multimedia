@@ -96,6 +96,7 @@ impl AudioShell {
                 }
             }
             MprisCommand::Stop => {
+                self.stop_radio_recording();
                 self.radio_retry.stop();
                 self.episode_beside_songs = false;
                 self.is_playing = false;
