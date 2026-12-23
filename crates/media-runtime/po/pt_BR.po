@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:08-0300\n"
+"POT-Creation-Date: 2026-12-23 15:51-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1014,12 +1014,19 @@ msgid "Retry"
 msgstr "Tentar de novo"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+msgid "The saved playback queue could not be read. It was kept."
+msgstr "Não foi possível ler a fila de reprodução salva. Ela foi mantida."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+msgid "Try Again"
+msgstr "Tentar de novo"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 msgid ""
-"The playback queue could not be saved or restored. Your previous saved queue "
-"was kept."
+"The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
-"Não foi possível salvar ou restaurar a fila de reprodução. A fila salva "
-"anteriormente foi preservada."
+"Não foi possível salvar a fila de reprodução. A fila salva antes foi mantida."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -1395,6 +1402,10 @@ msgstr "Comentário"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "File Info"
 msgstr "Informações do arquivo"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "No album art"
+msgstr "Sem capa do álbum"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -5745,13 +5756,17 @@ msgstr "Só as primeiras {} entradas da playlist foram carregadas."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
-msgid "{} entry was skipped because it is not a supported stream or file."
+msgid ""
+"{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
-"{} entries were skipped because they are not supported streams or files."
+"{} entries were skipped: their files were not found or their formats are not "
+"supported."
 msgstr[0] ""
-"{} entrada foi ignorada porque não é um fluxo ou arquivo compatível."
+"{} entrada foi ignorada: o arquivo não foi encontrado ou o formato não é "
+"compatível."
 msgstr[1] ""
-"{} entradas foram ignoradas porque não são fluxos ou arquivos compatíveis."
+"{} entradas foram ignoradas: os arquivos não foram encontrados ou os "
+"formatos não são compatíveis."
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -6764,10 +6779,6 @@ msgstr "Link da transmissão da rádio"
 msgid "Add"
 msgstr "Adicionar"
 
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-msgid "Try Again"
-msgstr "Tentar de novo"
-
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Mark"
 msgstr "Marcar"
@@ -6935,6 +6946,22 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "The playback queue could not be saved or restored. Your previous saved "
+#~ "queue was kept."
+#~ msgstr ""
+#~ "Não foi possível salvar ou restaurar a fila de reprodução. A fila salva "
+#~ "anteriormente foi preservada."
+
+#, rust-format
+#~ msgid "{} entry was skipped because it is not a supported stream or file."
+#~ msgid_plural ""
+#~ "{} entries were skipped because they are not supported streams or files."
+#~ msgstr[0] ""
+#~ "{} entrada foi ignorada porque não é um fluxo ou arquivo compatível."
+#~ msgstr[1] ""
+#~ "{} entradas foram ignoradas porque não são fluxos ou arquivos compatíveis."
 
 #~ msgid ""
 #~ "This needs the music library, which could not be opened. Press Retry to "

@@ -57,8 +57,8 @@ pub fn left_out_notice(truncated: bool, skipped: usize) -> Option<String> {
     if skipped > 0 {
         notice.push(
             ni18n(
-                "{} entry was skipped because it is not a supported stream or file.",
-                "{} entries were skipped because they are not supported streams or files.",
+                "{} entry was skipped: its file was not found or its format is not supported.",
+                "{} entries were skipped: their files were not found or their formats are not supported.",
                 skipped as u64,
             )
             .replace("{}", &skipped.to_string()),

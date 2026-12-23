@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:08-0300\n"
+"POT-Creation-Date: 2026-12-23 15:51-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -967,9 +967,17 @@ msgid "Retry"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+msgid "The saved playback queue could not be read. It was kept."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+msgid "Try Again"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 msgid ""
-"The playback queue could not be saved or restored. Your previous saved queue "
-"was kept."
+"The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
@@ -1324,6 +1332,10 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "File Info"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "No album art"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
@@ -5521,9 +5533,11 @@ msgstr ""
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
 #, rust-format
-msgid "{} entry was skipped because it is not a supported stream or file."
+msgid ""
+"{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
-"{} entries were skipped because they are not supported streams or files."
+"{} entries were skipped: their files were not found or their formats are not "
+"supported."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -6497,10 +6511,6 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
 msgid "Add"
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-msgid "Try Again"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
