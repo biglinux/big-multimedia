@@ -18,14 +18,6 @@ use crate::db::models::{Track, WatchFolder};
 use crate::i18n::i18n;
 use crate::library::tags::TagField;
 
-fn should_clear_tag_editor_handle(
-    editor_track_id: i64,
-    resolved_track_id: i64,
-    was_result_applied: bool,
-) -> bool {
-    editor_track_id == resolved_track_id && !was_result_applied
-}
-
 /// Messages the shell pushes into the library panel.
 #[derive(Debug)]
 pub enum LibraryPanelInput {
@@ -260,13 +252,12 @@ impl Component for LibraryPanel {
                     library_tag_editor::show_tag_editor(parent.as_ref(), &track, &sender);
             }
             LibraryPanelInput::MusicBrainzLookupResolved { track_id, metadata } => {
-                let should_clear = self.tag_editor.borrow().as_ref().is_some_and(|editor| {
-                    let editor_track_id = editor.track_id();
-                    let was_result_applied = editor.apply_musicbrainz_result(metadata);
-                    should_clear_tag_editor_handle(editor_track_id, track_id, was_result_applied)
-                });
-                if should_clear {
-                    self.tag_editor.borrow_mut().take();
+                // The answer may come after another song's editor opened.
+                let mut open = self.tag_editor.borrow_mut();
+                if let Some(editor) = open.take_if(|editor| editor.track_id() == track_id)
+                    && editor.apply_musicbrainz_result(metadata)
+                {
+                    *open = Some(editor);
                 }
             }
             LibraryPanelInput::ShowAddToPlaylistPicker { track, playlists } => {
@@ -327,17 +318,5 @@ impl LibraryPanel {
             )));
         }
         self.content.set_visible_child_name("empty");
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn stale_editor_handle_clears_on_match() {
-        assert!(should_clear_tag_editor_handle(42, 42, false));
-        assert!(!should_clear_tag_editor_handle(42, 7, false));
-        assert!(!should_clear_tag_editor_handle(42, 42, true));
     }
 }
