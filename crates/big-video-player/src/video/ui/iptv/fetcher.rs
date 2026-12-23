@@ -407,7 +407,7 @@ mod tests {
     fn secret_bearing_urls_stay_unlisted() {
         let cached = channel_urls(
             &account("Panel"),
-            "http://srv/live/ana/s3c%3Fret/7.ts",
+            "http://srv/ana/s3c%3Fret/7",
             &Keyring(Some("s3c?ret")),
         )
         .unwrap();

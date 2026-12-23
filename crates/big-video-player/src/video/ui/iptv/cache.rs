@@ -153,6 +153,11 @@ mod tests {
         assert!(!path.exists());
         write(&provider, "#EXTM3U\n");
         assert!(!path.exists(), "a running fetch wrote the list again");
+
+        admit(&provider);
+        write(&provider, "#EXTM3U\n");
+        assert!(path.exists(), "a provider added again is not cached");
+        remove(&provider);
     }
 
     #[test]

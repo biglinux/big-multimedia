@@ -127,7 +127,9 @@ impl SilenceSearch {
                         Delivery::Done(result) => {
                             live.set(false);
                             if let Err(error) = &result {
-                                log::warn!("silence search: {error:?}");
+                                // FFmpeg's own text names the video by its whole path.
+                                log::warn!("silence search failed");
+                                log::debug!("silence search: {error:?}");
                             }
                             on_done(result);
                             break;
