@@ -194,7 +194,7 @@ impl AudioShell {
                 self.tv.seek_to(pct / 100.0 * state.duration);
             }
             AudioPlaybackBarOutput::Next => {
-                self.tv_skip(true, state.receiver_id);
+                self.without_repeat_one(|shell| shell.tv_skip(true, state.receiver_id));
             }
             AudioPlaybackBarOutput::Previous => {
                 self.tv_skip(false, state.receiver_id);
@@ -221,13 +221,13 @@ impl AudioShell {
         if self.tv.switching() {
             return false;
         }
-        // The hand-over is the episode's, and only while the TV plays it.
+        // The hand-over is the loaded track's, and only while the TV plays it.
         let moved = if forward && self.holds_the_tvs() {
             self.step_forward()
         } else if forward {
             self.queue.advance().is_some()
         } else {
-            self.queue.previous().is_some()
+            self.step_backward()
         };
         if !moved {
             return false;

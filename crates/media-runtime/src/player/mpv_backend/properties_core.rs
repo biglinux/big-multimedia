@@ -306,6 +306,11 @@ impl MpvBackend {
         self.with_mpv(|m| m.get_property::<String>("file-format").unwrap_or_default())
     }
 
+    /// The loaded file played to its end, where mpv holds it.
+    pub fn is_at_end(&self) -> bool {
+        self.get_property_bool("eof-reached")
+    }
+
     pub fn get_audio_codec_name(&self) -> String {
         self.with_mpv(|m| {
             m.get_property::<String>("audio-codec-name")

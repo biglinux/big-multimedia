@@ -42,32 +42,20 @@ impl AudioShell {
             .into_iter()
             .map(|track| (track.file_path.clone(), track))
             .collect();
+        let playing_song = (!self.is_stream).then(|| self.current_file.clone());
         let mut current_changed = false;
         let mut changed = false;
-        for track in self
-            .queue
-            .tracks_mut()
-            .iter_mut()
-            .chain(
-                self.saved_music_queue
-                    .iter_mut()
-                    .flat_map(|(tracks, _)| tracks.iter_mut()),
-            )
-            .chain(
-                self.saved_podcast_queue
-                    .iter_mut()
-                    .flat_map(|(tracks, _)| tracks.iter_mut()),
-            )
-        {
+        for track in self.queued_tracks_mut() {
             if track.id == 0
                 && let Some(metadata) = tracks.get(&track.file_path)
                 && track.apply_file_metadata(metadata)
             {
                 changed = true;
-                current_changed |= !self.is_stream && track.file_path == self.current_file;
+                current_changed |= playing_song.as_ref() == Some(&track.file_path);
             }
         }
-        self.history.resolve_metadata(&tracks);
+        self.music_history.resolve_metadata(&tracks);
+        self.podcast_history.resolve_metadata(&tracks);
         if changed {
             self.commit_queue();
         }

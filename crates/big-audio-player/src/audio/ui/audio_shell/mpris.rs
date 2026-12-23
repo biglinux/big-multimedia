@@ -42,16 +42,9 @@ impl AudioShell {
                 }
                 let status = state.status;
                 let moved = if matches!(command, MprisCommand::Previous) {
-                    self.queue.previous().is_some()
+                    self.step_backward()
                 } else {
-                    // Repeat-one applies to EOF, not an explicit Next request.
-                    let repeat = self.queue.repeat();
-                    if repeat == RepeatMode::One {
-                        self.queue.set_repeat(RepeatMode::None);
-                    }
-                    let moved = self.step_forward();
-                    self.queue.set_repeat(repeat);
-                    moved
+                    self.skip_forward()
                 };
                 if moved {
                     self.play_current_as(status);
@@ -83,7 +76,11 @@ impl AudioShell {
                         self.play_current();
                     }
                 } else if let Some(mpv) = &self.mpv {
-                    if matches!(command, MprisCommand::PlayPause) {
+                    // Trim mode waits at the end of the song.
+                    if mpv.is_at_end() {
+                        mpv.seek_absolute(0.0);
+                        mpv.play();
+                    } else if matches!(command, MprisCommand::PlayPause) {
                         mpv.toggle_pause();
                     } else {
                         mpv.play();
@@ -96,8 +93,15 @@ impl AudioShell {
                 }
             }
             MprisCommand::Stop => {
+                self.stop_radio_recording();
                 self.radio_retry.stop();
-                self.episode_beside_songs = false;
+                if self.beside_queue.take().is_some() {
+                    if self.queue.is_empty() {
+                        self.current_file.clear();
+                    }
+                    self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
+                    self.sync_now_playing_card();
+                }
                 self.is_playing = false;
                 self.duration_secs = 0.0;
                 self.mpris_state.invalidate();
@@ -167,8 +171,8 @@ impl AudioShell {
             }
             MprisCommand::OpenUri(path) => {
                 self.cancel_pending_opens();
+                self.leave_podcast_mode();
                 self.snapshot_queue();
-                self.podcast_mode = false;
                 self.queue
                     .set_tracks(vec![Track::new_external_path(path.clone())]);
                 self.play_current();
@@ -216,9 +220,7 @@ impl AudioShell {
             .clone();
         let present = track_id.is_some();
         let operational = self.mpv.is_some();
-        // An episode beside the songs or a station hands over to the queue's song.
-        let song_after_outside =
-            (self.episode_beside_songs || self.is_stream) && !self.queue.is_empty();
+        let song_after_outside = self.hands_over_to_current() && !self.queue.is_empty();
         let entry_after_current = self.queue.len() > 1
             && (self.queue.shuffle()
                 || self.queue.repeat() == RepeatMode::All
@@ -246,7 +248,12 @@ impl AudioShell {
             status,
             track_id,
             position_secs: finite(*s.position.lock().unwrap_or_else(PoisonError::into_inner)),
-            duration_secs: finite(*s.duration.lock().unwrap_or_else(PoisonError::into_inner)),
+            // For a station mpv reports what it has buffered.
+            duration_secs: if self.is_stream {
+                0.0
+            } else {
+                finite(*s.duration.lock().unwrap_or_else(PoisonError::into_inner))
+            },
             volume_pct: finite(*s.volume.lock().unwrap_or_else(PoisonError::into_inner)),
             rate: *s.rate.lock().unwrap_or_else(PoisonError::into_inner),
             title,
@@ -264,7 +271,10 @@ impl AudioShell {
             },
             shuffle: self.queue.shuffle(),
             can_next: operational && can_next,
-            can_prev: operational && !self.is_stream && self.queue.len() > 1,
+            can_prev: operational
+                && !self.is_stream
+                && (self.queue.len() > 1
+                    || (self.beside_queue.is_some() && !self.queue.is_empty())),
             can_play: operational
                 && (present
                     || !self.queue.is_empty()

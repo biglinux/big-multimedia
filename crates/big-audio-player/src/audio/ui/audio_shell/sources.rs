@@ -173,9 +173,10 @@ impl AudioShell {
                 if self.report_missing_engine() {
                     return;
                 }
+                self.stop_radio_recording();
                 self.radio_retry.reset();
                 self.mpris_state.invalidate();
-                self.episode_beside_songs = false;
+                self.beside_queue = None;
                 self.is_playing = true;
                 self.is_stream = true;
                 if self.tv.attached().is_none() {
@@ -184,6 +185,9 @@ impl AudioShell {
                 self.announce_now_playing(&name);
                 self.radio_station_name = name;
                 self.radio_station_icon = None;
+                // A cover still being read belongs to the song before.
+                self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
+                self.apply_resolved_art(None);
                 self.fetch_station_icon(&url, favicon, sender);
                 if let Some(mpv) = &self.mpv {
                     // Faster than real time, a live stream runs dry.
@@ -212,7 +216,7 @@ impl AudioShell {
                 self.sync_now_playing_card();
             }
             RadioPanelOutput::RecordStream => self.record_radio_stream(sender),
-            RadioPanelOutput::StopRecording => self.stop_radio_recording(sender),
+            RadioPanelOutput::StopRecording => self.stop_radio_recording(),
         }
     }
 
@@ -247,10 +251,7 @@ impl AudioShell {
         if self.radio_retry.is_stopped() {
             return;
         }
-        // Tuning in again would write over the file from its start.
-        if self.recording_path.is_some() {
-            self.stop_radio_recording(sender);
-        }
+        self.stop_radio_recording();
         let Some((delay, generation)) = self.radio_retry.schedule(Instant::now()) else {
             self.handle_mpris_command(MprisCommand::Stop, sender);
             self.notify(&i18n(
@@ -299,6 +300,9 @@ impl AudioShell {
         if self.report_missing_engine() {
             return;
         }
+        let Some(mpv) = &self.mpv else {
+            return;
+        };
         let Some(music_dir) = music_dir() else {
             self.notify(&i18n(
                 "There is no Music or home folder to save recordings in.",
@@ -314,7 +318,8 @@ impl AudioShell {
             .ok()
             .and_then(|now| now.format("%Y-%m-%d_%H-%M-%S").ok())
             .map_or_else(|| "unknown".to_string(), |s| s.to_string());
-        let filename = format!("{safe_name}_{ts}.mp3");
+        let extension = recording_extension(&mpv.get_audio_codec_name());
+        let filename = format!("{safe_name}_{ts}.{extension}");
         let path = rec_dir.join(&filename);
 
         self.recording_generation = self.recording_generation.wrapping_add(1);
@@ -340,6 +345,7 @@ impl AudioShell {
         source: &str,
         path: PathBuf,
         result: Result<(), String>,
+        sender: &ComponentSender<Self>,
     ) {
         if generation != self.recording_generation || !self.is_stream || source != self.current_file
         {
@@ -359,40 +365,57 @@ impl AudioShell {
             return;
         };
         mpv.set_stream_record(record_path);
-        let filename = path.file_name().unwrap_or_default().to_string_lossy();
-        self.notify(&format!("{}: {filename}", i18n("Recording to")));
-        self.recording_path = Some(path);
+        self.notify(&recording_notice(&path));
+        self.recording_path = Some(path.clone());
         self.radio.emit(RadioPanelInput::RecordingChanged(true));
-    }
-
-    /// Stop the in-progress recording and show a saved dialog with open actions.
-    pub(super) fn stop_radio_recording(&mut self, sender: &ComponentSender<Self>) {
-        self.recording_generation = self.recording_generation.wrapping_add(1);
-        if let Some(mpv) = &self.mpv {
-            mpv.set_stream_record("");
-        }
-        self.radio.emit(RadioPanelInput::RecordingChanged(false));
-        let Some(path) = self.recording_path.take() else {
-            return;
-        };
-        let parent = self.window().map(|window| window.downgrade());
         let input = sender.input_sender().clone();
-        glib::timeout_add_local_once(std::time::Duration::from_millis(750), move || {
+        glib::timeout_add_local_once(RECORDING_START_TIMEOUT, move || {
             spawn_blocking_result(
-                move || {
-                    let has_content = recording_file_has_content(&path);
-                    (path, has_content)
-                },
-                move |(path, has_content)| {
-                    if !has_content {
-                        let _ =
-                            input.send(AudioShellInput::Notify(i18n("Recording was not saved")));
-                    } else if let Some(parent) = parent.as_ref().and_then(glib::WeakRef::upgrade) {
-                        present_recording_saved_dialog(&parent, path);
+                move || is_open_here(&path),
+                move |under_way| {
+                    if !under_way {
+                        let _ = input.send(AudioShellInput::RadioRecordingFailed { generation });
                     }
                 },
             );
         });
+    }
+
+    /// mpv could not write the recording `generation`; one that ended since
+    /// already said how it went.
+    pub(super) fn radio_recording_failed(&mut self, generation: u64) {
+        if generation == self.recording_generation {
+            self.stop_radio_recording();
+        }
+    }
+
+    /// End the recording, if any, and show a saved dialog with open actions.
+    /// Runs before every load: mpv would write the next stream over the file.
+    pub(super) fn stop_radio_recording(&mut self) {
+        self.recording_generation = self.recording_generation.wrapping_add(1);
+        let Some(path) = self.recording_path.take() else {
+            return;
+        };
+        if let Some(mpv) = &self.mpv {
+            mpv.set_stream_record("");
+        }
+        self.radio.emit(RadioPanelInput::RecordingChanged(false));
+        self.notice.withdraw(&recording_notice(&path));
+        let parent = self.window().map(|window| window.downgrade());
+        let notice = self.notice.clone();
+        spawn_blocking_result(
+            move || {
+                let saved = finish_recording(&path);
+                (path, saved)
+            },
+            move |(path, saved)| {
+                if !saved {
+                    notice.show(&i18n("Recording was not saved"));
+                } else if let Some(parent) = parent.as_ref().and_then(glib::WeakRef::upgrade) {
+                    present_recording_saved_dialog(&parent, path);
+                }
+            },
+        );
     }
 
     /// Resolve a podcast-panel intent: fetch the feed off-thread → enter podcast
@@ -492,7 +515,7 @@ impl AudioShell {
             return;
         }
         // The podcast tab shows the episode again; the music tab never had it.
-        self.episode_beside_songs = false;
+        self.beside_queue = None;
         let loaded = loaded_after_swap(&self.queue, &self.current_file);
         if !self.is_stream && loaded != LoadedAfterSwap::Keep {
             self.handle_mpris_command(MprisCommand::Stop, sender);
@@ -553,6 +576,71 @@ fn recording_saved_paths(path: &Path) -> RecordingSavedPaths {
             .parent()
             .map_or_default(|folder| folder.to_string_lossy().into_owned()),
     }
+}
+
+/// What the notice says while mpv records to `path`.
+fn recording_notice(path: &Path) -> String {
+    let filename = path.file_name().unwrap_or_default().to_string_lossy();
+    format!("{}: {filename}", i18n("Recording to"))
+}
+
+/// The file extension mpv picks a recording's container by, for a stream whose
+/// codec has this mpv name. Matroska takes the codecs without a file of their
+/// own, FLAC because its own file would have no length, and any codec when the
+/// station has not started to play.
+fn recording_extension(codec: &str) -> &'static str {
+    match codec {
+        "mp3" => "mp3",
+        "aac" => "aac",
+        "vorbis" => "ogg",
+        "opus" => "opus",
+        _ => "mka",
+    }
+}
+
+/// mpv opens the file with the first packet it records, or never. The file's
+/// size tells nothing: a low bitrate leaves it empty for over a minute.
+const RECORDING_START_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// mpv's network timeout: how long a stalled station keeps its file open.
+const RECORDING_CLOSE_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// Whether the recording at `path` holds sound, once mpv closed it; an empty
+/// file is removed. mpv writes the last 256 KiB and closes the file only when
+/// the station's reader wakes, which a stalled station delays.
+fn finish_recording(path: &Path) -> bool {
+    let deadline = Instant::now() + RECORDING_CLOSE_TIMEOUT;
+    while is_open_here(path) {
+        if Instant::now() >= deadline {
+            return recording_file_has_content(path);
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let saved = recording_file_has_content(path);
+    if !saved
+        && let Err(error) = std::fs::remove_file(path)
+        && error.kind() != std::io::ErrorKind::NotFound
+    {
+        log::warn!("cannot remove an empty recording: {error}");
+    }
+    saved
+}
+
+/// Whether this process, mpv included, has the file at `path` open.
+pub(super) fn is_open_here(path: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let identity = |path: &Path| {
+        std::fs::metadata(path)
+            .ok()
+            .map(|metadata| (metadata.dev(), metadata.ino()))
+    };
+    let Some(file) = identity(path) else {
+        return false;
+    };
+    std::fs::read_dir("/proc/self/fd").is_ok_and(|open| {
+        open.flatten()
+            .any(|descriptor| identity(&descriptor.path()) == Some(file))
+    })
 }
 
 fn recording_file_has_content(path: &Path) -> bool {
@@ -801,6 +889,21 @@ mod tests {
         assert!(recording_file_has_content(&path));
 
         fs::remove_file(&path).expect("remove recording fixture");
+    }
+
+    #[test]
+    #[cfg(not(miri))]
+    fn empty_recording_is_removed() {
+        let dir = tempfile::tempdir().unwrap();
+        let (empty, whole) = (dir.path().join("empty.mka"), dir.path().join("whole.mka"));
+        fs::write(&empty, b"").unwrap();
+        fs::write(&whole, b"audio").unwrap();
+
+        assert!(!super::finish_recording(&empty));
+        assert!(!empty.exists());
+        assert!(!super::finish_recording(&empty), "never written at all");
+        assert!(super::finish_recording(&whole));
+        assert!(whole.exists());
     }
 
     #[test]
