@@ -57,12 +57,13 @@ fn start_tree(
     });
 }
 impl AudioShell {
-    /// The writer connection; without one, says the library is still opening
-    /// unless the queue banner already states why it could not be opened.
+    /// The writer connection; without one, says why what was asked is not done.
     pub(super) fn writer(&self) -> Option<DbHandle> {
-        if self.db.is_none()
-            && self.queue_persistence.status().phase != big_media_data::deferred::Phase::Failed
-        {
+        if self.library_failed_to_open() {
+            self.notify(&i18n(
+                "This needs the music library, which could not be opened. Press Retry to try again.",
+            ));
+        } else if self.db.is_none() {
             self.notify(&i18n(
                 "The music library is still opening. Try again in a moment.",
             ));
@@ -70,14 +71,19 @@ impl AudioShell {
         self.db.clone()
     }
 
+    fn library_failed_to_open(&self) -> bool {
+        self.db.is_none()
+            && self.queue_persistence.status().phase == big_media_data::deferred::Phase::Failed
+    }
+
     pub(super) fn reader(&self) -> Option<DbHandle> {
         self.db_read.clone().or_else(|| self.writer())
     }
 
     /// For reads that `QueueRestored` repeats once the database opens: `None`
-    /// without a notice while it is still opening.
+    /// without a notice until it does.
     pub(super) fn deferred_reader(&self) -> Option<DbHandle> {
-        self.queue_ready.then(|| self.reader()).flatten()
+        self.db_read.clone().or_else(|| self.db.clone())
     }
 
     pub(super) fn rebuild_library_tree(&self, sender: &ComponentSender<Self>) {
@@ -246,14 +252,18 @@ impl AudioShell {
     /// Resolve dropped/opened paths off-thread and insert them via
     /// `DroppedResolved` (the async result can't borrow `self`): a library
     /// track as the library holds it, another file as an external track whose
-    /// tags load after it is queued.
+    /// tags load after it is queued. Without a library every file is one.
     pub(super) fn resolve_and_insert(
         &self,
         insert_pos: usize,
         paths: Vec<String>,
         sender: &ComponentSender<Self>,
     ) {
-        let Some(db) = self.writer() else {
+        let db = if self.library_failed_to_open() {
+            None
+        } else if let Some(db) = self.writer() {
+            Some(db)
+        } else {
             return;
         };
         let sender = sender.clone();
@@ -263,49 +273,65 @@ impl AudioShell {
             move |expanded| {
                 let notice = expanded.notice();
                 let files = expanded.files;
-                spawn_db_query(
-                    db,
-                    move |conn| {
-                        let mut tracks = Vec::with_capacity(files.len());
-                        for path in files {
-                            let track = queries::get_track_by_path(conn, &path)?;
-                            tracks.push(track.unwrap_or_else(|| Track::new_external_path(path)));
-                        }
-                        big_media_runtime::Result::Ok(tracks)
-                    },
-                    move |tracks| {
-                        let tracks = match tracks {
-                            Ok(tracks) => tracks,
-                            Err(error) => {
-                                log::warn!("library tracks could not be read: {error}");
-                                let _ = sender.input_sender().send(AudioShellInput::Notify(i18n(
-                                    "The library could not be read. The queue was not changed.",
-                                )));
-                                return;
-                            }
-                        };
-                        if let Some(notice) = notice {
-                            let _ = sender.input_sender().send(AudioShellInput::Notify(notice));
-                        }
-                        if tracks.is_empty() {
-                            return;
-                        }
-                        let external: Vec<String> = tracks
-                            .iter()
-                            .filter(|track| track.id == 0)
-                            .map(|track| track.file_path.clone())
-                            .collect();
-                        let queued = sender
-                            .input_sender()
-                            .send(AudioShellInput::DroppedResolved { insert_pos, tracks })
-                            .is_ok();
-                        if queued && !external.is_empty() {
-                            Self::load_external_metadata(external, &sender);
-                        }
-                    },
-                );
+                let insert = move |tracks| insert_resolved(insert_pos, tracks, notice, &sender);
+                match db {
+                    Some(db) => spawn_db_query(db, move |conn| tracks_for(conn, files), insert),
+                    None => insert(Ok(files
+                        .into_iter()
+                        .map(Track::new_external_path)
+                        .collect())),
+                }
             },
         );
+    }
+}
+
+/// The library track of each of `files`, or an external one.
+fn tracks_for(
+    conn: &rusqlite::Connection,
+    files: Vec<String>,
+) -> big_media_runtime::Result<Vec<Track>> {
+    let mut tracks = Vec::with_capacity(files.len());
+    for path in files {
+        let track = queries::get_track_by_path(conn, &path)?;
+        tracks.push(track.unwrap_or_else(|| Track::new_external_path(path)));
+    }
+    Ok(tracks)
+}
+
+fn insert_resolved(
+    insert_pos: usize,
+    tracks: big_media_runtime::Result<Vec<Track>>,
+    notice: Option<String>,
+    sender: &ComponentSender<AudioShell>,
+) {
+    let tracks = match tracks {
+        Ok(tracks) => tracks,
+        Err(error) => {
+            log::warn!("library tracks could not be read: {error}");
+            let _ = sender.input_sender().send(AudioShellInput::Notify(i18n(
+                "The library could not be read. The queue was not changed.",
+            )));
+            return;
+        }
+    };
+    if let Some(notice) = notice {
+        let _ = sender.input_sender().send(AudioShellInput::Notify(notice));
+    }
+    if tracks.is_empty() {
+        return;
+    }
+    let external: Vec<String> = tracks
+        .iter()
+        .filter(|track| track.id == 0)
+        .map(|track| track.file_path.clone())
+        .collect();
+    let queued = sender
+        .input_sender()
+        .send(AudioShellInput::DroppedResolved { insert_pos, tracks })
+        .is_ok();
+    if queued && !external.is_empty() {
+        AudioShell::load_external_metadata(external, sender);
     }
 }
 

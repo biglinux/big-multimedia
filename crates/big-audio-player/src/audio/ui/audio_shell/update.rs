@@ -10,11 +10,15 @@ impl AudioShell {
             AudioShellInput::QueueRestored(result) => {
                 let first_load = !self.queue_ready;
                 self.queue_ready = true;
+                let library_open = result.is_ok() || self.db.is_some();
                 match result {
                     Ok(restored) => self.restore_queue(restored, &sender),
                     Err(detail) => self.queue_persistence.open_failed(detail),
                 }
-                self.playlist.emit(PlaylistPanelInput::QueueRestored);
+                self.playlist
+                    .emit(PlaylistPanelInput::QueueRestored { library_open });
+                self.library
+                    .emit(LibraryPanelInput::SetLibraryOpen(library_open));
                 if first_load {
                     self.resolve_next_open(&sender);
                 }

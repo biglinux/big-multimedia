@@ -11,19 +11,7 @@ impl AudioShell {
     pub(super) fn handle_files(&mut self, out: FileBrowserOutput, sender: &ComponentSender<Self>) {
         match out {
             FileBrowserOutput::PlayFile { path, .. } => {
-                let input = sender.input_sender().clone();
-                let insert_pos = self.queue.len();
-                spawn_blocking_result(
-                    move || crate::library::metadata::read_track_metadata(&path).ok(),
-                    move |track| {
-                        if let Some(track) = track {
-                            let _ = input.send(AudioShellInput::DroppedResolved {
-                                insert_pos,
-                                tracks: vec![track],
-                            });
-                        }
-                    },
-                );
+                self.resolve_and_insert(self.queue.len(), vec![path], sender);
             }
             FileBrowserOutput::ScanFolder(path) => self.scan_folder(path, sender),
         }

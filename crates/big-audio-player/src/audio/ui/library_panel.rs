@@ -60,6 +60,8 @@ pub enum LibraryPanelInput {
     /// Whether the queue shows the first-run welcome, which then speaks for
     /// an empty library too.
     SetWelcomeShown(bool),
+    /// Whether the library database could be opened.
+    SetLibraryOpen(bool),
 }
 
 /// Intents the library panel emits for the shell to act on.
@@ -151,6 +153,8 @@ pub struct LibraryPanel {
     tree_empty: bool,
     /// The queue's first-run welcome is on screen.
     welcome_shown: bool,
+    /// The library database could not be opened.
+    failed_to_open: bool,
     /// Weak handle to the currently open tag editor, used for async lookup
     /// results.
     tag_editor: Rc<RefCell<Option<library_tag_editor::TagEditorHandle>>>,
@@ -225,6 +229,7 @@ impl Component for LibraryPanel {
             has_items: false,
             tree_empty: true,
             welcome_shown: false,
+            failed_to_open: false,
             tag_editor: Rc::new(RefCell::new(None)),
         };
         ComponentParts { model, widgets: () }
@@ -241,6 +246,10 @@ impl Component for LibraryPanel {
             }
             LibraryPanelInput::SetWelcomeShown(shown) => {
                 self.welcome_shown = shown;
+                self.show_empty();
+            }
+            LibraryPanelInput::SetLibraryOpen(open) => {
+                self.failed_to_open = !open;
                 self.show_empty();
             }
             LibraryPanelInput::SetGrouping(grouping) => {
@@ -286,8 +295,14 @@ impl LibraryPanel {
         // The welcome beside offers the folder; this column only says where
         // the songs will be.
         self.choose_folder
-            .set_visible(!self.has_items && !self.welcome_shown);
-        if self.has_items {
+            .set_visible(!self.has_items && !self.welcome_shown && !self.failed_to_open);
+        if self.failed_to_open {
+            self.empty
+                .set_title(&i18n("The Library Could Not Be Opened"));
+            self.empty.set_description(Some(&i18n(
+                "Press Retry to try again. Your music files are not affected.",
+            )));
+        } else if self.has_items {
             self.empty.set_title(&i18n("No Songs Match"));
             // The date filter hides songs too, and new words alone would not
             // bring them back.
