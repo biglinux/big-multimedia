@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:32-0300\n"
+"POT-Creation-Date: 2026-12-23 17:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -123,6 +123,18 @@ msgid "Toggle Repeat"
 msgstr "リピートを切り替え"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+#, fuzzy
+#| msgid "Remove Selected Records"
+msgid "Move Selected Songs Up"
+msgstr "選択したレコードを削除"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+#, fuzzy
+#| msgid "Remove Selected Records"
+msgid "Move Selected Songs Down"
+msgstr "選択したレコードを削除"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Undo"
@@ -151,7 +163,9 @@ msgid "Music folders and the equalizer"
 msgstr "ミュージックフォルダーとイコライザー"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Shuffle, repeat and undo queue changes"
+#, fuzzy
+#| msgid "Shuffle, repeat and undo queue changes"
+msgid "Shuffle, repeat, move songs and undo queue changes"
 msgstr "シャッフル、リピート、キューの変更の取り消し"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -193,6 +207,7 @@ msgstr "なし"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Artist"
 msgstr "アーティスト"
 
@@ -206,11 +221,13 @@ msgstr "アルバムアーティスト"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Album"
 msgstr "アルバム"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -234,6 +251,30 @@ msgstr "年"
 msgid "Format"
 msgstr "フォーマット"
 
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#, fuzzy
+#| msgid "Artist"
+msgid "Unknown Artist"
+msgstr "アーティスト"
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Album"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Genre"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Year"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#, fuzzy
+#| msgid "Format"
+msgid "Unknown Format"
+msgstr "フォーマット"
+
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
 msgstr "曲"
@@ -255,16 +296,16 @@ msgid "Year → Album"
 msgstr "年 → アルバム"
 
 #: crates/big-audio-player/src/audio/library_query.rs
-msgid "All Tracks"
-msgstr "すべてのトラック"
-
-#: crates/big-audio-player/src/audio/library_query.rs
 #: crates/big-audio-player/src/audio/ui/library_tree.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation_tests.rs
 #: crates/ui/media/big-player-ui/src/browser_node.rs
 msgid "Various Artists"
 msgstr "さまざまなアーティスト"
+
+#: crates/big-audio-player/src/audio/library_query.rs
+msgid "All Tracks"
+msgstr "すべてのトラック"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Same Volume Across Songs"
@@ -336,6 +377,16 @@ msgid "Playing a song again continues from where it stopped"
 msgstr "曲をもう一度再生すると、停止した位置から続きを再生します"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Find Covers and Lyrics Online"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"For a song without them, sends its artist, album and title to MusicBrainz "
+"and lyrics sites"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
 msgstr "タスクバーに進行状況を表示"
 
@@ -388,12 +439,12 @@ msgstr ""
 "音楽ファイルはそのまま残ります。"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "削除"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -556,12 +607,6 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
-msgid "Could not play “{file}”: it may be unsupported or corrupt."
-msgstr ""
-"「{file}」を再生できませんでした。非対応または破損している可能性があります。"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#, rust-format
 msgid ""
 "The playback engine could not start: {error}. Update or reinstall the mpv "
 "package, then reopen the player."
@@ -569,9 +614,41 @@ msgstr ""
 "再生エンジンを起動できませんでした: {error}。mpv パッケージを更新または再イン"
 "ストールしてから、プレーヤーを開き直してください。"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#, rust-format
+msgid "Could not play “{file}”: it may be unsupported or corrupt."
+msgstr ""
+"「{file}」を再生できませんでした。非対応または破損している可能性があります。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+#, fuzzy, rust-format
+#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+msgid ""
+"Could not play “{file}”: the file was moved or deleted, or its drive is not "
+"connected."
+msgstr ""
+"「{file}」を再生できませんでした。非対応または破損している可能性があります。"
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "ローカルのトラックは再生されていません"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Recording was not saved"
+msgstr "録音は保存されませんでした"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Library Scan"
+msgstr "ライブラリのスキャン"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+msgid ""
+"This needs the music library, which could not be opened. Press Retry in the "
+"main window to try again."
+msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -584,6 +661,7 @@ msgid "The library could not be read. The queue was not changed."
 msgstr "ライブラリを読み込めませんでした。キューは変更されていません。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The playlist could not be read safely. Check its format and permissions."
@@ -612,8 +690,10 @@ msgid "No song appears twice in the queue."
 msgstr "キューに重複している曲はありません。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-msgid "The playlist could not be saved."
-msgstr "プレイリストを保存できませんでした。"
+#, fuzzy
+#| msgid "The library could not be read. The queue was not changed."
+msgid "The tags could not be saved. The file was not changed."
+msgstr "ライブラリを読み込めませんでした。キューは変更されていません。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "Save Episode"
@@ -639,10 +719,15 @@ msgstr ""
 "このフォルダーにエピソードを保存できませんでした。フォルダーのアクセス権を確"
 "認して、再試行してください。"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-msgid "The library could not be read, so lyrics were not searched online."
-msgstr ""
-"ライブラリを読み込めなかったため、歌詞をオンラインで検索しませんでした。"
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+#, fuzzy, rust-format
+#| msgid "“{folder}” could not be read in full. Check its permissions."
+msgid "“{name}” could not be deleted. Check the permissions of its folder."
+msgid_plural ""
+"{count} files could not be deleted, such as “{name}”. Check the permissions "
+"of their folders."
+msgstr[0] ""
+"「{folder}」をすべて読み込めませんでした。アクセス権を確認してください。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -693,6 +778,7 @@ msgstr "シャッフル"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "Repeat"
 msgstr "リピート"
 
@@ -759,6 +845,13 @@ msgid "Import Playlists Folder"
 msgstr "プレイリストフォルダーをインポート"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "The video file could not be read"
+msgid "This folder could not be read to the end."
+msgstr "ビデオファイルを読み込めませんでした"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
 msgstr "選択したフォルダーの項目が多すぎます"
 
@@ -802,14 +895,98 @@ msgstr "インポート済み"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
-"The batch import limit was reached. Split the playlists into smaller imports."
+"Playlist import was not fully completed. Previously confirmed imports were "
+"kept."
 msgstr ""
-"一括インポートの上限に達しました。プレイリストを小さく分けてインポートしてく"
-"ださい。"
+"プレイリストのインポートが完全には完了しませんでした。以前に確認済みのイン"
+"ポートは保持されています。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy
+#| msgid "No songs in {count} folder"
+#| msgid_plural "No songs in {count} folders"
+msgid "No songs were found to import."
+msgstr "{count} 個のフォルダーに音楽がありません"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "Playlists imported: {playlists}. Songs in them: {songs}."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"No playlist was changed: playlists hold songs from the library, not internet "
+"addresses."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"No playlist was changed: playlists hold only songs from the library. Add "
+"their folder in Music Folders first."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid ""
+"{count} file is not in the library and was left out. Add its folder in Music "
+"Folders to include it."
+msgid_plural ""
+"{count} files are not in the library and were left out. Add their folders in "
+"Music Folders to include them."
+msgstr[0] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} internet address was left out."
+msgid_plural "{count} internet addresses were left out."
+msgstr[0] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid "The playlist could not be changed. Your previous playlist was kept."
+msgstr ""
+"プレイリストを変更できませんでした。以前のプレイリストは保持されています。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy
+#| msgid "The playlist could not be saved."
+msgid "The playlist could not be created."
+msgstr "プレイリストを保存できませんでした。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "“{name}” was saved with {count} song."
+msgid_plural "“{name}” was saved with {count} songs."
+msgstr[0] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy, rust-format
+#| msgid "This will permanently delete “{name}”."
+msgid "This song is already in “{name}”."
+msgid_plural "These songs are already in “{name}”."
+msgstr[0] "「{name}」を完全に削除します。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} song was added to “{name}”."
+msgid_plural "{count} songs were added to “{name}”."
+msgstr[0] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} song was already there."
+msgid_plural "{count} songs were already there."
+msgstr[0] ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
 msgstr "ライブラリを利用できません"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"The batch import limit was reached. Split the playlists into smaller imports."
+msgstr ""
+"一括インポートの上限に達しました。プレイリストを小さく分けてインポートしてく"
+"ださい。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many playlists for one export"
@@ -829,9 +1006,29 @@ msgid "Retry"
 msgstr "再試行"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#, fuzzy
+#| msgid ""
+#| "The playback queue could not be saved or restored. Your previous saved "
+#| "queue was kept."
+msgid "The saved playback queue could not be read. It was kept."
+msgstr ""
+"再生キューを保存または復元できませんでした。以前に保存されたキューは保持され"
+"ています。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "もう一度確認"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#, fuzzy
+#| msgid ""
+#| "The playback queue could not be saved or restored. Your previous saved "
+#| "queue was kept."
 msgid ""
-"The playback queue could not be saved or restored. Your previous saved queue "
-"was kept."
+"The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
 "再生キューを保存または復元できませんでした。以前に保存されたキューは保持され"
 "ています。"
@@ -841,11 +1038,27 @@ msgstr ""
 msgid "Retry Saving"
 msgstr "保存を再試行"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "A library scan is already running. Cancel it or wait for its result."
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid "Start a new queue?"
 msgstr ""
-"ライブラリのスキャンはすでに実行中です。キャンセルするか、結果をお待ちくださ"
-"い。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid ""
+"The queue saved before still cannot be read. Starting a new one deletes it "
+"and saves the songs queued now. Music files, playlists and ratings stay."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#, fuzzy
+#| msgid "Clear Queue"
+msgid "Start New Queue"
+msgstr "キューをクリア"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#, fuzzy
+#| msgid "The station could not be saved."
+msgid "The folder could not be added. Try again."
+msgstr "ステーションを保存できませんでした。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -856,6 +1069,18 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scanning library…"
 msgstr "ライブラリをスキャンしています…"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Show"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Scan cancelled"
+msgstr "スキャンをキャンセルしました"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Scan incomplete"
+msgstr "スキャンが完了しませんでした"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Watch folders could not be read. Previous settings were kept."
@@ -870,25 +1095,21 @@ msgid "The station could not be removed."
 msgstr "ステーションを削除できませんでした。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "The station stopped playing. Press Play to try again."
-msgstr ""
-"ステーションの再生が止まりました。もう一度試すには「再生」を押してください。"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "There is no Music or home folder to save recordings in."
 msgstr "録音を保存するミュージックフォルダーもホームフォルダーもありません。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording was not saved"
-msgstr "録音は保存されませんでした"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording to"
-msgstr "録音先"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
 msgstr "このポッドキャストには再生できるエピソードがありません。"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This folder will be scanned when the running scan ends."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "The station stopped playing. Press Play to try again."
+msgstr ""
+"ステーションの再生が止まりました。もう一度試すには「再生」を押してください。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -903,6 +1124,10 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
 msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Recording to"
+msgstr "録音先"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording Saved"
@@ -946,20 +1171,14 @@ msgid "The TV's track is no longer in the queue."
 msgstr "TV のトラックはキューにありません。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Scan cancelled"
-msgstr "スキャンをキャンセルしました"
+msgid "Playlists could not be opened. Please try again."
+msgstr "プレイリストを開けませんでした。もう一度お試しください。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Scan incomplete"
-msgstr "スキャンが完了しませんでした"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"The operation was incomplete. Imported tracks were kept; check the folder "
-"and try again."
-msgstr ""
-"操作が完了しませんでした。インポート済みのトラックは保持されています。フォル"
-"ダーを確認して再試行してください。"
+#, fuzzy
+#| msgid "This podcast has no episodes to play."
+msgid "This playlist has no songs yet."
+msgstr "このポッドキャストには再生できるエピソードがありません。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -968,29 +1187,6 @@ msgid ""
 msgstr ""
 "ライブラリを読み取れませんでした。以前の結果は保持されています。もう一度検索"
 "してください。"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "The playlist could not be changed. Your previous playlist was kept."
-msgstr ""
-"プレイリストを変更できませんでした。以前のプレイリストは保持されています。"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Playlists could not be opened. Please try again."
-msgstr "プレイリストを開けませんでした。もう一度お試しください。"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "{count} 件のトラックをインポートしました"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"Playlist import was not fully completed. Previously confirmed imports were "
-"kept."
-msgstr ""
-"プレイリストのインポートが完全には完了しませんでした。以前に確認済みのイン"
-"ポートは保持されています。"
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -1063,6 +1259,12 @@ msgstr ""
 "まで保持されます。"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#, fuzzy
+#| msgid "The station could not be removed."
+msgid "The folder could not be removed. Try again."
+msgstr "ステーションを削除できませんでした。"
+
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
 msgstr "フォルダーはまだ追加されていません"
 
@@ -1070,10 +1272,6 @@ msgstr "フォルダーはまだ追加されていません"
 msgid "Click the button below to add your first music folder"
 msgstr ""
 "下のボタンをクリックして、最初のミュージックフォルダーを追加してください"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Removal requested. Reopen this list after the operation finishes."
-msgstr "削除を要求しました。操作の完了後にこのリストを開き直してください。"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Add Folder"
@@ -1140,6 +1338,17 @@ msgid "Choose Folder…"
 msgstr "フォルダーを選択…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, fuzzy
+#| msgid "The music library could not be opened: {}"
+msgid "The Library Could Not Be Opened"
+msgstr "ミュージックライブラリを開けませんでした: {}"
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Press Retry to try again. Your music files are not affected."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
 msgstr "一致する曲はありません"
 
@@ -1174,8 +1383,17 @@ msgid "Track Info"
 msgstr "トラック情報"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a number, such as 3, or 3/12"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Title"
 msgstr "タイトル"
 
@@ -1197,17 +1415,36 @@ msgid "File Info"
 msgstr "ファイル情報"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "Album art"
+msgid "No album art"
+msgstr "アルバムアート"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Metadata"
 msgstr "メタデータ"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "The video file could not be read"
+msgid "The tags of this file could not be read."
+msgstr "ビデオファイルを読み込めませんでした"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
 msgstr "MusicBrainz から取得"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Searching…"
 msgstr "検索しています…"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "Playlists could not be opened. Please try again."
+msgid "MusicBrainz could not be reached. Try Again"
+msgstr "プレイリストを開けませんでした。もう一度お試しください。"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -1344,6 +1581,10 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "左側でポッドキャストを選ぶと、そのエピソードがキューに追加されます。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "You can still open files and listen to radio and podcasts."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
 msgstr "すべて再生"
 
@@ -1354,6 +1595,19 @@ msgstr "またはこのウィンドウに音楽をドラッグしてください
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Choose a Song from the Library"
 msgstr "ライブラリから曲を選んでください"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Open Files…"
+msgstr "ファイルを開く…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Open Audio Files"
+msgstr "オーディオファイルを開く"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Audio Files"
+msgstr "オーディオファイル"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #, rust-format
@@ -1388,19 +1642,6 @@ msgstr ""
 "ファイルを開いてすぐに聴くこともできます。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files…"
-msgstr "ファイルを開く…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Audio Files"
-msgstr "オーディオファイルを開く"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Audio Files"
-msgstr "オーディオファイル"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listen to Radio"
 msgstr "ラジオを聴く"
 
@@ -1418,12 +1659,6 @@ msgstr "エピソードをダウンロード…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
-#, rust-format
-msgid "{} of 5 stars"
-msgstr "5 つ星中 {}"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rating"
 msgstr "評価"
@@ -1431,6 +1666,18 @@ msgstr "評価"
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Edit / Convert…"
 msgstr "編集 / 変換…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Remove {station}"
+msgid "Remove Rating"
+msgstr "{station} を削除"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#, rust-format
+msgid "{} of 5 stars"
+msgstr "5 つ星中 {}"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete Permanently"
@@ -1441,6 +1688,12 @@ msgid "Skip trash: cannot be undone"
 msgstr "ゴミ箱を経由せず削除します。元に戻せません"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "Move to Trash"
+msgstr "ゴミ箱に移動"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
 msgstr "ストレージから削除"
 
@@ -1449,8 +1702,26 @@ msgid "Move this file to the trash?"
 msgstr "このファイルをゴミ箱に移動しますか?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Delete Permanently"
+msgid "Delete this file permanently?"
+msgstr "完全に削除"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "これらのファイルをゴミ箱に移動しますか?"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Delete Permanently"
+msgid "Delete these files permanently?"
+msgstr "完全に削除"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#, fuzzy
+#| msgid "A file with that name already exists"
+msgid "A playlist with this name already exists"
+msgstr "同じ名前のファイルがすでに存在します"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1554,6 +1825,7 @@ msgid "Loading episodes…"
 msgstr "エピソードを読み込み中…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "読み込み中…"
@@ -1561,6 +1833,51 @@ msgstr "読み込み中…"
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Drop to Play"
 msgstr "ドロップして再生"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid ""
+"This folder was not found. If it is on a drive, connect it and scan again."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "You do not have permission to read this folder."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "The playlist could not be saved."
+msgid "The player could not read this file."
+msgstr "プレイリストを保存できませんでした。"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "The station could not be saved."
+msgid "“{name}” could not be scanned."
+msgstr "ステーションを保存できませんでした。"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, rust-format
+msgid "“{name}” and {count} other could not be scanned."
+msgid_plural "“{name}” and {count} others could not be scanned."
+msgstr[0] ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Songs already in the library were kept."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "No Channels"
+msgid "Not scanned"
+msgstr "チャンネルなし"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "We Found {count} Song"
+#| msgid_plural "We Found {count} Songs"
+msgid "And {count} more"
+msgid_plural "And {count} more"
+msgstr[0] "{count} 曲が見つかりました"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -1575,13 +1892,22 @@ msgid "Examined"
 msgstr "確認済み"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Updated"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "スキップ"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid ""
+#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
+#| "and never deletes media files."
 msgid ""
-"You can keep using the player. Cancelling keeps earlier confirmed imports "
-"and never deletes media files."
+"You can close this window and keep using the player: the scan goes on. Scan "
+"Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
+"imports and never deletes media files."
 msgstr ""
 "プレーヤーはそのまま使えます。キャンセルしても、以前に確認済みのインポートは"
 "保持され、メディアファイルが削除されることはありません。"
@@ -1589,6 +1915,12 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "スキャンをキャンセル"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "{current} of {total}"
+msgid "{done} of {total}"
+msgstr "{current} / {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -1613,11 +1945,15 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "キャンセルを要求しました。現在の安全なステップを完了しています…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Library Scan"
-msgstr "ライブラリのスキャン"
+#, fuzzy
+#| msgid "Looking for TVs…"
+msgid "Looking for songs…"
+msgstr "テレビを探しています…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Playing"
 msgstr "再生中"
 
@@ -1682,6 +2018,12 @@ msgid "records need review"
 msgstr "件のレコードが要確認"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"The playback queue has changes that are not saved yet, so nothing was "
+"removed. Try again once they are saved."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
 msgstr "削除する見つからないレコードを選択してください。"
 
@@ -1697,6 +2039,12 @@ msgstr ""
 "評価と保存済みプレイリストへのリンクが削除されます。メディアファイルは削除さ"
 "れません。ファイルが復元された場合やレコードが変更された場合は、選択全体が"
 "キャンセルされます。"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#, rust-format
+msgid "{count} selected song is in the playback queue."
+msgid_plural "{count} selected songs are in the playback queue."
+msgstr[0] ""
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -1727,7 +2075,14 @@ msgstr "選択"
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "リモートまたは非対応の場所のため、ここでは削除できません"
 
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#, fuzzy
+#| msgid "Sleep timer: playback paused"
+msgid "In the playback queue"
+msgstr "スリープタイマー: 再生を一時停止しました"
+
 #: crates/big-video-player/src/lib.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "Big Video Player"
@@ -2088,6 +2443,8 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "最小化、最大化、閉じるボタンのサイズも変更します"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Sharpness"
 msgstr "シャープネス"
 
@@ -2105,6 +2462,8 @@ msgid "Too much draws bright outlines around edges"
 msgstr "強すぎると輪郭の周りに明るい縁が出ます"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Smooth Gradients"
 msgstr "グラデーションをなめらかに"
 
@@ -2268,6 +2627,10 @@ msgid_plural "{} channels"
 msgstr[0] "{} 個のチャンネル"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
+msgid "Favorites"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "Ungrouped"
 msgstr "グループなし"
@@ -2289,22 +2652,40 @@ msgid "Search channels"
 msgstr "チャンネルを検索"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid ""
+#| "Some provider passwords are kept only until the player closes because "
+#| "your keyring could not be reached. Unlock your keyring, then reload the "
+#| "channels."
 msgid ""
-"Some provider passwords are kept only until the player closes because your "
-"keyring could not be reached. Unlock your keyring, then reload the channels."
+"Some provider passwords are still in a plain text file. Unlock your keyring, "
+"then reload the channels."
 msgstr ""
 "キーリングにアクセスできなかったため、一部のプロバイダーのパスワードはプレー"
 "ヤーを閉じるまでしか保持されません。キーリングのロックを解除してから、チャン"
 "ネルを再読み込みしてください。"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "Showing cached channels, updating…"
+msgstr "キャッシュ済みのチャンネルを表示しています — 更新中…"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid "Reloading channels…"
+msgid "Opening the channel…"
+msgstr "チャンネルを再読み込みしています…"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid ""
+"Your list of providers could not be read, and providers you add now will not "
+"be saved. Repair or delete the file iptv-providers.toml, then restart the "
+"player."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
 msgstr ""
 "プロバイダーが設定されていません。「管理…」をクリックして追加してください。"
-
-#: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Showing cached channels, updating…"
-msgstr "キャッシュ済みのチャンネルを表示しています — 更新中…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Reloading channels…"
@@ -2320,9 +2701,15 @@ msgid "Showing the first {} channels; the list has more."
 msgstr "先頭の {} チャンネルを表示しています。リストには続きがあります。"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid ""
-"Could not reach the provider. Check the address and your connection; a saved "
-"list stays on screen."
+msgid "The channels below are from an earlier list."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid ""
+#| "Could not reach the provider. Check the address and your connection; a "
+#| "saved list stays on screen."
+msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
 "プロバイダーに接続できませんでした。アドレスとネットワーク接続を確認してくだ"
 "さい。保存済みのリストは画面に残ります。"
@@ -2420,6 +2807,12 @@ msgstr ""
 "から、このウィンドウを閉じて再試行してください。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The server address holds a username and password, saved in a plain text "
+"file. This program cannot keep them in your keyring."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
 msgstr "編集"
 
@@ -2429,12 +2822,29 @@ msgid "Remove"
 msgstr "削除"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#, rust-format
+msgid "Remove “{provider}”?"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Its address and saved password are deleted too. To use it again, you will "
+"need to type them."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
 msgstr "IPTV プロバイダー"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Saving the password in your keyring…"
 msgstr "パスワードをキーリングに保存しています…"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Your keyring cannot hold an address or password this long, so nothing was "
+"saved."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -2510,6 +2920,32 @@ msgstr "User-Agent"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Referer"
 msgstr "Referer"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The address still shows *** in place of the username and password. Type the "
+"whole address again."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type a name for this provider."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#, fuzzy
+#| msgid "Try other words in the filter."
+msgid "Type the path of the M3U file."
+msgstr "フィルターに別の語句を入力してみてください。"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type a full web address, starting with http:// or https://."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"This program cannot keep a username and password written in the server "
+"address. Take them out, then save."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -2793,6 +3229,12 @@ msgid "The screenshot was not saved: {error}"
 msgstr "スクリーンショットは保存されませんでした: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
+#, fuzzy
+#| msgid "Open a video to take a screenshot"
+msgid "Open a video to go to a time in it"
+msgstr "スクリーンショットを撮るにはビデオを開いてください"
+
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
 msgstr "H:MM:SS、M:SS、または秒数で入力してください。"
 
@@ -3074,9 +3516,13 @@ msgid "mpv Options"
 msgstr "mpv オプション"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
+#, fuzzy
+#| msgid ""
+#| "Extra key=value options, separated by commas. They take effect after "
+#| "reopening the player."
 msgid ""
-"Extra key=value options, separated by commas. They take effect after "
-"reopening the player."
+"Extra key=value options, separated by commas. Put a value that has a comma "
+"between quotes. They take effect after reopening the player."
 msgstr ""
 "key=value 形式の追加オプションをカンマ区切りで入力します。プレーヤーを開き直"
 "すと有効になります。"
@@ -3435,12 +3881,18 @@ msgstr ""
 "ます"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Click when you hear the line"
-msgstr "セリフが聞こえたらクリック"
+#, fuzzy
+#| msgid "Open Subtitles Next to the Video"
+msgid "No subtitles are shown on this video"
+msgstr "ビデオと同じ場所にある字幕を開く"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
 msgstr "まず Space キーを押してビデオを再生してください"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr "セリフが聞こえたらクリック"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Fix It by the Speech"
@@ -3461,6 +3913,10 @@ msgstr "字幕がセリフより先に出る"
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Repeat the Last Line Now"
 msgstr "直前のセリフを今すぐ再表示"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "No line was found close to this point"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -3632,11 +4088,6 @@ msgid "Rename…"
 msgstr "名前を変更…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to Trash"
-msgstr "ゴミ箱に移動"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove From Playlist"
 msgstr "プレイリストから削除"
@@ -3768,6 +4219,13 @@ msgstr ""
 "見つかった {total} 件のファイルのうち {shown} 件を表示しています。サブフォル"
 "ダーで絞り込むことをおすすめします。"
 
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+#, fuzzy
+#| msgid "No songs in {count} folder"
+#| msgid_plural "No songs in {count} folders"
+msgid "No videos in this folder"
+msgstr "{count} 個のフォルダーに音楽がありません"
+
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
 msgid "{} selected"
@@ -3813,8 +4271,9 @@ msgid_plural "Could not move {failed} of {total} files"
 msgstr[0] "{total} 個中 {failed} 個のファイルを移動できませんでした"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Home folder"
-msgstr "ホームフォルダー"
+#: crates/media-runtime/src/media/playlist_scan/display.rs
+msgid "Home"
+msgstr "ホーム"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Choose Folders…"
@@ -3893,6 +4352,10 @@ msgid "ends at {}"
 msgstr "{} に終了"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
+msgid "Nothing here matches the search"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
 msgstr "ビデオを検索…"
 
@@ -3901,8 +4364,10 @@ msgid "Scanning…"
 msgstr "スキャンしています…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-msgid "Previous folder"
-msgstr "前のフォルダー"
+#, fuzzy
+#| msgid "Pictures folder"
+msgid "Parent folder"
+msgstr "ピクチャフォルダー"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -3997,6 +4462,24 @@ msgid "Open Recent"
 msgstr "最近使ったファイルを開く"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Background Transparency"
+msgid "Background noise reduced"
+msgstr "背景の透明度"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Even Volume"
+msgid "Even volume"
+msgstr "音量を均一に"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy, rust-format
+#| msgid "Zoom {percent}%"
+msgid "Volume at {percent}%"
+msgstr "ズーム {percent}%"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
 msgid "{n} change"
 msgid_plural "{n} changes"
@@ -4054,6 +4537,12 @@ msgstr "音の種類: {name}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "by hand"
 msgstr "手動"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Smooth Gradients"
+msgid "Smooth Gradients off"
+msgstr "グラデーションをなめらかに"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -4168,6 +4657,12 @@ msgstr "オンラインビデオの品質"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Use This Quality"
 msgstr "この品質を使用"
+
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#, fuzzy
+#| msgid "Open a video to take a screenshot"
+msgid "Open a video to see its details"
+msgstr "スクリーンショットを撮るにはビデオを開いてください"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -4323,6 +4818,11 @@ msgid "Cuts"
 msgstr "カット"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr "保存するものが残っていません。カットがビデオ全体を覆っています。"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The saved video will have {length}: the cut alone."
 msgid_plural ""
@@ -4396,11 +4896,6 @@ msgid "The cuts marked now are replaced by the ones found."
 msgstr "現在マークされているカットは、見つかったカットに置き換えられます。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Finding silences needs the dpdfnet-native package."
-msgstr "無音部分を見つけるには dpdfnet-native パッケージが必要です。"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} silence found."
 msgid_plural "{count} silences found."
@@ -4438,6 +4933,7 @@ msgid "Delete {cut}"
 msgstr "{cut} を削除"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start"
 msgstr "開始"
 
@@ -4452,6 +4948,7 @@ msgid "Start of {cut}: one frame later"
 msgstr "{cut} の開始: 1 フレーム後へ"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "End"
 msgstr "終了"
 
@@ -4511,6 +5008,18 @@ msgid "Sound only"
 msgstr "音声のみ"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid "Undo every change to the picture and sound"
+msgid "Changes to the picture:"
+msgstr "映像と音声のすべての変更を元に戻します"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid "Analysis of the sound"
+msgid "Changes to the sound:"
+msgstr "音声の分析"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
 msgstr "含まれないもの (プレーヤー内のみ):"
 
@@ -4519,10 +5028,15 @@ msgid "Continue in Audio Converter"
 msgstr "Audio Converter で続ける"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid ""
+#| "Big Audio Converter opens with the sound to save. Converting there saves "
+#| "a new file and keeps the original, unless you turned on deleting "
+#| "originals in it. You can close it: the player keeps playing."
 msgid ""
-"Big Audio Converter opens with the sound to save. Converting there saves a "
-"new file and keeps the original, unless you turned on deleting originals in "
-"it. You can close it: the player keeps playing."
+"Big Audio Converter opens with the sound to save. Converting there keeps the "
+"original file, unless you turned on deleting originals in it. You can close "
+"it: the player keeps playing."
 msgstr ""
 "Big Audio Converter が、保存する音声を開いた状態で起動します。変換すると新し"
 "いファイルとして保存され、元のファイルは残ります。ただし、Big Audio "
@@ -4553,15 +5067,8 @@ msgid "Install Big Video Converter to save the video."
 msgstr "ビデオを保存するには Big Video Converter をインストールしてください。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Nothing is left to save: the cuts cover the whole video."
-msgstr "保存するものが残っていません。カットがビデオ全体を覆っています。"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid ""
-"Your changes go into the picture, so the video is made again: it takes "
-"longer."
+msgid "The video is made again with your changes: it takes longer."
 msgstr ""
-"変更は映像に反映されるため、ビデオを作り直します。そのぶん時間がかかります。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -4578,6 +5085,22 @@ msgstr "対象"
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Whole video"
 msgstr "ビデオ全体"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, fuzzy
+#| msgid "Picture adjusted"
+msgid "Picture stabilized"
+msgstr "映像を調整しました"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid ""
+"Big Audio Converter saves {count} separate file, unless you choose there to "
+"join the segments."
+msgid_plural ""
+"Big Audio Converter saves {count} separate files, unless you choose there to "
+"join the segments."
+msgstr[0] ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -4606,9 +5129,11 @@ msgid_plural "New video: {length}, {count} cuts joined"
 msgstr[0] "新しいビデオ: {length}、{count} 個のカットを結合"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "Sound only: {length}, {count} cut joined"
-msgid_plural "Sound only: {length}, {count} cuts joined"
+#, fuzzy, rust-format
+#| msgid "Sound only: {length}, {count} cut joined"
+#| msgid_plural "Sound only: {length}, {count} cuts joined"
+msgid "Sound only: {length}, {count} cut"
+msgid_plural "Sound only: {length}, {count} cuts"
 msgstr[0] "音声のみ: {length}、{count} 個のカットを結合"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
@@ -4662,13 +5187,23 @@ msgstr "色の解釈方法"
 msgid "Saved with the video"
 msgstr "ビデオとともに保存されます"
 
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no sound, so there are no silences to find."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr "無音部分を見つけるには dpdfnet-native パッケージが必要です。"
+
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Update dpdfnet-native to find silences."
 msgstr "無音部分を見つけるには dpdfnet-native を更新してください。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "FFmpeg reported a level that is not a number."
-msgstr "FFmpeg が数値ではないレベルを報告しました。"
+#, fuzzy
+#| msgid "The station could not be saved."
+msgid "The sound of this video could not be analyzed."
+msgstr "ステーションを保存できませんでした。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
@@ -4760,6 +5295,14 @@ msgid "Recent Files"
 msgstr "最近使ったファイル"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Put back what was just set to normal"
+msgstr "標準に戻したばかりの設定を元に戻します"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "{current} / {total}"
@@ -4771,14 +5314,6 @@ msgstr "オンライン品質"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Choose"
 msgstr "選択"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Put back what was just set to normal"
-msgstr "標準に戻したばかりの設定を元に戻します"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Shortcuts"
-msgstr "ショートカット"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
@@ -4810,6 +5345,22 @@ msgid "No Recent Files"
 msgstr "最近使ったファイルはありません"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+msgid "Could not remove the file from the recent ones. Try again."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy
+#| msgid "Remove from Queue"
+msgid "Remove From Recent"
+msgstr "キューから削除"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy
+#| msgid "Not found"
+msgid "File not found"
+msgstr "見つかりません"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
 msgstr "最近使ったファイルを検索"
 
@@ -4820,6 +5371,12 @@ msgstr "一致する最近使ったファイルはありません"
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "The screenshot took too long and was not saved"
 msgstr "スクリーンショットに時間がかかりすぎたため、保存されませんでした"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid ""
+"Could not open this address or disc. Check that it can be reached, then try "
+"again."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -4837,21 +5394,36 @@ msgstr "ゴミ箱に移動できませんでした"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
-msgid "{} file moved to trash"
-msgid_plural "{} files moved to trash"
-msgstr[0] "{} 個のファイルをゴミ箱に移動しました"
-
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, rust-format
 msgid "{} file could not be restored. Restore it from the trash."
 msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] "{} 個のファイルを復元できませんでした。ゴミ箱から復元してください。"
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#, fuzzy, rust-format
+#| msgid "Could not move {failed} of {total} file"
+#| msgid_plural "Could not move {failed} of {total} files"
+msgid "Could not move {failed} of {total} file to trash"
+msgid_plural "Could not move {failed} of {total} files to trash"
+msgstr[0] "{total} 個中 {failed} 個のファイルを移動できませんでした"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
+msgid "{} file moved to trash"
+msgid_plural "{} files moved to trash"
+msgstr[0] "{} 個のファイルをゴミ箱に移動しました"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#, fuzzy
+#| msgid ""
+#| "The playback engine could not start: {error}. Check Preferences → "
+#| "Advanced → mpv Options, then reopen the player."
 msgid ""
-"The playback engine could not start: {error}. Check Settings → Advanced → "
-"mpv Options, then reopen the player."
+"The playback engine could not start. Check mpv Options in Preferences → "
+"Advanced, then reopen the player."
 msgstr ""
 "再生エンジンを起動できませんでした: {error}。設定 → 詳細設定 → mpv オプション"
 "を確認してから、プレーヤーを開き直してください。"
@@ -5057,12 +5629,22 @@ msgid "Could not reach BigNetScreen"
 msgstr "BigNetScreen に接続できませんでした"
 
 #: crates/media-runtime/src/cast/tv.rs
+#, fuzzy
+#| msgid "This TV cannot play this file."
+msgid "A TV cannot play this kind of stream."
+msgstr "このテレビではこのファイルを再生できません。"
+
+#: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
 msgstr "スマート TV (DLNA)"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Chromecast"
 msgstr "Chromecast"
+
+#: crates/media-runtime/src/cast/tv.rs
+msgid "BigNetScreen stopped answering. Choose the TV again."
+msgstr ""
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -5244,10 +5826,15 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "プレイリストの最初の {} 件のエントリーのみを読み込みました。"
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, rust-format
-msgid "{} entry was skipped because it is not a supported stream or file."
+#, fuzzy, rust-format
+#| msgid "{} entry was skipped because it is not a supported stream or file."
+#| msgid_plural ""
+#| "{} entries were skipped because they are not supported streams or files."
+msgid ""
+"{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
-"{} entries were skipped because they are not supported streams or files."
+"{} entries were skipped: their files were not found or their formats are not "
+"supported."
 msgstr[0] ""
 "{} 件のエントリーは対応しているストリームまたはファイルではないため、スキップ"
 "しました。"
@@ -5284,10 +5871,6 @@ msgstr ""
 msgid "Playlist Export"
 msgstr "プレイリストの書き出し"
 
-#: crates/media-runtime/src/media/playlist_scan/display.rs
-msgid "Home"
-msgstr "ホーム"
-
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Seek Forward 5 s"
 msgstr "5 秒先へシーク"
@@ -5317,6 +5900,12 @@ msgstr ""
 "オーディオ出力で音声を開始できませんでした。スピーカーまたはヘッドホンが接続"
 "されていることを確認するか、設定で別のオーディオ出力を選択してプレーヤーを開"
 "き直してください。"
+
+#: crates/media-runtime/src/settings/messages.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5356,6 +5945,20 @@ msgstr ""
 "ら、再試行してください。"
 
 #: crates/media-runtime/src/settings/saving.rs
+#, rust-format
+msgid ""
+"The settings file {path} could not be read, so the player uses the default "
+"settings and saves no changes. Correct or remove the file, then open the "
+"player again."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid ""
+"Episodes are still downloading, and the player waits for them to finish. "
+"Canceling deletes the unfinished files."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -5368,12 +5971,14 @@ msgid "Finishing Pending Work"
 msgstr "保留中の処理を完了しています"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep Open"
-msgstr "開いたままにする"
+#, fuzzy
+#| msgid "Cancel download"
+msgid "Cancel Downloads"
+msgstr "ダウンロードをキャンセル"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "保存を確認できていない変更があります"
+msgid "Keep Open"
+msgstr "開いたままにする"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -5383,6 +5988,10 @@ msgstr ""
 "プレーヤーを開いたままにして、保存エラーを確認して再試行できます。続行する"
 "と、保存されていないセッションの変更が破棄される場合があります。保存済みとし"
 "てマークされることはありません。"
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "保存を確認できていない変更があります"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"
@@ -5397,6 +6006,7 @@ msgid "Press the desired key combination…"
 msgstr "設定したいキーの組み合わせを押してください…"
 
 #: crates/media-runtime/src/shortcut_capture.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Waiting…"
 msgstr "待機中…"
 
@@ -5507,6 +6117,18 @@ msgid "File Information"
 msgstr "ファイル情報"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid ""
+"This file was not found. It may have been moved, renamed or deleted, or its "
+"drive may be disconnected."
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid ""
+"The format of this file could not be read. It may be damaged, or you may not "
+"have permission to open it."
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
 msgstr "コンテナー"
 
@@ -5566,6 +6188,7 @@ msgid "No sound"
 msgstr "音なし"
 
 #: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr "."
@@ -5759,16 +6382,59 @@ msgid "Use the clock buttons to copy the current playback position"
 msgstr "時計ボタンを使うと現在の再生位置をコピーできます"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start (seconds)"
-msgstr "開始 (秒)"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End (seconds)"
-msgstr "終了 (秒)"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Use current playback position"
 msgstr "現在の再生位置を使用"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid "The server did not answer. Check your connection, then try again."
+msgstr ""
+"ポッドキャストを読み込めませんでした。接続を確認して、再試行してください。"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "The TV's track is no longer in the queue."
+msgid "This file is no longer on the server."
+msgstr "TV のトラックはキューにありません。"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, rust-format
+msgid "The server refused the download ({})."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "The connection was lost before the download ended. Try again."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "The provider sent no channels."
+msgid "The server sent an empty file."
+msgstr "プロバイダーからチャンネルが送信されませんでした。"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "A file with that name already exists"
+msgid "A file with this name is already in the folder."
+msgstr "同じ名前のファイルがすでに存在します"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "There is no Music or home folder to save recordings in."
+msgid "There is no space left to save this file."
+msgstr "録音を保存するミュージックフォルダーもホームフォルダーもありません。"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid ""
+#| "The episodes could not be saved in this folder. Check its permissions and "
+#| "try again."
+msgid "The file could not be saved in this folder. Check its permissions."
+msgstr ""
+"このフォルダーにエピソードを保存できませんでした。フォルダーのアクセス権を確"
+"認して、再試行してください。"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -5783,12 +6449,12 @@ msgid "Hide downloads panel"
 msgstr "ダウンロードパネルを非表示"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
-msgstr "ダウンロードをキャンセル"
-
-#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr "キャンセル済み"
+
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancel download"
+msgstr "ダウンロードをキャンセル"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Complete"
@@ -5818,6 +6484,30 @@ msgstr "歌詞を検索しています…"
 msgid "No lyrics found"
 msgstr "歌詞が見つかりません"
 
+#: crates/ui/media/big-player-ui/src/media_list.rs
+msgid ""
+"This folder is not there any more. If it is on a drive, connect the drive."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/media_list.rs
+#, fuzzy
+#| msgid "“{folder}” could not be read in full. Check its permissions."
+msgid "This folder could not be opened. Check its permissions."
+msgstr ""
+"「{folder}」をすべて読み込めませんでした。アクセス権を確認してください。"
+
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+#, fuzzy
+#| msgid "Repeat"
+msgid "Repeat All"
+msgstr "リピート"
+
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+#, fuzzy
+#| msgid "Repeat"
+msgid "Repeat One"
+msgstr "リピート"
+
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
 msgstr "ポッドキャストを検索…"
@@ -5843,8 +6533,30 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "ポッドキャストの登録を利用できません"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Connection error; try again"
-msgstr "接続エラー — もう一度お試しください"
+#, fuzzy
+#| msgid "No Podcasts"
+msgid "No Podcasts Found"
+msgstr "ポッドキャストなし"
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, rust-format
+msgid "No podcast matches “{}”. Check the spelling or try another name."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, fuzzy
+#| msgid "Search podcasts"
+msgid "Could Not Search Podcasts"
+msgstr "ポッドキャストを検索"
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid ""
+"The podcast directory did not answer. Check your connection, then try again."
+msgstr ""
+"ポッドキャストを読み込めませんでした。接続を確認して、再試行してください。"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -6038,6 +6750,38 @@ msgstr "パゴージ"
 #: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Flashback"
 msgstr "ノスタルジア"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, rust-format
+msgid ""
+"No station in the directory matches “{}”. Check the spelling or try another "
+"name."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "The station directory has no station of this genre."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid "No episodes found"
+msgid "No Stations Found"
+msgstr "エピソードが見つかりません"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid "No radio stations"
+msgid "Could Not Load Stations"
+msgstr "ラジオ局なし"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid ""
+"The station directory did not answer. Check your connection, then try again."
+msgstr ""
+"ポッドキャストを読み込めませんでした。接続を確認して、再試行してください。"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -6297,6 +7041,63 @@ msgid ""
 msgstr ""
 "libadwaita の UI、mpv バックエンド、ハードウェアデコード、BigLinux デスクトッ"
 "プとの統合を備えた、Rust による最初のリリースです。"
+
+#~ msgid "The library could not be read, so lyrics were not searched online."
+#~ msgstr ""
+#~ "ライブラリを読み込めなかったため、歌詞をオンラインで検索しませんでした。"
+
+#~ msgid "A library scan is already running. Cancel it or wait for its result."
+#~ msgstr ""
+#~ "ライブラリのスキャンはすでに実行中です。キャンセルするか、結果をお待ちくだ"
+#~ "さい。"
+
+#~ msgid ""
+#~ "The operation was incomplete. Imported tracks were kept; check the folder "
+#~ "and try again."
+#~ msgstr ""
+#~ "操作が完了しませんでした。インポート済みのトラックは保持されています。フォ"
+#~ "ルダーを確認して再試行してください。"
+
+#, rust-format
+#~ msgid "{count} track imported"
+#~ msgid_plural "{count} tracks imported"
+#~ msgstr[0] "{count} 件のトラックをインポートしました"
+
+#~ msgid "Removal requested. Reopen this list after the operation finishes."
+#~ msgstr "削除を要求しました。操作の完了後にこのリストを開き直してください。"
+
+#~ msgid "Home folder"
+#~ msgstr "ホームフォルダー"
+
+#~ msgid "Previous folder"
+#~ msgstr "前のフォルダー"
+
+#~ msgid ""
+#~ "Your changes go into the picture, so the video is made again: it takes "
+#~ "longer."
+#~ msgstr ""
+#~ "変更は映像に反映されるため、ビデオを作り直します。そのぶん時間がかかりま"
+#~ "す。"
+
+#~ msgid "FFmpeg reported a level that is not a number."
+#~ msgstr "FFmpeg が数値ではないレベルを報告しました。"
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Settings → Advanced → "
+#~ "mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "再生エンジンを起動できませんでした: {error}。設定 → 詳細設定 → mpv オプ"
+#~ "ションを確認してから、プレーヤーを開き直してください。"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "開始 (秒)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "終了 (秒)"
+
+#~ msgid "Connection error; try again"
+#~ msgstr "接続エラー — もう一度お試しください"
 
 #~ msgid "Clearer Voice"
 #~ msgstr "声をはっきり"
@@ -6998,14 +7799,6 @@ msgstr ""
 #~ "力、オーディオ出力、カスタム mpv オプションは、プレーヤーを開き直した後に"
 #~ "反映されます。"
 
-#, rust-format
-#~ msgid ""
-#~ "The playback engine could not start: {error}. Check Preferences → "
-#~ "Advanced → mpv Options, then reopen the player."
-#~ msgstr ""
-#~ "再生エンジンを起動できませんでした: {error}。設定 → 詳細設定 → mpv オプ"
-#~ "ションを確認してから、プレーヤーを開き直してください。"
-
 #~ msgid ""
 #~ "Video could not start. Try Automatic video output in Preferences, or "
 #~ "check that mpv is installed."
@@ -7139,9 +7932,6 @@ msgstr ""
 #~ msgstr ""
 #~ "変更はこのセッションでは有効ですが、保存できませんでした。ストレージを確認"
 #~ "するか他のインスタンスを閉じてから、再試行してください。"
-
-#~ msgid "No episodes found"
-#~ msgstr "エピソードが見つかりません"
 
 #~ msgid ""
 #~ "Move existing account credentials to your desktop keyring. This does not "

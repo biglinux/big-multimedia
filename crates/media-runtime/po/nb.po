@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:32-0300\n"
+"POT-Creation-Date: 2026-12-23 17:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -123,6 +123,18 @@ msgid "Toggle Repeat"
 msgstr "Slå gjentakelse av/på"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+#, fuzzy
+#| msgid "Remove Selected Records"
+msgid "Move Selected Songs Up"
+msgstr "Fjern valgte oppføringer"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+#, fuzzy
+#| msgid "Remove Selected Records"
+msgid "Move Selected Songs Down"
+msgstr "Fjern valgte oppføringer"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Undo"
@@ -151,7 +163,9 @@ msgid "Music folders and the equalizer"
 msgstr "Musikkmapper og equalizer"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Shuffle, repeat and undo queue changes"
+#, fuzzy
+#| msgid "Shuffle, repeat and undo queue changes"
+msgid "Shuffle, repeat, move songs and undo queue changes"
 msgstr "Spill av i tilfeldig rekkefølge, gjenta og angre endringer i køen"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -193,6 +207,7 @@ msgstr "Ingen"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Artist"
 msgstr "Artist"
 
@@ -206,11 +221,13 @@ msgstr "Albumartist"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Album"
 msgstr "Album"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -234,6 +251,30 @@ msgstr "År"
 msgid "Format"
 msgstr "Format"
 
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#, fuzzy
+#| msgid "Artist"
+msgid "Unknown Artist"
+msgstr "Artist"
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Album"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Genre"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Year"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#, fuzzy
+#| msgid "Format"
+msgid "Unknown Format"
+msgstr "Format"
+
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
 msgstr "Sanger"
@@ -255,16 +296,16 @@ msgid "Year → Album"
 msgstr "År → Album"
 
 #: crates/big-audio-player/src/audio/library_query.rs
-msgid "All Tracks"
-msgstr "Alle spor"
-
-#: crates/big-audio-player/src/audio/library_query.rs
 #: crates/big-audio-player/src/audio/ui/library_tree.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation_tests.rs
 #: crates/ui/media/big-player-ui/src/browser_node.rs
 msgid "Various Artists"
 msgstr "Diverse artister"
+
+#: crates/big-audio-player/src/audio/library_query.rs
+msgid "All Tracks"
+msgstr "Alle spor"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Same Volume Across Songs"
@@ -338,6 +379,16 @@ msgid "Playing a song again continues from where it stopped"
 msgstr "Når du spiller en sang igjen, fortsetter den der den stoppet"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Find Covers and Lyrics Online"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"For a song without them, sends its artist, album and title to MusicBrainz "
+"and lyrics sites"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
 msgstr "Fremdrift på oppgavelinjen"
 
@@ -390,12 +441,12 @@ msgstr ""
 "blir der de er."
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "Slett"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -559,11 +610,6 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
-msgid "Could not play “{file}”: it may be unsupported or corrupt."
-msgstr "Kunne ikke spille av «{file}»: filen kan være ustøttet eller ødelagt."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#, rust-format
 msgid ""
 "The playback engine could not start: {error}. Update or reinstall the mpv "
 "package, then reopen the player."
@@ -571,9 +617,39 @@ msgstr ""
 "Avspillingsmotoren kunne ikke starte: {error}. Oppdater eller installer "
 "pakken mpv på nytt, og åpne deretter avspilleren igjen."
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#, rust-format
+msgid "Could not play “{file}”: it may be unsupported or corrupt."
+msgstr "Kunne ikke spille av «{file}»: filen kan være ustøttet eller ødelagt."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+#, fuzzy, rust-format
+#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+msgid ""
+"Could not play “{file}”: the file was moved or deleted, or its drive is not "
+"connected."
+msgstr "Kunne ikke spille av «{file}»: filen kan være ustøttet eller ødelagt."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "Ingen lokale spor spilles"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Recording was not saved"
+msgstr "Opptaket ble ikke lagret"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Library Scan"
+msgstr "Biblioteksskanning"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+msgid ""
+"This needs the music library, which could not be opened. Press Retry in the "
+"main window to try again."
+msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -584,6 +660,7 @@ msgid "The library could not be read. The queue was not changed."
 msgstr "Biblioteket kunne ikke leses. Køen ble ikke endret."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The playlist could not be read safely. Check its format and permissions."
@@ -611,8 +688,10 @@ msgid "No song appears twice in the queue."
 msgstr "Ingen sang forekommer to ganger i køen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-msgid "The playlist could not be saved."
-msgstr "Spillelisten kunne ikke lagres."
+#, fuzzy
+#| msgid "The library could not be read. The queue was not changed."
+msgid "The tags could not be saved. The file was not changed."
+msgstr "Biblioteket kunne ikke leses. Køen ble ikke endret."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "Save Episode"
@@ -638,11 +717,15 @@ msgstr ""
 "Episodene kunne ikke lagres i denne mappen. Sjekk tillatelsene til mappen, "
 "og prøv igjen."
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-msgid "The library could not be read, so lyrics were not searched online."
-msgstr ""
-"Biblioteket kunne ikke leses, så det ble ikke søkt etter sangtekster på "
-"nettet."
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+#, fuzzy, rust-format
+#| msgid "“{folder}” could not be read in full. Check its permissions."
+msgid "“{name}” could not be deleted. Check the permissions of its folder."
+msgid_plural ""
+"{count} files could not be deleted, such as “{name}”. Check the permissions "
+"of their folders."
+msgstr[0] "«{folder}» kunne ikke leses helt. Sjekk tillatelsene til mappen."
+msgstr[1] "«{folder}» kunne ikke leses helt. Sjekk tillatelsene til mappen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -693,6 +776,7 @@ msgstr "Tilfeldig rekkefølge"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "Repeat"
 msgstr "Gjenta"
 
@@ -759,6 +843,13 @@ msgid "Import Playlists Folder"
 msgstr "Importer spillelistemappe"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "The video file could not be read"
+msgid "This folder could not be read to the end."
+msgstr "Kunne ikke lese videofilen"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
 msgstr "For mange oppføringer i den valgte mappen"
 
@@ -802,13 +893,102 @@ msgstr "Importert"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
-"The batch import limit was reached. Split the playlists into smaller imports."
+"Playlist import was not fully completed. Previously confirmed imports were "
+"kept."
 msgstr ""
-"Grensen for samleimport er nådd. Del spillelistene opp i mindre importer."
+"Spillelisteimporten ble ikke fullført. Tidligere bekreftede importer ble "
+"beholdt."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy
+#| msgid "No songs in {count} folder"
+#| msgid_plural "No songs in {count} folders"
+msgid "No songs were found to import."
+msgstr "Ingen musikk i {count} mappe"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "Playlists imported: {playlists}. Songs in them: {songs}."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"No playlist was changed: playlists hold songs from the library, not internet "
+"addresses."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"No playlist was changed: playlists hold only songs from the library. Add "
+"their folder in Music Folders first."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid ""
+"{count} file is not in the library and was left out. Add its folder in Music "
+"Folders to include it."
+msgid_plural ""
+"{count} files are not in the library and were left out. Add their folders in "
+"Music Folders to include them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} internet address was left out."
+msgid_plural "{count} internet addresses were left out."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid "The playlist could not be changed. Your previous playlist was kept."
+msgstr "Spillelisten kunne ikke endres. Den forrige spillelisten ble beholdt."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy
+#| msgid "The playlist could not be saved."
+msgid "The playlist could not be created."
+msgstr "Spillelisten kunne ikke lagres."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "“{name}” was saved with {count} song."
+msgid_plural "“{name}” was saved with {count} songs."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy, rust-format
+#| msgid "This will permanently delete “{name}”."
+msgid "This song is already in “{name}”."
+msgid_plural "These songs are already in “{name}”."
+msgstr[0] "Dette sletter «{name}» permanent."
+msgstr[1] "Dette sletter «{name}» permanent."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} song was added to “{name}”."
+msgid_plural "{count} songs were added to “{name}”."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} song was already there."
+msgid_plural "{count} songs were already there."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
 msgstr "Biblioteket er utilgjengelig"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"The batch import limit was reached. Split the playlists into smaller imports."
+msgstr ""
+"Grensen for samleimport er nådd. Del spillelistene opp i mindre importer."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many playlists for one export"
@@ -828,9 +1008,29 @@ msgid "Retry"
 msgstr "Prøv igjen"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#, fuzzy
+#| msgid ""
+#| "The playback queue could not be saved or restored. Your previous saved "
+#| "queue was kept."
+msgid "The saved playback queue could not be read. It was kept."
+msgstr ""
+"Avspillingskøen kunne ikke lagres eller gjenopprettes. Den forrige lagrede "
+"køen ble beholdt."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "Sjekk på nytt"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#, fuzzy
+#| msgid ""
+#| "The playback queue could not be saved or restored. Your previous saved "
+#| "queue was kept."
 msgid ""
-"The playback queue could not be saved or restored. Your previous saved queue "
-"was kept."
+"The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
 "Avspillingskøen kunne ikke lagres eller gjenopprettes. Den forrige lagrede "
 "køen ble beholdt."
@@ -840,10 +1040,27 @@ msgstr ""
 msgid "Retry Saving"
 msgstr "Prøv å lagre på nytt"
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "A library scan is already running. Cancel it or wait for its result."
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid "Start a new queue?"
 msgstr ""
-"En biblioteksskanning kjører allerede. Avbryt den eller vent på resultatet."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid ""
+"The queue saved before still cannot be read. Starting a new one deletes it "
+"and saves the songs queued now. Music files, playlists and ratings stay."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#, fuzzy
+#| msgid "Clear Queue"
+msgid "Start New Queue"
+msgstr "Tøm køen"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#, fuzzy
+#| msgid "The station could not be saved."
+msgid "The folder could not be added. Try again."
+msgstr "Stasjonen kunne ikke lagres."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -854,6 +1071,18 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scanning library…"
 msgstr "Skanner bibliotek …"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Show"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Scan cancelled"
+msgstr "Skanning avbrutt"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Scan incomplete"
+msgstr "Skanning ikke fullført"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Watch folders could not be read. Previous settings were kept."
@@ -869,24 +1098,20 @@ msgid "The station could not be removed."
 msgstr "Stasjonen kunne ikke fjernes."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "The station stopped playing. Press Play to try again."
-msgstr "Stasjonen sluttet å spille. Trykk på Spill av for å prøve igjen."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "There is no Music or home folder to save recordings in."
 msgstr "Det finnes ingen Musikk-mappe eller hjemmemappe å lagre opptak i."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording was not saved"
-msgstr "Opptaket ble ikke lagret"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording to"
-msgstr "Tar opp til"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
 msgstr "Denne podkasten har ingen episoder å spille av."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This folder will be scanned when the running scan ends."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "The station stopped playing. Press Play to try again."
+msgstr "Stasjonen sluttet å spille. Trykk på Spill av for å prøve igjen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -900,6 +1125,10 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
 msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Recording to"
+msgstr "Tar opp til"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording Saved"
@@ -943,20 +1172,14 @@ msgid "The TV's track is no longer in the queue."
 msgstr "Sporet på TV-en er ikke lenger i køen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Scan cancelled"
-msgstr "Skanning avbrutt"
+msgid "Playlists could not be opened. Please try again."
+msgstr "Spillelistene kunne ikke åpnes. Prøv igjen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Scan incomplete"
-msgstr "Skanning ikke fullført"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"The operation was incomplete. Imported tracks were kept; check the folder "
-"and try again."
-msgstr ""
-"Operasjonen var ufullstendig. Importerte spor ble beholdt; sjekk mappen og "
-"prøv igjen."
+#, fuzzy
+#| msgid "This podcast has no episodes to play."
+msgid "This playlist has no songs yet."
+msgstr "Denne podkasten har ingen episoder å spille av."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -965,29 +1188,6 @@ msgid ""
 msgstr ""
 "Biblioteket kunne ikke leses. Tidligere resultater ble beholdt; prøv å søke "
 "igjen."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "The playlist could not be changed. Your previous playlist was kept."
-msgstr "Spillelisten kunne ikke endres. Den forrige spillelisten ble beholdt."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Playlists could not be opened. Please try again."
-msgstr "Spillelistene kunne ikke åpnes. Prøv igjen."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "{count} spor importert"
-msgstr[1] "{count} spor importert"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"Playlist import was not fully completed. Previously confirmed imports were "
-"kept."
-msgstr ""
-"Spillelisteimporten ble ikke fullført. Tidligere bekreftede importer ble "
-"beholdt."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -1060,17 +1260,18 @@ msgstr ""
 "utilgjengelige filer."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#, fuzzy
+#| msgid "The station could not be removed."
+msgid "The folder could not be removed. Try again."
+msgstr "Stasjonen kunne ikke fjernes."
+
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
 msgstr "Ingen mapper lagt til ennå"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Click the button below to add your first music folder"
 msgstr "Trykk på knappen nedenfor for å legge til din første musikkmappe"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Removal requested. Reopen this list after the operation finishes."
-msgstr ""
-"Fjerning er forespurt. Åpne denne listen på nytt når operasjonen er ferdig."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Add Folder"
@@ -1137,6 +1338,17 @@ msgid "Choose Folder…"
 msgstr "Velg mappe …"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, fuzzy
+#| msgid "The music library could not be opened: {}"
+msgid "The Library Could Not Be Opened"
+msgstr "Musikkbiblioteket kunne ikke åpnes: {}"
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Press Retry to try again. Your music files are not affected."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
 msgstr "Ingen sanger samsvarer"
 
@@ -1171,8 +1383,17 @@ msgid "Track Info"
 msgstr "Sporinfo"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a number, such as 3, or 3/12"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Title"
 msgstr "Tittel"
 
@@ -1194,17 +1415,36 @@ msgid "File Info"
 msgstr "Filinfo"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "Album art"
+msgid "No album art"
+msgstr "Albumbilde"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Metadata"
 msgstr "Metadata"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "The video file could not be read"
+msgid "The tags of this file could not be read."
+msgstr "Kunne ikke lese videofilen"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
 msgstr "Slå opp i MusicBrainz"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Searching…"
 msgstr "Søker …"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "Playlists could not be opened. Please try again."
+msgid "MusicBrainz could not be reached. Try Again"
+msgstr "Spillelistene kunne ikke åpnes. Prøv igjen."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -1343,6 +1583,10 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "Velg en podkast til venstre for å legge episodene i kø."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "You can still open files and listen to radio and podcasts."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
 msgstr "Spill av alle"
 
@@ -1353,6 +1597,19 @@ msgstr "Eller dra musikk inn i dette vinduet."
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Choose a Song from the Library"
 msgstr "Velg en sang fra biblioteket"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Open Files…"
+msgstr "Åpne filer …"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Open Audio Files"
+msgstr "Åpne lydfiler"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Audio Files"
+msgstr "Lydfiler"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #, rust-format
@@ -1388,19 +1645,6 @@ msgstr ""
 "åpne noen filer for å lytte nå."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files…"
-msgstr "Åpne filer …"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Audio Files"
-msgstr "Åpne lydfiler"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Audio Files"
-msgstr "Lydfiler"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listen to Radio"
 msgstr "Hør på radio"
 
@@ -1418,12 +1662,6 @@ msgstr "Last ned episoder …"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
-#, rust-format
-msgid "{} of 5 stars"
-msgstr "{} av 5 stjerner"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rating"
 msgstr "Vurdering"
@@ -1431,6 +1669,18 @@ msgstr "Vurdering"
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Edit / Convert…"
 msgstr "Rediger / konverter …"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Remove {station}"
+msgid "Remove Rating"
+msgstr "Fjern {station}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#, rust-format
+msgid "{} of 5 stars"
+msgstr "{} av 5 stjerner"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete Permanently"
@@ -1441,6 +1691,12 @@ msgid "Skip trash: cannot be undone"
 msgstr "Hopp over papirkurven – kan ikke angres"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "Move to Trash"
+msgstr "Flytt til papirkurven"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
 msgstr "Slett fra lagring"
 
@@ -1449,8 +1705,26 @@ msgid "Move this file to the trash?"
 msgstr "Flytte denne filen til papirkurven?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Delete Permanently"
+msgid "Delete this file permanently?"
+msgstr "Slett permanent"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "Flytte disse filene til papirkurven?"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Delete Permanently"
+msgid "Delete these files permanently?"
+msgstr "Slett permanent"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#, fuzzy
+#| msgid "A file with that name already exists"
+msgid "A playlist with this name already exists"
+msgstr "En fil med det navnet finnes allerede"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1555,6 +1829,7 @@ msgid "Loading episodes…"
 msgstr "Laster inn episoder …"
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "Laster inn …"
@@ -1562,6 +1837,53 @@ msgstr "Laster inn …"
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Drop to Play"
 msgstr "Slipp for å spille av"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid ""
+"This folder was not found. If it is on a drive, connect it and scan again."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "You do not have permission to read this folder."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "The playlist could not be saved."
+msgid "The player could not read this file."
+msgstr "Spillelisten kunne ikke lagres."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "The station could not be saved."
+msgid "“{name}” could not be scanned."
+msgstr "Stasjonen kunne ikke lagres."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, rust-format
+msgid "“{name}” and {count} other could not be scanned."
+msgid_plural "“{name}” and {count} others could not be scanned."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Songs already in the library were kept."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "No Channels"
+msgid "Not scanned"
+msgstr "Ingen kanaler"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "We Found {count} Song"
+#| msgid_plural "We Found {count} Songs"
+msgid "And {count} more"
+msgid_plural "And {count} more"
+msgstr[0] "Fant {count} sang"
+msgstr[1] "Fant {count} sanger"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -1576,13 +1898,22 @@ msgid "Examined"
 msgstr "Undersøkt"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Updated"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "Hoppet over"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid ""
+#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
+#| "and never deletes media files."
 msgid ""
-"You can keep using the player. Cancelling keeps earlier confirmed imports "
-"and never deletes media files."
+"You can close this window and keep using the player: the scan goes on. Scan "
+"Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
+"imports and never deletes media files."
 msgstr ""
 "Du kan fortsette å bruke avspilleren. Hvis du avbryter, beholdes tidligere "
 "bekreftede importer, og mediefiler slettes aldri."
@@ -1590,6 +1921,12 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "Avbryt skanning"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "{current} of {total}"
+msgid "{done} of {total}"
+msgstr "{current} av {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -1613,11 +1950,15 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "Avbrytelse forespurt. Fullfører det gjeldende sikre trinnet …"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Library Scan"
-msgstr "Biblioteksskanning"
+#, fuzzy
+#| msgid "Looking for TVs…"
+msgid "Looking for songs…"
+msgstr "Leter etter TV-er …"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Playing"
 msgstr "Spilles nå"
 
@@ -1682,6 +2023,12 @@ msgid "records need review"
 msgstr "oppføringer må gjennomgås"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"The playback queue has changes that are not saved yet, so nothing was "
+"removed. Try again once they are saved."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
 msgstr "Velg de manglende oppføringene du vil fjerne."
 
@@ -1697,6 +2044,13 @@ msgstr ""
 "Vurderingene og koblingene til lagrede spillelister deres blir fjernet. "
 "Mediefiler slettes ikke. En gjenopprettet fil eller endret oppføring "
 "avbryter hele utvalget."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#, rust-format
+msgid "{count} selected song is in the playback queue."
+msgid_plural "{count} selected songs are in the playback queue."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -1727,7 +2081,14 @@ msgstr "Velg"
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Ekstern eller ustøttet plassering – kan ikke fjernes her"
 
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#, fuzzy
+#| msgid "Sleep timer: playback paused"
+msgid "In the playback queue"
+msgstr "Søvntimer: avspilling satt på pause"
+
 #: crates/big-video-player/src/lib.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "Big Video Player"
@@ -2090,6 +2451,8 @@ msgstr ""
 "Endre også størrelsen på knappene for minimering, maksimering og lukking"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Sharpness"
 msgstr "Skarphet"
 
@@ -2107,6 +2470,8 @@ msgid "Too much draws bright outlines around edges"
 msgstr "For mye gir lyse konturer langs kantene"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Smooth Gradients"
 msgstr "Jevne fargeoverganger"
 
@@ -2271,6 +2636,10 @@ msgstr[0] "{} kanal"
 msgstr[1] "{} kanaler"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
+msgid "Favorites"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "Ungrouped"
 msgstr "Uten gruppe"
@@ -2292,22 +2661,40 @@ msgid "Search channels"
 msgstr "Søk i kanaler"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid ""
+#| "Some provider passwords are kept only until the player closes because "
+#| "your keyring could not be reached. Unlock your keyring, then reload the "
+#| "channels."
 msgid ""
-"Some provider passwords are kept only until the player closes because your "
-"keyring could not be reached. Unlock your keyring, then reload the channels."
+"Some provider passwords are still in a plain text file. Unlock your keyring, "
+"then reload the channels."
 msgstr ""
 "Noen leverandørpassord beholdes bare til avspilleren lukkes, fordi "
 "nøkkelringen din ikke var tilgjengelig. Lås opp nøkkelringen, og last "
 "deretter inn kanalene på nytt."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "Showing cached channels, updating…"
+msgstr "Viser mellomlagrede kanaler – oppdaterer …"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid "Reloading channels…"
+msgid "Opening the channel…"
+msgstr "Laster inn kanaler på nytt …"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid ""
+"Your list of providers could not be read, and providers you add now will not "
+"be saved. Repair or delete the file iptv-providers.toml, then restart the "
+"player."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
 msgstr ""
 "Ingen leverandører er konfigurert. Trykk på «Behandle …» for å legge til en."
-
-#: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "Showing cached channels, updating…"
-msgstr "Viser mellomlagrede kanaler – oppdaterer …"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Reloading channels…"
@@ -2323,9 +2710,15 @@ msgid "Showing the first {} channels; the list has more."
 msgstr "Viser de første {} kanalene; listen har flere."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid ""
-"Could not reach the provider. Check the address and your connection; a saved "
-"list stays on screen."
+msgid "The channels below are from an earlier list."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid ""
+#| "Could not reach the provider. Check the address and your connection; a "
+#| "saved list stays on screen."
+msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
 "Fikk ikke kontakt med leverandøren. Sjekk adressen og tilkoblingen din; en "
 "lagret liste blir stående på skjermen."
@@ -2421,6 +2814,12 @@ msgstr ""
 "deretter dette vinduet for å prøve igjen."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The server address holds a username and password, saved in a plain text "
+"file. This program cannot keep them in your keyring."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
 msgstr "Rediger"
 
@@ -2430,12 +2829,29 @@ msgid "Remove"
 msgstr "Fjern"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#, rust-format
+msgid "Remove “{provider}”?"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Its address and saved password are deleted too. To use it again, you will "
+"need to type them."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
 msgstr "IPTV-leverandør"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Saving the password in your keyring…"
 msgstr "Lagrer passordet i nøkkelringen din …"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Your keyring cannot hold an address or password this long, so nothing was "
+"saved."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -2511,6 +2927,32 @@ msgstr "User-Agent"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Referer"
 msgstr "Referer"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The address still shows *** in place of the username and password. Type the "
+"whole address again."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type a name for this provider."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#, fuzzy
+#| msgid "Try other words in the filter."
+msgid "Type the path of the M3U file."
+msgstr "Prøv andre ord i filteret."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type a full web address, starting with http:// or https://."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"This program cannot keep a username and password written in the server "
+"address. Take them out, then save."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -2794,6 +3236,12 @@ msgid "The screenshot was not saved: {error}"
 msgstr "Skjermbildet ble ikke lagret: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
+#, fuzzy
+#| msgid "Open a video to take a screenshot"
+msgid "Open a video to go to a time in it"
+msgstr "Åpne en video for å ta et skjermbilde"
+
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
 msgstr "Bruk T:MM:SS, M:SS eller sekunder."
 
@@ -3068,9 +3516,13 @@ msgid "mpv Options"
 msgstr "mpv-valg"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
+#, fuzzy
+#| msgid ""
+#| "Extra key=value options, separated by commas. They take effect after "
+#| "reopening the player."
 msgid ""
-"Extra key=value options, separated by commas. They take effect after "
-"reopening the player."
+"Extra key=value options, separated by commas. Put a value that has a comma "
+"between quotes. They take effect after reopening the player."
 msgstr ""
 "Ekstra nøkkel=verdi-valg, atskilt med komma. De trer i kraft etter at "
 "avspilleren er åpnet på nytt."
@@ -3426,12 +3878,18 @@ msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr "Dra mot Tidligere eller Senere, rull, eller bruk piltastene"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Click when you hear the line"
-msgstr "Klikk når du hører replikken"
+#, fuzzy
+#| msgid "Open Subtitles Next to the Video"
+msgid "No subtitles are shown on this video"
+msgstr "Åpne undertekster fra videoens mappe"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
 msgstr "Trykk på mellomromstasten for å spille av videoen først"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr "Klikk når du hører replikken"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Fix It by the Speech"
@@ -3452,6 +3910,10 @@ msgstr "Underteksten kommer før talen"
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Repeat the Last Line Now"
 msgstr "Gjenta siste linje nå"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "No line was found close to this point"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -3623,11 +4085,6 @@ msgid "Rename…"
 msgstr "Gi nytt navn …"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to Trash"
-msgstr "Flytt til papirkurven"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove From Playlist"
 msgstr "Fjern fra spillelisten"
@@ -3759,6 +4216,13 @@ msgstr ""
 "Viser {shown} av {total} filer som ble funnet. Vurder å filtrere etter "
 "undermappe."
 
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+#, fuzzy
+#| msgid "No songs in {count} folder"
+#| msgid_plural "No songs in {count} folders"
+msgid "No videos in this folder"
+msgstr "Ingen musikk i {count} mappe"
+
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
 msgid "{} selected"
@@ -3806,8 +4270,9 @@ msgstr[0] "Kunne ikke flytte {failed} av {total} fil"
 msgstr[1] "Kunne ikke flytte {failed} av {total} filer"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Home folder"
-msgstr "Hjemmemappe"
+#: crates/media-runtime/src/media/playlist_scan/display.rs
+msgid "Home"
+msgstr "Hjem"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Choose Folders…"
@@ -3888,6 +4353,10 @@ msgid "ends at {}"
 msgstr "slutter {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
+msgid "Nothing here matches the search"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
 msgstr "Søk i videoene dine …"
 
@@ -3896,8 +4365,10 @@ msgid "Scanning…"
 msgstr "Skanner …"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-msgid "Previous folder"
-msgstr "Forrige mappe"
+#, fuzzy
+#| msgid "Pictures folder"
+msgid "Parent folder"
+msgstr "Bilder-mappen"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -3989,6 +4460,24 @@ msgid "Open Recent"
 msgstr "Åpne nylige"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Background Transparency"
+msgid "Background noise reduced"
+msgstr "Bakgrunnens gjennomsiktighet"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Even Volume"
+msgid "Even volume"
+msgstr "Jevn lydstyrke"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy, rust-format
+#| msgid "Zoom {percent}%"
+msgid "Volume at {percent}%"
+msgstr "Zoom {percent} %"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
 msgid "{n} change"
 msgid_plural "{n} changes"
@@ -4047,6 +4536,12 @@ msgstr "Lydtype: {name}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "by hand"
 msgstr "manuelt"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Smooth Gradients"
+msgid "Smooth Gradients off"
+msgstr "Jevne fargeoverganger"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -4160,6 +4655,12 @@ msgstr "Kvalitet på nettvideo"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Use This Quality"
 msgstr "Bruk denne kvaliteten"
+
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#, fuzzy
+#| msgid "Open a video to take a screenshot"
+msgid "Open a video to see its details"
+msgstr "Åpne en video for å ta et skjermbilde"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -4314,6 +4815,11 @@ msgid "Cuts"
 msgstr "Klipp"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr "Det er ingenting igjen å lagre: klippene dekker hele videoen."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The saved video will have {length}: the cut alone."
 msgid_plural ""
@@ -4389,11 +4895,6 @@ msgid "The cuts marked now are replaced by the ones found."
 msgstr "Klippene som er merket nå, erstattes av dem som blir funnet."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Finding silences needs the dpdfnet-native package."
-msgstr "Pakken dpdfnet-native trengs for å finne stille partier."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} silence found."
 msgid_plural "{count} silences found."
@@ -4433,6 +4934,7 @@ msgid "Delete {cut}"
 msgstr "Slett {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start"
 msgstr "Start"
 
@@ -4447,6 +4949,7 @@ msgid "Start of {cut}: one frame later"
 msgstr "Starten av {cut}: ett bilde senere"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "End"
 msgstr "Slutt"
 
@@ -4507,6 +5010,18 @@ msgid "Sound only"
 msgstr "Bare lyd"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid "Undo every change to the picture and sound"
+msgid "Changes to the picture:"
+msgstr "Angre alle endringer i bilde og lyd"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid "Analysis of the sound"
+msgid "Changes to the sound:"
+msgstr "Analyse av lyden"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
 msgstr "Ikke med, bare i avspilleren:"
 
@@ -4515,10 +5030,15 @@ msgid "Continue in Audio Converter"
 msgstr "Fortsett i Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid ""
+#| "Big Audio Converter opens with the sound to save. Converting there saves "
+#| "a new file and keeps the original, unless you turned on deleting "
+#| "originals in it. You can close it: the player keeps playing."
 msgid ""
-"Big Audio Converter opens with the sound to save. Converting there saves a "
-"new file and keeps the original, unless you turned on deleting originals in "
-"it. You can close it: the player keeps playing."
+"Big Audio Converter opens with the sound to save. Converting there keeps the "
+"original file, unless you turned on deleting originals in it. You can close "
+"it: the player keeps playing."
 msgstr ""
 "Big Audio Converter åpnes med lyden som skal lagres. Konvertering der lagrer "
 "en ny fil og beholder originalen, med mindre du har slått på sletting av "
@@ -4547,16 +5067,8 @@ msgid "Install Big Video Converter to save the video."
 msgstr "Installer Big Video Converter for å lagre videoen."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Nothing is left to save: the cuts cover the whole video."
-msgstr "Det er ingenting igjen å lagre: klippene dekker hele videoen."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid ""
-"Your changes go into the picture, so the video is made again: it takes "
-"longer."
+msgid "The video is made again with your changes: it takes longer."
 msgstr ""
-"Endringene dine bakes inn i bildet, så videoen lages på nytt: det tar lengre "
-"tid."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -4573,6 +5085,23 @@ msgstr "Fra"
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Whole video"
 msgstr "Hele videoen"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, fuzzy
+#| msgid "Picture adjusted"
+msgid "Picture stabilized"
+msgstr "Bildet er justert"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid ""
+"Big Audio Converter saves {count} separate file, unless you choose there to "
+"join the segments."
+msgid_plural ""
+"Big Audio Converter saves {count} separate files, unless you choose there to "
+"join the segments."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -4602,9 +5131,11 @@ msgstr[0] "Ny video: {length}, {count} klipp satt sammen"
 msgstr[1] "Ny video: {length}, {count} klipp satt sammen"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "Sound only: {length}, {count} cut joined"
-msgid_plural "Sound only: {length}, {count} cuts joined"
+#, fuzzy, rust-format
+#| msgid "Sound only: {length}, {count} cut joined"
+#| msgid_plural "Sound only: {length}, {count} cuts joined"
+msgid "Sound only: {length}, {count} cut"
+msgid_plural "Sound only: {length}, {count} cuts"
 msgstr[0] "Bare lyd: {length}, {count} klipp satt sammen"
 msgstr[1] "Bare lyd: {length}, {count} klipp satt sammen"
 
@@ -4661,13 +5192,23 @@ msgstr "Slik tolkes fargene"
 msgid "Saved with the video"
 msgstr "Lagres med videoen"
 
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no sound, so there are no silences to find."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr "Pakken dpdfnet-native trengs for å finne stille partier."
+
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Update dpdfnet-native to find silences."
 msgstr "Oppdater dpdfnet-native for å finne stille partier."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "FFmpeg reported a level that is not a number."
-msgstr "FFmpeg rapporterte et nivå som ikke er et tall."
+#, fuzzy
+#| msgid "The station could not be saved."
+msgid "The sound of this video could not be analyzed."
+msgstr "Stasjonen kunne ikke lagres."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
@@ -4759,6 +5300,14 @@ msgid "Recent Files"
 msgstr "Nylige filer"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Put back what was just set to normal"
+msgstr "Sett tilbake det som nettopp ble satt til normalt"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Shortcuts"
+msgstr "Snarveier"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "{current} av {total}"
@@ -4770,14 +5319,6 @@ msgstr "Nettkvalitet"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Choose"
 msgstr "Velg"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Put back what was just set to normal"
-msgstr "Sett tilbake det som nettopp ble satt til normalt"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Shortcuts"
-msgstr "Snarveier"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
@@ -4809,6 +5350,22 @@ msgid "No Recent Files"
 msgstr "Ingen nylige filer"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+msgid "Could not remove the file from the recent ones. Try again."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy
+#| msgid "Remove from Queue"
+msgid "Remove From Recent"
+msgstr "Fjern fra køen"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy
+#| msgid "Not found"
+msgid "File not found"
+msgstr "Ikke funnet"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
 msgstr "Søk i nylige filer"
 
@@ -4819,6 +5376,12 @@ msgstr "Ingen nylige filer samsvarer"
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "The screenshot took too long and was not saved"
 msgstr "Skjermbildet tok for lang tid og ble ikke lagret"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid ""
+"Could not open this address or disc. Check that it can be reached, then try "
+"again."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -4835,23 +5398,39 @@ msgstr "Kunne ikke flytte til papirkurven"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
-msgid "{} file moved to trash"
-msgid_plural "{} files moved to trash"
-msgstr[0] "{} fil flyttet til papirkurven"
-msgstr[1] "{} filer flyttet til papirkurven"
-
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, rust-format
 msgid "{} file could not be restored. Restore it from the trash."
 msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] "{} fil kunne ikke gjenopprettes. Gjenopprett den fra papirkurven."
 msgstr[1] "{} filer kunne ikke gjenopprettes. Gjenopprett dem fra papirkurven."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#, fuzzy, rust-format
+#| msgid "Could not move {failed} of {total} file"
+#| msgid_plural "Could not move {failed} of {total} files"
+msgid "Could not move {failed} of {total} file to trash"
+msgid_plural "Could not move {failed} of {total} files to trash"
+msgstr[0] "Kunne ikke flytte {failed} av {total} fil"
+msgstr[1] "Kunne ikke flytte {failed} av {total} filer"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
+msgid "{} file moved to trash"
+msgid_plural "{} files moved to trash"
+msgstr[0] "{} fil flyttet til papirkurven"
+msgstr[1] "{} filer flyttet til papirkurven"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#, fuzzy
+#| msgid ""
+#| "The playback engine could not start: {error}. Check Preferences → "
+#| "Advanced → mpv Options, then reopen the player."
 msgid ""
-"The playback engine could not start: {error}. Check Settings → Advanced → "
-"mpv Options, then reopen the player."
+"The playback engine could not start. Check mpv Options in Preferences → "
+"Advanced, then reopen the player."
 msgstr ""
 "Avspillingsmotoren kunne ikke starte: {error}. Sjekk Innstillinger → "
 "Avansert → mpv-valg, og åpne deretter avspilleren igjen."
@@ -5055,12 +5634,22 @@ msgid "Could not reach BigNetScreen"
 msgstr "Kunne ikke nå BigNetScreen"
 
 #: crates/media-runtime/src/cast/tv.rs
+#, fuzzy
+#| msgid "This TV cannot play this file."
+msgid "A TV cannot play this kind of stream."
+msgstr "Denne TV-en kan ikke spille av denne filen."
+
+#: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
 msgstr "Smart-TV (DLNA)"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Chromecast"
 msgstr "Chromecast"
+
+#: crates/media-runtime/src/cast/tv.rs
+msgid "BigNetScreen stopped answering. Choose the TV again."
+msgstr ""
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -5241,10 +5830,15 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "Bare de første {} oppføringene i spillelisten ble lastet inn."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, rust-format
-msgid "{} entry was skipped because it is not a supported stream or file."
+#, fuzzy, rust-format
+#| msgid "{} entry was skipped because it is not a supported stream or file."
+#| msgid_plural ""
+#| "{} entries were skipped because they are not supported streams or files."
+msgid ""
+"{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
-"{} entries were skipped because they are not supported streams or files."
+"{} entries were skipped: their files were not found or their formats are not "
+"supported."
 msgstr[0] ""
 "{} oppføring ble hoppet over fordi den ikke er en støttet strøm eller fil."
 msgstr[1] ""
@@ -5285,10 +5879,6 @@ msgstr ""
 msgid "Playlist Export"
 msgstr "Eksport av spilleliste"
 
-#: crates/media-runtime/src/media/playlist_scan/display.rs
-msgid "Home"
-msgstr "Hjem"
-
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Seek Forward 5 s"
 msgstr "Spol fremover 5 s"
@@ -5318,6 +5908,12 @@ msgstr ""
 "Lyden kunne ikke starte på lydutgangen. Sjekk at høyttalerne eller "
 "hodetelefonene er koblet til, eller velg en annen Lydutgang i Innstillinger "
 "og åpne avspilleren på nytt."
+
+#: crates/media-runtime/src/settings/messages.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5356,6 +5952,20 @@ msgstr ""
 "diskplass, og prøv igjen."
 
 #: crates/media-runtime/src/settings/saving.rs
+#, rust-format
+msgid ""
+"The settings file {path} could not be read, so the player uses the default "
+"settings and saves no changes. Correct or remove the file, then open the "
+"player again."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid ""
+"Episodes are still downloading, and the player waits for them to finish. "
+"Canceling deletes the unfinished files."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -5368,12 +5978,14 @@ msgid "Finishing Pending Work"
 msgstr "Fullfører ventende arbeid"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep Open"
-msgstr "Hold åpen"
+#, fuzzy
+#| msgid "Cancel download"
+msgid "Cancel Downloads"
+msgstr "Avbryt nedlasting"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "Noen endringer er ikke bekreftet som lagret"
+msgid "Keep Open"
+msgstr "Hold åpen"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -5382,6 +5994,10 @@ msgid ""
 msgstr ""
 "Hold avspilleren åpen for å se lagringsfeil og prøve igjen. Hvis du "
 "fortsetter, kan ulagrede øktendringer gå tapt; de merkes ikke som lagret."
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Noen endringer er ikke bekreftet som lagret"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"
@@ -5396,6 +6012,7 @@ msgid "Press the desired key combination…"
 msgstr "Trykk ønsket tastekombinasjon …"
 
 #: crates/media-runtime/src/shortcut_capture.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Waiting…"
 msgstr "Venter …"
 
@@ -5506,6 +6123,18 @@ msgid "File Information"
 msgstr "Filinformasjon"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid ""
+"This file was not found. It may have been moved, renamed or deleted, or its "
+"drive may be disconnected."
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid ""
+"The format of this file could not be read. It may be damaged, or you may not "
+"have permission to open it."
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
 msgstr "Container"
 
@@ -5565,6 +6194,7 @@ msgid "No sound"
 msgstr "Ingen lyd"
 
 #: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr ","
@@ -5754,16 +6384,58 @@ msgid "Use the clock buttons to copy the current playback position"
 msgstr "Bruk klokkeknappene for å kopiere gjeldende avspillingsposisjon"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start (seconds)"
-msgstr "Start (sekunder)"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End (seconds)"
-msgstr "Slutt (sekunder)"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Use current playback position"
 msgstr "Bruk gjeldende avspillingsposisjon"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid "The server did not answer. Check your connection, then try again."
+msgstr "Podkasten kunne ikke lastes inn. Sjekk tilkoblingen, og prøv igjen."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "The TV's track is no longer in the queue."
+msgid "This file is no longer on the server."
+msgstr "Sporet på TV-en er ikke lenger i køen."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, rust-format
+msgid "The server refused the download ({})."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "The connection was lost before the download ended. Try again."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "The provider sent no channels."
+msgid "The server sent an empty file."
+msgstr "Leverandøren sendte ingen kanaler."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "A file with that name already exists"
+msgid "A file with this name is already in the folder."
+msgstr "En fil med det navnet finnes allerede"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "There is no Music or home folder to save recordings in."
+msgid "There is no space left to save this file."
+msgstr "Det finnes ingen Musikk-mappe eller hjemmemappe å lagre opptak i."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid ""
+#| "The episodes could not be saved in this folder. Check its permissions and "
+#| "try again."
+msgid "The file could not be saved in this folder. Check its permissions."
+msgstr ""
+"Episodene kunne ikke lagres i denne mappen. Sjekk tillatelsene til mappen, "
+"og prøv igjen."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -5778,12 +6450,12 @@ msgid "Hide downloads panel"
 msgstr "Skjul nedlastingspanelet"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
-msgstr "Avbryt nedlasting"
-
-#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr "Avbrutt"
+
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancel download"
+msgstr "Avbryt nedlasting"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Complete"
@@ -5813,6 +6485,29 @@ msgstr "Søker etter sangtekst …"
 msgid "No lyrics found"
 msgstr "Ingen sangtekst funnet"
 
+#: crates/ui/media/big-player-ui/src/media_list.rs
+msgid ""
+"This folder is not there any more. If it is on a drive, connect the drive."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/media_list.rs
+#, fuzzy
+#| msgid "“{folder}” could not be read in full. Check its permissions."
+msgid "This folder could not be opened. Check its permissions."
+msgstr "«{folder}» kunne ikke leses helt. Sjekk tillatelsene til mappen."
+
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+#, fuzzy
+#| msgid "Repeat"
+msgid "Repeat All"
+msgstr "Gjenta"
+
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+#, fuzzy
+#| msgid "Repeat"
+msgid "Repeat One"
+msgstr "Gjenta"
+
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
 msgstr "Søk etter podkaster …"
@@ -5838,8 +6533,29 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "Podkastabonnementer er utilgjengelige"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Connection error; try again"
-msgstr "Tilkoblingsfeil – prøv igjen"
+#, fuzzy
+#| msgid "No Podcasts"
+msgid "No Podcasts Found"
+msgstr "Ingen podkaster"
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, rust-format
+msgid "No podcast matches “{}”. Check the spelling or try another name."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, fuzzy
+#| msgid "Search podcasts"
+msgid "Could Not Search Podcasts"
+msgstr "Søk etter podkaster"
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid ""
+"The podcast directory did not answer. Check your connection, then try again."
+msgstr "Podkasten kunne ikke lastes inn. Sjekk tilkoblingen, og prøv igjen."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -6034,6 +6750,37 @@ msgstr "Pagode"
 #: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Flashback"
 msgstr "Flashback"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, rust-format
+msgid ""
+"No station in the directory matches “{}”. Check the spelling or try another "
+"name."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "The station directory has no station of this genre."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid "No episodes found"
+msgid "No Stations Found"
+msgstr "Ingen episoder funnet"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid "No radio stations"
+msgid "Could Not Load Stations"
+msgstr "Ingen radiostasjoner"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid ""
+"The station directory did not answer. Check your connection, then try again."
+msgstr "Podkasten kunne ikke lastes inn. Sjekk tilkoblingen, og prøv igjen."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -6291,6 +7038,67 @@ msgid ""
 msgstr ""
 "Første Rust-utgivelse med libadwaita-grensesnitt, mpv-bakende, "
 "maskinvaredekoding og integrasjon med BigLinux-skrivebordet."
+
+#~ msgid "The library could not be read, so lyrics were not searched online."
+#~ msgstr ""
+#~ "Biblioteket kunne ikke leses, så det ble ikke søkt etter sangtekster på "
+#~ "nettet."
+
+#~ msgid "A library scan is already running. Cancel it or wait for its result."
+#~ msgstr ""
+#~ "En biblioteksskanning kjører allerede. Avbryt den eller vent på "
+#~ "resultatet."
+
+#~ msgid ""
+#~ "The operation was incomplete. Imported tracks were kept; check the folder "
+#~ "and try again."
+#~ msgstr ""
+#~ "Operasjonen var ufullstendig. Importerte spor ble beholdt; sjekk mappen "
+#~ "og prøv igjen."
+
+#, rust-format
+#~ msgid "{count} track imported"
+#~ msgid_plural "{count} tracks imported"
+#~ msgstr[0] "{count} spor importert"
+#~ msgstr[1] "{count} spor importert"
+
+#~ msgid "Removal requested. Reopen this list after the operation finishes."
+#~ msgstr ""
+#~ "Fjerning er forespurt. Åpne denne listen på nytt når operasjonen er "
+#~ "ferdig."
+
+#~ msgid "Home folder"
+#~ msgstr "Hjemmemappe"
+
+#~ msgid "Previous folder"
+#~ msgstr "Forrige mappe"
+
+#~ msgid ""
+#~ "Your changes go into the picture, so the video is made again: it takes "
+#~ "longer."
+#~ msgstr ""
+#~ "Endringene dine bakes inn i bildet, så videoen lages på nytt: det tar "
+#~ "lengre tid."
+
+#~ msgid "FFmpeg reported a level that is not a number."
+#~ msgstr "FFmpeg rapporterte et nivå som ikke er et tall."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Settings → Advanced → "
+#~ "mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "Avspillingsmotoren kunne ikke starte: {error}. Sjekk Innstillinger → "
+#~ "Avansert → mpv-valg, og åpne deretter avspilleren igjen."
+
+#~ msgid "Start (seconds)"
+#~ msgstr "Start (sekunder)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "Slutt (sekunder)"
+
+#~ msgid "Connection error; try again"
+#~ msgstr "Tilkoblingsfeil – prøv igjen"
 
 #~ msgid "Clearer Voice"
 #~ msgstr "Tydeligere stemme"
@@ -6987,14 +7795,6 @@ msgstr ""
 #~ "egendefinerte mpv-valgene trer i kraft etter at avspilleren er åpnet på "
 #~ "nytt."
 
-#, rust-format
-#~ msgid ""
-#~ "The playback engine could not start: {error}. Check Preferences → "
-#~ "Advanced → mpv Options, then reopen the player."
-#~ msgstr ""
-#~ "Avspillingsmotoren kunne ikke starte: {error}. Sjekk Innstillinger → "
-#~ "Avansert → mpv-valg, og åpne deretter avspilleren igjen."
-
 #~ msgid ""
 #~ "Video could not start. Try Automatic video output in Preferences, or "
 #~ "check that mpv is installed."
@@ -7127,9 +7927,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Endringene fungerer i denne økten, men kunne ikke lagres. Sjekk lagringen "
 #~ "eller lukk andre forekomster, og prøv igjen."
-
-#~ msgid "No episodes found"
-#~ msgstr "Ingen episoder funnet"
 
 #, fuzzy
 #~ msgid "pixelformat"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:32-0300\n"
+"POT-Creation-Date: 2026-12-23 17:16-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -124,6 +124,18 @@ msgid "Toggle Repeat"
 msgstr "החלפת מצב חזרה"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
+#, fuzzy
+#| msgid "Remove Selected Records"
+msgid "Move Selected Songs Up"
+msgstr "הסרת הרשומות שנבחרו"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
+#, fuzzy
+#| msgid "Remove Selected Records"
+msgid "Move Selected Songs Down"
+msgstr "הסרת הרשומות שנבחרו"
+
+#: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Undo"
@@ -152,7 +164,9 @@ msgid "Music folders and the equalizer"
 msgstr "תיקיות מוזיקה ואקולייזר"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-msgid "Shuffle, repeat and undo queue changes"
+#, fuzzy
+#| msgid "Shuffle, repeat and undo queue changes"
+msgid "Shuffle, repeat, move songs and undo queue changes"
 msgstr "ערבוב, חזרה וביטול שינויים בתור"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
@@ -194,6 +208,7 @@ msgstr "ללא"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Artist"
 msgstr "אמן"
 
@@ -207,11 +222,13 @@ msgstr "אמן האלבום"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Album"
 msgstr "אלבום"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -235,6 +252,30 @@ msgstr "שנה"
 msgid "Format"
 msgstr "פורמט"
 
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#, fuzzy
+#| msgid "Artist"
+msgid "Unknown Artist"
+msgstr "אמן"
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Album"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Genre"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Year"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#, fuzzy
+#| msgid "Format"
+msgid "Unknown Format"
+msgstr "פורמט"
+
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
 msgstr "שירים"
@@ -256,16 +297,16 @@ msgid "Year → Album"
 msgstr "שנה ← אלבום"
 
 #: crates/big-audio-player/src/audio/library_query.rs
-msgid "All Tracks"
-msgstr "כל הרצועות"
-
-#: crates/big-audio-player/src/audio/library_query.rs
 #: crates/big-audio-player/src/audio/ui/library_tree.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation_tests.rs
 #: crates/ui/media/big-player-ui/src/browser_node.rs
 msgid "Various Artists"
 msgstr "אמנים שונים"
+
+#: crates/big-audio-player/src/audio/library_query.rs
+msgid "All Tracks"
+msgstr "כל הרצועות"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Same Volume Across Songs"
@@ -337,6 +378,16 @@ msgid "Playing a song again continues from where it stopped"
 msgstr "ניגון חוזר של שיר ממשיך מהמקום שבו הוא נעצר"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Find Covers and Lyrics Online"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"For a song without them, sends its artist, album and title to MusicBrainz "
+"and lyrics sites"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
 msgstr "התקדמות בשורת המשימות"
 
@@ -388,12 +439,12 @@ msgstr ""
 "בחרו מה יימחק. הנגן ייסגר וייפתח מחדש. קובצי המוזיקה שלכם יישארו במקומם."
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "מחיקה"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -554,11 +605,6 @@ msgstr "לא ניתן היה למחוק חלק ממה שבחרת לאפס. יו�
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
-msgid "Could not play “{file}”: it may be unsupported or corrupt."
-msgstr "לא ניתן היה לנגן את “{file}”: ייתכן שהוא אינו נתמך או שהוא פגום."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
-#, rust-format
 msgid ""
 "The playback engine could not start: {error}. Update or reinstall the mpv "
 "package, then reopen the player."
@@ -566,9 +612,39 @@ msgstr ""
 "לא ניתן היה להפעיל את מנוע הניגון: {error}. עדכנו או התקינו מחדש את החבילה "
 "mpv, ואז פתחו מחדש את הנגן."
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#, rust-format
+msgid "Could not play “{file}”: it may be unsupported or corrupt."
+msgstr "לא ניתן היה לנגן את “{file}”: ייתכן שהוא אינו נתמך או שהוא פגום."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+#, fuzzy, rust-format
+#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+msgid ""
+"Could not play “{file}”: the file was moved or deleted, or its drive is not "
+"connected."
+msgstr "לא ניתן היה לנגן את “{file}”: ייתכן שהוא אינו נתמך או שהוא פגום."
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
 msgstr "אין רצועה מקומית מתנגנת"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Recording was not saved"
+msgstr "ההקלטה לא נשמרה"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Library Scan"
+msgstr "סריקת הספרייה"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+msgid ""
+"This needs the music library, which could not be opened. Press Retry in the "
+"main window to try again."
+msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -579,6 +655,7 @@ msgid "The library could not be read. The queue was not changed."
 msgstr "לא ניתן היה לקרוא את הספרייה. התור לא שונה."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The playlist could not be read safely. Check its format and permissions."
@@ -610,8 +687,10 @@ msgid "No song appears twice in the queue."
 msgstr "אף שיר אינו מופיע פעמיים בתור."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-msgid "The playlist could not be saved."
-msgstr "לא ניתן היה לשמור את רשימת ההשמעה."
+#, fuzzy
+#| msgid "The library could not be read. The queue was not changed."
+msgid "The tags could not be saved. The file was not changed."
+msgstr "לא ניתן היה לקרוא את הספרייה. התור לא שונה."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "Save Episode"
@@ -635,9 +714,21 @@ msgid ""
 "try again."
 msgstr "לא ניתן היה לשמור את הפרקים בתיקייה זו. בדקו את ההרשאות שלה ונסו שוב."
 
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-msgid "The library could not be read, so lyrics were not searched online."
-msgstr "לא ניתן היה לקרוא את הספרייה, ולכן לא בוצע חיפוש מילים ברשת."
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+#, fuzzy, rust-format
+#| msgid "“{folder}” could not be read in full. Check its permissions."
+msgid "“{name}” could not be deleted. Check the permissions of its folder."
+msgid_plural ""
+"{count} files could not be deleted, such as “{name}”. Check the permissions "
+"of their folders."
+msgstr[0] ""
+"לא ניתן היה לקרוא את התיקייה “{folder}” במלואה. יש לבדוק את ההרשאות שלה."
+msgstr[1] ""
+"לא ניתן היה לקרוא את התיקייה “{folder}” במלואה. יש לבדוק את ההרשאות שלה."
+msgstr[2] ""
+"לא ניתן היה לקרוא את התיקייה “{folder}” במלואה. יש לבדוק את ההרשאות שלה."
+msgstr[3] ""
+"לא ניתן היה לקרוא את התיקייה “{folder}” במלואה. יש לבדוק את ההרשאות שלה."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -688,6 +779,7 @@ msgstr "ערבוב"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "Repeat"
 msgstr "חזרה"
 
@@ -754,6 +846,13 @@ msgid "Import Playlists Folder"
 msgstr "ייבוא תיקיית רשימות השמעה"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "The video file could not be read"
+msgid "This folder could not be read to the end."
+msgstr "לא ניתן היה לקרוא את קובץ הווידאו"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
 msgstr "יותר מדי פריטים בתיקייה שנבחרה"
 
@@ -795,13 +894,112 @@ msgstr "יובאו"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
-"The batch import limit was reached. Split the playlists into smaller imports."
+"Playlist import was not fully completed. Previously confirmed imports were "
+"kept."
+msgstr "ייבוא רשימת ההשמעה לא הושלם במלואו. ייבואים שאומתו קודם לכן נשמרו."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy
+#| msgid "No songs in {count} folder"
+#| msgid_plural "No songs in {count} folders"
+msgid "No songs were found to import."
+msgstr "אין מוזיקה ב־{count} תיקייה"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "Playlists imported: {playlists}. Songs in them: {songs}."
 msgstr ""
-"הגעתם למגבלת הייבוא בכמות גדולה. פצלו את רשימות ההשמעה לייבואים קטנים יותר."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"No playlist was changed: playlists hold songs from the library, not internet "
+"addresses."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"No playlist was changed: playlists hold only songs from the library. Add "
+"their folder in Music Folders first."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid ""
+"{count} file is not in the library and was left out. Add its folder in Music "
+"Folders to include it."
+msgid_plural ""
+"{count} files are not in the library and were left out. Add their folders in "
+"Music Folders to include them."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} internet address was left out."
+msgid_plural "{count} internet addresses were left out."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid "The playlist could not be changed. Your previous playlist was kept."
+msgstr "לא ניתן היה לשנות את רשימת ההשמעה. רשימת ההשמעה הקודמת שלכם נשמרה."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy
+#| msgid "The playlist could not be saved."
+msgid "The playlist could not be created."
+msgstr "לא ניתן היה לשמור את רשימת ההשמעה."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "“{name}” was saved with {count} song."
+msgid_plural "“{name}” was saved with {count} songs."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, fuzzy, rust-format
+#| msgid "This will permanently delete “{name}”."
+msgid "This song is already in “{name}”."
+msgid_plural "These songs are already in “{name}”."
+msgstr[0] "פעולה זו תמחק לצמיתות את “{name}”."
+msgstr[1] "פעולה זו תמחק לצמיתות את “{name}”."
+msgstr[2] "פעולה זו תמחק לצמיתות את “{name}”."
+msgstr[3] "פעולה זו תמחק לצמיתות את “{name}”."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} song was added to “{name}”."
+msgid_plural "{count} songs were added to “{name}”."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} song was already there."
+msgid_plural "{count} songs were already there."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
 msgstr "הספרייה אינה זמינה"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
+"The batch import limit was reached. Split the playlists into smaller imports."
+msgstr ""
+"הגעתם למגבלת הייבוא בכמות גדולה. פצלו את רשימות ההשמעה לייבואים קטנים יותר."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many playlists for one export"
@@ -821,9 +1019,27 @@ msgid "Retry"
 msgstr "ניסיון חוזר"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#, fuzzy
+#| msgid ""
+#| "The playback queue could not be saved or restored. Your previous saved "
+#| "queue was kept."
+msgid "The saved playback queue could not be read. It was kept."
+msgstr "לא ניתן היה לשמור או לשחזר את תור הניגון. התור השמור הקודם שלכם נשמר."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "בדיקה חוזרת"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#, fuzzy
+#| msgid ""
+#| "The playback queue could not be saved or restored. Your previous saved "
+#| "queue was kept."
 msgid ""
-"The playback queue could not be saved or restored. Your previous saved queue "
-"was kept."
+"The playback queue could not be saved. Your previous saved queue was kept."
 msgstr "לא ניתן היה לשמור או לשחזר את תור הניגון. התור השמור הקודם שלכם נשמר."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
@@ -831,9 +1047,27 @@ msgstr "לא ניתן היה לשמור או לשחזר את תור הניגון
 msgid "Retry Saving"
 msgstr "ניסיון נוסף לשמירה"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid "Start a new queue?"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid ""
+"The queue saved before still cannot be read. Starting a new one deletes it "
+"and saves the songs queued now. Music files, playlists and ratings stay."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#, fuzzy
+#| msgid "Clear Queue"
+msgid "Start New Queue"
+msgstr "ניקוי התור"
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "A library scan is already running. Cancel it or wait for its result."
-msgstr "סריקת ספרייה כבר מתבצעת. בטלו אותה או המתינו לתוצאה."
+#, fuzzy
+#| msgid "The station could not be saved."
+msgid "The folder could not be added. Try again."
+msgstr "לא ניתן היה לשמור את התחנה."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -842,6 +1076,18 @@ msgstr "סריקת הספרייה עסוקה. נסו שוב לאחר שסריק�
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scanning library…"
 msgstr "סורק את הספרייה…"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Show"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Scan cancelled"
+msgstr "הסריקה בוטלה"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Scan incomplete"
+msgstr "הסריקה לא הושלמה"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Watch folders could not be read. Previous settings were kept."
@@ -856,24 +1102,20 @@ msgid "The station could not be removed."
 msgstr "לא ניתן היה להסיר את התחנה."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "The station stopped playing. Press Play to try again."
-msgstr "התחנה הפסיקה לנגן. לחצו על ניגון כדי לנסות שוב."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "There is no Music or home folder to save recordings in."
 msgstr "אין תיקיית מוזיקה או תיקיית בית לשמירת ההקלטות."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording was not saved"
-msgstr "ההקלטה לא נשמרה"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "Recording to"
-msgstr "מקליט אל"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
 msgstr "לפודקאסט הזה אין פרקים להשמעה."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This folder will be scanned when the running scan ends."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "The station stopped playing. Press Play to try again."
+msgstr "התחנה הפסיקה לנגן. לחצו על ניגון כדי לנסות שוב."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -887,6 +1129,10 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
 msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Recording to"
+msgstr "מקליט אל"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording Saved"
@@ -930,47 +1176,20 @@ msgid "The TV's track is no longer in the queue."
 msgstr "הרצועה בטלוויזיה כבר אינה בתור."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Scan cancelled"
-msgstr "הסריקה בוטלה"
+msgid "Playlists could not be opened. Please try again."
+msgstr "לא ניתן היה לפתוח את רשימות ההשמעה. נסו שוב."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Scan incomplete"
-msgstr "הסריקה לא הושלמה"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"The operation was incomplete. Imported tracks were kept; check the folder "
-"and try again."
-msgstr "הפעולה לא הושלמה. הרצועות שיובאו נשמרו; בדקו את התיקייה ונסו שוב."
+#, fuzzy
+#| msgid "This podcast has no episodes to play."
+msgid "This playlist has no songs yet."
+msgstr "לפודקאסט הזה אין פרקים להשמעה."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
 "The library could not be read. Previous results were kept; try searching "
 "again."
 msgstr "לא ניתן היה לקרוא את הספרייה. התוצאות הקודמות נשמרו; נסו לחפש שוב."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "The playlist could not be changed. Your previous playlist was kept."
-msgstr "לא ניתן היה לשנות את רשימת ההשמעה. רשימת ההשמעה הקודמת שלכם נשמרה."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid "Playlists could not be opened. Please try again."
-msgstr "לא ניתן היה לפתוח את רשימות ההשמעה. נסו שוב."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, rust-format
-msgid "{count} track imported"
-msgid_plural "{count} tracks imported"
-msgstr[0] "{count} רצועה יובאה"
-msgstr[1] "{count} רצועות יובאו"
-msgstr[2] "{count} רצועות יובאו"
-msgstr[3] "{count} רצועות יובאו"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"Playlist import was not fully completed. Previously confirmed imports were "
-"kept."
-msgstr "ייבוא רשימת ההשמעה לא הושלם במלואו. ייבואים שאומתו קודם לכן נשמרו."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -1042,16 +1261,18 @@ msgstr ""
 "רצועות ודירוגים נשמרים עד שתסקרו במפורש את הקבצים הלא זמינים."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
+#, fuzzy
+#| msgid "The station could not be removed."
+msgid "The folder could not be removed. Try again."
+msgstr "לא ניתן היה להסיר את התחנה."
+
+#: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
 msgstr "לא נוספו תיקיות עדיין"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Click the button below to add your first music folder"
 msgstr "לחצו על הכפתור למטה כדי להוסיף את תיקיית המוזיקה הראשונה שלכם"
-
-#: crates/big-audio-player/src/audio/ui/library_io.rs
-msgid "Removal requested. Reopen this list after the operation finishes."
-msgstr "ההסרה התבקשה. פתחו רשימה זו מחדש לאחר שהפעולה תסתיים."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "Add Folder"
@@ -1115,6 +1336,17 @@ msgid "Choose Folder…"
 msgstr "בחירת תיקייה…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#, fuzzy
+#| msgid "The music library could not be opened: {}"
+msgid "The Library Could Not Be Opened"
+msgstr "לא ניתן היה לפתוח את ספריית המוזיקה: {}"
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
+msgid "Press Retry to try again. Your music files are not affected."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
 msgstr "אין שירים תואמים"
 
@@ -1149,8 +1381,17 @@ msgid "Track Info"
 msgstr "פרטי הרצועה"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a number, such as 3, or 3/12"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Title"
 msgstr "כותרת"
 
@@ -1172,17 +1413,36 @@ msgid "File Info"
 msgstr "פרטי הקובץ"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "Album art"
+msgid "No album art"
+msgstr "עטיפת אלבום"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Metadata"
 msgstr "מטא-נתונים"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "The video file could not be read"
+msgid "The tags of this file could not be read."
+msgstr "לא ניתן היה לקרוא את קובץ הווידאו"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
 msgstr "חיפוש ב-MusicBrainz"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Searching…"
 msgstr "מחפש…"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#, fuzzy
+#| msgid "Playlists could not be opened. Please try again."
+msgid "MusicBrainz could not be reached. Try Again"
+msgstr "לא ניתן היה לפתוח את רשימות ההשמעה. נסו שוב."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -1325,6 +1585,10 @@ msgid "Choose a podcast on the left to queue its episodes."
 msgstr "בחרו פודקאסט מימין כדי להוסיף את הפרקים שלו לתור."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "You can still open files and listen to radio and podcasts."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
 msgstr "ניגון הכול"
 
@@ -1335,6 +1599,19 @@ msgstr "או גררו מוזיקה לחלון הזה."
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Choose a Song from the Library"
 msgstr "בחרו שיר מהספרייה"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Open Files…"
+msgstr "פתיחת קבצים…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Open Audio Files"
+msgstr "פתיחת קובצי שמע"
+
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+msgid "Audio Files"
+msgstr "קובצי שמע"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #, rust-format
@@ -1372,19 +1649,6 @@ msgstr ""
 "קבצים כדי להאזין עכשיו."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Files…"
-msgstr "פתיחת קבצים…"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Open Audio Files"
-msgstr "פתיחת קובצי שמע"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-msgid "Audio Files"
-msgstr "קובצי שמע"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Listen to Radio"
 msgstr "האזנה לרדיו"
 
@@ -1402,12 +1666,6 @@ msgstr "הורדת פרקים…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
-#, rust-format
-msgid "{} of 5 stars"
-msgstr "{} מתוך 5 כוכבים"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rating"
 msgstr "דירוג"
@@ -1415,6 +1673,18 @@ msgstr "דירוג"
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Edit / Convert…"
 msgstr "עריכה / המרה…"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Remove {station}"
+msgid "Remove Rating"
+msgstr "הסרת {station}"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#, rust-format
+msgid "{} of 5 stars"
+msgstr "{} מתוך 5 כוכבים"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete Permanently"
@@ -1425,6 +1695,12 @@ msgid "Skip trash: cannot be undone"
 msgstr "דילוג על האשפה — לא ניתן לבטל"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "Move to Trash"
+msgstr "העברה לאשפה"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
 msgstr "מחיקה מהאחסון"
 
@@ -1433,8 +1709,26 @@ msgid "Move this file to the trash?"
 msgstr "להעביר קובץ זה לאשפה?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Delete Permanently"
+msgid "Delete this file permanently?"
+msgstr "מחיקה לצמיתות"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "להעביר קבצים אלה לאשפה?"
+
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#, fuzzy
+#| msgid "Delete Permanently"
+msgid "Delete these files permanently?"
+msgstr "מחיקה לצמיתות"
+
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
+#, fuzzy
+#| msgid "A file with that name already exists"
+msgid "A playlist with this name already exists"
+msgstr "כבר קיים קובץ בשם זה"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -1542,6 +1836,7 @@ msgid "Loading episodes…"
 msgstr "טוען פרקים…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr "טוען…"
@@ -1549,6 +1844,57 @@ msgstr "טוען…"
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
 msgid "Drop to Play"
 msgstr "שחררו כדי לנגן"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid ""
+"This folder was not found. If it is on a drive, connect it and scan again."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "You do not have permission to read this folder."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "The playlist could not be saved."
+msgid "The player could not read this file."
+msgstr "לא ניתן היה לשמור את רשימת ההשמעה."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "The station could not be saved."
+msgid "“{name}” could not be scanned."
+msgstr "לא ניתן היה לשמור את התחנה."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, rust-format
+msgid "“{name}” and {count} other could not be scanned."
+msgid_plural "“{name}” and {count} others could not be scanned."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Songs already in the library were kept."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid "No Channels"
+msgid "Not scanned"
+msgstr "אין ערוצים"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "We Found {count} Song"
+#| msgid_plural "We Found {count} Songs"
+msgid "And {count} more"
+msgid_plural "And {count} more"
+msgstr[0] "נמצא {count} שיר"
+msgstr[1] "נמצאו {count} שירים"
+msgstr[2] "נמצאו {count} שירים"
+msgstr[3] "נמצאו {count} שירים"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -1563,13 +1909,22 @@ msgid "Examined"
 msgstr "נבדקו"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Updated"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "דולגו"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy
+#| msgid ""
+#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
+#| "and never deletes media files."
 msgid ""
-"You can keep using the player. Cancelling keeps earlier confirmed imports "
-"and never deletes media files."
+"You can close this window and keep using the player: the scan goes on. Scan "
+"Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
+"imports and never deletes media files."
 msgstr ""
 "אפשר להמשיך להשתמש בנגן. ביטול משאיר ייבואים שאומתו קודם לכן ולעולם אינו "
 "מוחק קובצי מדיה."
@@ -1577,6 +1932,12 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "ביטול הסריקה"
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+#, fuzzy, rust-format
+#| msgid "{current} of {total}"
+msgid "{done} of {total}"
+msgstr "{current} מתוך {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -1599,11 +1960,15 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "התבקש ביטול. משלים את השלב הבטוח הנוכחי…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Library Scan"
-msgstr "סריקת הספרייה"
+#, fuzzy
+#| msgid "Looking for TVs…"
+msgid "Looking for songs…"
+msgstr "מחפש טלוויזיות…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Playing"
 msgstr "מתנגן"
 
@@ -1666,6 +2031,12 @@ msgid "records need review"
 msgstr "רשומות דורשות סקירה"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"The playback queue has changes that are not saved yet, so nothing was "
+"removed. Try again once they are saved."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
 msgstr "בחרו את הרשומות החסרות שברצונכם להסיר."
 
@@ -1680,6 +2051,15 @@ msgid ""
 msgstr ""
 "הדירוגים שלהן והקישורים שלהן לרשימות השמעה שמורות יוסרו. קובצי מדיה לא "
 "יימחקו. קובץ ששוחזר או רשומה ששונתה מבטלים את הבחירה כולה."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#, rust-format
+msgid "{count} selected song is in the playback queue."
+msgid_plural "{count} selected songs are in the playback queue."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -1710,7 +2090,14 @@ msgstr "בחירה"
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "מיקום מרוחק או לא נתמך — אינו כשיר להסרה כאן"
 
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#, fuzzy
+#| msgid "Sleep timer: playback paused"
+msgid "In the playback queue"
+msgstr "מתזמן שינה: הניגון הושהה"
+
 #: crates/big-video-player/src/lib.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "Big Video Player"
@@ -2071,6 +2458,8 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr "משנה גם את גודל כפתורי המזעור, ההגדלה והסגירה"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Sharpness"
 msgstr "חדות"
 
@@ -2088,6 +2477,8 @@ msgid "Too much draws bright outlines around edges"
 msgstr "ערך גבוה מדי יוצר קווי מתאר בהירים סביב הקצוות"
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Smooth Gradients"
 msgstr "החלקת מעברי צבע"
 
@@ -2253,6 +2644,10 @@ msgstr[2] "{} ערוצים"
 msgstr[3] "{} ערוצים"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
+msgid "Favorites"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "Ungrouped"
 msgstr "ללא קבוצה"
@@ -2274,20 +2669,38 @@ msgid "Search channels"
 msgstr "חיפוש ערוצים"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid ""
+#| "Some provider passwords are kept only until the player closes because "
+#| "your keyring could not be reached. Unlock your keyring, then reload the "
+#| "channels."
 msgid ""
-"Some provider passwords are kept only until the player closes because your "
-"keyring could not be reached. Unlock your keyring, then reload the channels."
+"Some provider passwords are still in a plain text file. Unlock your keyring, "
+"then reload the channels."
 msgstr ""
 "חלק מסיסמאות הספקים נשמרות רק עד שהנגן ייסגר, כי לא ניתן היה לגשת לקבוצת "
 "המפתחות שלכם. שחררו את נעילת קבוצת המפתחות, ואז טענו מחדש את הערוצים."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid "No providers configured. Click “Manage…” to add one."
-msgstr "לא הוגדרו ספקים. לחצו על “ניהול…” כדי להוסיף."
-
-#: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "מוצגים ערוצים מהמטמון — מעדכן…"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid "Reloading channels…"
+msgid "Opening the channel…"
+msgstr "טוען מחדש את הערוצים…"
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid ""
+"Your list of providers could not be read, and providers you add now will not "
+"be saved. Repair or delete the file iptv-providers.toml, then restart the "
+"player."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+msgid "No providers configured. Click “Manage…” to add one."
+msgstr "לא הוגדרו ספקים. לחצו על “ניהול…” כדי להוסיף."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Reloading channels…"
@@ -2303,9 +2716,15 @@ msgid "Showing the first {} channels; the list has more."
 msgstr "מוצגים {} הערוצים הראשונים; ברשימה יש עוד."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-msgid ""
-"Could not reach the provider. Check the address and your connection; a saved "
-"list stays on screen."
+msgid "The channels below are from an earlier list."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/mod.rs
+#, fuzzy
+#| msgid ""
+#| "Could not reach the provider. Check the address and your connection; a "
+#| "saved list stays on screen."
+msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
 "לא ניתן להגיע אל הספק. בדקו את הכתובת ואת החיבור שלכם; רשימה שמורה תישאר על "
 "המסך."
@@ -2399,6 +2818,12 @@ msgstr ""
 "סגרו חלון זה כדי לנסות שוב."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The server address holds a username and password, saved in a plain text "
+"file. This program cannot keep them in your keyring."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
 msgstr "עריכה"
 
@@ -2408,12 +2833,29 @@ msgid "Remove"
 msgstr "הסרה"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#, rust-format
+msgid "Remove “{provider}”?"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Its address and saved password are deleted too. To use it again, you will "
+"need to type them."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
 msgstr "ספק IPTV"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Saving the password in your keyring…"
 msgstr "הסיסמה נשמרת בקבוצת המפתחות שלכם…"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Your keyring cannot hold an address or password this long, so nothing was "
+"saved."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -2488,6 +2930,32 @@ msgstr "User-Agent"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Referer"
 msgstr "Referer"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The address still shows *** in place of the username and password. Type the "
+"whole address again."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type a name for this provider."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#, fuzzy
+#| msgid "Try other words in the filter."
+msgid "Type the path of the M3U file."
+msgstr "נסו מילים אחרות במסנן."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid "Type a full web address, starting with http:// or https://."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"This program cannot keep a username and password written in the server "
+"address. Take them out, then save."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -2771,6 +3239,12 @@ msgid "The screenshot was not saved: {error}"
 msgstr "צילום המסך לא נשמר: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
+#, fuzzy
+#| msgid "Open a video to take a screenshot"
+msgid "Open a video to go to a time in it"
+msgstr "פתחו סרטון כדי לצלם מסך"
+
+#: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
 msgstr "השתמשו בפורמט H:MM:SS, M:SS או שניות."
 
@@ -3040,9 +3514,13 @@ msgid "mpv Options"
 msgstr "אפשרויות mpv"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
+#, fuzzy
+#| msgid ""
+#| "Extra key=value options, separated by commas. They take effect after "
+#| "reopening the player."
 msgid ""
-"Extra key=value options, separated by commas. They take effect after "
-"reopening the player."
+"Extra key=value options, separated by commas. Put a value that has a comma "
+"between quotes. They take effect after reopening the player."
 msgstr ""
 "אפשרויות נוספות בפורמט מפתח=ערך, מופרדות בפסיקים. נכנסות לתוקף לאחר פתיחה "
 "מחדש של הנגן."
@@ -3394,12 +3872,18 @@ msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr "גררו לכיוון “מוקדם יותר” או “מאוחר יותר”, גללו או השתמשו במקשי החצים"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-msgid "Click when you hear the line"
-msgstr "לחצו כשאתם שומעים את השורה"
+#, fuzzy
+#| msgid "Open Subtitles Next to the Video"
+msgid "No subtitles are shown on this video"
+msgstr "פתיחת כתוביות שנמצאות לצד הסרטון"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
 msgstr "לחצו על רווח כדי להפעיל קודם את הווידאו"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "Click when you hear the line"
+msgstr "לחצו כשאתם שומעים את השורה"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Fix It by the Speech"
@@ -3420,6 +3904,10 @@ msgstr "הכתובית מופיעה לפני הדיבור"
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Repeat the Last Line Now"
 msgstr "חזרה על השורה האחרונה עכשיו"
+
+#: crates/big-video-player/src/video/ui/track_options.rs
+msgid "No line was found close to this point"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -3591,11 +4079,6 @@ msgid "Rename…"
 msgstr "שינוי שם…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to Trash"
-msgstr "העברה לאשפה"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove From Playlist"
 msgstr "הסרה מרשימת ההשמעה"
@@ -3725,6 +4208,13 @@ msgid ""
 "Showing {shown} of {total} files found. Consider filtering by subfolder."
 msgstr "מוצגים {shown} מתוך {total} קבצים שנמצאו. שקלו לסנן לפי תיקיית משנה."
 
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+#, fuzzy
+#| msgid "No songs in {count} folder"
+#| msgid_plural "No songs in {count} folders"
+msgid "No videos in this folder"
+msgstr "אין מוזיקה ב־{count} תיקייה"
+
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
 msgid "{} selected"
@@ -3776,8 +4266,9 @@ msgstr[2] "לא ניתן היה להעביר {failed} מתוך {total} קבצי�
 msgstr[3] "לא ניתן היה להעביר {failed} מתוך {total} קבצים"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
-msgid "Home folder"
-msgstr "תיקיית הבית"
+#: crates/media-runtime/src/media/playlist_scan/display.rs
+msgid "Home"
+msgstr "בית"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/library.rs
 msgid "Choose Folders…"
@@ -3864,6 +4355,10 @@ msgid "ends at {}"
 msgstr "מסתיים ב-{}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
+msgid "Nothing here matches the search"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
 msgstr "חיפוש בסרטונים שלכם…"
 
@@ -3872,8 +4367,10 @@ msgid "Scanning…"
 msgstr "סורק…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-msgid "Previous folder"
-msgstr "התיקייה הקודמת"
+#, fuzzy
+#| msgid "Pictures folder"
+msgid "Parent folder"
+msgstr "תיקיית תמונות"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -3965,6 +4462,24 @@ msgid "Open Recent"
 msgstr "פתיחת אחרונים"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Background Transparency"
+msgid "Background noise reduced"
+msgstr "שקיפות הרקע"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Even Volume"
+msgid "Even volume"
+msgstr "עוצמה אחידה"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy, rust-format
+#| msgid "Zoom {percent}%"
+msgid "Volume at {percent}%"
+msgstr "זום {percent}%"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
 msgid "{n} change"
 msgid_plural "{n} changes"
@@ -4025,6 +4540,12 @@ msgstr "סוג הצליל: {name}"
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "by hand"
 msgstr "ידנית"
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+#, fuzzy
+#| msgid "Smooth Gradients"
+msgid "Smooth Gradients off"
+msgstr "החלקת מעברי צבע"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -4138,6 +4659,12 @@ msgstr "איכות וידאו מקוון"
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Use This Quality"
 msgstr "שימוש באיכות זו"
+
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#, fuzzy
+#| msgid "Open a video to take a screenshot"
+msgid "Open a video to see its details"
+msgstr "פתחו סרטון כדי לצלם מסך"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -4291,6 +4818,11 @@ msgid "Cuts"
 msgstr "קטעים"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Nothing is left to save: the cuts cover the whole video."
+msgstr "לא נשאר מה לשמור: הקטעים מכסים את הסרטון כולו."
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "The saved video will have {length}: the cut alone."
 msgid_plural ""
@@ -4369,11 +4901,6 @@ msgid "The cuts marked now are replaced by the ones found."
 msgstr "הקטעים שמסומנים כעת יוחלפו בקטעים שנמצאו."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Finding silences needs the dpdfnet-native package."
-msgstr "איתור קטעי שקט דורש את החבילה dpdfnet-native."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{count} silence found."
 msgid_plural "{count} silences found."
@@ -4417,6 +4944,7 @@ msgid "Delete {cut}"
 msgstr "מחיקת {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Start"
 msgstr "התחלה"
 
@@ -4431,6 +4959,7 @@ msgid "Start of {cut}: one frame later"
 msgstr "תחילת {cut}: פריים אחד אחר כך"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "End"
 msgstr "סוף"
 
@@ -4493,6 +5022,18 @@ msgid "Sound only"
 msgstr "שמע בלבד"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid "Undo every change to the picture and sound"
+msgid "Changes to the picture:"
+msgstr "ביטול כל השינויים בתמונה ובקול"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid "Analysis of the sound"
+msgid "Changes to the sound:"
+msgstr "ניתוח הקול"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
 msgstr "לא נכלל, רק בנגן:"
 
@@ -4501,10 +5042,15 @@ msgid "Continue in Audio Converter"
 msgstr "המשך ב-Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#, fuzzy
+#| msgid ""
+#| "Big Audio Converter opens with the sound to save. Converting there saves "
+#| "a new file and keeps the original, unless you turned on deleting "
+#| "originals in it. You can close it: the player keeps playing."
 msgid ""
-"Big Audio Converter opens with the sound to save. Converting there saves a "
-"new file and keeps the original, unless you turned on deleting originals in "
-"it. You can close it: the player keeps playing."
+"Big Audio Converter opens with the sound to save. Converting there keeps the "
+"original file, unless you turned on deleting originals in it. You can close "
+"it: the player keeps playing."
 msgstr ""
 "Big Audio Converter נפתח עם השמע לשמירה. המרה שם שומרת קובץ חדש ומשאירה את "
 "המקור, אלא אם הפעלתם בו מחיקת מקורות. אפשר לסגור אותו: הנגן ממשיך לנגן."
@@ -4532,14 +5078,8 @@ msgid "Install Big Video Converter to save the video."
 msgstr "התקינו את Big Video Converter כדי לשמור את הסרטון."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Nothing is left to save: the cuts cover the whole video."
-msgstr "לא נשאר מה לשמור: הקטעים מכסים את הסרטון כולו."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid ""
-"Your changes go into the picture, so the video is made again: it takes "
-"longer."
-msgstr "השינויים שלכם מוטמעים בתמונה, ולכן הסרטון נוצר מחדש: זה לוקח יותר זמן."
+msgid "The video is made again with your changes: it takes longer."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -4556,6 +5096,25 @@ msgstr "מקור"
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Whole video"
 msgstr "הסרטון כולו"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, fuzzy
+#| msgid "Picture adjusted"
+msgid "Picture stabilized"
+msgstr "התמונה כוונה"
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
+#, rust-format
+msgid ""
+"Big Audio Converter saves {count} separate file, unless you choose there to "
+"join the segments."
+msgid_plural ""
+"Big Audio Converter saves {count} separate files, unless you choose there to "
+"join the segments."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -4587,9 +5146,11 @@ msgstr[2] "סרטון חדש: {length}, {count} קטעים מחוברים"
 msgstr[3] "סרטון חדש: {length}, {count} קטעים מחוברים"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, rust-format
-msgid "Sound only: {length}, {count} cut joined"
-msgid_plural "Sound only: {length}, {count} cuts joined"
+#, fuzzy, rust-format
+#| msgid "Sound only: {length}, {count} cut joined"
+#| msgid_plural "Sound only: {length}, {count} cuts joined"
+msgid "Sound only: {length}, {count} cut"
+msgid_plural "Sound only: {length}, {count} cuts"
 msgstr[0] "שמע בלבד: {length}, {count} קטע מחובר"
 msgstr[1] "שמע בלבד: {length}, {count} קטעים מחוברים"
 msgstr[2] "שמע בלבד: {length}, {count} קטעים מחוברים"
@@ -4652,13 +5213,23 @@ msgstr "איך לפרש את הצבעים"
 msgid "Saved with the video"
 msgstr "נשמר עם הסרטון"
 
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+msgid "This video has no sound, so there are no silences to find."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+msgid "Finding silences needs the dpdfnet-native package."
+msgstr "איתור קטעי שקט דורש את החבילה dpdfnet-native."
+
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
 msgid "Update dpdfnet-native to find silences."
 msgstr "יש לעדכן את dpdfnet-native כדי לאתר קטעי שקט."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "FFmpeg reported a level that is not a number."
-msgstr "FFmpeg דיווח על רמה שאינה מספר."
+#, fuzzy
+#| msgid "The station could not be saved."
+msgid "The sound of this video could not be analyzed."
+msgstr "לא ניתן היה לשמור את התחנה."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
@@ -4750,6 +5321,14 @@ msgid "Recent Files"
 msgstr "קבצים אחרונים"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Put back what was just set to normal"
+msgstr "החזרת מה שהוגדר זה עתה לרגיל"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Shortcuts"
+msgstr "קיצורי דרך"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #, rust-format
 msgid "{current} of {total}"
 msgstr "{current} מתוך {total}"
@@ -4761,14 +5340,6 @@ msgstr "איכות מקוונת"
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Choose"
 msgstr "בחירה"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Put back what was just set to normal"
-msgstr "החזרת מה שהוגדר זה עתה לרגיל"
-
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Shortcuts"
-msgstr "קיצורי דרך"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Changed"
@@ -4800,6 +5371,22 @@ msgid "No Recent Files"
 msgstr "אין קבצים אחרונים"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+msgid "Could not remove the file from the recent ones. Try again."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy
+#| msgid "Remove from Queue"
+msgid "Remove From Recent"
+msgstr "הסרה מהתור"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
+#, fuzzy
+#| msgid "Not found"
+msgid "File not found"
+msgstr "לא נמצא"
+
+#: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
 msgstr "חיפוש בקבצים אחרונים"
 
@@ -4810,6 +5397,12 @@ msgstr "אין קובץ אחרון תואם"
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "The screenshot took too long and was not saved"
 msgstr "צילום המסך ארך זמן רב מדי ולא נשמר"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid ""
+"Could not open this address or disc. Check that it can be reached, then try "
+"again."
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -4825,15 +5418,6 @@ msgstr "לא ניתן היה להעביר לאשפה"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
-msgid "{} file moved to trash"
-msgid_plural "{} files moved to trash"
-msgstr[0] "{} קובץ הועבר לאשפה"
-msgstr[1] "{} קבצים הועברו לאשפה"
-msgstr[2] "{} קבצים הועברו לאשפה"
-msgstr[3] "{} קבצים הועברו לאשפה"
-
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, rust-format
 msgid "{} file could not be restored. Restore it from the trash."
 msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] "לא ניתן היה לשחזר {} קובץ. שחזרו אותו מהאשפה."
@@ -4841,13 +5425,40 @@ msgstr[1] "לא ניתן היה לשחזר {} קבצים. שחזרו אותם מ
 msgstr[2] "לא ניתן היה לשחזר {} קבצים. שחזרו אותם מהאשפה."
 msgstr[3] "לא ניתן היה לשחזר {} קבצים. שחזרו אותם מהאשפה."
 
-#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#, fuzzy, rust-format
+#| msgid "Could not move {failed} of {total} file"
+#| msgid_plural "Could not move {failed} of {total} files"
+msgid "Could not move {failed} of {total} file to trash"
+msgid_plural "Could not move {failed} of {total} files to trash"
+msgstr[0] "לא ניתן היה להעביר {failed} מתוך {total} קובץ"
+msgstr[1] "לא ניתן היה להעביר {failed} מתוך {total} קבצים"
+msgstr[2] "לא ניתן היה להעביר {failed} מתוך {total} קבצים"
+msgstr[3] "לא ניתן היה להעביר {failed} מתוך {total} קבצים"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
-msgid ""
-"The playback engine could not start: {error}. Check Settings → Advanced → "
-"mpv Options, then reopen the player."
+msgid "{} file moved to trash"
+msgid_plural "{} files moved to trash"
+msgstr[0] "{} קובץ הועבר לאשפה"
+msgstr[1] "{} קבצים הועברו לאשפה"
+msgstr[2] "{} קבצים הועברו לאשפה"
+msgstr[3] "{} קבצים הועברו לאשפה"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+msgid "Nothing to play was found in what you opened"
 msgstr ""
-"לא ניתן היה להפעיל את מנוע הניגון: {error}. בדקו את הגדרות ← מתקדם ← "
+
+#: crates/big-video-player/src/video/ui/video_shell/render.rs
+#, fuzzy
+#| msgid ""
+#| "The playback engine could not start: {error}. Check Preferences → "
+#| "Advanced → mpv Options, then reopen the player."
+msgid ""
+"The playback engine could not start. Check mpv Options in Preferences → "
+"Advanced, then reopen the player."
+msgstr ""
+"לא ניתן היה להפעיל את מנוע הניגון: {error}. בדקו את העדפות ← מתקדם ← "
 "אפשרויות mpv, ואז פתחו מחדש את הנגן."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
@@ -5048,12 +5659,22 @@ msgid "Could not reach BigNetScreen"
 msgstr "לא ניתן להגיע אל BigNetScreen"
 
 #: crates/media-runtime/src/cast/tv.rs
+#, fuzzy
+#| msgid "This TV cannot play this file."
+msgid "A TV cannot play this kind of stream."
+msgstr "הטלוויזיה הזו אינה יכולה לנגן קובץ זה."
+
+#: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
 msgstr "טלוויזיה חכמה (DLNA)"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Chromecast"
 msgstr "Chromecast"
+
+#: crates/media-runtime/src/cast/tv.rs
+msgid "BigNetScreen stopped answering. Choose the TV again."
+msgstr ""
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -5230,10 +5851,15 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "נטענו רק {} הרשומות הראשונות של רשימת ההשמעה."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, rust-format
-msgid "{} entry was skipped because it is not a supported stream or file."
+#, fuzzy, rust-format
+#| msgid "{} entry was skipped because it is not a supported stream or file."
+#| msgid_plural ""
+#| "{} entries were skipped because they are not supported streams or files."
+msgid ""
+"{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
-"{} entries were skipped because they are not supported streams or files."
+"{} entries were skipped: their files were not found or their formats are not "
+"supported."
 msgstr[0] "{} רשומה דולגה כי היא אינה זרם או קובץ נתמך."
 msgstr[1] "{} רשומות דולגו כי הן אינן זרמים או קבצים נתמכים."
 msgstr[2] "{} רשומות דולגו כי הן אינן זרמים או קבצים נתמכים."
@@ -5277,10 +5903,6 @@ msgstr ""
 msgid "Playlist Export"
 msgstr "ייצוא רשימת השמעה"
 
-#: crates/media-runtime/src/media/playlist_scan/display.rs
-msgid "Home"
-msgstr "בית"
-
 #: crates/media-runtime/src/playback_shortcuts.rs
 msgid "Seek Forward 5 s"
 msgstr "דילוג קדימה 5 שניות"
@@ -5309,6 +5931,12 @@ msgid ""
 msgstr ""
 "לא ניתן היה להפעיל את הצליל בפלט השמע. ודאו שהרמקולים או האוזניות מחוברים, "
 "או בחרו פלט שמע אחר בהגדרות ופתחו מחדש את הנגן."
+
+#: crates/media-runtime/src/settings/messages.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders and review again to forget its songs"
+msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -5347,6 +5975,20 @@ msgstr ""
 "ונסו שוב."
 
 #: crates/media-runtime/src/settings/saving.rs
+#, rust-format
+msgid ""
+"The settings file {path} could not be read, so the player uses the default "
+"settings and saves no changes. Correct or remove the file, then open the "
+"player again."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid ""
+"Episodes are still downloading, and the player waits for them to finish. "
+"Canceling deletes the unfinished files."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -5359,12 +6001,14 @@ msgid "Finishing Pending Work"
 msgstr "משלים עבודות ממתינות"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Keep Open"
-msgstr "השארה פתוח"
+#, fuzzy
+#| msgid "Cancel download"
+msgid "Cancel Downloads"
+msgstr "ביטול ההורדה"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "לא אומת ששמירת חלק מהשינויים הצליחה"
+msgid "Keep Open"
+msgstr "השארה פתוח"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -5373,6 +6017,10 @@ msgid ""
 msgstr ""
 "השאירו את הנגן פתוח כדי לסקור שגיאות שמירה ולנסות שוב. המשך עלול להשליך "
 "שינויי הפעלה שלא נשמרו; הוא אינו מסמן אותם כשמורים."
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "לא אומת ששמירת חלק מהשינויים הצליחה"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"
@@ -5387,6 +6035,7 @@ msgid "Press the desired key combination…"
 msgstr "לחצו על צירוף המקשים הרצוי…"
 
 #: crates/media-runtime/src/shortcut_capture.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Waiting…"
 msgstr "ממתין…"
 
@@ -5497,6 +6146,18 @@ msgid "File Information"
 msgstr "פרטי הקובץ"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid ""
+"This file was not found. It may have been moved, renamed or deleted, or its "
+"drive may be disconnected."
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid ""
+"The format of this file could not be read. It may be damaged, or you may not "
+"have permission to open it."
+msgstr ""
+
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
 msgstr "מכל"
 
@@ -5556,6 +6217,7 @@ msgid "No sound"
 msgstr "ללא קול"
 
 #: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr "."
@@ -5745,16 +6407,56 @@ msgid "Use the clock buttons to copy the current playback position"
 msgstr "השתמשו בכפתורי השעון כדי להעתיק את מיקום הניגון הנוכחי"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start (seconds)"
-msgstr "התחלה (שניות)"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End (seconds)"
-msgstr "סיום (שניות)"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Use current playback position"
 msgstr "שימוש במיקום הניגון הנוכחי"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid "The server did not answer. Check your connection, then try again."
+msgstr "לא ניתן היה לטעון את הפודקאסט. בדקו את החיבור ונסו שוב."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "The TV's track is no longer in the queue."
+msgid "This file is no longer on the server."
+msgstr "הרצועה בטלוויזיה כבר אינה בתור."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, rust-format
+msgid "The server refused the download ({})."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "The connection was lost before the download ended. Try again."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "The provider sent no channels."
+msgid "The server sent an empty file."
+msgstr "הספק לא שלח ערוצים."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "A file with that name already exists"
+msgid "A file with this name is already in the folder."
+msgstr "כבר קיים קובץ בשם זה"
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid "There is no Music or home folder to save recordings in."
+msgid "There is no space left to save this file."
+msgstr "אין תיקיית מוזיקה או תיקיית בית לשמירת ההקלטות."
+
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+#, fuzzy
+#| msgid ""
+#| "The episodes could not be saved in this folder. Check its permissions and "
+#| "try again."
+msgid "The file could not be saved in this folder. Check its permissions."
+msgstr "לא ניתן היה לשמור את הפרקים בתיקייה זו. בדקו את ההרשאות שלה ונסו שוב."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -5769,12 +6471,12 @@ msgid "Hide downloads panel"
 msgstr "הסתרת לוח ההורדות"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancel download"
-msgstr "ביטול ההורדה"
-
-#: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancelled"
 msgstr "בוטל"
+
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancel download"
+msgstr "ביטול ההורדה"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Complete"
@@ -5804,6 +6506,30 @@ msgstr "מחפש מילים…"
 msgid "No lyrics found"
 msgstr "לא נמצאו מילים"
 
+#: crates/ui/media/big-player-ui/src/media_list.rs
+msgid ""
+"This folder is not there any more. If it is on a drive, connect the drive."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/media_list.rs
+#, fuzzy
+#| msgid "“{folder}” could not be read in full. Check its permissions."
+msgid "This folder could not be opened. Check its permissions."
+msgstr ""
+"לא ניתן היה לקרוא את התיקייה “{folder}” במלואה. יש לבדוק את ההרשאות שלה."
+
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+#, fuzzy
+#| msgid "Repeat"
+msgid "Repeat All"
+msgstr "חזרה"
+
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+#, fuzzy
+#| msgid "Repeat"
+msgid "Repeat One"
+msgstr "חזרה"
+
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
 msgstr "חיפוש פודקאסטים…"
@@ -5829,8 +6555,29 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "מינויי הפודקאסטים אינם זמינים"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-msgid "Connection error; try again"
-msgstr "שגיאת חיבור — נסו שוב"
+#, fuzzy
+#| msgid "No Podcasts"
+msgid "No Podcasts Found"
+msgstr "אין פודקאסטים"
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, rust-format
+msgid "No podcast matches “{}”. Check the spelling or try another name."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, fuzzy
+#| msgid "Search podcasts"
+msgid "Could Not Search Podcasts"
+msgstr "חיפוש פודקאסטים"
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid ""
+"The podcast directory did not answer. Check your connection, then try again."
+msgstr "לא ניתן היה לטעון את הפודקאסט. בדקו את החיבור ונסו שוב."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -6024,6 +6771,37 @@ msgstr "פגודי"
 #: crates/ui/media/big-player-ui/src/radio_panel.rs
 msgid "Flashback"
 msgstr "נוסטלגיה"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, rust-format
+msgid ""
+"No station in the directory matches “{}”. Check the spelling or try another "
+"name."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+msgid "The station directory has no station of this genre."
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid "No episodes found"
+msgid "No Stations Found"
+msgstr "לא נמצאו פרקים"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid "No radio stations"
+msgid "Could Not Load Stations"
+msgstr "אין תחנות רדיו"
+
+#: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
+#, fuzzy
+#| msgid ""
+#| "The podcast could not be loaded. Check your connection and try again."
+msgid ""
+"The station directory did not answer. Check your connection, then try again."
+msgstr "לא ניתן היה לטעון את הפודקאסט. בדקו את החיבור ונסו שוב."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -6279,6 +7057,60 @@ msgid ""
 msgstr ""
 "מהדורה ראשונה ב־Rust עם ממשק libadwaita, מנוע mpv, פענוח חומרה ושילוב בשולחן "
 "העבודה של BigLinux."
+
+#~ msgid "The library could not be read, so lyrics were not searched online."
+#~ msgstr "לא ניתן היה לקרוא את הספרייה, ולכן לא בוצע חיפוש מילים ברשת."
+
+#~ msgid "A library scan is already running. Cancel it or wait for its result."
+#~ msgstr "סריקת ספרייה כבר מתבצעת. בטלו אותה או המתינו לתוצאה."
+
+#~ msgid ""
+#~ "The operation was incomplete. Imported tracks were kept; check the folder "
+#~ "and try again."
+#~ msgstr "הפעולה לא הושלמה. הרצועות שיובאו נשמרו; בדקו את התיקייה ונסו שוב."
+
+#, rust-format
+#~ msgid "{count} track imported"
+#~ msgid_plural "{count} tracks imported"
+#~ msgstr[0] "{count} רצועה יובאה"
+#~ msgstr[1] "{count} רצועות יובאו"
+#~ msgstr[2] "{count} רצועות יובאו"
+#~ msgstr[3] "{count} רצועות יובאו"
+
+#~ msgid "Removal requested. Reopen this list after the operation finishes."
+#~ msgstr "ההסרה התבקשה. פתחו רשימה זו מחדש לאחר שהפעולה תסתיים."
+
+#~ msgid "Home folder"
+#~ msgstr "תיקיית הבית"
+
+#~ msgid "Previous folder"
+#~ msgstr "התיקייה הקודמת"
+
+#~ msgid ""
+#~ "Your changes go into the picture, so the video is made again: it takes "
+#~ "longer."
+#~ msgstr ""
+#~ "השינויים שלכם מוטמעים בתמונה, ולכן הסרטון נוצר מחדש: זה לוקח יותר זמן."
+
+#~ msgid "FFmpeg reported a level that is not a number."
+#~ msgstr "FFmpeg דיווח על רמה שאינה מספר."
+
+#, rust-format
+#~ msgid ""
+#~ "The playback engine could not start: {error}. Check Settings → Advanced → "
+#~ "mpv Options, then reopen the player."
+#~ msgstr ""
+#~ "לא ניתן היה להפעיל את מנוע הניגון: {error}. בדקו את הגדרות ← מתקדם ← "
+#~ "אפשרויות mpv, ואז פתחו מחדש את הנגן."
+
+#~ msgid "Start (seconds)"
+#~ msgstr "התחלה (שניות)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "סיום (שניות)"
+
+#~ msgid "Connection error; try again"
+#~ msgstr "שגיאת חיבור — נסו שוב"
 
 #~ msgid "Clearer Voice"
 #~ msgstr "קול ברור יותר"
@@ -6959,14 +7791,6 @@ msgstr ""
 #~ "הקול, הערבוב ורמות הקול והאקולייזר שלכם יישמרו. פלט וידאו, פלט שמע "
 #~ "ואפשרויות mpv המותאמות ייכנסו לתוקף לאחר פתיחה מחדש של הנגן."
 
-#, rust-format
-#~ msgid ""
-#~ "The playback engine could not start: {error}. Check Preferences → "
-#~ "Advanced → mpv Options, then reopen the player."
-#~ msgstr ""
-#~ "לא ניתן היה להפעיל את מנוע הניגון: {error}. בדקו את העדפות ← מתקדם ← "
-#~ "אפשרויות mpv, ואז פתחו מחדש את הנגן."
-
 #~ msgid ""
 #~ "Video could not start. Try Automatic video output in Preferences, or "
 #~ "check that mpv is installed."
@@ -7096,9 +7920,6 @@ msgstr ""
 #~ msgstr ""
 #~ "השינויים פועלים בהפעלה זו אך לא ניתן היה לשמור אותם. בדקו את האחסון או "
 #~ "סגרו מופעים אחרים ונסו שוב."
-
-#~ msgid "No episodes found"
-#~ msgstr "לא נמצאו פרקים"
 
 #~ msgid ""
 #~ "Move existing account credentials to your desktop keyring. This does not "
