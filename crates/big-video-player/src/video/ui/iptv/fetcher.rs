@@ -251,6 +251,7 @@ pub fn fetch_provider_channels(
         })
         .map_err(|_| FetchError::Keyring)?;
     let mut favorite_renames = Vec::new();
+    let mut cut_short = false;
     let content = match &source {
         IptvKind::M3uUrl { url } => fetch_text(url, &headers)?,
         IptvKind::M3uLocal { path } => {
@@ -264,10 +265,12 @@ pub fn fetch_provider_channels(
         } => {
             let line_up = xtream::fetch_xtream_m3u(server, username, password, &headers)?;
             favorite_renames = line_up.marked;
+            cut_short = line_up.cut_short;
             line_up.m3u
         }
     };
-    let channels = parse_channel_list(&content, provider.source.list_origin());
+    let mut channels = parse_channel_list(&content, provider.source.list_origin());
+    channels.truncated |= cut_short;
     if channels.entries.is_empty() && channels.skipped == 0 {
         return Err(FetchError::Empty);
     }
