@@ -347,9 +347,12 @@ fn wire_software_fallback(
         Ok(context) => context,
         Err(error) => {
             error!("video: software render context failed: {error}");
-            notice.show(&i18n(
-                "Video could not start. Try Automatic video output in Settings, or check that mpv is installed.",
-            ));
+            big_media_runtime::app::show_start_problem(
+                notice,
+                &i18n(
+                    "Video could not start. Try Automatic video output in Settings, or check that mpv is installed.",
+                ),
+            );
             return;
         }
     };
@@ -411,7 +414,7 @@ fn wire_software_fallback(
                 Err(message) => {
                     pending = false;
                     if !error_shown {
-                        notice.show(&message);
+                        big_media_runtime::app::show_start_problem(&notice, &message);
                         error_shown = true;
                     }
                 }

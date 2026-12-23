@@ -402,6 +402,21 @@ pub struct AboutDialogConfig {
     pub credits: Option<(&'static str, &'static [&'static str])>,
 }
 
+/// Show `message` in `notice`, under what it already shows, so that no problem
+/// found while the player starts hides another.
+pub fn show_start_problem(
+    notice: &big_media_widgets::layout::media_window::MediaNotice,
+    message: &str,
+) {
+    let banner = notice.widget();
+    let shown = banner.title();
+    if !banner.is_revealed() {
+        notice.show(message);
+    } else if !shown.contains(message) {
+        notice.show(&format!("{shown}\n{message}"));
+    }
+}
+
 /// Add a player's application actions: `app.about`, which presents `about`
 /// over the active window, and `app.quit`, which closes the player's window.
 pub fn install_app_actions(
@@ -484,6 +499,17 @@ mod tests {
         install_app_actions(&app, about);
         assert!(app.lookup_action("quit").is_some());
         assert!(app.lookup_action("about").is_some());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn start_problems_show_together() {
+        adw::init().unwrap();
+        let notice = big_media_widgets::layout::media_window::MediaNotice::new();
+        for problem in ["no engine", "refused settings", "no engine"] {
+            show_start_problem(&notice, problem);
+        }
+        assert_eq!(notice.widget().title(), "no engine\nrefused settings");
     }
 
     #[test]

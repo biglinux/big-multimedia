@@ -143,6 +143,7 @@ fn refused_settings_file_stays_untouched() {
         settings.put_double(keys::VOLUME, 42.0);
         assert!(settings.try_flush().is_err(), "{index}");
         assert_eq!(std::fs::read(&path).unwrap(), refused, "{index}");
+        assert!(Settings::refused_unsaved().is_some(), "{index}");
     }
 }
 

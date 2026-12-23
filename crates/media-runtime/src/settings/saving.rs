@@ -167,13 +167,14 @@ pub fn attach_save_status_banner(page: &adw::PreferencesPage, settings: &Setting
 /// What to tell the person when the settings file was refused at start.
 #[must_use]
 pub fn refused_settings_message(settings: &Settings) -> Option<String> {
-    let file = settings.refused_file()?;
-    Some(
-        i18n(
-            "The settings file {path} could not be read, so the player uses the default settings and saves no changes. Correct or remove the file, then open the player again.",
-        )
-        .replace("{path}", &file.display().to_string()),
+    settings.refused_file().map(|file| refused_message(&file))
+}
+
+fn refused_message(file: &std::path::Path) -> String {
+    i18n(
+        "The settings file {path} could not be read, so the player uses the default settings and saves no changes. Correct or remove the file, then open the player again.",
     )
+    .replace("{path}", &file.display().to_string())
 }
 
 /// Call `refresh` when `widget` maps and after each background save change
@@ -361,12 +362,18 @@ fn unsaved_changes() -> bool {
 /// go on without the unsaved changes; `answered` is told once, true for going on.
 fn ask_to_discard(parent: &gtk::Window, answered: impl FnOnce(bool) + 'static) {
     parent.present();
+    let body = Settings::refused_unsaved().map_or_else(
+        || {
+            i18n(
+                "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
+            )
+        },
+        |file| refused_message(&file),
+    );
     big_relm4_components::feedback::confirm::confirm_destructive(
         Some(parent),
         &i18n("Some Changes Are Not Confirmed as Saved"),
-        &i18n(
-            "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
-        ),
+        &body,
         &i18n("Continue Without Saved Changes"),
         &i18n("Keep Open"),
         answered,

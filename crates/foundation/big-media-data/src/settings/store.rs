@@ -412,17 +412,29 @@ impl Settings {
     /// Whether any live settings owner has edits not confirmed as durable.
     /// In a single-process host this covers all mounted players.
     pub fn any_unsaved() -> bool {
+        Self::find_unsaved(|_| Some(())).is_some()
+    }
+
+    /// The refused file of a live settings owner with unsaved edits, which no
+    /// retry can save.
+    #[must_use]
+    pub fn refused_unsaved() -> Option<PathBuf> {
+        Self::find_unsaved(|state| state.load_error.as_ref().map(|_| state.path.clone()))
+    }
+
+    /// What `read` finds in a live settings owner with unsaved edits.
+    fn find_unsaved<T>(read: impl Fn(&Inner) -> Option<T>) -> Option<T> {
         let refs = OBSERVED.get().map_or_default(|items| {
             items
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .clone()
         });
-        refs.iter().filter_map(Weak::upgrade).any(|owner| {
+        refs.iter().filter_map(Weak::upgrade).find_map(|owner| {
             let state = owner
                 .read()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
-            state.dirty
+            state.dirty.then(|| read(&state)).flatten()
         })
     }
 
