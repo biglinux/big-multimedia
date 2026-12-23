@@ -115,24 +115,45 @@ fn shows_login(address: &str, username: &str, password: &str) -> bool {
     if is_value || (distinct && shows_password(query, password)) {
         return true;
     }
-    let logins = if distinct {
-        vec![password.to_owned()]
-    } else if username.is_empty() {
-        Vec::new()
-    } else {
-        vec![
-            format!("{username}:{password}"),
-            format!("{username}/{password}"),
-        ]
-    };
+    let basic = gtk::glib::base64_encode(format!("{username}:{password}").as_bytes());
+    let basic = basic.trim_end_matches('=').as_bytes();
     // Piece by piece, so one malformed escape does not hide the others.
     let plain: Vec<u8> = address
         .split_inclusive(['/', '?', '&', '=', ':', '@'])
         .flat_map(decoded)
         .collect();
-    logins.iter().any(|login| {
-        stands_alone(address.as_bytes(), login.as_bytes()) || stands_alone(&plain, login.as_bytes())
+    [address.as_bytes(), &plain].iter().any(|text| {
+        text.windows(basic.len()).any(|window| window == basic)
+            || if distinct {
+                stands_alone(text, password.as_bytes())
+            } else {
+                stand_together(text, username.as_bytes(), password.as_bytes())
+            }
     })
+}
+
+/// Whether `text` holds `username` and then `password`, with nothing but
+/// punctuation or spaces between and no letter or digit against either end.
+fn stand_together(text: &[u8], username: &[u8], password: &[u8]) -> bool {
+    !username.is_empty()
+        && text
+            .windows(username.len())
+            .enumerate()
+            .any(|(at, window)| {
+                let rest = &text[at + username.len()..];
+                let gap = rest
+                    .iter()
+                    .take_while(|byte| {
+                        !byte.is_ascii_alphanumeric() && !password.starts_with(&[**byte])
+                    })
+                    .count();
+                window == username
+                    && gap > 0
+                    && (at == 0 || !text[at - 1].is_ascii_alphanumeric())
+                    && rest[gap..]
+                        .strip_prefix(password)
+                        .is_some_and(|after| !after.first().is_some_and(u8::is_ascii_alphanumeric))
+            })
 }
 
 /// Whether `query` gives `value` to a parameter, in quotes or not, whatever
@@ -199,14 +220,22 @@ fn with_credentials_marked(line: &str, username: &str, password: &str) -> String
     marked
 }
 
-/// Take out the icon addresses that carry the account's credentials.
-fn drop_account_icons(streams: &mut [LiveStream], username: &str, password: &str) {
-    for stream in streams {
-        let icon = &mut stream.stream_icon;
-        if with_credentials_marked(icon, username, password) != *icon
-            || shows_login(icon, username, password)
-        {
-            icon.clear();
+/// Empty the names and icon addresses that carry the account's credentials.
+fn drop_shown_logins(
+    categories: &mut [Category],
+    streams: &mut [LiveStream],
+    username: &str,
+    password: &str,
+) {
+    let names = categories
+        .iter_mut()
+        .map(|category| &mut category.category_name);
+    let of_streams = streams
+        .iter_mut()
+        .flat_map(|stream| [&mut stream.name, &mut stream.stream_icon]);
+    for text in names.chain(of_streams) {
+        if shows_login(text, username, password) {
+            text.clear();
         }
     }
 }
@@ -235,11 +264,13 @@ fn without_credentials(m3u: &str, username: &str, password: &str) -> LineUp {
         cut_short: channels.truncated,
         left_out: 0,
     };
-    let distinct = password.len() >= MIN_DISTINCT_PASSWORD_BYTES;
-    let shown = |text: &str| {
-        shows_login(text, username, password) || (distinct && shows_password(text, password))
+    let clean = |text: String| {
+        if shows_login(&text, username, password) {
+            String::new()
+        } else {
+            text
+        }
     };
-    let clean = |text: String| if shown(&text) { String::new() } else { text };
     for channel in channels.entries {
         let url = with_credentials_marked(&channel.url, username, password);
         if shows_login(&url, username, password) {
@@ -281,9 +312,9 @@ pub(super) fn fetch_xtream_m3u(
     let extension = check_account(&account)?;
     let categories = fetch_text(&format!("{api}&action=get_live_categories"), headers)?;
     let streams = fetch_text(&format!("{api}&action=get_live_streams"), headers)?;
-    let categories = first_entries(&categories, |_: &Category| true)?;
+    let mut categories = first_entries(&categories, |_: &Category| true)?;
     let mut streams = live_streams(&streams)?;
-    drop_account_icons(&mut streams, username, password);
+    drop_shown_logins(&mut categories, &mut streams, username, password);
     let (m3u, cut_short) = live_m3u(base, extension, &categories, &streams, MAX_PLAYLIST_BYTES);
     if m3u.lines().count() <= 1 {
         return Err(FetchError::Empty);
@@ -312,8 +343,6 @@ struct LiveStream {
     stream_id: String,
     #[serde(default, deserialize_with = "panel_text")]
     stream_icon: String,
-    #[serde(default, deserialize_with = "panel_text")]
-    epg_channel_id: String,
     #[serde(default, deserialize_with = "panel_text")]
     category_id: String,
 }
@@ -529,8 +558,7 @@ fn live_m3u(
             attribute(&stream.stream_icon)
         };
         let entry = format!(
-            "#EXTINF:-1 tvg-id=\"{}\" tvg-logo=\"{}\" group-title=\"{}\",{}\n{base}/live{CREDENTIALS}{}.{extension}\n",
-            attribute(capped(&stream.epg_channel_id)),
+            "#EXTINF:-1 tvg-logo=\"{}\" group-title=\"{}\",{}\n{base}/live{CREDENTIALS}{}.{extension}\n",
             icon,
             group,
             one_line(capped(&stream.name)),
@@ -591,7 +619,7 @@ mod tests {
         ]"#;
         let streams = r#"[
             {"name": "Globo, SP", "stream_id": 101, "stream_icon": "http://logo/1.png",
-             "epg_channel_id": "globo.br", "category_id": "1", "tv_archive": [1, {"a": 2}]},
+             "category_id": "1", "tv_archive": [1, {"a": 2}]},
             {"name": "ESPN", "stream_id": "202", "stream_icon": null, "category_id": 2},
             {"name": "No id"}
         ]"#;
@@ -604,7 +632,6 @@ mod tests {
             &streams,
             MAX_PLAYLIST_BYTES,
         );
-        assert!(m3u.contains("tvg-id=\"globo.br\""));
         let channels = parse_m3u_content(&m3u).entries;
         assert_eq!(channels.len(), 2);
         assert_eq!(channels[0].name, "Globo, SP");
@@ -635,7 +662,6 @@ mod tests {
                 name: "n".repeat(100_000),
                 stream_id: id.to_string(),
                 stream_icon: "i".repeat(100_000),
-                epg_channel_id: "e".repeat(100_000),
                 category_id: "1".into(),
             })
             .collect();
@@ -715,6 +741,7 @@ mod tests {
             "http://srv/live/ana/secret99.m3u8",
             "http://srv/play/ana:secret99/1.ts",
             "http://srv/play/ana-secret99.ts",
+            "http://srv/1.ts|Authorization=Basic YW5hOnNlY3JldDk5",
         ] {
             assert_eq!(
                 stored(url, "ana", "secret99"),
@@ -726,6 +753,8 @@ mod tests {
             "http://j:12@srv/x.ts",
             "http://srv/live/j/12",
             "http://srv/live/j/12.ts",
+            "http://srv/play/j-12.ts",
+            "http://srv/j_12/1.ts",
             "http://srv/x?p=12#a",
             "http://srv/x?t=j:12",
             "http://srv/x?p=12|User-Agent=x",
@@ -736,6 +765,12 @@ mod tests {
         ] {
             assert_eq!(stored(url, "j", "12"), ("#EXTM3U\n".to_owned(), 1), "{url}");
         }
+        let (named, _) = stored("#EXTINF:-1,User: j | 12\nhttp://srv/1.ts\n", "j", "12");
+        assert!(named.contains("\",\nhttp://srv/1.ts"), "{named}");
+        // A common word as a password is found alone, not in other words.
+        let list = "#EXTINF:-1 group-title=\"motorsports\",sportstv\nhttp://srv/1.ts\n";
+        let (words, _) = stored(list, "ana", "sports");
+        assert!(words.contains("\"motorsports\",sportstv"), "{words}");
         assert_eq!(stored("http://srv/x?p=a+b", "j", "a b").1, 1);
         assert_eq!(stored("http://srv/x?p=a=b", "j", "a=b").1, 1);
         assert_eq!(stored("http://srv/x?p=p&q", "j", "p&q").1, 1);
@@ -799,14 +834,22 @@ mod tests {
     }
 
     #[test]
-    fn icons_with_the_login_are_dropped() {
+    fn panel_text_with_the_login_is_dropped() {
+        let categories = r#"[{"category_id": 1, "category_name": "ana s3cret"},
+            {"category_id": 2, "category_name": "News"}]"#;
+        let mut categories = first_entries(categories, |_: &Category| true).unwrap();
         let mut streams = live_streams(
-            r#"[{"stream_id": 1, "stream_icon": "http://srv/ana/s3cr%65t/1.png"},
+            r#"[{"stream_id": 1, "stream_icon": "http://srv/ana/s3cr%65t/1.png",
+                 "name": "User ana Pass s3cret"},
                 {"stream_id": 2, "stream_icon": "http://srv/l.png?t=s3cret"},
-                {"stream_id": 3, "stream_icon": "http://srv/ana/3.png"}]"#,
+                {"stream_id": 3, "stream_icon": "http://srv/ana/3.png", "name": "Secrets"}]"#,
         )
         .unwrap();
-        drop_account_icons(&mut streams, "ana", "s3cret");
+        drop_shown_logins(&mut categories, &mut streams, "ana", "s3cret");
+        let groups = [&categories[0], &categories[1]].map(|c| c.category_name.as_str());
+        assert_eq!(groups, ["", "News"]);
+        let names: Vec<&str> = streams.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, ["", "", "Secrets"]);
         let icons: Vec<&str> = streams.iter().map(|s| s.stream_icon.as_str()).collect();
         assert_eq!(icons, ["", "", "http://srv/ana/3.png"]);
     }
@@ -818,7 +861,7 @@ mod tests {
             {"name": "Path id", "stream_id": "../7"},
             {"name": "Float id", "stream_id": 7.5},
             {"name": "N\r\nav://lavfi:sine", "stream_id": 8, "stream_icon": "a\nb",
-             "epg_channel_id": "c\rd", "category_id": "1"}
+             "category_id": "1"}
         ]"#;
         let categories = r#"[{"category_id": "1", "category_name": "G\nfdclose://0"}]"#;
         let categories = first_entries(categories, |_: &Category| true).unwrap();

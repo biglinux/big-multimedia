@@ -13,6 +13,8 @@
 
 use std::path::Path;
 
+use big_media_engines::media_files::{is_media_file, is_playlist_file};
+
 use super::channel::IptvChannel;
 
 /// Most entries kept from one playlist: a 64 MiB list of bare lines would
@@ -217,7 +219,7 @@ fn unnamed_channel(url: &str) -> String {
     let folders: Vec<&str> = path.split('/').collect();
     match folders[..] {
         // A panel's address that ends at the login.
-        ["live", _, _] => server,
+        ["live", _, file] if !is_media_file(file) && !is_playlist_file(file) => server,
         [.., file] if file.contains('.') => file,
         _ => server,
     }
@@ -290,7 +292,7 @@ mod tests {
             ("http://ana:p;w@srv/1.ts", "1.ts"),
             ("http://ana:p#w@srv/1.ts", "1.ts"),
             ("http://srv/live/ana/p.w", "srv"),
-            ("http://srv/live/ana/pw.m3u8", "srv"),
+            ("http://srv/live/sports/ch1.m3u8", "ch1.m3u8"),
             ("http://srv/live.php;user=ana;pw=x", "live.php"),
             (
                 "#EXTINF:-1,http://ana:pw@srv/7.ts\nhttp://ana:pw@srv/7.ts",
