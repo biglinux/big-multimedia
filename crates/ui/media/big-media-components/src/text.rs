@@ -64,14 +64,6 @@ pub fn decimal_text(value: f64, places: usize) -> String {
     format!("{value:.places$}").replace('.', &separator)
 }
 
-/// `text` read as a number written as [`decimal_text`] writes it; a point is
-/// read as the separator too, as people type either.
-#[must_use]
-pub fn parse_decimal_text(text: &str) -> Option<f64> {
-    let separator = ptext("decimal separator", ".");
-    text.trim().replace(separator.as_str(), ".").parse().ok()
-}
-
 /// `msgid` within `context`, as gettext's `pgettext` looks it up: the catalog
 /// keys it as `context` and `msgid` joined by U+0004, and an untranslated key
 /// gives back `msgid` alone.
@@ -104,7 +96,7 @@ pub fn text(message: &str) -> String {
 mod tests {
     use super::{
         clear_media_components_translator_for_tests, decimal_text,
-        install_media_components_translator, parse_decimal_text, ptext, text,
+        install_media_components_translator, ptext, text,
     };
 
     #[test]
@@ -154,9 +146,6 @@ mod tests {
         });
 
         assert_eq!(decimal_text(-2.5, 1), "-2,5");
-        assert_eq!(parse_decimal_text(" -2,5 "), Some(-2.5));
-        assert_eq!(parse_decimal_text("2.5"), Some(2.5));
-        assert_eq!(parse_decimal_text("dois"), None);
         clear_media_components_translator_for_tests();
     }
 }

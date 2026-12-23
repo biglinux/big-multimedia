@@ -5,9 +5,10 @@
 //! optional UI.
 
 use adw::prelude::*;
+use big_media_widgets::input::spin_button::read_typed_numbers;
 use big_relm4_components::input::spin_row;
 
-use crate::text::{decimal_text, parse_decimal_text};
+use crate::text::decimal_text;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct PreferenceSwitchRowSpec {
@@ -135,6 +136,7 @@ fn add_spin_row(
     if let Some(subtitle) = spec.subtitle.as_deref() {
         row.set_subtitle(subtitle);
     }
+    read_typed_numbers(&row);
     if spec.digits > 0 {
         // GTK writes decimals in the C numeric locale the players run with.
         let places = spec.digits as usize;
@@ -142,7 +144,6 @@ fn add_spin_row(
             row.set_text(&decimal_text(row.value(), places));
             true
         });
-        row.connect_input(|row| Some(parse_decimal_text(&row.text()).ok_or(())));
     }
     adj.connect_value_changed(move |a| on_change(a.value()));
     group.add(&row);
@@ -220,10 +221,58 @@ fn spin_page_increment(step: f64) -> f64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        entry_row_spec, optional_non_empty_text, spin_page_increment, spin_row_spec,
-        switch_row_spec,
-    };
+    use super::*;
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    #[expect(clippy::disallowed_methods, reason = "tests the rows the owner builds")]
+    fn unreadable_number_keeps_the_saved_one() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        crate::install_media_components_translator(|message| match message {
+            "decimal separator\u{4}." => ",".to_string(),
+            other => other.to_string(),
+        });
+        let group = adw::PreferencesGroup::new();
+        let saved = Rc::new(Cell::new(0.0));
+        let save = |saved: &Rc<Cell<f64>>| {
+            let saved = saved.clone();
+            move |value| saved.set(value)
+        };
+        let decimal = spin_double_row(
+            &group,
+            "Extra Volume",
+            "",
+            6.0,
+            0.0,
+            20.0,
+            0.5,
+            1,
+            save(&saved),
+        );
+        let whole = spin_int_row(&group, "Maximum Volume", "", 172, 100.0, 300.0, 5.0, {
+            let save = save(&saved);
+            move |value| save(f64::from(value))
+        });
+        for (row, typed, value) in [
+            (&decimal, "4,5", 4.5),
+            (&decimal, "2.5", 2.5),
+            (&decimal, "", 2.5),
+            (&decimal, "abc", 2.5),
+            (&decimal, "21", 2.5),
+            (&whole, "150", 150.0),
+            (&whole, "", 150.0),
+            (&whole, "abc", 150.0),
+            (&whole, "20", 150.0),
+        ] {
+            row.set_text(typed);
+            row.update();
+            assert_eq!((row.value(), saved.get()), (value, value), "{typed:?}");
+        }
+        assert_eq!(decimal.text(), "2,5");
+    }
 
     #[test]
     fn empty_optional_text_is_omitted() {

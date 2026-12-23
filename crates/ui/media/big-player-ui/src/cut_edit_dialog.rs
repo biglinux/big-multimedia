@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use big_media_components::text::{decimal_text, parse_decimal_text};
+use big_media_components::text::decimal_text;
 use big_media_data::i18n::i18n;
 use big_media_widgets::input::preference_cards::BigSpinRange;
 use big_media_widgets::input::spin_button::{BigSpinRow, BigSpinRowSpec};
@@ -101,8 +101,6 @@ fn cut_range_group(
             spin.set_text(&decimal_text(spin.value(), spin.digits() as usize));
             glib::Propagation::Stop
         });
-        row.spin()
-            .connect_input(|spin| Some(parse_decimal_text(&spin.text()).ok_or(())));
         row.row()
             .add_suffix(&playhead_button(&playhead, row.spin()));
         group.add(row.row());
@@ -128,4 +126,36 @@ fn playhead_button(playhead: &Rc<dyn Fn() -> f64>, spin: &gtk::SpinButton) -> gt
         }
     });
     button
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn cut_times_keep_their_decimal_comma() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        big_media_components::install_media_components_translator(|message| match message {
+            "decimal separator\u{4}." => ",".to_string(),
+            other => other.to_string(),
+        });
+        let cut = Cut {
+            id: 1,
+            start: 5.0,
+            end: 9.25,
+        };
+        let (_group, start, end) = cut_range_group(cut, 60.0, Rc::new(|| 0.0));
+        assert_eq!(
+            (start.text().as_str(), end.text().as_str()),
+            ("5,00", "9,25")
+        );
+        for typed in ["1,5", "", "abc", "61"] {
+            start.set_text(typed);
+            start.update();
+            assert_eq!(start.value(), 1.5, "{typed:?}");
+        }
+        assert_eq!(start.text(), "1,50");
+    }
 }
