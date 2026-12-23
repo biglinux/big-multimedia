@@ -277,24 +277,28 @@ impl SongTags {
         }
     }
 
-    /// Whether the song has the oldest kind of tag alone.
-    pub(super) fn has_only_id3v1(&self) -> bool {
-        self.id3v1.is_some() && self.each().count() == 1
+    /// Whether the song lacks the tag its fields belong in: ID3v1 holds neither
+    /// long text nor every field, and the library reads no APE tag of an MP3.
+    pub(super) fn lacks_main_tag(&self, kind: FileType) -> bool {
+        let others = self.each().count();
+        match kind {
+            FileType::Mpeg => self.id3v2.is_none() && others > 0,
+            _ => self.id3v1.is_some() && others == 1,
+        }
     }
 
     pub(super) fn edit(&mut self, kind: FileType, edits: &TagEdits) -> Result<()> {
-        // ID3v1 holds neither long text nor every field, and no reader looks
-        // at it beside another tag.
-        if self.has_only_id3v1()
-            && let Some(old) = self.id3v1.take()
-        {
+        if self.lacks_main_tag(kind) {
+            let fields = TagField::ALL.into_iter();
+            let kept: Vec<_> = fields
+                .filter(|field| edits.iter().all(|(edited, _)| edited != field))
+                .map(|field| (field, self.values(field)))
+                .collect();
             let main = self.main_tag(kind);
-            for field in TagField::ALL {
-                if let [value] = &old.values(field)[..] {
-                    main.set(field, &[value])?;
-                }
+            for (field, values) in &kept {
+                let values: Vec<&str> = values.iter().map(String::as_str).collect();
+                main.set(*field, &values)?;
             }
-            self.id3v1 = Some(old);
         }
         for (field, text) in edits {
             // Only where the file has several values is the separator one.
@@ -614,6 +618,11 @@ impl FieldTag for Id3v2Tag {
             }
         }
         if text.is_empty() {
+            if field == TagField::Date {
+                // The other of the release and the recording would show instead.
+                let other = id3v2_frame(self, field);
+                drop(self.remove(&other));
+            }
             return Ok(());
         }
         self.insert(if field == TagField::Date {

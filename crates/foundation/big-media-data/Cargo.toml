@@ -44,7 +44,7 @@ gettext-rs = { version = "0.9", features = ["gettext-system"] }
 
 [features]
 default = ["db", "library", "radio"]
-db = ["dep:rusqlite"]
+db = ["dep:rusqlite", "library"]
 library = [
     "dep:tempfile",
     "dep:lofty",
