@@ -300,6 +300,28 @@ mod tests {
         );
     }
 
+    /// Guards: recovery: an edit made while the saved queue is unread waits,
+    /// and Retry reads that queue first.
+    #[test]
+    fn unread_queue_is_never_replaced() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        db::schema::run_migrations(&conn).unwrap();
+        save_queue_session(&conn, &session("/saved.flac")).unwrap();
+        let db = Arc::new(Mutex::new(conn));
+        let (mut owner, _updates) = QueuePersistence::new();
+        owner.loaded(db.clone(), false);
+        owner.replace(session("/edit.flac"));
+        assert_eq!(owner.status().phase, Phase::Failed);
+        assert!(owner.unsaved());
+        // The writer takes its turn first, should one have been admitted.
+        big_media_data::background::submit(|| {}).unwrap();
+        while big_media_data::background::pending() > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        let kept = load_queue_session(&db.lock().unwrap()).unwrap();
+        assert_eq!(kept.music.tracks[0].file_path, "/saved.flac");
+    }
+
     #[test]
     fn newest_edit_wins_and_retries() {
         let conn = rusqlite::Connection::open_in_memory().unwrap();
