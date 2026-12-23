@@ -315,17 +315,14 @@ impl View {
                 .replace("{count}", &queued.to_string()),
             );
         }
-        self.busy(true);
         let view = self.clone();
         let answered = move |remove: bool| {
-            if !remove || view.cancel.load(Ordering::Acquire) {
-                view.busy(false);
+            if !remove || view.cancel.load(Ordering::Acquire) || view.waits_for_queue() {
                 return;
             }
-            if view.waits_for_queue() {
-                view.busy(false);
-                return;
-            }
+            // Not while the question is open: the button it was asked from takes
+            // the focus back.
+            view.busy(true);
             view.message(&i18n("Rechecking the selection and updating the library…"));
             let db = view.db.clone();
             let cancel = view.cancel.clone();
@@ -346,14 +343,14 @@ impl View {
                         return;
                     }
                     view.busy(false);
-                    match result {
-                        Ok(_) => {
-                            view.state.borrow_mut().upper = None;
-                            view.load(0);
-                        }
-                        Err(_) => view.message(&i18n(
+                    if result.is_ok() {
+                        view.state.borrow_mut().upper = None;
+                        view.load(0);
+                    } else {
+                        view.message(&i18n(
                             "Removal was not confirmed. A file may be available again or a record changed. Check again before selecting records.",
-                        )),
+                        ));
+                        view.keep_focus();
                     }
                 },
             );
@@ -488,11 +485,16 @@ mod tests {
                         .is_some_and(|button| button.label().as_deref() == Some(label))
             });
             let button = button.unwrap_or_else(|| panic!("no {label} button"));
+            button.grab_focus();
             button
                 .downcast_ref::<gtk::Button>()
                 .expect("button")
                 .emit_clicked();
             settle();
+        };
+        let focused = || {
+            let button = gtk::prelude::GtkWindowExt::focus(&window).and_downcast::<gtk::Button>();
+            button.and_then(|button| button.label())
         };
         let check_all = || {
             let list = find(window.upcast_ref(), gtk::Widget::is::<gtk::ListBox>);
@@ -526,6 +528,7 @@ mod tests {
         press("Cancel");
         assert_eq!(left(), 2);
         assert!(gone.borrow().is_empty());
+        assert_eq!(focused().as_deref(), Some("Remove Selected Records"));
         press("Remove Selected Records");
         press("Remove Records");
         assert_eq!(left(), 1);
