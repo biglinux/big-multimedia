@@ -24,8 +24,10 @@ use crate::i18n::i18n;
 use crate::settings::{Settings, keys};
 
 mod card;
+mod media_controls;
 mod session;
 pub use card::{PlaysHere, TvCard, TvCardAction};
+pub use media_controls::{TvCommand, TvPlayback};
 pub use session::{TvChange, TvSession, keep_in_step};
 
 /// While the page is on screen, well inside the daemon's 3-minute idle exit.
@@ -43,6 +45,9 @@ pub struct TvMedia {
     pub source: String,
     pub title: String,
     pub audio: bool,
+    /// What mpv says the file is in, empty before it loads one: a TV refuses
+    /// a stream announced as another kind.
+    pub format: String,
     pub start: PlaybackStart,
     /// A local file's tracks; a stream plays its own.
     pub tracks: TvTracks,
@@ -75,6 +80,8 @@ pub struct TvLink {
     /// Moving the TV to another item: the old session ends before the new
     /// one starts, and that gap is not the TV being stopped.
     switching: Cell<bool>,
+    /// What the person chose while the TV was moving to an earlier choice.
+    next: RefCell<Option<(String, TvMedia)>>,
     /// A failure nobody was waiting for (a switch), until someone shows it.
     failure: RefCell<Option<String>>,
     /// "Use the Player": the TV plays on and the controls are the player's.
@@ -270,6 +277,13 @@ impl TvLink {
         }
     }
 
+    /// Pause what this player sent, also after "Use the Player".
+    pub fn pause(self: &Rc<Self>) {
+        if self.playing().is_some_and(|state| !state.paused) {
+            self.control("pause", 0.0);
+        }
+    }
+
     pub fn stop(self: &Rc<Self>) {
         self.control("stop", 0.0);
     }
@@ -328,17 +342,19 @@ impl TvLink {
             )
         })?;
         let stream = big_media_engines::url::is_http_url(&media.source);
+        // The daemon would take it for a file and repeat it, login included.
+        if !stream && big_media_engines::url::is_stream_uri(&media.source) {
+            return Err(glib::Error::new(
+                gtk::gio::IOErrorEnum::NotSupported,
+                &i18n("A TV cannot play this kind of stream."),
+            ));
+        }
         if stream {
-            let content_type = if media.audio {
-                "audio/mpeg"
-            } else {
-                "video/mp4"
-            };
             client
                 .start_url(
                     receiver,
                     &media.source,
-                    content_type,
+                    content_type(&media.format, media.audio),
                     &media.title,
                     media.audio,
                     media.start,
@@ -368,12 +384,14 @@ impl TvLink {
     }
 
     /// Play `media` on `receiver` in place of whatever this player had there:
-    /// the player went to the next or previous item, or the last one ended.
+    /// the player went to another item, or the last one ended. During a switch
+    /// it waits its turn, and the last one asked for is the one that plays.
     pub fn switch_to(self: &Rc<Self>, receiver: String, media: TvMedia) {
         let Some(client) = self.client() else {
             return;
         };
         if self.switching.replace(true) {
+            self.next.replace(Some((receiver, media)));
             return;
         }
         let playing = self.playing();
@@ -396,8 +414,32 @@ impl TvLink {
                 link.failure.replace(Some(failure_text(&error)));
             }
             link.switching.set(false);
-            link.notify();
+            match link.next.take() {
+                Some((receiver, media)) => link.switch_to(receiver, media),
+                None => link.notify(),
+            }
         });
+    }
+}
+
+/// The type a stream is announced with, from mpv's name of its container; what
+/// has none keeps the type most streams of its kind have.
+fn content_type(format: &str, audio: bool) -> &'static str {
+    match (format, audio) {
+        ("hls", _) => "application/x-mpegURL",
+        ("dash", _) => "application/dash+xml",
+        ("mpegts", _) => "video/mp2t",
+        ("aac", _) => "audio/aac",
+        ("ogg", true) => "audio/ogg",
+        ("ogg", false) => "video/ogg",
+        ("flac", _) => "audio/flac",
+        ("wav", _) => "audio/wav",
+        (format, true) if format.contains("mp4") => "audio/mp4",
+        (format, false) if format.contains("matroska") || format.contains("webm") => {
+            "video/x-matroska"
+        }
+        (_, true) => "audio/mpeg",
+        (_, false) => "video/mp4",
     }
 }
 
@@ -964,5 +1006,24 @@ mod tests {
         assert_eq!(seek_target(&state(true, 600.0), 30.0), Some(30.0));
         assert_eq!(seek_target(&state(true, 600.0), -5.0), Some(0.0));
         assert_eq!(seek_target(&state(true, 600.0), 900.0), Some(600.0));
+    }
+
+    /// Oracle: the registered types of what a TV refuses under another name.
+    #[test]
+    fn stream_is_announced_as_what_it_is() {
+        let rows = [
+            ("hls", false, "application/x-mpegURL"),
+            ("hls", true, "application/x-mpegURL"),
+            ("mpegts", false, "video/mp2t"),
+            ("mov,mp4,m4a,3gp,3g2,mj2", false, "video/mp4"),
+            ("mov,mp4,m4a,3gp,3g2,mj2", true, "audio/mp4"),
+            ("matroska,webm", false, "video/x-matroska"),
+            ("aac", true, "audio/aac"),
+            ("mp3", true, "audio/mpeg"),
+            ("", false, "video/mp4"),
+        ];
+        for (format, audio, expected) in rows {
+            assert_eq!(content_type(format, audio), expected, "{format} {audio}");
+        }
     }
 }

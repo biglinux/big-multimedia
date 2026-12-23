@@ -93,6 +93,7 @@ impl VideoShell {
                 self.hide_tv_card();
             }
         }
+        self.show_tv_in_mpris();
     }
 
     /// "Use the Player": the TV plays on; the player picks up where it is.
@@ -245,6 +246,21 @@ impl VideoShell {
         mpv.seek_absolute(state.position);
         mpv.play();
         self.on_tv_changed();
+    }
+
+    /// Send what the person chose, once it loads, to the TV that has the
+    /// controls, and hold the player; false when it plays here.
+    pub(super) fn hand_to_tv(&mut self, mpv: &MpvBackend) -> bool {
+        // "Watch Here Too" opens the TV's own file.
+        if self.tv_session.catching_up() {
+            return false;
+        }
+        let Some(receiver) = self.tv_session.receiver() else {
+            return false;
+        };
+        self.tv_session.follow_next(receiver);
+        mpv.pause();
+        true
     }
 
     /// Move the playlist and send the file that loads to `receiver`. False

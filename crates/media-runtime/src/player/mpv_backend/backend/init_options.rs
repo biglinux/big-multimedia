@@ -182,13 +182,15 @@ pub(super) fn apply_watch_later(
 /// hold a header or a password.
 pub(super) fn apply_custom_options(init: &MpvInitializer, opts: &[(String, String)]) {
     for (key, value) in opts {
-        if let Err(error) = init.set_option(key, value.clone()) {
+        // It replaces the whole list, with what keeps a login from yt-dlp.
+        let value = if key == "script-opts" {
+            format!("{value},{YTDL_EXCLUDE}")
+        } else {
+            value.clone()
+        };
+        if let Err(error) = init.set_option(key, value) {
             error!("Custom mpv option {key:?} rejected: {error}");
         }
-    }
-    // A `script-opts` among them replaced the whole list.
-    if let Err(error) = init.set_option("script-opts-append", YTDL_EXCLUDE) {
-        error!("Addresses with a login may reach yt-dlp: {error}");
     }
 }
 

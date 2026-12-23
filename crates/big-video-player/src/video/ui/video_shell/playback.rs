@@ -374,8 +374,7 @@ impl VideoShell {
         if let Some(start_video) = self.video_start.take() {
             start_video();
         }
-        let mpv_ref = self.mpv.borrow();
-        let Some(mpv) = mpv_ref.as_ref() else {
+        let Some(mpv) = self.mpv.borrow().clone() else {
             self.report_missing_engine();
             return;
         };
@@ -388,28 +387,29 @@ impl VideoShell {
             .map(|entry| self.stored_urls.played_url(entry).to_owned())
             .collect();
         let listed = chosen;
-        let chosen = self.stored_urls.played_url(listed);
+        let chosen = self.stored_urls.played_url(listed).to_owned();
         // The chosen file plays first and the rest of the folder goes around
         // it. mpv reads the lists on a thread of its own, so a jump by index
         // queued after them could run before they are in and leave the first
         // file playing; an insert at 0 and an append land right whenever
         // they run.
-        if chosen == listed {
-            mpv.load_file(chosen, source);
+        if chosen == *listed {
+            mpv.load_file(&chosen, source);
         } else {
-            mpv.load_channel(chosen, source, "", true);
+            mpv.load_channel(&chosen, source, "", true);
         }
         mpv.load_files_at(&played[..start], source, Some(0));
         mpv.load_files_append(&played[start + 1..], source);
-        mpv.play();
-        drop(mpv_ref);
+        if !self.hand_to_tv(&mpv) {
+            mpv.play();
+        }
         self.playlist_paths = entries.to_vec();
         // Shuffle once the chosen file plays with the whole list in place,
         // which may come after the file has loaded.
         self.shuffle_on_load = self
             .settings
             .get_bool(keys::PLAYLIST_SHUFFLE)
-            .then(|| (chosen.to_owned(), entries.len()));
+            .then_some((chosen, entries.len()));
         self.playlist.emit(VideoBrowserSidebarInput::SetQueue(
             self.playlist_paths.clone(),
         ));
@@ -495,7 +495,8 @@ impl VideoShell {
             VideoBrowserSidebarOutput::PlayFromList { paths, start } => {
                 // Same list already loaded → jump in place; else reload mpv.
                 if is_same_playlist(&paths, &self.playlist_paths) {
-                    if let Some(mpv) = self.mpv.borrow().as_ref()
+                    let mpv = self.mpv.borrow().clone();
+                    if let Some(mpv) = mpv
                         && let Some(index) = paths.get(start).and_then(|path| {
                             playlist_index_of(
                                 &mpv.get_playlist_paths(),
@@ -503,6 +504,7 @@ impl VideoShell {
                             )
                         })
                     {
+                        self.hand_to_tv(&mpv);
                         mpv.playlist_play_index(index as i64);
                     }
                 } else {
@@ -721,6 +723,7 @@ impl VideoShell {
             // Moved up from before the playing one, the playing one slid up.
             if now && from != current {
                 let target = if from < current { current } else { current + 1 };
+                self.hand_to_tv(&mpv);
                 mpv.playlist_play_index(target);
             }
             // The listing: out of where it was, in after the playing one. The
@@ -824,7 +827,9 @@ impl VideoShell {
         };
         let holds_login = urls.stored.as_deref() != Some(&urls.played);
         mpv.load_channel(&urls.played, source, title, holds_login);
-        mpv.play();
+        if !self.hand_to_tv(&mpv) {
+            mpv.play();
+        }
         self.shuffle_on_load = None;
         self.playlist_paths.clear();
         match urls.stored {

@@ -240,7 +240,9 @@ impl AudioShell {
                     .position
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner) = position;
-                self.mpris.emit_seeked(position);
+                if self.tv.attached().is_none() {
+                    self.mpris.emit_seeked(position);
+                }
             }
             PlayerEvent::RateChanged(rate) if rate.is_finite() && rate > 0.0 => {
                 *self

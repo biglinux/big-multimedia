@@ -57,7 +57,10 @@ Keyboard Shortcuts, in the main menu, lists every shortcut and changes it.
 - **Playlists and queue**, with undo, import of M3U/PLS playlists and smart
   playlists.
 - **Internet radio** with recording, and **podcasts** with subscriptions.
-- **Lyrics**, a tag editor and album art.
+- **Lyrics**, a tag editor and album art. For a song that has no cover or
+  lyrics, the player sends its artist, album and title to MusicBrainz, LRCLIB
+  and lyrics.ovh; Find Covers and Lyrics Online, in Preferences, turns that
+  off.
 - **Listening**: gapless playback, ReplayGain, an equalizer, playback speed
   that keeps voices at their natural pitch, and a sleep timer.
 - **Desktop integration**: MPRIS for media keys and the desktop's player

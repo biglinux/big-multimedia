@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:09-0300\n"
+"POT-Creation-Date: 2026-12-23 10:14-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -357,6 +357,18 @@ msgstr "Continuar de onde parou"
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Playing a song again continues from where it stopped"
 msgstr "Tocar uma música de novo continua de onde ela parou"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Find Covers and Lyrics Online"
+msgstr "Buscar capas e letras na internet"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"For a song without them, sends its artist, album and title to MusicBrainz "
+"and lyrics sites"
+msgstr ""
+"Para uma música sem elas, envia o artista, o álbum e o título ao MusicBrainz "
+"e a sites de letras"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -5165,6 +5177,10 @@ msgstr "Instale-o para mostrar numa TV ou Chromecast."
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Could not reach BigNetScreen"
 msgstr "Não foi possível falar com o BigNetScreen"
+
+#: crates/media-runtime/src/cast/tv.rs
+msgid "A TV cannot play this kind of stream."
+msgstr "Uma TV não consegue reproduzir esse tipo de transmissão."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"

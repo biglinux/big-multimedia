@@ -250,6 +250,10 @@ catalog! {
     LIBRARY_GROUPING: StringKey("library-grouping") = "";
     PLAYLIST_COLUMN_WIDTHS: StringKey("playlist-column-widths") = "";
 
+    /// Look up a missing cover and missing lyrics on the internet, by the
+    /// song's artist, album and title.
+    ONLINE_COVERS_AND_LYRICS: BoolKey("online-covers-and-lyrics") = "true";
+
     // Desktop integration
     TASKBAR_PROGRESS: BoolKey("taskbar-progress") = "true";
     /// Show an icon with playback controls in the system tray; off unless chosen.

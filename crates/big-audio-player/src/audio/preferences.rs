@@ -148,6 +148,16 @@ fn playback_group(
             }
         },
     );
+    add_switch_row(
+        &playback_group,
+        &i18n("Find Covers and Lyrics Online"),
+        &i18n(
+            "For a song without them, sends its artist, album and title to MusicBrainz and lyrics sites",
+        ),
+        keys::ONLINE_COVERS_AND_LYRICS,
+        settings,
+        |_| {},
+    );
     // Taskbar progress (KDE Plasma / Unity → Unity launcher protocol).
     add_switch_row(
         &playback_group,

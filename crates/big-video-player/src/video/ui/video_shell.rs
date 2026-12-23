@@ -181,6 +181,9 @@ pub struct VideoShell {
     mpris: big_media_app::mpris::Mpris,
     /// Snapshot the MPRIS service polls, mirrored from mpv events.
     mpris_state: Arc<std::sync::Mutex<big_media_app::mpris::PlayerState>>,
+    /// What the TV that has the controls does, shown to the desktop over
+    /// `mpris_state`.
+    mpris_tv: Arc<std::sync::Mutex<Option<big_media_runtime::cast::tv::TvPlayback>>>,
     /// Counter behind each loaded file's MPRIS track id.
     mpris_track_seq: u64,
     /// True between an unpause and the next pause or end of file.

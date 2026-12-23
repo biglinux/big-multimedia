@@ -732,6 +732,22 @@ fn rejected_custom_option_keeps_the_rest() {
 }
 
 #[test]
+fn custom_script_options_join_the_login_exclusion() {
+    let options = parse_custom_options("script-opts=ytdl_hook-ytdl_path=/opt/tool");
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_custom_options(init, &options);
+        Ok(())
+    })
+    .unwrap();
+    let applied = mpv.get_property::<String>("script-opts").unwrap();
+    assert!(
+        applied.contains("ytdl_hook-ytdl_path=/opt/tool"),
+        "{applied}"
+    );
+    assert!(applied.contains("ytdl_hook-exclude=/live/"), "{applied}");
+}
+
+#[test]
 fn blank_chapter_title_falls_back() {
     assert_eq!(chapter_title(String::new(), 0, "Chapter"), "Chapter 1");
     assert_eq!(

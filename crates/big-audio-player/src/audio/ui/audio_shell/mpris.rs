@@ -243,7 +243,7 @@ impl AudioShell {
         } else {
             (String::new(), String::new(), String::new())
         };
-        let snapshot = PlayerState {
+        let mut snapshot = PlayerState {
             status,
             track_id,
             position_secs: finite(*s.position.lock().unwrap_or_else(PoisonError::into_inner)),
@@ -284,6 +284,9 @@ impl AudioShell {
         // Between two songs the desktop keeps showing the one that ended.
         let next_song_loads =
             snapshot.status != PlaybackStatus::Stopped && !present && !self.is_stream;
+        if let Some(tv) = self.tv_session.playback() {
+            tv.apply_to(&mut snapshot);
+        }
         *s.snapshot.lock().unwrap_or_else(PoisonError::into_inner) = snapshot;
         if !next_song_loads {
             self.mpris.sync();

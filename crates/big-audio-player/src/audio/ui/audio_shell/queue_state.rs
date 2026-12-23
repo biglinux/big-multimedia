@@ -45,8 +45,10 @@ impl AudioShell {
             .loaded(restored.writer, restored.session.is_some());
     }
 
+    /// Play the queue's current entry, on the TV while it has the transport.
     pub(super) fn play_current(&mut self) {
-        self.play_current_as(PlaybackStatus::Playing);
+        let status = self.status_for_chosen();
+        self.play_current_as(status);
     }
 
     pub(super) fn play_current_as(&mut self, status: PlaybackStatus) {
@@ -148,8 +150,12 @@ impl AudioShell {
     }
 
     /// Whether a song added to the queue starts at once: nothing is loaded, or
-    /// it was stopped. A paused song waits for the person.
+    /// it was stopped. A paused song waits for the person, and so does one on
+    /// the TV.
     pub(super) fn is_idle(&self) -> bool {
+        if self.tv_session.receiver().is_some() {
+            return false;
+        }
         let status = *self
             .mpris_state
             .status

@@ -9,7 +9,7 @@
 use super::playback::volume_indicator;
 use super::*;
 use crate::cast::daemon::State;
-use big_media_runtime::cast::tv::{TvCardAction, TvChange, keep_in_step};
+use big_media_runtime::cast::tv::{TvCardAction, TvChange, TvCommand, keep_in_step};
 
 impl AudioShell {
     pub(super) fn on_tv_card(&mut self, action: TvCardAction) {
@@ -61,6 +61,36 @@ impl AudioShell {
                 self.stop_here();
                 self.tv_card.hide();
             }
+        }
+        if let Some(position) = self.tv_session.take_jump() {
+            self.mpris.emit_seeked(position);
+        }
+    }
+
+    /// A command from the desktop, for the TV while it has the transport.
+    pub(super) fn on_media_control(
+        &mut self,
+        command: MprisCommand,
+        sender: &ComponentSender<Self>,
+    ) {
+        let track_id = self
+            .mpris_state
+            .track_id
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        match self.tv_session.command(command, track_id.as_deref()) {
+            TvCommand::Done => {}
+            TvCommand::Skip {
+                forward: true,
+                receiver,
+            } => {
+                self.without_repeat_one(|shell| shell.tv_skip(true, receiver));
+            }
+            TvCommand::Skip { receiver, .. } => {
+                self.tv_skip(false, receiver);
+            }
+            TvCommand::Player(command) => self.handle_mpris_command(command, sender),
         }
     }
 
@@ -212,6 +242,20 @@ impl AudioShell {
             _ => return false,
         }
         true
+    }
+
+    /// How what the person chose loads: playing here, or held for the TV that
+    /// has the transport, which then gets it.
+    pub(super) fn status_for_chosen(&mut self) -> PlaybackStatus {
+        // "Listen Here Too" opens the TV's own track.
+        if self.tv_session.catching_up() {
+            return PlaybackStatus::Playing;
+        }
+        let Some(receiver) = self.tv_session.receiver() else {
+            return PlaybackStatus::Playing;
+        };
+        self.tv_session.follow_next(receiver);
+        PlaybackStatus::Paused
     }
 
     /// Move the queue and send the track that loads to `receiver`. False

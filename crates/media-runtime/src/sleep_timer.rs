@@ -11,7 +11,7 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
 
-/// The volume fades out over the last seconds of the countdown.
+/// The sound fades out over the last seconds of the countdown.
 const FADE_SECS: u32 = 10;
 /// Delay before closing or powering off, so the notice can be read.
 const ACTION_GRACE: Duration = Duration::from_secs(2);
@@ -57,15 +57,16 @@ pub fn save_sleep_timer_preferences(settings: Option<&Settings>, minutes: u32, a
 
 /// A sleep-timer countdown driven by a one-second source the timer owns.
 ///
-/// The volume fades out over the last seconds, starting from the volume of that
-/// moment, and is put back when the timer is cancelled or expires.
+/// The sound fades out over the last seconds and is back when the timer is
+/// cancelled or expires. The volume the person sees and that is saved never
+/// moves.
 #[derive(Default)]
 pub struct SleepTimer {
     source: Option<glib::SourceId>,
     remaining_secs: u32,
     action: String,
-    /// Volume when the fade-out began; `None` until then.
-    pre_fade_volume: Option<f64>,
+    /// Gain in decibels when the fade-out began; `None` until then.
+    pre_fade_gain: Option<f64>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -74,7 +75,7 @@ enum Step {
     Fade(f64),
     Expire {
         action: String,
-        restore_volume: Option<f64>,
+        restore_gain: Option<f64>,
     },
 }
 
@@ -109,13 +110,13 @@ impl SleepTimer {
         }));
     }
 
-    /// Disarm the timer, putting back the volume if the fade-out had begun.
+    /// Disarm the timer, putting back the sound if the fade-out had begun.
     pub fn cancel(&mut self, mpv: Option<&MpvBackend>) {
         self.remove_source();
-        if let Some(volume) = self.disarm()
+        if let Some(gain) = self.disarm()
             && let Some(mpv) = mpv
         {
-            mpv.set_volume(volume);
+            mpv.set_volume_gain(gain);
         }
     }
 
@@ -125,23 +126,23 @@ impl SleepTimer {
         if !self.is_armed() {
             return None;
         }
-        match self.advance(|| mpv.map(MpvBackend::get_volume)) {
+        match self.advance(|| mpv.map(MpvBackend::volume_gain)) {
             Step::Countdown => None,
-            Step::Fade(volume) => {
+            Step::Fade(gain) => {
                 if let Some(mpv) = mpv {
-                    mpv.set_volume(volume);
+                    mpv.set_volume_gain(gain);
                 }
                 None
             }
             Step::Expire {
                 action,
-                restore_volume,
+                restore_gain,
             } => {
                 self.remove_source();
                 if let Some(mpv) = mpv {
                     mpv.pause();
-                    if let Some(volume) = restore_volume {
-                        mpv.set_volume(volume);
+                    if let Some(gain) = restore_gain {
+                        mpv.set_volume_gain(gain);
                     }
                 }
                 Some(run_expiry_action(&action))
@@ -152,12 +153,12 @@ impl SleepTimer {
     fn arm(&mut self, minutes: u32, action: String) {
         self.remaining_secs = minutes.saturating_mul(60);
         self.action = action;
-        self.pre_fade_volume = None;
+        self.pre_fade_gain = None;
     }
 
     fn disarm(&mut self) -> Option<f64> {
         self.remaining_secs = 0;
-        self.pre_fade_volume.take()
+        self.pre_fade_gain.take()
     }
 
     fn remove_source(&mut self) {
@@ -166,27 +167,29 @@ impl SleepTimer {
         }
     }
 
-    /// `current_volume` is read only on the first second of the fade-out.
-    fn advance(&mut self, current_volume: impl FnOnce() -> Option<f64>) -> Step {
+    /// `current_gain` is read only on the first second of the fade-out.
+    fn advance(&mut self, current_gain: impl FnOnce() -> Option<f64>) -> Step {
         if self.remaining_secs <= 1 {
             let action = std::mem::take(&mut self.action);
-            let restore_volume = self.disarm();
+            let restore_gain = self.disarm();
             return Step::Expire {
                 action,
-                restore_volume,
+                restore_gain,
             };
         }
         self.remaining_secs -= 1;
         if self.remaining_secs > FADE_SECS {
             return Step::Countdown;
         }
-        if self.pre_fade_volume.is_none() {
-            self.pre_fade_volume = current_volume();
+        if self.pre_fade_gain.is_none() {
+            self.pre_fade_gain = current_gain();
         }
-        let Some(pre_fade) = self.pre_fade_volume else {
+        let Some(pre_fade) = self.pre_fade_gain else {
             return Step::Countdown;
         };
-        Step::Fade(pre_fade * f64::from(self.remaining_secs) / f64::from(FADE_SECS))
+        // As loud as a volume slider moved down evenly: its scale is cubic.
+        let left = f64::from(self.remaining_secs) / f64::from(FADE_SECS);
+        Step::Fade(pre_fade + 60.0 * left.log10())
     }
 }
 
@@ -365,22 +368,27 @@ mod tests {
         timer
     }
 
-    fn advance_to(timer: &mut SleepTimer, remaining_secs: u32, volume: f64) {
+    fn advance_to(timer: &mut SleepTimer, remaining_secs: u32, gain: f64) {
         while timer.remaining_secs > remaining_secs {
-            timer.advance(|| Some(volume));
+            timer.advance(|| Some(gain));
         }
     }
 
     #[test]
-    fn fade_starts_from_current_volume() {
+    fn fade_starts_from_current_gain() {
         let mut timer = armed(1);
-        advance_to(&mut timer, 11, 80.0);
-        assert_eq!(timer.advance(|| Some(40.0)), Step::Fade(40.0));
-        assert_eq!(timer.advance(|| Some(90.0)), Step::Fade(36.0));
+        advance_to(&mut timer, 11, 8.0);
+        assert_eq!(timer.advance(|| Some(-3.0)), Step::Fade(-3.0));
+        advance_to(&mut timer, 6, 9.0);
+        // Half of the slider is an eighth of the sound, 18 dB less.
+        let Step::Fade(gain) = timer.advance(|| Some(9.0)) else {
+            panic!("the fade goes on");
+        };
+        assert!((gain - -21.06).abs() < 0.01, "{gain}");
     }
 
     #[test]
-    fn cancel_mid_fade_restores_volume() {
+    fn cancel_mid_fade_restores_gain() {
         let mut timer = armed(1);
         advance_to(&mut timer, 5, 60.0);
         assert_eq!(timer.disarm(), Some(60.0));
@@ -392,7 +400,7 @@ mod tests {
     }
 
     #[test]
-    fn expiry_returns_action_and_volume() {
+    fn expiry_returns_action_and_gain() {
         let mut timer = armed(1);
         timer.action = BIG_SLEEP_ACTION_SUSPEND.into();
         advance_to(&mut timer, 1, 70.0);
@@ -400,7 +408,7 @@ mod tests {
             timer.advance(|| Some(0.0)),
             Step::Expire {
                 action: BIG_SLEEP_ACTION_SUSPEND.into(),
-                restore_volume: Some(70.0),
+                restore_gain: Some(70.0),
             }
         );
         assert_eq!(timer.remaining_secs, 0);
