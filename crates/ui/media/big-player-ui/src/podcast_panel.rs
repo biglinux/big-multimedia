@@ -21,6 +21,7 @@ use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::media_list::{MediaListView, MediaRow, RowImage};
+use crate::search_notice::SearchNotice;
 use big_media_data::i18n::i18n;
 use big_media_data::library::podcast::{
     PodcastSearchResult, Subscriptions, cache_feed_title, fetch_feed, load_subscriptions,
@@ -51,10 +52,15 @@ pub enum PodcastPanelInput {
     ActivateFeed(String),
     /// Run a podcast search for `query`.
     Search(String),
-    /// Render fetched search results.
-    ShowSearchResults(Vec<PodcastSearchResult>),
-    /// Search request failed (network).
-    SearchFailed,
+    /// A search finished; the answer to one replaced or cleared is dropped.
+    SearchFinished {
+        /// Generation this answer belongs to.
+        generation: u32,
+        /// Podcasts found, or `None` when the directory did not answer.
+        results: Option<Vec<PodcastSearchResult>>,
+    },
+    /// Run the last search again after it failed.
+    TryAgain,
     /// Hide the search section (query cleared).
     ClearSearch,
     /// Subscribe to a feed URL (save off-thread + refresh).
@@ -77,7 +83,7 @@ pub enum PodcastPanelInput {
 pub enum PodcastPanelOutput {
     /// Load this feed (shell switches to podcast mode and rebuilds the queue).
     LoadFeed(String),
-    /// Tell the person something (a search or subscription problem).
+    /// Tell the person about a problem with the subscriptions.
     Notify(String),
 }
 
@@ -87,10 +93,14 @@ pub struct PodcastPanel {
     scroll: gtk::ScrolledWindow,
     search_spinner: adw::Spinner,
     status: adw::StatusPage,
+    notice: SearchNotice,
     /// `None` until the first read finishes; edits are refused until it succeeds.
     subscriptions: Option<Result<Subscriptions, String>>,
     titles: HashMap<String, String>,
     search_results: Vec<PodcastSearchResult>,
+    /// Text of the last search.
+    query: String,
+    search_gen: u32,
     /// Subscribed URLs, shared into the row-suffix builder so the search
     /// "subscribe" button reflects the current set at bind time.
     subscribed: Rc<RefCell<HashSet<String>>>,
@@ -166,6 +176,12 @@ impl Component for PodcastPanel {
             .build();
         root.append(&search_spinner);
 
+        let s = sender.input_sender().clone();
+        let notice = SearchNotice::new(move || {
+            let _ = s.send(PodcastPanelInput::TryAgain);
+        });
+        root.append(&notice.root);
+
         let status = adw::StatusPage::builder()
             .icon_name("microphone-sensitivity-high-symbolic")
             .title(i18n("No Podcasts"))
@@ -203,9 +219,12 @@ impl Component for PodcastPanel {
                 scroll,
                 search_spinner,
                 status,
+                notice,
                 subscriptions: None,
                 titles: HashMap::new(),
                 search_results: Vec::new(),
+                query: String::new(),
+                search_gen: 0,
                 subscribed,
                 pending_title_fetches: HashSet::new(),
                 failed_title_fetches: HashSet::new(),
@@ -265,20 +284,36 @@ impl Component for PodcastPanel {
                 let _ = sender.output(PodcastPanelOutput::LoadFeed(url));
             }
             PodcastPanelInput::Search(query) => self.start_search(query, &sender),
-            PodcastPanelInput::ShowSearchResults(results) => {
+            PodcastPanelInput::TryAgain => self.start_search(self.query.clone(), &sender),
+            PodcastPanelInput::SearchFinished {
+                generation,
+                results,
+            } => {
+                if generation != self.search_gen {
+                    return;
+                }
                 self.search_spinner.set_visible(false);
-                self.status.set_visible(false);
-                self.search_results = results;
+                match &results {
+                    Some(found) if !found.is_empty() => {}
+                    Some(_) => self.notice.show_empty(
+                        &i18n("No Podcasts Found"),
+                        &i18n("No podcast matches “{}”. Check the spelling or try another name.")
+                            .replace("{}", &self.query),
+                    ),
+                    None => self.notice.show_failed(
+                        &i18n("Could Not Search Podcasts"),
+                        &i18n(
+                            "The podcast directory did not answer. Check your connection, then try again.",
+                        ),
+                    ),
+                }
+                self.search_results = results.unwrap_or_default();
                 self.rebuild_list();
             }
-            PodcastPanelInput::SearchFailed => {
-                self.search_spinner.set_visible(false);
-                let _ = sender.output(PodcastPanelOutput::Notify(i18n(
-                    "Connection error; try again",
-                )));
-            }
             PodcastPanelInput::ClearSearch => {
+                self.search_gen = self.search_gen.wrapping_add(1);
                 self.search_spinner.set_visible(false);
+                self.notice.hide();
                 self.search_results.clear();
                 self.rebuild_list();
             }
@@ -353,26 +388,23 @@ impl PodcastPanel {
     }
 
     /// Start an async podcast search, toggling the spinner.
-    fn start_search(&self, query: String, sender: &ComponentSender<Self>) {
+    fn start_search(&mut self, query: String, sender: &ComponentSender<Self>) {
         self.status.set_visible(false);
+        self.notice.hide();
         self.search_spinner.set_visible(true);
+        self.query.clone_from(&query);
+        self.search_gen = self.search_gen.wrapping_add(1);
+        let generation = self.search_gen;
 
         let s = sender.clone();
         glib::spawn_future_local(async move {
-            let q = query.clone();
-            let results = gio::spawn_blocking(move || search_podcasts(&q))
+            let results = gio::spawn_blocking(move || search_podcasts(&query))
                 .await
                 .unwrap_or(None);
-            match results {
-                Some(r) => {
-                    let _ = s
-                        .input_sender()
-                        .send(PodcastPanelInput::ShowSearchResults(r));
-                }
-                None => {
-                    let _ = s.input_sender().send(PodcastPanelInput::SearchFailed);
-                }
-            }
+            let _ = s.input_sender().send(PodcastPanelInput::SearchFinished {
+                generation,
+                results,
+            });
         });
     }
 
@@ -416,8 +448,9 @@ impl PodcastPanel {
         self.list.set_items(rows);
         self.list.set_now_playing(&self.active_feed);
         self.scroll.set_visible(has_content);
-        self.status
-            .set_visible(!has_content && !self.search_spinner.is_visible());
+        self.status.set_visible(
+            !has_content && !self.search_spinner.get_visible() && !self.notice.root.get_visible(),
+        );
     }
 
     /// Resolve titles for subscriptions missing from the cache, off-thread and
@@ -713,5 +746,55 @@ mod tests {
             &subs,
             "https://example.test/removed.xml"
         ));
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session and home"]
+    fn podcast_search_says_why_it_lists_nothing() {
+        use super::{PodcastPanel, PodcastPanelInput};
+        use adw::prelude::*;
+        use relm4::{Component, ComponentController};
+
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.PodcastSearchTest")
+            .build();
+        app.register(gtk::gio::Cancellable::NONE).unwrap();
+        let _relm = relm4::RelmApp::<()>::from_app(app);
+        let panel = PodcastPanel::builder().launch(()).detach();
+        let context = gtk::glib::MainContext::default();
+        let settle = || {
+            while context.pending() {
+                context.iteration(false);
+            }
+        };
+        let shown = || {
+            let model = panel.model();
+            (model.notice.root.get_visible(), model.status.get_visible())
+        };
+        for results in [Some(Vec::new()), None] {
+            panel.emit(PodcastPanelInput::Search("zzz".into()));
+            settle();
+            assert_eq!(shown(), (false, false), "while it searches");
+            let generation = panel.model().search_gen;
+            let answer = PodcastPanelInput::SearchFinished {
+                generation,
+                results,
+            };
+            panel.emit(answer);
+            settle();
+            assert_eq!(shown(), (true, false));
+        }
+        panel.emit(PodcastPanelInput::Search("zzz".into()));
+        settle();
+        let generation = panel.model().search_gen;
+        panel.emit(PodcastPanelInput::ClearSearch);
+        panel.emit(PodcastPanelInput::SearchFinished {
+            generation,
+            results: None,
+        });
+        settle();
+        assert_eq!(shown(), (false, true), "a late answer to a cleared search");
     }
 }
