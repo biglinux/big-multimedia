@@ -21,8 +21,15 @@ pub struct ReviewItem {
     pub track: Track,
     pub availability: Availability,
     pub playlist_count: usize,
-    memberships: Vec<(i64, i64)>,
-    queued: Vec<i64>,
+    relations: Relations,
+}
+/// Where the library uses a track, compared again before its removal.
+#[derive(Debug, Clone, PartialEq)]
+struct Relations {
+    /// Playlist id and position.
+    playlists: Vec<(i64, i64)>,
+    /// Queue name, empty for the queue of older versions, and position.
+    queues: Vec<(String, i64)>,
 }
 #[derive(Debug)]
 pub struct ReviewPage {
@@ -51,28 +58,33 @@ pub fn availability(path: &str) -> Availability {
         Err(_) => Availability::NoAccess,
     }
 }
-fn relations(conn: &Connection, id: i64) -> Result<(Vec<(i64, i64)>, Vec<i64>)> {
+/// A saved queue holds a track by its path, a playlist by its id.
+fn relations(conn: &Connection, track: &Track) -> Result<Relations> {
     let mut stmt=conn.prepare("SELECT playlist_id,position FROM playlist_tracks WHERE track_id=?1 ORDER BY playlist_id,position LIMIT 10001")?;
-    let members = stmt
-        .query_map([id], |r| Ok((r.get(0)?, r.get(1)?)))?
+    let playlists = stmt
+        .query_map([track.id], |r| Ok((r.get(0)?, r.get(1)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    if members.len() > 10_000 {
+    if playlists.len() > 10_000 {
         return Err(Error::internal(
             "Too many playlist references for one reviewed removal",
         ));
     }
     let mut stmt = conn.prepare(
-        "SELECT position FROM queue_tracks WHERE track_id=?1 ORDER BY position LIMIT 10001",
+        "SELECT queue_name,position FROM playback_queue_items WHERE file_path=?2
+         UNION ALL SELECT '',position FROM queue_tracks WHERE track_id=?1
+         ORDER BY 1,2 LIMIT 10001",
     )?;
-    let queue = stmt
-        .query_map([id], |r| r.get(0))?
-        .collect::<rusqlite::Result<Vec<i64>>>()?;
-    if queue.len() > 10_000 {
+    let queues = stmt
+        .query_map(params![track.id, track.file_path], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if queues.len() > 10_000 {
         return Err(Error::internal(
             "Too many queue references for one reviewed removal",
         ));
     }
-    Ok((members, queue))
+    Ok(Relations { playlists, queues })
 }
 fn bounded_track(row: &rusqlite::Row<'_>) -> rusqlite::Result<Track> {
     for index in 0..row.as_ref().column_count() {
@@ -133,16 +145,15 @@ pub fn page(
             checked += 1;
             let status = availability(&track.file_path);
             if status != Availability::Present {
-                let (memberships, queued) = {
+                let relations = {
                     let conn = super::lock_within(db, super::BACKGROUND_LOCK_WAIT, cancel)?;
-                    relations(&conn, track.id)?
+                    relations(&conn, &track)?
                 };
                 entries.push(ReviewItem {
                     track,
                     availability: status,
-                    playlist_count: memberships.len(),
-                    memberships,
-                    queued,
+                    playlist_count: relations.playlists.len(),
+                    relations,
                 });
             }
             if entries.len() == MAX_SELECTED || checked == MAX_CHECKED {
@@ -208,11 +219,7 @@ pub fn remove_reviewed(
                 bounded_track,
             )
             .optional()?;
-        let (memberships, queued) = relations(&tx, item.track.id)?;
-        if current.as_ref() != Some(&item.track)
-            || memberships != item.memberships
-            || queued != item.queued
-        {
+        if current.as_ref() != Some(&item.track) || relations(&tx, &item.track)? != item.relations {
             return Err(Error::internal(
                 "Library metadata changed after review. Reload; nothing was removed.",
             ));
@@ -382,6 +389,25 @@ mod tests {
             db.lock().unwrap().execute_batch(change).unwrap();
             assert_refused(&db, &entries, 1, change);
         }
+    }
+    #[test]
+    fn changed_saved_queue_blocks_removal() {
+        use crate::db::queries_advanced::{QueueSession, SavedQueue, save_queue_session};
+        let dir = tempfile::tempdir().unwrap();
+        let (db, entries) = missing(dir.path(), 1);
+        let queue = SavedQueue {
+            tracks: vec![entries[0].track.clone()],
+            current: None,
+        };
+        let session = QueueSession {
+            music: queue,
+            ..QueueSession::default()
+        };
+        save_queue_session(&db.lock().unwrap(), &session).unwrap();
+        assert_refused(&db, &entries, 1, "queued after the review");
+        let stop = AtomicBool::new(false);
+        let review = page(&db, 0, None, &stop).unwrap();
+        assert_eq!(remove_reviewed(&db, &review.entries, &stop).unwrap(), 1);
     }
     #[test]
     fn cancelled_review_never_deletes() {
