@@ -249,6 +249,7 @@ impl<T: QueueEntry> PlayQueue<T> {
         let old_idx = self.current_index;
         if index < self.tracks.len() {
             self.current_index = Some(index);
+            self.pin_current_in_shuffle();
             log::debug!(
                 "[QUEUE] jump_to({index}): {old_idx:?} -> {:?} (total={})",
                 self.current_index,
@@ -379,15 +380,14 @@ impl<T: QueueEntry> PlayQueue<T> {
     }
 
     fn advance_shuffled(&mut self, old_idx: Option<usize>) -> Option<&T> {
-        self.shuffle_pos += 1;
-        if self.shuffle_pos >= self.shuffle_order.len() {
-            if self.repeat == RepeatMode::All {
-                self.regenerate_shuffle();
-                // The track that just ended goes last in the new cycle instead of replaying.
-                self.shuffle_order.rotate_left(1);
-            } else {
-                return None;
-            }
+        if self.shuffle_pos + 1 < self.shuffle_order.len() {
+            self.shuffle_pos += 1;
+        } else if self.repeat == RepeatMode::All {
+            self.regenerate_shuffle();
+            // The track that just ended goes last in the new cycle instead of replaying.
+            self.shuffle_order.rotate_left(1);
+        } else {
+            return None;
         }
         self.current_index = Some(self.shuffle_order[self.shuffle_pos]);
         log::debug!(
@@ -435,10 +435,18 @@ impl<T: QueueEntry> PlayQueue<T> {
         }
 
         self.shuffle_pos = 0;
-        if let Some(cur) = self.current_index
-            && let Some(pos) = self.shuffle_order.iter().position(|&x| x == cur)
+        self.pin_current_in_shuffle();
+    }
+
+    /// Give the current track the current shuffle place. The track that held it
+    /// takes the other's place, so a jump right after [`Self::set_tracks`]
+    /// leaves the first track to be played.
+    fn pin_current_in_shuffle(&mut self) {
+        if self.shuffle
+            && let Some(current) = self.current_index
+            && let Some(place) = self.shuffle_order.iter().position(|&x| x == current)
         {
-            self.shuffle_order.swap(0, pos);
+            self.shuffle_order.swap(self.shuffle_pos, place);
         }
     }
 }
@@ -594,6 +602,36 @@ mod tests {
         }
         played.sort_unstable();
         assert_eq!(played, [0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn jump_keeps_shuffle_order_complete() {
+        let mut queue = PlayQueue::new();
+        queue.set_shuffle(true);
+        queue.set_tracks(tracks(5));
+        queue.jump_to(3);
+
+        let mut played = vec![queue.current().unwrap().id];
+        while let Some(track) = queue.advance() {
+            played.push(track.id);
+        }
+        assert_eq!(played[0], 3);
+        played.sort_unstable();
+        assert_eq!(played, [0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn previous_steps_back_after_shuffle_end() {
+        let mut queue = PlayQueue::new();
+        queue.set_tracks(tracks(3));
+        queue.set_shuffle(true);
+        queue.advance();
+        let before_last = queue.current().unwrap().id;
+        queue.advance();
+        assert!(queue.advance().is_none());
+        assert!(queue.advance().is_none());
+
+        assert_eq!(queue.previous().unwrap().id, before_last);
     }
 
     #[test]
