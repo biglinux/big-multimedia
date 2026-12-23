@@ -1,12 +1,11 @@
-use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
+use big_os_kit::subprocess::BigSubprocessSpec;
 use std::fs;
-use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
 use crate::db::models::Track;
 use crate::error::{Error, Result};
-use crate::media_probe::{LOCAL_INPUT_PROTOCOLS, input_protocols, probe_json};
+use crate::media_probe::{input_protocols, probe_json};
 
 /// Probe the file at `path` for its tags and stream details.
 ///
@@ -47,7 +46,7 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
     let title = tag_value(&probe, &["title"]);
     let artist = tag_value(&probe, &["artist", "album_artist"]);
     let album = tag_value(&probe, &["album"]);
-    let album_artist = tag_value(&probe, &["album_artist", "albumartist"]);
+    let album_artist = tag_value(&probe, &["album_artist", "albumartist", "album artist"]);
     let track_number = tag_value(&probe, &["track", "tracknumber"]).and_then(|s| parse_tag_i32(&s));
     let disc_number = tag_value(&probe, &["disc", "discnumber"]).and_then(|s| parse_tag_i32(&s));
     let year = tag_value(&probe, &["date", "year"]).and_then(|s| parse_year(&s));
@@ -101,83 +100,6 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         rating: 0,
         modified_at,
     })
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct TagEdits {
-    pub title: Option<String>,
-    pub artist: Option<String>,
-    pub album: Option<String>,
-    pub album_artist: Option<String>,
-    pub track_number: Option<u32>,
-    pub disc_number: Option<u32>,
-    pub year: Option<String>,
-    pub genre: Option<String>,
-}
-
-/// Stream copy of a large file on slow storage; still bounded.
-const TAG_REWRITE_TIMEOUT: Duration = Duration::from_secs(600);
-
-/// Blocking; rewrites the file through ffmpeg and renames it into place.
-///
-/// # Errors
-///
-/// The temporary file cannot be created, ffmpeg fails, or the rewritten file
-/// cannot be written out or renamed over the original.
-pub fn write_track_tags(path: &str, edits: &TagEdits) -> Result<()> {
-    let source = &*big_media_engines::url::media_path(path);
-    let parent = source
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or_else(|| Path::new("."));
-    let suffix = source
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .map_or_else(String::new, |ext| format!(".{ext}"));
-    // ffmpeg overwrites this exclusively created file (`-y`); it stays ours
-    // until the rename, so nothing can be planted at its name meanwhile.
-    crate::staging::remove_stale_staging(parent);
-    let temp = tempfile::Builder::new()
-        .prefix(&crate::staging::staging_prefix())
-        .suffix(&suffix)
-        .tempfile_in(parent)
-        .map_err(|e| Error::internal(format!("cannot create tag temp file: {e}")))?;
-    let output = tag_rewrite_spec(source, edits, temp.path())
-        .run()
-        .map_err(|e| Error::internal(format!("ffmpeg tag rewrite failed: {e}")))?;
-    if !output.status.success() {
-        return Err(Error::internal(format!(
-            "ffmpeg tag rewrite failed: {}",
-            output.stderr_lossy()
-        )));
-    }
-    if let Ok(meta) = fs::metadata(source) {
-        let _ = temp.as_file().set_permissions(meta.permissions());
-    }
-    // The rewrite replaces the user's only copy of the file: its data must be
-    // on disk before the rename can expose it.
-    temp.as_file().sync_all()?;
-    temp.persist(source)
-        .map_err(|e| Error::internal(format!("failed to promote rewritten tags: {}", e.error)))?;
-    if let Err(error) = crate::staging::sync_parent(source) {
-        log::warn!("tag rewrite renamed but not synced: {error}");
-    }
-    Ok(())
-}
-
-fn tag_rewrite_spec(source: &Path, edits: &TagEdits, output: &Path) -> BigSubprocessSpec {
-    BigSubprocessSpec::builder()
-        .program("ffmpeg")
-        .args(["-hide_banner", "-loglevel", "error", "-y"])
-        .args(LOCAL_INPUT_PROTOCOLS)
-        .arg("-i")
-        .arg(source)
-        .args(["-map", "0", "-c", "copy", "-map_metadata", "0"])
-        .args(metadata_args(edits))
-        .arg(output)
-        .stdout(BigSubprocessOutputMode::Null)
-        .timeout(TAG_REWRITE_TIMEOUT)
-        .build()
 }
 
 /// Embedded picture first; falls back to sibling Cover/folder/front/album/
@@ -258,11 +180,13 @@ fn probe_i32(value: &serde_json::Value) -> Option<i32> {
         .or_else(|| value.as_str().and_then(|text| text.parse().ok()))
 }
 
-fn tag_value(root: &serde_json::Value, keys: &[&str]) -> Option<String> {
+pub(super) fn tag_value(root: &serde_json::Value, keys: &[&str]) -> Option<String> {
     tags_value(&root["format"]["tags"], keys).or_else(|| {
         root["streams"]
             .as_array()?
             .iter()
+            // A picture stream's title is the picture's description.
+            .filter(|stream| stream["codec_type"] == "audio")
             .find_map(|stream| tags_value(&stream["tags"], keys))
     })
 }
@@ -282,33 +206,12 @@ fn tags_value(tags: &serde_json::Value, keys: &[&str]) -> Option<String> {
     None
 }
 
-fn parse_tag_i32(value: &str) -> Option<i32> {
+pub(super) fn parse_tag_i32(value: &str) -> Option<i32> {
     value.split('/').next().map(str::trim)?.parse::<i32>().ok()
 }
 
 fn parse_year(value: &str) -> Option<i32> {
     value.get(0..4).unwrap_or(value).parse::<i32>().ok()
-}
-
-fn metadata_args(edits: &TagEdits) -> Vec<String> {
-    let fields = [
-        ("title", edits.title.clone()),
-        ("artist", edits.artist.clone()),
-        ("album", edits.album.clone()),
-        ("album_artist", edits.album_artist.clone()),
-        ("track", edits.track_number.map(|n| n.to_string())),
-        ("disc", edits.disc_number.map(|n| n.to_string())),
-        ("date", edits.year.clone()),
-        ("genre", edits.genre.clone()),
-    ];
-    let mut args = Vec::new();
-    for (key, value) in fields {
-        if let Some(value) = value {
-            args.push("-metadata".to_owned());
-            args.push(format!("{key}={value}"));
-        }
-    }
-    args
 }
 
 fn embedded_art_spec(path: &str) -> BigSubprocessSpec {
@@ -345,73 +248,29 @@ mod tests {
     use super::*;
     use std::process::Command;
 
-    /// Whether `program` is an executable file in a `PATH` directory.
-    fn on_path(program: &str) -> bool {
-        use std::os::unix::fs::PermissionsExt;
-        std::env::var_os("PATH").is_some_and(|path| {
-            std::env::split_paths(&path).any(|dir| {
-                fs::metadata(dir.join(program))
-                    .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
-            })
-        })
-    }
-
-    #[test]
-    #[cfg_attr(miri, ignore)]
-    fn tag_rewrite_replaces_title() {
-        if let Some(missing) = ["ffmpeg", "ffprobe"].into_iter().find(|p| !on_path(p)) {
-            // A skipped run says why it proved nothing.
-            eprintln!("skipped: {missing} is not on PATH");
-            return;
-        }
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("tone.flac");
-        let made = Command::new("ffmpeg")
-            .args([
-                "-loglevel",
-                "error",
-                "-f",
-                "lavfi",
-                "-i",
-                "sine=duration=0.2",
-                "-y",
-            ])
-            .arg(&path)
-            .status()
-            .unwrap();
-        assert!(made.success());
-        let path = path.to_str().unwrap();
-        let edits = TagEdits {
-            title: Some("Renamed".into()),
-            ..TagEdits::default()
-        };
-        write_track_tags(path, &edits).unwrap();
-        assert_eq!(
-            read_track_metadata(path).unwrap().title.as_deref(),
-            Some("Renamed")
-        );
-        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
-    }
-
     #[test]
     fn local_inputs_open_only_files() {
-        let edits = TagEdits {
-            title: Some("T".into()),
-            ..TagEdits::default()
-        };
         let input = "/music/concat:a|b.flac";
-        for spec in [
-            tag_rewrite_spec(Path::new(input), &edits, Path::new("/music/.tmp.flac")),
-            embedded_art_spec(input),
-        ] {
-            let argv = spec.try_resolved().unwrap().argv;
-            let input_at = argv.iter().position(|arg| arg == input).unwrap();
-            assert_eq!(
-                argv[input_at - 3..input_at],
-                ["-protocol_whitelist", "file,pipe", "-i"],
-                "{argv:?}"
-            );
-        }
+        let argv = embedded_art_spec(input).try_resolved().unwrap().argv;
+        let input_at = argv.iter().position(|arg| arg == input).unwrap();
+        assert_eq!(
+            argv[input_at - 3..input_at],
+            ["-protocol_whitelist", "file,pipe", "-i"],
+            "{argv:?}"
+        );
+    }
+
+    #[test]
+    fn picture_title_is_ignored() {
+        let probe = serde_json::json!({
+            "format": {"tags": {"artist": "Ana"}},
+            "streams": [
+                {"codec_type": "video", "tags": {"title": "Album cover"}},
+                {"codec_type": "audio", "tags": {"ALBUM": "Mar"}},
+            ],
+        });
+        assert_eq!(tag_value(&probe, &["title"]), None);
+        assert_eq!(tag_value(&probe, &["album"]).as_deref(), Some("Mar"));
     }
 
     #[test]

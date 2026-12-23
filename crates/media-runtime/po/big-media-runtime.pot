@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 09:47-0300\n"
+"POT-Creation-Date: 2026-12-23 10:09-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -231,6 +231,26 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Artist"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Album"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Genre"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Year"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+msgid "Unknown Format"
+msgstr ""
+
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
 msgstr ""
@@ -252,15 +272,15 @@ msgid "Year → Album"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/library_query.rs
-msgid "All Tracks"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/library_query.rs
 #: crates/big-audio-player/src/audio/ui/library_tree.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation.rs
 #: crates/big-audio-player/src/audio/ui/library_tree/presentation_tests.rs
 #: crates/ui/media/big-player-ui/src/browser_node.rs
 msgid "Various Artists"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/library_query.rs
+msgid "All Tracks"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -601,6 +621,10 @@ msgstr[1] ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "No song appears twice in the queue."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+msgid "The tags could not be saved. The file was not changed."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
@@ -1130,6 +1154,14 @@ msgid "Track Info"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "Type a number, such as 3, or 3/12"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Title"
@@ -1155,6 +1187,10 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 msgid "Metadata"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "The tags of this file could not be read."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
@@ -2218,6 +2254,10 @@ msgid "{} channel"
 msgid_plural "{} channels"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/iptv/channel_list.rs
+msgid "Favorites"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs

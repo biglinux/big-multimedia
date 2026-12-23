@@ -4,22 +4,9 @@
 use crate::db::models::Track;
 use crate::i18n::i18n;
 use crate::library::musicbrainz::MbMetadata;
+use crate::library::tags::TagField;
 
-use super::TagEditFields;
 use big_media_runtime::i18n::gettext_noop;
-
-#[derive(Debug, Clone, Copy)]
-pub(super) struct TagEditFieldTextRefs<'a> {
-    pub(super) title: &'a str,
-    pub(super) artist: &'a str,
-    pub(super) album: &'a str,
-    pub(super) album_artist: &'a str,
-    pub(super) genre: &'a str,
-    pub(super) comment: &'a str,
-    pub(super) year: &'a str,
-    pub(super) track_number: &'a str,
-    pub(super) disc_number: &'a str,
-}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct ReadOnlyMetadataRow {
@@ -36,32 +23,15 @@ pub(super) struct MusicBrainzFillPlan {
     pub(super) lookup_button_label: String,
 }
 
-/// Trim and collapse blank entry text to `None` (a cleared tag).
-pub(super) fn optional_entry_text(text: &str) -> Option<String> {
-    let trimmed = text.trim();
-    if trimmed.is_empty() {
-        None
-    } else {
-        Some(trimmed.to_string())
-    }
-}
-
-fn optional_u32_entry(text: &str) -> Option<u32> {
-    text.trim().parse().ok()
-}
-
-pub(super) fn collect_tag_edit_fields(fields: TagEditFieldTextRefs<'_>) -> TagEditFields {
-    TagEditFields {
-        title: optional_entry_text(fields.title),
-        artist: optional_entry_text(fields.artist),
-        album: optional_entry_text(fields.album),
-        album_artist: optional_entry_text(fields.album_artist),
-        genre: optional_entry_text(fields.genre),
-        comment: optional_entry_text(fields.comment),
-        year: optional_entry_text(fields.year),
-        track_number: optional_u32_entry(fields.track_number),
-        disc_number: optional_u32_entry(fields.disc_number),
-    }
+/// The fields whose text is not the file's, trimmed; an untouched one is left
+/// out as the file has it, spaces included.
+pub(super) fn changed_fields(in_file: &[String; 9], texts: [&str; 9]) -> Vec<(TagField, String)> {
+    TagField::ALL
+        .into_iter()
+        .zip(in_file.iter().zip(texts))
+        .filter(|(_, (held, text))| held != text)
+        .map(|(field, (_, text))| (field, text.trim().to_owned()))
+        .collect()
 }
 
 pub(super) fn should_offer_musicbrainz_lookup(
@@ -71,10 +41,6 @@ pub(super) fn should_offer_musicbrainz_lookup(
     has_track_number: bool,
 ) -> bool {
     has_artist && (!has_genre || !has_year || !has_track_number)
-}
-
-pub(super) fn is_editable_text_changed(current_text: &str, original_text: &str) -> bool {
-    current_text != original_text
 }
 
 pub(super) fn read_only_metadata_rows(track: &Track) -> Vec<ReadOnlyMetadataRow> {

@@ -157,7 +157,7 @@ pub(super) fn job_adjust(
                     .filter_map(|entry| crate::video::ui::filters::job_effect(entry)),
             ),
             Adjustment::Equalizer { bands, .. } => {
-                adjust.equalizer = Some(big_media_runtime::audio_effects::parse_eq_bands(bands));
+                adjust.equalizer = Some(big_media_runtime::audio_effects::job_gains(bands));
             }
             Adjustment::AudioDelay(seconds) => adjust.audio_delay = Some(*seconds),
             Adjustment::SourceColors(_)

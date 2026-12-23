@@ -45,6 +45,19 @@ impl GroupBy {
         }
     }
 
+    /// The name of the group of songs without this tag.
+    #[must_use]
+    pub fn unknown_name(self) -> String {
+        match self {
+            Self::None => String::new(),
+            Self::Artist | Self::AlbumArtist => i18n("Unknown Artist"),
+            Self::Album => i18n("Unknown Album"),
+            Self::Genre => i18n("Unknown Genre"),
+            Self::Year => i18n("Unknown Year"),
+            Self::Format => i18n("Unknown Format"),
+        }
+    }
+
     #[must_use]
     pub fn icon_name(self) -> &'static str {
         match self {

@@ -138,7 +138,7 @@ impl IptvFavorites {
         moved
     }
 
-    fn toggle_in_memory(&mut self, url: &str) -> bool {
+    pub(super) fn toggle_in_memory(&mut self, url: &str) -> bool {
         if self.urls.contains(url) {
             self.urls.remove(url);
             false

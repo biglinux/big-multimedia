@@ -568,6 +568,7 @@ impl Component for AudioShell {
                 mpris_state,
                 tray,
                 duration_secs: 0.0,
+                play_count: engine::PlayCount::default(),
                 trim_active: false,
                 trim_ranges: Vec::new(),
                 trim_play_selection: false,

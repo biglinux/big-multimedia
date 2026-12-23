@@ -304,6 +304,24 @@ fn wakeups_in_one_second(thread: &str) -> u64 {
 }
 
 #[test]
+fn a_rotation_lasts_one_file() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_silence(temp.path());
+    let (backend, rx) = null_output_backend("test-rotation");
+    for _ in 0..2 {
+        backend.load_file(&input, TargetSource::Person);
+        wait_for_event(&rx, &mut Vec::new(), "load", |event| {
+            matches!(event, PlayerEvent::FileLoaded(_))
+        });
+        assert_eq!(backend.get_video_rotate(), 0);
+        for degrees in [90, 180] {
+            backend.set_video_rotate(degrees);
+            assert_eq!(backend.get_video_rotate(), degrees);
+        }
+    }
+}
+
+#[test]
 fn paused_event_thread_waits_for_mpv() {
     let temp = tempfile::tempdir().unwrap();
     let input = write_silence(temp.path());

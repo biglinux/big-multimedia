@@ -97,12 +97,16 @@ impl VideoTransformState {
         SOURCE_COLORS[self.source_colors.get()]
     }
 
-    /// Back to trusting the file: a choice made for one recording would
-    /// spoil the next file, which may describe its colors correctly.
-    pub(crate) fn reset_source_colors(&self, mpv: &MpvBackend) {
+    /// Back to trusting the file: colors, a mirror or a crop chosen for one
+    /// recording would spoil the next. mpv itself drops the rotation and crop.
+    pub(crate) fn reset_for_new_file(&self, mpv: &MpvBackend) {
         if self.source_colors.replace(0) != 0 {
             mpv.set_source_colors("auto");
         }
+        if self.hflip() || self.vflip() {
+            self.set_flip(mpv, false, false);
+        }
+        self.set_crop_margins(CropMargins::default());
     }
 }
 

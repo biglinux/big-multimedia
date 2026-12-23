@@ -102,7 +102,7 @@ pub struct JobAdjust {
     pub flip_v: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub effects: Vec<JobEffect>,
-    /// Ten gains in dB, 31 Hz to 16 kHz.
+    /// The gain in dB of each band's filter, 31 Hz to 16 kHz.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub equalizer: Option<[f64; 10]>,
     /// Seconds; positive plays the sound later.

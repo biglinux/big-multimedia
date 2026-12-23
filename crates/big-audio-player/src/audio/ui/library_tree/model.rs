@@ -203,9 +203,21 @@ pub(super) fn to_browser_node(node: &LibraryTreeNode) -> BrowserNode {
         }
         _ => BrowserNode::file_node(&node.label, &node.key),
     };
-    // `key` is authoritative for resolution (year stores the raw string).
-    if !node.key.is_empty() && gnode.key() != node.key {
+    // `key` is authoritative for resolution (year stores the raw string), and
+    // empty for the group of songs without the tag.
+    let group = matches!(
+        node.kind,
+        BrowserNodeKind::Artist
+            | BrowserNodeKind::Album
+            | BrowserNodeKind::Genre
+            | BrowserNodeKind::Format
+            | BrowserNodeKind::Year
+    );
+    if (group || !node.key.is_empty()) && gnode.key() != node.key {
         gnode.set_key(node.key.as_str());
+    }
+    if group && node.key.is_empty() {
+        gnode.set_label(node.label.as_str());
     }
     // A nested group's secondary holds the parent filters its tracks resolve by.
     if !node.secondary.is_empty() && gnode.secondary() != node.secondary {

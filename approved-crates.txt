@@ -31,6 +31,7 @@ bon
 bon-macros
 bstr
 bumpalo
+byteorder
 cairo-rs
 cairo-sys-rs
 cc
@@ -44,6 +45,7 @@ crossbeam-utils
 darling
 darling_core
 darling_macro
+data-encoding
 dns-lookup
 env_filter
 env_logger
@@ -111,6 +113,8 @@ libsqlite3-sys
 linux-raw-sys
 locale_config
 lock_api
+lofty
+lofty_attr
 log
 lru
 malloc_buf
@@ -120,6 +124,7 @@ num-traits
 objc
 objc-foundation
 objc_id
+ogg_pager
 once_cell
 once_cell_polyfill
 pango

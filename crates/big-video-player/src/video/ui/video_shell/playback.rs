@@ -78,7 +78,7 @@ impl VideoShell {
                 // make mpv quit at startup.
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
                     mpv.set_idle(&self.settings.get_string(keys::IDLE_MODE));
-                    self.video_transform.reset_source_colors(mpv);
+                    self.video_transform.reset_for_new_file(mpv);
                     // `EndFile` cleared `playing`, but mpv keeps playing into
                     // the next file without a pause change to report it.
                     self.playing = !mpv.is_paused();
@@ -104,7 +104,7 @@ impl VideoShell {
                 }
                 self.feed_edit_duration(self.duration_secs);
                 self.hdr_hint.set_visible(false);
-                super::send_to_shell(VideoShellInput::RefreshAdjustments);
+                self.refresh_panel_of_file();
                 self.sync_screen_inhibit(root);
                 self.shuffle_when_listed();
                 self.controls.emit(VideoControlsBarInput::SetHasMedia(true));

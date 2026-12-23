@@ -47,7 +47,6 @@ use crate::audio::lyrics_fetch_engine;
 use crate::audio::mpris_state::{SharedMprisState, save_mpris_art};
 use crate::audio::queue_undo::QueueHistory;
 use crate::audio::ui::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
-use crate::audio::ui::library_tag_editor::TagEditFields;
 use crate::audio::ui::library_tree::LibraryTreeSnapshot;
 use crate::audio::ui::playlist_library_dialog::{
     PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput,
@@ -58,6 +57,7 @@ use crate::db::queries_advanced::{TrackMetadataUpdate, update_track_metadata};
 use crate::db::{self, DbHandle, queries};
 use crate::i18n::{i18n, ni18n};
 use crate::library::podcast::{FeedError, PodcastFeed};
+use crate::library::tags::TagField;
 use crate::media::iptv::left_out_notice;
 use crate::player::mpv_backend::{
     AudioCacheProfile, EndReason, MpvBackend, PlayerEvent, TargetSource,
@@ -183,6 +183,8 @@ pub struct AudioShell {
     tray: Option<big_media_app::tray::Tray>,
     /// Duration of the loaded track (seek-percent → seconds conversion).
     duration_secs: f64,
+    /// Whether the loaded song has counted as a play yet.
+    play_count: engine::PlayCount,
     /// Whether visual trim mode is active.
     trim_active: bool,
     /// Sorted display ranges currently selected in trim mode.

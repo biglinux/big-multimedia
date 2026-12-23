@@ -123,9 +123,10 @@ impl MpvBackend {
         });
     }
 
+    /// Turn the picture of the file playing; the next one starts unturned.
     pub fn set_video_rotate(&self, degrees: i64) {
         self.with_mpv(|m| {
-            m.set_property_logged("video-rotate", degrees);
+            m.set_property_logged("file-local-options/video-rotate", degrees);
         });
     }
 
