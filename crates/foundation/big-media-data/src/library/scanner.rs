@@ -1,6 +1,7 @@
 //! Streaming discovery; unavailable files are never an instruction to delete rows.
 use crate::error::Result;
 pub use big_media_engines::media_files::AUDIO_EXTENSIONS;
+use std::ffi::OsStr;
 use std::path::Path;
 
 /// Cancellation is checked between directory entries; a kernel filesystem call
@@ -36,7 +37,9 @@ pub fn visit_audio_files_cancellable(
         .git_global(false)
         .git_exclude(false)
         .follow_links(false)
-        .filter_entry(|entry| !crate::staging::is_staging_name(entry.file_name()))
+        .filter_entry(|entry| {
+            !crate::staging::is_staging_name(entry.file_name()) && !is_discarded(entry.file_name())
+        })
         .build()
     {
         if cancelled.load(std::sync::atomic::Ordering::Acquire) {
@@ -67,6 +70,18 @@ pub fn visit_audio_files_cancellable(
         }
     }
     Ok(unreadable)
+}
+
+/// A drive's trash folder, or the `._` file macOS writes beside each song.
+/// Other hidden names are the person's own and are scanned.
+fn is_discarded(name: &OsStr) -> bool {
+    let name = name.as_encoded_bytes();
+    name.starts_with(b"._")
+        || name == b".Trash"
+        || name.eq_ignore_ascii_case(b"$RECYCLE.BIN")
+        || name
+            .strip_prefix(b".Trash-")
+            .is_some_and(|uid| !uid.is_empty() && uid.iter().all(u8::is_ascii_digit))
 }
 
 #[cfg(test)]
@@ -103,6 +118,39 @@ mod tests {
         )
         .unwrap();
         assert_eq!(found, [Path::new("song.mp3")]);
+    }
+
+    #[test]
+    fn scan_skips_deleted_songs() {
+        let folder = tempfile::tempdir().unwrap();
+        for name in [
+            ".Trash/1000/files/song.mp3",
+            ".Trash-1000/files/song.mp3",
+            "$RECYCLE.BIN/S-1-5-21/song.mp3",
+            "album/._song.mp3",
+            "album/song.mp3",
+            ".hidden/song.mp3",
+            ".Trash-talk/song.mp3",
+        ] {
+            let path = folder.path().join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, b"x").unwrap();
+        }
+        let mut found = Vec::new();
+        visit_audio_files_cancellable(
+            folder.path().to_str().unwrap(),
+            &std::sync::atomic::AtomicBool::new(false),
+            |path| {
+                found.push(path.strip_prefix(folder.path()).unwrap().to_path_buf());
+                Ok(())
+            },
+        )
+        .unwrap();
+        found.sort();
+        assert_eq!(
+            found,
+            [".Trash-talk/song.mp3", ".hidden/song.mp3", "album/song.mp3"].map(Path::new)
+        );
     }
 
     #[test]
