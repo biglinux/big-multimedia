@@ -320,9 +320,9 @@ impl Columns {
         self.order = named;
     }
 
-    /// The view's shape for these columns. Duration is never narrower than
-    /// `longest_time`, the width of an hours-long one's words.
-    pub(super) fn geometry(&self, longest_time: i32) -> Geometry {
+    /// The view's shape for these columns, none narrower than what
+    /// `widest_words` says it must show.
+    pub(super) fn geometry(&self, widest_words: impl Fn(Column) -> i32) -> Geometry {
         let mut geometry = Geometry::rows(0);
         // 48 px from one row to the next: a long list of short rows is hard
         // to follow across its columns.
@@ -342,12 +342,8 @@ impl Columns {
                     Column::Action => ColumnShows::Button("edit-delete-symbolic"),
                     other => ColumnShows::Cell(other.id() as usize),
                 },
-                width: match column {
-                    Column::Duration => {
-                        self.widths[column.id() as usize].max(longest_time + 2 * CELL_PADDING)
-                    }
-                    other => self.widths[other.id() as usize],
-                },
+                width: self.widths[column.id() as usize]
+                    .max(widest_words(column) + 2 * CELL_PADDING),
                 expand: column == Column::Title,
                 xalign: column.xalign(),
                 sort: self
@@ -506,7 +502,7 @@ impl TrackList {
     ) -> Self {
         let columns = Rc::new(RefCell::new(columns));
         let presenter = Rc::new(TrackPresenter { behavior });
-        let view = ItemView::new(presenter, columns.borrow().geometry(0));
+        let view = ItemView::new(presenter, columns.borrow().geometry(|_| 0));
         show_columns(&view, &columns.borrow());
         view.set_stripes(true);
         view.set_vexpand(true);
@@ -581,6 +577,22 @@ impl TrackList {
             });
     }
 
+    /// Show the rows of `model`, their places whole however many come.
+    pub(super) fn set_model(&self, model: &gtk::MultiSelection) {
+        self.view.set_model(Some(model));
+        let (columns, view) = (Rc::clone(&self.columns), self.view.downgrade());
+        let digits = Cell::new(place_digits(model.n_items()));
+        model.connect_items_changed(move |model, _, _, _| {
+            let needed = place_digits(model.n_items());
+            if digits.replace(needed) != needed
+                && let Some(view) = view.upgrade()
+            {
+                show_columns(&view, &columns.borrow());
+            }
+        });
+        show_columns(&self.view, &self.columns.borrow());
+    }
+
     /// Restore a saved layout without saving it back.
     pub(super) fn apply_layout(&self, spec: &str) {
         self.applying.set(true);
@@ -598,10 +610,21 @@ impl TrackList {
     }
 }
 
-/// Lay `view` out in `columns`, at the size its font has now.
+/// Lay `view` out in `columns`, at the size its font has now. The place in the
+/// queue and an hours-long duration always show whole.
 fn show_columns(view: &ItemView, columns: &Columns) {
-    let (longest_time, _) = view.create_pango_layout(Some("00:00:00")).pixel_size();
-    view.set_geometry(columns.geometry(longest_time));
+    let width = |text: &str| view.create_pango_layout(Some(text)).pixel_size().0;
+    let last_place = "0".repeat(place_digits(view.model().map_or(0, |rows| rows.n_items())));
+    view.set_geometry(columns.geometry(|column| match column {
+        Column::Position => width(&last_place),
+        Column::Duration => width("00:00:00").max(width(&column.title())),
+        _ => 0,
+    }));
+}
+
+/// The digits of the last place in a queue of `rows`.
+fn place_digits(rows: u32) -> usize {
+    rows.max(1).ilog10() as usize + 1
 }
 
 fn save_layout(columns: &RefCell<Columns>, event: &dyn Fn(ListEvent)) {
@@ -864,10 +887,18 @@ mod tests {
     }
 
     #[test]
+    fn place_digits_follow_the_queue() {
+        assert_eq!([0, 9, 10, 99, 100].map(place_digits), [1, 1, 2, 2, 3]);
+    }
+
+    #[test]
     fn geometry_places_stars_and_button() {
         let mut columns = Columns::queue();
         columns.toggle(Column::Rating);
-        let geometry = columns.geometry(100);
+        let geometry = columns.geometry(|column| match column {
+            Column::Position | Column::Duration => 100,
+            _ => 0,
+        });
         let width = |id: Column| {
             geometry
                 .columns
@@ -877,6 +908,7 @@ mod tests {
                 .width
         };
         assert_eq!(width(Column::Duration), 100 + 2 * CELL_PADDING);
+        assert_eq!(width(Column::Position), 100 + 2 * CELL_PADDING);
         assert_eq!(width(Column::Artist), Column::Artist.default_width());
         let shows: Vec<ColumnShows> = geometry.columns.iter().map(|c| c.shows).collect();
         assert!(shows.contains(&ColumnShows::Primary));

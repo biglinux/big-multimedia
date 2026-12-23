@@ -686,7 +686,7 @@ impl Component for PlaylistPanel {
                 on_list_event(&store, &selection, event, &out);
             })
         };
-        list.view.set_model(Some(&selection));
+        list.set_model(&selection);
         list.view.set_drop_types(
             &[
                 i64::static_type(),
