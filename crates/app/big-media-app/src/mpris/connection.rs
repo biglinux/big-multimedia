@@ -234,8 +234,8 @@ impl Mpris {
     }
 
     /// Publish what changed in the state the callback reads; the owner calls
-    /// this after changing it. While playing, the next tick publishes instead,
-    /// within a second.
+    /// this after changing it. While playing, the taskbar progress and a
+    /// changed length follow within a second.
     pub fn sync(&self) {
         if let Some(exported) = self.exported.get() {
             exported.publisher.sync();
@@ -287,8 +287,12 @@ impl Drop for ExportedPlayer {
 
 #[cfg(test)]
 mod tests {
+    use super::super::types::PlaybackStatus;
     use super::*;
     use crate::tray::tests::{call, iterate_until};
+    use std::cell::RefCell;
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
 
     fn has_owner(host: &gio::DBusConnection, name: &str) -> bool {
         call(
@@ -336,6 +340,55 @@ mod tests {
         while context.pending() {
             context.iteration(false);
         }
+    }
+
+    /// A pause while playing reaches the desktop at once; a position alone
+    /// sends nothing.
+    #[test]
+    #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-media-app mpris -- --ignored"]
+    fn pause_is_published_at_once() {
+        let host = glib::MainContext::default()
+            .block_on(private_session_bus())
+            .unwrap();
+        let name = "org.mpris.MediaPlayer2.BigPausedPlayer";
+        let state = Arc::new(Mutex::new(PlayerState {
+            status: PlaybackStatus::Playing,
+            duration_secs: 60.0,
+            ..PlayerState::default()
+        }));
+        let shown = state.clone();
+        let player = Mpris::new(
+            name,
+            "br.com.biglinux.TestPlayer",
+            Box::new(|_| {}),
+            Box::new(move || shown.lock().unwrap().clone()),
+            false,
+        );
+        iterate_until(|| player.exported.get().is_some());
+        let changes = Rc::new(RefCell::new(Vec::new()));
+        let seen = changes.clone();
+        let _subscription = host.subscribe_to_signal(
+            Some(name),
+            Some("org.freedesktop.DBus.Properties"),
+            Some("PropertiesChanged"),
+            Some(MPRIS_PATH),
+            None,
+            gio::DBusSignalFlags::NONE,
+            move |signal| seen.borrow_mut().push(signal.parameters.print(false)),
+        );
+        // A round trip on the bus: the subscription is in place after it.
+        assert!(has_owner(&host, name));
+
+        state.lock().unwrap().position_secs = 1.0;
+        player.sync();
+        state.lock().unwrap().status = PlaybackStatus::Paused;
+        let paused = Instant::now();
+        player.sync();
+        iterate_until(|| !changes.borrow().is_empty());
+        let delay = paused.elapsed();
+        assert!(delay < Duration::from_millis(500), "after {delay:?}");
+        assert_eq!(changes.borrow().len(), 1);
+        assert!(changes.borrow()[0].contains("'PlaybackStatus': <'Paused'>"));
     }
 
     /// The connection closing under a held name, as when the session bus goes

@@ -18,9 +18,8 @@ pub(super) struct Publisher {
     /// The launcher progress last sent; `None` until the first is sent.
     #[expect(clippy::option_option, reason = "the progress sent is itself optional")]
     sent_launcher: Cell<Option<Option<f64>>>,
-    /// The once-a-second tick, only while playing: it publishes every change
-    /// then, the taskbar progress included, so a player sending ten position
-    /// updates a second does not compare the whole state ten times.
+    /// The once-a-second tick, only while playing: it publishes what moves by
+    /// itself, the taskbar progress and the growing length of a live stream.
     pub(super) tick: RefCell<Option<glib::SourceId>>,
 }
 
@@ -77,9 +76,29 @@ impl Publisher {
         playing
     }
 
-    /// Publishes now, then once a second while playing.
+    /// Whether nothing differs from the last publication but what the tick
+    /// publishes, as in the ten position updates a playing file sends a second.
+    fn only_advanced(&self) -> bool {
+        let mut next = (self.state)();
+        self.previous.borrow().as_ref().is_some_and(|sent| {
+            next.position_secs = sent.position_secs;
+            if sent.duration_secs > 0.0 && next.duration_secs > 0.0 {
+                next.duration_secs = sent.duration_secs;
+            }
+            next == *sent
+        })
+    }
+
+    /// Publishes a change now, and what moves by itself once a second while
+    /// playing.
     pub(super) fn sync(self: &Rc<Self>) {
-        if self.tick.borrow().is_some() || !self.publish() {
+        if self.tick.borrow().is_some() {
+            if !self.only_advanced() {
+                self.publish();
+            }
+            return;
+        }
+        if !self.publish() {
             return;
         }
         let publisher = Rc::downgrade(self);
