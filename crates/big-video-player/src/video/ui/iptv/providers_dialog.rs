@@ -133,6 +133,12 @@ fn rebuild_list(list: &gtk::ListBox, store: &Rc<RefCell<IptvProviderStore>>, not
                 "Password not in your keyring yet. Unlock your keyring, then close this window to try again.",
             ));
         }
+        if provider.server_has_login() {
+            subtitle.push('\n');
+            subtitle.push_str(&i18n(
+                "The server address holds a username and password that are not in your keyring. Edit the provider to move them out.",
+            ));
+        }
         let provider_row = BigEditableActionRow::new(
             BigEditableActionRowSpec::new(&provider.name, i18n("Edit"), i18n("Remove"))
                 .subtitle(subtitle)
@@ -292,26 +298,36 @@ where
     let footer = BigDialogFooter::new(&BigDialogFooterSpec::new(i18n("Cancel"), i18n("Save")));
     let inputs = ProviderFormInputs::build(&initial);
     page.content().append(&inputs.content);
-    let keyring_status = gtk::Label::builder()
+    let form_status = gtk::Label::builder()
         .wrap(true)
         .selectable(true)
         .xalign(0.0)
         .css_classes(["caption"])
+        .margin_top(6)
+        .margin_start(12)
+        .margin_end(12)
         .visible(false)
         .build();
-    page.content().append(&keyring_status);
+    // Above the footer: the end of the scrolled form can be out of view.
+    page.root().add_bottom_bar(&form_status);
     page.root().add_bottom_bar(footer.root());
     form.set_child(Some(&page.into_root()));
 
     footer.close_on_cancel(&form);
 
     let form_weak = form.downgrade();
-    let status_weak = keyring_status.downgrade();
+    let status_weak = form_status.downgrade();
     let on_save = Rc::new(on_save);
     footer.accept_button().connect_clicked(move |button| {
         let Some(mut provider) = inputs.collect(&initial) else {
             return;
         };
+        if let Some(problem) = address_problem(&initial, &provider) {
+            if let Some(status) = status_weak.upgrade() {
+                show_form_status(&status, &problem, true);
+            }
+            return;
+        }
         if provider.plaintext_secret().is_none() {
             on_save(provider);
             if let Some(f) = form_weak.upgrade() {
@@ -326,9 +342,11 @@ where
             f.set_can_close(false);
         }
         if let Some(status) = status_weak.upgrade() {
-            status.remove_css_class("error");
-            status.set_label(&i18n("Saving the password in your keyring\u{2026}"));
-            status.set_visible(true);
+            show_form_status(
+                &status,
+                &i18n("Saving the password in your keyring\u{2026}"),
+                false,
+            );
         }
         let button = button.downgrade();
         let status = status_weak.clone();
@@ -356,10 +374,13 @@ where
                     return;
                 }
                 if let Some(status) = status.upgrade() {
-                    status.add_css_class("error");
-                    status.set_label(&i18n(
-                        "Could not save the password in your keyring, so nothing was saved. Unlock your keyring, then save again.",
-                    ));
+                    show_form_status(
+                        &status,
+                        &i18n(
+                            "Could not save the password in your keyring, so nothing was saved. Unlock your keyring, then save again.",
+                        ),
+                        true,
+                    );
                 }
                 if let Some(button) = button.upgrade() {
                     button.set_sensitive(true);
@@ -369,6 +390,18 @@ where
     });
 
     form.present();
+}
+
+/// Show `text` above the form's buttons and have a screen reader say it.
+fn show_form_status(status: &gtk::Label, text: &str, is_error: bool) {
+    if is_error {
+        status.add_css_class("error");
+    } else {
+        status.remove_css_class("error");
+    }
+    status.set_label(text);
+    status.set_visible(true);
+    status.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
 }
 
 /// Field widgets of the provider form, kept together so the save handler can
@@ -521,6 +554,23 @@ impl ProviderFormInputs {
     }
 }
 
+/// Why the address of `provider`, as typed over `initial`, cannot be saved: it
+/// lost the login it showed as `***`, or it puts one where it would be saved
+/// in plain text.
+fn address_problem(initial: &IptvProvider, provider: &IptvProvider) -> Option<String> {
+    if provider.server_has_login() {
+        return Some(i18n(
+            "Take the username and password out of the server address and type them in their own fields.",
+        ));
+    }
+    let IptvKind::M3uUrl { url } = &provider.source else {
+        return None;
+    };
+    (provider.source != initial.source && url.contains("***")).then(|| {
+        i18n("The address still shows *** in place of the username and password. Type the whole address again.")
+    })
+}
+
 /// The keyring item `initial` names, while the form left its secret alone: the
 /// redacted address as shown, or an empty Xtream password.
 fn kept_secret(initial: &IptvProvider, source: &IptvKind) -> String {
@@ -603,6 +653,30 @@ mod tests {
             SAVED
         );
         assert_eq!(kept_secret(&saved(xtream("")), &xtream("")), SAVED);
+    }
+
+    #[test]
+    fn unusable_addresses_are_refused() {
+        let list = |url: &str| saved(IptvKind::M3uUrl { url: url.into() });
+        let shown = list("https://h/get.php?password=***");
+        let server = |server: &str| {
+            saved(IptvKind::Xtream {
+                server: server.into(),
+                username: "ana".into(),
+                password: "s3cret".into(),
+            })
+        };
+        for (typed, refused) in [
+            (shown.clone(), false),
+            (list("https://new/get.php?password=***"), true),
+            (list("https://new/get.php?password=s3cret"), false),
+            (server("http://panel:8080"), false),
+            (server("http://ana:s3cret@panel:8080"), true),
+            (server("http://panel/get.php?password=s3cret"), true),
+        ] {
+            let problem = address_problem(&shown, &typed);
+            assert_eq!(problem.is_some(), refused, "{:?}", typed.source.summary());
+        }
     }
 
     #[test]

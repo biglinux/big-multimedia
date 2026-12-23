@@ -58,15 +58,17 @@ fn item_label(scope: &str, id: &str) -> io::Result<&'static str> {
         )),
     }
 }
+/// Whether `secret-tool` takes `value` whole and gives the same text back.
+fn is_storable(value: &[u8]) -> bool {
+    !value.is_empty()
+        && value.len() <= MAX_SECRET_BYTES
+        && std::str::from_utf8(value).is_ok()
+        && !value.contains(&0)
+}
 impl SecretService<'_> {
     fn run(&self, verb: &str, scope: &str, id: &str, input: Option<&[u8]>) -> io::Result<Vec<u8>> {
         let label = item_label(scope, id)?;
-        if input.is_some_and(|v| {
-            v.is_empty()
-                || v.len() > MAX_SECRET_BYTES
-                || std::str::from_utf8(v).is_err()
-                || v.contains(&0)
-        }) {
+        if input.is_some_and(|value| !is_storable(value)) {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
                 "credential payload exceeds Secret Service limits",
@@ -138,6 +140,15 @@ mod tests {
         assert!(item_label("lastfm", id).is_err());
         assert!(item_label("iptv", &id[1..]).is_err());
         assert!(item_label("iptv", &id.replace('a', "g")).is_err());
+    }
+
+    #[test]
+    fn oversized_or_binary_secrets_are_refused() {
+        assert!(is_storable(&[b'a'; MAX_SECRET_BYTES]));
+        assert!(!is_storable(&[b'a'; MAX_SECRET_BYTES + 1]));
+        for value in [&b""[..], b"a\0b", b"\xff"] {
+            assert!(!is_storable(value), "{value:?}");
+        }
     }
 
     /// `secret-tool` reaches whatever Secret Service the session bus offers:

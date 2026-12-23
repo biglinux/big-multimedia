@@ -45,25 +45,27 @@ secret goes on stdin, not argv or lookup attributes. Payload is capped at 7,900
 UTF-8 bytes, below the helper's current 8,192-byte input buffer.
 
 IPTV providers keep their secret there: the Xtream password, or the whole M3U
-URL when `big_media_engines::url::redact_url` would change it (credentials in the
-query or userinfo). `iptv-providers.toml` holds the item's random 128-bit
-`secret_id` and, for an M3U URL, its redacted form. Saving the provider form
-stores the item first and adds the provider only after the keyring accepts it;
-a refusal keeps the form open with the reason. A file that still holds a plain
-password is moved into the keyring when the TV panel opens, reloads or closes
-the provider editor, and rewritten only for providers nobody edited meanwhile.
-Until then the panel and the provider list say the password is not in the
-keyring yet. Replacing or removing a secret deletes the old item after the
-provider list is updated; a failed delete is shown, never retried silently.
+URL when `big_media_engines::url::redact_url` would change it (credentials in
+the query or userinfo, or a panel's `/playlist/USER/PASS/m3u_plus` path).
+`iptv-providers.toml` holds the item's random 128-bit `secret_id` and, for an
+M3U URL, its redacted form. Saving the provider form stores the item first and
+adds the provider only after the keyring accepts it; a refusal keeps the form
+open with the reason. A file that still holds a plain password is moved into the
+keyring when the TV panel opens, reloads or closes the provider editor, and
+rewritten only for providers nobody edited meanwhile. Until then the password
+stays in the file as it was, and the panel and the provider list say the
+password is not in the keyring yet. An Xtream server address with a login of its
+own is refused; one from an older file keeps working, uncached, and the provider
+list asks to edit it. Replacing or removing a secret deletes the old item after
+the provider list is updated; a failed delete is shown, never retried silently.
 Played channel URLs carry the Xtream credentials. The playlist sidebar, whose
-Save writes a file, lists a channel by its stored URL, with `/{credentials}/`
-in their place, and only mpv gets the played URL. A channel whose URL may
-repeat the provider's secret in another form (an M3U URL with credentials, or
-a list cached with them) plays without entering the sidebar. Opening a saved
-playlist puts the credentials back from the Xtream provider whose server the
-channel is on, never another; when none is, or the keyring keeps the
-password, the playlist does not open and the player says why. Recent files
-never take a stream.
+Save writes a file, lists a channel by its stored URL, with `/{credentials}/` in
+their place, and only mpv gets the played URL. A channel whose URL may repeat
+the provider's secret in another form (an M3U URL with credentials, or a list
+cached with them) plays without entering the sidebar. Opening a saved playlist
+puts the credentials back from the Xtream provider whose server the channel is
+on, never another; when none is, or the keyring keeps the password, the playlist
+does not open and the player says why. Recent files never take a stream.
 
 ## Unavailable files and scanning
 

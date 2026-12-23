@@ -185,8 +185,25 @@ fn redact_userinfo(base: &str) -> String {
     }
 }
 
+/// Mask the login of an IPTV panel's short list address,
+/// `/playlist/USER/PASS/m3u_plus` (or `m3u`). Any other path is kept: its
+/// segments do not say whether they are a login.
+fn redact_playlist_login(base: &str) -> String {
+    let mut segments: Vec<&str> = base.split('/').collect();
+    let login = segments.windows(4).position(|window| {
+        window[0].eq_ignore_ascii_case("playlist")
+            && !window[1].is_empty()
+            && !window[2].is_empty()
+            && matches!(window[3].to_ascii_lowercase().as_str(), "m3u" | "m3u_plus")
+    });
+    if let Some(at) = login {
+        segments[at + 1..at + 3].fill("***");
+    }
+    segments.join("/")
+}
+
 /// Best-effort known-parameter redaction (not a universal log sanitizer): the authority `userinfo`
-/// (`user:pass@`) and the values of sensitive query parameters (see
+/// (`user:pass@`), the login of a `/playlist/USER/PASS/m3u_plus` path and the values of sensitive query parameters (see
 /// `SENSITIVE_QUERY_KEYS`, e.g. Xtream `username`/`password`) become `***`.
 /// Best-effort string rewrite that never fails; a non-URL string is returned
 /// unchanged apart from any `key=value` query pairs it recognizes.
@@ -202,7 +219,7 @@ pub fn redact_url(url: &str) -> String {
         None => (url, None),
     };
 
-    let mut out = redact_userinfo(base);
+    let mut out = redact_playlist_login(&redact_userinfo(base));
 
     if let Some(query) = query {
         out.push('?');
@@ -411,7 +428,7 @@ mod tests {
     fn redaction_is_idempotent() {
         let pool = [
             "https://", "h", "/", ":", "@", "?", "&", "=", "#", "%", "%74", "token", "Pass", "***",
-            "é",
+            "é", "playlist", "m3u_plus",
         ];
         let mut state = 0xda94_2042_e4dd_58b5_u64;
         for _ in 0..5000 {
@@ -462,6 +479,27 @@ mod tests {
             redact_url("http://joe:hunter2@host:8080/live/stream.ts"),
             "http://***@host:8080/live/stream.ts"
         );
+    }
+
+    #[test]
+    fn short_list_address_hides_its_login() {
+        for (url, redacted) in [
+            (
+                "http://h:8080/playlist/joe/hunter2/m3u_plus?output=hls",
+                "http://h:8080/playlist/***/***/m3u_plus?output=hls",
+            ),
+            (
+                "http://h/panel/Playlist/joe/hunter2/M3U/ts",
+                "http://h/panel/Playlist/***/***/M3U/ts",
+            ),
+            (
+                "https://h/playlist/br/news/list.m3u",
+                "https://h/playlist/br/news/list.m3u",
+            ),
+            ("https://h/playlist/br/m3u", "https://h/playlist/br/m3u"),
+        ] {
+            assert_eq!(redact_url(url), redacted);
+        }
     }
 
     #[test]

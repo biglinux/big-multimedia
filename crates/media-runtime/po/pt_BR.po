@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:14-0300\n"
+"POT-Creation-Date: 2026-12-23 08:37-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2305,12 +2305,12 @@ msgstr "Pesquisar canais"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
-"Some provider passwords are kept only until the player closes because your "
-"keyring could not be reached. Unlock your keyring, then reload the channels."
+"Some provider passwords are still in a plain text file, because your keyring "
+"could not be opened. Unlock your keyring, then reload the channels."
 msgstr ""
-"Algumas senhas de provedores só ficam guardadas até o reprodutor fechar, "
+"Algumas senhas de provedores ainda estão em um arquivo de texto simples, "
 "porque não foi possível abrir seu chaveiro. Desbloqueie o chaveiro e "
-"atualize os canais."
+"recarregue os canais."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -2432,6 +2432,14 @@ msgstr ""
 "janela para tentar de novo."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The server address holds a username and password that are not in your "
+"keyring. Edit the provider to move them out."
+msgstr ""
+"O endereço do servidor contém um usuário e uma senha que não estão no seu "
+"chaveiro. Edite o provedor para tirá-los de lá."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
 msgstr "Editar"
 
@@ -2521,6 +2529,22 @@ msgstr "User-Agent"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Referer"
 msgstr "Referer"
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"Take the username and password out of the server address and type them in "
+"their own fields."
+msgstr ""
+"Tire o usuário e a senha do endereço do servidor e digite-os nos campos "
+"próprios."
+
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+msgid ""
+"The address still shows *** in place of the username and password. Type the "
+"whole address again."
+msgstr ""
+"O endereço ainda mostra *** no lugar do usuário e da senha. Digite o "
+"endereço completo de novo."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -6314,6 +6338,15 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Some provider passwords are kept only until the player closes because "
+#~ "your keyring could not be reached. Unlock your keyring, then reload the "
+#~ "channels."
+#~ msgstr ""
+#~ "Algumas senhas de provedores só ficam guardadas até o reprodutor fechar, "
+#~ "porque não foi possível abrir seu chaveiro. Desbloqueie o chaveiro e "
+#~ "atualize os canais."
 
 #~ msgid "Clearer Voice"
 #~ msgstr "Voz mais clara"
