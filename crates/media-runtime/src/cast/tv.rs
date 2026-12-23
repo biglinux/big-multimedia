@@ -113,11 +113,10 @@ impl TvLink {
         }
         let link = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            let installed = Client::available().await.unwrap_or(false);
-            let result = if installed {
-                Some(Client::connect().await)
-            } else {
-                None
+            let result = match Client::available().await {
+                Ok(true) => Some(Client::connect().await),
+                Ok(false) => None,
+                Err(error) => Some(Err(error)),
             };
             let Some(link) = link.upgrade() else {
                 return;
@@ -327,7 +326,7 @@ impl TvLink {
         glib::spawn_future_local(async move {
             let result = client.control(&state.session_id, command, value).await;
             if let (Err(error), Some(link)) = (result, link.upgrade()) {
-                link.failure.replace(Some(error.message().to_string()));
+                link.failure.replace(Some(failure_text(&error)));
                 link.notify();
             }
         });
@@ -355,7 +354,7 @@ impl TvLink {
                     receiver,
                     &media.source,
                     content_type(&media.format, media.audio),
-                    &media.title,
+                    &announced_title(&media.title),
                     media.audio,
                     media.start,
                 )
@@ -420,6 +419,16 @@ impl TvLink {
             }
         });
     }
+}
+
+/// Longest title the daemon takes, in bytes.
+const MAX_TITLE_BYTES: usize = 1024;
+
+/// `title` as the daemon takes it: without control characters, and cut.
+fn announced_title(title: &str) -> String {
+    let mut title = title.replace(char::is_control, " ");
+    title.truncate(title.floor_char_boundary(MAX_TITLE_BYTES));
+    title
 }
 
 /// The type a stream is announced with, from mpv's name of its container; what
