@@ -173,7 +173,7 @@ pub fn get_file_stamps(
     paths: &[String],
 ) -> crate::Result<Vec<Option<FileStamp>>> {
     let mut statement =
-        conn.prepare_cached("SELECT file_size, modified_at FROM tracks WHERE file_path = ?1")?;
+        conn.prepare("SELECT file_size, modified_at FROM tracks WHERE file_path = ?1")?;
     let stamps = paths
         .iter()
         .map(|path| {
