@@ -11,6 +11,7 @@
 //! model splice ([`MediaListView::set_items`]), never a widget rebuild.
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -263,17 +264,20 @@ fn channel_sections<'a>(
 /// Group filtered channels by `group-title`, preserving first-seen order;
 /// empty groups fold into a single translated "Ungrouped" bucket.
 fn group_channels<'a>(filtered: &[&'a IptvChannel]) -> Vec<(String, Vec<&'a IptvChannel>)> {
+    let ungrouped = i18n("Ungrouped");
     let mut grouped: Vec<(String, Vec<&IptvChannel>)> = Vec::new();
+    let mut positions: HashMap<&str, usize> = HashMap::new();
     for ch in filtered {
-        let key = if ch.group.is_empty() {
-            i18n("Ungrouped")
+        let name = if ch.group.is_empty() {
+            ungrouped.as_str()
         } else {
-            ch.group.clone()
+            ch.group.as_str()
         };
-        match grouped.iter_mut().find(|(k, _)| k == &key) {
-            Some((_, list)) => list.push(ch),
-            None => grouped.push((key, vec![ch])),
-        }
+        let position = *positions.entry(name).or_insert_with(|| {
+            grouped.push((name.to_owned(), Vec::new()));
+            grouped.len() - 1
+        });
+        grouped[position].1.push(ch);
     }
     grouped
 }
@@ -317,6 +321,24 @@ mod tests {
         assert_eq!(
             shown(&favorites),
             [vec!["two"], vec!["one", "three"], vec!["two"]]
+        );
+    }
+
+    #[test]
+    fn groups_keep_first_seen_order() {
+        let ungrouped = i18n("Ungrouped");
+        let channels = ["Sport", "", "News", "Sport", &ungrouped].map(|group| IptvChannel {
+            group: group.to_owned(),
+            ..IptvChannel::default()
+        });
+        let listed: Vec<&IptvChannel> = channels.iter().collect();
+        let groups: Vec<(String, usize)> = group_channels(&listed)
+            .into_iter()
+            .map(|(name, list)| (name, list.len()))
+            .collect();
+        assert_eq!(
+            groups,
+            [("Sport".into(), 2), (ungrouped, 2), ("News".into(), 1)]
         );
     }
 }
