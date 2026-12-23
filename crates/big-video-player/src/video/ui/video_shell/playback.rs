@@ -59,7 +59,7 @@ impl VideoShell {
             }
             PlayerEvent::PauseChanged(paused) => {
                 self.playing = !paused;
-                self.speech_steps.show_playing(!paused);
+                self.refresh_speech_steps();
                 self.sync_screen_inhibit(root);
                 if !tv {
                     self.controls
@@ -164,6 +164,7 @@ impl VideoShell {
             }
             PlayerEvent::TracksChanged(tracks) => {
                 self.controls.emit(VideoControlsBarInput::SetTracks(tracks));
+                self.refresh_speech_steps();
                 self.tv_follow_tracks();
             }
             PlayerEvent::ChaptersChanged(chapters) => {
@@ -259,6 +260,12 @@ impl VideoShell {
                 }
             }
             _ => {}
+        }
+    }
+
+    fn refresh_speech_steps(&self) {
+        if let Some(mpv) = self.mpv.borrow().as_ref() {
+            self.speech_steps.refresh(mpv);
         }
     }
 
