@@ -4,6 +4,7 @@
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use super::models::{Playlist, Track, WatchFolder};
+use crate::library::metadata::FileStamp;
 
 // Re-exports keep `queries::` as the single import point for callers.
 pub use super::queries_advanced::{
@@ -159,6 +160,34 @@ pub fn get_track_by_path(conn: &Connection, path: &str) -> crate::Result<Option<
     ))?;
     let track = stmt.query_row([path], row_to_track).optional()?;
     Ok(track)
+}
+
+/// The size and modification time the library read each of `paths` with, in
+/// their order; `None` for a path it does not hold.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
+pub fn get_file_stamps(
+    conn: &Connection,
+    paths: &[String],
+) -> crate::Result<Vec<Option<FileStamp>>> {
+    let mut statement =
+        conn.prepare_cached("SELECT file_size, modified_at FROM tracks WHERE file_path = ?1")?;
+    let stamps = paths
+        .iter()
+        .map(|path| {
+            statement
+                .query_row([path], |row| {
+                    Ok(FileStamp {
+                        size: row.get(0)?,
+                        modified_at: row.get(1)?,
+                    })
+                })
+                .optional()
+        })
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(stamps)
 }
 
 /// Every track path in the library; a row that does not decode is skipped.

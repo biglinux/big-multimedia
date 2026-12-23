@@ -438,10 +438,13 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
                 .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned())
         };
         match walked {
-            Ok(0) if found_none => expanded.empty_folders.push(name()),
-            Ok(0) => {}
+            Ok(unreadable) if unreadable.is_empty() => {
+                if found_none {
+                    expanded.empty_folders.push(name());
+                }
+            }
             Ok(unreadable) => {
-                log::warn!("{unreadable} folders could not be read");
+                log::warn!("folders could not be read: {unreadable:?}");
                 expanded.unreadable_folder.get_or_insert_with(name);
             }
             Err(error) => {

@@ -238,7 +238,7 @@ fn build_folder_buttons(parent: &gtk::Window, sender: &ComponentSender<LibraryPa
 }
 
 /// Rewrite a path inside the home folder to a `~`-abbreviated display form.
-fn abbreviate_home(path: &str) -> String {
+pub(super) fn abbreviate_home(path: &str) -> String {
     let Some(home) = big_os_kit::settings::home_dir() else {
         return path.to_string();
     };

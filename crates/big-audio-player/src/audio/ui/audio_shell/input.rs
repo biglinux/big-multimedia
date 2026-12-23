@@ -75,10 +75,7 @@ pub enum AudioShellInput {
     /// A folder scan finished → rebuild the library tree + playlist dialog data.
     ScanFinished(bool),
     /// A bounded, cancellable import finished (earlier commits are preserved).
-    LibraryScanFinished {
-        control: Arc<library_scan_engine::ScanControl>,
-        report: library_scan_engine::ScanReport,
-    },
+    LibraryScanFinished(Arc<library_scan_engine::ScanControl>),
     /// Dropped/opened paths resolved to tracks (async DB result) → insert
     /// into the queue at `insert_pos`.
     DroppedResolved {

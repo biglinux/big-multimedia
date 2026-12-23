@@ -118,31 +118,8 @@ impl AudioShell {
             AudioShellInput::RadioStationsResolved(stations) => {
                 self.radio.emit(RadioPanelInput::RefreshStations(stations));
             }
-            AudioShellInput::LibraryScanFinished { control, report } => {
-                let current = self
-                    .scan_slot
-                    .0
-                    .borrow()
-                    .as_ref()
-                    .is_some_and(|active| Arc::ptr_eq(active, &control));
-                if current {
-                    self.scan_slot.0.borrow_mut().take();
-                }
-                self.rebuild_library_tree(&sender);
-                // An import changes which tracks a playlist can offer, so the
-                // open dialog goes stale exactly as it does after `ScanFinished`.
-                self.refresh_playlist_dialog_entries(&sender);
-                // A clean import shows in the library itself, so it clears the
-                // "Scanning" line; the bar keeps a short line for a scan that
-                // did not end well.
-                let status = if report.cancelled {
-                    i18n("Scan cancelled")
-                } else if report.failed {
-                    i18n("Scan incomplete")
-                } else {
-                    String::new()
-                };
-                self.set_bar_status(status);
+            AudioShellInput::LibraryScanFinished(control) => {
+                self.library_scan_finished(&control, &sender);
             }
             AudioShellInput::ScanFinished(complete) => {
                 let status = if complete {
@@ -232,7 +209,7 @@ impl AudioShell {
                     .emit(LibraryPanelInput::ShowAddToPlaylistPicker { track, playlists });
             }
             AudioShellInput::TagsWritten(track) => {
-                self.apply_written_tags(&track, &sender);
+                self.apply_file_tags(vec![*track], &sender);
                 self.rebuild_library_tree(&sender);
             }
             AudioShellInput::MusicBrainzLookupResolved { track_id, metadata } => {

@@ -224,6 +224,10 @@ pub struct AudioShell {
     music_folder_read: bool,
     /// At most one import owned by this shell; dropping the shell cancels it.
     scan_slot: library_scan_engine::ScanSlot,
+    /// The running scan's progress window, to open again once closed.
+    scan_window: Option<big_gtk_kit::dialog::Dialog>,
+    /// Folders added while a scan ran, scanned when it ends.
+    folders_waiting: Vec<String>,
     library_queries: library_generation::LatestMailbox<library_store::TreeRequest>,
     /// Path of the loaded track (empty = nothing loaded).
     current_file: String,

@@ -455,8 +455,7 @@ mod tests {
         let target = dir.join("out.png");
         let stage = dir.join("stage");
         fs::create_dir(&stage).unwrap();
-        let error =
-            place_no_replace(&stage, &target, refuse_link, rename_unsupported).unwrap_err();
+        let error = place_no_replace(&stage, &target, refuse_link, rename_unsupported).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::IsADirectory);
         assert!(!target.exists());
         fs::remove_dir_all(dir).unwrap();
