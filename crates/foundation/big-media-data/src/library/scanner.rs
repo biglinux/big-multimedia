@@ -6,15 +6,18 @@ use std::path::Path;
 /// Cancellation is checked between directory entries; a kernel filesystem call
 /// itself is not forcibly interruptible by this cooperative API.
 ///
+/// Returns how many folders were left out because the person may not read
+/// them, such as the `lost+found` of a drive; `folder` itself is an error.
+///
 /// # Errors
 ///
 /// `folder` is not a directory, the walk is cancelled or cannot read an
-/// entry, or `visit` fails.
+/// entry for another reason than its permissions, or `visit` fails.
 pub fn visit_audio_files_cancellable(
     folder: &str,
     cancelled: &std::sync::atomic::AtomicBool,
     mut visit: impl FnMut(&Path) -> Result<()>,
-) -> Result<()> {
+) -> Result<usize> {
     if cancelled.load(std::sync::atomic::Ordering::Acquire) {
         return Err(crate::Error::Cancelled);
     }
@@ -25,6 +28,7 @@ pub fn visit_audio_files_cancellable(
             "choose an available directory",
         ));
     }
+    let mut unreadable = 0;
     for entry in ignore::WalkBuilder::new(&folder)
         .hidden(false)
         .ignore(false)
@@ -38,11 +42,23 @@ pub fn visit_audio_files_cancellable(
         if cancelled.load(std::sync::atomic::Ordering::Acquire) {
             return Err(crate::Error::Cancelled);
         }
-        let entry = entry.map_err(|_| {
-            crate::Error::internal(
-                "directory traversal incomplete; earlier import batches were preserved",
-            )
-        })?;
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(error)
+                if error.depth() != Some(0)
+                    && error
+                        .io_error()
+                        .is_some_and(|io| io.kind() == std::io::ErrorKind::PermissionDenied) =>
+            {
+                unreadable += 1;
+                continue;
+            }
+            Err(_) => {
+                return Err(crate::Error::internal(
+                    "directory traversal incomplete; earlier import batches were preserved",
+                ));
+            }
+        };
         if entry.file_type().is_some_and(|ty| ty.is_file())
             && big_media_engines::media_files::extension(entry.path())
                 .is_some_and(|ext| AUDIO_EXTENSIONS.contains(&ext.as_str()))
@@ -50,7 +66,7 @@ pub fn visit_audio_files_cancellable(
             visit(entry.path())?;
         }
     }
-    Ok(())
+    Ok(unreadable)
 }
 
 #[cfg(test)]
@@ -87,6 +103,45 @@ mod tests {
         )
         .unwrap();
         assert_eq!(found, [Path::new("song.mp3")]);
+    }
+
+    #[test]
+    fn unreadable_folder_is_counted() {
+        use std::os::unix::fs::PermissionsExt;
+        let folder = tempfile::tempdir().unwrap();
+        for name in ["a", "lost+found", "z"] {
+            std::fs::create_dir(folder.path().join(name)).unwrap();
+            std::fs::write(folder.path().join(name).join("song.mp3"), b"x").unwrap();
+        }
+        let locked = folder.path().join("lost+found");
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let mut found = Vec::new();
+        let walked = visit_audio_files_cancellable(
+            folder.path().to_str().unwrap(),
+            &std::sync::atomic::AtomicBool::new(false),
+            |path| {
+                found.push(path.strip_prefix(folder.path()).unwrap().to_path_buf());
+                Ok(())
+            },
+        );
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+        found.sort();
+        assert_eq!(found, [Path::new("a/song.mp3"), Path::new("z/song.mp3")]);
+        assert_eq!(walked.unwrap(), 1);
+    }
+
+    #[test]
+    fn unreadable_root_is_refused() {
+        use std::os::unix::fs::PermissionsExt;
+        let folder = tempfile::tempdir().unwrap();
+        std::fs::set_permissions(folder.path(), std::fs::Permissions::from_mode(0o000)).unwrap();
+        let walked = visit_audio_files_cancellable(
+            folder.path().to_str().unwrap(),
+            &std::sync::atomic::AtomicBool::new(false),
+            |_| Ok(()),
+        );
+        std::fs::set_permissions(folder.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(walked.is_err());
     }
 
     #[test]
