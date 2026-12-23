@@ -31,6 +31,14 @@ impl MpvBackend {
         });
     }
 
+    /// Whether the render profile named `profile` turns [`Self::deband`] on.
+    #[must_use]
+    pub fn profile_debands(profile: &str) -> bool {
+        render_profile_properties(profile).iter().any(|property| {
+            property.name == "deband" && property.value == MpvPropertyValue::Text("yes")
+        })
+    }
+
     pub fn set_hwdec(&self, mode: &str) {
         // Drawing in software, the CPU decodes too.
         let mode = if self.software_gl.load(Ordering::Relaxed) {
@@ -66,6 +74,21 @@ impl MpvBackend {
         })
     }
 
+    /// Whether the open address is a web page yt-dlp found the video of: its
+    /// hook then opens another address in the page's place.
+    pub fn plays_web_page(&self) -> bool {
+        self.with_mpv(|m| {
+            let opened = m.get_property::<String>("stream-open-filename").ok();
+            opened.is_some() && opened != m.get_property::<String>("path").ok()
+        })
+    }
+
+    /// The `ytdl-format` in use, empty for yt-dlp's own choice.
+    pub fn ytdl_format(&self) -> String {
+        self.get_property_string("ytdl-format")
+    }
+
+    /// Takes effect when a page opens, never on the one that plays.
     pub fn set_ytdl_format(&self, format: &str) {
         self.with_mpv(|m| {
             m.set_property_logged("ytdl-format", format.to_string());

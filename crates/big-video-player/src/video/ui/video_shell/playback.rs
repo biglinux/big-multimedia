@@ -72,6 +72,8 @@ impl VideoShell {
                 self.osd.show_and_schedule_hide();
             }
             PlayerEvent::FileLoaded(_title) => {
+                self.set_opening(false);
+                self.settle_renamed_entries();
                 self.show_edited_file();
                 // Idle mode ("close player" / "close after first file") is only
                 // safe with a file loaded: on an empty playlist `idle=no` would
@@ -117,9 +119,18 @@ impl VideoShell {
                     .borrow()
                     .as_ref()
                     .and_then(|mpv| mpv.get_current_file());
-                // Stream Quality (yt-dlp) only applies to online/streamed media.
-                let is_online = current_file.as_deref().is_some_and(is_remote_uri);
-                super::actions::set_action_enabled(&self.win_actions, "ytdl-quality", is_online);
+                // Only a page yt-dlp resolved has qualities to choose from.
+                let from_web_page = self
+                    .mpv
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|mpv| mpv.plays_web_page());
+                super::actions::set_action_enabled(
+                    &self.win_actions,
+                    "ytdl-quality",
+                    from_web_page,
+                );
+                self.resume_reopened(current_file.as_deref());
                 // The decoder describes the frames only once it has some.
                 if let Some(path) = current_file.clone() {
                     glib::timeout_add_local_once(Duration::from_millis(1500), move || {
@@ -146,7 +157,8 @@ impl VideoShell {
                 self.tv_catch_up_loaded();
             }
             PlayerEvent::Buffering(buffering) => {
-                self.buffering_overlay.set_visible(buffering);
+                self.buffering = buffering;
+                self.show_waiting();
             }
             PlayerEvent::TracksChanged(tracks) => {
                 self.controls.emit(VideoControlsBarInput::SetTracks(tracks));
@@ -202,11 +214,14 @@ impl VideoShell {
             // Only an error gets a notice, so the user gets feedback instead
             // of a silent blank screen; every other reason is a normal end.
             // The TV plays on its own while the local player idles.
-            PlayerEvent::Idle if !tv => {
-                if self.edit.active.get() {
-                    self.leave_edit();
+            PlayerEvent::Idle => {
+                self.set_opening(false);
+                if !tv {
+                    if self.edit.active.get() {
+                        self.leave_edit();
+                    }
+                    self.reveal_pending_welcome();
                 }
-                self.reveal_pending_welcome();
             }
             PlayerEvent::EndFile(reason) => {
                 self.playing = false;
@@ -224,6 +239,7 @@ impl VideoShell {
                 }
                 match reason {
                     EndReason::Error => {
+                        self.set_opening(false);
                         self.notify(&i18n(
                             "Could not play this file: it may be unsupported or corrupt.",
                         ));
@@ -343,7 +359,15 @@ impl VideoShell {
         if let Some(notice) = crate::media::iptv::left_out_notice(list.truncated, list.skipped) {
             self.notify(&notice);
         }
-        if list.entries.is_empty() || self.report_missing_engine() {
+        if list.entries.is_empty() {
+            // The left-out notice already says why.
+            if list.skipped == 0 {
+                self.notify(&i18n("Nothing to play was found in what you opened"));
+            }
+            self.reveal_pending_welcome();
+            return;
+        }
+        if self.report_missing_engine() {
             self.reveal_pending_welcome();
             return;
         }
@@ -370,6 +394,9 @@ impl VideoShell {
     /// changes. Pushes the new queue to the sidebar; an external open also
     /// sends the folder listing.
     fn load_playlist(&mut self, entries: &[String], start: usize, source: TargetSource) {
+        // An open still being resolved must not replace this list.
+        self.open_generation += 1;
+        self.stored_urls.take_renamed(None);
         // mpv starts its video output only with a render context in place.
         if let Some(start_video) = self.video_start.take() {
             start_video();
@@ -398,6 +425,7 @@ impl VideoShell {
         } else {
             mpv.load_channel(&chosen, source, "", true);
         }
+        self.set_opening(is_remote_uri(&chosen));
         mpv.load_files_at(&played[..start], source, Some(0));
         mpv.load_files_append(&played[start + 1..], source);
         if !self.hand_to_tv(&mpv) {
@@ -463,6 +491,42 @@ impl VideoShell {
         }
     }
 
+    /// Whether the address asked for is still being opened, which a slow
+    /// server can make last.
+    fn set_opening(&mut self, opening: bool) {
+        self.opening = opening;
+        self.show_waiting();
+    }
+
+    fn show_waiting(&self) {
+        self.waiting_overlay
+            .set_visible(self.opening || self.buffering);
+    }
+
+    /// Open the playing web page again in the quality just chosen, going on
+    /// from the same point.
+    pub(super) fn reopen_web_page(&mut self) {
+        let Some(mpv) = self.mpv.borrow().clone() else {
+            return;
+        };
+        let Some(page) = mpv.get_current_file() else {
+            return;
+        };
+        // A live one has no point to go back to.
+        self.reopened_at = (self.duration_secs > 0.0).then(|| (page, mpv.get_position()));
+        self.set_opening(true);
+        mpv.playlist_play_index(mpv.get_playlist_pos());
+    }
+
+    fn resume_reopened(&mut self, loaded: Option<&str>) {
+        if let Some((page, position)) = self.reopened_at.take()
+            && loaded == Some(page.as_str())
+            && let Some(mpv) = self.mpv.borrow().as_ref()
+        {
+            mpv.seek_absolute(position);
+        }
+    }
+
     /// Hide the welcome screen while a file plays; it comes back when mpv has
     /// nothing left to play.
     fn hide_welcome_screen(&self) {
@@ -495,17 +559,8 @@ impl VideoShell {
             VideoBrowserSidebarOutput::PlayFromList { paths, start } => {
                 // Same list already loaded → jump in place; else reload mpv.
                 if is_same_playlist(&paths, &self.playlist_paths) {
-                    let mpv = self.mpv.borrow().clone();
-                    if let Some(mpv) = mpv
-                        && let Some(index) = paths.get(start).and_then(|path| {
-                            playlist_index_of(
-                                &mpv.get_playlist_paths(),
-                                self.stored_urls.played_url(path),
-                            )
-                        })
-                    {
-                        self.hand_to_tv(&mpv);
-                        mpv.playlist_play_index(index as i64);
+                    if let Some(path) = paths.get(start) {
+                        self.jump_to(path);
                     }
                 } else {
                     self.load_playlist(&paths, start, TargetSource::Person);
@@ -529,6 +584,25 @@ impl VideoShell {
             VideoBrowserSidebarOutput::Notify(msg) => self.notify(&msg),
             VideoBrowserSidebarOutput::SetLoopMode(mode) => self.set_loop_mode(&mode),
             VideoBrowserSidebarOutput::SetShuffle(shuffle) => self.set_shuffle(shuffle),
+        }
+    }
+
+    /// Play the listed `path`, an entry of mpv's playlist too.
+    fn jump_to(&mut self, path: &str) {
+        self.open_generation += 1;
+        let Some(mpv) = self.mpv.borrow().clone() else {
+            return;
+        };
+        if self.stored_urls.is_renamed(path) && self.current_file().as_deref() == Some(path) {
+            mpv.seek_absolute(0.0);
+            mpv.play();
+            return;
+        }
+        let played = self.stored_urls.played_url(path).to_owned();
+        if let Some(index) = playlist_index_of(&mpv.get_playlist_paths(), &played) {
+            self.hand_to_tv(&mpv);
+            self.set_opening(is_remote_uri(&played));
+            mpv.playlist_play_index(index as i64);
         }
     }
 
@@ -566,26 +640,30 @@ impl VideoShell {
         big_media_components::player_chrome::spawn_blocking_result(
             move || {
                 use big_media_runtime::media::playlist;
-                paths
+                let total = paths.len();
+                let trashed: Vec<String> = paths
                     .into_iter()
                     .filter(|p| {
-                        playlist::trash_file(&big_media_engines::url::media_path(p)).is_ok()
+                        playlist::trash_file(&big_media_engines::url::media_path(p))
+                            .inspect_err(|error| {
+                                log::warn!(
+                                    "moving {} to the trash failed: {error}",
+                                    crate::video::redaction::redact_path(p)
+                                );
+                            })
+                            .is_ok()
                     })
-                    .collect::<Vec<String>>()
+                    .collect();
+                (trashed, total)
             },
-            move |trashed: Vec<String>| {
+            move |(trashed, total): (Vec<String>, usize)| {
                 if trashed.is_empty() {
                     notice.show(&i18n("Could not move to trash"));
                     return;
                 }
                 let _ = shell.send(VideoShellInput::Trashed(trashed.clone()));
                 let _ = pl_sender.send(VideoBrowserSidebarInput::RefreshFolder);
-                let title = ni18n(
-                    "{} file moved to trash",
-                    "{} files moved to trash",
-                    trashed.len() as u64,
-                )
-                .replace("{}", &trashed.len().to_string());
+                let title = trashed_notice(trashed.len(), total);
                 let restore_sender = pl_sender.clone();
                 let restore_notice = notice.clone();
                 notice.show_action(&title, &i18n("Undo"), move || {
@@ -645,7 +723,7 @@ impl VideoShell {
         if paths.is_empty() {
             return;
         }
-        if self.playlist_paths.is_empty() {
+        if self.holds_nothing() {
             self.load_playlist(paths, 0, TargetSource::Person);
             return;
         }
@@ -661,6 +739,11 @@ impl VideoShell {
         self.playlist.emit(VideoBrowserSidebarInput::SetQueue(
             self.playlist_paths.clone(),
         ));
+    }
+
+    /// No list and no file: a video can play on after its list was cleared.
+    fn holds_nothing(&self) -> bool {
+        self.playlist_paths.is_empty() && self.current_file().is_none()
     }
 
     /// The listing moved `path` to position `to`: follow in mpv, by the entry
@@ -701,7 +784,7 @@ impl VideoShell {
     /// moving it there if it is in the list already, and start it when `now`.
     /// The rest of the list stays as it was.
     fn play_next(&mut self, path: String, now: bool) {
-        if self.playlist_paths.is_empty() {
+        if self.holds_nothing() {
             self.load_playlist(std::slice::from_ref(&path), 0, TargetSource::Person);
         } else {
             let Some(mpv) = self.mpv.borrow().clone() else {
@@ -722,6 +805,7 @@ impl VideoShell {
             }
             // Moved up from before the playing one, the playing one slid up.
             if now && from != current {
+                self.open_generation += 1;
                 let target = if from < current { current } else { current + 1 };
                 self.hand_to_tv(&mpv);
                 mpv.playlist_play_index(target);
@@ -747,8 +831,6 @@ impl VideoShell {
         ));
     }
 
-    /// Remove `path` from the mpv playlist (the sidebar already dropped it from
-    /// its own listing). No-op if the listing has since diverged from mpv.
     /// Files moved to the trash: out of mpv's playlist and the sidebar's
     /// queue, which, unlike a removal from the sidebar, still lists them.
     pub(super) fn remove_trashed(&mut self, paths: &[String]) {
@@ -762,7 +844,8 @@ impl VideoShell {
 
     /// Files renamed or moved on disk: the queue follows them. mpv keeps the
     /// entry it has open playing, the file stays readable under its old
-    /// name until closed; the others are swapped in place.
+    /// name until closed, and [`Self::settle_renamed_entries`] swaps it once
+    /// another plays; the others are swapped in place.
     fn rename_entries(&mut self, renames: &[(String, String)]) {
         let mpv = self.mpv.borrow().clone();
         let playing = mpv.as_ref().map_or(-1, |mpv| mpv.get_playlist_pos());
@@ -773,11 +856,19 @@ impl VideoShell {
                 changed = true;
             }
             if let Some(mpv) = &mpv
-                && let Some(index) = playlist_index_of(&mpv.get_playlist_paths(), from)
-                && index as i64 != playing
+                && let Some(index) =
+                    playlist_index_of(&mpv.get_playlist_paths(), self.stored_urls.played_url(from))
             {
-                mpv.playlist_insert_at(to, index as i64);
-                mpv.playlist_remove(index as i64 + 1);
+                if index as i64 == playing {
+                    self.stored_urls.rename_playing(from, to.clone());
+                    self.edit.follow_rename(from, to);
+                    self.controls
+                        .emit(VideoControlsBarInput::SetCurrentFile(Some(to.clone())));
+                    self.playlist
+                        .emit(VideoBrowserSidebarInput::SetCurrentFile(Some(to.clone())));
+                } else {
+                    swap_entry(mpv, index, to);
+                }
             }
         }
         if changed {
@@ -787,6 +878,22 @@ impl VideoShell {
         }
     }
 
+    /// Another file plays: give mpv the new names of the files renamed while
+    /// they played, to open them by when their turn comes again.
+    fn settle_renamed_entries(&mut self) {
+        let Some(mpv) = self.mpv.borrow().clone() else {
+            return;
+        };
+        let playing = mpv.get_current_file();
+        for (old, new) in self.stored_urls.take_renamed(playing.as_deref()) {
+            if let Some(index) = playlist_index_of(&mpv.get_playlist_paths(), &old) {
+                swap_entry(&mpv, index, &new);
+            }
+        }
+    }
+
+    /// Remove `path` from the mpv playlist and the one kept here. No-op if the
+    /// listing has since diverged from mpv.
     fn remove_playlist_entry(&mut self, path: &str) {
         if let Some(i) = playlist_index_of(&self.playlist_paths, path) {
             if let Some(mpv) = self.mpv.borrow().as_ref()
@@ -818,6 +925,7 @@ impl VideoShell {
     pub(super) fn play_stream(&mut self, urls: ChannelUrls, title: &str, source: TargetSource) {
         // A folder scan still running must not replace the channel.
         self.open_generation += 1;
+        self.stored_urls.take_renamed(None);
         if let Some(start_video) = self.video_start.take() {
             start_video();
         }
@@ -825,6 +933,7 @@ impl VideoShell {
             self.report_missing_engine();
             return;
         };
+        self.set_opening(is_remote_uri(&urls.played));
         let holds_login = urls.stored.as_deref() != Some(&urls.played);
         mpv.load_channel(&urls.played, source, title, holds_login);
         if !self.hand_to_tv(&mpv) {
@@ -888,8 +997,19 @@ impl VideoShell {
         };
         match out {
             VideoControlsBarOutput::TogglePlay => toggle_play(mpv, &self.settings),
-            VideoControlsBarOutput::Next => mpv.playlist_next(),
-            VideoControlsBarOutput::Previous => mpv.playlist_prev(),
+            // mpv's own commands end the list past either end of it.
+            VideoControlsBarOutput::Next => {
+                if self.playlist_neighbors(mpv).1 {
+                    mpv.playlist_next();
+                }
+            }
+            VideoControlsBarOutput::Previous => {
+                if self.playlist_neighbors(mpv).0 {
+                    mpv.playlist_prev();
+                } else {
+                    mpv.seek_absolute(0.0);
+                }
+            }
             VideoControlsBarOutput::SeekChanged(frac) => {
                 if let Some(target) = seek_target_secs(frac, self.duration_secs) {
                     mpv.seek_absolute(target);
@@ -899,6 +1019,34 @@ impl VideoShell {
             VideoControlsBarOutput::ToggleFullscreen | VideoControlsBarOutput::GotoTimeClicked => {}
         }
     }
+}
+
+/// Name mpv's playlist entry at `index`, not the one it plays, `path`.
+fn swap_entry(mpv: &MpvBackend, index: usize, path: &str) {
+    mpv.playlist_insert_at(path, index as i64);
+    mpv.playlist_remove(index as i64 + 1);
+}
+
+/// What a move of `total` files to the trash did, `trashed` of them, one or
+/// more, being there.
+fn trashed_notice(trashed: usize, total: usize) -> String {
+    let failed = total - trashed;
+    if failed > 0 {
+        // One plural form agrees with one number, so the message counts in the total.
+        return ni18n(
+            "Could not move {failed} of {total} file to trash",
+            "Could not move {failed} of {total} files to trash",
+            total as u64,
+        )
+        .replace("{failed}", &failed.to_string())
+        .replace("{total}", &total.to_string());
+    }
+    ni18n(
+        "{} file moved to trash",
+        "{} files moved to trash",
+        trashed as u64,
+    )
+    .replace("{}", &trashed.to_string())
 }
 
 /// Play or pause; held at the end of a file, Play starts over.

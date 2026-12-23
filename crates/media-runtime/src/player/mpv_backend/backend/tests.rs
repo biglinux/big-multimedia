@@ -849,3 +849,43 @@ fn held_file_stops_at_its_end() {
     backend.seek_absolute(3.8);
     wait_until("the next file", || position() == 1);
 }
+
+/// The sync pages say "for this video only": the next file starts without the
+/// delays, and one saved with its position gets them back.
+#[test]
+fn delays_last_one_file() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_silence(temp.path());
+    let second = temp.path().join("next.wav");
+    std::fs::copy(&first, &second).unwrap();
+    let watch_dir = temp.path().join("watch_later");
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_playback_options(init)?;
+        init.set_option("vo", "null")?;
+        init.set_option("ao", "null")?;
+        init.set_option("watch-later-directory", watch_dir.to_str().unwrap())?;
+        init.set_option("watch-later-options", VIDEO_WATCH_LATER_OPTIONS)
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-delays", "test delays", false);
+    backend.set_save_position(true);
+    let open = |path: &str| {
+        while rx.try_recv().is_ok() {}
+        backend.load_file(path, TargetSource::Person);
+        wait_for_event(&rx, &mut Vec::new(), "file loaded", |e| {
+            matches!(e, PlayerEvent::FileLoaded(_))
+        });
+    };
+    let delays = || (backend.sub_delay(), backend.audio_delay());
+
+    open(&first);
+    backend.pause();
+    backend.set_sub_delay(-0.5);
+    backend.set_audio_delay(0.25);
+    wait_until("delays set", || delays() == (-0.5, 0.25));
+    open(second.to_str().unwrap());
+    assert_eq!(delays(), (0.0, 0.0));
+    open(&first);
+    assert_eq!(delays(), (-0.5, 0.25));
+}

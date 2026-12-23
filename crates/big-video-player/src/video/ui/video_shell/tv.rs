@@ -170,12 +170,15 @@ impl VideoShell {
 
     /// Whether the player holds the file the TV plays.
     fn holds_the_tvs(&self) -> bool {
-        let current = self
+        let opened_as = self
             .mpv
             .borrow()
             .as_ref()
             .and_then(|mpv| mpv.get_current_file());
-        current.is_some() && current == self.tv.source()
+        // It may have been renamed since the TV got it.
+        self.tv
+            .source()
+            .is_some_and(|source| [opened_as, self.current_file()].contains(&Some(source)))
     }
 
     /// "Show This One on the TV": the TV plays what the player holds, from
@@ -185,7 +188,7 @@ impl VideoShell {
         let (Some(mpv), Some(state)) = (self.mpv.borrow().clone(), self.tv.playing()) else {
             return;
         };
-        let Some(source) = mpv.get_current_file() else {
+        let Some(source) = self.current_file() else {
             return;
         };
         self.tv_session.send(
@@ -211,7 +214,7 @@ impl VideoShell {
         match mpv
             .get_playlist_paths()
             .iter()
-            .position(|path| *path == source)
+            .position(|path| path == self.stored_urls.played_url(&source))
         {
             Some(index) => mpv.playlist_play_index(i64::try_from(index).unwrap_or(0)),
             // The TV holds the played URL: a channel keeps out of the queue

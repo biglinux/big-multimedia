@@ -1,6 +1,8 @@
-//! The two forms of an IPTV channel's URL: the playlist lists and saves the
-//! stored one, free of the account's credentials, while mpv opens the played
-//! one. Every exchange between the playlist and mpv goes through this map.
+//! The two names of a playlist entry. An IPTV channel is listed and saved by
+//! its stored URL, free of the account's credentials, while mpv opens the
+//! played one; a file renamed while it plays is listed by its new name while
+//! mpv holds it open under the old one. Every exchange between the playlist
+//! and mpv goes through this map.
 
 use std::collections::HashMap;
 
@@ -15,6 +17,8 @@ pub(super) struct StoredUrls {
     /// Played URLs with no stored form, which no playlist may list, and the
     /// list that named each.
     unlisted: HashMap<String, TargetSource>,
+    /// The new names of files renamed while mpv held them open.
+    renamed: Vec<String>,
 }
 
 impl StoredUrls {
@@ -23,6 +27,35 @@ impl StoredUrls {
     pub(super) fn insert(&mut self, stored: String, played: String) {
         self.played.insert(stored.clone(), played.clone());
         self.stored.insert(played, stored);
+    }
+
+    /// The file mpv has open, listed as `from`, is `to` on disk.
+    pub(super) fn rename_playing(&mut self, from: &str, to: String) {
+        self.renamed.retain(|name| name != from);
+        let played = self.played.remove(from).unwrap_or_else(|| from.to_owned());
+        self.insert(to.clone(), played);
+        self.renamed.push(to);
+    }
+
+    /// Whether mpv still holds the listed `entry` under an older name, which
+    /// it cannot open again.
+    pub(super) fn is_renamed(&self, entry: &str) -> bool {
+        self.renamed.iter().any(|name| name == entry)
+    }
+
+    /// Forget the renamed files mpv no longer plays, `playing` being the one
+    /// it opened last, and return each as `(old name, new name)`.
+    pub(super) fn take_renamed(&mut self, playing: Option<&str>) -> Vec<(String, String)> {
+        let mut settled = Vec::new();
+        for new in std::mem::take(&mut self.renamed) {
+            if playing.is_some_and(|playing| playing == self.played_url(&new)) {
+                self.renamed.push(new);
+            } else if let Some(old) = self.played.remove(&new) {
+                self.stored.remove(&old);
+                settled.push((old, new));
+            }
+        }
+        settled
     }
 
     /// Record `played` as a channel no playlist may list, named by `source`.
@@ -92,5 +125,26 @@ mod tests {
         urls.insert(STORED.into(), "http://srv/live/ana/n3w/1.ts".into());
         assert_eq!(urls.played_url(STORED), "http://srv/live/ana/n3w/1.ts");
         assert_eq!(urls.stored_url(PLAYED), STORED);
+    }
+
+    /// Oracle: mpv opened `a`, the person renamed it twice, and only another
+    /// file playing lets mpv take the last name.
+    #[test]
+    fn renamed_file_plays_on_under_its_old_name() {
+        let mut urls = StoredUrls::default();
+        urls.rename_playing("/v/a.mkv", "/v/b.mkv".into());
+        urls.rename_playing("/v/b.mkv", "/v/c.mkv".into());
+        assert_eq!(urls.played_url("/v/c.mkv"), "/v/a.mkv");
+        assert_eq!(urls.stored_url("/v/a.mkv"), "/v/c.mkv");
+        assert!(urls.is_renamed("/v/c.mkv") && !urls.is_renamed("/v/b.mkv"));
+        assert_eq!(urls.played_url("/v/b.mkv"), "/v/b.mkv");
+
+        assert_eq!(urls.take_renamed(Some("/v/a.mkv")), []);
+        assert_eq!(
+            urls.take_renamed(Some("/v/other.mkv")),
+            [("/v/a.mkv".to_string(), "/v/c.mkv".to_string())]
+        );
+        assert_eq!(urls.played_url("/v/c.mkv"), "/v/c.mkv");
+        assert_eq!(urls.stored_url("/v/a.mkv"), "/v/a.mkv");
     }
 }

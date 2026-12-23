@@ -338,19 +338,19 @@ impl Component for VideoShell {
         welcome.set_visible(!opening_files);
         media_stack.add_welcome_overlay(&welcome);
 
-        // Buffering spinner: centered overlay, hidden until `Buffering(true)`.
-        let buffering_overlay = gtk::Box::builder()
+        let waiting_overlay = gtk::Box::builder()
             .halign(gtk::Align::Center)
             .valign(gtk::Align::Center)
+            .css_classes(["waiting-disc"])
             .visible(false)
             .build();
-        buffering_overlay.append(
-            &adw::Spinner::builder()
-                .width_request(48)
-                .height_request(48)
-                .build(),
-        );
-        media_stack.add_status_overlay(&buffering_overlay);
+        let spinner = adw::Spinner::builder()
+            .width_request(48)
+            .height_request(48)
+            .build();
+        spinner.update_property(&[gtk::accessible::Property::Label(&i18n("Loading…"))]);
+        waiting_overlay.append(&spinner);
+        media_stack.add_status_overlay(&waiting_overlay);
 
         // Drag-and-drop a file onto the window → open it (old `setup_drag_drop`).
         {
@@ -701,7 +701,10 @@ impl Component for VideoShell {
                 video_transform,
                 osd,
                 idle_bg,
-                buffering_overlay,
+                waiting_overlay,
+                opening: false,
+                buffering: false,
+                reopened_at: None,
                 notice,
                 screenshot_owner: Arc::new(std::sync::atomic::AtomicBool::new(true)),
                 win_actions,
@@ -782,6 +785,7 @@ impl Component for VideoShell {
                     self.show_ytdl_quality_dialog(root);
                 }
             }
+            VideoShellInput::ReopenWebPage => self.reopen_web_page(),
             VideoShellInput::ShowMediaInfo => {
                 if let Some(root) = window_ref {
                     self.show_media_details(root);

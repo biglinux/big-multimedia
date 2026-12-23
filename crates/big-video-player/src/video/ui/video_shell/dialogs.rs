@@ -12,6 +12,9 @@ use big_relm4_components::layout::{
     preferences::BigPreferencesGroupSpec,
 };
 
+/// yt-dlp's `ytdl-format` for the best picture and sound a page has.
+const BEST_QUALITY: &str = "bestvideo*+bestaudio/best";
+
 impl VideoShell {
     /// The subtitle options over the video, its preview drawn on the video
     /// as it plays; `from_preferences` when Preferences closed to show them,
@@ -111,10 +114,17 @@ impl VideoShell {
         let mpv = self.mpv.borrow().clone();
         let current = mpv.clone();
         let settings = self.settings.clone();
+        // A file renamed since it opened is sent by its new name.
+        let opened_as = mpv.as_ref().and_then(|mpv| mpv.get_current_file());
+        let on_disk = self.current_file();
         let media = move || {
             let mpv = current.as_ref()?;
+            let playing = mpv.get_current_file()?;
             Some(TvMedia {
-                source: mpv.get_current_file()?,
+                source: on_disk
+                    .clone()
+                    .filter(|_| opened_as.as_ref() == Some(&playing))
+                    .unwrap_or(playing),
                 title: mpv.get_media_title().unwrap_or_default(),
                 audio: false,
                 format: mpv.get_file_format(),
@@ -133,6 +143,7 @@ impl VideoShell {
         })
     }
 
+    /// "Online Video Quality": the page that plays opens again in the one chosen.
     pub(super) fn show_ytdl_quality_dialog(&self, root: &adw::ApplicationWindow) {
         let Some(mpv) = self.mpv.borrow().as_ref().map(Arc::clone) else {
             return;
@@ -143,7 +154,7 @@ impl VideoShell {
         let choices = [
             (
                 i18n("Best available"),
-                "bestvideo*+bestaudio/best",
+                BEST_QUALITY,
                 i18n("Highest video and audio quality"),
             ),
             (
@@ -177,18 +188,32 @@ impl VideoShell {
             .content_height(360)
             .child(&page.into_root())
             .build();
+        let in_use = mpv.ytdl_format();
         for (title, format, subtitle) in choices {
+            // Unset, yt-dlp takes the best it finds.
+            let is_current = in_use == format || (in_use.is_empty() && format == BEST_QUALITY);
+            let subtitle = if is_current {
+                format!("{subtitle}\n{}", i18n("Playing now"))
+            } else {
+                subtitle
+            };
             let row = BigNavigationRow::new(
                 BigNavigationRowSpec::new(title)
                     .subtitle(subtitle)
                     .action_label(i18n("Use This Quality")),
             )
             .into_root();
+            if is_current {
+                row.add_prefix(&gtk::Image::from_icon_name("object-select-symbolic"));
+            }
             row.connect_activated({
                 let mpv = Arc::clone(&mpv);
                 let dialog = dialog.downgrade();
                 move |_| {
-                    mpv.set_ytdl_format(format);
+                    if !is_current {
+                        mpv.set_ytdl_format(format);
+                        super::send_to_shell(VideoShellInput::ReopenWebPage);
+                    }
                     if let Some(dialog) = dialog.upgrade() {
                         dialog.close();
                     }

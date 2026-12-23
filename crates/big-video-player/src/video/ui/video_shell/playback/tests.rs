@@ -120,6 +120,25 @@ mod resolve_open_files_tests {
         );
     }
 
+    /// A stream has no media extension, and a list stands for what it names.
+    #[cfg(not(miri))]
+    #[test]
+    fn streams_and_lists_among_several_are_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let first = touch(dir.path(), "a.mkv");
+        let listed = touch(dir.path(), "b.mkv");
+        let list = dir.path().join("list.m3u");
+        fs::write(&list, format!("#EXTM3U\n{listed}\n")).unwrap();
+        let stream = "http://host/live".to_string();
+        let out = resolve_by_name(vec![
+            first.clone(),
+            stream.clone(),
+            list.to_string_lossy().into_owned(),
+            dir.path().join("gone.m3u").to_string_lossy().into_owned(),
+        ]);
+        assert_eq!(out, Some((vec![first, stream, listed], 0, None)));
+    }
+
     #[test]
     fn multiple_non_media_inputs_resolve_to_nothing() {
         assert_eq!(
@@ -258,4 +277,12 @@ mod dispatch_logic_tests {
         assert_eq!(playlist_index_of(&paths, "z"), None);
         assert_eq!(playlist_index_of(&[], "a"), None);
     }
+}
+
+#[test]
+fn trash_notice_says_what_failed() {
+    use super::trashed_notice;
+    assert_eq!(trashed_notice(1, 1), "1 file moved to trash");
+    assert_eq!(trashed_notice(3, 3), "3 files moved to trash");
+    assert_eq!(trashed_notice(1, 3), "Could not move 2 of 3 files to trash");
 }
