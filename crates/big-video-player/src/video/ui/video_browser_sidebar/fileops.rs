@@ -62,7 +62,7 @@ pub(super) fn build_batch_bar(state: &Rc<BrowserState>) {
     ));
     actions.append(&batch_button(
         state,
-        "folder-move-symbolic",
+        "folder-drag-accept-symbolic",
         &i18n("Move to folder…"),
         move_to_folder,
     ));
