@@ -378,6 +378,12 @@ impl Component for VideoShell {
             });
         }
         let notice = MediaNotice::new();
+        if let Some(problem) = crate::settings::saving::refused_settings_message(&settings) {
+            // Shown once the window has placed its focus: the banner's text
+            // would take it, and the keys with it.
+            let notice = notice.clone();
+            glib::idle_add_local_once(move || notice.show(&problem));
+        }
 
         // Put away by Escape or a click on the video: release both buttons.
         playlist_panel.revealer.connect_reveal_child_notify({

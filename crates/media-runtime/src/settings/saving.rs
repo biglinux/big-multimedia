@@ -67,9 +67,16 @@ pub fn quit(app: &gtk::Application) {
 
 /// Put a save-problem banner on `page`. It stays hidden while saving works and
 /// appears with a retry action only when the store reports a failed or
-/// unconfirmed write.
+/// unconfirmed write. A refused settings file shows its own problem instead,
+/// which a retry cannot solve.
 pub fn attach_save_status_banner(page: &adw::PreferencesPage, settings: &Settings) {
     let banner = big_media_widgets::layout::media_window::plain_banner();
+    if let Some(problem) = refused_settings_message(settings) {
+        banner.set_title(&problem);
+        banner.set_revealed(true);
+        page.set_banner(Some(&banner));
+        return;
+    }
     banner.set_button_label(Some(&i18n("Retry Saving")));
     page.set_banner(Some(&banner));
     let store = settings.clone();
@@ -98,6 +105,18 @@ pub fn attach_save_status_banner(page: &adw::PreferencesPage, settings: &Setting
             last = Some(status);
         }
     });
+}
+
+/// What to tell the person when the settings file was refused at start.
+#[must_use]
+pub fn refused_settings_message(settings: &Settings) -> Option<String> {
+    let file = settings.refused_file()?;
+    Some(
+        i18n(
+            "The settings file {path} could not be read, so the player uses the default settings and saves no changes. Correct or remove the file, then open the player again.",
+        )
+        .replace("{path}", &file.display().to_string()),
+    )
 }
 
 /// Call `refresh` when `widget` maps and after each background save change

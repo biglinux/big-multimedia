@@ -38,8 +38,9 @@ the player also changed is lost. A file that does not parse is never saved over.
 - An unknown key that follows these rules is kept, and written back on the
   next save.
 - One bad line, a bad value for a known key or a key given twice rejects the
-  whole file. The player then runs with the defaults, shows that its settings
-  cannot be saved, and leaves the file untouched.
+  whole file. The player then runs with the defaults, says at start and in
+  Preferences that the file could not be read, logs the line it refused, and
+  leaves the file untouched. It reads the file again only at the next start.
 
 On save the player rewrites the file atomically with mode 0600. It writes every
 key it holds, defaults included, sorted by key; comments are not kept.

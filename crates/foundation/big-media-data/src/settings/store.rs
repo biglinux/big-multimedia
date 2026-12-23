@@ -30,24 +30,25 @@ pub(super) fn parse(content: &[u8]) -> io::Result<HashMap<String, String>> {
     let text = std::str::from_utf8(content)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "settings are not UTF-8"))?;
     let mut values = HashMap::new();
-    for line in text.lines() {
+    for (index, line) in text.lines().enumerate() {
         let line = line.trim_start();
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
+        let refused = |reason| {
+            let message = format!("line {}: {reason}", index + 1);
+            io::Error::new(io::ErrorKind::InvalidData, message)
+        };
         let (key, value) = line
             .split_once('=')
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "invalid settings line"))?;
+            .ok_or_else(|| refused("invalid settings line"))?;
         let key = key.trim_end();
         let rejected = match super::schema::normalized(key, value) {
             Some(value) => values.insert(key.into(), value.into()).is_some(),
             None => true,
         };
         if rejected {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "invalid or duplicate setting",
-            ));
+            return Err(refused("invalid or duplicate setting"));
         }
     }
     Ok(values)
@@ -170,7 +171,10 @@ impl Settings {
                 values.extend(saved.unwrap_or_default());
                 None
             }
-            Err(error) => Some(error.to_string()),
+            Err(error) => {
+                log::warn!("settings: {} refused: {error}", path.display());
+                Some(error.to_string())
+            }
         };
         let phase = if load_error.is_some() {
             SavePhase::Failed
@@ -420,6 +424,17 @@ impl Settings {
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
             state.dirty
         })
+    }
+
+    /// The settings file when the loader refused it. The defaults then apply and
+    /// nothing is saved until the file is read again at the next start.
+    #[must_use]
+    pub fn refused_file(&self) -> Option<PathBuf> {
+        let inner = self
+            .inner
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        inner.load_error.as_ref().map(|_| inner.path.clone())
     }
 
     pub fn save_status(&self) -> SaveStatus {

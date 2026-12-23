@@ -115,7 +115,7 @@ pub fn open_paths(paths: Vec<String>) {
 pub fn run() -> gtk::glib::ExitCode {
     let reset = audio::reset::take_restart_marker();
     big_media_runtime::app::init_logging(
-        "big_media_runtime=info,big_audio_player=info,lofty=error,glycin=error",
+        "big_media_runtime=info,big_media_data=warn,big_audio_player=info,lofty=error,glycin=error",
     );
     if let Some(value) = reset {
         audio::reset::forget_marked(&value);

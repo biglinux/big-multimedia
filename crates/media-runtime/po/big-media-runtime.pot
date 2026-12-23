@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:08-0300\n"
+"POT-Creation-Date: 2026-12-23 08:00-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5177,6 +5177,14 @@ msgstr ""
 msgid ""
 "Your changes work for now but could not be saved. Check free disk space, "
 "then retry."
+msgstr ""
+
+#: crates/media-runtime/src/settings/saving.rs
+#, rust-format
+msgid ""
+"The settings file {path} could not be read, so the player uses the default "
+"settings and saves no changes. Correct or remove the file, then open the "
+"player again."
 msgstr ""
 
 #: crates/media-runtime/src/settings/saving.rs

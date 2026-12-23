@@ -104,7 +104,7 @@ pub fn open_paths(paths: Vec<String>) {
 #[must_use]
 pub fn run() -> gtk::glib::ExitCode {
     big_media_runtime::app::init_logging(
-        "big_media_runtime=info,big_video_player=info,lofty=error,glycin=error",
+        "big_media_runtime=info,big_media_data=warn,big_video_player=info,lofty=error,glycin=error",
     );
     // mpv renders through GL, so the GSK renderer has to be the OpenGL one.
     // Override it, since the session often exports GSK_RENDERER=cairo, which

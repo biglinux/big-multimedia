@@ -5375,6 +5375,17 @@ msgstr ""
 "Verifique o espaço livre em disco e tente de novo."
 
 #: crates/media-runtime/src/settings/saving.rs
+#, rust-format
+msgid ""
+"The settings file {path} could not be read, so the player uses the default "
+"settings and saves no changes. Correct or remove the file, then open the "
+"player again."
+msgstr ""
+"Não foi possível ler o arquivo de configurações {path}, então o reprodutor "
+"usa as configurações padrão e não salva alterações. Corrija ou remova o "
+"arquivo e abra o reprodutor novamente."
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."

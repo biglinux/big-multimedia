@@ -472,6 +472,9 @@ impl Component for AudioShell {
         };
         // Shown over the engine's failure, which the next attempt to play
         // shows again.
+        if let Some(problem) = crate::settings::saving::refused_settings_message(&settings) {
+            notice.show(&problem);
+        }
         if crate::audio::reset::incomplete() {
             notice.show(&i18n(
                 "Some of what you chose to reset could not be deleted. The player's log names each item that stayed.",
