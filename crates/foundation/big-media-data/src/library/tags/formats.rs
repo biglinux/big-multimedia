@@ -535,16 +535,37 @@ fn vorbis_totals(field: TagField) -> &'static [&'static str] {
 
 /// `text` when ID3v2 holds all of it as a date, or the year it starts with.
 fn whole_date(text: &str) -> Option<String> {
+    let text = text.trim();
+    let digits = |text: &str| text.bytes().all(|byte| byte.is_ascii_digit());
     let ends = |rest: &str| !rest.starts_with(|c: char| c.is_ascii_digit());
     let whole = text
         .parse::<Timestamp>()
-        .map(|date| date.to_string())
         .ok()
-        .filter(|date| text.strip_prefix(date.as_str()).is_some_and(ends));
-    whole.or_else(|| {
+        .filter(|date| is_storable_date(*date))
+        .map(|date| date.to_string())
+        .filter(|date| {
+            let compact = text.len() == 8 && digits(text);
+            compact || text.strip_prefix(date.as_str()).is_some_and(ends)
+        });
+    let date = whole.or_else(|| {
         let (year, rest) = text.split_at_checked(4)?;
-        (year.bytes().all(|byte| byte.is_ascii_digit()) && ends(rest)).then(|| year.to_owned())
-    })
+        (digits(year) && ends(rest)).then(|| year.to_owned())
+    });
+    date.filter(|date| !date.starts_with("0000"))
+}
+
+/// The limits lofty keeps when it writes a date, and not when it reads one.
+fn is_storable_date(date: Timestamp) -> bool {
+    let limits = [
+        (date.month, 12),
+        (date.day, 31),
+        (date.hour, 23),
+        (date.minute, 59),
+        (date.second, 59),
+    ];
+    limits
+        .iter()
+        .all(|(value, limit)| value.is_none_or(|value| value <= *limit))
 }
 
 /// ffmpeg writes a comment in a `TXXX` frame of this name.
@@ -851,7 +872,9 @@ impl FieldTag for Id3v1Tag {
             TagField::Comment => self.comment.clone(),
             TagField::AlbumArtist | TagField::Disc => None,
         };
-        value.into_iter().collect()
+        // Some programs pad the fixed width with spaces.
+        let value = value.map(|text| text.trim_end().to_owned());
+        value.into_iter().filter(|text| !text.is_empty()).collect()
     }
 
     fn set(&mut self, field: TagField, values: &[&str]) -> Result<()> {

@@ -998,6 +998,11 @@ fn odd_dates_stop_no_edit_and_none_is_lost() {
         ("1999-2000", Some("1999")),
         ("2004\x002005", Some("2004")),
         ("2004-05-03", Some("2004-05-03")),
+        ("1998-99", Some("1998")),
+        ("2004-13-45", Some("2004")),
+        ("2004-05-01T25:00:00", Some("2004")),
+        ("20040501", Some("2004-05-01")),
+        (" 2004", Some("2004")),
         ("c. 1985", None),
         ("85", None),
     ] {
@@ -1017,6 +1022,26 @@ fn odd_dates_stop_no_edit_and_none_is_lost() {
     let before = fs::read(&path).unwrap();
     assert!(edit(&path, TagField::Title, "Novo").is_err());
     assert_eq!(fs::read(&path).unwrap(), before);
+}
+
+#[test]
+#[cfg_attr(miri, ignore)]
+fn id3v1_padding_and_empty_year_are_not_copied() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = mp3_with(dir.path(), "a.mp3", &[]);
+    let sound = fs::read(&path).unwrap();
+    for year in ["0\0\0\0", "0000"] {
+        let v1 = format!("TAG{:30}{:30}{:30}{year}{:30}\u{11}", "Old", "Ana", "", "");
+        fs::write(&path, [&sound, v1.as_bytes()].concat()).unwrap();
+        edit(&path, TagField::Title, "Novo").unwrap();
+        let tags = all_tags(&path);
+        assert_eq!(tags["title"], "Novo");
+        assert_eq!(tags["artist"], "Ana");
+        assert_eq!(tags["genre"], "Rock");
+        for absent in ["album", "comment", "date"] {
+            assert_eq!(tags.get(absent), None, "{absent}");
+        }
+    }
 }
 
 #[test]

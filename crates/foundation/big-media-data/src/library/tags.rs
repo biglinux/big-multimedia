@@ -380,6 +380,13 @@ fn check_kept(
                 || *field == TagField::Comment && name.starts_with("comment-")
         })
     };
+    // An ID3v1 year of zeros is none.
+    let none = |name: &str, text: &serde_json::Value| {
+        name == "date"
+            && text
+                .as_str()
+                .is_some_and(|text| text.bytes().all(|b| b == b'0'))
+    };
     let (tags, kept) = (tags_of(before), tags_of(after));
     let moved = |text| {
         renamed
@@ -389,7 +396,9 @@ fn check_kept(
     };
     if let Some(name) = tags
         .iter()
-        .find(|(name, text)| !edited(name) && kept.get(*name) != Some(text) && !moved(**text))
+        .find(|(name, text)| {
+            !edited(name) && kept.get(*name) != Some(text) && !moved(**text) && !none(name, text)
+        })
         .map(|(name, _)| name)
     {
         return Err(Error::internal(format!("the tag {name} would change")));
