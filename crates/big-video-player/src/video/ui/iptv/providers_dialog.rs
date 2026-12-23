@@ -136,8 +136,12 @@ fn rebuild_list(list: &gtk::ListBox, store: &Rc<RefCell<IptvProviderStore>>, not
         if provider.server_has_login() {
             subtitle.push('\n');
             subtitle.push_str(&i18n(
-                "The server address holds a username and password that are not in your keyring. Edit the provider to move them out.",
+                "The server address holds a username and password, saved in a plain text file. This program cannot keep them in your keyring.",
             ));
+        }
+        if provider.lost_its_login() {
+            subtitle.push('\n');
+            subtitle.push_str(&lost_login_text());
         }
         let provider_row = BigEditableActionRow::new(
             BigEditableActionRowSpec::new(&provider.name, i18n("Edit"), i18n("Remove"))
@@ -182,15 +186,20 @@ fn edit_provider(
         .get(index)
         .cloned()
         .unwrap_or_default();
-    let replaced_secret = provider.secret_id.clone();
     let list = list.clone();
     let note = note.clone();
     let store = store.clone();
     show_provider_form(parent.as_ref(), provider, move |p| {
-        let replaced = p.secret_id != replaced_secret;
+        // Read now: a password may have moved to the keyring since the form opened.
+        let replaced = store
+            .borrow()
+            .providers
+            .get(index)
+            .map(|current| current.secret_id.clone())
+            .filter(|current| *current != p.secret_id);
         store.borrow_mut().update(index, p);
-        if replaced {
-            forget_secret(replaced_secret.clone(), &store, note.clone());
+        if let Some(secret_id) = replaced {
+            forget_secret(secret_id, &store, note.clone());
         }
         if let (Some(list), Some(note)) = (list.upgrade(), note.upgrade()) {
             rebuild_list(&list, &store, &note);
@@ -227,33 +236,10 @@ fn forget_secret(
     store: &Rc<RefCell<IptvProviderStore>>,
     note: glib::WeakRef<gtk::Label>,
 ) {
-    let Some(dropped_in) = store.borrow().save_status().map(|status| status.revision) else {
-        return;
-    };
     if secret_id.is_empty() {
         return;
     }
-    let store = Rc::clone(store);
-    let (wake, changes) = async_channel::bounded(1);
-    let watch = big_media_data::background::watch(move || {
-        let _ = wake.try_send(());
-    });
-    glib::spawn_future_local(async move {
-        let _watch = watch;
-        loop {
-            let Some(status) = store.borrow().save_status() else {
-                return;
-            };
-            if status.saved_revision >= dropped_in {
-                break;
-            }
-            // A failed save keeps waiting: a retry that writes it still drops the item.
-            if changes.recv().await.is_err() {
-                return;
-            }
-        }
-        clear_secret(secret_id, note);
-    });
+    super::once_saved(store, || {}, move || clear_secret(secret_id, note));
 }
 
 fn clear_secret(secret_id: String, note: glib::WeakRef<gtk::Label>) {
@@ -366,21 +352,23 @@ where
                 if let Some(f) = form.upgrade() {
                     f.set_can_close(true);
                 }
-                if let Ok(provider) = result {
-                    on_save(provider);
-                    if let Some(f) = form.upgrade() {
-                        f.close();
+                let problem = match result {
+                    Ok(provider) => {
+                        on_save(provider);
+                        if let Some(f) = form.upgrade() {
+                            f.close();
+                        }
+                        return;
                     }
-                    return;
-                }
+                    Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => i18n(
+                        "Your keyring cannot hold an address or password this long, so nothing was saved.",
+                    ),
+                    Err(_) => i18n(
+                        "Could not save the password in your keyring, so nothing was saved. Unlock your keyring, then save again.",
+                    ),
+                };
                 if let Some(status) = status.upgrade() {
-                    show_form_status(
-                        &status,
-                        &i18n(
-                            "Could not save the password in your keyring, so nothing was saved. Unlock your keyring, then save again.",
-                        ),
-                        true,
-                    );
+                    show_form_status(&status, &problem, true);
                 }
                 if let Some(button) = button.upgrade() {
                     button.set_sensitive(true);
@@ -554,20 +542,49 @@ impl ProviderFormInputs {
     }
 }
 
+fn lost_login_text() -> String {
+    i18n(
+        "The address still shows *** in place of the username and password. Type the whole address again.",
+    )
+}
+
 /// Why the address of `provider`, as typed over `initial`, cannot be saved: it
-/// lost the login it showed as `***`, or it puts one where it would be saved
-/// in plain text.
+/// lost the login it shows as `***`, is no web address, or puts a login where
+/// it would be saved in plain text. An address left as it was keeps working.
 fn address_problem(initial: &IptvProvider, provider: &IptvProvider) -> Option<String> {
-    if provider.server_has_login() {
+    if provider.lost_its_login() {
+        return Some(lost_login_text());
+    }
+    let (address, before) = match (&provider.source, &initial.source) {
+        (IptvKind::M3uUrl { url }, IptvKind::M3uUrl { url: before }) => (url, before.as_str()),
+        (IptvKind::Xtream { server, .. }, IptvKind::Xtream { server: before, .. }) => {
+            (server, before.as_str())
+        }
+        (
+            IptvKind::M3uUrl { url: address }
+            | IptvKind::Xtream {
+                server: address, ..
+            },
+            _,
+        ) => (address, ""),
+        (IptvKind::M3uLocal { .. }, _) => return None,
+    };
+    if !address.is_empty() && address == before {
+        return None;
+    }
+    // The parser refuses a login with a raw slash, whose rest reads as a port.
+    let parses = glib::Uri::parse(
+        address,
+        glib::UriFlags::PARSE_RELAXED | glib::UriFlags::ENCODED,
+    )
+    .is_ok();
+    if !parses || !big_media_engines::url::is_http_url(address) {
         return Some(i18n(
-            "Take the username and password out of the server address and type them in their own fields.",
+            "Type a full web address, starting with http:// or https://.",
         ));
     }
-    let IptvKind::M3uUrl { url } = &provider.source else {
-        return None;
-    };
-    (provider.source != initial.source && url.contains("***")).then(|| {
-        i18n("The address still shows *** in place of the username and password. Type the whole address again.")
+    provider.server_has_login().then(|| {
+        i18n("This program cannot keep a username and password written in the server address. Take them out, then save.")
     })
 }
 
@@ -658,7 +675,6 @@ mod tests {
     #[test]
     fn unusable_addresses_are_refused() {
         let list = |url: &str| saved(IptvKind::M3uUrl { url: url.into() });
-        let shown = list("https://h/get.php?password=***");
         let server = |server: &str| {
             saved(IptvKind::Xtream {
                 server: server.into(),
@@ -666,15 +682,27 @@ mod tests {
                 password: "s3cret".into(),
             })
         };
-        for (typed, refused) in [
-            (shown.clone(), false),
-            (list("https://new/get.php?password=***"), true),
-            (list("https://new/get.php?password=s3cret"), false),
-            (server("http://panel:8080"), false),
-            (server("http://ana:s3cret@panel:8080"), true),
-            (server("http://panel/get.php?password=s3cret"), true),
+        let lost = IptvProvider {
+            secret_id: String::new(),
+            ..list("https://h/get.php?password=***")
+        };
+        let kept = list("https://h/get.php?password=***");
+        let proxied = server("http://ana:s3cret@panel:8080");
+        for (before, typed, refused) in [
+            (&kept, &kept, false),
+            (&lost, &lost, true),
+            (&kept, &list("https://new/get.php?password=s3cret"), false),
+            (&kept, &list("ana:s3cret@h/list.m3u"), true),
+            (&kept, &list(""), true),
+            (&kept, &server("http://panel:8080"), false),
+            (&kept, &server("http://panel:8080/#"), false),
+            (&kept, &server("panel:8080"), true),
+            (&kept, &server("http://ana:pa/ss@panel"), true),
+            (&kept, &server("http://panel/get.php?password=s3cret"), true),
+            (&kept, &proxied, true),
+            (&proxied, &proxied, false),
         ] {
-            let problem = address_problem(&shown, &typed);
+            let problem = address_problem(before, typed);
             assert_eq!(problem.is_some(), refused, "{:?}", typed.source.summary());
         }
     }

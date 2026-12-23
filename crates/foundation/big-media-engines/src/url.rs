@@ -7,6 +7,7 @@
 const SENSITIVE_QUERY_KEYS: &[&str] = &[
     "password",
     "pass",
+    "passwd",
     "pwd",
     "username",
     "user",
@@ -185,16 +186,38 @@ fn redact_userinfo(base: &str) -> String {
     }
 }
 
-/// Mask the login of an IPTV panel's short list address,
-/// `/playlist/USER/PASS/m3u_plus` (or `m3u`). Any other path is kept: its
-/// segments do not say whether they are a login.
-fn redact_playlist_login(base: &str) -> String {
+/// Whether `segment` names a panel's stream: digits, with or without an
+/// extension.
+fn is_stream_segment(segment: &str) -> bool {
+    let (id, extension) = segment.split_once('.').unwrap_or((segment, "ts"));
+    !id.is_empty()
+        && id.bytes().all(|byte| byte.is_ascii_digit())
+        && !extension.is_empty()
+        && extension.bytes().all(|byte| byte.is_ascii_alphanumeric())
+}
+
+/// Mask the login in the path of an IPTV panel's address: a short list
+/// (`/playlist/USER/PASS/m3u_plus`) or a stream (`/live/USER/PASS/7.ts`,
+/// `/timeshift/USER/PASS/60/START/7.ts`). Any other path is kept, a panel's
+/// `/USER/PASS/7` too: its segments do not say whether they are a login.
+fn redact_path_login(base: &str) -> String {
     let mut segments: Vec<&str> = base.split('/').collect();
-    let login = segments.windows(4).position(|window| {
-        window[0].eq_ignore_ascii_case("playlist")
-            && !window[1].is_empty()
-            && !window[2].is_empty()
-            && matches!(window[3].to_ascii_lowercase().as_str(), "m3u" | "m3u_plus")
+    let login = (0..segments.len()).find(|&at| {
+        let [kind, user, password, rest @ ..] = &segments[at..] else {
+            return false;
+        };
+        !user.is_empty()
+            && !password.is_empty()
+            && match (kind.to_ascii_lowercase().as_str(), rest) {
+                ("playlist", [list, ..]) => matches!(
+                    list.to_ascii_lowercase().as_str(),
+                    "m3u" | "m3u8" | "m3u_plus"
+                ),
+                ("live" | "movie" | "series", [stream]) | ("timeshift", [_, _, stream]) => {
+                    is_stream_segment(stream)
+                }
+                _ => false,
+            }
     });
     if let Some(at) = login {
         segments[at + 1..at + 3].fill("***");
@@ -203,7 +226,7 @@ fn redact_playlist_login(base: &str) -> String {
 }
 
 /// Best-effort known-parameter redaction (not a universal log sanitizer): the authority `userinfo`
-/// (`user:pass@`), the login of a `/playlist/USER/PASS/m3u_plus` path and the values of sensitive query parameters (see
+/// (`user:pass@`), the login in an IPTV panel's path (`/live/USER/PASS/7.ts`) and the values of sensitive query parameters (see
 /// `SENSITIVE_QUERY_KEYS`, e.g. Xtream `username`/`password`) become `***`.
 /// Best-effort string rewrite that never fails; a non-URL string is returned
 /// unchanged apart from any `key=value` query pairs it recognizes.
@@ -219,7 +242,7 @@ pub fn redact_url(url: &str) -> String {
         None => (url, None),
     };
 
-    let mut out = redact_playlist_login(&redact_userinfo(base));
+    let mut out = redact_path_login(&redact_userinfo(base));
 
     if let Some(query) = query {
         out.push('?');
@@ -428,14 +451,16 @@ mod tests {
     fn redaction_is_idempotent() {
         let pool = [
             "https://", "h", "/", ":", "@", "?", "&", "=", "#", "%", "%74", "token", "Pass", "***",
-            "é", "playlist", "m3u_plus",
+            "é",
         ];
         let mut state = 0xda94_2042_e4dd_58b5_u64;
         for _ in 0..5000 {
             let length = next_random(&mut state) % 24;
-            let url: String = (0..length)
+            let mut url: String = (0..length)
                 .map(|_| pool[next_random(&mut state) % pool.len()])
                 .collect();
+            let panel_paths = ["", "/playlist/a/b/m3u_plus", "/live/a/b/7.ts"];
+            url.insert_str(0, panel_paths[next_random(&mut state) % panel_paths.len()]);
             let once = redact_url(&url);
             assert_eq!(redact_url(&once), once, "{url:?}");
         }
@@ -497,6 +522,29 @@ mod tests {
                 "https://h/playlist/br/news/list.m3u",
             ),
             ("https://h/playlist/br/m3u", "https://h/playlist/br/m3u"),
+            (
+                "http://h/playlist/ana/pw/m3u8",
+                "http://h/playlist/***/***/m3u8",
+            ),
+            (
+                "http://h/LIVE/ana/pw/7.m3u8",
+                "http://h/LIVE/***/***/7.m3u8",
+            ),
+            (
+                "http://h/movie/ana/pw/7.mkv",
+                "http://h/movie/***/***/7.mkv",
+            ),
+            ("http://h/series/ana/pw/7", "http://h/series/***/***/7"),
+            (
+                "http://h/timeshift/ana/pw/60/2026-01-01:10-00/7.ts",
+                "http://h/timeshift/***/***/60/2026-01-01:10-00/7.ts",
+            ),
+            (
+                "http://h/live/2026/12/23/news",
+                "http://h/live/2026/12/23/news",
+            ),
+            ("http://h/live/hd/1080p.m3u8", "http://h/live/hd/1080p.m3u8"),
+            ("http://h/get.php?passwd=pw", "http://h/get.php?passwd=***"),
         ] {
             assert_eq!(redact_url(url), redacted);
         }

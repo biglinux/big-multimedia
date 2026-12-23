@@ -42,10 +42,9 @@ const CREDENTIALS: &str = "/{credentials}/";
 /// `url` from a stored line-up with the account's credentials put back.
 #[must_use]
 pub(super) fn stream_url(url: &str, username: &str, password: &str) -> String {
-    url.replacen(
+    url.replace(
         CREDENTIALS,
         &format!("/{}/{}/", urlencode(username), urlencode(password)),
-        1,
     )
 }
 
@@ -547,6 +546,16 @@ mod tests {
                 "http://srv/live/joe/s3cr%3Ft/2.ts"
             ]
         );
+    }
+
+    #[test]
+    fn a_login_named_twice_is_put_back_twice() {
+        let url = "http://srv/ana/pw/live/ana/pw/7.ts";
+        let export = format!("#EXTINF:-1,Seven\n{url}\n");
+        let line_up = without_credentials(&export, "ana", "pw");
+        let stored = &line_up.marked[0].1;
+        assert_eq!(stored, "http://srv/{credentials}/live/{credentials}/7.ts");
+        assert_eq!(stream_url(stored, "ana", "pw"), url);
     }
 
     /// Each spelling names the account by RFC 3986 percent-decoding.

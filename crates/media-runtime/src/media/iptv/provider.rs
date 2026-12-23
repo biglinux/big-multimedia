@@ -11,7 +11,6 @@
 //! Passwords are not in it: an Xtream password, or an M3U URL that carries
 //! credentials, lives in the Secret Service and the file names its item.
 
-use std::collections::HashSet;
 use std::io;
 use std::path::PathBuf;
 
@@ -136,8 +135,36 @@ impl IptvProvider {
     /// neither the keyring nor the password field holds.
     #[must_use]
     pub fn server_has_login(&self) -> bool {
-        matches!(&self.source, IptvKind::Xtream { server, .. }
-            if big_media_engines::url::redact_url(server) != *server)
+        let IptvKind::Xtream { server, .. } = &self.source else {
+            return false;
+        };
+        // Any fragment counts as redacted, and none is a login.
+        let address = server.split('#').next().unwrap_or_default();
+        big_media_engines::url::redact_url(address) != address
+    }
+
+    /// Whether the list address shows `***` for a login no keyring item holds,
+    /// so the list can never be fetched.
+    #[must_use]
+    pub fn lost_its_login(&self) -> bool {
+        self.secret_id.is_empty()
+            && matches!(&self.source, IptvKind::M3uUrl { url } if url.contains("***"))
+    }
+
+    /// The provider with its secret, keyring item and order left out: equal
+    /// for one provider before and after its secret moves to the keyring.
+    fn without_secret(&self) -> Self {
+        let mut provider = Self {
+            order: 0,
+            secret_id: String::new(),
+            ..self.clone()
+        };
+        match &mut provider.source {
+            IptvKind::Xtream { password, .. } => password.clear(),
+            IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
+            IptvKind::M3uLocal { .. } => {}
+        }
+        provider
     }
 
     /// Move the plain-text secret into `vault` under a fresh item and keep
@@ -153,12 +180,11 @@ impl IptvProvider {
         };
         let id = big_os_kit::random::random_hex_id()?;
         vault.store(SECRET_SCOPE, &id, secret.as_bytes())?;
-        match &mut self.source {
-            IptvKind::Xtream { password, .. } => password.clear(),
-            IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
-            IptvKind::M3uLocal { .. } => {}
-        }
-        self.secret_id = id;
+        *self = Self {
+            order: self.order,
+            secret_id: id,
+            ..self.without_secret()
+        };
         Ok(())
     }
 
@@ -214,10 +240,6 @@ pub struct IptvProviderStore {
     pub providers: Vec<IptvProvider>,
     #[serde(skip)]
     persistence: Option<big_media_data::deferred::Document>,
-    /// Secrets the file already held in plain text. They stay in it until the
-    /// keyring takes them; one typed since then is never written.
-    #[serde(skip)]
-    secrets_on_file: HashSet<String>,
 }
 
 impl IptvProviderStore {
@@ -243,11 +265,6 @@ impl IptvProviderStore {
                 .ok()
                 .filter(|store| store.providers.len() <= MAX_PROVIDERS)
         });
-        store.secrets_on_file = store
-            .providers
-            .iter()
-            .filter_map(|provider| provider.plaintext_secret().map(str::to_owned))
-            .collect();
         store.persistence = Some(writer.merging(Self::merge_saved));
         store
     }
@@ -277,8 +294,21 @@ impl IptvProviderStore {
             .into_iter()
             .filter(|provider| ours.contains(provider) || !base.contains(provider))
             .collect();
+        // Both windows moved this provider's plain-text secret to the keyring,
+        // each under an item of its own.
+        let moved_by_both = |provider: &IptvProvider, merged: &[IptvProvider]| {
+            let bare = provider.without_secret();
+            base.iter()
+                .any(|p| p.plaintext_secret().is_some() && p.without_secret() == bare)
+                && merged
+                    .iter()
+                    .any(|p| !p.secret_id.is_empty() && p.without_secret() == bare)
+        };
         for provider in ours {
-            if !base.contains(&provider) && !merged.contains(&provider) {
+            if !base.contains(&provider)
+                && !merged.contains(&provider)
+                && !moved_by_both(&provider, &merged)
+            {
                 merged.push(provider);
             }
         }
@@ -310,7 +340,7 @@ impl IptvProviderStore {
             provider.order = i as u32;
         }
         let writer = writer.clone();
-        if let Ok(bytes) = self.file_text() {
+        if let Ok(bytes) = toml::to_string_pretty(&*self) {
             if writer.replace(bytes.into_bytes()).is_err() {
                 log::warn!("IPTV provider preferences not saved; inspect save status");
             }
@@ -318,29 +348,6 @@ impl IptvProviderStore {
             writer.reject_update();
             log::warn!("IPTV provider encoding failed");
         }
-    }
-    /// What `save` writes. A typed secret stays in memory until the keyring
-    /// holds it: an Xtream password is left out and a credentialed M3U URL is
-    /// written redacted. One the file already held is written as it was.
-    fn file_text(&self) -> Result<String, toml::ser::Error> {
-        let mut providers = self.providers.clone();
-        for provider in &mut providers {
-            if provider
-                .plaintext_secret()
-                .is_some_and(|secret| self.secrets_on_file.contains(secret))
-            {
-                continue;
-            }
-            match &mut provider.source {
-                IptvKind::Xtream { password, .. } => password.clear(),
-                IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
-                IptvKind::M3uLocal { .. } => {}
-            }
-        }
-        toml::to_string_pretty(&Self {
-            providers,
-            ..Self::default()
-        })
     }
     /// Observable result; no credential bytes are exposed.
     pub fn save_status(&self) -> Option<big_media_data::deferred::Status> {
@@ -602,22 +609,6 @@ mod tests {
         toml::to_string_pretty(&store).expect("serialize")
     }
 
-    #[test]
-    fn plaintext_secrets_stay_out_of_file() {
-        let full = "https://lists.example/get.php?username=ana&password=s3cret&type=m3u";
-        let store = IptvProviderStore {
-            providers: vec![xtream("s3cret"), m3u_url_provider("List", full)],
-            ..IptvProviderStore::default()
-        };
-        let text = store.file_text().unwrap();
-        assert!(!text.contains("s3cret"), "{text}");
-        assert!(!text.contains("username=ana"), "{text}");
-        assert!(text.contains("lists.example/get.php"), "{text}");
-        // Memory keeps them until the keyring holds them.
-        assert_eq!(store.providers[0].plaintext_secret(), Some("s3cret"));
-        assert_eq!(store.providers[1].plaintext_secret(), Some(full));
-    }
-
     /// The bytes on disk once `store`'s last save is over.
     fn written(store: &IptvProviderStore, path: &std::path::Path) -> String {
         use big_media_data::deferred::Phase;
@@ -630,21 +621,6 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
         std::fs::read_to_string(path).unwrap_or_default()
-    }
-
-    #[test]
-    fn typed_secrets_are_not_saved() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("iptv-providers.toml");
-        let mut store = IptvProviderStore::load_from(path.clone());
-        store.add(xtream("s3cret"));
-        store.add(m3u_url_provider(
-            "Short",
-            "https://lists.example/playlist/ana/s3cret/m3u_plus",
-        ));
-        let text = written(&store, &path);
-        assert!(text.contains("panel.example"), "{text}");
-        assert!(!text.contains("s3cret"), "{text}");
     }
 
     #[test]
@@ -674,6 +650,26 @@ mod tests {
         let text = written(&store, &path);
         assert!(!text.contains("s3cret"), "{text}");
         assert!(text.contains(list), "{text}");
+    }
+
+    #[test]
+    fn two_windows_protect_one_provider() {
+        let old = xtream("s3cret");
+        let protected = || {
+            let mut provider = old.clone();
+            provider.protect_secret(&MemoryVault::default()).unwrap();
+            provider
+        };
+        let (ours, theirs) = (protected(), protected());
+        let merged = IptvProviderStore::merge_saved(
+            Some(saved_text(vec![old.clone()]).as_bytes()),
+            saved_text(vec![ours]).as_bytes(),
+            Some(saved_text(vec![theirs.clone()]).as_bytes()),
+        )
+        .unwrap();
+        let merged: IptvProviderStore =
+            toml::from_str(std::str::from_utf8(&merged).unwrap()).unwrap();
+        assert_eq!(merged.providers, [theirs]);
     }
 
     #[test]

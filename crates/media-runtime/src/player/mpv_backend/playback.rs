@@ -141,17 +141,25 @@ impl MpvBackend {
         }
     }
 
-    /// Load `path` in place of the playlist, shown as `title` (an IPTV
-    /// channel's name, where the URL ends in `560.m3u8`). Per-file option:
-    /// the next file has its own title again.
-    pub fn load_file_titled(&self, path: &str, source: TargetSource, title: &str) {
+    /// Load an IPTV channel in place of the playlist, shown as `title`, where
+    /// the URL ends in `560.m3u8`. One whose URL `holds_login` is never tried
+    /// as a web page: yt-dlp would get the login on its command line, which
+    /// other programs can read. The next file has neither option.
+    pub fn load_channel(&self, path: &str, source: TargetSource, title: &str, holds_login: bool) {
         if !admits(source, path) {
             return;
         }
-        // `%N%` takes the next N bytes as they are: a comma or `=` in the
-        // name stays in it.
-        let options = format!("force-media-title=%{}%{title}", title.len());
-        self.load_replacing(path, Some(&options));
+        let mut options = Vec::new();
+        if !title.is_empty() {
+            // `%N%` takes the next N bytes as they are: a comma or `=` in the
+            // name stays in it.
+            options.push(format!("force-media-title=%{}%{title}", title.len()));
+        }
+        if holds_login {
+            options.push("ytdl=no".into());
+        }
+        let options = options.join(",");
+        self.load_replacing(path, (!options.is_empty()).then_some(options.as_str()));
     }
 
     pub fn load_file_append(&self, path: &str, source: TargetSource) {

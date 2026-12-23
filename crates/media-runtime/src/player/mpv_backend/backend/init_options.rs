@@ -88,10 +88,25 @@ pub(super) fn apply_audio_output(init: &MpvInitializer, audio_output: &str) {
     }
 }
 
+/// Lua patterns, over the lowercased URL without its scheme, of the IPTV
+/// addresses mpv never hands to yt-dlp: its command line, which other
+/// programs can read, would show the login they hold. The shapes are those
+/// [`big_media_engines::url::redact_url`] masks.
+const YTDL_EXCLUDE: &str = concat!(
+    "ytdl_hook-exclude=",
+    "/live/[^/]+/[^/]+/%d+%.?%w*%f[?%z]|",
+    "/movie/[^/]+/[^/]+/%d+%.?%w*%f[?%z]|",
+    "/series/[^/]+/[^/]+/%d+%.?%w*%f[?%z]|",
+    "/timeshift/[^/]+/[^/]+/[^/]+/[^/]+/%d+%.?%w*%f[?%z]|",
+    "/playlist/[^/]+/[^/]+/m3u|",
+    "[?&]username=[^&]*&password=",
+);
+
 /// What both players set alike: the player stays open and idle, takes no
 /// input or on-screen display of its own, and starts at the shared volume cap.
 fn apply_shared_options(init: &MpvInitializer) -> Result<(), MpvError> {
     disable_unused_builtin_scripts(init);
+    init.set_option("script-opts", YTDL_EXCLUDE)?;
     init.set_option("keep-open", "yes")?;
     init.set_option("keep-open-pause", "no")?;
     init.set_option("idle", "yes")?;
