@@ -309,6 +309,8 @@ fn failed_recording_says_so() {
     journey.tune_in(&station);
     let folder = sources::music_dir().unwrap().join("Radio Recordings");
     std::fs::create_dir_all(&folder).unwrap();
+    let recordings = || std::fs::read_dir(&folder).unwrap().count();
+    let kept = recordings();
     std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o500)).unwrap();
     journey.start_recording();
 
@@ -317,7 +319,7 @@ fn failed_recording_says_so() {
         shell.notice.widget().title() == i18n("Recording was not saved")
     });
     std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700)).unwrap();
-    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0);
+    assert_eq!(recordings(), kept);
 }
 
 /// Guards: regression: the end of the song, or moving to another, dropped the
