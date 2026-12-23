@@ -387,13 +387,18 @@ impl VideoShell {
             .iter()
             .map(|entry| self.stored_urls.played_url(entry).to_owned())
             .collect();
-        let chosen = self.stored_urls.played_url(chosen);
+        let listed = chosen;
+        let chosen = self.stored_urls.played_url(listed);
         // The chosen file plays first and the rest of the folder goes around
         // it. mpv reads the lists on a thread of its own, so a jump by index
         // queued after them could run before they are in and leave the first
         // file playing; an insert at 0 and an append land right whenever
         // they run.
-        mpv.load_file(chosen, source);
+        if chosen == listed {
+            mpv.load_file(chosen, source);
+        } else {
+            mpv.load_channel(chosen, source, "", true);
+        }
         mpv.load_files_at(&played[..start], source, Some(0));
         mpv.load_files_append(&played[start + 1..], source);
         mpv.play();
@@ -817,11 +822,8 @@ impl VideoShell {
             self.report_missing_engine();
             return;
         };
-        if title.is_empty() {
-            mpv.load_file(&urls.played, source);
-        } else {
-            mpv.load_file_titled(&urls.played, source, title);
-        }
+        let holds_login = urls.stored.as_deref() != Some(&urls.played);
+        mpv.load_channel(&urls.played, source, title, holds_login);
         mpv.play();
         self.shuffle_on_load = None;
         self.playlist_paths.clear();

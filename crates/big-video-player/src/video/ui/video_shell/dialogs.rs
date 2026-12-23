@@ -203,7 +203,13 @@ impl VideoShell {
     pub(super) fn show_media_details(&self, root: &adw::ApplicationWindow) {
         if let Some(mpv) = self.mpv.borrow().as_ref() {
             let file_path = mpv.get_current_file().unwrap_or_default();
-            show_video_media_details_dialog(root, mpv, self.stored_urls.stored_url(&file_path));
+            // A channel with no stored URL may show the provider's password:
+            // its title alone says which it is.
+            let shown = match self.stored_urls.unlisted(&file_path) {
+                Some(_) => "",
+                None => self.stored_urls.stored_url(&file_path),
+            };
+            show_video_media_details_dialog(root, mpv, shown);
         }
     }
 

@@ -91,7 +91,9 @@ impl ChannelListView {
                     &["flat", "circular"],
                 );
                 favorite_button.set_valign(gtk::Align::Center);
-                if !starrable.get() || big_media_engines::url::redact_url(&url) != url {
+                // A star saved by an older build can still be taken off.
+                let secret = !starrable.get() || big_media_engines::url::redact_url(&url) != url;
+                if secret && !is_favorite {
                     favorite_button.set_sensitive(false);
                     favorite_button.set_tooltip_text(Some(&i18n(
                         "This channel's address holds the provider's password, so it cannot be a favorite.",

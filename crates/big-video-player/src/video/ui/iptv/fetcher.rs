@@ -49,8 +49,8 @@ pub enum FetchError {
 #[derive(Debug)]
 pub struct FetchedChannels {
     pub channels: PlaylistEntries<IptvChannel>,
-    /// `(played URL, stored URL)`: Xtream stars saved under the URL with the
-    /// account's credentials in it.
+    /// `(saved URL, stored URL)`: Xtream stars saved under a URL with the
+    /// account's credentials in it, as played or as the panel wrote it.
     pub favorite_renames: Vec<(String, String)>,
 }
 
@@ -81,7 +81,8 @@ pub fn channel_urls(
             username, password, ..
         } => ChannelUrls {
             played: xtream::stream_url(url, &username, &password),
-            stored: (!xtream::shows_password(url, &password)).then(|| url.to_owned()),
+            stored: (unredacted(url) && !xtream::shows_password(url, &password))
+                .then(|| url.to_owned()),
         },
         IptvKind::M3uUrl { url: list } => ChannelUrls {
             played: url.to_owned(),
@@ -249,6 +250,7 @@ pub fn fetch_provider_channels(
             cancelled: &cancelled,
         })
         .map_err(|_| FetchError::Keyring)?;
+    let mut favorite_renames = Vec::new();
     let content = match &source {
         IptvKind::M3uUrl { url } => fetch_text(url, &headers)?,
         IptvKind::M3uLocal { path } => {
@@ -259,7 +261,11 @@ pub fn fetch_provider_channels(
             server,
             username,
             password,
-        } => xtream::fetch_xtream_m3u(server, username, password, &headers)?,
+        } => {
+            let line_up = xtream::fetch_xtream_m3u(server, username, password, &headers)?;
+            favorite_renames = line_up.marked;
+            line_up.m3u
+        }
     };
     let channels = parse_channel_list(&content, provider.source.list_origin());
     if channels.entries.is_empty() && channels.skipped == 0 {
@@ -270,19 +276,15 @@ pub fn fetch_provider_channels(
     } else {
         cache::write(provider_id, &content);
     }
-    let favorite_renames = match &source {
-        IptvKind::Xtream {
-            username, password, ..
-        } => channels
-            .entries
-            .iter()
-            .map(|channel| {
-                let played = xtream::stream_url(&channel.url, username, password);
-                (played, channel.url.clone())
-            })
-            .collect(),
-        IptvKind::M3uUrl { .. } | IptvKind::M3uLocal { .. } => Vec::new(),
-    };
+    if let IptvKind::Xtream {
+        username, password, ..
+    } = &source
+    {
+        favorite_renames.extend(channels.entries.iter().map(|channel| {
+            let played = xtream::stream_url(&channel.url, username, password);
+            (played, channel.url.clone())
+        }));
+    }
     Ok(FetchedChannels {
         channels,
         favorite_renames,
@@ -365,6 +367,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(cached.stored, None);
+        // The server address may carry a login of its own.
+        let proxied = "http://ana:s3cret@srv/live/{credentials}/7.ts";
+        let channel = channel_urls(&account("Panel"), proxied, &Keyring(Some("pw"))).unwrap();
+        assert_eq!(channel.stored, None);
         let list = IptvProvider {
             secret_id: "item".into(),
             ..provider(
