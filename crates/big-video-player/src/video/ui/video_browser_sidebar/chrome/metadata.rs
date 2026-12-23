@@ -135,7 +135,7 @@ pub(crate) fn build_search(state: &Rc<BrowserState>) -> gtk::SearchEntry {
     entry
 }
 
-/// Info row: just the video count (+ a truncation warning when a recursive scan
+/// Info row: just the video count, or why there is none (+ a truncation warning when a recursive scan
 /// hit its cap). The breadcrumb above already shows the folder path.
 pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
     let row = gtk::Box::builder()
@@ -145,8 +145,16 @@ pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
         .margin_bottom(4)
         .build();
 
-    let count_text = super::super::video_count_text(count);
+    let count_text = if state.unreadable.get() {
+        i18n("This folder could not be opened. Check its permissions.")
+    } else if count == 0 {
+        i18n("No videos in this folder")
+    } else {
+        super::super::video_count_text(count)
+    };
     let count_label = caption_label(&count_text);
+    count_label.set_wrap(true);
+    count_label.set_xalign(0.0);
     count_label.set_halign(gtk::Align::Start);
     row.append(&count_label);
 

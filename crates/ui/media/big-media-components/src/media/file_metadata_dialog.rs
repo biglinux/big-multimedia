@@ -173,7 +173,7 @@ fn append_basic_group(
         .map_or_default(|name| name.to_string_lossy().to_string());
     copyable_metadata_lines.push_line(filename.clone());
 
-    let group = BigPreferencesGroupSpec::new(&filename).build();
+    let group = BigPreferencesGroupSpec::new(gtk::glib::markup_escape_text(&filename)).build();
     if spec.file_path.parent().is_some() {
         append_open_folder_button(&group, spec);
     }

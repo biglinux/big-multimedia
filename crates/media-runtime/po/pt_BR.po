@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:41-0300\n"
+"POT-Creation-Date: 2026-12-23 12:07-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3383,11 +3383,12 @@ msgstr "Opções do mpv"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
-"Extra key=value options, separated by commas. They take effect after "
-"reopening the player."
+"Extra key=value options, separated by commas. Put a value that has a comma "
+"between quotes. They take effect after reopening the player."
 msgstr ""
-"Opções extras no formato chave=valor, separadas por vírgulas. Passam a valer "
-"depois de reabrir o reprodutor."
+"Opções extras no formato chave=valor, separadas por vírgulas. Coloque entre "
+"aspas um valor que tenha vírgula. Passam a valer depois de reabrir o "
+"reprodutor."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -4059,6 +4060,14 @@ msgstr "Vídeos"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Your folders"
 msgstr "Suas pastas"
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "This folder could not be opened. Check its permissions."
+msgstr "Não foi possível abrir esta pasta. Verifique as permissões dela."
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "No videos in this folder"
+msgstr "Nenhum vídeo nesta pasta"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 #, rust-format
@@ -5178,6 +5187,14 @@ msgstr "Nenhum arquivo recente encontrado"
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "The screenshot took too long and was not saved"
 msgstr "A captura de tela demorou demais e não foi salva"
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid ""
+"Could not open this address or disc. Check that it can be reached, then try "
+"again."
+msgstr ""
+"Não foi possível abrir este endereço ou disco. Verifique se ele está "
+"acessível e tente de novo."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6737,6 +6754,13 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Extra key=value options, separated by commas. They take effect after "
+#~ "reopening the player."
+#~ msgstr ""
+#~ "Opções extras no formato chave=valor, separadas por vírgulas. Passam a "
+#~ "valer depois de reabrir o reprodutor."
 
 #~ msgid "Start (seconds)"
 #~ msgstr "Início (segundos)"

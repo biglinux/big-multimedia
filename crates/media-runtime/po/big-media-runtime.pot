@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:41-0300\n"
+"POT-Creation-Date: 2026-12-23 12:07-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3239,8 +3239,8 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 msgid ""
-"Extra key=value options, separated by commas. They take effect after "
-"reopening the player."
+"Extra key=value options, separated by commas. Put a value that has a comma "
+"between quotes. They take effect after reopening the player."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -3900,6 +3900,14 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
 msgid "Your folders"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "This folder could not be opened. Check its permissions."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
+msgid "No videos in this folder"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
@@ -4989,6 +4997,12 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "The screenshot took too long and was not saved"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid ""
+"Could not open this address or disc. Check that it can be reached, then try "
+"again."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs

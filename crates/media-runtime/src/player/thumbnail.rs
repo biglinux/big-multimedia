@@ -273,8 +273,8 @@ fn run_strip_worker(
 ) {
     // About 4 MB of frames: a few windows of the strip to scroll back to.
     const MAX_CACHE: usize = 4 * 1024 * 1024 / (STRIP_STRIDE * STRIP_HEIGHT as usize);
-    let mut cache: HashMap<(String, i64), Arc<[u8]>> = HashMap::new();
-    let mut lru_order: VecDeque<(String, i64)> = VecDeque::new();
+    let mut cache: HashMap<(String, u64, i64), Arc<[u8]>> = HashMap::new();
+    let mut lru_order: VecDeque<(String, u64, i64)> = VecDeque::new();
     let mut pending = None;
     loop {
         let request = match pending.take() {
@@ -284,6 +284,9 @@ fn run_strip_worker(
                 Err(_) => break,
             },
         };
+        let modified =
+            big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(&request.file))
+                .unwrap_or(0);
         for &time in &request.times {
             if cancelled.load(Ordering::Relaxed) {
                 return;
@@ -292,7 +295,11 @@ fn run_strip_worker(
                 pending = Some(newer);
                 break;
             }
-            let key = (request.file.clone(), (time * 1000.0).round() as i64);
+            let key = (
+                request.file.clone(),
+                modified,
+                (time * 1000.0).round() as i64,
+            );
             let pixels = if let Some(pixels) = cache.get(&key) {
                 pixels.clone()
             } else {

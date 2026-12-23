@@ -17,11 +17,16 @@ pub(super) fn audio_client_name() -> String {
         .unwrap_or_else(|| "big-media-player".to_string())
 }
 
-/// Parse `"key=value,key2=value2"` into owned pairs. `""` values accept bare
-/// keys (`"cache"` → `("cache", "yes")`). Empty segments are dropped.
+/// Parse `key=value,key2="a,b"` into owned pairs: a comma between quotes
+/// belongs to the value, and quotes around a whole value are taken off. A bare
+/// key means `yes`, and empty segments are dropped.
 pub(super) fn parse_custom_options(custom: &str) -> Vec<(String, String)> {
+    let mut quoted = false;
     custom
-        .split(',')
+        .split(move |character| {
+            quoted ^= character == '"';
+            character == ',' && !quoted
+        })
         .filter_map(|opt| {
             let opt = opt.trim();
             if opt.is_empty() {
@@ -29,8 +34,12 @@ pub(super) fn parse_custom_options(custom: &str) -> Vec<(String, String)> {
             }
             let mut parts = opt.splitn(2, '=');
             let key = parts.next()?.trim().to_string();
-            let value = parts.next().unwrap_or("yes").trim().to_string();
-            Some((key, value))
+            let value = parts.next().unwrap_or("yes").trim();
+            let value = value
+                .strip_prefix('"')
+                .and_then(|value| value.strip_suffix('"'))
+                .unwrap_or(value);
+            Some((key, value.to_string()))
         })
         .collect()
 }

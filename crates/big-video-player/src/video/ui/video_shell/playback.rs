@@ -242,10 +242,12 @@ impl VideoShell {
                 }
                 match reason {
                     EndReason::Error => {
+                        self.notify(&if self.opening {
+                            i18n("Could not open this address or disc. Check that it can be reached, then try again.")
+                        } else {
+                            i18n("Could not play this file: it may be unsupported or corrupt.")
+                        });
                         self.set_opening(false);
-                        self.notify(&i18n(
-                            "Could not play this file: it may be unsupported or corrupt.",
-                        ));
                         self.reveal_pending_welcome();
                     }
                     EndReason::AudioOutputFailed => {

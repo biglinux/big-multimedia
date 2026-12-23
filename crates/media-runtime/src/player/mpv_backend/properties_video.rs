@@ -71,7 +71,13 @@ impl MpvBackend {
         self.get_property_f64("estimated-vf-fps")
     }
 
-    /// The hardware decoder in use, empty when decoding in software.
+    /// Frames per second the file states, 0 when it states none.
+    pub fn container_fps(&self) -> f64 {
+        self.get_property_f64("container-fps")
+    }
+
+    /// The hardware decoder in use: `no` when decoding in software, empty
+    /// without a video.
     pub fn hwdec_current(&self) -> String {
         self.get_property_string("hwdec-current")
     }
