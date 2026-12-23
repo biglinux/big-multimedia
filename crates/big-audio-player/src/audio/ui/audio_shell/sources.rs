@@ -17,7 +17,35 @@ impl AudioShell {
         }
     }
 
-    pub(super) fn scan_folder(&mut self, folder: String, sender: &ComponentSender<Self>) {
+    /// Watch `folder` from here on, then scan it, once a running scan ends.
+    pub(super) fn scan_folder(&self, folder: String, sender: &ComponentSender<Self>) {
+        let Some(db) = self.writer() else {
+            return;
+        };
+        let input = sender.input_sender().clone();
+        spawn_db_query(
+            db,
+            move |conn| (queries::add_watch_folder(conn, &folder), folder),
+            move |(added, folder)| {
+                if let Err(error) = &added {
+                    log::warn!("{folder} could not be watched: {error}");
+                }
+                let saved = added.is_ok();
+                let _ = input.send(AudioShellInput::FolderWatched { folder, saved });
+            },
+        );
+    }
+
+    pub(super) fn folder_watched(
+        &mut self,
+        folder: String,
+        saved: bool,
+        sender: &ComponentSender<Self>,
+    ) {
+        if !saved {
+            self.notify(&i18n("The folder could not be added. Try again."));
+            return;
+        }
         if self.scan_running() {
             self.notify(&i18n(
                 "This folder will be scanned when the running scan ends.",

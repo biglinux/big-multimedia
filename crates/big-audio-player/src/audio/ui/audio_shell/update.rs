@@ -122,6 +122,9 @@ impl AudioShell {
             AudioShellInput::RadioStationsResolved(stations) => {
                 self.radio.emit(RadioPanelInput::RefreshStations(stations));
             }
+            AudioShellInput::FolderWatched { folder, saved } => {
+                self.folder_watched(folder, saved, &sender);
+            }
             AudioShellInput::LibraryScanFinished(control) => {
                 self.library_scan_finished(&control, &sender);
             }

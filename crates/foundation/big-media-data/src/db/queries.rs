@@ -214,6 +214,16 @@ pub fn add_watch_folder(conn: &Connection, path: &str) -> crate::Result<i64> {
     Ok(conn.last_insert_rowid())
 }
 
+/// Whether the folder at `path` is watched.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
+pub fn is_watched(conn: &Connection, path: &str) -> crate::Result<bool> {
+    let mut statement = conn.prepare("SELECT 1 FROM watch_folders WHERE path = ?1")?;
+    Ok(statement.exists([path])?)
+}
+
 /// The watched folders, by path.
 ///
 /// # Errors

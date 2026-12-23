@@ -810,3 +810,43 @@ fn queue_saves_the_songs_the_library_holds() {
     queries::delete_track(&conn, added).unwrap();
     assert_eq!(saved, Some(vec![added]));
 }
+
+/// Guards: persisted data: a folder added while a scan ran was forgotten when
+/// the player closed before the scan ended.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn folder_added_during_a_scan_is_saved() {
+    let dir = tempfile::tempdir().unwrap();
+    let journey = Journey::open();
+    let running = Arc::new(library_scan_engine::ScanControl::default());
+    journey.shell(|shell| shell.scan_slot.0.replace(Some(running.clone())));
+    journey.send(AudioShellInput::Library(
+        LibraryPanelOutput::AddWatchFolder {
+            path: dir.path().to_owned(),
+        },
+    ));
+    journey.wait("folder waiting", |shell| !shell.folders_waiting.is_empty());
+    let watched = || {
+        let db = journey.shell(|shell| shell.db.clone().unwrap());
+        let conn = db.lock().unwrap();
+        queries::get_watch_folders(&conn).unwrap()
+    };
+    let saved = watched();
+    let folder = saved
+        .iter()
+        .find(|folder| Path::new(&folder.path) == dir.path());
+    assert!(folder.is_some());
+
+    // Removed again before its turn, it is neither scanned nor brought back.
+    journey.send(AudioShellInput::Library(
+        LibraryPanelOutput::RemoveWatchFolder {
+            id: folder.unwrap().id,
+        },
+    ));
+    running.finished.store(true, Ordering::Release);
+    journey.send(AudioShellInput::LibraryScanFinished(running));
+    journey.wait("waiting folder done", |shell| {
+        shell.folders_waiting.is_empty() && shell.scan_slot.0.borrow().is_none()
+    });
+    assert!(watched().is_empty());
+}

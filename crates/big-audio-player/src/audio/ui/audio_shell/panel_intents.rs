@@ -179,7 +179,7 @@ impl AudioShell {
     }
 
     /// Watch `folder` and scan it into the library, shown on the Music page.
-    fn add_music_folder(&mut self, folder: &Path, sender: &ComponentSender<Self>) {
+    fn add_music_folder(&self, folder: &Path, sender: &ComponentSender<Self>) {
         self.view_stack.set_visible_child_name("music");
         self.scan_folder(
             big_media_engines::url::path_text(folder).into_owned(),
