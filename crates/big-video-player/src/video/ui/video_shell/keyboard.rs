@@ -309,8 +309,17 @@ fn dispatch_video_shortcut(
             "seek-backward" => tv.seek_by(-SEEK_SHORT_SECS),
             "seek-forward-long" => tv.seek_by(SEEK_LONG_SECS),
             "seek-backward-long" => tv.seek_by(-SEEK_LONG_SECS),
-            "volume-up" => tv.set_volume(volume + VOLUME_STEP / 100.0),
-            "volume-down" => tv.set_volume(volume - VOLUME_STEP / 100.0),
+            "volume-up" | "volume-down" => {
+                let step = VOLUME_STEP / 100.0;
+                tv.set_volume(if action == "volume-up" {
+                    volume + step
+                } else {
+                    volume - step
+                });
+                if state.muted == Some(true) {
+                    tv.set_muted(false);
+                }
+            }
             "mute" => tv.set_muted(state.muted != Some(true)),
             // Speed and frame steps have no meaning on a TV stream.
             _ => return false,
@@ -327,8 +336,15 @@ fn dispatch_video_shortcut(
         "seek-backward" => mpv.seek(-SEEK_SHORT_SECS),
         "seek-forward-long" => mpv.seek(SEEK_LONG_SECS),
         "seek-backward-long" => mpv.seek(-SEEK_LONG_SECS),
-        "volume-up" => mpv.set_volume((mpv.get_volume() + VOLUME_STEP).min(volume_max)),
-        "volume-down" => mpv.set_volume((mpv.get_volume() - VOLUME_STEP).max(0.0)),
+        // As the slider does, asking for a level asks for sound.
+        "volume-up" => {
+            mpv.set_volume((mpv.get_volume() + VOLUME_STEP).min(volume_max));
+            mpv.set_mute(false);
+        }
+        "volume-down" => {
+            mpv.set_volume((mpv.get_volume() - VOLUME_STEP).max(0.0));
+            mpv.set_mute(false);
+        }
         "mute" => mpv.toggle_mute(),
         "speed-up" => mpv.step_speed(SPEED_STEP, SPEED_MIN, SPEED_MAX),
         "speed-down" => mpv.step_speed(-SPEED_STEP, SPEED_MIN, SPEED_MAX),
