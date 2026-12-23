@@ -255,10 +255,11 @@ pub(super) fn wire_video_input(
         main_overlay,
         move |overlay, x, y| {
             if on_panel(overlay, x, y) || on_osd(overlay, &osd_areas, x, y) {
-                return;
+                return false;
             }
             popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
             popover.popup();
+            true
         },
     );
 

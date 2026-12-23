@@ -437,7 +437,10 @@ fn install_library_menu(
 
     open_context_menu_on_pointer(list_view, {
         let open_menu = open_menu.clone();
-        move |_, x, y| open_menu(x, y)
+        move |_, x, y| {
+            open_menu(x, y);
+            true
+        }
     });
 
     let list = list_view.downgrade();
