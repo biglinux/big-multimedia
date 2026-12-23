@@ -132,6 +132,9 @@ fn rebuild_list(
         )
         .into_root();
         list.append(&row);
+        if let Some(focused) = focused {
+            focused.restore(list);
+        }
         return;
     }
 

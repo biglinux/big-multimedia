@@ -431,7 +431,9 @@ impl BrowserState {
         }
         let (videos, rows) = views::shown_counts(&view);
         label.set_label(&if rows == 0 {
-            i18n("Nothing in this folder has that name")
+            i18n("Nothing here matches the search")
+        } else if videos == 0 {
+            String::new()
         } else {
             video_count_text(videos)
         });

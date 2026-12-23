@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 13:40-0300\n"
+"POT-Creation-Date: 2026-12-23 14:00-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4124,7 +4124,7 @@ msgid "ends at {}"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
-msgid "Nothing in this folder has that name"
+msgid "Nothing here matches the search"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs

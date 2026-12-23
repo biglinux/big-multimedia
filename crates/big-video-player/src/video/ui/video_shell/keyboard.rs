@@ -232,22 +232,8 @@ impl Shortcuts {
 }
 
 fn is_function_key(keyval: gtk::gdk::Key) -> bool {
-    use gtk::gdk::Key;
-    matches!(
-        keyval,
-        Key::F1
-            | Key::F2
-            | Key::F3
-            | Key::F4
-            | Key::F5
-            | Key::F6
-            | Key::F7
-            | Key::F8
-            | Key::F9
-            | Key::F10
-            | Key::F11
-            | Key::F12
-    )
+    use gtk::{gdk::Key, glib::translate::IntoGlib};
+    (Key::F1.into_glib()..=Key::F12.into_glib()).contains(&keyval.into_glib())
 }
 
 /// Pop down every open menu in `popovers`; `true` when one was open.
