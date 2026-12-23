@@ -92,6 +92,12 @@ impl QueuePersistence {
         status.revision != status.saved_revision
     }
 
+    /// The saved queue was read, and edits of it are saved.
+    pub(super) fn is_loaded(&self) -> bool {
+        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        state.loaded
+    }
+
     /// `restored` says whether the saved queue was read; until it is, saves are
     /// refused so they cannot replace a queue the person has not seen.
     pub(super) fn loaded(&mut self, writer: DbHandle, restored: bool) {

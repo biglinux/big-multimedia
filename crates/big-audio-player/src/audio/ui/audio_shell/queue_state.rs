@@ -1,24 +1,29 @@
 use super::*;
+use crate::audio::queue_undo::append_new;
 use std::collections::HashSet;
 
 impl AudioShell {
-    /// Show the saved queue unless the person already edited this one, and on
-    /// the first open run the library reads that waited for the database.
+    /// Show the saved queue, with the songs queued before it could be read
+    /// after its own, and on the first open run the library reads that waited
+    /// for the database.
     pub(super) fn restore_queue(
         &mut self,
         restored: queue_persistence::RestoredQueue,
         sender: &ComponentSender<Self>,
     ) {
-        if let Some(session) = &restored.session {
-            fill_untouched_queues(
+        // Startup and Retry can both read it: the second would bring back what
+        // was removed since the first.
+        if let Some(session) = &restored.session
+            && !self.queue_persistence.is_loaded()
+        {
+            self.music_history.follow_on(&session.music.tracks);
+            join_saved_queues(
                 self.podcast_mode,
                 &mut self.queue,
                 &mut self.saved_music_queue,
                 &mut self.saved_podcast_queue,
                 session,
             );
-            // Edited before the saved queue arrived: what is saved next is
-            // that edit with the rest of the saved session, not the edit alone.
             if self.queue_persistence.status().revision == 0 {
                 self.sync_queue_to_panels();
             } else {
@@ -486,30 +491,54 @@ fn plan_open(queued: &[&str], resolved: &[String]) -> (Vec<String>, Option<usize
 /// A queue set aside while the other one plays, with its playing index.
 type StashedQueue = (Vec<Track>, Option<usize>);
 
-/// Fill from `session` each queue that is still empty when the saved one
-/// arrives. Both start empty, so an empty one is one the person left alone,
-/// and a queue they filled meanwhile keeps their edit.
-fn fill_untouched_queues(
+/// Join the queues of `session` with those filled before it could be read, as
+/// if it had been there first: songs opened meanwhile come after the saved
+/// ones and stay current, while a feed played meanwhile replaces the saved
+/// episodes.
+fn join_saved_queues(
     podcast_mode: bool,
     queue: &mut PlayQueue,
     saved_music: &mut Option<StashedQueue>,
     saved_podcast: &mut Option<StashedQueue>,
     session: &crate::db::queries_advanced::QueueSession,
 ) {
-    let (playing, stashed, stash) = if podcast_mode {
-        (&session.podcasts, &session.music, saved_music)
+    let live = stash(queue);
+    let (songs, episodes) = if podcast_mode {
+        (saved_music.take().unwrap_or_default(), live)
     } else {
-        (&session.music, &session.podcasts, saved_podcast)
+        (live, saved_podcast.take().unwrap_or_default())
     };
-    if queue.is_empty() {
-        queue.set_tracks(playing.tracks.clone());
-        if let Some(index) = playing.current {
-            queue.jump_to(index);
-        }
+    let music = join_songs(&session.music, songs);
+    let podcasts = if episodes.0.is_empty() {
+        (session.podcasts.tracks.clone(), session.podcasts.current)
+    } else {
+        episodes
+    };
+    let (tracks, current) = if podcast_mode {
+        *saved_music = Some(music);
+        podcasts
+    } else {
+        *saved_podcast = Some(podcasts);
+        music
+    };
+    queue.set_tracks(tracks);
+    if let Some(index) = current {
+        queue.jump_to(index);
     }
-    if stash.as_ref().is_none_or(|(tracks, _)| tracks.is_empty()) {
-        *stash = Some((stashed.tracks.clone(), stashed.current));
-    }
+}
+
+/// The songs of `saved`, then those of `live` it lacks. The current one is
+/// that of `live`, if it has one.
+fn join_songs(
+    saved: &crate::db::queries_advanced::SavedQueue,
+    (live, live_current): StashedQueue,
+) -> StashedQueue {
+    let playing = live_current.and_then(|index| Some(live.get(index)?.file_path.clone()));
+    let tracks = append_new(saved.tracks.clone(), live);
+    let current = playing.map_or(saved.current, |playing| {
+        tracks.iter().position(|track| track.file_path == playing)
+    });
+    (tracks, current)
 }
 
 fn stash(queue: &PlayQueue) -> StashedQueue {
@@ -752,7 +781,7 @@ mod podcast_queue_tests {
             &mut saved_music,
             podcast_episode_tracks("Feed", episodes(2)),
         );
-        fill_untouched_queues(
+        join_saved_queues(
             podcast_mode,
             &mut queue,
             &mut saved_music,

@@ -721,3 +721,52 @@ fn closed_scan_window_opens_again() {
     conn.execute("DELETE FROM watch_folders", []).unwrap();
     assert_eq!(running.problems().count, 1);
 }
+
+/// Guards: recovery: after the library failed to open, the first file played
+/// replaced the saved queue once Retry opened it.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn retried_library_keeps_the_saved_queue() {
+    use crate::db::queries_advanced::load_queue_session;
+    let dir = tempfile::tempdir().unwrap();
+    let [kept, opened] = ["kept.wav", "opened.wav"].map(|name| song(dir.path(), name, 30));
+    let library = crate::db::db_path().unwrap();
+    {
+        let conn = crate::db::open_database().unwrap();
+        let conn = conn.lock().unwrap();
+        let mut session = load_queue_session(&conn).unwrap();
+        session.music.tracks = vec![Track::new_external_path(&kept)];
+        session.music.current = Some(0);
+        crate::db::queries_advanced::save_queue_session(&conn, &session).unwrap();
+        conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")
+            .unwrap();
+    }
+    let aside = library.with_extension("aside");
+    big_os_kit::file_io::rename(&library, &aside).unwrap();
+    std::fs::create_dir(&library).unwrap();
+
+    let journey = Journey::open();
+    assert!(journey.shell(|shell| shell.db.is_none()));
+    journey.send(AudioShellInput::OpenPaths(vec![opened.clone()]));
+    journey.wait_loaded(&opened);
+    std::fs::remove_dir(&library).unwrap();
+    big_os_kit::file_io::rename(&aside, &library).unwrap();
+    journey.send(AudioShellInput::RetryQueueSave);
+    journey.wait("library open and queue saved", |shell| {
+        shell.db.is_some() && !shell.queue_persistence.unsaved()
+    });
+
+    let queued = |shell: &AudioShell| -> Vec<String> {
+        let tracks = shell.queue.tracks().iter();
+        tracks.map(|track| track.file_path.clone()).collect()
+    };
+    assert_eq!(journey.shell(queued), [kept.clone(), opened]);
+    journey.shell(|shell| {
+        assert_eq!(shell.queue.current_index(), Some(1));
+        let conn = shell.db.as_ref().unwrap().lock().unwrap();
+        let saved = load_queue_session(&conn).unwrap().music;
+        assert_eq!(saved.tracks.len(), 2);
+    });
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(journey.shell(queued), [kept]);
+}
