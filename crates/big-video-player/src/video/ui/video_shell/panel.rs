@@ -1068,18 +1068,18 @@ fn mark_chapter(row: &adw::ActionRow, playing: bool) {
     if let Some(icon) = icon {
         icon.set_opacity(if playing { 1.0 } else { 0.0 });
     }
+    let title = gtk::pango::parse_markup(&row.title(), '\0')
+        .map_or_else(|_| row.title(), |(_, title, _)| title);
+    row.reset_relation(gtk::AccessibleRelation::LabelledBy);
     if playing {
         row.add_css_class(CURRENT_CHAPTER);
-        row.reset_relation(gtk::AccessibleRelation::LabelledBy);
-        let title = gtk::pango::parse_markup(&row.title(), '\0')
-            .map_or_else(|_| row.title(), |(_, title, _)| title);
         row.update_property(&[gtk::accessible::Property::Label(&format!(
             "{title}, {}",
             i18n("Playing")
         ))]);
     } else {
         row.remove_css_class(CURRENT_CHAPTER);
-        row.reset_property(gtk::AccessibleProperty::Label);
+        row.update_property(&[gtk::accessible::Property::Label(&title)]);
     }
 }
 
