@@ -27,10 +27,20 @@ struct AvatarCircle {
 pub fn initials_texture(name: &str, size: i32) -> Option<gtk::gdk::Texture> {
     let initials = extract_initials(name);
     let px = avatar_texture_pixel_size(size);
+    circle_texture(px, color_for_name(name), |cr| {
+        draw_centered_text(cr, &initials, px);
+    })
+}
 
+/// A square texture of `px` pixels holding a filled circle and what `draw`
+/// puts over it.
+fn circle_texture(
+    px: i32,
+    (r, g, b): (f64, f64, f64),
+    draw: impl FnOnce(&gtk::cairo::Context),
+) -> Option<gtk::gdk::Texture> {
     let mut surface = gtk::cairo::ImageSurface::create(gtk::cairo::Format::ARgb32, px, px).ok()?;
     let cr = gtk::cairo::Context::new(&surface).ok()?;
-    let (r, g, b) = color_for_name(name);
 
     let circle = avatar_circle(px, px, 1.0);
     cr.arc(
@@ -43,7 +53,7 @@ pub fn initials_texture(name: &str, size: i32) -> Option<gtk::gdk::Texture> {
     cr.set_source_rgb(r, g, b);
     let _ = cr.fill();
 
-    draw_centered_text(&cr, &initials, px);
+    draw(&cr);
 
     drop(cr);
     surface.flush();
@@ -257,13 +267,36 @@ mod tests {
         assert!((120.0_f64.hypot(50.0) * scale) < 100.0);
     }
 
+    // Cairo image surface creation is C FFI. The pure avatar geometry and color
+    // helpers above remain covered by Miri; this rendered texture check runs normally.
     #[test]
-    #[ignore = "requires a display"]
+    #[cfg_attr(miri, ignore)]
     fn initials_texture_returns_hidpi_square_texture() {
-        gtk::init().unwrap();
-        let texture = initials_texture("Big Radio", 16).expect("avatar texture should render");
+        let px = avatar_texture_pixel_size(16);
+        let texture = circle_texture(px, color_for_name("Big Radio"), |_| {})
+            .expect("avatar texture should render");
         assert_eq!(texture.width(), 32);
         assert_eq!(texture.height(), 32);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn letters_are_drawn_inside_the_circle() {
+        gtk::init().unwrap();
+        for name in ["Big Radio", "WWW MMM", "\u{6771}\u{4eac} \u{653e}\u{9001}"] {
+            let px = avatar_texture_pixel_size(24);
+            let pixels = |texture: gtk::gdk::Texture| {
+                let mut bytes = vec![0; (px * px * 4) as usize];
+                texture.download(&mut bytes, avatar_texture_stride(px));
+                bytes
+            };
+            let lettered = pixels(initials_texture(name, 24).unwrap());
+            let blank = pixels(circle_texture(px, color_for_name(name), |_| {}).unwrap());
+            assert_ne!(lettered, blank, "{name}");
+            let alpha =
+                |bytes: &[u8]| -> Vec<u8> { bytes.iter().skip(3).step_by(4).copied().collect() };
+            assert_eq!(alpha(&lettered), alpha(&blank), "{name}");
+        }
     }
 
     #[test]
