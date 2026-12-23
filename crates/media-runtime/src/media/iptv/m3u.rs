@@ -204,14 +204,24 @@ fn unnamed_channel(url: &str) -> String {
     let Some((_, address)) = url.split_once("://") else {
         return url.to_string();
     };
-    let address = address
-        .split(['?', '#', '|', ';'])
-        .next()
-        .unwrap_or_default();
-    let address = address.rsplit_once('@').map_or(address, |(_, rest)| rest);
+    let ends = ['?', '#', '|', ';'];
+    let (before, after) = address
+        .find(ends)
+        .map_or((address, ""), |at| address.split_at(at));
+    // A login may hold those characters too: the server follows the last `@`.
+    let address = match after.rsplit_once('@') {
+        Some((_, rest)) if !before.contains('/') => rest.split(ends).next().unwrap_or_default(),
+        _ => before.rsplit_once('@').map_or(before, |(_, rest)| rest),
+    };
     let (server, path) = address.split_once('/').unwrap_or((address, ""));
-    let file = path.rsplit('/').next().unwrap_or_default();
-    if file.contains('.') { file } else { server }.to_string()
+    let folders: Vec<&str> = path.split('/').collect();
+    match folders[..] {
+        // A panel's address that ends at the login.
+        ["live", _, _] => server,
+        [.., file] if file.contains('.') => file,
+        _ => server,
+    }
+    .to_string()
 }
 
 #[cfg(test)]
@@ -277,6 +287,10 @@ mod tests {
                 "24.ts",
             ),
             ("http://ana:p/w@srv", "srv"),
+            ("http://ana:p;w@srv/1.ts", "1.ts"),
+            ("http://ana:p#w@srv/1.ts", "1.ts"),
+            ("http://srv/live/ana/p.w", "srv"),
+            ("http://srv/live/ana/pw.m3u8", "srv"),
             ("http://srv/live.php;user=ana;pw=x", "live.php"),
             (
                 "#EXTINF:-1,http://ana:pw@srv/7.ts\nhttp://ana:pw@srv/7.ts",

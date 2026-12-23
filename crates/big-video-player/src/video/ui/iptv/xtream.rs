@@ -29,7 +29,7 @@ use serde::de::{
 use serde_json::Value;
 
 use super::fetcher::{FetchError, fetch_text};
-use crate::media::iptv::{MAX_PLAYLIST_BYTES, MAX_PLAYLIST_ENTRIES};
+use crate::media::iptv::{MAX_PLAYLIST_BYTES, MAX_PLAYLIST_ENTRIES, parse_m3u_content};
 
 /// Largest account answer parsed into a JSON tree; a real one is a few
 /// kilobytes.
@@ -106,6 +106,12 @@ fn shows_login(address: &str, username: &str, password: &str) -> bool {
         spells(value, password) || spells(&value.replace('+', " "), password)
     });
     let distinct = password.len() >= MIN_DISTINCT_PASSWORD_BYTES;
+    let is_value = is_value
+        || [query.to_owned(), query.replace('+', " ")]
+            .iter()
+            .any(|query| {
+                names_value(query.as_bytes(), password) || names_value(&decoded(query), password)
+            });
     if is_value || (distinct && shows_password(query, password)) {
         return true;
     }
@@ -129,6 +135,20 @@ fn shows_login(address: &str, username: &str, password: &str) -> bool {
     })
 }
 
+/// Whether `query` gives `value` to a parameter, in quotes or not, whatever
+/// separates it from what comes next.
+fn names_value(query: &[u8], value: &str) -> bool {
+    ["=", "=\"", "='"].iter().any(|before| {
+        let given = [before.as_bytes(), value.as_bytes()].concat();
+        query.windows(given.len()).enumerate().any(|(at, window)| {
+            window == given
+                && query
+                    .get(at + given.len())
+                    .is_none_or(|next| b"&#;|,?/ \"'".contains(next))
+        })
+    })
+}
+
 /// Whether `text` holds `part` with no letter or digit against either end, so
 /// the password `123456` is not found in the stream number `1234567`.
 fn stands_alone(text: &[u8], part: &[u8]) -> bool {
@@ -141,30 +161,6 @@ fn stands_alone(text: &[u8], part: &[u8]) -> bool {
                 .get(at + part.len())
                 .is_some_and(u8::is_ascii_alphanumeric)
     })
-}
-
-/// A `#` line without the addresses that show the login: a quoted value is
-/// emptied, and an address outside quotes goes with the text after it.
-fn without_login_addresses(line: &str, username: &str, password: &str) -> String {
-    let pieces: Vec<&str> = line
-        .split('"')
-        .enumerate()
-        .map(|(index, piece)| {
-            let start = match piece.find("://") {
-                Some(at) => piece[..at]
-                    .trim_end_matches(|c: char| c.is_ascii_alphanumeric())
-                    .len(),
-                None if index % 2 == 1 => 0,
-                None => return piece,
-            };
-            if shows_login(&piece[start..], username, password) {
-                &piece[..start]
-            } else {
-                piece
-            }
-        })
-        .collect();
-    pieces.join("\"")
 }
 
 /// Whether `piece` is `text`, as written or in any percent-encoding.
@@ -226,43 +222,40 @@ pub(super) struct LineUp {
     pub left_out: usize,
 }
 
-/// `m3u` with the account's `/user/password/` path segments replaced by
-/// [`CREDENTIALS`]. An entry whose address shows the login elsewhere cannot be
-/// rebuilt that way, and is left out with the lines that describe it.
+/// The channels of `m3u` written again with the account's `/user/password/`
+/// path segments replaced by [`CREDENTIALS`]. Only what the parser reads of a
+/// list is written, so a login in any other line or attribute goes with it. A
+/// channel whose address shows the login elsewhere cannot be rebuilt that way,
+/// and is left out.
 fn without_credentials(m3u: &str, username: &str, password: &str) -> LineUp {
+    let channels = parse_m3u_content(m3u);
     let mut line_up = LineUp {
-        m3u: String::with_capacity(m3u.len()),
+        m3u: String::from("#EXTM3U\n"),
         marked: Vec::new(),
-        cut_short: false,
+        cut_short: channels.truncated,
         left_out: 0,
     };
-    let mut described = String::new();
-    for original in m3u.lines() {
-        let line = with_credentials_marked(original, username, password);
-        if line.starts_with('#') {
-            let line = without_login_addresses(&line, username, password);
-            let kept = if line.starts_with("#EXTINF") || !described.is_empty() {
-                &mut described
-            } else {
-                &mut line_up.m3u
-            };
-            kept.push_str(&line);
-            kept.push('\n');
+    let distinct = password.len() >= MIN_DISTINCT_PASSWORD_BYTES;
+    let shown = |text: &str| {
+        shows_login(text, username, password) || (distinct && shows_password(text, password))
+    };
+    let clean = |text: String| if shown(&text) { String::new() } else { text };
+    for channel in channels.entries {
+        let url = with_credentials_marked(&channel.url, username, password);
+        if shows_login(&url, username, password) {
+            line_up.left_out += 1;
             continue;
         }
-        if shows_login(&line, username, password) {
-            line_up.left_out += 1;
-        } else {
-            line_up.m3u.push_str(&described);
-            line_up.m3u.push_str(&line);
-            line_up.m3u.push('\n');
-            if line != original {
-                line_up.marked.push((original.to_owned(), line));
-            }
+        let logo = clean(with_credentials_marked(&channel.logo, username, password));
+        line_up.m3u.push_str(&format!(
+            "#EXTINF:-1 tvg-logo=\"{logo}\" group-title=\"{}\",{}\n{url}\n",
+            clean(channel.group),
+            clean(channel.name),
+        ));
+        if url != channel.url {
+            line_up.marked.push((channel.url, url));
         }
-        described.clear();
     }
-    line_up.m3u.push_str(&described);
     line_up
 }
 
@@ -554,7 +547,6 @@ fn live_m3u(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::media::iptv::parse_m3u_content;
     use serde_json::json;
 
     #[test]
@@ -705,11 +697,11 @@ mod tests {
         let line_up = without_credentials(export, "j", "12");
         assert_eq!(
             line_up.m3u,
-            "#EXTINF:-1,Later\nhttp://srv/live/{credentials}/4.ts?t=120\n"
+            "#EXTM3U\n#EXTINF:-1 tvg-logo=\"\" group-title=\"\",Later\nhttp://srv/live/{credentials}/4.ts?t=120\n"
         );
         assert_eq!(line_up.left_out, 1);
         let lone = without_credentials("http://srv/s/s3cr%3Ft/5.ts\n", "joe", "s3cr?t");
-        assert_eq!((lone.m3u.as_str(), lone.left_out), ("", 1));
+        assert_eq!((lone.m3u.as_str(), lone.left_out), ("#EXTM3U\n", 1));
     }
 
     #[test]
@@ -724,7 +716,11 @@ mod tests {
             "http://srv/play/ana:secret99/1.ts",
             "http://srv/play/ana-secret99.ts",
         ] {
-            assert_eq!(stored(url, "ana", "secret99"), (String::new(), 1), "{url}");
+            assert_eq!(
+                stored(url, "ana", "secret99"),
+                ("#EXTM3U\n".to_owned(), 1),
+                "{url}"
+            );
         }
         for url in [
             "http://j:12@srv/x.ts",
@@ -732,17 +728,26 @@ mod tests {
             "http://srv/live/j/12.ts",
             "http://srv/x?p=12#a",
             "http://srv/x?t=j:12",
+            "http://srv/x?p=12|User-Agent=x",
+            "http://srv/x?u=j,p=12",
+            "http://srv/x?p=12/",
+            "http://srv/x?a=1?p=12",
+            "http://srv/x?p=%2212%22",
         ] {
-            assert_eq!(stored(url, "j", "12"), (String::new(), 1), "{url}");
+            assert_eq!(stored(url, "j", "12"), ("#EXTM3U\n".to_owned(), 1), "{url}");
         }
         assert_eq!(stored("http://srv/x?p=a+b", "j", "a b").1, 1);
         assert_eq!(stored("http://srv/x?p=a=b", "j", "a=b").1, 1);
+        assert_eq!(stored("http://srv/x?p=p&q", "j", "p&q").1, 1);
         // Numbers that only hold the password are other channels.
-        let other = "http://srv/1234567.ts\n";
-        assert_eq!(stored(other, "ana", "123456"), (other.to_owned(), 0));
+        let (other, left_out) = stored("http://srv/1234567.ts\n", "ana", "123456");
+        assert!(other.ends_with("\nhttp://srv/1234567.ts\n"), "{other}");
+        assert_eq!(left_out, 0);
 
         let (list, left_out) = stored(
-            "#EXTM3U url-tvg=\"http://srv/xmltv.php?username=ana&password=secret99\"\n\
+            "#EXTM3U url-tvg=srv/xmltv.php?username=ana&password=secret99\n\
+             #EXTVLCOPT:http-password=secret99\n\
+             #EXTINF:-1,User ana secret99\nhttp://srv/2.ts\n\
              #EXTINF:-1 tvg-logo=\"http://ana:secret99@srv/1.png\" group-title=\"News\",One\n\
              http://srv/1.ts\n",
             "ana",
@@ -751,7 +756,8 @@ mod tests {
         assert_eq!(
             (list.as_str(), left_out),
             (
-                "#EXTM3U url-tvg=\"\"\n#EXTINF:-1 tvg-logo=\"\" group-title=\"News\",One\nhttp://srv/1.ts\n",
+                "#EXTM3U\n#EXTINF:-1 tvg-logo=\"\" group-title=\"\",\nhttp://srv/2.ts\n\
+                 #EXTINF:-1 tvg-logo=\"\" group-title=\"News\",One\nhttp://srv/1.ts\n",
                 0
             )
         );
@@ -783,7 +789,7 @@ mod tests {
             assert_eq!(
                 line_up.m3u,
                 format!(
-                    "#EXTINF:-1 tvg-logo=\"http://srv/{{credentials}}/l.png\",Seven\n{stored}\n"
+                    "#EXTM3U\n#EXTINF:-1 tvg-logo=\"http://srv/{{credentials}}/l.png\" group-title=\"\",Seven\n{stored}\n"
                 )
             );
             assert_eq!(line_up.marked, [(url.clone(), stored.to_owned())]);

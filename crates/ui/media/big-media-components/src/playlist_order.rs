@@ -15,12 +15,29 @@ use crate::text::without_accents;
 /// total.
 #[must_use]
 pub fn natural_cmp(a: &str, b: &str) -> Ordering {
+    let (a_rest, b_rest) = where_they_part(a, b);
     // Most names differ before their first accent, and taking accents out
     // copies both.
-    cmp_until(a, b, |character| !character.is_ascii())
-        .or_else(|| cmp_until(&without_accents(a), &without_accents(b), |_| false))
+    cmp_until(a_rest, b_rest, |character| !character.is_ascii())
+        .or_else(|| {
+            cmp_until(&without_accents(a_rest), &without_accents(b_rest), |_| {
+                false
+            })
+        })
         .unwrap_or(Ordering::Equal)
         .then_with(|| a.cmp(b))
+}
+
+/// The ends of `a` and `b` that decide their order. They start at the last
+/// ASCII character both share that is no digit, so neither a number nor a
+/// letter with a combining accent is cut.
+fn where_they_part<'a>(a: &'a str, b: &'a str) -> (&'a str, &'a str) {
+    let same = a.bytes().zip(b.bytes()).take_while(|(x, y)| x == y).count();
+    let shared = &a[..a.floor_char_boundary(same)];
+    let from = shared
+        .rfind(|character: char| character.is_ascii() && !character.is_ascii_digit())
+        .unwrap_or(0);
+    (&a[from..], &b[from..])
 }
 
 /// How two names without accents compare, or `None` when neither comes first
@@ -43,6 +60,12 @@ fn cmp_until(a: &str, b: &str, stops: fn(char) -> bool) -> Option<Ordering> {
                     digits
                 };
                 let (x, y) = (take(&mut left), take(&mut right));
+                // The number may go on after an accent.
+                if left.peek().copied().is_some_and(stops)
+                    || right.peek().copied().is_some_and(stops)
+                {
+                    return None;
+                }
                 let (x, y) = (x.trim_start_matches('0'), y.trim_start_matches('0'));
                 let order = x.len().cmp(&y.len()).then_with(|| x.cmp(y));
                 if order != Ordering::Equal {
@@ -219,7 +242,7 @@ mod tests {
     #[test]
     fn natural_order_is_total() {
         let pool = [
-            '0', '1', '9', 'a', 'A', 'b', ' ', '.', '/', ':', 'İ', 'ß', 'é',
+            '0', '1', '9', 'a', 'A', 'b', ' ', '.', '/', ':', 'İ', 'ß', 'é', '\u{301}',
         ];
         let mut state = 0x9e37_79b9_7f4a_7c15_u64;
         let mut next = || {
@@ -237,6 +260,8 @@ mod tests {
                 for b in &names[index..] {
                     let order = natural_cmp(a, b);
                     assert!(!order.is_gt(), "{a:?} sorted before {b:?}");
+                    let whole = cmp_until(&without_accents(a), &without_accents(b), |_| false);
+                    assert_eq!(order, whole.unwrap().then_with(|| a.cmp(b)), "{a:?}, {b:?}");
                     assert_eq!(natural_cmp(b, a), order.reverse(), "{a:?} vs {b:?}");
                     assert_eq!(order.is_eq(), a == b, "{a:?} vs {b:?}");
                 }
