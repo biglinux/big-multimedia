@@ -76,6 +76,8 @@ pub(super) fn prompt_playlist_name(
 /// Action intents emitted to the shell.
 #[derive(Debug)]
 pub enum PlaylistLibraryDialogOutput {
+    /// Ask the name to save the current queue under.
+    NameQueue,
     /// Save the current queue as a new playlist.
     SaveCurrent { name: String },
     /// Load this playlist into the queue and play it.
@@ -166,7 +168,7 @@ impl Component for PlaylistLibraryDialog {
 
         // Sidebar: save action sits in the (flat, title-less) header; the
         // generate + import/export groups fill the body.
-        let save_button = build_save_button(&sender, &root, &names);
+        let save_button = build_save_button(&sender);
         layout.set_sidebar_header(&save_button);
 
         let sidebar_box = gtk::Box::builder()
@@ -272,15 +274,26 @@ impl PlaylistLibraryDialog {
                 .build();
             empty.add_css_class("compact");
             self.list_slot.append(&empty);
-            // The page has nothing to press.
-            let held = gtk::prelude::RootExt::focus(root)
-                .is_some_and(|focus| focus.is::<gtk::Button>() && focus.is_mapped());
+            // The page has nothing to press. Folded, the actions show instead,
+            // unless a notice above it is still to be read.
+            let split = self.layout.root();
+            let notice = self.notice.widget();
+            if !notice.is_revealed() {
+                split.set_show_content(false);
+            }
+            let held = gtk::prelude::RootExt::focus(root).is_some_and(|focus| {
+                let actions = split.sidebar();
+                focus.is_mapped()
+                    && (focus.is_ancestor(notice)
+                        || actions.is_some_and(|actions| focus.is_ancestor(&actions)))
+            });
             if !held {
                 self.save_button.grab_focus();
             }
             return;
         }
 
+        self.layout.root().set_show_content(true);
         // The page header carries the count; the list itself is untitled.
         let list_state = saved_playlist_list_state(entries.len());
         debug_assert!(!list_state.is_empty);
@@ -313,29 +326,15 @@ fn build_io_group(sender: &ComponentSender<PlaylistLibraryDialog>) -> adw::Prefe
 }
 
 /// Prominent "save current queue" pill.
-fn build_save_button(
-    sender: &ComponentSender<PlaylistLibraryDialog>,
-    root: &adw::Window,
-    names: &PlaylistNames,
-) -> gtk::Button {
+fn build_save_button(sender: &ComponentSender<PlaylistLibraryDialog>) -> gtk::Button {
     let save_button = build_button(
         &BigButtonContentSpec::new("list-add-symbolic", i18n("Save Queue as Playlist"))
             .css_classes(["suggested-action", "pill"]),
     );
     save_button.set_halign(gtk::Align::Center);
     let out = sender.clone();
-    let root_weak = root.downgrade();
-    let names = Rc::clone(names);
     save_button.connect_clicked(move |_| {
-        let out = out.clone();
-        prompt_playlist_name(
-            root_weak.upgrade().as_ref().map(AsRef::as_ref),
-            &save_queue_prompt_spec(),
-            names.borrow().clone(),
-            move |name| {
-                let _ = out.output(PlaylistLibraryDialogOutput::SaveCurrent { name });
-            },
-        );
+        let _ = out.output(PlaylistLibraryDialogOutput::NameQueue);
     });
     save_button
 }

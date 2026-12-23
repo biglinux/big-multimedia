@@ -86,10 +86,12 @@ impl AudioShell {
 
     /// Ask the name of the playlist the queue is saved as.
     pub(super) fn ask_queue_playlist_name(&self, sender: &ComponentSender<Self>) {
-        let Some(db) = self.reader() else {
+        let Some(db) = self.writer() else {
             return;
         };
-        let window = self.window().map(|window| window.downgrade());
+        let window = self
+            .playlist_library_parent()
+            .map(|window| window.downgrade());
         let input = sender.input_sender().clone();
         spawn_db_query(db, queries::get_all_playlists, move |playlists| {
             let Ok(playlists) = playlists else {
@@ -130,6 +132,7 @@ impl AudioShell {
         match dialog_output {
             // Mutations refresh the dialog via their completion → PlaylistChanged
             // (not immediately, which would read before the write commits).
+            PlaylistLibraryDialogOutput::NameQueue => self.ask_queue_playlist_name(sender),
             PlaylistLibraryDialogOutput::SaveCurrent { name } => {
                 self.save_queue_as_playlist(name, sender);
             }
