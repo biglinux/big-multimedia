@@ -367,7 +367,7 @@ mod tests {
         iterate_until(|| player.exported.get().is_some());
         let changes = Rc::new(RefCell::new(Vec::new()));
         let seen = changes.clone();
-        let _subscription = host.subscribe_to_signal(
+        let subscription = host.subscribe_to_signal(
             Some(name),
             Some("org.freedesktop.DBus.Properties"),
             Some("PropertiesChanged"),
@@ -389,6 +389,13 @@ mod tests {
         assert!(delay < Duration::from_millis(500), "after {delay:?}");
         assert_eq!(changes.borrow().len(), 1);
         assert!(changes.borrow()[0].contains("'PlaybackStatus': <'Paused'>"));
+        drop(subscription);
+        drop(player);
+        let _ = host.close_sync(gio::Cancellable::NONE);
+        let context = glib::MainContext::default();
+        while context.pending() {
+            context.iteration(false);
+        }
     }
 
     /// The connection closing under a held name, as when the session bus goes
