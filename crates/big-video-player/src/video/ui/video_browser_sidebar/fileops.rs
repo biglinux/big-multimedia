@@ -260,20 +260,24 @@ pub(super) fn rename_file(state: &Rc<BrowserState>, path: &str) {
 }
 
 /// The new name typed for `old`, `None` when no file can have it. A name with
-/// no video extension keeps the old one: without it the file would leave the
-/// list of videos.
+/// no media extension keeps the old one: without it the file would leave the
+/// panel.
 fn accepted_rename_name(input: &str, old: &Path) -> Option<String> {
     let name = input.trim();
     if name.is_empty() || name == "." || name == ".." || name.contains('/') || name.contains('\0') {
         return None;
     }
-    let is_video = |name: &Path| {
-        extension(name).is_some_and(|known| playlist::VIDEO_EXTENSIONS.contains(&known.as_str()))
+    let is_media = |name: &Path| {
+        extension(name).is_some_and(|known| {
+            [playlist::VIDEO_EXTENSIONS, playlist::AUDIO_EXTENSIONS]
+                .iter()
+                .any(|kind| kind.contains(&known.as_str()))
+        })
     };
     let kept = old
         .to_str()
         .and_then(|old| old.rsplit_once('.'))
-        .filter(|_| is_video(old) && !is_video(Path::new(name)));
+        .filter(|_| is_media(old) && !is_media(Path::new(name)));
     Some(kept.map_or_else(
         || name.to_string(),
         |(_, extension)| format!("{name}.{extension}"),
@@ -488,15 +492,26 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
 
-    /// The folder takes the copy, but not under a name this long.
+    /// The name is taken while the copy runs, held open by a FIFO source.
     #[test]
     fn failed_publish_keeps_the_source() {
         let dir = tempfile::tempdir().unwrap();
-        let source = dir.path().join("a.mp4");
-        std::fs::write(&source, b"a").unwrap();
-        let dest = dir.path().join(format!("{}.mp4", "x".repeat(300)));
-        assert!(move_by_copy(&source, &dest).is_err());
-        assert_eq!(std::fs::read(&source).unwrap(), b"a");
+        let (src, dest) = (dir.path().join("a.mp4"), dir.path().join("b.mp4"));
+        let fifo = std::ffi::CString::new(src.as_os_str().as_encoded_bytes()).unwrap();
+        // SAFETY: `fifo` is a NUL-terminated path bound for the whole call.
+        assert_eq!(unsafe { libc::mkfifo(fifo.as_ptr(), 0o600) }, 0);
+        let mover = std::thread::spawn({
+            let (src, dest) = (src.clone(), dest.clone());
+            move || move_by_copy(&src, &dest)
+        });
+        let writer = std::fs::OpenOptions::new().write(true).open(&src).unwrap();
+        std::fs::write(&dest, b"kept").unwrap();
+        drop(writer);
+        let error = mover.join().unwrap().unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+        assert!(src.exists());
+        assert_eq!(std::fs::read(&dest).unwrap(), b"kept");
+        assert_eq!(entry_names(dir.path()), ["a.mp4", "b.mp4"]);
     }
 
     #[test]
@@ -508,7 +523,7 @@ mod tests {
         );
     }
 
-    /// Without its extension the file would leave the list of videos.
+    /// Without its extension the file would leave the panel.
     #[test]
     fn rename_keeps_the_extension_not_typed() {
         let old = Path::new("/v/Broken.MP4");
@@ -519,6 +534,11 @@ mod tests {
         ] {
             assert_eq!(accepted_rename_name(typed, old).as_deref(), Some(name));
         }
+        let song = Path::new("/v/song.mp3");
+        assert_eq!(
+            accepted_rename_name("foo", song).as_deref(),
+            Some("foo.mp3")
+        );
         let bare = Path::new("/v/recording");
         assert_eq!(accepted_rename_name("foo", bare).as_deref(), Some("foo"));
         assert_eq!(name_without_extension("Férias.mp4"), 6);
