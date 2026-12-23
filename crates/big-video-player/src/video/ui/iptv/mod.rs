@@ -399,28 +399,19 @@ impl VideoIptvBrowser {
         );
     }
 
-    /// Warn while a password stays in the providers file: no keyring took it,
-    /// or the file without it could not be written.
+    /// Warn while a provider keeps its password in plain text, until the file
+    /// without it is written.
     fn follow_plaintext(&self) {
         if !self.store.borrow().unprotected().is_empty() {
             self.keyring_status.set_visible(true);
             return;
         }
-        let failed = self.keyring_status.downgrade();
-        let written = self.keyring_status.downgrade();
-        once_saved(
-            &self.store,
-            move || {
-                if let Some(status) = failed.upgrade() {
-                    status.set_visible(true);
-                }
-            },
-            move || {
-                if let Some(status) = written.upgrade() {
-                    status.set_visible(false);
-                }
-            },
-        );
+        let status = self.keyring_status.downgrade();
+        once_saved(&self.store, move || {
+            if let Some(status) = status.upgrade() {
+                status.set_visible(false);
+            }
+        });
     }
 
     /// Hand the channel at `url` of the selected provider to the shell, with
@@ -587,13 +578,9 @@ impl VideoIptvBrowser {
     }
 }
 
-/// Run `written` once the providers as they are now are in the file, and
-/// `failed` each time a save of them fails first: a retry may still write them.
-fn once_saved(
-    store: &Rc<RefCell<IptvProviderStore>>,
-    failed: impl Fn() + 'static,
-    written: impl FnOnce() + 'static,
-) {
+/// Run `written` once the providers as they are now are in the file. A failed
+/// save keeps waiting: a retry may still write them.
+fn once_saved(store: &Rc<RefCell<IptvProviderStore>>, written: impl FnOnce() + 'static) {
     let Some(revision) = store.borrow().save_status().map(|status| status.revision) else {
         return;
     };
@@ -610,9 +597,6 @@ fn once_saved(
             };
             if status.saved_revision >= revision {
                 break;
-            }
-            if status.phase == big_media_data::deferred::Phase::Failed {
-                failed();
             }
             if changes.recv().await.is_err() {
                 return;

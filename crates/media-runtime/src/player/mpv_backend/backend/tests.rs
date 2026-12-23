@@ -654,21 +654,26 @@ fn logins_stay_off_the_ytdlp_command_line() {
     for path in [
         "LIVE/ana/s3cret/7.ts",
         "movie/ana/s3cret/7.mkv?token=1",
-        "series/ana/s3cret/7",
+        "series/ana/s3cret/7.mp4",
         "timeshift/ana/s3cret/60/2026-01-01:10-00/7.ts",
         "playlist/ana/s3cret/m3u_plus",
         "get.php?username=ana&password=s3cret",
+        "get.php?type=m3u&pass=s3cret",
+        "7.m3u8?token=s3cret",
     ] {
         fail(&|| backend.load_file(&format!("http://127.0.0.1:1/{path}"), person));
     }
     fail(&|| backend.load_channel("http://127.0.0.1:1/ana/s3cret/7", person, "Seven", true));
+    fail(&|| backend.load_file("http://ana:s3cret@127.0.0.1:1/7.m3u8", person));
     // Pages with the same words still go to yt-dlp, a channel's too.
     let pages = [
         "http://127.0.0.1:1/live/2026/12/23/news",
-        "http://127.0.0.1:1/live/watch",
+        "http://127.0.0.1:1/movie/us/avatar/123",
+        "http://127.0.0.1:1/live/watch?v=@ana",
     ];
     fail(&|| backend.load_file(pages[0], person));
-    fail(&|| backend.load_channel(pages[1], person, "Live", false));
+    fail(&|| backend.load_file(pages[1], person));
+    fail(&|| backend.load_channel(pages[2], person, "Live", false));
     let asked = std::fs::read_to_string(asked).unwrap();
     assert_eq!(asked.lines().collect::<Vec<_>>(), pages);
 }

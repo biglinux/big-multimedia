@@ -213,9 +213,8 @@ fn redact_path_login(base: &str) -> String {
                     list.to_ascii_lowercase().as_str(),
                     "m3u" | "m3u8" | "m3u_plus"
                 ),
-                ("live" | "movie" | "series", [stream]) | ("timeshift", [_, _, stream]) => {
-                    is_stream_segment(stream)
-                }
+                ("live", [stream]) | ("timeshift", [_, _, stream]) => is_stream_segment(stream),
+                ("movie" | "series", [stream]) => is_stream_segment(stream) && stream.contains('.'),
                 _ => false,
             }
     });
@@ -534,7 +533,11 @@ mod tests {
                 "http://h/movie/ana/pw/7.mkv",
                 "http://h/movie/***/***/7.mkv",
             ),
-            ("http://h/series/ana/pw/7", "http://h/series/***/***/7"),
+            (
+                "http://h/series/ana/pw/7.mp4",
+                "http://h/series/***/***/7.mp4",
+            ),
+            ("http://h/movie/us/film/123", "http://h/movie/us/film/123"),
             (
                 "http://h/timeshift/ana/pw/60/2026-01-01:10-00/7.ts",
                 "http://h/timeshift/***/***/60/2026-01-01:10-00/7.ts",

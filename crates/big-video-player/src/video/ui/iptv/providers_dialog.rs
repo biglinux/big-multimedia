@@ -239,7 +239,7 @@ fn forget_secret(
     if secret_id.is_empty() {
         return;
     }
-    super::once_saved(store, || {}, move || clear_secret(secret_id, note));
+    super::once_saved(store, move || clear_secret(secret_id, note));
 }
 
 fn clear_secret(secret_id: String, note: glib::WeakRef<gtk::Label>) {

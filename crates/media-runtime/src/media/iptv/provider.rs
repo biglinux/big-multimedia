@@ -151,22 +151,6 @@ impl IptvProvider {
             && matches!(&self.source, IptvKind::M3uUrl { url } if url.contains("***"))
     }
 
-    /// The provider with its secret, keyring item and order left out: equal
-    /// for one provider before and after its secret moves to the keyring.
-    fn without_secret(&self) -> Self {
-        let mut provider = Self {
-            order: 0,
-            secret_id: String::new(),
-            ..self.clone()
-        };
-        match &mut provider.source {
-            IptvKind::Xtream { password, .. } => password.clear(),
-            IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
-            IptvKind::M3uLocal { .. } => {}
-        }
-        provider
-    }
-
     /// Move the plain-text secret into `vault` under a fresh item and keep
     /// only its reference. Blocking.
     ///
@@ -180,11 +164,12 @@ impl IptvProvider {
         };
         let id = big_os_kit::random::random_hex_id()?;
         vault.store(SECRET_SCOPE, &id, secret.as_bytes())?;
-        *self = Self {
-            order: self.order,
-            secret_id: id,
-            ..self.without_secret()
-        };
+        match &mut self.source {
+            IptvKind::Xtream { password, .. } => password.clear(),
+            IptvKind::M3uUrl { url } => *url = big_media_engines::url::redact_url(url),
+            IptvKind::M3uLocal { .. } => {}
+        }
+        self.secret_id = id;
         Ok(())
     }
 
@@ -294,21 +279,8 @@ impl IptvProviderStore {
             .into_iter()
             .filter(|provider| ours.contains(provider) || !base.contains(provider))
             .collect();
-        // Both windows moved this provider's plain-text secret to the keyring,
-        // each under an item of its own.
-        let moved_by_both = |provider: &IptvProvider, merged: &[IptvProvider]| {
-            let bare = provider.without_secret();
-            base.iter()
-                .any(|p| p.plaintext_secret().is_some() && p.without_secret() == bare)
-                && merged
-                    .iter()
-                    .any(|p| !p.secret_id.is_empty() && p.without_secret() == bare)
-        };
         for provider in ours {
-            if !base.contains(&provider)
-                && !merged.contains(&provider)
-                && !moved_by_both(&provider, &merged)
-            {
+            if !base.contains(&provider) && !merged.contains(&provider) {
                 merged.push(provider);
             }
         }
@@ -650,26 +622,6 @@ mod tests {
         let text = written(&store, &path);
         assert!(!text.contains("s3cret"), "{text}");
         assert!(text.contains(list), "{text}");
-    }
-
-    #[test]
-    fn two_windows_protect_one_provider() {
-        let old = xtream("s3cret");
-        let protected = || {
-            let mut provider = old.clone();
-            provider.protect_secret(&MemoryVault::default()).unwrap();
-            provider
-        };
-        let (ours, theirs) = (protected(), protected());
-        let merged = IptvProviderStore::merge_saved(
-            Some(saved_text(vec![old.clone()]).as_bytes()),
-            saved_text(vec![ours]).as_bytes(),
-            Some(saved_text(vec![theirs.clone()]).as_bytes()),
-        )
-        .unwrap();
-        let merged: IptvProviderStore =
-            toml::from_str(std::str::from_utf8(&merged).unwrap()).unwrap();
-        assert_eq!(merged.providers, [theirs]);
     }
 
     #[test]
