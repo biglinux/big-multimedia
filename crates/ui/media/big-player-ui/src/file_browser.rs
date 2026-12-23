@@ -188,6 +188,24 @@ impl Component for FileBrowser {
             ),
         );
 
+        // A folder that could not be read may be back, its drive connected again.
+        root.connect_map(glib::clone!(
+            #[strong]
+            store,
+            #[strong]
+            scan_gen,
+            #[strong]
+            current_dir,
+            #[weak]
+            unreadable,
+            move |_| {
+                if unreadable.get_visible() {
+                    let dir = current_dir.borrow().clone();
+                    populate_dir(&store, &scan_gen, &dir, is_media_file, &unreadable);
+                }
+            }
+        ));
+
         wire_activate(
             &list_view,
             &filter_model,
