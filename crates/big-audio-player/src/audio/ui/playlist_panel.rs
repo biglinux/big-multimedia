@@ -234,7 +234,7 @@ pub enum PlaylistPanelOutput {
     },
     /// Show the track-info dialog (shell owns the dialog + metadata).
     ShowTrackInfo(Box<Track>),
-    /// Show the "add to playlist" dialog for a track by DB id.
+    /// Show the "add to playlist" dialog for a track by path.
     ShowAddToPlaylistDialog(String),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),

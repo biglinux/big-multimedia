@@ -68,7 +68,7 @@ pub enum LibraryPanelInput {
 /// Intents the library panel emits for the shell to act on.
 #[derive(Debug)]
 pub enum LibraryPanelOutput {
-    /// Show the "add to playlist" dialog for tracks by DB id (shell owns the dialog).
+    /// Show the "add to playlist" dialog for tracks by path (shell owns the dialog).
     ShowAddToPlaylist(Vec<String>),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
