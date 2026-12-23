@@ -1,11 +1,12 @@
 //! Model/store contracts for the audio library tree.
 
-use std::cell::RefCell;
-use std::collections::HashMap;
+use std::cell::{Cell, RefCell};
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use gtk::gio;
+use big_item_view::ItemView;
 use gtk::prelude::*;
+use gtk::{gio, glib};
 
 use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
 use crate::db::models::Track;
@@ -26,7 +27,7 @@ pub struct LibraryTreeSnapshot {
 /// `TreeListModel` create-func never queries on expand.
 #[derive(Debug, Clone)]
 pub struct LibraryTreeNode {
-    /// Node kind (drives icon, expandability, and `NodeSelected`).
+    /// Node kind (drives icon, expandability, and the tracks it stands for).
     pub kind: BrowserNodeKind,
     /// Display label.
     pub label: String,
@@ -81,14 +82,18 @@ pub(in crate::audio::ui) struct LibraryTreeHandle {
     pub(super) root_store: gio::ListStore,
     pub(super) child_stores: ChildStores,
     pub(super) leaf_tracks: LeafTracks,
+    pub(super) view: glib::WeakRef<ItemView>,
 }
 
 impl LibraryTreeHandle {
     /// Replace the whole tree from freshly-preloaded data. Registers the
     /// children to mount on expand, then splices the root store in place (the
     /// `ListView`/`TreeListModel`/selection are never rebuilt, which keeps RSS
-    /// from leaking).
+    /// from leaking). Rows the new tree still has stay open, selected and
+    /// focused.
     pub(in crate::audio::ui) fn set_tree(&self, tree_snapshot: LibraryTreeSnapshot) {
+        let view = self.view.upgrade();
+        let shown = view.as_ref().map(|view| self.shown_rows(view));
         let mut stores = self.child_stores.borrow_mut();
         let mut leaves = self.leaf_tracks.borrow_mut();
         stores.clear();
@@ -103,7 +108,190 @@ impl LibraryTreeHandle {
         drop(leaves);
 
         self.root_store.splice(0, self.root_store.n_items(), &roots);
+        if let (Some(view), Some(shown)) = (view, shown) {
+            self.show_again(&view, &shown);
+        }
     }
+
+    #[cfg(test)]
+    pub(in crate::audio::ui) fn view(&self) -> ItemView {
+        self.view.upgrade().expect("the tree's view")
+    }
+
+    fn shown_rows(&self, view: &ItemView) -> ShownRows {
+        let mut shown = ShownRows::default();
+        let Some((model, tree)) = tree_model(view) else {
+            return shown;
+        };
+        let path_at = |position| {
+            let row = model.item(position).and_downcast::<gtk::TreeListRow>()?;
+            row_path(&row)
+        };
+        shown.selected = selected_positions(&model)
+            .into_iter()
+            .filter_map(path_at)
+            .collect();
+        shown.focused = view
+            .is_focus()
+            .then(|| view.cursor().and_then(path_at))
+            .flatten();
+        shown.scrolled_away = view
+            .cursor()
+            .is_some_and(|cursor| !view.visible_range().contains(&cursor))
+            .then(|| view.vadjustment())
+            .flatten()
+            .map(|scrolled| scrolled.value());
+        find_open(
+            self.root_store.upcast_ref(),
+            &|position| tree.child_row(position),
+            &mut Vec::new(),
+            &mut shown.open,
+        );
+        shown
+    }
+
+    fn show_again(&self, view: &ItemView, shown: &ShownRows) {
+        let Some((model, tree)) = tree_model(view) else {
+            return;
+        };
+        if shown.open.is_empty() && shown.selected.is_empty() && shown.focused.is_none() {
+            return;
+        }
+        let found = FoundRows {
+            selected: gtk::Bitset::new_empty(),
+            focused: Cell::new(None),
+        };
+        found.show_level(
+            self.root_store.upcast_ref(),
+            &|position| tree.child_row(position),
+            &mut Vec::new(),
+            shown,
+        );
+        model.set_selection(&found.selected, &gtk::Bitset::new_range(0, model.n_items()));
+        if let Some(position) = found.focused.get() {
+            view.scroll_to(position, gtk::ListScrollFlags::FOCUS);
+            if let (Some(offset), Some(scrolled)) = (shown.scrolled_away, view.vadjustment()) {
+                scrolled.set_value(offset);
+            }
+        }
+    }
+}
+
+/// Where a row is in the tree: the keys of its ancestors and its own.
+type RowPath = Vec<String>;
+
+/// The rows a person left open, selected and focused.
+#[derive(Default)]
+struct ShownRows {
+    open: HashSet<RowPath>,
+    selected: HashSet<RowPath>,
+    focused: Option<RowPath>,
+    /// The scroll offset, where the focused row is off screen.
+    scrolled_away: Option<f64>,
+}
+
+/// Positions of the selected and focused rows, found again in a new tree.
+struct FoundRows {
+    selected: gtk::Bitset,
+    focused: Cell<Option<u32>>,
+}
+
+impl FoundRows {
+    /// Reopen the rows of one level, top down, so the position of a row found
+    /// is not moved by one opened later.
+    fn show_level(
+        &self,
+        level: &gio::ListModel,
+        row_at: &dyn Fn(u32) -> Option<gtk::TreeListRow>,
+        path: &mut RowPath,
+        shown: &ShownRows,
+    ) {
+        for (position, node) in nodes(level) {
+            path.push(row_key(&node));
+            let open = shown.open.contains(path);
+            let selected = shown.selected.contains(path);
+            let focused = shown.focused.as_ref() == Some(path);
+            if (open || selected || focused)
+                && let Some(row) = row_at(position)
+            {
+                if selected {
+                    self.selected.add(row.position());
+                }
+                if focused {
+                    self.focused.set(Some(row.position()));
+                }
+                if open {
+                    row.set_expanded(true);
+                    if let Some(children) = row.children() {
+                        self.show_level(&children, &|child| row.child_row(child), path, shown);
+                    }
+                }
+            }
+            path.pop();
+        }
+    }
+}
+
+/// Add the path of each open row under `level` to `open`.
+fn find_open(
+    level: &gio::ListModel,
+    row_at: &dyn Fn(u32) -> Option<gtk::TreeListRow>,
+    path: &mut RowPath,
+    open: &mut HashSet<RowPath>,
+) {
+    for (position, node) in nodes(level) {
+        if node.kind() == BrowserNodeKind::File {
+            continue;
+        }
+        let Some(row) = row_at(position).filter(gtk::TreeListRow::is_expanded) else {
+            continue;
+        };
+        path.push(row_key(&node));
+        open.insert(path.clone());
+        if let Some(children) = row.children() {
+            find_open(&children, &|child| row.child_row(child), path, open);
+        }
+        path.pop();
+    }
+}
+
+/// The nodes of `level` with their positions, without its letter dividers.
+fn nodes(level: &gio::ListModel) -> impl Iterator<Item = (u32, BrowserNode)> {
+    (0..level.n_items())
+        .filter_map(|position| Some((position, level.item(position).and_downcast()?)))
+        .filter(|(_, node): &(u32, BrowserNode)| node.kind() != BrowserNodeKind::Divider)
+}
+
+fn row_path(row: &gtk::TreeListRow) -> Option<RowPath> {
+    let mut path = match row.parent() {
+        Some(parent) => row_path(&parent)?,
+        None => Vec::new(),
+    };
+    path.push(row_key(&row.item().and_downcast::<BrowserNode>()?));
+    Some(path)
+}
+
+/// What names a row among its siblings. A song is its file: its `secondary`
+/// holds the tags, which the refresh may be about.
+fn row_key(node: &BrowserNode) -> String {
+    if node.kind() == BrowserNodeKind::File {
+        node.key()
+    } else {
+        child_store_key(node)
+    }
+}
+
+fn tree_model(view: &ItemView) -> Option<(gtk::MultiSelection, gtk::TreeListModel)> {
+    let selection = view.model().and_downcast::<gtk::MultiSelection>()?;
+    let tree = selection.model().and_downcast::<gtk::TreeListModel>()?;
+    Some((selection, tree))
+}
+
+pub(super) fn selected_positions(model: &impl IsA<gtk::SelectionModel>) -> Vec<u32> {
+    let selected = model.selection();
+    gtk::BitsetIter::init_first(&selected).map_or_else(Vec::new, |(rest, first)| {
+        std::iter::once(first).chain(rest).collect()
+    })
 }
 
 /// Lowercase-insensitive first letter for a group divider; non-alpha → `#`.

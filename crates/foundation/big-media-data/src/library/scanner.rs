@@ -2,13 +2,13 @@
 use crate::error::Result;
 pub use big_media_engines::media_files::AUDIO_EXTENSIONS;
 use std::ffi::OsStr;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Cancellation is checked between directory entries; a kernel filesystem call
 /// itself is not forcibly interruptible by this cooperative API.
 ///
-/// Returns how many folders were left out because the person may not read
-/// them, such as the `lost+found` of a drive; `folder` itself is an error.
+/// Returns the folders left out because the person may not read them, such as
+/// the `lost+found` of a drive; `folder` itself is an error.
 ///
 /// # Errors
 ///
@@ -18,7 +18,7 @@ pub fn visit_audio_files_cancellable(
     folder: &str,
     cancelled: &std::sync::atomic::AtomicBool,
     mut visit: impl FnMut(&Path) -> Result<()>,
-) -> Result<usize> {
+) -> Result<Vec<PathBuf>> {
     if cancelled.load(std::sync::atomic::Ordering::Acquire) {
         return Err(crate::Error::Cancelled);
     }
@@ -29,7 +29,7 @@ pub fn visit_audio_files_cancellable(
             "choose an available directory",
         ));
     }
-    let mut unreadable = 0;
+    let mut unreadable = Vec::new();
     for entry in ignore::WalkBuilder::new(&folder)
         .hidden(false)
         .ignore(false)
@@ -53,7 +53,7 @@ pub fn visit_audio_files_cancellable(
                         .io_error()
                         .is_some_and(|io| io.kind() == std::io::ErrorKind::PermissionDenied) =>
             {
-                unreadable += 1;
+                unreadable.push(failed_path(&error).unwrap_or(&folder).to_owned());
                 continue;
             }
             Err(_) => {
@@ -70,6 +70,17 @@ pub fn visit_audio_files_cancellable(
         }
     }
     Ok(unreadable)
+}
+
+/// The path the walk could not read, which `error` wraps in its depth.
+fn failed_path(error: &ignore::Error) -> Option<&Path> {
+    match error {
+        ignore::Error::WithPath { path, .. } => Some(path),
+        ignore::Error::WithDepth { err, .. } | ignore::Error::WithLineNumber { err, .. } => {
+            failed_path(err)
+        }
+        _ => None,
+    }
 }
 
 /// A drive's trash folder, or the `._` file macOS writes beside each song.
@@ -154,7 +165,7 @@ mod tests {
     }
 
     #[test]
-    fn unreadable_folder_is_counted() {
+    fn unreadable_folder_is_named() {
         use std::os::unix::fs::PermissionsExt;
         let folder = tempfile::tempdir().unwrap();
         for name in ["a", "lost+found", "z"] {
@@ -175,7 +186,7 @@ mod tests {
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
         found.sort();
         assert_eq!(found, [Path::new("a/song.mp3"), Path::new("z/song.mp3")]);
-        assert_eq!(walked.unwrap(), 1);
+        assert_eq!(walked.unwrap(), [locked]);
     }
 
     #[test]

@@ -191,7 +191,10 @@ pub enum PlaylistPanelInput {
     /// construction. Suppresses the persist echo while applying.
     ApplyColumnWidths(String),
     /// Restoring the saved queue ended, read or not: an empty queue is final.
-    QueueRestored,
+    QueueRestored {
+        /// Whether the library database could be opened.
+        library_open: bool,
+    },
     /// A podcast feed is being fetched: the list shows loading until false.
     LoadingEpisodes(bool),
 }
@@ -230,9 +233,9 @@ pub enum PlaylistPanelOutput {
         rating: i32,
     },
     /// Show the track-info dialog (shell owns the dialog + metadata).
-    ShowTrackInfo(Track),
-    /// Show the "add to playlist" dialog for a track.
-    ShowAddToPlaylistDialog(Track),
+    ShowTrackInfo(Box<Track>),
+    /// Show the "add to playlist" dialog for a track by path.
+    ShowAddToPlaylistDialog(String),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
     /// Download podcast episodes as `(url, title)` pairs (HTTP entries only).
@@ -256,11 +259,8 @@ pub enum PlaylistPanelOutput {
     },
     /// Drop duplicate queue entries (toolbar).
     RemoveDuplicates,
-    /// Save the current queue as a named playlist (shell reads its queue).
-    SaveQueueAsPlaylist {
-        /// User-entered playlist name.
-        name: String,
-    },
+    /// Save the current queue as a playlist (shell asks its name).
+    SaveQueueAsPlaylist,
     /// External file paths dropped onto the queue at `insert_pos` (append when
     /// it equals the queue length). The shell resolves paths → tracks (DB),
     /// inserts, autoplays if idle, records undo, and persists.
@@ -315,6 +315,8 @@ pub struct PlaylistPanel {
     playlist_name: String,
     /// Library-has-tracks flag; picks the empty-queue placeholder variant.
     library_has_items: bool,
+    /// The library database could not be opened.
+    library_failed: bool,
     /// The music folder the welcome offers; `None` until read or when absent.
     found_music: Option<FoundMusic>,
     /// The window's split view; the welcome offers Radio and Podcasts while
@@ -408,7 +410,8 @@ impl PlaylistPanel {
             && !self.restoring
             && !self.loading_episodes
             && !self.podcasts
-            && !self.library_has_items;
+            && !self.library_has_items
+            && !self.library_failed;
         self.header_label.set_visible(!welcome);
         if self.welcome_shown.replace(welcome) != welcome {
             let _ = sender.output(PlaylistPanelOutput::WelcomeShown(welcome));
@@ -437,6 +440,7 @@ impl PlaylistPanel {
         } else if empty {
             let placeholder = playlist_chrome::build_empty_state(
                 self.podcasts,
+                self.library_failed,
                 self.library_has_items,
                 self.found_music.as_ref(),
                 self.split_view.upgrade().as_ref(),
@@ -665,6 +669,7 @@ impl Component for PlaylistPanel {
             playback,
             playlist_name: String::new(),
             library_has_items: false,
+            library_failed: false,
             found_music: None,
             split_view: split_view.downgrade(),
             welcome_shown: Cell::new(false),
@@ -758,8 +763,9 @@ impl Component for PlaylistPanel {
                 }
             }
             PlaylistPanelInput::ApplyColumnWidths(spec) => self.list.apply_widths(&spec),
-            PlaylistPanelInput::QueueRestored => {
+            PlaylistPanelInput::QueueRestored { library_open } => {
                 self.restoring = false;
+                self.library_failed = !library_open;
                 self.refresh_empty_state(&sender);
             }
             PlaylistPanelInput::LoadingEpisodes(loading) => {

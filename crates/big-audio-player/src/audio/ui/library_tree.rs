@@ -7,8 +7,8 @@
 //! `gio::ListStore` synchronously from the preloaded [`LibraryTreeNode`](crate::audio::ui::library_tree::LibraryTreeNode)
 //! children (never a DB hit on expand; atomic preload is the generation guard).
 //!
-//! Row activation emits `LibraryPanelOutput::NodeSelected`; the shell resolves
-//! the node into tracks and queues them. Letter dividers are inserted when a
+//! Row activation emits `LibraryPanelOutput::NodesChosen`; the shell resolves
+//! the nodes into tracks and queues them. Letter dividers are inserted when a
 //! group level has more than ten real entries (`model::group_divider_letter`).
 //! Per-row gestures are recycled-safe (signal id stashed on bind, disconnected on
 //! unbind); the tree data changes via `splice`, never a full view rebuild.
@@ -27,9 +27,6 @@ use crate::db::models::Track;
 #[cfg(test)]
 use crate::i18n::i18n;
 
-#[cfg(test)]
-use super::library_panel::LibraryPanelOutput;
-
 mod interaction;
 mod model;
 mod presentation;
@@ -39,11 +36,9 @@ mod view;
 
 #[cfg(test)]
 use gtk::{gio, prelude::*};
+pub use interaction::LibraryTreeSelection;
 #[cfg(test)]
-use interaction::{
-    LibraryTreeContextTarget, LibraryTreeSelection, library_panel_node_selected_output,
-    library_tree_context_target, library_tree_selection, selected_leaf_drag_paths,
-};
+use interaction::{acted_on, chosen_songs, library_tree_selection, selected_leaf_drag_paths};
 pub(super) use model::LibraryTreeHandle;
 #[cfg(test)]
 use model::{
@@ -412,82 +407,45 @@ mod tests {
     #[test]
     fn selection_skips_dividers() {
         let divider_node = BrowserNode::divider("C");
-        assert_eq!(library_tree_selection(&divider_node, 2), None);
+        assert_eq!(library_tree_selection(&divider_node), None);
 
         let album_node = BrowserNode::album("Debut", "Alice", 8);
         assert_eq!(
-            library_tree_selection(&album_node, 3),
+            library_tree_selection(&album_node),
             Some(LibraryTreeSelection {
-                kind: BrowserNodeKind::Album as u32,
+                kind: BrowserNodeKind::Album,
                 key: "Debut".to_string(),
                 secondary: "Alice".to_string(),
-                depth: 3,
             })
         );
     }
 
     #[test]
-    fn node_selected_output_preserves_tree_selection_payload() {
-        let output = library_panel_node_selected_output(&LibraryTreeSelection {
-            kind: BrowserNodeKind::Album as u32,
-            key: "Debut".to_string(),
-            secondary: "Alice".to_string(),
-            depth: 3,
-        });
-
-        let LibraryPanelOutput::NodeSelected {
-            kind,
-            key,
-            secondary,
-            depth,
-        } = output
-        else {
-            panic!("expected node selection output");
-        };
-        assert_eq!(kind, BrowserNodeKind::Album as u32);
-        assert_eq!(key, "Debut");
-        assert_eq!(secondary, "Alice");
-        assert_eq!(depth, 3);
+    fn action_covers_the_selection_it_is_in() {
+        assert_eq!(acted_on(4, vec![1, 4, 6]), [1, 4, 6]);
+        assert_eq!(acted_on(2, vec![1, 4, 6]), [2]);
     }
 
-    #[cfg(not(miri))]
     #[test]
-    fn context_target_distinguishes_inert_files_and_groups() {
-        let divider_node = BrowserNode::divider("D");
-        let registered_file_node = BrowserNode::file_node("Ready", "/music/ready.flac");
-        let missing_file_node = BrowserNode::file_node("Missing", "/music/missing.flac");
-        let genre_node = BrowserNode::genre("Jazz", 5);
-        let mut registered_leaf_tracks = HashMap::new();
-        registered_leaf_tracks.insert(
-            "/music/ready.flac".to_string(),
-            Track::new_external_path("/music/ready.flac"),
-        );
-
-        assert_eq!(
-            library_tree_context_target(&divider_node, 0, &registered_leaf_tracks),
-            LibraryTreeContextTarget::Inert
-        );
-        assert_eq!(
-            library_tree_context_target(&missing_file_node, 1, &registered_leaf_tracks),
-            LibraryTreeContextTarget::Inert
-        );
-        assert_eq!(
-            library_tree_context_target(&registered_file_node, 1, &registered_leaf_tracks),
-            LibraryTreeContextTarget::FileLeaf {
-                file_path: "/music/ready.flac".to_string(),
-            }
-        );
-        assert_eq!(
-            library_tree_context_target(&genre_node, 2, &registered_leaf_tracks),
-            LibraryTreeContextTarget::Group {
-                selection: LibraryTreeSelection {
-                    kind: BrowserNodeKind::Genre as u32,
-                    key: "Jazz".to_string(),
-                    secondary: String::new(),
-                    depth: 2,
-                },
-            }
-        );
+    fn song_actions_need_songs_only() {
+        let node = |kind, key: &str| LibraryTreeSelection {
+            kind,
+            key: key.to_string(),
+            secondary: String::new(),
+        };
+        let (first, second) = ("/music/a.flac", "/music/b.flac");
+        let registered = [first, second]
+            .map(|path| (path.to_string(), Track::new_external_path(path)))
+            .into();
+        let songs = [first, second].map(|path| node(BrowserNodeKind::File, path));
+        let paths = |nodes: &[LibraryTreeSelection]| {
+            chosen_songs(nodes, &registered)
+                .map(|songs| songs.into_iter().map(|t| t.file_path).collect::<Vec<_>>())
+        };
+        assert_eq!(paths(&songs), Some(vec![first.into(), second.into()]));
+        let [song, _] = songs;
+        assert_eq!(paths(&[song, node(BrowserNodeKind::Album, first)]), None);
+        assert_eq!(paths(&[node(BrowserNodeKind::File, "/gone.flac")]), None);
     }
 
     #[cfg(not(miri))]
@@ -651,6 +609,7 @@ mod tests {
             root_store,
             child_stores,
             leaf_tracks,
+            view: gtk::glib::WeakRef::new(),
         };
         let track = Track::new_external_path("/music/track.flac");
         let tree_snapshot = LibraryTreeSnapshot {

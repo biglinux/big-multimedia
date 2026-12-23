@@ -47,9 +47,10 @@ use crate::audio::lyrics_fetch_engine;
 use crate::audio::mpris_state::{SharedMprisState, save_mpris_art};
 use crate::audio::queue_undo::QueueHistory;
 use crate::audio::ui::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
-use crate::audio::ui::library_tree::LibraryTreeSnapshot;
+use crate::audio::ui::library_tree::{LibraryTreeSelection, LibraryTreeSnapshot};
 use crate::audio::ui::playlist_library_dialog::{
     PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput,
+    prompt_playlist_name, save_queue_prompt_spec,
 };
 use crate::audio::ui::playlist_panel::{PlaylistPanel, PlaylistPanelInput, PlaylistPanelOutput};
 use crate::db::models::{RadioStation, Track, WatchFolder};
@@ -224,6 +225,8 @@ pub struct AudioShell {
     music_folder_read: bool,
     /// At most one import owned by this shell; dropping the shell cancels it.
     scan_slot: library_scan_engine::ScanSlot,
+    /// Folders added while a scan ran, scanned when it ends.
+    folders_waiting: Vec<String>,
     library_queries: library_generation::LatestMailbox<library_store::TreeRequest>,
     /// Path of the loaded track (empty = nothing loaded).
     current_file: String,

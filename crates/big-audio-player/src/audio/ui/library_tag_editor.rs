@@ -456,7 +456,7 @@ fn maybe_add_musicbrainz_lookup(
 
         let out = sender.clone();
         let track_id = track.id;
-        let track_for_lookup = track.clone();
+        let track_for_lookup = Box::new(track.clone());
         musicbrainz_lookup_button.connect_clicked(move |button| {
             let _ = out.output(LibraryPanelOutput::MusicBrainzLookup(
                 track_for_lookup.clone(),

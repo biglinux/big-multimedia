@@ -1,5 +1,6 @@
 use big_os_kit::subprocess::BigSubprocessSpec;
 use std::fs;
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
@@ -7,11 +8,35 @@ use crate::db::models::Track;
 use crate::error::{Error, Result};
 use crate::media_probe::{input_protocols, probe_json};
 
+/// What tells a changed file from the one the library read, without opening it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileStamp {
+    /// Size in bytes; `None` when the file is not there.
+    pub size: Option<i64>,
+    /// Modification time in seconds since the epoch.
+    pub modified_at: Option<i64>,
+}
+
+impl FileStamp {
+    /// The stamp of the file at `path` now.
+    #[must_use]
+    pub fn of(path: &Path) -> Self {
+        let metadata = fs::metadata(path).ok();
+        Self {
+            size: metadata.as_ref().map(|metadata| metadata.len() as i64),
+            modified_at: metadata
+                .and_then(|metadata| metadata.modified().ok())
+                .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
+                .map(|age| age.as_secs() as i64),
+        }
+    }
+}
+
 /// Probe the file at `path` for its tags and stream details.
 ///
 /// # Errors
 ///
-/// ffprobe cannot read the file.
+/// ffprobe cannot read the file or finds no audio in it.
 pub fn read_track_metadata(path: &str) -> Result<Track> {
     read_track_metadata_cancellable(path, &AtomicBool::new(false))
 }
@@ -19,28 +44,33 @@ pub fn read_track_metadata(path: &str) -> Result<Track> {
 ///
 /// # Errors
 ///
-/// The probe is cancelled or ffprobe cannot read the file.
+/// The probe is cancelled, ffprobe cannot read the file or finds no audio in it.
 pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Result<Track> {
     if cancelled.load(Ordering::Acquire) {
         return Err(Error::Cancelled);
     }
     let file_path = big_media_engines::url::media_path(path);
+    // Before the probe: a file written meanwhile then differs from its row.
+    let stamp = FileStamp::of(&file_path);
     let probe = probe_json(path, cancelled)?;
-
-    let file_meta = fs::metadata(&file_path).ok();
-    let file_size = file_meta.as_ref().map(|m| m.len() as i64);
 
     let format_str =
         big_media_engines::media_files::extension(&file_path).map(|ext| ext.to_uppercase());
 
     let audio = first_audio_stream(&probe);
-    let duration_secs = probe_number(&probe["format"]["duration"])
-        .or_else(|| audio.and_then(|stream| probe_number(&stream["duration"])))
-        .unwrap_or(0.0);
+    let duration = probe_number(&probe["format"]["duration"])
+        .or_else(|| audio.and_then(|stream| probe_number(&stream["duration"])));
     let bitrate = audio
         .and_then(|stream| probe_i32(&stream["bit_rate"]))
         .or_else(|| probe_i32(&probe["format"]["bit_rate"]));
     let sample_rate = audio.and_then(|stream| probe_i32(&stream["sample_rate"]));
+    // ffprobe takes any file named `.flac` for one when nothing in it matches.
+    if duration.is_none() && sample_rate.is_none_or(|rate| rate == 0) {
+        return Err(Error::invalid_argument(
+            "media_file",
+            "The file holds no audio",
+        ));
+    }
     let channels = audio.and_then(|stream| probe_i32(&stream["channels"]));
 
     let title = tag_value(&probe, &["title"]);
@@ -58,11 +88,6 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         .is_some_and(|streams| streams.iter().any(|stream| stream["codec_type"] == "video"));
     let art_hash = album_art(path, cancelled, has_picture_stream)
         .map(|data| format!("{:016x}", big_os_kit::stable_hash::hash(&[&data])));
-
-    let modified_at = file_meta
-        .and_then(|m| m.modified().ok())
-        .and_then(|t| t.duration_since(SystemTime::UNIX_EPOCH).ok())
-        .map(|d| d.as_secs() as i64);
 
     if cancelled.load(Ordering::Acquire) {
         return Err(Error::Cancelled);
@@ -87,8 +112,8 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         disc_number,
         year,
         genre,
-        duration_secs,
-        file_size,
+        duration_secs: duration.unwrap_or(0.0),
+        file_size: stamp.size,
         bitrate,
         sample_rate,
         channels,
@@ -98,7 +123,7 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         last_played: None,
         play_count: 0,
         rating: 0,
-        modified_at,
+        modified_at: stamp.modified_at,
     })
 }
 
@@ -258,6 +283,17 @@ mod tests {
             ["-protocol_whitelist", "file,pipe", "-i"],
             "{argv:?}"
         );
+    }
+
+    /// Guards: regression: a text file entered the library as a song of no
+    /// length.
+    #[test]
+    #[cfg_attr(miri, ignore)]
+    fn text_named_as_a_song_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let notes = dir.path().join("notes.flac");
+        fs::write(&notes, "not audio\n".repeat(30)).unwrap();
+        assert!(read_track_metadata(notes.to_str().unwrap()).is_err());
     }
 
     #[test]

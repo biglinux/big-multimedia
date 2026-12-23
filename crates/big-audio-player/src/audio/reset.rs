@@ -381,6 +381,71 @@ mod tests {
         assert!(!complete);
     }
 
+    /// Set in the run of a test that has a scratch home of its own.
+    const SCRATCH: &str = "BIG_AUDIO_PLAYER_RESET_TEST_HOME";
+
+    /// Guards: recovery: what nobody chose stays, and a step that failed says so.
+    #[test]
+    fn partial_reset_keeps_the_rest() {
+        use crate::db::queries;
+        let Some(home) = std::env::var_os(SCRATCH) else {
+            // `forget` deletes where the environment points, so it never runs
+            // in the environment of whoever runs the tests.
+            let home = tempfile::tempdir().expect("scratch home");
+            let mut test = std::process::Command::new(std::env::current_exe().expect("test"));
+            test.args([
+                "--exact",
+                "audio::reset::tests::partial_reset_keeps_the_rest",
+            ])
+            .env_remove("BIG_MEDIA_DB_APP_ID");
+            for name in [
+                SCRATCH,
+                "HOME",
+                "XDG_CONFIG_HOME",
+                "XDG_DATA_HOME",
+                "XDG_CACHE_HOME",
+                "XDG_STATE_HOME",
+            ] {
+                test.env(name, home.path());
+            }
+            assert!(test.status().expect("test run").success());
+            return;
+        };
+        let settings = crate::settings::Settings::file_path(CONFIG_DIR).expect("settings path");
+        assert!(settings.starts_with(&home));
+        assert!(
+            crate::db::db_path()
+                .expect("library path")
+                .starts_with(&home)
+        );
+        let library = crate::db::open_database().expect("library");
+        let stored = || {
+            let conn = library.lock().expect("library lock");
+            let songs = queries::get_library_track_count(&conn, "", None).expect("songs");
+            let playlists = queries::get_all_playlists(&conn).expect("playlists");
+            (songs, playlists.len(), settings.exists())
+        };
+        {
+            let conn = library.lock().expect("library lock");
+            let song = crate::db::models::Track::new_external_path("/music/song.flac");
+            queries::insert_track(&conn, &song).expect("song");
+            queries::create_playlist_with_tracks(&conn, "Mix", &[]).expect("playlist");
+        }
+        std::fs::write(&settings, "volume=50\n").expect("settings");
+        assert_eq!(stored(), (1, 1, true));
+
+        assert!(forget(&ResetChoice::Parts(vec![ResetPart::Playlists])));
+        assert_eq!(stored(), (1, 0, true));
+        assert!(forget(&ResetChoice::Parts(vec![ResetPart::Settings])));
+        assert_eq!(stored(), (1, 0, false));
+
+        std::fs::create_dir(&settings).expect("a settings path that cannot be deleted");
+        forget_marked(OsStr::new("settings,queue"));
+        assert!(incomplete());
+        forget_marked(OsStr::new("queue"));
+        assert!(!incomplete());
+    }
+
     #[test]
     fn choice_survives_restart() {
         let some = ResetChoice::Parts(vec![ResetPart::Settings, ResetPart::History]);

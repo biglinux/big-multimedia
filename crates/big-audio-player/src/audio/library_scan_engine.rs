@@ -1,40 +1,80 @@
-//! Bounded metadata import. A scan never deletes unavailable tracks.
+//! Bounded metadata import. A scan never deletes unavailable tracks, and reads
+//! a song the library holds again only when its size or time changed.
 //! One batch has at most 64 records; filesystem metadata is read outside the
 //! DB mutex and transaction. Earlier committed batches survive later failures.
 use crate::db::models::Track;
 use crate::db::{DbHandle, queries};
 use crate::library::{metadata, scanner};
-#[cfg(test)]
 use std::path::Path;
-#[cfg(test)]
-use std::sync::PoisonError;
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+/// Why a scan left a file or a folder out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LeftOut {
+    /// The folder is not there, as on an unplugged drive.
+    FolderMissing,
+    /// The walk ended before the folder did.
+    FolderIncomplete,
+    /// The person may not read the folder.
+    FolderLocked,
+    /// The file could not be read as audio.
+    Unreadable,
+}
+/// What a scan left out; names past [`MAX_NAMED_PROBLEMS`] are only counted.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ScanProblems {
+    pub named: Vec<(String, LeftOut)>,
+    pub count: usize,
+}
+const MAX_NAMED_PROBLEMS: usize = 100;
+
 /// Live counters need no UI-thread mutex.
 #[derive(Debug, Default)]
 pub struct ScanControl {
     pub cancelled: AtomicBool,
     pub finished: AtomicBool,
     pub failed: AtomicBool,
+    /// Songs in the scanned folders; 0 until all of them were walked.
+    pub total: AtomicUsize,
     pub examined: AtomicUsize,
     pub imported: AtomicUsize,
+    pub updated: AtomicUsize,
     pub skipped: AtomicUsize,
-}
-#[derive(Debug, Clone, Default)]
-pub struct ScanReport {
-    pub imported: usize,
-    pub skipped: usize,
-    pub cancelled: bool,
-    pub failed: bool,
+    /// Taken only for a push or a copy.
+    problems: Mutex<ScanProblems>,
+    /// What the files of the songs read again hold.
+    retagged: Mutex<Vec<Track>>,
+    /// The person closed the progress window while the scan ran.
+    pub in_background: AtomicBool,
 }
 impl ScanControl {
-    pub fn report(&self) -> ScanReport {
-        ScanReport {
-            imported: self.imported.load(Ordering::Acquire),
-            skipped: self.skipped.load(Ordering::Acquire),
-            cancelled: self.cancelled.load(Ordering::Acquire),
-            failed: self.failed.load(Ordering::Acquire),
+    pub fn problems(&self) -> ScanProblems {
+        self.problems
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    pub(crate) fn take_retagged(&self) -> Vec<Track> {
+        std::mem::take(&mut self.retagged.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    fn leave_out(&self, path: &str, reason: LeftOut) {
+        log::warn!("library scan: {path} left out: {reason:?}");
+        match reason {
+            LeftOut::FolderMissing | LeftOut::FolderIncomplete => {
+                self.failed.store(true, Ordering::Release);
+            }
+            LeftOut::FolderLocked | LeftOut::Unreadable => {
+                self.skipped.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+        let mut problems = self.problems.lock().unwrap_or_else(PoisonError::into_inner);
+        problems.count += 1;
+        if problems.named.len() < MAX_NAMED_PROBLEMS {
+            problems.named.push((path.to_owned(), reason));
         }
     }
 }
@@ -84,86 +124,141 @@ fn lock_db<'a>(
         .to_owned()
     })
 }
-#[cfg(test)]
-pub(crate) fn scan_folder_blocking(db: &DbHandle, folder: &str) -> Result<(usize, usize), String> {
-    let control = ScanControl::default();
-    scan_folder_cancellable(db, folder, &control)?;
-    Ok((
-        control.imported.load(Ordering::Acquire),
-        control.skipped.load(Ordering::Acquire),
-    ))
-}
-pub(crate) fn scan_folder_cancellable(
+/// Import the songs of those of `folders` still watched. A folder that cannot
+/// be read is left out and the others still scanned.
+///
+/// # Errors
+///
+/// The scan is cancelled, or the library cannot be read or written; the
+/// batches before that stay.
+pub(crate) fn scan_folders(
     db: &DbHandle,
-    folder: &str,
+    folders: &[String],
     control: &ScanControl,
 ) -> Result<(), String> {
     let cancelled = &control.cancelled;
-    if cancelled.load(Ordering::Acquire) {
-        return Err("Scan cancelled".into());
-    }
-    if !std::fs::metadata(big_media_engines::url::media_path(folder))
-        .map_err(|_| "Folder is unavailable")?
-        .is_dir()
-    {
-        return Err("Choose an available folder".into());
-    }
-    {
-        let conn = lock_db(db, cancelled)?;
-        queries::add_watch_folder(&conn, folder).map_err(|_| "Could not save watch folder")?;
-    }
-    let mut pending: Vec<String> = Vec::with_capacity(64);
-    let walked = scanner::visit_audio_files_cancellable(folder, cancelled, |path| {
-        control.examined.fetch_add(1, Ordering::Relaxed);
-        let path = big_media_engines::url::path_text(path);
-        let exists: bool = {
-            let conn = lock_db(db, cancelled).map_err(std::io::Error::other)?;
-            conn.query_row(
-                "SELECT EXISTS(SELECT 1 FROM tracks WHERE file_path=?1)",
-                [&path],
-                |r| r.get(0),
-            )?
-        };
-        if exists {
-            return Ok(());
+    let mut files = Vec::new();
+    for folder in folders {
+        if cancelled.load(Ordering::Acquire) {
+            return Err("Scan cancelled".into());
         }
-        pending.push(path.into_owned());
-        if pending.len() == 64 {
-            import_scan_batch(db, &std::mem::take(&mut pending), control)?;
+        // Removed since the scan was asked for.
+        if !queries::is_watched(&*lock_db(db, cancelled)?, folder)
+            .map_err(|_| "Could not read watch folders")?
+        {
+            continue;
         }
-        Ok(())
-    });
-    // A walk that ended early still found the songs of this last batch.
-    let flushed = if pending.is_empty() {
-        Ok(())
-    } else {
-        import_scan_batch(db, &pending, control)
-    };
-    let unreadable = walked
-        .and_then(|unreadable| flushed.map(|()| unreadable))
-        .map_err(|_| "Scan incomplete; confirmed batches were kept")?;
-    control.skipped.fetch_add(unreadable, Ordering::Relaxed);
-    Ok(())
+        if let Some(reason) = unopened(&big_media_engines::url::media_path(folder)) {
+            control.leave_out(folder, reason);
+            continue;
+        }
+        let walked = scanner::visit_audio_files_cancellable(folder, cancelled, |path| {
+            files.push(big_media_engines::url::path_text(path).into_owned());
+            Ok(())
+        });
+        match walked {
+            Ok(locked) => {
+                for path in locked {
+                    let path = big_media_engines::url::path_text(&path);
+                    control.leave_out(&path, LeftOut::FolderLocked);
+                }
+            }
+            Err(big_media_runtime::Error::Cancelled) => return Err("Scan cancelled".into()),
+            Err(_) => control.leave_out(folder, LeftOut::FolderIncomplete),
+        }
+    }
+    // A folder and one inside it can both be watched.
+    files.sort_unstable();
+    files.dedup();
+    control.total.store(files.len(), Ordering::Release);
+    import_new_and_changed(db, files, control).map_err(|error| {
+        log::warn!("library scan ended early: {error}");
+        "Scan incomplete; confirmed batches were kept".to_owned()
+    })
 }
 
-/// Probe `paths` and commit the readable ones as one batch. Each probe waits on
+/// Why `folder` does not open, if it does not.
+fn unopened(folder: &Path) -> Option<LeftOut> {
+    use std::io::ErrorKind::{NotADirectory, NotFound, PermissionDenied};
+    let error = std::fs::read_dir(folder).err()?;
+    log::warn!("{} does not open: {error}", folder.display());
+    Some(match error.kind() {
+        NotFound | NotADirectory => LeftOut::FolderMissing,
+        PermissionDenied => LeftOut::FolderLocked,
+        _ => LeftOut::FolderIncomplete,
+    })
+}
+
+fn import_new_and_changed(
+    db: &DbHandle,
+    files: Vec<String>,
+    control: &ScanControl,
+) -> big_media_runtime::Result<()> {
+    let mut pending: Vec<ScannedFile> = Vec::with_capacity(BATCH);
+    let mut files = files.into_iter();
+    loop {
+        let looked_up: Vec<String> = files.by_ref().take(BATCH).collect();
+        if looked_up.is_empty() {
+            return import_scan_batch(db, &pending, control);
+        }
+        let stamps = {
+            let conn = lock_db(db, &control.cancelled).map_err(std::io::Error::other)?;
+            queries::get_file_stamps(&conn, &looked_up)?
+        };
+        for (path, stamp) in looked_up.into_iter().zip(stamps) {
+            if let Some(stamp) = stamp {
+                let now = metadata::FileStamp::of(&big_media_engines::url::media_path(&path));
+                if now == stamp {
+                    control.examined.fetch_add(1, Ordering::Relaxed);
+                    continue;
+                }
+            }
+            pending.push(ScannedFile {
+                path,
+                known: stamp.is_some(),
+            });
+            if pending.len() == BATCH {
+                import_scan_batch(db, &std::mem::take(&mut pending), control)?;
+            }
+        }
+    }
+}
+
+/// Most songs one transaction writes.
+const BATCH: usize = 64;
+
+struct ScannedFile {
+    path: String,
+    /// The library holds the song, read from an older state of the file.
+    known: bool,
+}
+
+/// Probe `files` and commit the readable ones as one batch. Each probe waits on
 /// ffprobe (and ffmpeg for embedded art), so up to four run at once: one at a
 /// time imported 13 files a second.
 fn import_scan_batch(
     db: &DbHandle,
-    paths: &[String],
+    files: &[ScannedFile],
     control: &ScanControl,
 ) -> big_media_runtime::Result<()> {
+    if files.is_empty() {
+        return Ok(());
+    }
     let cancelled = &control.cancelled;
     let workers = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
     let probes: Vec<_> = std::thread::scope(|scope| {
-        let handles: Vec<_> = paths
-            .chunks(paths.len().div_ceil(workers).max(1))
+        let handles: Vec<_> = files
+            .chunks(files.len().div_ceil(workers))
             .map(|chunk| {
                 scope.spawn(move || {
                     chunk
                         .iter()
-                        .map(|path| metadata::read_track_metadata_cancellable(path, cancelled))
+                        .map(|file| {
+                            let probe =
+                                metadata::read_track_metadata_cancellable(&file.path, cancelled);
+                            control.examined.fetch_add(1, Ordering::Relaxed);
+                            (file, probe)
+                        })
                         .collect::<Vec<_>>()
                 })
             })
@@ -174,19 +269,31 @@ fn import_scan_batch(
             .collect()
     });
     let mut batch = Vec::with_capacity(probes.len());
-    for probe in probes {
+    let mut retagged = Vec::new();
+    for (file, probe) in probes {
         match probe {
-            Ok(track) => batch.push(track),
+            Ok(track) => {
+                if file.known {
+                    retagged.push(track.clone());
+                }
+                batch.push(track);
+            }
             Err(big_media_runtime::Error::Cancelled) => {
                 return Err(big_media_runtime::Error::Cancelled);
             }
-            Err(_) => {
-                control.skipped.fetch_add(1, Ordering::Relaxed);
-            }
+            Err(_) => control.leave_out(&file.path, LeftOut::Unreadable),
         }
     }
     let count = insert_scan_batch(db, &batch, cancelled)?;
-    control.imported.fetch_add(count, Ordering::Release);
+    control
+        .imported
+        .fetch_add(count - retagged.len(), Ordering::Release);
+    control.updated.fetch_add(retagged.len(), Ordering::Release);
+    control
+        .retagged
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .extend(retagged);
     Ok(())
 }
 fn insert_scan_batch(
@@ -265,7 +372,22 @@ mod tests {
     use big_media_runtime::Result as MediaResult;
     use rusqlite::Connection;
     use std::fs;
-    use std::sync::{Arc, Mutex};
+
+    fn watch(db: &DbHandle, folder: &str) {
+        let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+        queries::add_watch_folder(&conn, folder).expect("watched folder");
+    }
+
+    /// Scan `folder` alone: the songs imported and the files skipped.
+    fn scan_one(db: &DbHandle, folder: &str) -> Result<(usize, usize), String> {
+        watch(db, folder);
+        let control = ScanControl::default();
+        scan_folders(db, &[folder.to_owned()], &control)?;
+        Ok((
+            control.imported.load(Ordering::Acquire),
+            control.skipped.load(Ordering::Acquire),
+        ))
+    }
 
     fn memory_library_db() -> MediaResult<DbHandle> {
         let conn = Connection::open_in_memory()?;
@@ -350,7 +472,7 @@ mod tests {
             queries::insert_track(&conn, &track_for_path(&stale_track_path))?;
         }
 
-        let scan_result = scan_folder_blocking(&db, &scan_folder.to_string_lossy())?;
+        let scan_result = scan_one(&db, &scan_folder.to_string_lossy())?;
         assert_eq!(
             scan_result,
             (1, 2),
@@ -391,9 +513,104 @@ mod tests {
         let locked = scan_dir.path().join("lost+found");
         fs::create_dir(&locked)?;
         fs::set_permissions(&locked, fs::Permissions::from_mode(0o000))?;
-        let scanned = scan_folder_blocking(&db, &scan_dir.path().to_string_lossy());
+        let scanned = scan_one(&db, &scan_dir.path().to_string_lossy());
         fs::set_permissions(&locked, fs::Permissions::from_mode(0o755))?;
         assert_eq!(scanned, Ok((2, 1)));
+        Ok(())
+    }
+
+    /// An unplugged drive's folder comes first in path order.
+    #[test]
+    fn missing_folder_leaves_others_scanned() -> std::result::Result<(), Box<dyn std::error::Error>>
+    {
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        let missing = scan_dir.path().join("a").to_string_lossy().into_owned();
+        let present = scan_dir.path().join("b");
+        fs::create_dir(&present)?;
+        fs::write(present.join("song.wav"), silent_wav_file_bytes(800))?;
+        fs::write(present.join("damaged.mp3"), b"not audio")?;
+
+        let control = ScanControl::default();
+        let folders = [missing.clone(), present.to_string_lossy().into_owned()];
+        for folder in &folders {
+            watch(&db, folder);
+        }
+        scan_folders(&db, &folders, &control)?;
+
+        assert_eq!(control.imported.load(Ordering::Acquire), 1);
+        assert_eq!(control.total.load(Ordering::Acquire), 2);
+        assert_eq!(control.examined.load(Ordering::Acquire), 2);
+        assert!(control.failed.load(Ordering::Acquire));
+        let damaged = present.join("damaged.mp3").to_string_lossy().into_owned();
+        assert_eq!(
+            control.problems(),
+            ScanProblems {
+                named: vec![
+                    (missing, LeftOut::FolderMissing),
+                    (damaged, LeftOut::Unreadable)
+                ],
+                count: 2,
+            }
+        );
+        Ok(())
+    }
+
+    /// Guards: persisted data: a changed file keeps what the person gave the
+    /// song, and an unchanged one is not read.
+    #[test]
+    fn rescan_reads_changed_files_only() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        let folder = scan_dir.path().to_string_lossy().into_owned();
+        let changed = scan_dir.path().join("changed.wav");
+        for name in ["changed.wav", "same.wav"] {
+            fs::write(scan_dir.path().join(name), silent_wav_file_bytes(800))?;
+        }
+        assert_eq!(scan_one(&db, &folder), Ok((2, 0)));
+        {
+            let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+            // Only a second read would bring the unchanged song's own title back.
+            conn.execute_batch(
+                "UPDATE tracks SET rating = 4, play_count = 7, date_added = 11, title = 'Old';",
+            )?;
+            let ids: Vec<i64> = queries::get_library_tracks(&conn, &[], "", None)?
+                .iter()
+                .map(|track| track.id)
+                .collect();
+            queries::create_playlist_with_tracks(&conn, "Kept", &ids)?;
+        }
+        fs::write(&changed, silent_wav_file_bytes(1600))?;
+
+        let control = ScanControl::default();
+        scan_folders(&db, &[folder], &control)?;
+
+        assert_eq!(control.imported.load(Ordering::Acquire), 0);
+        assert_eq!(control.updated.load(Ordering::Acquire), 1);
+        assert_eq!(control.take_retagged().len(), 1);
+        let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+        let song = |path: &Path| {
+            queries::get_track_by_path(&conn, &path.to_string_lossy())
+                .unwrap()
+                .unwrap()
+        };
+        let read_again = song(&changed);
+        assert_eq!(read_again.title, None);
+        assert_eq!(read_again.file_size, Some(44 + 3200));
+        assert_eq!(
+            (
+                read_again.rating,
+                read_again.play_count,
+                read_again.date_added
+            ),
+            (4, 7, 11)
+        );
+        assert_eq!(
+            song(&scan_dir.path().join("same.wav")).title.as_deref(),
+            Some("Old")
+        );
+        let playlist = queries::get_all_playlists(&conn)?[0].id;
+        assert_eq!(queries::get_playlist_tracks(&conn, playlist)?.len(), 2);
         Ok(())
     }
 
@@ -421,8 +638,15 @@ mod tests {
 
         let control = ScanControl::default();
         let folder = scan_dir.path().join("scan");
-        assert!(scan_folder_cancellable(&db, &folder.to_string_lossy(), &control).is_err());
-        assert!(control.report().imported > 0);
+        let folder = folder.to_string_lossy().into_owned();
+        watch(&db, &folder);
+        scan_folders(&db, std::slice::from_ref(&folder), &control)?;
+        assert_eq!(
+            control.problems().named,
+            [(folder, LeftOut::FolderIncomplete)]
+        );
+        assert!(control.failed.load(Ordering::Acquire));
+        assert!(control.imported.load(Ordering::Acquire) > 0);
         Ok(())
     }
 
@@ -443,10 +667,11 @@ mod tests {
         fs::write(&readable, silent_wav_file_bytes(800))?;
 
         let control = ScanControl::default();
-        scan_folder_cancellable(&db, &scan_dir.path().to_string_lossy(), &control)?;
-        let report = control.report();
-        assert_eq!(report.imported, 2);
-        assert!(!report.failed);
+        let folder = scan_dir.path().to_string_lossy().into_owned();
+        watch(&db, &folder);
+        scan_folders(&db, &[folder], &control)?;
+        assert_eq!(control.imported.load(Ordering::Acquire), 2);
+        assert!(!control.failed.load(Ordering::Acquire));
         let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
         let mut paths = queries::get_all_file_paths(&conn)?;
         paths.sort();
@@ -549,6 +774,60 @@ mod tests {
 
         drop(conn);
         scan_dir.close()?;
+        Ok(())
+    }
+
+    /// Guards: regression: a scan brought back the folders removed while it ran.
+    #[test]
+    fn removed_folder_stays_removed() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        fs::write(scan_dir.path().join("song.wav"), silent_wav_file_bytes(800))?;
+        let folder = scan_dir.path().to_string_lossy().into_owned();
+        scan_folders(&db, &[folder], &ScanControl::default())?;
+        let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+        assert!(queries::get_watch_folders(&conn)?.is_empty());
+        assert!(queries::get_all_file_paths(&conn)?.is_empty());
+        Ok(())
+    }
+
+    /// Guards: regression: a folder the person may not read was reported as
+    /// one on a drive to connect.
+    #[test]
+    fn locked_folder_is_told_from_missing() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        use std::os::unix::fs::PermissionsExt;
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        let locked = scan_dir.path().join("locked");
+        fs::create_dir_all(locked.join("music"))?;
+        let folders = [
+            locked.clone(),
+            locked.join("music"),
+            scan_dir.path().join("gone"),
+        ]
+        .map(|folder| folder.to_string_lossy().into_owned());
+        for folder in &folders {
+            watch(&db, folder);
+        }
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000))?;
+        let control = ScanControl::default();
+        let scanned = scan_folders(&db, &folders, &control);
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755))?;
+        scanned?;
+        let reasons: Vec<LeftOut> = control
+            .problems()
+            .named
+            .iter()
+            .map(|named| named.1)
+            .collect();
+        assert_eq!(
+            reasons,
+            [
+                LeftOut::FolderLocked,
+                LeftOut::FolderLocked,
+                LeftOut::FolderMissing
+            ]
+        );
         Ok(())
     }
 

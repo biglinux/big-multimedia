@@ -447,6 +447,19 @@ mod tests {
         assert!(!target.exists());
         fs::remove_dir_all(dir).unwrap();
     }
+    /// Guards: recovery: a copy that fails after creating the target takes it
+    /// away again. A folder opens like a file and refuses the first read.
+    #[test]
+    fn failed_copy_removes_partial_target() {
+        let dir = directory();
+        let target = dir.join("out.png");
+        let stage = dir.join("stage");
+        fs::create_dir(&stage).unwrap();
+        let error = place_no_replace(&stage, &target, refuse_link, rename_unsupported).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::IsADirectory);
+        assert!(!target.exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
     /// Filesystems without hard links (FAT, exFAT, some FUSE and SMB mounts)
     /// fall back to a no-replace rename, then to an exclusive create and copy.
     #[test]

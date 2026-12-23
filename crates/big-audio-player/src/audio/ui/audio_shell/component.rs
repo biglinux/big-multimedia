@@ -588,6 +588,7 @@ impl Component for AudioShell {
                 view_stack,
                 music_folder_read: false,
                 scan_slot: library_scan_engine::ScanSlot::default(),
+                folders_waiting: Vec::new(),
                 library_queries: library_generation::LatestMailbox::default(),
                 current_file: String::new(),
                 last_blur_art: None,

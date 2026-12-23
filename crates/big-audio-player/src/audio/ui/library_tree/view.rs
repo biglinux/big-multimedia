@@ -24,10 +24,11 @@ use crate::i18n::i18n;
 use super::super::library_panel::{LibraryPanel, LibraryPanelInput, LibraryPanelOutput};
 use super::super::track_count_text;
 use super::interaction::{
-    LibraryTreeContextTarget, library_panel_node_selected_output, library_tree_context_target,
-    library_tree_selection, selected_leaf_drag_paths,
+    LibraryTreeSelection, acted_on, chosen_songs, library_tree_selection, selected_leaf_drag_paths,
 };
-use super::model::{ChildStores, LeafTracks, LibraryTreeHandle, child_store, child_store_key};
+use super::model::{
+    ChildStores, LeafTracks, LibraryTreeHandle, child_store, child_store_key, selected_positions,
+};
 use super::presentation::{file_leaf_presentation, library_tree_row_presentation};
 
 /// The picture's edge in a row; covers and initials are made at twice that.
@@ -220,6 +221,7 @@ pub(in crate::audio::ui) fn build_library_tree(
         root_store,
         child_stores,
         leaf_tracks,
+        view: view.downgrade(),
     };
     (view, handle)
 }
@@ -288,40 +290,50 @@ fn build_tree_model(
     })
 }
 
-/// The tree row and node at `position`.
-fn node_at(view: &ItemView, position: u32) -> Option<(gtk::TreeListRow, BrowserNode)> {
-    let row = view
-        .model()?
-        .item(position)
-        .and_downcast::<gtk::TreeListRow>()?;
-    let node = row.item().and_downcast::<BrowserNode>()?;
-    Some((row, node))
+/// The rows at `positions`, without the dividers.
+fn nodes_at(view: &ItemView, positions: Vec<u32>) -> Vec<LibraryTreeSelection> {
+    let Some(model) = view.model() else {
+        return Vec::new();
+    };
+    positions
+        .into_iter()
+        .filter_map(|position| model.item(position).and_downcast::<gtk::TreeListRow>())
+        .filter_map(|row| row.item().and_downcast::<BrowserNode>())
+        .filter_map(|node| library_tree_selection(&node))
+        .collect()
 }
 
-/// Activation (double click, Enter) and a group's button → `NodeSelected`:
-/// the shell queues its tracks. Dividers are inert.
+/// The rows an action at `position` is for.
+fn nodes_acted_on(view: &ItemView, position: u32) -> Vec<LibraryTreeSelection> {
+    let selected = view
+        .model()
+        .map_or_else(Vec::new, |model| selected_positions(&model));
+    nodes_at(view, acted_on(position, selected))
+}
+
+fn queue(sender: &ComponentSender<LibraryPanel>, nodes: Vec<LibraryTreeSelection>, play_now: bool) {
+    if !nodes.is_empty() {
+        let _ = sender.output(LibraryPanelOutput::NodesChosen { nodes, play_now });
+    }
+}
+
+/// Activation (double click, Enter) queues the tracks of the selection, a
+/// group's button those of the group. Dividers are inert.
 fn wire_activation(view: &ItemView, sender: &ComponentSender<LibraryPanel>) {
-    let select = {
-        let out = sender.clone();
-        move |view: &ItemView, position: u32| {
-            if let Some((row, node)) = node_at(view, position)
-                && let Some(selection) = library_tree_selection(&node, row.depth())
-            {
-                let _ = out.output(library_panel_node_selected_output(&selection));
-            }
-        }
-    };
-    let on_activate = select.clone();
-    view.connect_activate(move |view, position| on_activate(view, position));
+    let out = sender.clone();
+    view.connect_activate(move |view, position| {
+        queue(&out, nodes_acted_on(view, position), false);
+    });
+    let out = sender.clone();
     view.connect_cell_pressed(move |view, position, column, _| {
         if column == SHOW_TRACKS {
-            select(view, position);
+            queue(&out, nodes_at(view, vec![position]), false);
         }
     });
 }
 
-/// Right-click context menu on the tree: group nodes get Play (enqueue all);
-/// file leaves get the full track menu.
+/// Right-click context menu on the tree: every row can be played or queued;
+/// songs alone get the playlist, and one song the file and tag actions.
 fn wire_context_menu(
     view: &ItemView,
     leaf_tracks: &LeafTracks,
@@ -330,59 +342,40 @@ fn wire_context_menu(
     let leaves = leaf_tracks.clone();
     let out = sender.clone();
     view.connect_context_menu(move |view, position, x, y| {
-        let Some((row, node)) = node_at(view, position) else {
+        let nodes = nodes_acted_on(view, position);
+        if nodes.is_empty() {
             return;
-        };
-        let context_target = {
-            let registered_leaf_tracks = leaves.borrow();
-            library_tree_context_target(&node, row.depth(), &registered_leaf_tracks)
-        };
+        }
+        let songs = chosen_songs(&nodes, &leaves.borrow());
         let menu = BigContextPopover::new(false);
-        match context_target {
-            LibraryTreeContextTarget::Inert => return,
-            LibraryTreeContextTarget::FileLeaf { file_path } => {
-                let Some(track) = leaves.borrow().get(&file_path).cloned() else {
-                    return;
-                };
-                add_leaf_menu_items(&menu, &track, &out);
-            }
-            LibraryTreeContextTarget::Group { selection } => {
-                // Group node: a single Play that enqueues all of its tracks.
-                let output_sender = out.clone();
-                menu.append_button(i18n("Play"), &[], move || {
-                    let _ = output_sender.output(library_panel_node_selected_output(&selection));
-                });
-            }
+        for (label, play_now) in [(i18n("Play"), true), (i18n("Add to Queue"), false)] {
+            let (out, nodes) = (out.clone(), nodes.clone());
+            menu.append_button(label, &[], move || queue(&out, nodes.clone(), play_now));
+        }
+        if let Some(songs) = songs {
+            add_song_menu_items(&menu, &songs, &out);
         }
         menu.popup_at(view, x, y);
     });
 }
 
-/// Append the per-track menu items for a file leaf.
-fn add_leaf_menu_items(
+/// Append the menu items only songs have.
+fn add_song_menu_items(
     menu: &BigContextPopover,
-    track: &Track,
+    songs: &[Track],
     sender: &ComponentSender<LibraryPanel>,
 ) {
-    {
-        let (output_sender, track) = (sender.clone(), track.clone());
-        menu.append_button(i18n("Play"), &[], move || {
-            let _ = output_sender.output(LibraryPanelOutput::PlayTrack(track.clone()));
-        });
-    }
-    {
-        let (output_sender, track) = (sender.clone(), track.clone());
-        menu.append_button(i18n("Add to Queue"), &[], move || {
-            let _ = output_sender.output(LibraryPanelOutput::EnqueueTrack(track.clone()));
-        });
-    }
     menu.append_separator();
     {
-        let (output_sender, track) = (sender.clone(), track.clone());
+        let output_sender = sender.clone();
+        let paths: Vec<String> = songs.iter().map(|track| track.file_path.clone()).collect();
         menu.append_button(i18n("Add to Playlist…"), &[], move || {
-            let _ = output_sender.output(LibraryPanelOutput::ShowAddToPlaylist(track.clone()));
+            let _ = output_sender.output(LibraryPanelOutput::ShowAddToPlaylist(paths.clone()));
         });
     }
+    let [track] = songs else {
+        return;
+    };
     {
         let (output_sender, file_path) = (sender.clone(), track.file_path.clone());
         menu.append_button(i18n("Show in File Manager"), &[], move || {
@@ -396,7 +389,7 @@ fn add_leaf_menu_items(
         menu.append_button(i18n("Track Info"), &[], move || {
             let _ = input_sender
                 .input_sender()
-                .send(LibraryPanelInput::EditTags(track.clone()));
+                .send(LibraryPanelInput::EditTags(Box::new(track.clone())));
         });
     }
 }

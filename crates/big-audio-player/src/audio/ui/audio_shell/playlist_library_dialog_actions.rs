@@ -51,6 +51,75 @@ impl AudioShell {
         );
     }
 
+    /// Say what playlist work did where the person did it: in Manage Playlists
+    /// while it is open, as it covers the main window.
+    pub(super) fn tell_playlists(&self, message: Option<String>) {
+        if self.playlist_library_dialog.widget().is_visible() {
+            self.playlist_library_dialog
+                .emit(PlaylistLibraryDialogInput::SetNotice(message));
+        } else if let Some(message) = message {
+            self.notify(&message);
+        }
+    }
+
+    /// Run `change` on the library and say what it returns, or `failure`.
+    pub(super) fn change_playlists(
+        &self,
+        failure: String,
+        sender: &ComponentSender<Self>,
+        change: impl FnOnce(&rusqlite::Connection) -> big_media_runtime::Result<Option<String>>
+        + Send
+        + 'static,
+    ) {
+        let Some(db) = self.writer() else {
+            return;
+        };
+        let input = sender.input_sender().clone();
+        spawn_db_query(db, change, move |changed| {
+            let message = changed.unwrap_or_else(|error| {
+                log::warn!("the playlists could not be changed: {error}");
+                Some(failure)
+            });
+            let _ = input.send(AudioShellInput::PlaylistChanged(message));
+        });
+    }
+
+    /// Ask the name of the playlist the queue is saved as.
+    pub(super) fn ask_queue_playlist_name(&self, sender: &ComponentSender<Self>) {
+        let Some(db) = self.reader() else {
+            return;
+        };
+        let window = self.window().map(|window| window.downgrade());
+        let input = sender.input_sender().clone();
+        spawn_db_query(db, queries::get_all_playlists, move |playlists| {
+            let Ok(playlists) = playlists else {
+                let _ = input.send(AudioShellInput::PlaylistReadFailed);
+                return;
+            };
+            let window = window.and_then(|window| window.upgrade());
+            prompt_playlist_name(
+                window.as_ref().map(AsRef::as_ref),
+                &save_queue_prompt_spec(),
+                playlists.into_iter().map(|p| p.name).collect(),
+                move |name| {
+                    let _ = input.send(AudioShellInput::PlaylistLibraryDialog(
+                        PlaylistLibraryDialogOutput::SaveCurrent { name },
+                    ));
+                },
+            );
+        });
+    }
+
+    /// Create a playlist from the queue's songs the library holds, and say how
+    /// many other entries it leaves out.
+    fn save_queue_as_playlist(&self, name: String, sender: &ComponentSender<Self>) {
+        let queued = self.queue.tracks().iter();
+        let paths: Vec<String> = queued.map(|track| track.file_path.clone()).collect();
+        self.change_playlists(not_created_text(), sender, move |conn| {
+            save_listed_songs(conn, &name, paths).map(Some)
+        });
+    }
+
     /// Dispatch a playlist-dialog action: save current queue, load, rename,
     /// delete, export, or import. Mutations re-resolve the dialog list.
     pub(super) fn handle_playlist_library_dialog(
@@ -59,16 +128,22 @@ impl AudioShell {
         sender: &ComponentSender<Self>,
     ) {
         match dialog_output {
-            // Mutations refresh the dialog via their completion → RefreshPlaylists
+            // Mutations refresh the dialog via their completion → PlaylistChanged
             // (not immediately, which would read before the write commits).
             PlaylistLibraryDialogOutput::SaveCurrent { name } => {
                 self.save_queue_as_playlist(name, sender);
             }
             PlaylistLibraryDialogOutput::Load(id) => self.load_playlist_to_queue(id, sender),
             PlaylistLibraryDialogOutput::Rename { id, name } => {
-                self.rename_playlist_db(id, name, sender);
+                self.change_playlists(not_changed_text(), sender, move |conn| {
+                    queries::rename_playlist(conn, id, &name).map(|()| None)
+                });
             }
-            PlaylistLibraryDialogOutput::Delete(id) => self.delete_playlist(id, sender),
+            PlaylistLibraryDialogOutput::Delete(id) => {
+                self.change_playlists(not_changed_text(), sender, move |conn| {
+                    queries::delete_playlist(conn, id).map(|()| None)
+                });
+            }
             PlaylistLibraryDialogOutput::Export(id) => self.export_playlist(id),
             PlaylistLibraryDialogOutput::Import => self.import_playlist(sender),
             PlaylistLibraryDialogOutput::ImportFolder => self.import_playlist_folder(sender),
@@ -108,11 +183,11 @@ impl AudioShell {
     }
 
     /// Import every `.m3u`/`.m3u8`/`.pls` file in a chosen folder, each as a new
-    /// playlist named after its file. Reports the total tracks matched.
+    /// playlist named after its file.
     pub(super) fn import_playlist_folder(&self, sender: &ComponentSender<Self>) {
         let input = sender.input_sender().clone();
         file_dialog::present(
-            self.window().as_ref(),
+            self.playlist_library_parent().as_ref(),
             FileRequest::select_folder().titled(i18n("Import Playlists Folder")),
             move |answer| {
                 let Some(folder) = file_dialog::local_path(answer) else {
@@ -155,29 +230,22 @@ impl AudioShell {
                     }
                 }
                 paths.sort();
-                let mut total = 0_usize;
-                let mut truncated = false;
+                let mut imported = ImportedPlaylists::default();
                 for path in paths {
                     let name = imported_playlist_name(&path);
-                    match import_one_playlist(&db, &path, &name, 100_000 - total) {
-                        Ok((added, cut)) => {
-                            total += added;
-                            truncated |= cut;
-                        }
-                        Err(_) => {
-                            return Err(std::io::Error::other(format!(
-                                "{}: {total}",
-                                i18n("Import stopped. Confirmed tracks were kept")
-                            )));
-                        }
+                    if let Err(error) = import_one_playlist(&db, &path, &name, &mut imported) {
+                        log::warn!("{} could not be imported: {error}", path.display());
+                        return Err(std::io::Error::other(format!(
+                            "{}: {}",
+                            i18n("Import stopped. Confirmed tracks were kept"),
+                            imported.songs
+                        )));
                     }
                 }
-                Ok((total, truncated))
+                Ok(imported)
             },
             move |result| {
-                let _ = input.send(AudioShellInput::PlaylistImported(
-                    result.map_err(|e| e.to_string()),
-                ));
+                let _ = input.send(AudioShellInput::PlaylistChanged(Some(import_text(result))));
             },
         );
     }
@@ -217,20 +285,6 @@ impl AudioShell {
         );
     }
 
-    /// Persist a playlist rename, then refresh the playlist dialog.
-    pub(super) fn rename_playlist_db(&self, id: i64, name: String, sender: &ComponentSender<Self>) {
-        if let Some(db) = self.writer() {
-            let input = sender.input_sender().clone();
-            spawn_db_query(
-                db,
-                move |conn| queries::rename_playlist(conn, id, &name).is_ok(),
-                move |success| {
-                    let _ = input.send(AudioShellInput::PlaylistMutationFinished(success));
-                },
-            );
-        }
-    }
-
     /// Export with an acknowledged disk task; read failures never become an
     /// empty successful playlist, and a chosen existing document stays intact.
     pub(super) fn export_playlist(&self, id: i64) {
@@ -264,7 +318,7 @@ impl AudioShell {
     pub(super) fn import_playlist(&self, sender: &ComponentSender<Self>) {
         let input = sender.input_sender().clone();
         file_dialog::present(
-            self.window().as_ref(),
+            self.playlist_library_parent().as_ref(),
             FileRequest::open_file()
                 .titled(i18n("Import Playlist"))
                 .offering_suffixes(i18n("Playlists"), PLAYLIST_EXTENSIONS),
@@ -291,11 +345,13 @@ impl AudioShell {
         let input = sender.input_sender().clone();
         crate::settings::acknowledged_task(
             false,
-            move || import_one_playlist(&db, &path, &name, 100_000),
+            move || {
+                let mut imported = ImportedPlaylists::default();
+                import_one_playlist(&db, &path, &name, &mut imported)?;
+                Ok(imported)
+            },
             move |result| {
-                let _ = input.send(AudioShellInput::PlaylistImported(
-                    result.map_err(|e| e.to_string()),
-                ));
+                let _ = input.send(AudioShellInput::PlaylistChanged(Some(import_text(result))));
             },
         );
     }
@@ -310,36 +366,220 @@ fn imported_playlist_name(path: &Path) -> String {
     )
 }
 
+/// What an import made, and what it left out.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct ImportedPlaylists {
+    names: Vec<String>,
+    songs: usize,
+    /// What the playlists list that is not in the library.
+    left_out: ListedSongs,
+    /// Entries that name nothing the player opens.
+    skipped: usize,
+    /// A playlist listed more entries than were read.
+    truncated: bool,
+}
+
+fn import_text(result: std::io::Result<ImportedPlaylists>) -> String {
+    let imported = match result {
+        Ok(imported) => imported,
+        Err(error) => {
+            return sentences([
+                Some(i18n(
+                    "Playlist import was not fully completed. Previously confirmed imports were kept.",
+                )),
+                Some(error.to_string()),
+            ]);
+        }
+    };
+    let made = match imported.names.as_slice() {
+        [] if imported.left_out != ListedSongs::default() => {
+            return imported.left_out.nothing_to_list_text();
+        }
+        [] => i18n("No songs were found to import."),
+        [name] => saved_playlist_text(name, imported.songs),
+        names => i18n("Playlists imported: {playlists}. Songs in them: {songs}.")
+            .replace("{playlists}", &names.len().to_string())
+            .replace("{songs}", &imported.songs.to_string()),
+    };
+    sentences([
+        Some(made),
+        imported.left_out.left_out_text(),
+        left_out_notice(imported.truncated, imported.skipped),
+    ])
+}
+
+/// Which entries of a list a playlist can hold: the library's songs.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(super) struct ListedSongs {
+    /// The library's track of each song.
+    pub(super) ids: Vec<i64>,
+    /// Files the library does not hold.
+    files: usize,
+    /// Stations and episodes, which no folder brings into the library.
+    streams: usize,
+}
+
+/// Look up `paths` in the library, each once. By path: a file opened before
+/// its folder was added has no library id, and a removed record leaves one
+/// behind.
+pub(super) fn listed_songs(
+    conn: &rusqlite::Connection,
+    paths: Vec<String>,
+) -> big_media_runtime::Result<ListedSongs> {
+    let mut songs = ListedSongs::default();
+    let mut seen = std::collections::HashSet::new();
+    for path in paths {
+        if seen.contains(&path) {
+            continue;
+        }
+        match queries::get_track_by_path(conn, &path)? {
+            Some(track) => songs.ids.push(track.id),
+            None if big_media_engines::url::is_stream_uri(&path) => songs.streams += 1,
+            None => songs.files += 1,
+        }
+        seen.insert(path);
+    }
+    Ok(songs)
+}
+
+impl ListedSongs {
+    /// Why no playlist can hold any of these.
+    pub(super) fn nothing_to_list_text(&self) -> String {
+        if self.files == 0 && self.streams > 0 {
+            return i18n(
+                "No playlist was changed: playlists hold songs from the library, \
+                 not internet addresses.",
+            );
+        }
+        i18n(
+            "No playlist was changed: playlists hold only songs from the library. \
+             Add their folder in Music Folders first.",
+        )
+    }
+
+    fn left_out_text(&self) -> Option<String> {
+        let files = (self.files > 0).then(|| {
+            ni18n(
+                "{count} file is not in the library and was left out. Add its folder in Music Folders to include it.",
+                "{count} files are not in the library and were left out. Add their folders in Music Folders to include them.",
+                self.files as u64,
+            )
+            .replace("{count}", &self.files.to_string())
+        });
+        let streams = (self.streams > 0).then(|| {
+            ni18n(
+                "{count} internet address was left out.",
+                "{count} internet addresses were left out.",
+                self.streams as u64,
+            )
+            .replace("{count}", &self.streams.to_string())
+        });
+        (self.files + self.streams > 0).then(|| sentences([files, streams]))
+    }
+}
+
+/// Save the library's songs among `paths` as playlist `name`; returns what to
+/// tell the person.
+fn save_listed_songs(
+    conn: &rusqlite::Connection,
+    name: &str,
+    paths: Vec<String>,
+) -> big_media_runtime::Result<String> {
+    let songs = listed_songs(conn, paths)?;
+    if songs.ids.is_empty() {
+        return Ok(songs.nothing_to_list_text());
+    }
+    queries::create_playlist_with_tracks(conn, name, &songs.ids)?;
+    let saved = saved_playlist_text(name, songs.ids.len());
+    Ok(sentences([Some(saved), songs.left_out_text()]))
+}
+
+pub(super) fn not_changed_text() -> String {
+    i18n("The playlist could not be changed. Your previous playlist was kept.")
+}
+
+pub(super) fn not_created_text() -> String {
+    i18n("The playlist could not be created.")
+}
+
+pub(super) fn saved_playlist_text(name: &str, songs: usize) -> String {
+    ni18n(
+        "“{name}” was saved with {count} song.",
+        "“{name}” was saved with {count} songs.",
+        songs as u64,
+    )
+    .replace("{count}", &songs.to_string())
+    .replace("{name}", name)
+}
+
+/// What adding `asked` songs to playlist `name` did, `added` of them new to it.
+pub(super) fn added_to_playlist_text(name: &str, asked: usize, added: usize) -> String {
+    if added == 0 {
+        return ni18n(
+            "This song is already in “{name}”.",
+            "These songs are already in “{name}”.",
+            asked as u64,
+        )
+        .replace("{name}", name);
+    }
+    let said = ni18n(
+        "{count} song was added to “{name}”.",
+        "{count} songs were added to “{name}”.",
+        added as u64,
+    )
+    .replace("{count}", &added.to_string())
+    .replace("{name}", name);
+    let known = asked - added;
+    let known = (known > 0).then(|| {
+        ni18n(
+            "{count} song was already there.",
+            "{count} songs were already there.",
+            known as u64,
+        )
+        .replace("{count}", &known.to_string())
+    });
+    sentences([Some(said), known])
+}
+
+fn sentences<const N: usize>(parts: [Option<String>; N]) -> String {
+    parts.into_iter().flatten().collect::<Vec<_>>().join(" ")
+}
+
+/// Most library tracks one import saves.
+const MAX_IMPORTED_SONGS: usize = 100_000;
+
+/// Save the library tracks `path` lists as playlist `name`, or that name
+/// numbered when taken, and count it in `imported`.
 fn import_one_playlist(
     db: &DbHandle,
     path: &Path,
     name: &str,
-    remaining: usize,
-) -> std::io::Result<(usize, bool)> {
+    imported: &mut ImportedPlaylists,
+) -> std::io::Result<()> {
     if name.is_empty() || name.len() > 1024 || name.chars().any(char::is_control) {
         return Err(std::io::Error::other("Invalid playlist name"));
     }
     let list = crate::media::playlist::parse_playlist_file(path)?;
     let paths = list.entries;
-    if paths.len() > remaining {
+    if paths.len() > MAX_IMPORTED_SONGS - imported.songs {
         return Err(std::io::Error::other(i18n(
             "The batch import limit was reached. Split the playlists into smaller imports.",
         )));
     }
     let conn = lock_library(db)?;
-    let mut ids = Vec::new();
-    for path in paths {
-        if let Some(track) =
-            queries::get_track_by_path(&conn, &path).map_err(std::io::Error::other)?
-        {
-            ids.push(track.id);
-        }
+    let songs = listed_songs(&conn, paths).map_err(std::io::Error::other)?;
+    if !songs.ids.is_empty() {
+        let name = queries::free_playlist_name(&conn, name).map_err(std::io::Error::other)?;
+        queries::create_playlist_with_tracks(&conn, &name, &songs.ids)
+            .map_err(std::io::Error::other)?;
+        imported.names.push(name);
+        imported.songs += songs.ids.len();
     }
-    if ids.is_empty() {
-        return Ok((0, list.truncated));
-    }
-    queries::create_playlist_with_tracks(&conn, name, &ids).map_err(std::io::Error::other)?;
-    Ok((ids.len(), list.truncated))
+    imported.left_out.files += songs.files;
+    imported.left_out.streams += songs.streams;
+    imported.skipped += list.skipped;
+    imported.truncated |= list.truncated;
+    Ok(())
 }
 
 /// The library connection for playlist import and export. A short wait: a busy
@@ -416,6 +656,97 @@ mod tests {
         assert_eq!(name(b"/music/Road Trip.m3u8"), "Road Trip");
         assert_eq!(name(b"/music/Caf\xe9.m3u"), "Caf\u{fffd}");
         assert_eq!(name(b"/"), i18n("Imported"));
+    }
+
+    #[test]
+    fn import_says_what_it_left_out() {
+        let root = tempfile::tempdir().expect("scratch folder");
+        let folder = root.path();
+        let conn = rusqlite::Connection::open_in_memory().expect("in-memory library");
+        crate::db::schema::run_migrations(&conn).expect("schema");
+        let db: DbHandle = Arc::new(Mutex::new(conn));
+        let song = folder.join("in.flac");
+        for file in ["in.flac", "out.flac"] {
+            std::fs::write(folder.join(file), []).expect("song");
+        }
+        queries::insert_track(
+            &db.lock().expect("library lock"),
+            &Track::new_external_path(big_media_engines::url::path_text(&song)),
+        )
+        .expect("track");
+        let list = folder.join("Mix.m3u");
+        std::fs::write(&list, "in.flac\nout.flac\nin.flac\nfile://\n").expect("playlist");
+        let outside = folder.join("Outside.m3u");
+        std::fs::write(&outside, "out.flac\n").expect("playlist");
+
+        let mut imported = ImportedPlaylists::default();
+        for path in [&list, &list, &outside] {
+            import_one_playlist(&db, path, &imported_playlist_name(path), &mut imported)
+                .expect("import");
+        }
+
+        assert_eq!(imported.names, ["Mix", "Mix (2)"]);
+        assert_eq!((imported.songs, imported.left_out.files), (2, 3));
+        let nothing = ListedSongs::default().nothing_to_list_text();
+        assert_ne!(import_text(Ok(imported)), nothing);
+        let none = ImportedPlaylists {
+            left_out: ListedSongs {
+                files: 1,
+                ..ListedSongs::default()
+            },
+            ..ImportedPlaylists::default()
+        };
+        assert_eq!(import_text(Ok(none)), nothing);
+    }
+
+    /// Guards: regression: a playlist is saved by what the library holds, not
+    /// by the ids the queue remembers, and a station names no folder to add.
+    #[test]
+    fn songs_are_listed_by_their_file() {
+        let conn = rusqlite::Connection::open_in_memory().expect("in-memory library");
+        crate::db::schema::run_migrations(&conn).expect("schema");
+        let library_song = |path: &str| {
+            queries::insert_track(&conn, &Track::new_external_path(path)).expect("track")
+        };
+        let removed = library_song("/removed.flac");
+        queries::delete_track(&conn, removed).expect("removed record");
+        let added_later = library_song("/added-later.flac");
+        let paths = [
+            "/removed.flac",
+            "/added-later.flac",
+            "/added-later.flac",
+            "/outside.flac",
+            "https://radio.example/live",
+        ];
+        let listed = |paths: &[&str]| {
+            let paths = paths.iter().map(|path| (*path).to_owned()).collect();
+            listed_songs(&conn, paths).expect("library lookup")
+        };
+        let songs = listed(&paths);
+        assert_eq!(
+            songs,
+            ListedSongs {
+                ids: vec![added_later],
+                files: 2,
+                streams: 1,
+            }
+        );
+        let stations = listed(&paths[4..]).nothing_to_list_text();
+        assert_ne!(stations, listed(&paths[3..]).nothing_to_list_text());
+
+        let paths = paths.map(str::to_owned).to_vec();
+        save_listed_songs(&conn, "Mix", paths).expect("playlist");
+        let saved = queries::get_all_playlists(&conn).expect("playlists");
+        let tracks = queries::get_playlist_tracks(&conn, saved[0].id).expect("tracks");
+        assert_eq!(tracks.len(), 1);
+    }
+
+    #[test]
+    fn added_songs_are_told_from_known_ones() {
+        let partly = added_to_playlist_text("Mix", 5, 3);
+        assert!(partly.contains('3') && partly.contains('2'), "{partly}");
+        assert!(!added_to_playlist_text("Mix", 5, 5).contains('0'));
+        assert!(!added_to_playlist_text("Mix", 1, 0).contains('0'));
     }
 
     #[test]
