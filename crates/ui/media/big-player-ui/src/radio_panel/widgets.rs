@@ -190,6 +190,7 @@ pub(super) fn build_skeleton() -> gtk::Box {
 /// Build the toolbar (search + genre dropdown + add button).
 pub(super) fn build_toolbar() -> (gtk::Box, gtk::SearchEntry, gtk::DropDown, gtk::Button) {
     let toolbar = gtk::Box::builder()
+        .css_classes(["panel-toolbar"])
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
         .margin_start(8)

@@ -48,12 +48,14 @@ fn palette_css(settings: &Settings, color_source: &str) -> String {
     }
 }
 
-/// Icon Color, on the buttons of the player's header bars, library tabs, lyrics
+/// Icon Color, on the buttons of the player's header bars, library tabs and bars, lyrics
 /// panel, cut bar and playback bar. Icons on an accent-colored button keep the
 /// accent's contrast, and red ones keep their warning.
 const ICON_COLOR_CSS: &str = "\
 .audio-player-window headerbar button:not(.suggested-action):not(.destructive-action):not(.error) image,
 .audio-player-window .tab-btn image,
+.library-grouping-bar button:not(.suggested-action) image,
+.panel-toolbar button:not(.suggested-action) image,
 .lyrics-panel button image,
 .audio-trim-bar button:not(.suggested-action) image,
 .playback-bar button:not(.suggested-action) image {
@@ -71,7 +73,8 @@ pub(crate) const PLAYER_WINDOW_CLASS: &str = "audio-player-window";
 /// The window's background at `opacity` over what is behind it, blurred by the
 /// compositor: GTK asks for the blur behind a surface whose backdrop filter is
 /// 20 px or more. The panes on it draw no background of their own, so the
-/// window is translucent once, not once per layer.
+/// window is translucent once, not once per layer. A dialog inside it covers the
+/// panes, so it keeps the opaque colors.
 fn translucent_css(opacity: f64) -> String {
     let percent = (opacity.clamp(MIN_TRANSLUCENT_OPACITY, 1.0) * 100.0).round();
     format!(
@@ -86,6 +89,16 @@ fn translucent_css(opacity: f64) -> String {
   --secondary-sidebar-backdrop-color: color-mix(in srgb, @window_fg_color 4%, transparent);
 }}
 window.{PLAYER_WINDOW_CLASS}.background {{ backdrop-filter: blur(24px); }}
+window.{PLAYER_WINDOW_CLASS} :is(floating-sheet, bottom-sheet) > sheet {{
+  --window-bg-color: @window_bg_color;
+  --view-bg-color: @view_bg_color;
+  --headerbar-bg-color: @headerbar_bg_color;
+  --headerbar-backdrop-color: @headerbar_backdrop_color;
+  --sidebar-bg-color: @sidebar_bg_color;
+  --sidebar-backdrop-color: @sidebar_backdrop_color;
+  --secondary-sidebar-bg-color: @secondary_sidebar_bg_color;
+  --secondary-sidebar-backdrop-color: @secondary_sidebar_backdrop_color;
+}}
 "
     )
 }

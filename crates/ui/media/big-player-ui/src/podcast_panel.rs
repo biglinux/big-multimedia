@@ -162,6 +162,7 @@ impl Component for PodcastPanel {
         });
 
         let toolbar = gtk::Box::builder()
+            .css_classes(["panel-toolbar"])
             .orientation(gtk::Orientation::Horizontal)
             .spacing(4)
             .margin_start(8)
