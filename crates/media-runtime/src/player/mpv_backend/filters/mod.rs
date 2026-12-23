@@ -8,4 +8,5 @@ mod music;
 
 pub use chain::build_audio_filter_chain;
 #[cfg(feature = "video")]
-pub(super) use control::software_hwdec;
+pub(super) use control::{order_video_filters, software_hwdec};
+pub use control::{vf_entries, vf_label};

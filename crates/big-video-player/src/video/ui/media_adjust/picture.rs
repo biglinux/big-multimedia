@@ -142,9 +142,7 @@ pub(crate) fn build_picture_section(
 /// Warm to cool: the one color control mpv has no GPU property for, so it is
 /// a software filter, on only away from normal.
 fn temperature_row(mpv: &Arc<MpvBackend>) -> LevelRow {
-    use crate::video::ui::filters::{
-        TEMPERATURE_VF_LABEL, colortemp_vf, temperature_kelvin, temperature_position,
-    };
+    use crate::video::ui::filters::{colortemp_vf, temperature_kelvin, temperature_position};
     let row = LevelRow::new(LevelSpec {
         title: i18n("Color Temperature"),
         subtitle: Some(i18n("Uses more processing power while on")),
@@ -156,10 +154,10 @@ fn temperature_row(mpv: &Arc<MpvBackend>) -> LevelRow {
     let mpv = Arc::clone(mpv);
     connect_debounced_adjustment(&row.adjustment, SLIDER_DEBOUNCE, move |position| {
         if position.round() == 0.0 {
-            mpv.vf_remove(TEMPERATURE_VF_LABEL);
+            mpv.vf_remove(MpvBackend::TEMPERATURE_VF_LABEL);
         } else {
             mpv.vf_append(
-                TEMPERATURE_VF_LABEL,
+                MpvBackend::TEMPERATURE_VF_LABEL,
                 &colortemp_vf(temperature_kelvin(position)),
             );
         }

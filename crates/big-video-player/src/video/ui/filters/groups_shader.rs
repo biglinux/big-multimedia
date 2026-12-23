@@ -66,11 +66,17 @@ pub(super) fn build_sharpness_row(mpv: &Arc<MpvBackend>) -> adw::ExpanderRow {
     expander
 }
 
-/// The page's GPU effects that are on, as Big Video Converter names them in
-/// a job: smooth gradients first, as mpv debands the source, and sharpness
-/// last, as mpv sharpens after scaling.
-pub(crate) fn job_shader_effects(mpv: &MpvBackend) -> (Option<JobEffect>, Option<JobEffect>) {
-    let deband = mpv.deband().then_some(JobEffect {
+/// The page's GPU effects the person turned on, as Big Video Converter names
+/// them in a job: smooth gradients first, as mpv debands the source, and
+/// sharpness last, as mpv sharpens after scaling. The deband `profile`, the
+/// saved picture quality, brings is no change to the video: sent, it would
+/// make the converter remake one it could copy.
+pub(crate) fn job_shader_effects(
+    mpv: &MpvBackend,
+    profile: &str,
+) -> (Option<JobEffect>, Option<JobEffect>) {
+    let chosen = mpv.deband() && !MpvBackend::profile_debands(profile);
+    let deband = chosen.then_some(JobEffect {
         id: "smooth_gradients",
         level: None,
     });
@@ -353,6 +359,20 @@ pub(crate) fn apply_saved_enhancement(mpv: &MpvBackend, settings: &Settings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn job_leaves_out_the_profile_deband() {
+        let (sender, _events) = async_channel::unbounded();
+        let mpv = MpvBackend::new_audio_only_with_output(sender, "").unwrap();
+        mpv.set_deband(true);
+        assert!(job_shader_effects(&mpv, "high-quality").0.is_none());
+        assert_eq!(
+            job_shader_effects(&mpv, "balanced")
+                .0
+                .map(|effect| effect.id),
+            Some("smooth_gradients")
+        );
+    }
 
     /// Factors from each shader's `WHEN` line: FSR acts above 1× in area,
     /// RAVU above √2 per side, Anime4K above 1.2 per side.

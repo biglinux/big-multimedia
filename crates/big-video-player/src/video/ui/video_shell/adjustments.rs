@@ -7,6 +7,7 @@
 //! list is re-read from it whenever the controls appear or a dialog closes.
 
 use super::*;
+use crate::player::mpv_backend::filters::{vf_entries, vf_label};
 use crate::video::ui::media_adjust::{CropMargins, source_color_names};
 
 /// `vf` labels that are no effect of their own: flip, source colors and
@@ -15,7 +16,7 @@ const OWNED_VF_LABELS: [&str; 4] = [
     MpvBackend::FLIP_VF_LABEL,
     MpvBackend::SOURCE_COLORS_VF_LABEL,
     MpvBackend::YUV_OUT_VF_LABEL,
-    crate::video::ui::filters::TEMPERATURE_VF_LABEL,
+    MpvBackend::TEMPERATURE_VF_LABEL,
 ];
 
 /// One change from normal, holding the value it replaced so undoing the
@@ -87,9 +88,9 @@ pub(super) fn detect(
         found.push(Adjustment::Picture(picture));
     }
     let vf = mpv.get_vf();
-    if let Some(entry) = crate::video::ui::filters::vf_entries(&vf)
+    if let Some(entry) = vf_entries(&vf)
         .into_iter()
-        .find(|entry| vf_label(entry) == Some(crate::video::ui::filters::TEMPERATURE_VF_LABEL))
+        .find(|entry| vf_label(entry) == Some(MpvBackend::TEMPERATURE_VF_LABEL))
     {
         found.push(Adjustment::Temperature(entry.to_owned()));
     }
@@ -144,7 +145,7 @@ pub(super) fn detect(
     if deband != profile_debands(settings) {
         found.push(Adjustment::SmoothGradients(deband));
     }
-    let effects: Vec<String> = crate::video::ui::filters::vf_entries(&vf)
+    let effects: Vec<String> = vf_entries(&vf)
         .into_iter()
         .filter(|entry| vf_label(entry).is_some_and(|label| !OWNED_VF_LABELS.contains(&label)))
         .map(str::to_owned)
@@ -178,10 +179,6 @@ pub(super) fn player_only_sound(noise_reduced: bool, evened: bool, volume: f64) 
 
 fn profile_debands(settings: &Settings) -> bool {
     MpvBackend::profile_debands(&settings.get_string(keys::RENDER_PROFILE))
-}
-
-fn vf_label(entry: &str) -> Option<&str> {
-    entry.strip_prefix('@')?.split(':').next()
 }
 
 fn seconds(value: f64) -> String {
@@ -344,7 +341,7 @@ impl Adjustment {
             }
             Self::Temperature(entry) => {
                 if normal {
-                    mpv.vf_remove(crate::video::ui::filters::TEMPERATURE_VF_LABEL);
+                    mpv.vf_remove(MpvBackend::TEMPERATURE_VF_LABEL);
                 } else {
                     mpv.vf_add_entry(entry);
                 }
@@ -471,8 +468,7 @@ impl VideoShell {
 
 #[cfg(test)]
 mod tests {
-    use super::{Adjustment, MpvBackend, player_only_sound, vf_label};
-    use crate::video::ui::filters::vf_entries;
+    use super::{Adjustment, MpvBackend, player_only_sound, vf_entries, vf_label};
 
     /// Below the 6500 K daylight white is warmer, above it cooler.
     #[test]

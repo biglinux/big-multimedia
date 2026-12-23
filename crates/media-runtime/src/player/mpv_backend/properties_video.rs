@@ -206,6 +206,7 @@ impl MpvBackend {
             let _ = m.command("vf", &["remove", &format!("@{label}")]);
             if !format.is_empty() {
                 let _ = m.command("vf", &["add", &format!("@{label}:{format}")]);
+                super::filters::order_video_filters(m);
             }
         });
     }

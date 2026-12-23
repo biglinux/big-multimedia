@@ -345,6 +345,10 @@ impl VideoShell {
         })
     }
 
+    fn render_profile(&self) -> String {
+        self.settings.get_string(keys::RENDER_PROFILE)
+    }
+
     fn seek_edit(&self, time: f64) {
         if let Some(mpv) = self.mpv.borrow().as_ref() {
             mpv.seek_absolute(time);
@@ -455,7 +459,7 @@ impl VideoShell {
         job.adjust = job_adjust(
             &self.player_changes(),
             (colors != "auto").then_some(colors),
-            crate::video::ui::filters::job_shader_effects(&mpv),
+            crate::video::ui::filters::job_shader_effects(&mpv, &self.render_profile()),
             self.edit.stabilize.get(),
         );
         // The answer can come when the converter closes, long after this
@@ -745,7 +749,8 @@ impl VideoShell {
             player_only_sound: self.player_only_sound(),
             stabilize: self.edit.stabilize.get(),
             shader_effects: self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
-                let (deband, sharpness) = crate::video::ui::filters::job_shader_effects(mpv);
+                let (deband, sharpness) =
+                    crate::video::ui::filters::job_shader_effects(mpv, &self.render_profile());
                 let deband = deband.map(|_| i18n("Smooth Gradients"));
                 let sharpness = sharpness.map(|_| i18n("Sharpness"));
                 deband.into_iter().chain(sharpness).collect()

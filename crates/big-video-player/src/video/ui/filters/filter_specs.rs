@@ -3,8 +3,8 @@
 //! parsing of mpv's `vf` property back into entries. Keeping it here lets the
 //! dialog stay a thin widget layer, tested without a running mpv backend.
 
-/// The `vf` label of the color temperature the picture page sets.
-pub(crate) const TEMPERATURE_VF_LABEL: &str = "colortemp";
+use crate::player::mpv_backend::MpvBackend;
+use crate::player::mpv_backend::filters::vf_entries;
 
 /// Kelvin per step of the picture page's temperature slider, whose 0 is
 /// 6500 K (daylight, no change) and whose ends are 3000 K and 10000 K.
@@ -20,7 +20,7 @@ pub(crate) fn temperature_kelvin(position: f64) -> f64 {
 /// The slider position of the `colortemp` entry in mpv's `vf`; 0 when off.
 #[must_use]
 pub(crate) fn temperature_position(vf: &str) -> f64 {
-    active_vf_graph(vf, TEMPERATURE_VF_LABEL)
+    active_vf_graph(vf, MpvBackend::TEMPERATURE_VF_LABEL)
         .and_then(|graph| vf_graph_number(&graph, "temperature"))
         .map_or(0.0, |kelvin| {
             ((kelvin - NEUTRAL_KELVIN) / KELVIN_PER_STEP).clamp(-100.0, 100.0)
@@ -96,42 +96,6 @@ pub(super) fn hqdn3d_vf(strength: f64) -> String {
 pub(super) fn pixelize_vf(block: f64) -> String {
     let block = block as i32;
     format!("pixelize=width={block}:height={block}")
-}
-
-/// mpv's `vf` property split into its entries. A graph comes either as
-/// `%N%` followed by N bytes taken as they are, or in balanced brackets that
-/// quote everything inside them; a comma inside either belongs to the graph.
-pub(crate) fn vf_entries(vf: &str) -> Vec<&str> {
-    let bytes = vf.as_bytes();
-    let (mut entries, mut start, mut depth, mut i) = (Vec::new(), 0, 0_usize, 0);
-    while i < bytes.len() {
-        match bytes[i] {
-            b'%' if depth == 0 => {
-                let digits = bytes[i + 1..]
-                    .iter()
-                    .take_while(|b| b.is_ascii_digit())
-                    .count();
-                let close = i + 1 + digits;
-                if digits > 0 && bytes.get(close) == Some(&b'%') {
-                    let length: usize = vf[i + 1..close].parse().unwrap_or(0);
-                    i = (close + 1).saturating_add(length).min(bytes.len());
-                    continue;
-                }
-            }
-            b'[' => depth += 1,
-            b']' => depth = depth.saturating_sub(1),
-            b',' if depth == 0 => {
-                entries.push(&vf[start..i]);
-                start = i + 1;
-            }
-            _ => {}
-        }
-        i += 1;
-    }
-    if start < vf.len() {
-        entries.push(&vf[start..]);
-    }
-    entries
 }
 
 /// The lavfi graph of the `@label` entry of mpv's `vf` property, which mpv
@@ -301,7 +265,7 @@ mod tests {
             ",,",
         ];
         for vf in hostile {
-            vf_entries(vf);
+            let _ = vf_entries(vf);
         }
         let alphabet = ['%', '1', '8', '[', ']', ',', 'é', '日', '@', ':'];
         let mut rng = Rng(0x2545_f491_4f6c_dd1d);

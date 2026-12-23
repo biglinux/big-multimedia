@@ -27,6 +27,8 @@ impl MpvBackend {
     /// The `vf` label of the format filter kept last while another software
     /// effect runs, so saturation and hue still reach the picture.
     pub const YUV_OUT_VF_LABEL: &str = "big-yuv-out";
+    /// The `vf` label of the color temperature the picture page sets.
+    pub const TEMPERATURE_VF_LABEL: &str = "colortemp";
 
     pub fn vf_append(&self, label: &str, filter: &str) {
         self.update_video_filters("add", &format!("@{label}:lavfi=[{filter}]"));
@@ -67,7 +69,7 @@ impl MpvBackend {
             }
             let result = mpv.command("vf", &[operation, value]);
             debug!("[VF] {operation}: {result:?}");
-            keep_yuv_out_last(mpv);
+            order_video_filters(mpv);
             // The source-colors format filter needs no CPU frames, so only
             // a remaining lavfi filter keeps the copying decoder.
             let empty = mpv
@@ -82,28 +84,77 @@ impl MpvBackend {
     }
 }
 
-/// Puts the [`MpvBackend::YUV_OUT_VF_LABEL`] filter last while another lavfi
-/// filter runs, and takes it out once none does.
-fn keep_yuv_out_last(mpv: &MpvClient) {
+/// mpv's `vf` property split into its entries. A graph comes either as
+/// `%N%` followed by N bytes taken as they are, or in balanced brackets that
+/// quote everything inside them; a comma inside either belongs to the graph.
+#[must_use]
+pub fn vf_entries(vf: &str) -> Vec<&str> {
+    let bytes = vf.as_bytes();
+    let (mut entries, mut start, mut depth, mut i) = (Vec::new(), 0, 0_usize, 0);
+    while i < bytes.len() {
+        match bytes[i] {
+            b'%' if depth == 0 => {
+                let digits = bytes[i + 1..]
+                    .iter()
+                    .take_while(|b| b.is_ascii_digit())
+                    .count();
+                let close = i + 1 + digits;
+                if digits > 0 && bytes.get(close) == Some(&b'%') {
+                    let length: usize = vf[i + 1..close].parse().unwrap_or(0);
+                    i = (close + 1).saturating_add(length).min(bytes.len());
+                    continue;
+                }
+            }
+            b'[' => depth += 1,
+            b']' => depth = depth.saturating_sub(1),
+            b',' if depth == 0 => {
+                entries.push(&vf[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    if start < vf.len() {
+        entries.push(&vf[start..]);
+    }
+    entries
+}
+
+/// The label of one entry of mpv's `vf`, `None` when it has none.
+#[must_use]
+pub fn vf_label(entry: &str) -> Option<&str> {
+    entry.strip_prefix('@')?.split(':').next()
+}
+
+/// Puts the filters in the order Big Video Converter runs them (source colors,
+/// effects as they were turned on, temperature, flip), so a saved video looks
+/// as it does here, with the [`MpvBackend::YUV_OUT_VF_LABEL`] filter last while
+/// another lavfi filter runs.
+pub(in crate::player::mpv_backend) fn order_video_filters(mpv: &MpvClient) {
     let Ok(vf) = mpv.get_property::<String>("vf") else {
         return;
     };
-    let label = MpvBackend::YUV_OUT_VF_LABEL;
-    let present = vf.contains(&format!("@{label}:"));
-    let others = vf.matches("lavfi").count() > usize::from(present);
-    // Every entry the player adds carries a label, so the last `@` opens the
-    // last entry.
-    let last = vf
-        .rsplit_once('@')
-        .is_some_and(|(_, entry)| entry.starts_with(&format!("{label}:")));
-    if present && !(others && last) {
-        let result = mpv.command("vf", &["remove", &format!("@{label}")]);
-        debug!("[VF] remove {label}: {result:?}");
+    let entries = vf_entries(&vf);
+    let new_yuv = format!(
+        "@{}:lavfi=[format=pix_fmts={YUV_OUT_FORMATS}]",
+        MpvBackend::YUV_OUT_VF_LABEL
+    );
+    let (yuv, mut ordered): (Vec<&str>, Vec<&str>) = entries
+        .iter()
+        .partition(|entry| vf_label(entry) == Some(MpvBackend::YUV_OUT_VF_LABEL));
+    ordered.sort_by_key(|entry| match vf_label(entry) {
+        Some(MpvBackend::SOURCE_COLORS_VF_LABEL) => 0,
+        Some(MpvBackend::TEMPERATURE_VF_LABEL) => 2,
+        Some(MpvBackend::FLIP_VF_LABEL) => 3,
+        _ => 1,
+    });
+    if ordered.iter().any(|entry| entry.contains("lavfi")) {
+        ordered.push(yuv.first().copied().unwrap_or(&new_yuv));
     }
-    if others && !last {
-        let entry = format!("@{label}:lavfi=[format=pix_fmts={YUV_OUT_FORMATS}]");
-        let result = mpv.command("vf", &["add", &entry]);
-        debug!("[VF] add {label}: {result:?}");
+    if ordered != entries {
+        let result = mpv.command("vf", &["set", &ordered.join(",")]);
+        debug!("[VF] set {ordered:?}: {result:?}");
     }
 }
 
@@ -111,7 +162,7 @@ fn keep_yuv_out_last(mpv: &MpvClient) {
 #[cfg(test)]
 #[cfg(all(not(miri), feature = "video"))]
 mod tests {
-    use super::MpvBackend;
+    use super::{MpvBackend, vf_entries, vf_label};
 
     #[test]
     fn yuv_filter_follows_effects() {
@@ -126,5 +177,33 @@ mod tests {
         backend.vf_remove("warm");
         backend.set_video_flip(false, false);
         assert_eq!(backend.get_vf(), "");
+    }
+
+    /// Oracle: the order Big Video Converter's `docs/player-job.md` gives.
+    #[test]
+    fn filters_run_in_the_converter_order() {
+        let (sender, _events) = async_channel::unbounded();
+        let backend = MpvBackend::new_audio_only_with_output(sender, "").unwrap();
+        backend.set_video_flip(true, false);
+        backend.vf_append(
+            MpvBackend::TEMPERATURE_VF_LABEL,
+            "colortemperature=temperature=3000",
+        );
+        backend.vf_append("vignette", "vignette");
+        backend.vf_append("monochrome", "monochrome");
+        backend.set_source_colors("sdr");
+        let vf = backend.get_vf();
+        let labels: Vec<_> = vf_entries(&vf).into_iter().filter_map(vf_label).collect();
+        assert_eq!(
+            labels,
+            [
+                MpvBackend::SOURCE_COLORS_VF_LABEL,
+                "vignette",
+                "monochrome",
+                MpvBackend::TEMPERATURE_VF_LABEL,
+                MpvBackend::FLIP_VF_LABEL,
+                MpvBackend::YUV_OUT_VF_LABEL,
+            ]
+        );
     }
 }
