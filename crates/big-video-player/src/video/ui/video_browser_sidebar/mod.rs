@@ -222,6 +222,8 @@ pub(crate) struct BrowserState {
     scanned: RefCell<library::Scans>,
     /// How many videos each place holds, once the daemon counted them.
     counts: RefCell<std::collections::HashMap<String, usize>>,
+    /// Files mode: how many videos the open folder shows.
+    count_label: RefCell<Option<glib::WeakRef<gtk::Label>>>,
     /// Playlist mode: the count, total length and end time over the list.
     summary: RefCell<Option<glib::WeakRef<gtk::Label>>>,
     /// Length of each queued video once probed, for the summary.
@@ -407,6 +409,32 @@ impl BrowserState {
         if let Some(filter) = self.filter.borrow().as_ref() {
             filter.changed(gtk::FilterChange::Different);
         }
+        if self.mode.get() == SidebarMode::Files {
+            self.show_matches();
+        }
+    }
+
+    /// Say over the open folder how many of its videos the search left, or
+    /// that nothing in it matches.
+    fn show_matches(&self) {
+        let label = (self.count_label.borrow().as_ref()).and_then(glib::WeakRef::upgrade);
+        let view = (self.view.borrow().as_ref()).and_then(glib::WeakRef::upgrade);
+        let (Some(label), Some(view)) = (label, view) else {
+            return;
+        };
+        if self.search_text.borrow().is_empty() {
+            label.set_label(&chrome::folder_count_text(
+                self,
+                self.entries.borrow().len(),
+            ));
+            return;
+        }
+        let (videos, rows) = views::shown_counts(&view);
+        label.set_label(&if rows == 0 {
+            i18n("Nothing in this folder has that name")
+        } else {
+            video_count_text(videos)
+        });
     }
 
     /// Clear and rebuild the sidebar: shared chrome (header + mode switcher),
@@ -711,6 +739,7 @@ impl Component for VideoBrowserSidebar {
             customizing: Cell::new(false),
             scanned: RefCell::default(),
             counts: RefCell::default(),
+            count_label: RefCell::new(None),
             summary: RefCell::new(None),
             lengths: RefCell::default(),
             position: Cell::new(0.0),

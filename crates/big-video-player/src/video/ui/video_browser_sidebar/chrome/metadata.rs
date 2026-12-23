@@ -145,18 +145,12 @@ pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
         .margin_bottom(4)
         .build();
 
-    let count_text = if let Some(error) = state.unreadable.get() {
-        big_player_ui::media_list::unreadable_folder_text(error)
-    } else if count == 0 {
-        i18n("No videos in this folder")
-    } else {
-        super::super::video_count_text(count)
-    };
-    let count_label = caption_label(&count_text);
+    let count_label = caption_label(&folder_count_text(state, count));
     count_label.set_wrap(true);
     count_label.set_xalign(0.0);
     count_label.set_halign(gtk::Align::Start);
     row.append(&count_label);
+    state.count_label.replace(Some(count_label.downgrade()));
 
     if let Some(total) = state.truncated_total.get() {
         let warn = gtk::Label::builder()
@@ -173,6 +167,17 @@ pub(crate) fn build_count_summary(state: &Rc<BrowserState>, count: usize) {
 
     if let Some(panel) = state.container() {
         panel.append(&row);
+    }
+}
+
+/// How many videos the open folder has, or why there is none.
+pub(crate) fn folder_count_text(state: &BrowserState, count: usize) -> String {
+    if let Some(error) = state.unreadable.get() {
+        big_player_ui::media_list::unreadable_folder_text(error)
+    } else if count == 0 {
+        i18n("No videos in this folder")
+    } else {
+        super::super::video_count_text(count)
     }
 }
 

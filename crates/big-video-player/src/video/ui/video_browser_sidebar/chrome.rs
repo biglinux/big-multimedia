@@ -14,4 +14,6 @@ pub(super) use context_menu::{remove_from_queue, show_row_context_menu};
 pub(super) use empty_state::{build_playlist_empty_state, build_reorder_hint};
 pub(super) use header::build_header;
 pub(super) use keyboard::add_key_controller;
-pub(super) use metadata::{build_breadcrumb, build_chips, build_count_summary, build_search};
+pub(super) use metadata::{
+    build_breadcrumb, build_chips, build_count_summary, build_search, folder_count_text,
+};
