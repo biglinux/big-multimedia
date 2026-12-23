@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:26-0300\n"
+"POT-Creation-Date: 2026-12-23 12:45-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -441,6 +441,7 @@ msgid "Delete"
 msgstr "Excluir"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -612,6 +613,15 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid ""
+"Could not play “{file}”: the file was moved or deleted, or its drive is not "
+"connected."
+msgstr ""
+"Não foi possível reproduzir “{file}”: o arquivo foi movido ou excluído, ou o "
+"disco dele não está conectado."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#, rust-format
+msgid ""
 "The playback engine could not start: {error}. Update or reinstall the mpv "
 "package, then reopen the player."
 msgstr ""
@@ -718,12 +728,6 @@ msgstr[0] "Não foi possível excluir “{name}”. Confira as permissões da pa
 msgstr[1] ""
 "Não foi possível excluir {count} arquivos, como “{name}”. Confira as "
 "permissões das pastas."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-msgid "The library could not be read, so lyrics were not searched online."
-msgstr ""
-"Não foi possível ler a biblioteca, então as letras não foram buscadas na "
-"internet."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1015,6 +1019,23 @@ msgstr ""
 msgid "Retry Saving"
 msgstr "Tentar salvar de novo"
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid "Start a new queue?"
+msgstr "Começar uma nova fila?"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid ""
+"The queue saved before still cannot be read. Starting a new one deletes it "
+"and saves the songs queued now. Music files, playlists and ratings stay."
+msgstr ""
+"A fila salva antes continua ilegível. Começar uma nova apaga a antiga e "
+"salva as músicas que estão na fila agora. Os arquivos de música, as listas e "
+"as avaliações permanecem."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid "Start New Queue"
+msgstr "Começar nova fila"
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The folder could not be added. Try again."
 msgstr "Não foi possível adicionar a pasta. Tente de novo."
@@ -1132,20 +1153,20 @@ msgid "The TV's track is no longer in the queue."
 msgstr "A faixa da TV não está mais na fila."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"The library could not be read. Previous results were kept; try searching "
-"again."
-msgstr ""
-"Não foi possível ler a biblioteca. Os resultados anteriores foram mantidos; "
-"tente pesquisar de novo."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr "Não foi possível abrir as playlists. Tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "This playlist has no songs yet."
 msgstr "Esta playlist ainda não tem músicas."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid ""
+"The library could not be read. Previous results were kept; try searching "
+"again."
+msgstr ""
+"Não foi possível ler a biblioteca. Os resultados anteriores foram mantidos; "
+"tente pesquisar de novo."
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
@@ -1384,6 +1405,10 @@ msgstr "Pesquisar no MusicBrainz"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Searching…"
 msgstr "Pesquisando…"
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "MusicBrainz could not be reached. Try Again"
+msgstr "Não foi possível acessar o MusicBrainz. Tentar novamente"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -5736,6 +5761,14 @@ msgstr ""
 "nas Configurações e abra o reprodutor de novo."
 
 #: crates/media-runtime/src/settings/messages.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders to forget its songs"
+msgstr ""
+"A pasta de músicas dela não está conectada; reconecte o disco ou remova a "
+"pasta em Pastas de música para esquecer as músicas"
+
+#: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
 msgstr ""
 "Não foi possível verificar o acesso — confira as permissões antes de revisar"
@@ -6249,7 +6282,8 @@ msgstr "Não há mais espaço para salvar este arquivo."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The file could not be saved in this folder. Check its permissions."
-msgstr "O arquivo não pôde ser salvo nesta pasta. Verifique as permissões dela."
+msgstr ""
+"O arquivo não pôde ser salvo nesta pasta. Verifique as permissões dela."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -6844,6 +6878,11 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "The library could not be read, so lyrics were not searched online."
+#~ msgstr ""
+#~ "Não foi possível ler a biblioteca, então as letras não foram buscadas na "
+#~ "internet."
 
 #~ msgid "Home folder"
 #~ msgstr "Meus arquivos"

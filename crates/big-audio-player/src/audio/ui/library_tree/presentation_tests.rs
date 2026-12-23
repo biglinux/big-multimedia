@@ -11,7 +11,7 @@ fn row_presentation_makes_dividers_inert_headings() {
     assert_eq!(presentation.label, "B");
     assert!(presentation.is_heading);
     assert!(!presentation.is_file_leaf);
-    assert!(!presentation.show_tracks_button);
+    assert!(!presentation.add_button);
     assert_eq!(presentation.track_count_label, None);
     assert_eq!(presentation.avatar, None);
 }
@@ -29,7 +29,7 @@ fn file_leaves_use_leaf_binder() {
     assert_eq!(presentation.label, "Song");
     assert_eq!(presentation.icon_name, "audio-x-generic-symbolic");
     assert!(presentation.is_file_leaf);
-    assert!(!presentation.show_tracks_button);
+    assert!(!presentation.add_button);
 }
 
 #[cfg(not(miri))]
@@ -42,7 +42,7 @@ fn groups_show_count_badge_and_icon() {
     assert_eq!(presentation.icon_name, "avatar-default-symbolic");
     assert_eq!(presentation.track_count_label, Some("7".to_string()));
     assert_eq!(presentation.avatar, None);
-    assert!(presentation.show_tracks_button);
+    assert!(presentation.add_button);
 
     let empty_genre_node = BrowserNode::genre("Ambient", 0);
     let empty_genre_presentation = library_tree_row_presentation(&empty_genre_node);

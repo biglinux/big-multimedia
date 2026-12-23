@@ -61,7 +61,7 @@ impl AudioShell {
 
     /// Show `text` on the playback bar's status line; empty clears it.
     pub(super) fn set_bar_status(&self, text: String) {
-        self.bar_status_shown.set(!text.is_empty());
+        self.bar_status.replace(text.clone());
         self.playback_bar
             .emit(AudioPlaybackBarInput::SetStatus(text));
     }
@@ -233,13 +233,13 @@ impl AudioShell {
         };
         let labels = BigMediaFileMetadataDialogLabels::translated(i18n);
         let mut spec = BigMediaFileMetadataDialogSpec::new(
-            // The query of a stream's address may be its login.
-            big_media_engines::url::media_path(if is_stream_uri(&track.file_path) {
-                track.file_path.split(['?', '#']).next().unwrap_or_default()
+            // A stream's address may hold a login, and its query be one.
+            if is_stream_uri(&track.file_path) {
+                let address = track.file_path.split(['?', '#']).next().unwrap_or_default();
+                big_media_engines::url::redact_url(address).into()
             } else {
-                &track.file_path
-            })
-            .into_owned(),
+                big_media_engines::url::media_path(&track.file_path).into_owned()
+            },
             labels,
         )
         .duration_secs(track.duration_secs);

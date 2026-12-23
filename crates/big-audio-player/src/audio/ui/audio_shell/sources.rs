@@ -116,6 +116,7 @@ impl AudioShell {
             .as_ref()
             .is_some_and(|active| Arc::ptr_eq(active, control));
         self.apply_file_tags(control.take_retagged(), sender);
+        self.find_imported_songs(sender);
         self.rebuild_library_tree(sender);
         // An import changes which tracks a playlist can offer, so the open
         // dialog goes stale exactly as it does after a folder's removal.

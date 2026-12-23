@@ -19,7 +19,7 @@ use big_gtk_kit::tooltip;
 use big_media_widgets::input::dropdown_row::{BigDropdownRow, BigDropdownRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_media_widgets::list::bounded_list_box::{
-    BigBoundedListBox, BigBoundedListBoxSpec, clear_list_box_rows,
+    BigBoundedListBox, BigBoundedListBoxSpec, FocusedRow, clear_list_box_rows,
 };
 use big_media_widgets::list::detail_row::{BigDetailRow, BigDetailRowSpec};
 use big_media_widgets::list::editable_action_row::{
@@ -121,6 +121,7 @@ fn rebuild_list(
     note: &gtk::Label,
     sender: &ComponentSender<VideoIptvBrowser>,
 ) {
+    let focused = FocusedRow::of(list);
     clear_list_box_rows(list);
 
     let providers = store.borrow().providers.clone();
@@ -183,6 +184,9 @@ fn rebuild_list(
         });
 
         list.append(&row);
+    }
+    if let Some(focused) = focused {
+        focused.restore(list);
     }
 }
 
@@ -350,10 +354,11 @@ where
             return;
         }
         if provider.plaintext_secret().is_none() {
-            on_save(provider);
+            // Closed first, so the focus is back in the list that saving fills.
             if let Some(f) = form_weak.upgrade() {
                 f.close();
             }
+            on_save(provider);
             return;
         }
         button.set_sensitive(false);
@@ -389,10 +394,10 @@ where
                 }
                 let problem = match result {
                     Ok(provider) => {
-                        on_save(provider);
                         if let Some(f) = form.upgrade() {
                             f.close();
                         }
+                        on_save(provider);
                         return;
                     }
                     Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => i18n(

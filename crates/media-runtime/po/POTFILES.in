@@ -19,6 +19,7 @@ crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 crates/big-audio-player/src/audio/ui/audio_shell/tv.rs

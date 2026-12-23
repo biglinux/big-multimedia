@@ -165,6 +165,9 @@ impl Column {
 /// The entry of the saved layout that names the hidden columns; no column's key.
 const HIDDEN_COLUMNS: &str = "hidden";
 
+/// The space on each side of a cell's words.
+const CELL_PADDING: i32 = 12;
+
 /// The queue's columns: which, in what order, how wide, sorted by which.
 #[derive(Clone, Debug)]
 pub(super) struct Columns {
@@ -217,7 +220,11 @@ impl Columns {
 
     pub(super) fn resize(&mut self, column: Column, width: i32) {
         if let Some(slot) = self.widths.get_mut(column.id() as usize) {
-            *slot = width.clamp(24, 800);
+            // Title takes what the others leave, so a width of its own would
+            // only push them out of a narrower window.
+            if column != Column::Title {
+                *slot = width.clamp(24, 800);
+            }
         }
     }
 
@@ -313,13 +320,14 @@ impl Columns {
         self.order = named;
     }
 
-    /// The view's shape for these columns.
-    pub(super) fn geometry(&self) -> Geometry {
+    /// The view's shape for these columns. Duration is never narrower than
+    /// `longest_time`, the width of an hours-long one's words.
+    pub(super) fn geometry(&self, longest_time: i32) -> Geometry {
         let mut geometry = Geometry::rows(0);
         // 48 px from one row to the next: a long list of short rows is hard
         // to follow across its columns.
         geometry.margin = (2, 6);
-        geometry.padding = 12;
+        geometry.padding = CELL_PADDING;
         geometry.columns = self
             .order
             .iter()
@@ -334,7 +342,12 @@ impl Columns {
                     Column::Action => ColumnShows::Button("edit-delete-symbolic"),
                     other => ColumnShows::Cell(other.id() as usize),
                 },
-                width: self.widths[column.id() as usize],
+                width: match column {
+                    Column::Duration => {
+                        self.widths[column.id() as usize].max(longest_time + 2 * CELL_PADDING)
+                    }
+                    other => self.widths[other.id() as usize],
+                },
                 expand: column == Column::Title,
                 xalign: column.xalign(),
                 sort: self
@@ -493,7 +506,8 @@ impl TrackList {
     ) -> Self {
         let columns = Rc::new(RefCell::new(columns));
         let presenter = Rc::new(TrackPresenter { behavior });
-        let view = ItemView::new(presenter, columns.borrow().geometry());
+        let view = ItemView::new(presenter, columns.borrow().geometry(0));
+        show_columns(&view, &columns.borrow());
         view.set_stripes(true);
         view.set_vexpand(true);
         view.set_enable_rubberband(false);
@@ -517,18 +531,22 @@ impl TrackList {
             let sorted =
                 Column::from_id(id).and_then(|column| columns.borrow_mut().sort_by(column));
             if let (Some((column, way)), Some(view)) = (sorted, view.upgrade()) {
-                view.set_geometry(columns.borrow().geometry());
+                show_columns(&view, &columns.borrow());
                 event(ListEvent::Sorted(column, way));
             }
         });
         let (columns, applying) = (Rc::clone(&self.columns), Rc::clone(&self.applying));
+        let view = self.view.downgrade();
         let event = Rc::clone(&on_event);
         self.header.connect_column_resized(move |_, id, width| {
             let Some(column) = Column::from_id(id) else {
                 return;
             };
             columns.borrow_mut().resize(column, width);
-            if !applying.get() {
+            if let Some(view) = view.upgrade()
+                && !applying.get()
+            {
+                show_columns(&view, &columns.borrow());
                 save_layout(&columns, &*event);
             }
         });
@@ -537,7 +555,7 @@ impl TrackList {
         self.header.connect_column_moved(move |_, id, to| {
             if let (Some(column), Some(view)) = (Column::from_id(id), view.upgrade()) {
                 columns.borrow_mut().reorder(column, to);
-                view.set_geometry(columns.borrow().geometry());
+                show_columns(&view, &columns.borrow());
                 save_layout(&columns, &*event);
             }
         });
@@ -567,7 +585,7 @@ impl TrackList {
     pub(super) fn apply_layout(&self, spec: &str) {
         self.applying.set(true);
         self.columns.borrow_mut().apply_layout(spec);
-        self.view.set_geometry(self.columns.borrow().geometry());
+        show_columns(&self.view, &self.columns.borrow());
         self.applying.set(false);
     }
 
@@ -578,6 +596,12 @@ impl TrackList {
         page.append(scroll);
         page
     }
+}
+
+/// Lay `view` out in `columns`, at the size its font has now.
+fn show_columns(view: &ItemView, columns: &Columns) {
+    let (longest_time, _) = view.create_pango_layout(Some("00:00:00")).pixel_size();
+    view.set_geometry(columns.geometry(longest_time));
 }
 
 fn save_layout(columns: &RefCell<Columns>, event: &dyn Fn(ListEvent)) {
@@ -611,7 +635,7 @@ fn show_column_menu(
             columns.borrow_mut().toggle(column);
             action.set_state(&columns.borrow().shown(column).to_variant());
             if let Some(view) = view.upgrade() {
-                view.set_geometry(columns.borrow().geometry());
+                show_columns(&view, &columns.borrow());
             }
             save_layout(&columns, &*event);
         });
@@ -792,7 +816,9 @@ mod tests {
              year=60,bitrate=90,format=72,rating=90,action=36",
         );
         assert_eq!(shown(&widths_only), default);
-        assert_eq!(widths_only.widths[Column::Title.id() as usize], 300);
+        assert_eq!(widths_only.widths[Column::Artist.id() as usize], 210);
+        // Title takes what the others leave.
+        assert_eq!(widths_only.widths[Column::Title.id() as usize], 200);
 
         // Unknown and repeated columns, and columns that cannot be hidden.
         let mut later = Columns::queue();
@@ -841,7 +867,17 @@ mod tests {
     fn geometry_places_stars_and_button() {
         let mut columns = Columns::queue();
         columns.toggle(Column::Rating);
-        let geometry = columns.geometry();
+        let geometry = columns.geometry(100);
+        let width = |id: Column| {
+            geometry
+                .columns
+                .iter()
+                .find(|c| c.id == id.id())
+                .unwrap()
+                .width
+        };
+        assert_eq!(width(Column::Duration), 100 + 2 * CELL_PADDING);
+        assert_eq!(width(Column::Artist), Column::Artist.default_width());
         let shows: Vec<ColumnShows> = geometry.columns.iter().map(|c| c.shows).collect();
         assert!(shows.contains(&ColumnShows::Primary));
         assert!(shows.contains(&ColumnShows::Stars(0)));

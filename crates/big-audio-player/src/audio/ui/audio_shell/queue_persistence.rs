@@ -1,13 +1,19 @@
 //! One acknowledged writer and one newest queue snapshot. Failed saves retain
 //! the user's current queue for retry; normal window close can query that state.
 use super::*;
-use crate::db::queries_advanced::{QueueSession, load_queue_session, save_queue_session};
+use crate::db::queries_advanced::{
+    QueueSession, load_queue_session, save_queue_positions, save_queue_session,
+};
 use big_media_data::deferred::{Phase, Status};
 use std::sync::Mutex;
 
 #[derive(Default)]
 struct State {
     desired: Option<QueueSession>,
+    /// The current music and podcast entries to save when `desired` is `None`.
+    positions: (Option<usize>, Option<usize>),
+    /// The library holds the tracks of the last session given to `replace`.
+    tracks_saved: bool,
     revision: u64,
     saved: u64,
     writing: bool,
@@ -133,9 +139,28 @@ impl QueuePersistence {
     pub(super) fn replace(&self, session: QueueSession) {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         state.desired = Some(session);
+        state.tracks_saved = false;
         state.revision += 1;
         drop(state);
         self.retry();
+    }
+
+    /// Save the current entries alone. False, with nothing done, until the
+    /// tracks they number were given to [`Self::replace`].
+    pub(super) fn reposition(&self, music: Option<usize>, podcasts: Option<usize>) -> bool {
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(session) = &mut state.desired {
+            session.music.current = music;
+            session.podcasts.current = podcasts;
+        } else if state.tracks_saved {
+            state.positions = (music, podcasts);
+        } else {
+            return false;
+        }
+        state.revision += 1;
+        drop(state);
+        self.retry();
+        true
     }
 
     pub(super) fn retry(&self) {
@@ -155,16 +180,16 @@ impl QueuePersistence {
         let owner = self.clone();
         let admitted = big_media_data::background::submit(move || {
             loop {
-                let (session, revision) = {
+                let (session, (music, podcasts), revision) = {
                     let state = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
-                    (
-                        state.desired.clone().expect("pending queue snapshot"),
-                        state.revision,
-                    )
+                    (state.desired.clone(), state.positions, state.revision)
                 };
                 let result = {
                     let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
-                    save_queue_session(&conn, &session)
+                    match &session {
+                        Some(session) => save_queue_session(&conn, session),
+                        None => save_queue_positions(&conn, music, podcasts),
+                    }
                 };
                 let mut state = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
                 if result.is_ok() {
@@ -173,6 +198,7 @@ impl QueuePersistence {
                         continue;
                     }
                     state.desired = None;
+                    state.tracks_saved = true;
                 } else {
                     state.failed = true;
                 }
@@ -326,6 +352,37 @@ mod tests {
         }
         let kept = load_queue_session(&db.lock().unwrap()).unwrap();
         assert_eq!(kept.music.tracks[0].file_path, "/saved.flac");
+    }
+
+    #[test]
+    fn position_is_saved_without_the_tracks() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        db::schema::run_migrations(&conn).unwrap();
+        let db = Arc::new(Mutex::new(conn));
+        let (mut owner, _updates) = QueuePersistence::new();
+        owner.loaded(db.clone(), true);
+        assert!(!owner.reposition(Some(0), None), "no tracks saved yet");
+        assert!(!owner.unsaved());
+        let mut queue = session("/a.flac");
+        queue.music.tracks.push(Track::new_external_path("/b.flac"));
+        let lock = db.lock().unwrap();
+        owner.replace(queue);
+        assert!(owner.reposition(Some(1), None), "joins the waiting save");
+        drop(lock);
+        wait_for_result(&owner);
+        let saved = || load_queue_session(&db.lock().unwrap()).unwrap().music;
+        assert_eq!(saved().current, Some(1));
+        db.lock()
+            .unwrap()
+            .execute_batch(
+                "CREATE TRIGGER tracks_stay BEFORE DELETE ON playback_queue_items
+                 BEGIN SELECT RAISE(ABORT, 'tracks written again'); END;",
+            )
+            .unwrap();
+        assert!(owner.reposition(Some(0), None));
+        wait_for_result(&owner);
+        assert_eq!(owner.status().phase, Phase::Saved);
+        assert_eq!((saved().current, saved().tracks.len()), (Some(0), 2));
     }
 
     #[test]

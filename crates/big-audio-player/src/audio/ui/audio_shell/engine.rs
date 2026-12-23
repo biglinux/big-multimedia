@@ -74,13 +74,20 @@ impl AudioShell {
             }
             PlayerEvent::EndFile(EndReason::Error) if !self.is_stream => {
                 self.failed_loads += 1;
-                let name = big_media_engines::url::media_path(&self.current_file)
+                let path = big_media_engines::url::media_path(&self.current_file);
+                let name = path
                     .file_name()
                     .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-                self.notify(
-                    &i18n("Could not play “{file}”: it may be unsupported or corrupt.")
-                        .replace("{file}", &name),
-                );
+                let reason = if big_media_engines::url::is_stream_uri(&self.current_file)
+                    || path.exists()
+                {
+                    i18n("Could not play “{file}”: it may be unsupported or corrupt.")
+                } else {
+                    i18n(
+                        "Could not play “{file}”: the file was moved or deleted, or its drive is not connected.",
+                    )
+                };
+                self.notify(&reason.replace("{file}", &name));
                 let failed = self.queue.current_index();
                 // A track beside the queue is no entry of it: the one after it
                 // gets its turn, whatever failed before.
@@ -98,6 +105,7 @@ impl AudioShell {
                 } else {
                     self.failed_loads = 0;
                     self.handle_mpris_command(MprisCommand::Stop, sender);
+                    self.show_playing_tags(sender);
                 }
             }
             PlayerEvent::PauseChanged(paused) => {
@@ -226,7 +234,7 @@ impl AudioShell {
                 self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
                 self.sync_now_playing();
                 if !self.is_stream {
-                    self.save_queue_to_db();
+                    self.save_queue_position();
                 }
                 self.sync_now_playing_card();
                 self.fetch_lyrics_for_current(sender);

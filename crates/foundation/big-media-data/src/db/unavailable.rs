@@ -12,6 +12,9 @@ pub const MAX_SELECTED: usize = 100;
 pub enum Availability {
     Present,
     Missing,
+    /// The file is not found, and neither is the watched folder it was in: a
+    /// drive that is not connected looks like that.
+    FolderMissing,
     NoAccess,
     NotRegular,
     NotLocal,
@@ -59,6 +62,14 @@ pub fn availability(path: &str) -> Availability {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Availability::Missing,
         Err(_) => Availability::NoAccess,
     }
+}
+/// The watched folders that are not found now.
+fn missing_folders(conn: &Connection) -> Result<Vec<std::path::PathBuf>> {
+    Ok(queries::get_watch_folders(conn)?
+        .iter()
+        .map(|folder| big_media_engines::url::media_path(&folder.path).into_owned())
+        .filter(|folder| folder.try_exists().is_ok_and(|exists| !exists))
+        .collect())
 }
 /// A saved queue holds a track by its path, a playlist by its id. The table of
 /// older versions is the queue only until the first save by path.
@@ -123,6 +134,11 @@ pub fn page(
             |r| r.get(0),
         )?
     };
+    let folders = missing_folders(&*super::lock_within(
+        db,
+        super::BACKGROUND_LOCK_WAIT,
+        cancel,
+    )?)?;
     let mut cursor = after.max(0);
     let mut checked = 0;
     let mut entries = Vec::new();
@@ -147,7 +163,13 @@ pub fn page(
             stop(cancel)?;
             cursor = track.id;
             checked += 1;
-            let status = availability(&track.file_path);
+            let mut status = availability(&track.file_path);
+            if status == Availability::Missing {
+                let path = big_media_engines::url::media_path(&track.file_path);
+                if folders.iter().any(|folder| path.starts_with(folder)) {
+                    status = Availability::FolderMissing;
+                }
+            }
             if status != Availability::Present {
                 let relations = {
                     let conn = super::lock_within(db, super::BACKGROUND_LOCK_WAIT, cancel)?;
@@ -361,6 +383,19 @@ mod tests {
         );
     }
     #[test]
+    fn songs_of_an_unplugged_drive_are_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let (db, _) = missing(&dir.path().join("drive"), 1);
+        let watched = dir.path().join("drive");
+        queries::add_watch_folder(&db.lock().unwrap(), watched.to_str().unwrap()).unwrap();
+        let review = page(&db, 0, None, &AtomicBool::new(false)).unwrap();
+        assert_eq!(review.entries[0].availability, Availability::FolderMissing);
+        assert_refused(&db, &review.entries, 1, "drive not connected");
+        std::fs::create_dir(watched).unwrap();
+        let review = page(&db, 0, None, &AtomicBool::new(false)).unwrap();
+        assert_eq!(review.entries[0].availability, Availability::Missing);
+    }
+    #[test]
     fn unfit_selections_remove_nothing() {
         let dir = tempfile::tempdir().unwrap();
         let count = MAX_SELECTED + 1;
@@ -372,6 +407,7 @@ mod tests {
         assert_refused(&db, &repeated, rows, "repeated");
         for state in [
             Availability::Present,
+            Availability::FolderMissing,
             Availability::NoAccess,
             Availability::NotRegular,
             Availability::NotLocal,

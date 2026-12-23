@@ -10,6 +10,7 @@
 //! `ColumnView` over a `GListModel`.
 
 use relm4::gtk;
+use relm4::gtk::glib;
 use relm4::gtk::prelude::*;
 
 /// Visual and policy settings for [`BigBoundedListBox`].
@@ -101,6 +102,44 @@ pub fn clear_list_box_rows(list: &gtk::ListBox) {
     while let Some(row) = list.first_child() {
         list.remove(&row);
     }
+}
+
+/// The row of a list that had the keyboard focus before the list was filled
+/// again: by its widget name, when it was given one, and by its place.
+#[derive(Debug, Clone)]
+pub struct FocusedRow {
+    name: Option<glib::GString>,
+    index: i32,
+}
+
+impl FocusedRow {
+    /// The row of `list` the focus is in, or was in before a dialog took it.
+    #[must_use]
+    pub fn of(list: &gtk::ListBox) -> Option<Self> {
+        let row = list.focus_child().and_downcast::<gtk::ListBoxRow>()?;
+        Some(Self {
+            name: given_name(&row),
+            index: row.index(),
+        })
+    }
+
+    /// Focus the row of that name in `list`, or the one now in its place.
+    pub fn restore(&self, list: &gtk::ListBox) {
+        let rows: Vec<gtk::ListBoxRow> = (0..).map_while(|at| list.row_at_index(at)).collect();
+        let place = (self.index.max(0) as usize).min(rows.len().saturating_sub(1));
+        let same = self.name.as_ref().and_then(|name| {
+            rows.iter()
+                .find(|row| given_name(row).as_ref() == Some(name))
+        });
+        if let Some(row) = same.or_else(|| rows.get(place)) {
+            row.grab_focus();
+        }
+    }
+}
+
+/// A row's widget name, which GTK makes its type's until one is set.
+fn given_name(row: &gtk::ListBoxRow) -> Option<glib::GString> {
+    Some(row.widget_name()).filter(|name| name != row.type_().name())
 }
 
 #[cfg(test)]

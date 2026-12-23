@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:26-0300\n"
+"POT-Creation-Date: 2026-12-23 12:45-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -429,6 +429,7 @@ msgid "Delete"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
@@ -595,6 +596,13 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
 msgid ""
+"Could not play “{file}”: the file was moved or deleted, or its drive is not "
+"connected."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#, rust-format
+msgid ""
 "The playback engine could not start: {error}. Update or reinstall the mpv "
 "package, then reopen the player."
 msgstr ""
@@ -688,10 +696,6 @@ msgid_plural ""
 "of their folders."
 msgstr[0] ""
 msgstr[1] ""
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-msgid "The library could not be read, so lyrics were not searched online."
-msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -966,6 +970,20 @@ msgstr ""
 msgid "Retry Saving"
 msgstr ""
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid "Start a new queue?"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid ""
+"The queue saved before still cannot be read. Starting a new one deletes it "
+"and saves the songs queued now. Music files, playlists and ratings stay."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+msgid "Start New Queue"
+msgstr ""
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The folder could not be added. Try again."
 msgstr ""
@@ -1077,17 +1095,17 @@ msgid "The TV's track is no longer in the queue."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-msgid ""
-"The library could not be read. Previous results were kept; try searching "
-"again."
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "Playlists could not be opened. Please try again."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid "This playlist has no songs yet."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
+msgid ""
+"The library could not be read. Previous results were kept; try searching "
+"again."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_dialogs.rs
@@ -1316,6 +1334,10 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Searching…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+msgid "MusicBrainz could not be reached. Try Again"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -5507,6 +5529,12 @@ msgid ""
 "Sound could not start on the audio output. Check that your speakers or "
 "headphones are connected, or choose another Audio Output in Settings and "
 "reopen the player."
+msgstr ""
+
+#: crates/media-runtime/src/settings/messages.rs
+msgid ""
+"Its music folder is not connected; reconnect the drive, or remove the folder "
+"in Music Folders to forget its songs"
 msgstr ""
 
 #: crates/media-runtime/src/settings/messages.rs

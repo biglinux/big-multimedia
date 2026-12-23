@@ -579,7 +579,7 @@ impl Component for AudioShell {
                 radio_station_name: String::new(),
                 radio_station_icon: None,
                 chosen_speed: 1.0,
-                bar_status_shown: std::cell::Cell::new(false),
+                bar_status: std::cell::RefCell::default(),
                 recording_path: None,
                 recording_generation: 0,
                 radio_retry: super::sources::RadioRetry::default(),
@@ -643,7 +643,7 @@ impl Component for AudioShell {
             !self.queue.is_empty()
                 || !self.current_file.is_empty()
                 || self.tv.attached().is_some()
-                || self.bar_status_shown.get(),
+                || !self.bar_status.borrow().is_empty(),
         );
     }
 }
@@ -672,8 +672,9 @@ mod lifetime_tests {
     use super::*;
 
     #[test]
-    #[ignore = "requires an isolated home and GTK session"]
+    #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
     fn closing_audio_releases_the_sleep_timer() {
+        assert_isolated_home();
         // A host keeps numbers in C for libmpv; the session's LC_NUMERIC may not be.
         gtk::disable_setlocale();
         gtk::init().unwrap();

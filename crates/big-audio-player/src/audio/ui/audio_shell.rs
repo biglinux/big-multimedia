@@ -29,6 +29,15 @@ mod update;
 #[cfg(test)]
 mod journey_tests;
 
+/// The player opens the library and settings its home holds, and saves them.
+#[cfg(test)]
+fn assert_isolated_home() {
+    assert_eq!(
+        std::env::var("BIG_MEDIA_TEST_HOME_ISOLATED").as_deref(),
+        Ok("1")
+    );
+}
+
 pub use input::{AudioShellInput, send_to_shell};
 pub(crate) use tray::close_hides_window;
 
@@ -171,9 +180,9 @@ pub struct AudioShell {
     radio_station_name: String,
     /// The speed the person chose; a station plays at 1× and files at this.
     chosen_speed: f64,
-    /// The playback bar shows a status line, so it stays visible with nothing
-    /// to play.
-    bar_status_shown: std::cell::Cell<bool>,
+    /// The playback bar's status line. While it says something the bar shows,
+    /// with nothing to play too.
+    bar_status: std::cell::RefCell<String>,
     /// The playing station's icon once fetched; the radio icon stands in.
     radio_station_icon: Option<gtk::gdk::Texture>,
     /// Destination of the in-progress radio recording (None = not recording).

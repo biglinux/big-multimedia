@@ -22,8 +22,13 @@ pub struct MbMetadata {
     pub track_number: Option<i32>,
 }
 
+/// What MusicBrainz holds for the song, or `None` without a confident match.
 /// Blocking; call from a background thread.
-pub fn lookup_metadata(artist: &str, title: &str) -> Option<MbMetadata> {
+///
+/// # Errors
+///
+/// MusicBrainz could not be reached, was busy or answered something else.
+pub fn lookup_metadata(artist: &str, title: &str) -> crate::Result<Option<MbMetadata>> {
     let query = format!(
         "artist:\"{}\" AND recording:\"{}\"",
         artist.replace('"', ""),
@@ -41,14 +46,21 @@ pub fn lookup_metadata(artist: &str, title: &str) -> Option<MbMetadata> {
             ("Accept", "application/json"),
             ("User-Agent", MB_USER_AGENT),
         ],
-    )?;
+    )
+    .ok_or_else(|| crate::Error::internal("MusicBrainz did not answer"))?;
     parse_recording_json(&body)
 }
 
-fn parse_recording_json(body: &str) -> Option<MbMetadata> {
-    let json: serde_json::Value = serde_json::from_str(body).ok()?;
-    let recording = json.get("recordings")?.as_array()?.first()?;
+fn parse_recording_json(body: &str) -> crate::Result<Option<MbMetadata>> {
+    let json: serde_json::Value = serde_json::from_str(body)?;
+    let recordings = json
+        .get("recordings")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(|| crate::Error::internal("MusicBrainz answered without recordings"))?;
+    Ok(recordings.first().and_then(confident_match))
+}
 
+fn confident_match(recording: &serde_json::Value) -> Option<MbMetadata> {
     // Reject low-confidence matches: MB otherwise returns the best of a bad bunch.
     let score = recording
         .get("score")
@@ -156,13 +168,13 @@ mod tests {
     #[test]
     fn parse_recording_low_score_rejected() {
         let json = make_recording_json(50, "");
-        assert!(parse_recording_json(&json).is_none());
+        assert!(parse_recording_json(&json).unwrap().is_none());
     }
 
     #[test]
     fn parse_recording_exact_threshold() {
         let json = make_recording_json(80, "");
-        assert!(parse_recording_json(&json).is_some());
+        assert!(parse_recording_json(&json).unwrap().is_some());
     }
 
     #[test]
@@ -171,7 +183,7 @@ mod tests {
             95,
             r#","tags":[{"name":"rock","count":5},{"name":"pop","count":2}]"#,
         );
-        let meta = parse_recording_json(&json).unwrap();
+        let meta = parse_recording_json(&json).unwrap().unwrap();
         assert_eq!(meta.genre, Some("Rock".to_string()));
     }
 
@@ -181,7 +193,7 @@ mod tests {
             90,
             r#","releases":[{"date":"1975-11-21","title":"Test Album","id":"rel-1"}]"#,
         );
-        let meta = parse_recording_json(&json).unwrap();
+        let meta = parse_recording_json(&json).unwrap().unwrap();
         assert_eq!(meta.year, Some(1975));
     }
 
@@ -209,32 +221,32 @@ mod tests {
     }]
   }]
 }"#;
-        let meta = parse_recording_json(json).unwrap();
+        let meta = parse_recording_json(json).unwrap().unwrap();
         assert_eq!((meta.year, meta.track_number), (Some(1975), Some(11)));
     }
 
     #[test]
     fn parse_recording_empty_recordings() {
         let json = r#"{"recordings":[]}"#;
-        assert!(parse_recording_json(json).is_none());
+        assert!(parse_recording_json(json).unwrap().is_none());
     }
 
     #[test]
     fn parse_recording_invalid_json() {
-        assert!(parse_recording_json("not json").is_none());
+        assert!(parse_recording_json("not json").is_err());
     }
 
     #[test]
     fn parse_recording_no_recordings_key() {
-        let json = r#"{"other":"data"}"#;
-        assert!(parse_recording_json(json).is_none());
+        let json = r#"{"error":"The MusicBrainz web server is currently busy."}"#;
+        assert!(parse_recording_json(json).is_err());
     }
 
     #[test]
     fn parse_recording_partial_date() {
         let json =
             make_recording_json(90, r#","releases":[{"id":"r1","title":"A","date":"2020"}]"#);
-        let meta = parse_recording_json(&json).unwrap();
+        let meta = parse_recording_json(&json).unwrap().unwrap();
         assert_eq!(meta.year, Some(2020));
     }
 }
