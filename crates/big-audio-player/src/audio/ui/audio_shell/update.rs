@@ -90,7 +90,10 @@ impl AudioShell {
                 path,
                 result,
             } => {
-                self.start_prepared_recording(generation, &source, path, result);
+                self.start_prepared_recording(generation, &source, path, result, &sender);
+            }
+            AudioShellInput::RadioRecordingFailed { generation } => {
+                self.radio_recording_failed(generation);
             }
             AudioShellInput::Lyrics(LyricsPanelOutput::ExpandToggled(only_lyrics)) => {
                 let pos = lyrics_paned_position(self.lyrics_paned.height(), only_lyrics);

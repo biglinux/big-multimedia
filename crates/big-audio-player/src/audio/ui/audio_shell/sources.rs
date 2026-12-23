@@ -297,6 +297,9 @@ impl AudioShell {
         if self.report_missing_engine() {
             return;
         }
+        let Some(mpv) = &self.mpv else {
+            return;
+        };
         let Some(music_dir) = music_dir() else {
             self.notify(&i18n(
                 "There is no Music or home folder to save recordings in.",
@@ -312,7 +315,8 @@ impl AudioShell {
             .ok()
             .and_then(|now| now.format("%Y-%m-%d_%H-%M-%S").ok())
             .map_or_else(|| "unknown".to_string(), |s| s.to_string());
-        let filename = format!("{safe_name}_{ts}.mp3");
+        let extension = recording_extension(&mpv.get_audio_codec_name());
+        let filename = format!("{safe_name}_{ts}.{extension}");
         let path = rec_dir.join(&filename);
 
         self.recording_generation = self.recording_generation.wrapping_add(1);
@@ -338,6 +342,7 @@ impl AudioShell {
         source: &str,
         path: PathBuf,
         result: Result<(), String>,
+        sender: &ComponentSender<Self>,
     ) {
         if generation != self.recording_generation || !self.is_stream || source != self.current_file
         {
@@ -358,8 +363,27 @@ impl AudioShell {
         };
         mpv.set_stream_record(record_path);
         self.notify(&recording_notice(&path));
-        self.recording_path = Some(path);
+        self.recording_path = Some(path.clone());
         self.radio.emit(RadioPanelInput::RecordingChanged(true));
+        let input = sender.input_sender().clone();
+        glib::timeout_add_local_once(RECORDING_START_TIMEOUT, move || {
+            spawn_blocking_result(
+                move || is_open_here(&path),
+                move |under_way| {
+                    if !under_way {
+                        let _ = input.send(AudioShellInput::RadioRecordingFailed { generation });
+                    }
+                },
+            );
+        });
+    }
+
+    /// mpv could not write the recording `generation`; one that ended since
+    /// already said how it went.
+    pub(super) fn radio_recording_failed(&mut self, generation: u64) {
+        if generation == self.recording_generation {
+            self.stop_radio_recording();
+        }
     }
 
     /// End the recording, if any, and show a saved dialog with open actions.
@@ -378,12 +402,11 @@ impl AudioShell {
         let notice = self.notice.clone();
         spawn_blocking_result(
             move || {
-                wait_until_written(&path);
-                let has_content = recording_file_has_content(&path);
-                (path, has_content)
+                let saved = finish_recording(&path);
+                (path, saved)
             },
-            move |(path, has_content)| {
-                if !has_content {
+            move |(path, saved)| {
+                if !saved {
                     notice.show(&i18n("Recording was not saved"));
                 } else if let Some(parent) = parent.as_ref().and_then(glib::WeakRef::upgrade) {
                     present_recording_saved_dialog(&parent, path);
@@ -558,16 +581,46 @@ fn recording_notice(path: &Path) -> String {
     format!("{}: {filename}", i18n("Recording to"))
 }
 
+/// The file extension mpv picks a recording's container by, for a stream whose
+/// codec has this mpv name. Matroska takes the codecs without a file of their
+/// own, FLAC because its own file would have no length, and any codec when the
+/// station has not started to play.
+fn recording_extension(codec: &str) -> &'static str {
+    match codec {
+        "mp3" => "mp3",
+        "aac" => "aac",
+        "vorbis" => "ogg",
+        "opus" => "opus",
+        _ => "mka",
+    }
+}
+
+/// mpv opens the file with the first packet it records, or never. The file's
+/// size tells nothing: a low bitrate leaves it empty for over a minute.
+const RECORDING_START_TIMEOUT: Duration = Duration::from_secs(5);
+
 /// mpv's network timeout: how long a stalled station keeps its file open.
 const RECORDING_CLOSE_TIMEOUT: Duration = Duration::from_secs(60);
 
-/// mpv writes the last 256 KiB and closes the file only when the station's
-/// reader wakes, which a stalled station delays.
-fn wait_until_written(path: &Path) {
+/// Whether the recording at `path` holds sound, once mpv closed it; an empty
+/// file is removed. mpv writes the last 256 KiB and closes the file only when
+/// the station's reader wakes, which a stalled station delays.
+fn finish_recording(path: &Path) -> bool {
     let deadline = Instant::now() + RECORDING_CLOSE_TIMEOUT;
-    while is_open_here(path) && Instant::now() < deadline {
+    while is_open_here(path) {
+        if Instant::now() >= deadline {
+            return recording_file_has_content(path);
+        }
         std::thread::sleep(Duration::from_millis(50));
     }
+    let saved = recording_file_has_content(path);
+    if !saved
+        && let Err(error) = std::fs::remove_file(path)
+        && error.kind() != std::io::ErrorKind::NotFound
+    {
+        log::warn!("cannot remove an empty recording: {error}");
+    }
+    saved
 }
 
 /// Whether this process, mpv included, has the file at `path` open.
@@ -833,6 +886,21 @@ mod tests {
         assert!(recording_file_has_content(&path));
 
         fs::remove_file(&path).expect("remove recording fixture");
+    }
+
+    #[test]
+    #[cfg(not(miri))]
+    fn empty_recording_is_removed() {
+        let dir = tempfile::tempdir().unwrap();
+        let (empty, whole) = (dir.path().join("empty.mka"), dir.path().join("whole.mka"));
+        fs::write(&empty, b"").unwrap();
+        fs::write(&whole, b"audio").unwrap();
+
+        assert!(!super::finish_recording(&empty));
+        assert!(!empty.exists());
+        assert!(!super::finish_recording(&empty), "never written at all");
+        assert!(super::finish_recording(&whole));
+        assert!(whole.exists());
     }
 
     #[test]

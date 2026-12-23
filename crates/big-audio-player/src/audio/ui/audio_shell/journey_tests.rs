@@ -13,6 +13,13 @@ fn mp3_frame() -> Vec<u8> {
     frame
 }
 
+/// 23 ms of silence: an ADTS frame of AAC-LC, stereo at 44.1 kHz.
+fn aac_frame() -> Vec<u8> {
+    vec![
+        0xFF, 0xF1, 0x50, 0x80, 0x01, 0xBF, 0xFC, 0x21, 0x10, 0x04, 0x60, 0x8C, 0x1C,
+    ]
+}
+
 /// Serve `frame` without end at `/<any name>`, twenty times faster than it
 /// plays, and return the address.
 fn radio(frame: Vec<u8>) -> String {
@@ -129,8 +136,8 @@ impl Journey {
         self.wait_loaded(url);
     }
 
-    /// Record until mpv has written part of the file, and return its path.
-    fn record(&self) -> PathBuf {
+    /// Press Record and return the path of the file.
+    fn start_recording(&self) -> PathBuf {
         self.wait("station decoding", |shell| {
             !shell
                 .mpv
@@ -140,12 +147,17 @@ impl Journey {
                 .is_empty()
         });
         self.send(AudioShellInput::Radio(RadioPanelOutput::RecordStream));
-        self.wait("recording under way", |shell| {
-            shell.recording_path.as_ref().is_some_and(|path| {
-                std::fs::metadata(path).is_ok_and(|metadata| metadata.len() > 0)
-            })
-        });
+        self.wait("recording", |shell| shell.recording_path.is_some());
         self.shell(|shell| shell.recording_path.clone()).unwrap()
+    }
+
+    /// Record until mpv has written part of the file, and return its path.
+    fn record(&self) -> PathBuf {
+        let path = self.start_recording();
+        self.wait("recording under way", |_| {
+            std::fs::metadata(&path).is_ok_and(|metadata| metadata.len() > 0)
+        });
+        path
     }
 }
 
@@ -240,4 +252,43 @@ fn recording_survives_what_plays_next() {
             "{way}: written to after it ended"
         );
     }
+}
+
+/// Guards: regression: an AAC station recorded to a file named `.mp3`, which
+/// mpv refuses to write.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn aac_station_records_as_aac() {
+    let station = format!("{}/aac", radio(aac_frame()));
+    let journey = Journey::open();
+    journey.tune_in(&station);
+    let recording = journey.start_recording();
+    journey.wait("mpv opened the file", |_| sources::is_open_here(&recording));
+    journey.settle(Duration::from_secs(1));
+    journey.send(AudioShellInput::Radio(RadioPanelOutput::StopRecording));
+    journey.wait("recording closed", |_| !sources::is_open_here(&recording));
+
+    assert_eq!(recording.extension().unwrap(), "aac");
+    let saved = std::fs::read(&recording).unwrap();
+    assert!(saved.starts_with(&aac_frame()), "{:?}", saved.get(..13));
+}
+
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn failed_recording_says_so() {
+    use std::os::unix::fs::PermissionsExt;
+    let station = format!("{}/mp3", radio(mp3_frame()));
+    let journey = Journey::open();
+    journey.tune_in(&station);
+    let folder = sources::music_dir().unwrap().join("Radio Recordings");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o500)).unwrap();
+    journey.start_recording();
+
+    journey.wait("recording given up", |shell| shell.recording_path.is_none());
+    journey.wait("notice", |shell| {
+        shell.notice.widget().title() == i18n("Recording was not saved")
+    });
+    std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700)).unwrap();
+    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0);
 }
