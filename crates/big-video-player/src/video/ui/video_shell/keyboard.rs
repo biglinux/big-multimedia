@@ -213,7 +213,8 @@ impl Shortcuts {
         {
             return glib::Propagation::Stop;
         }
-        if in_text {
+        // A text field has no use for a function key.
+        if in_text && !is_function_key(keyval) {
             return glib::Propagation::Proceed;
         }
         if keyval == gtk::gdk::Key::Escape && close_open_popovers(&self.popovers) {
@@ -228,6 +229,25 @@ impl Shortcuts {
             glib::Propagation::Proceed
         }
     }
+}
+
+fn is_function_key(keyval: gtk::gdk::Key) -> bool {
+    use gtk::gdk::Key;
+    matches!(
+        keyval,
+        Key::F1
+            | Key::F2
+            | Key::F3
+            | Key::F4
+            | Key::F5
+            | Key::F6
+            | Key::F7
+            | Key::F8
+            | Key::F9
+            | Key::F10
+            | Key::F11
+            | Key::F12
+    )
 }
 
 /// Pop down every open menu in `popovers`; `true` when one was open.
