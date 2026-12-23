@@ -61,6 +61,7 @@ const ICON_COLOR_CSS: &str = "\
 .playback-bar button:not(.suggested-action) image {
   color: @player_icon_color;
 }
+.playback-bar .voice-on > button:not(.suggested-action) image { color: @accent_fg_color; }
 ";
 
 /// Lowest translucent background opacity; below it text loses its ground.
@@ -89,7 +90,8 @@ fn translucent_css(opacity: f64) -> String {
   --secondary-sidebar-backdrop-color: color-mix(in srgb, @window_fg_color 4%, transparent);
 }}
 window.{PLAYER_WINDOW_CLASS}.background {{ backdrop-filter: blur(24px); }}
-window.{PLAYER_WINDOW_CLASS} :is(floating-sheet, bottom-sheet) > sheet {{
+window.{PLAYER_WINDOW_CLASS} floating-sheet > sheet,
+window.{PLAYER_WINDOW_CLASS} bottom-sheet > sheet {{
   --window-bg-color: @window_bg_color;
   --view-bg-color: @view_bg_color;
   --headerbar-bg-color: @headerbar_bg_color;
@@ -106,6 +108,24 @@ window.{PLAYER_WINDOW_CLASS} :is(floating-sheet, bottom-sheet) > sheet {{
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// GTK drops a whole rule it cannot parse, with a warning at most.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn gtk_reads_every_rule() {
+        gtk::init().expect("isolated GTK session");
+        let settings = Settings::memory_only();
+        settings.put_bool(keys::AUDIO_UI_TRANSLUCENT, true);
+        let refused = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let provider = big_gtk_kit::css::provider();
+        provider.connect_parsing_error({
+            let refused = refused.clone();
+            move |_, _, error| refused.borrow_mut().push(error.to_string())
+        });
+        provider.load_from_string(&palette_css(&settings, COLOR_SOURCE_CUSTOM));
+        assert!(refused.borrow().is_empty(), "{refused:?}");
+        assert!(provider.to_str().contains("floating-sheet > sheet"));
+    }
 
     #[test]
     fn icon_color_needs_custom_colors() {

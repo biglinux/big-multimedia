@@ -411,11 +411,6 @@ paned > separator {
         min-height: 2px;
         background-color: @window_fg_color;
     }
-
-    *:focus-visible {
-        outline: 3px solid @accent_bg_color;
-        outline-offset: 2px;
-    }
 }
 
 /* What dropping on the empty queue does, over the page it covers. */
