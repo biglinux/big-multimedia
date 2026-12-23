@@ -62,7 +62,8 @@ pub fn lookup_shortcut<S: std::hash::BuildHasher>(
 }
 
 /// Whether the focus of the window holding `widget` is a text editor, where
-/// bare-key shortcuts must yield so typing works.
+/// bare-key shortcuts must yield so typing works. An editable label being
+/// edited has its text widget focused instead; resting, it takes no typing.
 #[must_use]
 pub fn focus_accepts_text(widget: &gtk::Widget) -> bool {
     use gtk::prelude::*;
@@ -73,7 +74,7 @@ pub fn focus_accepts_text(widget: &gtk::Widget) -> bool {
     else {
         return false;
     };
-    focus.dynamic_cast_ref::<gtk::Editable>().is_some()
+    (focus.dynamic_cast_ref::<gtk::Editable>().is_some() && !focus.is::<gtk::EditableLabel>())
         || focus.is::<gtk::TextView>()
         || focus.ancestor(gtk::TextView::static_type()).is_some()
 }

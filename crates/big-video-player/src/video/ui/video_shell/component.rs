@@ -451,6 +451,14 @@ impl Component for VideoShell {
             editing.clone(),
         );
         super::menus::wire_menu_dismissal(&root, &menu_popovers);
+        // The volume and voice set there are left out of a saved video, which
+        // the editor's header says.
+        for popover in controls.model().hover_popovers() {
+            let input = sender.input_sender().clone();
+            popover.connect_closed(move |_| {
+                let _ = input.send(VideoShellInput::RefreshAdjustments);
+            });
+        }
         let osd_areas: [gtk::Widget; 2] = [
             chrome.header_revealer().clone().upcast(),
             controls.widget().clone().upcast(),

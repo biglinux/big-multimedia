@@ -146,6 +146,23 @@ pub(super) fn detect(
     found
 }
 
+/// The names of the sound changes only the player makes: neither converter
+/// takes them, so a saved file is without them. `volume` is mpv's percent.
+pub(super) fn player_only_sound(noise_reduced: bool, evened: bool, volume: f64) -> Vec<String> {
+    let mut names = Vec::new();
+    if noise_reduced {
+        names.push(i18n("Background noise reduced"));
+    }
+    if evened {
+        names.push(i18n("Even volume"));
+    }
+    let percent = volume.round();
+    if percent > 100.0 {
+        names.push(i18n("Volume at {percent}%").replace("{percent}", &format!("{percent:.0}")));
+    }
+    names
+}
+
 fn vf_label(entry: &str) -> Option<&str> {
     entry.strip_prefix('@')?.split(':').next()
 }
@@ -362,6 +379,7 @@ impl VideoShell {
             self.hdr_hint.set_visible(false);
         }
         self.adjustments = found;
+        self.show_left_out();
     }
 
     pub(super) fn apply_adjustments(&self, adjustments: &[Adjustment], normal: bool) {
@@ -424,7 +442,7 @@ impl VideoShell {
 
 #[cfg(test)]
 mod tests {
-    use super::{Adjustment, vf_label};
+    use super::{Adjustment, player_only_sound, vf_label};
     use crate::video::ui::filters::vf_entries;
 
     /// Below the 6500 K daylight white is warmer, above it cooler.
@@ -438,6 +456,15 @@ mod tests {
         assert_eq!(warm.label(), "Warmer picture");
         assert_eq!(cool.label(), "Cooler picture");
         assert_eq!(warm.section_action(), Some("win.show-image-adjust"));
+    }
+
+    #[test]
+    fn player_only_sound_is_named() {
+        assert_eq!(player_only_sound(false, false, 100.4), Vec::<String>::new());
+        assert_eq!(
+            player_only_sound(true, true, 130.0),
+            ["Background noise reduced", "Even volume", "Volume at 130%"]
+        );
     }
 
     #[test]
