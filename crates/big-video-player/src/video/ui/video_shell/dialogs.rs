@@ -224,9 +224,11 @@ impl VideoShell {
         dialog.present();
     }
 
-    /// Present the live media-details dialog for the loaded media. No-op
-    /// before mpv is up.
+    /// Present the live media-details dialog for the loaded media.
     pub(super) fn show_media_details(&self, root: &adw::ApplicationWindow) {
+        if !self.holds_media(&i18n("Open a video to see its details")) {
+            return;
+        }
         if let Some(mpv) = self.mpv.borrow().as_ref() {
             let file_path = mpv.get_current_file().unwrap_or_default();
             // A channel with no stored URL may show the provider's password:

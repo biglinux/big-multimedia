@@ -632,6 +632,21 @@ impl VideoShell {
         true
     }
 
+    /// Whether a video is open here or on the TV; when none is, say `needed`,
+    /// or why nothing can play.
+    pub(crate) fn holds_media(&self, needed: &str) -> bool {
+        let holds = self.tv.attached().is_some()
+            || self
+                .mpv
+                .borrow()
+                .as_ref()
+                .is_some_and(|mpv| mpv.get_current_file().is_some());
+        if !holds && !self.report_missing_engine() {
+            self.notify(needed);
+        }
+        holds
+    }
+
     /// Queue the chosen files in the video converter (an already-running
     /// instance enqueues them).
     fn send_to_converter(&self, paths: &[String]) {
