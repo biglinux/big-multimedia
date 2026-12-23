@@ -665,6 +665,14 @@ impl VideoShell {
         }
     }
 
+    fn has_sound(&self) -> bool {
+        self.mpv.borrow().as_ref().is_some_and(|mpv| {
+            mpv.get_track_list()
+                .iter()
+                .any(|track| track.track_type == "audio")
+        })
+    }
+
     /// What the Cuts card shows now.
     fn cuts_view(&self, silences: bool) -> CutsView<'_> {
         let parts = &self.edit.parts;
@@ -681,9 +689,12 @@ impl VideoShell {
             }),
             SilenceState::Failed(message) => Some(SilenceView::Failed(message.clone())),
             SilenceState::Ready if !silences => None,
-            SilenceState::Ready if !super::silences::denoiser_installed() => {
-                Some(SilenceView::Unavailable)
-            }
+            SilenceState::Ready if !self.has_sound() => Some(SilenceView::Unavailable(i18n(
+                "This video has no sound, so there are no silences to find.",
+            ))),
+            SilenceState::Ready if !super::silences::denoiser_installed() => Some(
+                SilenceView::Unavailable(super::silences::SearchError::MissingDenoiser.to_string()),
+            ),
             SilenceState::Ready => Some(SilenceView::Ready {
                 replaces: !parts.list().is_empty(),
             }),

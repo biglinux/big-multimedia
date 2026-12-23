@@ -27,8 +27,8 @@ pub(super) enum SilenceView {
     Ready {
         replaces: bool,
     },
-    /// The denoiser the search needs is not installed.
-    Unavailable,
+    /// Nothing to search, or not with what is installed: why, in words.
+    Unavailable(String),
     Searching {
         fraction: f64,
         elapsed: Duration,
@@ -457,7 +457,7 @@ impl SilenceSection {
         self.sensitivity.set_sensitive(!searching);
         self.ready.set_visible(matches!(
             view,
-            SilenceView::Ready { .. } | SilenceView::Unavailable
+            SilenceView::Ready { .. } | SilenceView::Unavailable(_)
         ));
         self.searching.set_visible(searching);
         self.done.set_visible(matches!(
@@ -476,9 +476,8 @@ impl SilenceSection {
                 self.explain.set_label(&text);
                 self.detect.set_sensitive(true);
             }
-            SilenceView::Unavailable => {
-                self.explain
-                    .set_label(&i18n("Finding silences needs the dpdfnet-native package."));
+            SilenceView::Unavailable(reason) => {
+                self.explain.set_label(reason);
                 self.detect.set_sensitive(false);
             }
             SilenceView::Searching { fraction, elapsed } => {
