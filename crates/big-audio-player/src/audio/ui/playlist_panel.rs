@@ -62,6 +62,22 @@ fn look_ahead(track_count: u32, playing: u32) -> u32 {
     playing.saturating_add(3).min(track_count.saturating_sub(1))
 }
 
+/// Scroll `view` to the playing row, with what comes next. `false` for a row
+/// just added, which has no place until the view is laid out again.
+fn show_playing(view: &big_item_view::ItemView, playing: u32) -> bool {
+    let Some(row) = view.item_rect(playing) else {
+        return false;
+    };
+    let below = row.y() + row.height() > view.height() as f32;
+    if row.y() >= 0.0 && below {
+        let rows = view.model().map_or(0, |rows| rows.n_items());
+        view.scroll_to(look_ahead(rows, playing), gtk::ListScrollFlags::NONE);
+    }
+    // Moves nothing when the rows ahead left it on screen.
+    view.scroll_to(playing, gtk::ListScrollFlags::NONE);
+    true
+}
+
 /// The queue's order once the `selected` rows moved one place up, or down:
 /// each new row's old position. A selected row at the end, or against one
 /// that could not move, stays; `None` when all of them did.
@@ -399,20 +415,19 @@ impl PlaylistPanel {
     /// Scroll the current row into view, unless it is. The selection is the
     /// person's: Delete acts on it, so it never moves to what plays.
     fn scroll_to(&self, idx: usize) {
-        let view = &self.list.view;
         let playing = idx as u32;
-        let Some(row) = view.item_rect(playing) else {
+        if playing >= self.store.n_items() || show_playing(&self.list.view, playing) {
             return;
-        };
-        let below = row.y() + row.height() > view.height() as f32;
-        if row.y() >= 0.0 && below {
-            view.scroll_to(
-                look_ahead(self.store.n_items(), playing),
-                gtk::ListScrollFlags::NONE,
-            );
         }
-        // Moves nothing when the rows ahead left it on screen.
-        view.scroll_to(playing, gtk::ListScrollFlags::NONE);
+        let store = self.store.downgrade();
+        self.list.view.add_tick_callback(move |view, _| {
+            let queued = store.upgrade().is_some_and(|rows| playing < rows.n_items());
+            if queued && !show_playing(view, playing) {
+                glib::ControlFlow::Continue
+            } else {
+                glib::ControlFlow::Break
+            }
+        });
     }
 
     /// Move the selected rows one place and tell the shell. The rows move here
@@ -1160,6 +1175,56 @@ mod tests {
         assert_eq!(selected(), ["g"]);
         show(&[], "");
         assert_eq!(selected(), [""; 0]);
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn added_playing_row_is_scrolled_to() {
+        use super::{PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput};
+        use gtk::prelude::*;
+        use relm4::{Component, ComponentController};
+
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let lyrics_paned = gtk::Paned::new(gtk::Orientation::Vertical);
+        let panel = PlaylistPanel::builder()
+            .launch(PlaylistPanelInit {
+                split_view: adw::OverlaySplitView::new(),
+                lyrics_paned,
+            })
+            .detach();
+        let window = gtk::Window::builder()
+            .default_width(600)
+            .default_height(400)
+            .child(panel.widget())
+            .build();
+        window.present();
+        let show = |count: usize, playing: usize| {
+            let names = (0..count).map(|row| format!("song {row}"));
+            panel.emit(PlaylistPanelInput::SetQueue {
+                tracks: names.map(|name| track(&name, &name, 1.0)).collect(),
+                current_idx: Some(playing),
+                playlist_name: String::new(),
+                podcasts: false,
+                moves: 0,
+            });
+            let context = glib::MainContext::default();
+            let settled = std::time::Instant::now() + std::time::Duration::from_millis(500);
+            while std::time::Instant::now() < settled {
+                context.iteration(false);
+            }
+        };
+        show(40, 0);
+        let scrolled = panel.model().scroll.vadjustment();
+        assert!(
+            scrolled.upper() > scrolled.page_size(),
+            "the queue overflows"
+        );
+        assert_eq!(scrolled.value(), 0.0);
+        show(41, 40);
+        assert_eq!(scrolled.value(), scrolled.upper() - scrolled.page_size());
+        window.destroy();
     }
 
     /// Metadata for rows 1 and 2, a removal, an insertion, duplicates and
