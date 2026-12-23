@@ -6,14 +6,15 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Condvar, LazyLock, Mutex, OnceLock};
 
 pub(super) const MAX_PROBES: u32 = 4;
-pub(super) const MAX_CACHE_ENTRIES: usize = 2000;
-pub(super) const CACHE_EVICT_COUNT: usize = 500;
+const MAX_CACHE_ENTRIES: usize = 2000;
+const CACHE_EVICT_COUNT: usize = 500;
 
 pub(super) static ACTIVE_PROBES: AtomicU32 = AtomicU32::new(0);
 static PROBE_CONDVAR: LazyLock<(Mutex<()>, Condvar)> =
     LazyLock::new(|| (Mutex::new(()), Condvar::new()));
 
-/// `mtime` invalidates the entry when the file changes on disk.
+/// `mtime` invalidates the entry when the file changes on disk. A file ffprobe
+/// could not read has an entry without streams, kept in memory only.
 #[derive(Clone)]
 pub(in crate::media) struct CacheEntry {
     pub(in crate::media) meta: VideoMeta,
@@ -72,12 +73,21 @@ struct StoredEntry {
     subtitle_tracks: u32,
 }
 
+/// Whether ffprobe read the file: its report then has a stream.
+pub(super) fn has_streams(meta: &VideoMeta) -> bool {
+    meta.codec.is_some()
+        || meta.resolution.is_some()
+        || meta.audio_tracks > 0
+        || meta.subtitle_tracks > 0
+}
+
 pub(super) fn save_meta_cache_to_disk(cache: &HashMap<String, CacheEntry>) {
     let Some(path) = meta_cache_path() else {
         return;
     };
     let stored: HashMap<&str, StoredEntry> = cache
         .iter()
+        .filter(|(_, entry)| has_streams(&entry.meta))
         .map(|(file_path, entry)| {
             let stored = StoredEntry {
                 mtime: entry.mtime,
@@ -102,8 +112,30 @@ pub(super) fn save_meta_cache_to_disk(cache: &HashMap<String, CacheEntry>) {
     }
 }
 
+/// What is known of `path` while its file is unchanged, a failed probe included.
+pub(super) fn cached(
+    cache: &HashMap<String, CacheEntry>,
+    path: &str,
+    mtime: u64,
+) -> Option<VideoMeta> {
+    let entry = cache.get(path).filter(|entry| entry.mtime == mtime)?;
+    Some(entry.meta.clone())
+}
+
+pub(super) fn remember(
+    cache: &mut HashMap<String, CacheEntry>,
+    path: &str,
+    mtime: u64,
+    meta: VideoMeta,
+) {
+    if cache.len() >= MAX_CACHE_ENTRIES {
+        evict_oldest(cache, CACHE_EVICT_COUNT);
+    }
+    cache.insert(path.to_string(), CacheEntry { meta, mtime });
+}
+
 /// Evicts the `count` oldest entries by mtime.
-pub(super) fn evict_oldest(cache: &mut HashMap<String, CacheEntry>, count: usize) {
+fn evict_oldest(cache: &mut HashMap<String, CacheEntry>, count: usize) {
     if cache.len() <= count {
         cache.clear();
         return;
@@ -162,7 +194,10 @@ pub(super) fn parse_meta_cache(bytes: &[u8]) -> HashMap<String, CacheEntry> {
             },
             mtime: stored.mtime,
         };
-        map.insert(file_path, entry);
+        // Older versions also stored the files ffprobe failed on.
+        if has_streams(&entry.meta) {
+            map.insert(file_path, entry);
+        }
     }
     map
 }
