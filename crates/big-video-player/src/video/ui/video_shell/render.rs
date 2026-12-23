@@ -480,11 +480,9 @@ fn render_glarea_frame(fast_render_context_slot: &FastRenderContextSlot, gl_area
     );
 }
 
-/// When asked to close, save a volume still inside
-/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] and flush settings.
-/// Connected on first realize, before the map that binds the close check for
-/// unsaved settings. That check may keep the window open, so the resume
-/// position is saved and mpv shut down only once the window is destroyed.
+/// Connected before the close check that may keep the window open: a close saves
+/// the volume and settings, and only the destroyed window saves the resume position
+/// and shuts mpv down.
 pub(super) fn wire_close(
     window: &gtk::Window,
     mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,

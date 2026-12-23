@@ -613,7 +613,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn quit_shows_pending_work_over_hidden_window() {
+    fn hidden_quit_shows_pending_work() {
         let (app, window) = hidden_window();
         let export = big_media_data::background::track_operation();
         quit_then_keep_open(&window);
