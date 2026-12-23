@@ -251,7 +251,8 @@ mod lifetime_tests {
         let mpv = player.controller.model().mpv_handle().borrow().clone();
         let mpv = mpv.expect("video engine");
         mpv.set_speed(1.5);
-        assert!((mpv.get_speed() - 1.5).abs() < 1e-6, "{}", mpv.get_speed());
+        let applied = || (mpv.get_speed() - 1.5).abs() < 1e-6;
+        assert!(iterate_until(applied), "{}", mpv.get_speed());
         player.window.destroy();
     }
 
@@ -267,8 +268,8 @@ mod lifetime_tests {
         assert!(iterate_until(saved));
         let config = std::env::var_os("XDG_CONFIG_HOME").expect("an isolated home");
         let file = std::path::Path::new(&config).join("big-video-player/settings.conf");
-        let mut damaged: String = (0..20_000).map(|n| format!("later-{n}=1\n")).collect();
-        damaged.push_str("no value\n");
+        let unknown: Vec<_> = (0..20_000).map(|n| format!("later-{n}=1\n")).collect();
+        let damaged = unknown.concat() + "no value\n";
         std::fs::write(file, damaged).unwrap();
         Settings::for_video().put_bool(keys::KEEP_OPEN_PAUSE, true);
         assert!(iterate_until(saved));
@@ -289,7 +290,7 @@ mod lifetime_tests {
         let mpv = player.controller.model().mpv_handle().borrow().clone();
         let mpv = mpv.expect("video engine");
         mpv.play();
-        let window = player.window.clone();
+        let window = &player.window;
         window.close();
         assert!(iterate_until(|| !window.is_visible()));
         assert!(mpv.is_paused(), "still playing");
