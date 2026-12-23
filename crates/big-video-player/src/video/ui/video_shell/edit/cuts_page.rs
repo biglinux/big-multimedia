@@ -702,7 +702,7 @@ impl TimeField {
 }
 
 /// The time of one end of cut `id`, named `name`: a click or Enter edits it,
-/// and a typed time that does not read gives way to the `shown` one.
+/// and one left as it was or that does not read gives way to the `shown` one.
 fn time_label(
     id: u64,
     edge: Edge,
@@ -727,11 +727,13 @@ fn time_label(
     ))]);
     let act = Rc::clone(act);
     let shown = Rc::clone(shown);
+    let opened = RefCell::new(String::new());
     time.connect_editing_notify(move |time| {
         if time.is_editing() {
+            opened.replace(time.text().into());
             return;
         }
-        match parse_clock(&time.text()) {
+        match typed_time(&opened.borrow(), &time.text()) {
             Some(seconds) => act(EditAction::TypeEdge {
                 id,
                 edge,
@@ -743,9 +745,26 @@ fn time_label(
     time
 }
 
+/// The time in `text`, unless it is still what the field `opened` with: that
+/// is the cut's time rounded to the tenth, which would move the cut.
+fn typed_time(opened: &str, text: &str) -> Option<f64> {
+    if text == opened {
+        None
+    } else {
+        parse_clock(text)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn untouched_time_moves_nothing() {
+        assert_eq!(typed_time("0:33.3", "0:33.3"), None);
+        assert_eq!(typed_time("0:33.3", "0:33.4"), Some(33.4));
+        assert_eq!(typed_time("0:33.3", "soon"), None);
+    }
 
     /// Oracle: the elapsed time scaled by what is left over what is done.
     #[test]
