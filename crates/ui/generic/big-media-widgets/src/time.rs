@@ -70,10 +70,11 @@ pub fn playback_time_hundredths(secs: f64) -> String {
 
 /// Parse a user-entered time string into seconds.
 ///
-/// Decimals follow a point or a comma. Accepts plain decimal seconds (`"123.5"`), `M:SS` form (`"2:30"`), and
-/// `H:MM:SS` form (`"1:02:03"`). Negative plain seconds clamp to zero. Clock
-/// fields take digits only, with seconds (and minutes after hours) below 60;
-/// non-finite numbers and any other shape return [`None`].
+/// Accepts plain seconds (`"123.5"`), `M:SS` form (`"2:30"`) and `H:MM:SS`
+/// form (`"1:02:03"`), with decimals after a point or a comma. Negative plain
+/// seconds clamp to zero. Clock fields take digits only, with seconds (and
+/// minutes after hours) below 60; non-finite numbers and any other shape
+/// return [`None`].
 #[must_use]
 pub fn parse_playback_time(input: &str) -> Option<f64> {
     let input = &input.trim().replace(',', ".");
