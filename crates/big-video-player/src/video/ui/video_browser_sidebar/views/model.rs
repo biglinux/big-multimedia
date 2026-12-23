@@ -117,9 +117,11 @@ pub(crate) fn shown_counts(view: &gtk::Widget) -> (usize, usize) {
     let Some(model) = model else {
         return (0, 0);
     };
+    // A selection model says its items are plain objects.
     let videos = model
-        .iter::<glib::BoxedAnyObject>()
+        .iter::<glib::Object>()
         .flatten()
+        .filter_map(|row| row.downcast::<glib::BoxedAnyObject>().ok())
         .filter(|row| row.borrow::<PlaylistEntry>().kind == EntryKind::Video)
         .count();
     (videos, model.n_items() as usize)
@@ -295,6 +297,36 @@ pub(super) fn finish_view<V: IsA<gtk::Widget>>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn filtered_rows_are_counted() {
+        gtk::init().unwrap();
+        let store = gio::ListStore::new::<glib::BoxedAnyObject>();
+        for (kind, name) in [
+            (EntryKind::Folder, "Trips"),
+            (EntryKind::Video, "Trip"),
+            (EntryKind::Video, "Beach"),
+        ] {
+            store.append(&glib::BoxedAnyObject::new(PlaylistEntry {
+                path: String::new(),
+                kind,
+                index: 0,
+                display_name: name.to_owned(),
+            }));
+        }
+        let filter = gtk::CustomFilter::new(|row| {
+            let row = row.downcast_ref::<glib::BoxedAnyObject>().unwrap();
+            is_shown(&row.borrow(), FilterKind::All, "trip")
+        });
+        let shown = gtk::FilterListModel::new(Some(store), Some(filter));
+        let selection = gtk::SingleSelection::new(Some(shown));
+        let factory = gtk::SignalListItemFactory::new();
+        let list = gtk::ListView::new(Some(selection.clone()), Some(factory.clone()));
+        let grid = gtk::GridView::new(Some(selection), Some(factory));
+        assert_eq!(shown_counts(list.upcast_ref()), (1, 2));
+        assert_eq!(shown_counts(grid.upcast_ref()), (1, 2));
+    }
 
     #[test]
     fn search_filters_folders_too() {
