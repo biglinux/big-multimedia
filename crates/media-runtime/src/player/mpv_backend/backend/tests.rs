@@ -324,6 +324,60 @@ fn a_rotation_and_a_crop_last_one_file() {
     }
 }
 
+/// 20 s of silence with subtitle lines inside it at 1, 6 and 16 seconds.
+fn write_spaced_subtitles(dir: &std::path::Path) -> String {
+    let lines = dir.join("lines.srt");
+    let text = "1\n00:00:01,000 --> 00:00:02,000\nFirst\n\n\
+                2\n00:00:06,000 --> 00:00:07,000\nSecond\n\n\
+                3\n00:00:16,000 --> 00:00:17,000\nLast\n";
+    std::fs::write(&lines, text).unwrap();
+    let output = dir.join("spaced.mkv");
+    let output = output.to_str().unwrap();
+    let lines = lines.to_str().unwrap();
+    run(
+        "ffmpeg",
+        &[
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=d=20",
+            "-i",
+            lines,
+            "-c:a",
+            "flac",
+            "-c:s",
+            "srt",
+            output,
+        ],
+    );
+    output.to_owned()
+}
+
+#[test]
+fn a_step_reaches_a_line_seconds_away() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = write_spaced_subtitles(temp.path());
+    let (backend, rx) = null_output_backend("test-sub-step");
+    backend.load_file(&input, TargetSource::Person);
+    wait_for_event(&rx, &mut Vec::new(), "load", |event| {
+        matches!(event, PlayerEvent::FileLoaded(_))
+    });
+    backend.set_subtitle_track(1);
+    backend.set_demuxer_readahead_secs(MpvBackend::SUB_DELAY_LIMIT_SECONDS);
+    backend.seek_absolute(2.5);
+    wait_until("the line at 6 s", || backend.sub_step(1));
+    assert!((-4.0..-2.0).contains(&backend.sub_delay()));
+    backend.set_sub_delay(0.0);
+    backend.seek_absolute(18.0);
+    wait_until("the last line passed", || {
+        backend.get_property_f64("time-pos") >= 18.0
+    });
+    assert!(!backend.sub_step(1), "there is no line after the last");
+    assert!(backend.sub_delay().abs() < f64::EPSILON);
+}
+
 #[test]
 fn paused_event_thread_waits_for_mpv() {
     let temp = tempfile::tempdir().unwrap();

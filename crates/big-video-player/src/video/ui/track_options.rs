@@ -17,7 +17,7 @@ use gtk::{gdk, glib};
 
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
-use crate::settings::Settings;
+use crate::settings::{Settings, keys};
 use big_media_components::text::decimal_text;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use sync_ruler::{RulerScale, SyncRuler};
@@ -82,9 +82,15 @@ pub(crate) fn present_subtitle_options(
     frame.stack.connect_visible_child_name_notify(show_real);
     let dialog = frame.present(parent, &i18n("Subtitle Options"), 600);
     steps.refresh(mpv);
+    // Stepping reaches only the lines already read from the video.
+    let readahead = settings.get_double(keys::DEMUXER_READAHEAD_SECS);
+    mpv.set_demuxer_readahead_secs(readahead.max(MpvBackend::SUB_DELAY_LIMIT_SECONDS));
     let mpv = Arc::clone(mpv);
     // leak-guard: allow(closed-unparent) This is AdwDialog, not GtkPopover.
-    dialog.connect_closed(move |_| mpv.set_sub_visibility(true));
+    dialog.connect_closed(move |_| {
+        mpv.set_sub_visibility(true);
+        mpv.set_demuxer_readahead_secs(readahead);
+    });
     (steps, dialog)
 }
 
@@ -516,8 +522,16 @@ fn speech_group(
         steps.0.borrow_mut().push(row.downgrade());
         let mpv = Arc::clone(mpv);
         let stepped = stepped.clone();
+        let told = row.downgrade();
         button.connect_clicked(move |_| {
-            mpv.sub_step(skip);
+            let found = mpv.sub_step(skip);
+            if let Some(row) = told.upgrade() {
+                row.set_subtitle(&if found {
+                    i18n("Click when you hear the line")
+                } else {
+                    i18n("No line was found close to this point")
+                });
+            }
             stepped();
         });
         group.add(&row);

@@ -66,10 +66,12 @@ impl MpvBackend {
     }
 
     /// Shift the subtitle delay so the line `skip` lines away shows now:
-    /// 1 for the next line, -1 for the previous one.
-    pub fn sub_step(&self, skip: i64) {
-        // mpv refuses when there is no line to step to; nothing changes then.
-        let _ = self.with_mpv(|m| m.command("sub-step", &[&skip.to_string()]));
+    /// 1 for the next line, -1 for the previous one. False when mpv has read
+    /// no such line; nothing changes then.
+    pub fn sub_step(&self, skip: i64) -> bool {
+        let before = self.sub_delay();
+        self.with_mpv(|m| m.command("sub-step", &[&skip.to_string()]).is_ok())
+            && (self.sub_delay() - before).abs() > f64::EPSILON
     }
 
     /// Draw the selected primary and secondary subtitles, or keep them off
