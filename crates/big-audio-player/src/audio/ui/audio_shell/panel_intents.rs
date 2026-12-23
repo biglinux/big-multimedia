@@ -131,7 +131,7 @@ impl AudioShell {
                     self.set_bar_status(i18n("No song appears twice in the queue."));
                 }
             }
-            PlaylistPanelOutput::RateTrack { id, rating } => self.persist_rating(id, rating),
+            PlaylistPanelOutput::RateTrack { id, rating } => self.rate_track(id, rating),
             PlaylistPanelOutput::SaveQueueAsPlaylist { name } => {
                 self.save_queue_as_playlist(name, sender);
             }
@@ -192,8 +192,19 @@ impl AudioShell {
         );
     }
 
-    /// Persist a track rating (fire-and-forget).
-    pub(super) fn persist_rating(&self, id: i64, rating: i32) {
+    /// Save the rating of a library track and set it on every copy the
+    /// shell holds, which the queue panel is drawn from.
+    fn rate_track(&mut self, id: i64, rating: i32) {
+        // Opened files and episodes have no library row, and share their ids.
+        if id <= 0 {
+            return;
+        }
+        for track in self.queued_tracks_mut().filter(|track| track.id == id) {
+            track.rating = rating;
+        }
+        for track in self.history.tracks_mut().filter(|track| track.id == id) {
+            track.rating = rating;
+        }
         let Some(db) = self.writer() else {
             return;
         };

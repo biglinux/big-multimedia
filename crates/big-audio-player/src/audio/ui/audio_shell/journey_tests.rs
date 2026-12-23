@@ -58,6 +58,26 @@ fn song(dir: &Path, name: &str, seconds: u32) -> String {
     path.to_str().unwrap().to_owned()
 }
 
+/// A feed whose one episode is at `url`, opened from the podcast tab.
+fn podcast(url: &str) -> AudioShellInput {
+    AudioShellInput::PodcastFeedResolved {
+        request: 0,
+        feed: Ok(PodcastFeed {
+            title: "Feed".into(),
+            description: String::new(),
+            image_url: None,
+            episodes: vec![crate::library::podcast::PodcastEpisode {
+                title: "Episode".into(),
+                description: String::new(),
+                audio_url: url.to_owned(),
+                duration: None,
+                pub_date: None,
+            }],
+            skipped: 0,
+        }),
+    }
+}
+
 struct Journey {
     player: crate::AudioEmbed,
     _relm: relm4::RelmApp<()>,
@@ -183,22 +203,6 @@ fn recording_survives_what_plays_next() {
     };
     let stop = || AudioShellInput::MprisCommand(MprisCommand::Stop);
     let play = || AudioShellInput::MprisCommand(MprisCommand::Play);
-    let podcast = || AudioShellInput::PodcastFeedResolved {
-        request: 0,
-        feed: Ok(PodcastFeed {
-            title: "Feed".into(),
-            description: String::new(),
-            image_url: None,
-            episodes: vec![crate::library::podcast::PodcastEpisode {
-                title: "Episode".into(),
-                description: String::new(),
-                audio_url: other.clone(),
-                duration: None,
-                pub_date: None,
-            }],
-            skipped: 0,
-        }),
-    };
     let ways: Vec<(&str, Vec<AudioShellInput>)> = vec![
         ("another station", vec![play_other()]),
         ("stop, then play", vec![stop(), play()]),
@@ -225,7 +229,7 @@ fn recording_survives_what_plays_next() {
             "an opened file",
             vec![AudioShellInput::OpenPaths(vec![songs[0].clone()])],
         ),
-        ("a podcast", vec![podcast()]),
+        ("a podcast", vec![podcast(&other)]),
     ];
     let notice_shown = || journey.shell(|shell| shell.notice.widget().is_revealed());
     for (way, messages) in ways {
@@ -440,4 +444,34 @@ fn removed_song_plays_on_in_its_place() {
             && shell.is_playing
             && shell.queue.current().unwrap().file_path == songs[1]
     });
+}
+
+/// Guards: regression: the queue drew the old stars again at its next change.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn rating_stays_after_queue_changes() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "a.wav", 30);
+    let journey = Journey::open();
+    journey.play(std::slice::from_ref(&path));
+    let rated = Track {
+        id: 7,
+        ..Track::new_external_path(&path)
+    };
+    let enqueue = || AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(rated.clone()));
+    let ratings = || {
+        journey.shell(|shell| {
+            let tracks = shell.queue.tracks().iter();
+            tracks.map(|track| track.rating).collect::<Vec<_>>()
+        })
+    };
+    journey.send(enqueue());
+    journey.send(enqueue());
+    journey.send(AudioShellInput::Playlist(PlaylistPanelOutput::RateTrack {
+        id: 7,
+        rating: 4,
+    }));
+    assert_eq!(ratings(), [0, 4, 4], "every entry of the rated song");
+    journey.send(AudioShellInput::Undo);
+    assert_eq!(ratings(), [0, 4]);
 }

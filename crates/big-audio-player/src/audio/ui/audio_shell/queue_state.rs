@@ -205,6 +205,16 @@ impl AudioShell {
         left
     }
 
+    /// The tracks of both queues, and the one beside them.
+    pub(super) fn queued_tracks_mut(&mut self) -> impl Iterator<Item = &mut Track> {
+        let stashed = [&mut self.saved_music_queue, &mut self.saved_podcast_queue];
+        self.queue
+            .tracks_mut()
+            .iter_mut()
+            .chain(stashed.into_iter().flatten().flat_map(|(tracks, _)| tracks))
+            .chain(self.beside_queue.iter_mut().map(|beside| &mut beside.track))
+    }
+
     /// The track the player has loaded, one beside the queue included.
     pub(super) fn loaded_track(&self) -> Option<&Track> {
         loaded_track(&self.queue, self.beside_queue.as_ref())
