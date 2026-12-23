@@ -199,10 +199,11 @@ impl CutsPage {
 /// What the saved video will be, in one sentence.
 fn summary_text(view: &CutsView) -> String {
     let ranges: Vec<(f64, f64)> = view.cuts.iter().map(|cut| (cut.start, cut.end)).collect();
-    let kept: f64 = kept_ranges(view.mode, &ranges, view.duration)
-        .iter()
-        .map(|(start, end)| end - start)
-        .sum();
+    let kept_ranges = kept_ranges(view.mode, &ranges, view.duration);
+    let kept: f64 = kept_ranges.iter().map(|(start, end)| end - start).sum();
+    if kept_ranges.is_empty() {
+        return i18n("Nothing is left to save: the cuts cover the whole video.");
+    }
     let count = view.cuts.len() as u64;
     let text = match view.mode {
         PartsMode::Keep => ni18n(
