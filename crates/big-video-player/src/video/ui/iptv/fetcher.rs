@@ -390,12 +390,17 @@ mod tests {
     }
 
     #[test]
-    fn sign_in_page_keeps_the_saved_list() {
+    fn list_without_channels_keeps_the_saved_one() {
         let url = list_server("<html>\n<body>Sign in</body>\n</html>\n");
         let id = format!("sign-in {url}");
         cache::write(&id, "the saved list");
         let answer = fetch_provider_channels(&provider("List", IptvKind::M3uUrl { url }), &id);
         assert!(matches!(answer, Err(FetchError::Empty)));
+        assert_eq!(cache::read(&id).as_deref(), Some("the saved list"));
+
+        let url = list_server("#EXTM3U\n#EXTINF:-1,One\n/etc/passwd\n");
+        let answer = fetch_provider_channels(&provider("List", IptvKind::M3uUrl { url }), &id);
+        assert_eq!(answer.unwrap().channels.skipped, 1);
         assert_eq!(cache::read(&id).as_deref(), Some("the saved list"));
         cache::retire(&id);
     }
