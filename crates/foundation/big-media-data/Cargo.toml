@@ -29,8 +29,10 @@ thiserror = "2"
 log = "0.4"
 # SQLite music library (system libsqlite3, never bundled).
 rusqlite = { version = "0.43.0", default-features = false, optional = true }
-# Same-directory temporary files for ffmpeg metadata rewrites.
+# Same-directory temporary files for tag rewrites.
 tempfile = { version = "3", optional = true }
+# Edits a song's tags without touching the ones it does not know.
+lofty = { version = "0.26", default-features = false, optional = true }
 # Fast .gitignore-aware filesystem traversal (library/media scanning).
 ignore = { version = "0.4", optional = true }
 # Lightweight XML parsing (podcast/RSS, MusicBrainz, IPTV).
@@ -45,6 +47,7 @@ default = ["db", "library", "radio"]
 db = ["dep:rusqlite"]
 library = [
     "dep:tempfile",
+    "dep:lofty",
     "dep:ignore",
     "dep:roxmltree",
 ]

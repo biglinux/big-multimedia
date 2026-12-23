@@ -95,6 +95,12 @@ impl BigDialogFooter {
         &self.accept
     }
 
+    /// The Cancel button, for a dialog that opens with the focus on it.
+    #[must_use]
+    pub fn cancel_button(&self) -> &gtk::Button {
+        &self.cancel
+    }
+
     /// Close `dialog` when Cancel is clicked. The button lives in the dialog,
     /// so the handler holds it weakly; a strong one would keep it after close.
     pub fn close_on_cancel(&self, dialog: &big_gtk_kit::dialog::Dialog) {

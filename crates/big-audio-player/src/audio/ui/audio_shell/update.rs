@@ -228,8 +228,8 @@ impl AudioShell {
                 self.library
                     .emit(LibraryPanelInput::ShowAddToPlaylistPicker { track, playlists });
             }
-            AudioShellInput::TagsWritten { track_id, fields } => {
-                self.apply_written_tags(track_id, &fields);
+            AudioShellInput::TagsWritten { track_id, track } => {
+                self.apply_written_tags(track_id, &track);
                 self.rebuild_library_tree(&sender);
             }
             AudioShellInput::MusicBrainzLookupResolved { track_id, metadata } => {

@@ -117,8 +117,8 @@ pub enum AudioShellInput {
     TagsWritten {
         /// Track DB id.
         track_id: i64,
-        /// The edited field values (to patch in-memory queue rows).
-        fields: TagEditFields,
+        /// What the file holds after the edit.
+        track: Box<Track>,
     },
     /// MusicBrainz metadata resolved for the currently open tag editor.
     MusicBrainzLookupResolved {

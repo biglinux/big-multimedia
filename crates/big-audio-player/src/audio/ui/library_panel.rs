@@ -16,6 +16,7 @@ use crate::audio::ui::library_tree::{self, LibraryTreeHandle, LibraryTreeSnapsho
 use crate::audio::ui::{library_dialogs, library_grouping_ui, library_io, library_tag_editor};
 use crate::db::models::{Track, WatchFolder};
 use crate::i18n::i18n;
+use crate::library::tags::TagField;
 
 fn should_clear_tag_editor_handle(
     editor_track_id: i64,
@@ -95,8 +96,8 @@ pub enum LibraryPanelOutput {
         track_id: i64,
         /// Audio file path to write the tags into.
         file_path: String,
-        /// Edited field values.
-        fields: library_tag_editor::TagEditFields,
+        /// The changed fields; an empty text clears the tag.
+        edits: Vec<(TagField, String)>,
     },
     /// MusicBrainz lookup request (advisory; fills empty fields only).
     MusicBrainzLookup(Track),

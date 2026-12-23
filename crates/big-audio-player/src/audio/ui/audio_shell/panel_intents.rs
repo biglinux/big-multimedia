@@ -75,8 +75,8 @@ impl AudioShell {
             LibraryPanelOutput::WriteTags {
                 track_id,
                 file_path,
-                fields,
-            } => self.write_tags(track_id, file_path, fields, sender),
+                edits,
+            } => self.write_tags(track_id, file_path, edits, sender),
             LibraryPanelOutput::MusicBrainzLookup(track) => {
                 Self::lookup_musicbrainz(track, sender);
             }
@@ -209,93 +209,84 @@ impl AudioShell {
         );
     }
 
-    /// Write edited tags to the file, then mirror them into the DB; on success,
-    /// patch the in-memory queue + rebuild the tree via `TagsWritten`.
+    /// Write edited tags to the file, then mirror what it holds into the DB and,
+    /// through `TagsWritten`, the queue and the tree. Closing waits for it.
     pub(super) fn write_tags(
         &self,
         track_id: i64,
         file_path: String,
-        fields: TagEditFields,
+        edits: Vec<(TagField, String)>,
         sender: &ComponentSender<Self>,
     ) {
         let Some(db) = self.writer() else {
             return;
         };
-        let edits = crate::library::metadata::TagEdits {
-            title: fields.title.clone(),
-            artist: fields.artist.clone(),
-            album: fields.album.clone(),
-            album_artist: fields.album_artist.clone(),
-            track_number: fields.track_number,
-            disc_number: fields.disc_number,
-            year: fields.year.clone(),
-            genre: fields.genre.clone(),
-        };
         let input = sender.input_sender().clone();
-        glib::spawn_future_local(async move {
-            let write_path = file_path.clone();
-            let write = gio::spawn_blocking(move || {
-                crate::library::metadata::write_track_tags(&write_path, &edits)
-            })
-            .await;
-            match write {
-                Ok(Ok(())) => {}
-                Ok(Err(e)) => {
-                    log::warn!("tag write failed for {file_path}: {e}");
-                    return;
-                }
-                Err(e) => {
-                    log::warn!("tag write task failed: {e:?}");
-                    return;
-                }
-            }
-
-            let db_fields = fields.clone();
-            let mirrored = gio::spawn_blocking(move || {
+        let pending = big_media_data::background::track_operation();
+        spawn_blocking_result(
+            move || {
+                let _pending = pending;
+                crate::library::tags::write_tags(&file_path, &edits)?;
+                let track = match crate::library::metadata::read_track_metadata(&file_path) {
+                    Ok(track) => track,
+                    Err(error) => {
+                        log::warn!("written tags of track {track_id} not read back: {error}");
+                        return Ok(None);
+                    }
+                };
                 let conn = db.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-                update_track_metadata(
+                // The file already holds the new tags, so a failed mirror is no failed save.
+                if let Err(error) = update_track_metadata(
                     &conn,
                     track_id,
                     TrackMetadataUpdate {
-                        title: db_fields.title.as_deref(),
-                        artist: db_fields.artist.as_deref(),
-                        album: db_fields.album.as_deref(),
-                        album_artist: db_fields.album_artist.as_deref(),
-                        track_number: db_fields.track_number_i32(),
-                        disc_number: db_fields.disc_number_i32(),
-                        year: db_fields.year_number(),
-                        genre: db_fields.genre.as_deref(),
+                        title: track.title.as_deref(),
+                        artist: track.artist.as_deref(),
+                        album: track.album.as_deref(),
+                        album_artist: track.album_artist.as_deref(),
+                        track_number: track.track_number,
+                        disc_number: track.disc_number,
+                        year: track.year,
+                        genre: track.genre.as_deref(),
                     },
-                )
-            })
-            .await;
-            // The file already holds the new tags; a failed mirror leaves the DB
-            // stale until the next rescan, so at least say so.
-            match mirrored {
-                Ok(Ok(())) => {}
-                Ok(Err(e)) => log::warn!("tag DB mirror failed for track {track_id}: {e}"),
-                Err(e) => log::warn!("tag DB mirror task failed: {e:?}"),
-            }
-
-            let _ = input.send(AudioShellInput::TagsWritten { track_id, fields });
-        });
+                ) {
+                    log::warn!("tag DB mirror failed for track {track_id}: {error}");
+                }
+                Ok::<_, big_media_data::Error>(Some(track))
+            },
+            move |written| {
+                let _ = input.send(match written {
+                    Ok(None) => return,
+                    Ok(Some(track)) => AudioShellInput::TagsWritten {
+                        track_id,
+                        track: Box::new(track),
+                    },
+                    Err(error) => {
+                        log::warn!("tag write failed: {error}");
+                        AudioShellInput::Notify(i18n(
+                            "The tags could not be saved. The file was not changed.",
+                        ))
+                    }
+                });
+            },
+        );
     }
 
-    /// Patch any in-memory queue rows matching `track_id` with the edited fields.
-    pub(super) fn apply_written_tags(&mut self, track_id: i64, fields: &TagEditFields) {
+    /// Patch any in-memory queue rows of `track_id` with the tags in `written`.
+    pub(super) fn apply_written_tags(&mut self, track_id: i64, written: &Track) {
         let mut changed = false;
         for track in self.queue.tracks_mut() {
             if track.id != track_id {
                 continue;
             }
-            track.title.clone_from(&fields.title);
-            track.artist.clone_from(&fields.artist);
-            track.album.clone_from(&fields.album);
-            track.album_artist.clone_from(&fields.album_artist);
-            track.genre.clone_from(&fields.genre);
-            track.track_number = fields.track_number_i32();
-            track.disc_number = fields.disc_number_i32();
-            track.year = fields.year_number();
+            track.title.clone_from(&written.title);
+            track.artist.clone_from(&written.artist);
+            track.album.clone_from(&written.album);
+            track.album_artist.clone_from(&written.album_artist);
+            track.genre.clone_from(&written.genre);
+            track.track_number = written.track_number;
+            track.disc_number = written.disc_number;
+            track.year = written.year;
             changed = true;
         }
         if changed {
