@@ -18,8 +18,8 @@ use big_media_components::playback::queue::RepeatMode;
 use big_media_data::i18n::i18n;
 
 use big_media_components::player_chrome::{
-    build_speed_popover, build_voice_popover, build_volume_popover, set_volume_maximum,
-    setup_exclusive_hover_popover_group, volume_icon_name, volume_readout,
+    build_speed_popover, build_voice_popover, build_volume_popover, name_mute_button,
+    set_volume_maximum, setup_exclusive_hover_popover_group, volume_icon_name, volume_readout,
 };
 
 use crate::cut_timeline::{install_cut_timeline_draw, wire_cut_timeline_interaction};
@@ -73,12 +73,12 @@ pub enum AudioPlaybackBarInput {
     SetRepeat(RepeatMode),
     /// Set the status label text.
     SetStatus(String),
-    /// Set the volume percent label and button icon.
+    /// Set the volume's readout, icon and mute button.
     SetVolumeIndicator {
-        /// Percent label, e.g. `"100%"`.
-        label: String,
-        /// Symbolic icon name for the current volume/mute state.
-        icon: String,
+        /// Volume percent.
+        volume: f64,
+        /// Whether the sound is muted at that volume.
+        muted: bool,
     },
     /// Set the volume slider value (`0..=max_volume`) without emitting.
     SetVolumeValue(f64),
@@ -128,11 +128,11 @@ pub enum AudioPlaybackBarOutput {
     ShowTrimExport,
     /// Volume slider moved; carries the new percent.
     VolumeChanged(f64),
-    /// Volume button clicked (mute/unmute).
+    /// Volume button or its popover's Mute clicked (mute/unmute).
     VolumeMuteToggled,
     /// The PC's volume slider moved; carries the new percent.
     PcVolumeChanged(f64),
-    /// The PC's volume button clicked (mute/unmute).
+    /// The PC's volume button or its popover's Mute clicked (mute/unmute).
     PcVolumeMuteToggled,
     /// Speed slider moved; carries the new multiplier.
     SpeedChanged(f64),
@@ -152,7 +152,9 @@ pub struct AudioPlaybackBar {
     /// one has the transport.
     shown_duration: Rc<Cell<f64>>,
     volume_scale: gtk::Scale,
+    mute_button: gtk::Button,
     pc_volume_scale: gtk::Scale,
+    pc_mute_button: gtk::Button,
     speed_scale: gtk::Scale,
     /// Guards programmatic toggle/slider updates from re-emitting intents.
     updating: Rc<Cell<bool>>,
@@ -244,7 +246,14 @@ impl Component for AudioPlaybackBar {
         );
 
         wire_transport_signals(&transport, &sender, &updating);
-        let (volume_scale, pc_volume_scale, speed_scale, popovers) = build_hover_popovers(
+        let HoverPopovers {
+            volume_scale,
+            mute_button,
+            pc_volume_scale,
+            pc_mute_button,
+            speed_scale,
+            popovers,
+        } = build_hover_popovers(
             &transport,
             max_volume,
             initial_volume,
@@ -264,7 +273,9 @@ impl Component for AudioPlaybackBar {
                 duration_secs,
                 shown_duration,
                 volume_scale,
+                mute_button,
                 pc_volume_scale,
+                pc_mute_button,
                 speed_scale,
                 updating,
                 popovers,
@@ -348,9 +359,11 @@ impl Component for AudioPlaybackBar {
                 });
             }
             AudioPlaybackBarInput::SetStatus(text) => t.status_label().set_label(&text),
-            AudioPlaybackBarInput::SetVolumeIndicator { label, icon } => {
-                t.volume_label().set_label(&label);
-                t.volume_button().set_icon_name(&icon);
+            AudioPlaybackBarInput::SetVolumeIndicator { volume, muted } => {
+                t.volume_label().set_label(&volume_readout(volume, muted));
+                t.volume_button()
+                    .set_icon_name(volume_icon_name(volume, muted));
+                name_mute_button(&self.mute_button, muted);
             }
             AudioPlaybackBarInput::SetVolumeValue(value) => {
                 let scale = self.volume_scale.clone();
@@ -393,6 +406,7 @@ impl Component for AudioPlaybackBar {
                         .set_label(&volume_readout(volume, muted));
                     t.pc_volume_button()
                         .set_icon_name(volume_icon_name(volume, muted));
+                    name_mute_button(&self.pc_mute_button, muted);
                 }
                 t.set_pc_volume_visible(pc.is_some());
             }
@@ -554,9 +568,19 @@ fn click_fraction(scale: &gtk::Scale, x: f64) -> Option<f64> {
     })
 }
 
+/// What the bar updates in its hover popovers, and the popovers to keep
+/// alive, the volume's first.
+struct HoverPopovers {
+    volume_scale: gtk::Scale,
+    mute_button: gtk::Button,
+    pc_volume_scale: gtk::Scale,
+    pc_mute_button: gtk::Button,
+    speed_scale: gtk::Scale,
+    popovers: Vec<gtk::Popover>,
+}
+
 /// Build the volume/PC volume/speed/voice hover popovers and the exclusive
-/// hover group. Returns the two volume scales and the speed scale (for
-/// programmatic updates) and the popovers to keep alive, the volume's first.
+/// hover group.
 fn build_hover_popovers(
     transport: &BigAudioTransport,
     max_volume: f64,
@@ -565,8 +589,8 @@ fn build_hover_popovers(
     voice_settings: &gtk::Widget,
     sender: &ComponentSender<AudioPlaybackBar>,
     updating: &Rc<Cell<bool>>,
-) -> (gtk::Scale, gtk::Scale, gtk::Scale, Vec<gtk::Popover>) {
-    let (vol_popover, volume_scale) = build_volume_popover(
+) -> HoverPopovers {
+    let (vol_popover, volume_scale, mute_button) = build_volume_popover(
         transport.volume_hover_box(),
         big_media_components::text::text("Volume"),
         big_media_components::text::text("Volume level"),
@@ -584,13 +608,15 @@ fn build_hover_popovers(
         }
         let _ = s.output(AudioPlaybackBarOutput::VolumeChanged(scale.value()));
     });
-    let s = sender.clone();
-    transport.volume_button().connect_clicked(move |_| {
-        let _ = s.output(AudioPlaybackBarOutput::VolumeMuteToggled);
-    });
+    for button in [transport.volume_button(), &mute_button] {
+        let s = sender.clone();
+        button.connect_clicked(move |_| {
+            let _ = s.output(AudioPlaybackBarOutput::VolumeMuteToggled);
+        });
+    }
 
     let pc_volume_title = big_media_components::text::text("PC Volume");
-    let (pc_volume_popover, pc_volume_scale) = build_volume_popover(
+    let (pc_volume_popover, pc_volume_scale, pc_mute_button) = build_volume_popover(
         transport.pc_volume_hover_box(),
         pc_volume_title.clone(),
         pc_volume_title,
@@ -605,10 +631,12 @@ fn build_hover_popovers(
         }
         let _ = s.output(AudioPlaybackBarOutput::PcVolumeChanged(scale.value()));
     });
-    let s = sender.clone();
-    transport.pc_volume_button().connect_clicked(move |_| {
-        let _ = s.output(AudioPlaybackBarOutput::PcVolumeMuteToggled);
-    });
+    for button in [transport.pc_volume_button(), &pc_mute_button] {
+        let s = sender.clone();
+        button.connect_clicked(move |_| {
+            let _ = s.output(AudioPlaybackBarOutput::PcVolumeMuteToggled);
+        });
+    }
 
     let s = sender.clone();
     let (spd_popover, speed_scale) = build_speed_popover(
@@ -638,12 +666,21 @@ fn build_hover_popovers(
         (transport.pc_volume_hover_box(), &pc_volume_popover),
     ]);
 
-    (volume_scale, pc_volume_scale, speed_scale, popovers)
+    HoverPopovers {
+        volume_scale,
+        mute_button,
+        pc_volume_scale,
+        pc_mute_button,
+        speed_scale,
+        popovers,
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use big_media_components::playback::audio_transport::BigAudioTransportLabels;
+    use relm4::ComponentController;
 
     #[test]
     fn repeat_mode_maps_to_indicator() {
@@ -663,5 +700,75 @@ mod tests {
                 "Repeat One".into()
             )
         );
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn volume_popovers_mute_in_words() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let name = String::from;
+        let labels = BigAudioTransportLabels {
+            seek: name("Seek"),
+            cut_timeline: name("Cut timeline"),
+            play: name("Play"),
+            pause: name("Pause"),
+            previous: name("Previous"),
+            next: name("Next"),
+            shuffle: name("Shuffle"),
+            repeat: name("Repeat"),
+            volume: name("Volume"),
+            pc_volume: name("PC Volume"),
+            tv_mark: name("TV"),
+            pc_mark: name("PC"),
+            speed: name("Speed"),
+            voice: name("Reduce Background Noise"),
+            voice_word: name("Voice"),
+            trim_export: name("Trim & Export"),
+            lyrics: name("Lyrics"),
+            status: name("Status"),
+            album_art: name("Album art"),
+        };
+        let toggled = Rc::new(RefCell::new(Vec::new()));
+        let heard = toggled.clone();
+        let bar = AudioPlaybackBar::builder()
+            .launch(AudioPlaybackBarInit {
+                spec: BigAudioTransportSpec::new(labels),
+                max_volume: 100.0,
+                initial_volume: 50.0,
+                initial_voice_pct: 0.0,
+                trim_content: None,
+                voice_settings: gtk::Box::new(gtk::Orientation::Vertical, 0).upcast(),
+            })
+            .connect_receiver(move |_, output| match output {
+                AudioPlaybackBarOutput::VolumeMuteToggled => heard.borrow_mut().push("volume"),
+                AudioPlaybackBarOutput::PcVolumeMuteToggled => heard.borrow_mut().push("pc"),
+                _ => {}
+            });
+        let settle = || {
+            let context = gtk::glib::MainContext::default();
+            while context.pending() {
+                context.iteration(false);
+            }
+        };
+        // The bar keeps the volume's popover first and the PC's last.
+        let mute_of = |index: usize| {
+            bar.model().popovers[index]
+                .child()
+                .and_then(|content| content.last_child())
+                .and_downcast::<gtk::Button>()
+                .expect("a button under the slider")
+        };
+        let (mute, pc_mute) = (mute_of(0), mute_of(3));
+        assert_eq!(mute.label().as_deref(), Some("Mute"));
+        mute.emit_clicked();
+        pc_mute.emit_clicked();
+        settle();
+        assert_eq!(*toggled.borrow(), ["volume", "pc"]);
+
+        bar.emit(AudioPlaybackBarInput::ShowPcVolume(Some((50.0, true))));
+        settle();
+        assert_eq!(pc_mute.label().as_deref(), Some("Unmute"));
+        assert_eq!(mute.label().as_deref(), Some("Mute"));
     }
 }

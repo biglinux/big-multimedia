@@ -187,12 +187,9 @@ fn set_volume_unmuted(mpv: &MpvBackend, volume: f64) -> AudioPlaybackBarInput {
     volume_indicator(volume, false)
 }
 
-/// The transport's volume readout and icon for `volume` percent.
+/// The transport's volume readout, icon and mute button for `volume` percent.
 pub(super) fn volume_indicator(volume: f64, muted: bool) -> AudioPlaybackBarInput {
-    AudioPlaybackBarInput::SetVolumeIndicator {
-        label: big_media_components::player_chrome::volume_readout(volume, muted),
-        icon: volume_icon_name(volume, muted).to_string(),
-    }
+    AudioPlaybackBarInput::SetVolumeIndicator { volume, muted }
 }
 
 #[cfg(test)]
@@ -204,16 +201,13 @@ mod tests {
         let (tx, _rx) = async_channel::unbounded();
         let mpv = MpvBackend::new_audio_only_with_output(tx, "null").expect("mpv on null output");
         mpv.set_mute(true);
-        let AudioPlaybackBarInput::SetVolumeIndicator { label, icon } =
+        let AudioPlaybackBarInput::SetVolumeIndicator { volume, muted } =
             set_volume_unmuted(&mpv, 40.0)
         else {
             panic!("expected the volume indicator");
         };
         assert!(!mpv.get_mute());
         assert_eq!(mpv.get_volume(), 40.0);
-        assert_eq!(
-            (label.as_str(), icon.as_str()),
-            ("40%", "audio-volume-medium-symbolic")
-        );
+        assert_eq!((volume, muted), (40.0, false));
     }
 }

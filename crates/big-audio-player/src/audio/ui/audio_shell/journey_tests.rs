@@ -848,6 +848,27 @@ fn queued(shell: &AudioShell) -> Vec<String> {
     tracks.map(|track| track.file_path.clone()).collect()
 }
 
+/// Whether `widget` holds a button that reads `label`.
+fn has_button(widget: &gtk::Widget, label: &str) -> bool {
+    widget
+        .downcast_ref::<gtk::Button>()
+        .is_some_and(|button| button.label().as_deref() == Some(label))
+        || big_gtk_kit::widget_tree::children(widget).any(|child| has_button(&child, label))
+}
+
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn volume_popover_follows_mute() {
+    let journey = Journey::open();
+    let bar = journey.shell(|shell| shell.playback_bar.widget().clone().upcast::<gtk::Widget>());
+    assert!(!has_button(&bar, "Unmute"));
+    let mpv = journey.shell(|shell| shell.mpv.clone().unwrap());
+    mpv.toggle_mute();
+    journey.wait("the muted popover", |_| has_button(&bar, "Unmute"));
+    mpv.toggle_mute();
+    journey.wait("the sound back", |_| has_button(&bar, "Mute"));
+}
+
 /// Guards: regression: a file opened by another program replaced the queue, and
 /// a missing one was called corrupt under the name of the song before it.
 #[test]

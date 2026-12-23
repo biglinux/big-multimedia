@@ -62,7 +62,7 @@ impl SoundIndicator {
             } else {
                 gtk::AccessibleTristate::False
             })]);
-        self.toggle.set_label(&action);
+        big_media_components::player_chrome::name_mute_button(&self.toggle, muted);
         if silent {
             self.volume_box.add_css_class("sound-off");
         } else {
@@ -308,26 +308,17 @@ fn build_volume_control(
     volume_box.append(&volume_label);
 
     let maximum_volume = f64::from(settings.volume_max_percent());
-    let (volume_popover, volume_scale) = build_volume_popover(
+    let (volume_popover, volume_scale, mute_toggle) = build_volume_popover(
         &volume_box,
         i18n("Volume"),
         i18n("Volume level"),
         maximum_volume,
         initial_volume,
     );
-    // Mute said in words, for whoever reaches the volume by hovering and does
-    // not know that the speaker button itself silences.
-    let mute_toggle = gtk::Button::builder()
-        .label(i18n("Mute"))
-        .css_classes(["flat"])
-        .build();
     let volume_title = volume_popover
         .child()
         .and_then(|content| content.first_child())
         .and_downcast::<gtk::Label>();
-    if let Some(content) = volume_popover.child().and_downcast::<gtk::Box>() {
-        content.append(&mute_toggle);
-    }
     let sound = SoundIndicator {
         volume_box: volume_box.clone(),
         button: volume_button.clone(),

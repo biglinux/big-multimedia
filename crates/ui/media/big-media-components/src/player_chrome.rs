@@ -87,7 +87,9 @@ static VOLUME_SCALES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU3
 
 /// Trough gradient (accent → warning → error) wired internally; caller wires
 /// `value-changed` for mpv/settings/mute. `title` heads the popover and
-/// `scale_label` names its slider.
+/// `scale_label` names its slider. The button under the slider says Mute in
+/// words, for a finger, whose tap on the speaker only opens this popover;
+/// caller wires its click and [`name_mute_button`].
 #[must_use]
 pub fn build_volume_popover(
     parent: &gtk::Box,
@@ -95,7 +97,7 @@ pub fn build_volume_popover(
     scale_label: String,
     maximum_volume_percent: f64,
     initial_volume_percent: f64,
-) -> (gtk::Popover, gtk::Scale) {
+) -> (gtk::Popover, gtk::Scale, gtk::Button) {
     let (popover, scale) = vertical_scale_popover(
         parent,
         volume_scale_popover_spec(
@@ -137,7 +139,17 @@ pub fn build_volume_popover(
         i18n("Volume Down"),
     );
     scroll_moves(parent, &scale, VOLUME_NUDGE_PERCENT);
-    (popover, scale)
+    let mute = gtk::Button::builder().css_classes(["flat"]).build();
+    name_mute_button(&mute, false);
+    if let Some(content) = popover.child().and_downcast::<gtk::Box>() {
+        content.append(&mute);
+    }
+    (popover, scale, mute)
+}
+
+/// Name the button from [`build_volume_popover`] for what a press will do.
+pub fn name_mute_button(button: &gtk::Button, muted: bool) {
+    button.set_label(&if muted { i18n("Unmute") } else { i18n("Mute") });
 }
 
 /// Plus above the slider and minus below it, each moving it a `step`, for

@@ -88,7 +88,7 @@ use big_media_components::media::files::PLAYLIST_EXTENSIONS;
 use big_media_components::playback::audio_transport::{
     BigAudioTransportLabels, BigAudioTransportSpec,
 };
-use big_media_components::player_chrome::{spawn_blocking_result, volume_icon_name};
+use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_components::time;
 use big_media_engines::url::{ListOrigin, is_stream_uri};
 use big_media_runtime::converter_handoff;
