@@ -382,6 +382,7 @@ where
     form.set_child(Some(&page.into_root()));
 
     footer.close_on_cancel(&form);
+    inputs.clear_on_change(&form_status, footer.accept_button());
 
     let form_weak = form.downgrade();
     let status_weak = form_status.downgrade();
@@ -489,6 +490,33 @@ struct ProviderFormInputs {
 }
 
 impl ProviderFormInputs {
+    /// Hide `status` once a field changes: what it asks for may be there now.
+    /// While `save` is off, it says that the saving goes on.
+    fn clear_on_change(&self, status: &gtk::Label, save: &gtk::Button) {
+        let clear = {
+            let (status, save) = (status.downgrade(), save.downgrade());
+            move || {
+                if let (Some(status), Some(save)) = (status.upgrade(), save.upgrade())
+                    && save.is_sensitive()
+                {
+                    status.set_visible(false);
+                }
+            }
+        };
+        for row in [
+            self.name_row.upcast_ref::<gtk::Editable>(),
+            self.url_row.upcast_ref(),
+            self.path_row.upcast_ref(),
+            self.server_row.upcast_ref(),
+            self.username_row.upcast_ref(),
+            self.password_row.upcast_ref(),
+        ] {
+            let clear = clear.clone();
+            row.connect_changed(move |_| clear());
+        }
+        self.type_row.connect_selected_notify(move |_| clear());
+    }
+
     fn build(initial: &IptvProvider) -> Self {
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
