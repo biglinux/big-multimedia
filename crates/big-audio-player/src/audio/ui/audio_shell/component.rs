@@ -525,7 +525,7 @@ impl Component for AudioShell {
         // Sync the grouping dropdown to the restored preset (no re-emit); the
         // tree is built once the database opens.
         library.emit(LibraryPanelInput::SetGrouping(initial_grouping.clone()));
-        playlist.emit(PlaylistPanelInput::ApplyColumnWidths(
+        playlist.emit(PlaylistPanelInput::ApplyColumnLayout(
             settings.get_string(keys::PLAYLIST_COLUMN_WIDTHS),
         ));
 

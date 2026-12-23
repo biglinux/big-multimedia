@@ -187,9 +187,9 @@ pub enum PlaylistPanelInput {
     SetLibraryHasItems(bool),
     /// The music folder the first-run welcome offers, once it has been read.
     SetFoundMusic(Option<FoundMusic>),
-    /// Restore saved column widths (`key=width,…`), pushed by the shell at
-    /// construction. Suppresses the persist echo while applying.
-    ApplyColumnWidths(String),
+    /// Restore the saved column layout, pushed by the shell at construction.
+    /// Suppresses the persist echo while applying.
+    ApplyColumnLayout(String),
     /// Restoring the saved queue ended, read or not: an empty queue is final.
     QueueRestored {
         /// Whether the library database could be opened.
@@ -281,9 +281,9 @@ pub enum PlaylistPanelOutput {
     /// The first-run welcome appeared or left; it speaks for an empty
     /// library while it shows.
     WelcomeShown(bool),
-    /// Persist the queue column widths (`key=width,…`); the shell writes the
-    /// settings key. Debounced to one emission per resize gesture.
-    PersistColumnWidths(String),
+    /// Persist the queue's column layout (widths, order, hidden columns); the
+    /// shell writes the settings key.
+    PersistColumnLayout(String),
 }
 
 /// The person's music folder and how many audio files it holds.
@@ -775,7 +775,7 @@ impl Component for PlaylistPanel {
                     self.refresh_empty_state(&sender);
                 }
             }
-            PlaylistPanelInput::ApplyColumnWidths(spec) => self.list.apply_widths(&spec),
+            PlaylistPanelInput::ApplyColumnLayout(spec) => self.list.apply_layout(&spec),
             PlaylistPanelInput::QueueRestored { library_open } => {
                 self.restoring = false;
                 self.library_failed = !library_open;
@@ -816,8 +816,8 @@ fn on_list_event(
                 let _ = out.output(PlaylistPanelOutput::CommitSortedOrder { order });
             }
         }
-        ListEvent::Widths(spec) => {
-            let _ = out.output(PlaylistPanelOutput::PersistColumnWidths(spec));
+        ListEvent::Layout(spec) => {
+            let _ = out.output(PlaylistPanelOutput::PersistColumnLayout(spec));
         }
         ListEvent::Rate(position, star) => {
             if let Some((id, rating)) = press_star(store, position, star) {
