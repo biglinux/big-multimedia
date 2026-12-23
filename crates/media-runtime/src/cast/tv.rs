@@ -334,12 +334,6 @@ impl TvLink {
 
     /// Start `media` on `receiver`.
     async fn start(&self, receiver: &str, media: &TvMedia) -> Result<(), glib::Error> {
-        let client = self.client().ok_or_else(|| {
-            glib::Error::new(
-                gtk::gio::IOErrorEnum::NotConnected,
-                &i18n("BigNetScreen is unavailable"),
-            )
-        })?;
         let stream = big_media_engines::url::is_http_url(&media.source);
         // The daemon would take it for a file and repeat it, login included.
         if !stream && big_media_engines::url::is_stream_uri(&media.source) {
@@ -348,6 +342,12 @@ impl TvLink {
                 &i18n("A TV cannot play this kind of stream."),
             ));
         }
+        let client = self.client().ok_or_else(|| {
+            glib::Error::new(
+                gtk::gio::IOErrorEnum::NotConnected,
+                &i18n("BigNetScreen is unavailable"),
+            )
+        })?;
         if stream {
             client
                 .start_url(
@@ -1027,6 +1027,34 @@ mod tests {
         assert_eq!(seek_target(&state(true, 600.0), 30.0), Some(30.0));
         assert_eq!(seek_target(&state(true, 600.0), -5.0), Some(0.0));
         assert_eq!(seek_target(&state(true, 600.0), 900.0), Some(600.0));
+    }
+
+    #[test]
+    fn stream_the_tv_cannot_play_is_refused() {
+        for (source, expected) in [
+            (
+                "rtsp://ana:s3cret@camera/live",
+                gtk::gio::IOErrorEnum::NotSupported,
+            ),
+            // Past the refusal: no daemon is connected.
+            ("http://tv.test/live", gtk::gio::IOErrorEnum::NotConnected),
+            ("/videos/film.mkv", gtk::gio::IOErrorEnum::NotConnected),
+        ] {
+            let media = TvMedia {
+                source: source.into(),
+                title: String::new(),
+                audio: false,
+                format: String::new(),
+                start: PlaybackStart::default(),
+                tracks: TvTracks::default(),
+                subtitle_style: ().to_variant(),
+            };
+            let error = glib::MainContext::new()
+                .block_on(TvLink::new().start("tv", &media))
+                .unwrap_err();
+            assert!(error.matches(expected), "{source}: {error}");
+            assert!(!error.message().contains("s3cret"));
+        }
     }
 
     /// Oracle: the registered types of what a TV refuses under another name.
