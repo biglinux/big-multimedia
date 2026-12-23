@@ -489,7 +489,10 @@ mod tests {
     fn application_actions_are_installed() {
         use gtk::prelude::*;
 
-        let app = gtk::Application::new(Some("br.com.biglinux.ActionsTest"), Default::default());
+        let app = gtk::Application::new(
+            Some("br.com.biglinux.ActionsTest"),
+            gio::ApplicationFlags::default(),
+        );
         let about = AboutDialogConfig {
             app_name: "Player",
             app_icon: "player",

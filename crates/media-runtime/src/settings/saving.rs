@@ -653,9 +653,7 @@ mod tests {
     }
 
     fn asked(window: &adw::ApplicationWindow) -> Option<adw::AlertDialog> {
-        let dialog = window
-            .visible_dialog()
-            .filter(|dialog| dialog.is_mapped())?;
+        let dialog = window.visible_dialog().filter(WidgetExt::is_mapped)?;
         dialog.downcast().ok()
     }
 
@@ -694,15 +692,19 @@ mod tests {
 
     /// A window over the player, as Preferences is, with a dialog open in it.
     fn window_with_dialog(player: &adw::ApplicationWindow) -> (adw::Window, adw::Dialog) {
-        let over = adw::Window::builder()
-            .transient_for(player)
-            .modal(true)
-            .content(&gtk::Box::default())
-            .build();
+        let over = big_media_widgets::layout::secondary_window::secondary_window(|builder| {
+            builder
+                .transient_for(player)
+                .modal(true)
+                .content(&gtk::Box::default())
+        });
         over.present();
         iterate_until(|| over.is_mapped());
-        let dialog = adw::Dialog::builder().child(&gtk::Box::default()).build();
-        dialog.present(Some(&over));
+        let dialog = big_gtk_kit::dialog::Dialog::builder(Some(&over))
+            .child(&gtk::Box::default())
+            .build();
+        dialog.present();
+        let dialog = dialog.dialog().clone();
         iterate_until(|| dialog.is_mapped());
         (over, dialog)
     }
