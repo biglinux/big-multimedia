@@ -216,6 +216,7 @@ impl VideoShell {
             // The TV plays on its own while the local player idles.
             PlayerEvent::Idle => {
                 self.set_opening(false);
+                self.settle_renamed_entries();
                 if !tv {
                     if self.edit.active.get() {
                         self.leave_edit();
@@ -912,8 +913,8 @@ impl VideoShell {
         }
     }
 
-    /// Another file plays: give mpv the new names of the files renamed while
-    /// they played, to open them by when their turn comes again.
+    /// Another file plays, or none: give mpv the new names of the files renamed
+    /// while they played, to open them by when their turn comes again.
     fn settle_renamed_entries(&mut self) {
         let Some(mpv) = self.mpv.borrow().clone() else {
             return;
