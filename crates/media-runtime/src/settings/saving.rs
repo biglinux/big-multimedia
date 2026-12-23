@@ -381,8 +381,8 @@ fn ask_to_discard(parent: &gtk::Window, answered: impl FnOnce(bool) + 'static) {
 }
 
 /// Run an owned, acknowledged operation off GTK. The operation outlives a
-/// disappearing widget; use weak widgets in `done`. No exception path strands
-/// a dialog in Saving. Keyring prompts use the separate service lane.
+/// disappearing widget; use weak widgets in `done`. Keyring prompts use the
+/// separate service lane.
 pub fn acknowledged_task<T: Send + 'static>(
     service: bool,
     work: impl FnOnce() -> std::io::Result<T> + Send + 'static,
@@ -390,13 +390,7 @@ pub fn acknowledged_task<T: Send + 'static>(
 ) {
     let (tx, rx) = async_channel::bounded(1);
     let job = move || {
-        let result =
-            std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)).unwrap_or_else(|_| {
-                Err(std::io::Error::other(
-                    "operation interrupted; recovery may be required",
-                ))
-            });
-        let _ = tx.try_send(result);
+        let _ = tx.try_send(work());
     };
     let admitted = if service {
         big_media_data::background::submit_service(job)
@@ -589,22 +583,6 @@ mod tests {
             iterate_context_until(context, || Rc::strong_count(&ran) == 1);
             assert!(!ran.get(), "ran with unsaved changes");
             drop(document);
-        });
-    }
-
-    #[test]
-    fn panicking_task_reports_failure() {
-        with_context(|context| {
-            let outcome = Rc::new(RefCell::new(None));
-            let told = outcome.clone();
-            acknowledged_task(
-                false,
-                || -> std::io::Result<()> { panic!("disk") },
-                move |result| *told.borrow_mut() = Some(result),
-            );
-            iterate_context_until(context, || outcome.borrow().is_some());
-            let error = outcome.take().unwrap().unwrap_err();
-            assert!(error.to_string().contains("interrupted"), "{error}");
         });
     }
 

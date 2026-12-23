@@ -224,9 +224,7 @@ impl Document {
         }
         let owner = self.clone();
         let admitted = crate::background::submit(move || {
-            let result =
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| owner.transaction()));
-            let success = matches!(result, Ok(Ok(())));
+            let success = owner.transaction().is_ok();
             let again = {
                 let mut s = owner.state.lock().unwrap_or_else(PoisonError::into_inner);
                 s.queued = false;

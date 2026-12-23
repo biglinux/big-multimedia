@@ -8,8 +8,6 @@ pickers come from big-gtk-kit's `big_gtk_kit::file_dialog`.
 
 - `actions`, `desktop`: GIO action/accelerator installers, file manager and
   power actions.
-- `containment`: panic containment for Relm4 `update()` bodies and glib
-  callbacks.
 - `keybindings`: shortcut parsing, overrides and accelerator labels.
 - `mpris`: MPRIS2 D-Bus service.
 - `tray`: system tray icon (StatusNotifierItem) with a menu.

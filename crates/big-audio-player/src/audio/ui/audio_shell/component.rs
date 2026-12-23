@@ -603,34 +603,28 @@ impl Component for AudioShell {
         }
     }
 
-    fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, root: &Self::Root) {
-        // Panic boundary (module contract): a panic in the shell's message
-        // handling tears this module's window down cleanly (host reaps it)
-        // instead of leaving an orphaned dead window; the host process and
-        // every sibling module/surface keep running.
-        big_media_app::containment::contain_embedded_update(root, "player-audio", || {
-            let position_moved = matches!(
-                message,
-                AudioShellInput::Player(PlayerEvent::PositionChanged(_))
-            );
-            self.handle_shell_input(message, sender);
-            if position_moved {
-                // The desktop shows the TV's while it has the transport.
-                if self.tv.attached().is_none() {
-                    self.mpris_state.move_snapshot();
-                }
-                return;
+    fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
+        let position_moved = matches!(
+            message,
+            AudioShellInput::Player(PlayerEvent::PositionChanged(_))
+        );
+        self.handle_shell_input(message, sender);
+        if position_moved {
+            // The desktop shows the TV's while it has the transport.
+            if self.tv.attached().is_none() {
+                self.mpris_state.move_snapshot();
             }
-            self.publish_mpris_snapshot();
-            // Nothing to play or pause: the bar would offer controls that do
-            // nothing, unless it drives a TV or carries a status line.
-            self.playback_bar.widget().set_visible(
-                !self.queue.is_empty()
-                    || !self.current_file.is_empty()
-                    || self.tv.attached().is_some()
-                    || self.bar_status_shown.get(),
-            );
-        });
+            return;
+        }
+        self.publish_mpris_snapshot();
+        // Nothing to play or pause: the bar would offer controls that do
+        // nothing, unless it drives a TV or carries a status line.
+        self.playback_bar.widget().set_visible(
+            !self.queue.is_empty()
+                || !self.current_file.is_empty()
+                || self.tv.attached().is_some()
+                || self.bar_status_shown.get(),
+        );
     }
 }
 

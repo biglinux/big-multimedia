@@ -721,230 +721,225 @@ impl Component for VideoShell {
         sender: ComponentSender<Self>,
         root: &Self::Root,
     ) {
-        // Panic boundary (module contract): a panic in message handling reaps
-        // this module's window cleanly (host closes it) instead of orphaning a
-        // dead window; the host process and sibling modules survive.
-        big_media_app::containment::contain_embedded_update(root, "video-player", || {
-            let adw_window = root.root().and_downcast::<adw::ApplicationWindow>();
-            let window_ref = adw_window.as_ref();
-            let gtk_window = root.root().and_downcast::<gtk::Window>();
-            let gtk_window_ref = gtk_window.as_ref();
-            match shell_input {
-                VideoShellInput::Player(event) => {
-                    // After the shell reacts (a load-time shuffle reorders the
-                    // playlist), so MPRIS sees the final position.
-                    self.on_player_event(event.clone(), window_ref);
-                    if !self.mirror_mpris(&event) {
-                        return;
-                    }
+        let adw_window = root.root().and_downcast::<adw::ApplicationWindow>();
+        let window_ref = adw_window.as_ref();
+        let gtk_window = root.root().and_downcast::<gtk::Window>();
+        let gtk_window_ref = gtk_window.as_ref();
+        match shell_input {
+            VideoShellInput::Player(event) => {
+                // After the shell reacts (a load-time shuffle reorders the
+                // playlist), so MPRIS sees the final position.
+                self.on_player_event(event.clone(), window_ref);
+                if !self.mirror_mpris(&event) {
+                    return;
                 }
-                VideoShellInput::EngineFailed(message) => {
-                    big_media_runtime::app::show_start_problem(&self.notice, &message);
-                    self.engine_failure = Some(message);
-                }
-                VideoShellInput::Mpris(command) => {
-                    self.on_media_control(command, &sender, gtk_window_ref);
-                }
-                VideoShellInput::Controls(out) => self.on_controls(out, window_ref),
-                VideoShellInput::Playlist(out) => self.on_playlist(out, &sender),
-                VideoShellInput::Edit(action) => self.on_edit(action, window_ref, &sender),
-                VideoShellInput::Iptv(out) => self.on_iptv(out),
-                VideoShellInput::ShowIptvBrowser => {
-                    if let Some(root) = window_ref {
-                        self.show_iptv_browser(root);
-                    }
-                }
-                VideoShellInput::TogglePanel => self.toggle_panel(&sender),
-                VideoShellInput::ShowPanel(page) => self.show_panel(page, true, &sender),
-                VideoShellInput::PanelNavigate(page) => self.show_panel(page, false, &sender),
-                VideoShellInput::PanelBack => self.panel_back(false, &sender),
-                VideoShellInput::PanelEscape => self.panel_back(true, &sender),
-                VideoShellInput::ClosePanel => self.close_panel(&sender),
-                VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
-                VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
-                VideoShellInput::ShowSubtitleOptions(page) => {
-                    self.show_subtitle_options(page, false, &sender);
-                }
-                VideoShellInput::ShowSubtitleStyleFromPreferences => {
-                    self.show_subtitle_options(
-                        crate::video::ui::track_options::SubtitlePage::Style,
-                        true,
-                        &sender,
-                    );
-                }
-                VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page, &sender),
-                VideoShellInput::ShowYtdlQuality => {
-                    if let Some(root) = window_ref {
-                        self.show_ytdl_quality_dialog(root);
-                    }
-                }
-                VideoShellInput::ShowMediaInfo => {
-                    if let Some(root) = window_ref {
-                        self.show_media_details(root);
-                    }
-                }
-                VideoShellInput::ShowKeyboardShortcuts => {
-                    if let Some(root) = window_ref {
-                        crate::video::keybindings::present_shortcuts(root, &self.settings);
-                    }
-                }
-                VideoShellInput::ShowOpenFile => {
-                    if let Some(root) = gtk_window_ref {
-                        Self::show_open_file_dialog(root);
-                    }
-                }
-                VideoShellInput::ShowOpenUrl => {
-                    if let Some(root) = window_ref {
-                        Self::show_open_url_dialog(root);
-                    }
-                }
-                VideoShellInput::ShowRecent => {
-                    self.show_panel(super::panel::PanelPage::Recent, true, &sender);
-                }
-                VideoShellInput::ShowOpenDisc => {
-                    if let Some(root) = window_ref {
-                        Self::show_open_disc_dialog(root);
-                    }
-                }
-                VideoShellInput::ToggleFilesSidebar => {
-                    self.toggle_sidebar_mode(SidebarMode::Files);
-                }
-                VideoShellInput::TogglePlaylistSidebar => {
-                    self.toggle_sidebar_mode(SidebarMode::Playlist);
-                }
-                VideoShellInput::ShowPreferences => {
-                    if let Some(root) = window_ref {
-                        self.show_preferences(root);
-                    }
-                }
-                VideoShellInput::ShowSubtitlePreferences => {
-                    if let Some(root) = window_ref {
-                        self.show_subtitle_preferences(root);
-                    }
-                }
-                VideoShellInput::PreferencesClosed => self.sync_screen_inhibit(window_ref),
-                VideoShellInput::VolumeMaxChanged => {
-                    let maximum = f64::from(self.settings.volume_max_percent());
-                    self.controls
-                        .emit(VideoControlsBarInput::SetMaxVolume(maximum));
-                }
-                VideoShellInput::ShowRestoreDefaults => {
-                    if let Some(root) = window_ref {
-                        Self::show_restore_defaults_dialog(root, || {});
-                    }
-                }
-                VideoShellInput::RestoreDefaultsConfirmed => self.restore_defaults(window_ref),
-                VideoShellInput::OpenFiles(paths) => self.open_files(&paths, &sender),
-                VideoShellInput::PlaylistResolved { list, generation } => {
-                    if generation == self.open_generation {
-                        self.apply_open(list);
-                    }
-                }
-                VideoShellInput::ShowGotoTime => {
-                    if let Some(root) = window_ref {
-                        self.show_goto_time_dialog(root);
-                    }
-                }
-                VideoShellInput::Screenshot => self.take_screenshot(&sender),
-                VideoShellInput::Notify(message) => self.notify(&message),
-                VideoShellInput::SetChapter(idx) => self.set_chapter(idx),
-                VideoShellInput::SleepTimerStart { minutes, action } => {
-                    let input = sender.input_sender().clone();
-                    let mpv = self.mpv.borrow().clone();
-                    self.sleep_timer
-                        .start(minutes, action, mpv.as_deref(), move || {
-                            let _ = input.send(VideoShellInput::SleepTick);
-                        });
-                    self.refresh_adjustments(&sender);
-                }
-                VideoShellInput::SleepTimerCancel => {
-                    let mpv = self.mpv.borrow().clone();
-                    self.sleep_timer.cancel(mpv.as_deref());
-                    self.refresh_adjustments(&sender);
-                    self.refresh_panel_home(&sender);
-                }
-                VideoShellInput::RefreshAdjustments => self.refresh_adjustments(&sender),
-                VideoShellInput::SpeedChanged => {
-                    // Keys, MPRIS and the adjustments set mpv's speed directly.
-                    if let Some(mpv) = self.mpv.borrow().as_ref() {
-                        self.controls
-                            .emit(VideoControlsBarInput::SetSpeed(mpv.get_speed()));
-                    }
-                    self.refresh_adjustments(&sender);
-                    self.refresh_panel_home(&sender);
-                }
-                VideoShellInput::SeekTo(secs) => self.seek_to(secs),
-                VideoShellInput::ResetAdjustments(adjustments) => {
-                    self.reset_adjustments(adjustments, &sender);
-                }
-                VideoShellInput::ResetAllAdjustments => {
-                    let all = self
-                        .adjustments
-                        .iter()
-                        .filter(|a| !matches!(a, adjustments::Adjustment::SleepTimer(_)))
-                        .cloned()
-                        .collect();
-                    self.reset_adjustments(all, &sender);
-                }
-                VideoShellInput::SuggestHdr(path) => self.suggest_hdr(&path),
-                VideoShellInput::RestoreAdjustments(adjustments) => {
-                    self.restore_adjustments(&adjustments, &sender);
-                }
-                VideoShellInput::SleepTick => {
-                    let mpv = self.mpv.borrow().clone();
-                    if let Some(notice) = self.sleep_timer.tick(mpv.as_deref()) {
-                        self.tv.pause();
-                        self.notify(&notice);
-                    }
-                }
-                VideoShellInput::TogglePlayback => {
-                    if self.tv.attached().is_some() || self.tv.switching() {
-                        self.tv.toggle_pause();
-                    } else if let Some(mpv) = self.mpv.borrow().as_ref() {
-                        super::playback::toggle_play(mpv, &self.settings);
-                    }
-                }
-                VideoShellInput::TvChanged => self.on_tv_changed(),
-                VideoShellInput::Tv(action) => self.on_tv_card(action),
-                VideoShellInput::ToggleFullscreen => {
-                    if let Some(root) = window_ref {
-                        let _ = toggle_surface_fullscreened(root);
-                    }
-                }
-                VideoShellInput::Escape => {
-                    if self.playlist_panel.shows() {
-                        self.playlist_panel.hide();
-                    } else if self.panel.is_open() {
-                        self.panel_back(true, &sender);
-                    } else if let Some(root) = window_ref
-                        && root.is_fullscreen()
-                    {
-                        root.unfullscreen();
-                    }
-                }
-                VideoShellInput::ToggleShuffle => {
-                    self.set_shuffle(!self.settings.get_bool(keys::PLAYLIST_SHUFFLE));
-                }
-                VideoShellInput::CycleRepeat => {
-                    let mode = match self.settings.get_string(keys::LOOP_MODE).as_str() {
-                        "no" | "" => "playlist",
-                        "playlist" => "file",
-                        _ => "no",
-                    };
-                    self.set_loop_mode(mode);
-                }
-                VideoShellInput::OpenDisc { bluray, device } => {
-                    if let Some(mpv) = self.mpv.borrow().as_ref() {
-                        mpv.set_disc_device(bluray, &device);
-                    }
-                    let uri = if bluray { "bd://" } else { "dvd://" };
-                    self.open_files(&[uri.to_string()], &sender);
-                }
-                VideoShellInput::Trashed(paths) => self.remove_trashed(&paths),
-                VideoShellInput::PastePlay => super::keyboard::paste_and_play(root, &sender),
             }
-            self.mpris.sync();
-        });
+            VideoShellInput::EngineFailed(message) => {
+                big_media_runtime::app::show_start_problem(&self.notice, &message);
+                self.engine_failure = Some(message);
+            }
+            VideoShellInput::Mpris(command) => {
+                self.on_media_control(command, &sender, gtk_window_ref);
+            }
+            VideoShellInput::Controls(out) => self.on_controls(out, window_ref),
+            VideoShellInput::Playlist(out) => self.on_playlist(out, &sender),
+            VideoShellInput::Edit(action) => self.on_edit(action, window_ref, &sender),
+            VideoShellInput::Iptv(out) => self.on_iptv(out),
+            VideoShellInput::ShowIptvBrowser => {
+                if let Some(root) = window_ref {
+                    self.show_iptv_browser(root);
+                }
+            }
+            VideoShellInput::TogglePanel => self.toggle_panel(&sender),
+            VideoShellInput::ShowPanel(page) => self.show_panel(page, true, &sender),
+            VideoShellInput::PanelNavigate(page) => self.show_panel(page, false, &sender),
+            VideoShellInput::PanelBack => self.panel_back(false, &sender),
+            VideoShellInput::PanelEscape => self.panel_back(true, &sender),
+            VideoShellInput::ClosePanel => self.close_panel(&sender),
+            VideoShellInput::HidePlaylistPanel => self.playlist_panel.hide(),
+            VideoShellInput::EnqueueFiles(paths) => self.enqueue_files(&paths),
+            VideoShellInput::ShowSubtitleOptions(page) => {
+                self.show_subtitle_options(page, false, &sender);
+            }
+            VideoShellInput::ShowSubtitleStyleFromPreferences => {
+                self.show_subtitle_options(
+                    crate::video::ui::track_options::SubtitlePage::Style,
+                    true,
+                    &sender,
+                );
+            }
+            VideoShellInput::ShowAudioOptions(page) => self.show_audio_options(page, &sender),
+            VideoShellInput::ShowYtdlQuality => {
+                if let Some(root) = window_ref {
+                    self.show_ytdl_quality_dialog(root);
+                }
+            }
+            VideoShellInput::ShowMediaInfo => {
+                if let Some(root) = window_ref {
+                    self.show_media_details(root);
+                }
+            }
+            VideoShellInput::ShowKeyboardShortcuts => {
+                if let Some(root) = window_ref {
+                    crate::video::keybindings::present_shortcuts(root, &self.settings);
+                }
+            }
+            VideoShellInput::ShowOpenFile => {
+                if let Some(root) = gtk_window_ref {
+                    Self::show_open_file_dialog(root);
+                }
+            }
+            VideoShellInput::ShowOpenUrl => {
+                if let Some(root) = window_ref {
+                    Self::show_open_url_dialog(root);
+                }
+            }
+            VideoShellInput::ShowRecent => {
+                self.show_panel(super::panel::PanelPage::Recent, true, &sender);
+            }
+            VideoShellInput::ShowOpenDisc => {
+                if let Some(root) = window_ref {
+                    Self::show_open_disc_dialog(root);
+                }
+            }
+            VideoShellInput::ToggleFilesSidebar => {
+                self.toggle_sidebar_mode(SidebarMode::Files);
+            }
+            VideoShellInput::TogglePlaylistSidebar => {
+                self.toggle_sidebar_mode(SidebarMode::Playlist);
+            }
+            VideoShellInput::ShowPreferences => {
+                if let Some(root) = window_ref {
+                    self.show_preferences(root);
+                }
+            }
+            VideoShellInput::ShowSubtitlePreferences => {
+                if let Some(root) = window_ref {
+                    self.show_subtitle_preferences(root);
+                }
+            }
+            VideoShellInput::PreferencesClosed => self.sync_screen_inhibit(window_ref),
+            VideoShellInput::VolumeMaxChanged => {
+                let maximum = f64::from(self.settings.volume_max_percent());
+                self.controls
+                    .emit(VideoControlsBarInput::SetMaxVolume(maximum));
+            }
+            VideoShellInput::ShowRestoreDefaults => {
+                if let Some(root) = window_ref {
+                    Self::show_restore_defaults_dialog(root, || {});
+                }
+            }
+            VideoShellInput::RestoreDefaultsConfirmed => self.restore_defaults(window_ref),
+            VideoShellInput::OpenFiles(paths) => self.open_files(&paths, &sender),
+            VideoShellInput::PlaylistResolved { list, generation } => {
+                if generation == self.open_generation {
+                    self.apply_open(list);
+                }
+            }
+            VideoShellInput::ShowGotoTime => {
+                if let Some(root) = window_ref {
+                    self.show_goto_time_dialog(root);
+                }
+            }
+            VideoShellInput::Screenshot => self.take_screenshot(&sender),
+            VideoShellInput::Notify(message) => self.notify(&message),
+            VideoShellInput::SetChapter(idx) => self.set_chapter(idx),
+            VideoShellInput::SleepTimerStart { minutes, action } => {
+                let input = sender.input_sender().clone();
+                let mpv = self.mpv.borrow().clone();
+                self.sleep_timer
+                    .start(minutes, action, mpv.as_deref(), move || {
+                        let _ = input.send(VideoShellInput::SleepTick);
+                    });
+                self.refresh_adjustments(&sender);
+            }
+            VideoShellInput::SleepTimerCancel => {
+                let mpv = self.mpv.borrow().clone();
+                self.sleep_timer.cancel(mpv.as_deref());
+                self.refresh_adjustments(&sender);
+                self.refresh_panel_home(&sender);
+            }
+            VideoShellInput::RefreshAdjustments => self.refresh_adjustments(&sender),
+            VideoShellInput::SpeedChanged => {
+                // Keys, MPRIS and the adjustments set mpv's speed directly.
+                if let Some(mpv) = self.mpv.borrow().as_ref() {
+                    self.controls
+                        .emit(VideoControlsBarInput::SetSpeed(mpv.get_speed()));
+                }
+                self.refresh_adjustments(&sender);
+                self.refresh_panel_home(&sender);
+            }
+            VideoShellInput::SeekTo(secs) => self.seek_to(secs),
+            VideoShellInput::ResetAdjustments(adjustments) => {
+                self.reset_adjustments(adjustments, &sender);
+            }
+            VideoShellInput::ResetAllAdjustments => {
+                let all = self
+                    .adjustments
+                    .iter()
+                    .filter(|a| !matches!(a, adjustments::Adjustment::SleepTimer(_)))
+                    .cloned()
+                    .collect();
+                self.reset_adjustments(all, &sender);
+            }
+            VideoShellInput::SuggestHdr(path) => self.suggest_hdr(&path),
+            VideoShellInput::RestoreAdjustments(adjustments) => {
+                self.restore_adjustments(&adjustments, &sender);
+            }
+            VideoShellInput::SleepTick => {
+                let mpv = self.mpv.borrow().clone();
+                if let Some(notice) = self.sleep_timer.tick(mpv.as_deref()) {
+                    self.tv.pause();
+                    self.notify(&notice);
+                }
+            }
+            VideoShellInput::TogglePlayback => {
+                if self.tv.attached().is_some() || self.tv.switching() {
+                    self.tv.toggle_pause();
+                } else if let Some(mpv) = self.mpv.borrow().as_ref() {
+                    super::playback::toggle_play(mpv, &self.settings);
+                }
+            }
+            VideoShellInput::TvChanged => self.on_tv_changed(),
+            VideoShellInput::Tv(action) => self.on_tv_card(action),
+            VideoShellInput::ToggleFullscreen => {
+                if let Some(root) = window_ref {
+                    let _ = toggle_surface_fullscreened(root);
+                }
+            }
+            VideoShellInput::Escape => {
+                if self.playlist_panel.shows() {
+                    self.playlist_panel.hide();
+                } else if self.panel.is_open() {
+                    self.panel_back(true, &sender);
+                } else if let Some(root) = window_ref
+                    && root.is_fullscreen()
+                {
+                    root.unfullscreen();
+                }
+            }
+            VideoShellInput::ToggleShuffle => {
+                self.set_shuffle(!self.settings.get_bool(keys::PLAYLIST_SHUFFLE));
+            }
+            VideoShellInput::CycleRepeat => {
+                let mode = match self.settings.get_string(keys::LOOP_MODE).as_str() {
+                    "no" | "" => "playlist",
+                    "playlist" => "file",
+                    _ => "no",
+                };
+                self.set_loop_mode(mode);
+            }
+            VideoShellInput::OpenDisc { bluray, device } => {
+                if let Some(mpv) = self.mpv.borrow().as_ref() {
+                    mpv.set_disc_device(bluray, &device);
+                }
+                let uri = if bluray { "bd://" } else { "dvd://" };
+                self.open_files(&[uri.to_string()], &sender);
+            }
+            VideoShellInput::Trashed(paths) => self.remove_trashed(&paths),
+            VideoShellInput::PastePlay => super::keyboard::paste_and_play(root, &sender),
+        }
+        self.mpris.sync();
     }
 }
 
