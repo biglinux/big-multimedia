@@ -381,7 +381,7 @@ fn cuts_stay_with_their_song() {
 #[ignore = "requires an isolated home and GTK session"]
 fn adding_songs_keeps_the_paused_one() {
     let dir = tempfile::tempdir().unwrap();
-    let songs = ["a.wav", "b.wav", "c.wav", "d.wav"].map(|name| song(dir.path(), name, 30));
+    let songs = ["a.wav", "b.wav", "c.wav"].map(|name| song(dir.path(), name, 30));
     let journey = Journey::open();
     journey.play(&songs[..1]);
     journey.send(AudioShellInput::MprisCommand(MprisCommand::Pause));
@@ -389,14 +389,13 @@ fn adding_songs_keeps_the_paused_one() {
 
     let track = |index: usize| Track::new_external_path(&songs[index]);
     let additions = [
-        AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(track(1))),
         AudioShellInput::NodeTracksResolved {
-            tracks: vec![track(2)],
+            tracks: vec![track(1)],
             play_now: false,
         },
         AudioShellInput::DroppedResolved {
             insert_pos: 0,
-            tracks: vec![track(3)],
+            tracks: vec![track(2)],
         },
     ];
     for (added, addition) in additions.into_iter().enumerate() {
@@ -473,7 +472,10 @@ fn rating_stays_after_queue_changes() {
         id: 7,
         ..Track::new_external_path(&path)
     };
-    let enqueue = || AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(rated.clone()));
+    let enqueue = || AudioShellInput::NodeTracksResolved {
+        tracks: vec![rated.clone()],
+        play_now: false,
+    };
     let ratings = || {
         journey.shell(|shell| {
             let tracks = shell.queue.tracks().iter();
@@ -499,9 +501,10 @@ fn written_tags_reach_every_entry() {
     let [path, episode] = ["a.wav", "episode.wav"].map(|name| song(dir.path(), name, 30));
     let journey = Journey::open();
     journey.play(std::slice::from_ref(&path));
-    journey.send(AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(
-        Track::new_external_path(&path),
-    )));
+    journey.send(AudioShellInput::NodeTracksResolved {
+        tracks: vec![Track::new_external_path(&path)],
+        play_now: false,
+    });
     let write = |title: &str| {
         journey.send(AudioShellInput::TagsWritten(Box::new(Track {
             title: Some(title.into()),
@@ -550,9 +553,10 @@ fn undo_keeps_songs_and_episodes_apart() {
         })
     };
     journey.play(std::slice::from_ref(first));
-    journey.send(AudioShellInput::Library(LibraryPanelOutput::EnqueueTrack(
-        Track::new_external_path(second),
-    )));
+    journey.send(AudioShellInput::NodeTracksResolved {
+        tracks: vec![Track::new_external_path(second)],
+        play_now: false,
+    });
 
     journey.send(podcast(episode));
     journey.wait_loaded(episode);

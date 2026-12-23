@@ -130,45 +130,30 @@ impl AudioShell {
         });
     }
 
-    /// Resolve a browse-tree node to its tracks off-thread, then append them
-    /// via `NodeTracksResolved`, playing the first when idle. `play_all`
-    /// ignores the sidebar's search and age filter and plays at once, even over
-    /// a radio station.
-    pub(super) fn resolve_node_and_enqueue(
+    /// Resolve browse-tree nodes to their tracks off-thread, those that match
+    /// `filter` and `age`, then append them via `NodeTracksResolved`, playing
+    /// the first when idle or, with `play_now`, at once.
+    pub(super) fn queue_nodes(
         &self,
-        kind: u32,
-        key: String,
-        secondary: String,
-        play_all: bool,
+        nodes: Vec<LibraryTreeSelection>,
+        filter: String,
+        age: Option<i64>,
+        play_now: bool,
         sender: &ComponentSender<Self>,
     ) {
         let Some(db) = self.reader() else {
             return;
         };
-        let node_kind = library_query::kind_from_u32(kind);
         let grouping = self.library_grouping.clone();
-        let (filter, age) = if play_all {
-            (String::new(), None)
-        } else {
-            (
-                self.library_filter.clone(),
-                AgeFilter::from_index(self.library_age).seconds_ago(),
-            )
-        };
         let input = sender.input_sender().clone();
         spawn_db_query(
             db,
             move |conn| {
-                library_query::query_tracks_for_node(
-                    conn, node_kind, &key, &secondary, &filter, age, &grouping,
-                )
+                library_query::query_tracks_for_nodes(conn, &nodes, &filter, age, &grouping)
             },
             move |tracks| match tracks {
                 Ok(tracks) => {
-                    let _ = input.send(AudioShellInput::NodeTracksResolved {
-                        tracks,
-                        play_now: play_all,
-                    });
+                    let _ = input.send(AudioShellInput::NodeTracksResolved { tracks, play_now });
                 }
                 Err(error) => {
                     log::warn!("library tracks could not be read: {error}");

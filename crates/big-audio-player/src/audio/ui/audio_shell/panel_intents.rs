@@ -9,12 +9,10 @@ impl AudioShell {
         sender: &ComponentSender<Self>,
     ) {
         match out {
-            LibraryPanelOutput::NodeSelected {
-                kind,
-                key,
-                secondary,
-                depth: _,
-            } => self.resolve_node_and_enqueue(kind, key, secondary, false, sender),
+            LibraryPanelOutput::NodesChosen { nodes, play_now } => {
+                let age = AgeFilter::from_index(self.library_age).seconds_ago();
+                self.queue_nodes(nodes, self.library_filter.clone(), age, play_now, sender);
+            }
             LibraryPanelOutput::GroupingChanged(grouping) => {
                 self.settings
                     .put_string(keys::LIBRARY_GROUPING, &grouping.serialize());
@@ -28,22 +26,6 @@ impl AudioShell {
             LibraryPanelOutput::SearchTextChanged(text) => {
                 self.library_filter = text;
                 self.rebuild_library_tree(sender);
-            }
-            LibraryPanelOutput::PlayTrack(track) => {
-                // "Play": append, then jump to it and start immediately.
-                self.leave_podcast_mode();
-                self.snapshot_queue();
-                self.queue.add_track(track);
-                self.queue.jump_to(self.queue.len().saturating_sub(1));
-                self.play_current();
-                self.commit_queue();
-            }
-            LibraryPanelOutput::EnqueueTrack(track) => {
-                self.leave_podcast_mode();
-                self.snapshot_queue();
-                self.queue.add_track(track);
-                self.play_if_idle();
-                self.commit_queue();
             }
             LibraryPanelOutput::RevealInFileManager(path) => {
                 big_media_app::desktop::reveal_in_file_manager(
@@ -91,7 +73,7 @@ impl AudioShell {
                 edits,
             } => self.write_tags(track_id, file_path, edits, sender),
             LibraryPanelOutput::MusicBrainzLookup(track) => {
-                Self::lookup_musicbrainz(track, sender);
+                Self::lookup_musicbrainz(&track, sender);
             }
         }
     }
@@ -173,18 +155,19 @@ impl AudioShell {
             PlaylistPanelOutput::WelcomeShown(shown) => {
                 self.library.emit(LibraryPanelInput::SetWelcomeShown(shown));
             }
-            PlaylistPanelOutput::PlayAll => self.resolve_node_and_enqueue(
-                big_player_ui::browser_node::BrowserNodeKind::All as u32,
+            // All of them, whatever the sidebar's search and age filter hide.
+            PlaylistPanelOutput::PlayAll => self.queue_nodes(
+                vec![LibraryTreeSelection::default()],
                 String::new(),
-                String::new(),
+                None,
                 true,
                 sender,
             ),
             PlaylistPanelOutput::OpenFiles(paths) => {
                 self.resolve_and_insert(self.queue.len(), paths, sender);
             }
-            PlaylistPanelOutput::ShowAddToPlaylistDialog(track) => {
-                self.request_add_to_playlist(&[track.id], sender);
+            PlaylistPanelOutput::ShowAddToPlaylistDialog(track_id) => {
+                self.request_add_to_playlist(&[track_id], sender);
             }
             PlaylistPanelOutput::ShowTrackInfo(track) => self.show_track_metadata_dialog(&track),
             PlaylistPanelOutput::DownloadEpisodes(episodes) => {
@@ -429,7 +412,7 @@ impl AudioShell {
 
     /// Resolve MusicBrainz metadata off-thread and push the result back into the
     /// currently open tag editor via `LibraryPanelInput`.
-    pub(super) fn lookup_musicbrainz(track: Track, sender: &ComponentSender<Self>) {
+    pub(super) fn lookup_musicbrainz(track: &Track, sender: &ComponentSender<Self>) {
         let artist = track.display_artist().to_string();
         let title = track.display_title().to_string();
         let track_id = track.id;

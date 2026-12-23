@@ -233,9 +233,9 @@ pub enum PlaylistPanelOutput {
         rating: i32,
     },
     /// Show the track-info dialog (shell owns the dialog + metadata).
-    ShowTrackInfo(Track),
-    /// Show the "add to playlist" dialog for a track.
-    ShowAddToPlaylistDialog(Track),
+    ShowTrackInfo(Box<Track>),
+    /// Show the "add to playlist" dialog for a track by DB id.
+    ShowAddToPlaylistDialog(i64),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
     /// Download podcast episodes as `(url, title)` pairs (HTTP entries only).

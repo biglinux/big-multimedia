@@ -151,8 +151,7 @@ impl AudioShell {
                 for (offset, track) in tracks.into_iter().enumerate() {
                     self.queue.insert_at(drop_insert_index(base, offset), track);
                 }
-                // When idle, start at the first inserted track (not the queue
-                // tail, which `play_if_idle` would pick).
+                // When idle, start at the first inserted track, not the queue tail.
                 if self.is_idle() {
                     self.queue.jump_to(base);
                     self.play_current();

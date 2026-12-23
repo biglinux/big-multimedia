@@ -164,15 +164,6 @@ impl AudioShell {
         is_idle(&self.current_file, self.is_playing, status)
     }
 
-    /// Start the song just added when the player [is idle](Self::is_idle).
-    pub(super) fn play_if_idle(&mut self) {
-        if self.is_idle() {
-            let last = self.queue.len().saturating_sub(1);
-            self.queue.jump_to(last);
-            self.play_current();
-        }
-    }
-
     /// Append a node's tracks to the queue, starting playback from the first new
     /// one when idle (the Music-tab activate-to-enqueue behavior) or `play_now`.
     pub(super) fn enqueue_tracks(&mut self, tracks: Vec<Track>, play_now: bool) {

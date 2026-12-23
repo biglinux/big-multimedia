@@ -12,7 +12,9 @@ use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::audio::library_grouping::{AgeFilter, LibraryGrouping};
-use crate::audio::ui::library_tree::{self, LibraryTreeHandle, LibraryTreeSnapshot};
+use crate::audio::ui::library_tree::{
+    self, LibraryTreeHandle, LibraryTreeSelection, LibraryTreeSnapshot,
+};
 use crate::audio::ui::{library_dialogs, library_grouping_ui, library_io, library_tag_editor};
 use crate::db::models::{Track, WatchFolder};
 use crate::i18n::i18n;
@@ -59,24 +61,16 @@ pub enum LibraryPanelInput {
 /// Intents the library panel emits for the shell to act on.
 #[derive(Debug)]
 pub enum LibraryPanelOutput {
-    /// Play a track from the tree's menu (shell adds it to the queue + plays).
-    PlayTrack(Track),
-    /// Append a track to the queue (Add to Queue).
-    EnqueueTrack(Track),
     /// Show the "add to playlist" dialog for tracks by DB id (shell owns the dialog).
     ShowAddToPlaylist(Vec<i64>),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
-    /// A library tree node was activated; the shell queues its tracks.
-    NodeSelected {
-        /// `BrowserNodeKind as u32`.
-        kind: u32,
-        /// DB filter value.
-        key: String,
-        /// Tab-joined secondary payload (leaf metadata / album-artist).
-        secondary: String,
-        /// `TreeListRow::depth()`.
-        depth: u32,
+    /// Library tree rows were chosen; the shell queues their tracks.
+    NodesChosen {
+        /// The rows, in tree order.
+        nodes: Vec<LibraryTreeSelection>,
+        /// Play them at once, not only when nothing plays.
+        play_now: bool,
     },
     /// Grouping preset changed; shell re-runs the tree query.
     GroupingChanged(LibraryGrouping),
@@ -94,7 +88,7 @@ pub enum LibraryPanelOutput {
         edits: Vec<(TagField, String)>,
     },
     /// MusicBrainz lookup request (advisory; fills empty fields only).
-    MusicBrainzLookup(Track),
+    MusicBrainzLookup(Box<Track>),
     /// Add a watched folder + scan it.
     AddWatchFolder {
         /// Folder path.
@@ -323,5 +317,79 @@ impl LibraryPanel {
             )));
         }
         self.content.set_visible_child_name("empty");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::audio::browser_node::{BrowserNode, BrowserNodeKind};
+    use crate::audio::ui::library_tree::LibraryTreeNode;
+    use relm4::ComponentController;
+
+    /// "Alice" with her album, whose songs have `artist` in their tags.
+    fn tree(others: &[&str], artist: &str) -> LibraryTreeSnapshot {
+        let node = |kind, key: &str, secondary: &str, children| LibraryTreeNode {
+            kind,
+            label: key.to_owned(),
+            key: key.to_owned(),
+            secondary: secondary.to_owned(),
+            children,
+            ..LibraryTreeNode::default()
+        };
+        let song = |key| node(BrowserNodeKind::File, key, artist, Vec::new());
+        let album = |artist| {
+            let songs = vec![song("/a.flac"), song("/b.flac")];
+            node(BrowserNodeKind::Album, "Debut", artist, songs)
+        };
+        let artists = others.iter().chain(&["Alice"]);
+        LibraryTreeSnapshot {
+            level0: artists
+                .map(|name| node(BrowserNodeKind::Artist, name, "", vec![album(name)]))
+                .collect(),
+        }
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn refreshed_tree_keeps_open_and_selected_rows() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let panel = LibraryPanel::builder().launch(()).detach();
+        let window = gtk::Window::builder().child(panel.widget()).build();
+        let handle = |tree| panel.model().library_tree_handle.set_tree(tree);
+        let view = {
+            handle(tree(&[], "1"));
+            panel.model().library_tree_handle.view()
+        };
+        panel.model().content.set_visible_child_name("tree");
+        window.present();
+        let model = view.model().expect("tree model");
+        let row = |position| {
+            model
+                .item(position)
+                .and_downcast::<gtk::TreeListRow>()
+                .expect("tree row")
+        };
+        let shown = || -> Vec<String> {
+            (0..model.n_items())
+                .filter_map(|position| row(position).item().and_downcast::<BrowserNode>())
+                .map(|node| node.key())
+                .collect()
+        };
+        row(0).set_expanded(true);
+        row(1).set_expanded(true);
+        assert_eq!(shown(), ["Alice", "Debut", "/a.flac", "/b.flac"]);
+        model.select_item(3, true);
+        view.scroll_to(3, gtk::ListScrollFlags::FOCUS);
+        assert!(view.is_focus());
+
+        handle(tree(&["Aaron"], "2"));
+
+        assert_eq!(shown(), ["Aaron", "Alice", "Debut", "/a.flac", "/b.flac"]);
+        let selected = model.selection();
+        assert_eq!((selected.size(), selected.minimum()), (1, 4));
+        assert_eq!(view.cursor(), Some(4));
+        window.destroy();
     }
 }

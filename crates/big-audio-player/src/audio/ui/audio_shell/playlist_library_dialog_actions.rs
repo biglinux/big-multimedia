@@ -645,10 +645,7 @@ mod tests {
         let partly = added_to_playlist_text("Mix", 5, 3);
         assert!(partly.contains('3') && partly.contains('2'), "{partly}");
         assert!(!added_to_playlist_text("Mix", 5, 5).contains('0'));
-        assert_ne!(
-            added_to_playlist_text("Mix", 1, 0),
-            added_to_playlist_text("Mix", 1, 1)
-        );
+        assert!(!added_to_playlist_text("Mix", 1, 0).contains('0'));
     }
 
     #[test]

@@ -84,7 +84,7 @@ pub enum AudioShellInput {
         /// Library tracks, and external tracks for audio files outside it.
         tracks: Vec<Track>,
     },
-    /// A browse-tree node resolved to its tracks (async DB result) → append to
+    /// Browse-tree nodes resolved to their tracks (async DB result) → append to
     /// the queue and start playback when idle, or at once with `play_now`.
     NodeTracksResolved {
         tracks: Vec<Track>,
