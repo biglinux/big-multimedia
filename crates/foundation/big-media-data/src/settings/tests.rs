@@ -121,11 +121,53 @@ fn saves_keep_another_process_keys() {
     let _ = std::fs::remove_file(path.with_file_name(format!("{name}.lock")));
 }
 
+/// One bad line refuses the whole file, which stays as it was found.
+#[test]
+fn refused_settings_file_stays_untouched() {
+    let dir = tempfile::tempdir().unwrap();
+    for (index, refused) in [
+        &b"hwdec=vaapi\nnot a settings line\n"[..],
+        b"hwdec=vaapi\nvolume=loud\n",
+        b"hwdec=vaapi\nhwdec=auto\n",
+        b"hwdec=vaapi\nsub-font=\xff\n",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let path = dir.path().join(format!("{index}.conf"));
+        std::fs::write(&path, refused).unwrap();
+        let settings = Settings::from_path(path.clone());
+        assert_eq!(settings.save_status().phase, SavePhase::Failed, "{index}");
+        assert_eq!(settings.get_string(keys::HWDEC), "auto-safe", "{index}");
+        settings.put_double(keys::VOLUME, 42.0);
+        assert!(settings.try_flush().is_err(), "{index}");
+        assert_eq!(std::fs::read(&path).unwrap(), refused, "{index}");
+    }
+}
+
+/// Guards: concurrency: a save is refused while another process
+/// writes the file.
+#[test]
+fn locked_settings_are_left_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.conf");
+    let settings = Settings::from_path(path.clone());
+    let other = big_os_kit::storage::BigStorageFileLock::try_acquire(&path).unwrap();
+    settings.put_double(keys::VOLUME, 42.0);
+    assert!(settings.try_flush().is_err());
+    assert!(!path.exists());
+    drop(other);
+    settings.try_flush().unwrap();
+    assert!(path.exists());
+}
+
 #[test]
 fn memory_only_never_confirms_saves() {
     let settings = Settings::memory_only();
+    settings.put_double(keys::VOLUME, 42.0);
     assert!(settings.try_flush().is_err());
     assert_eq!(settings.save_status().phase, SavePhase::Failed);
+    assert!(Settings::any_unsaved());
 }
 
 #[test]
@@ -366,7 +408,6 @@ fn requested_flush_reaches_disk() {
     let _ = std::fs::remove_file(&path);
     let settings = Settings::from_path(path.clone());
     settings.put_double(keys::VOLUME, 42.0);
-    assert!(Settings::any_unsaved());
     settings.request_flush().unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while settings.save_status().phase != SavePhase::Saved {

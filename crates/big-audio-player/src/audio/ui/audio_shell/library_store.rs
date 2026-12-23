@@ -437,11 +437,17 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
                 .file_name()
                 .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned())
         };
-        if let Err(error) = walked {
-            log::warn!("the folder was read in part: {error}");
-            expanded.unreadable_folder.get_or_insert_with(name);
-        } else if found_none {
-            expanded.empty_folders.push(name());
+        match walked {
+            Ok(0) if found_none => expanded.empty_folders.push(name()),
+            Ok(0) => {}
+            Ok(unreadable) => {
+                log::warn!("{unreadable} folders could not be read");
+                expanded.unreadable_folder.get_or_insert_with(name);
+            }
+            Err(error) => {
+                log::warn!("the folder was read in part: {error}");
+                expanded.unreadable_folder.get_or_insert_with(name);
+            }
         }
     }
     expanded

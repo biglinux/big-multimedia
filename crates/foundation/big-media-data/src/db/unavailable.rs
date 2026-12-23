@@ -288,6 +288,101 @@ mod tests {
         assert_eq!(remove_reviewed(&db, &review.entries, &stop).unwrap(), 1);
         assert!(!p.exists());
     }
+    /// `count` library rows whose files do not exist, reviewed.
+    fn missing(dir: &std::path::Path, count: usize) -> (DbHandle, Vec<ReviewItem>) {
+        let db = database();
+        for index in 0..count {
+            let path = dir.join(format!("{index}.wav"));
+            let track = Track::new_external_path(path.to_str().unwrap());
+            queries::insert_track(&db.lock().unwrap(), &track).unwrap();
+        }
+        let stop = AtomicBool::new(false);
+        let mut entries = Vec::new();
+        let mut after = Some(0);
+        while let Some(cursor) = after {
+            let review = page(&db, cursor, None, &stop).unwrap();
+            entries.extend(review.entries);
+            after = review.next_after;
+        }
+        assert_eq!(entries.len(), count);
+        (db, entries)
+    }
+    /// Removal of `selected` is refused and every one of `rows` stays.
+    fn assert_refused(db: &DbHandle, selected: &[ReviewItem], rows: i64, case: &str) {
+        let removed = remove_reviewed(db, selected, &AtomicBool::new(false));
+        assert!(removed.is_err(), "{case}: {removed:?}");
+        let kept: i64 = db
+            .lock()
+            .unwrap()
+            .query_row("SELECT count(*) FROM tracks", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(kept, rows, "{case}");
+    }
+    #[test]
+    fn availability_tells_missing_from_unreachable() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let text = |name: &str| dir.path().join(name).to_str().unwrap().to_owned();
+        std::fs::write(text("song.wav"), b"x").unwrap();
+        std::fs::create_dir(text("locked")).unwrap();
+        std::fs::set_permissions(text("locked"), std::fs::Permissions::from_mode(0o000)).unwrap();
+        let states = [
+            text("song.wav"),
+            text("gone.wav"),
+            text("locked/song.wav"),
+            text("locked"),
+            "https://example.com/song.mp3".to_owned(),
+            "song.wav".to_owned(),
+        ]
+        .map(|path| availability(&path));
+        std::fs::set_permissions(text("locked"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(
+            states,
+            [
+                Availability::Present,
+                Availability::Missing,
+                Availability::NoAccess,
+                Availability::NotRegular,
+                Availability::NotLocal,
+                Availability::NotLocal,
+            ]
+        );
+    }
+    #[test]
+    fn unfit_selections_remove_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let count = MAX_SELECTED + 1;
+        let rows = i64::try_from(count).unwrap();
+        let (db, entries) = missing(dir.path(), count);
+        assert_refused(&db, &[], rows, "empty");
+        assert_refused(&db, &entries, rows, "over the limit");
+        let repeated = [entries[0].clone(), entries[0].clone()];
+        assert_refused(&db, &repeated, rows, "repeated");
+        for state in [
+            Availability::Present,
+            Availability::NoAccess,
+            Availability::NotRegular,
+            Availability::NotLocal,
+        ] {
+            let mut item = entries[0].clone();
+            item.availability = state;
+            assert_refused(&db, &[item], rows, &format!("{state:?}"));
+        }
+    }
+    #[test]
+    fn changed_relations_block_removal() {
+        for change in [
+            "INSERT INTO playlists (id, name) VALUES (1, 'Mix');
+             INSERT INTO playlist_tracks (playlist_id, track_id, position) VALUES (1, 1, 0);",
+            "INSERT INTO queue_tracks (position, track_id) VALUES (0, 1);",
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let (db, entries) = missing(dir.path(), 1);
+            assert_eq!(entries[0].track.id, 1);
+            db.lock().unwrap().execute_batch(change).unwrap();
+            assert_refused(&db, &entries, 1, change);
+        }
+    }
     #[test]
     fn cancelled_review_never_deletes() {
         let db = database();

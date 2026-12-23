@@ -896,13 +896,22 @@ msgid "Recording to"
 msgstr "Gravando em"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast has no episodes to play."
+msgstr "Este podcast não tem episódios para tocar."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
 msgstr ""
 "Não foi possível carregar o podcast. Verifique sua conexão e tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "This podcast has no episodes to play."
-msgstr "Este podcast não tem episódios para tocar."
+#, rust-format
+msgid "The podcast is larger than {} MB."
+msgstr "O podcast é maior que {} MB."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast is in a format the player cannot read."
+msgstr "Este podcast está em um formato que o reprodutor não consegue ler."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording Saved"

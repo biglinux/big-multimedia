@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:14-0300\n"
+"POT-Creation-Date: 2026-12-23 07:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -905,13 +905,22 @@ msgid "Recording to"
 msgstr "Enregistrement vers"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast has no episodes to play."
+msgstr "Ce podcast n’a aucun épisode à lire."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
 msgstr ""
 "Le podcast n’a pas pu être chargé. Vérifiez votre connexion et réessayez."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "This podcast has no episodes to play."
-msgstr "Ce podcast n’a aucun épisode à lire."
+#, rust-format
+msgid "The podcast is larger than {} MB."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast is in a format the player cannot read."
+msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording Saved"

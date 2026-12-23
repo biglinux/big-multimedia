@@ -113,7 +113,7 @@ pub(crate) fn scan_folder_cancellable(
         queries::add_watch_folder(&conn, folder).map_err(|_| "Could not save watch folder")?;
     }
     let mut pending: Vec<String> = Vec::with_capacity(64);
-    scanner::visit_audio_files_cancellable(folder, cancelled, |path| {
+    let walked = scanner::visit_audio_files_cancellable(folder, cancelled, |path| {
         control.examined.fetch_add(1, Ordering::Relaxed);
         let path = big_media_engines::url::path_text(path);
         let exists: bool = {
@@ -129,16 +129,20 @@ pub(crate) fn scan_folder_cancellable(
         }
         pending.push(path.into_owned());
         if pending.len() == 64 {
-            import_scan_batch(db, &pending, control)?;
-            pending.clear();
+            import_scan_batch(db, &std::mem::take(&mut pending), control)?;
         }
         Ok(())
-    })
-    .map_err(|_| "Scan incomplete; confirmed batches were kept".to_owned())?;
-    if !pending.is_empty() {
+    });
+    // A walk that ended early still found the songs of this last batch.
+    let flushed = if pending.is_empty() {
+        Ok(())
+    } else {
         import_scan_batch(db, &pending, control)
-            .map_err(|_| "Scan incomplete; confirmed batches were kept")?;
-    }
+    };
+    let unreadable = walked
+        .and_then(|unreadable| flushed.map(|()| unreadable))
+        .map_err(|_| "Scan incomplete; confirmed batches were kept")?;
+    control.skipped.fetch_add(unreadable, Ordering::Relaxed);
     Ok(())
 }
 
@@ -373,6 +377,52 @@ mod tests {
 
         drop(conn);
         scan_dir.close()?;
+        Ok(())
+    }
+
+    #[test]
+    fn unreadable_folder_counts_as_skipped() -> std::result::Result<(), Box<dyn std::error::Error>>
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        fs::write(scan_dir.path().join("a.wav"), silent_wav_file_bytes(800))?;
+        fs::write(scan_dir.path().join("z.wav"), silent_wav_file_bytes(800))?;
+        let locked = scan_dir.path().join("lost+found");
+        fs::create_dir(&locked)?;
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000))?;
+        let scanned = scan_folder_blocking(&db, &scan_dir.path().to_string_lossy());
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755))?;
+        assert_eq!(scanned, Ok((2, 1)));
+        Ok(())
+    }
+
+    /// A folder past the path limit ends the walk; the songs found before it stay.
+    #[test]
+    fn failed_walk_keeps_found_songs() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        // Two chains of folders within the limit, joined into one beyond it. A
+        // song on each side of a folder precedes it in either listing order.
+        let mut ends = Vec::new();
+        for chain in ["scan", "tail"] {
+            let mut folder = scan_dir.path().join(chain);
+            for _ in 0..10 {
+                fs::create_dir(&folder)?;
+                fs::write(folder.join("a.wav"), silent_wav_file_bytes(800))?;
+                let next = folder.join("d".repeat(240));
+                fs::create_dir(&next)?;
+                fs::write(folder.join("z.wav"), silent_wav_file_bytes(800))?;
+                folder = next.join("in");
+            }
+            ends.push(folder);
+        }
+        big_os_kit::file_io::rename(scan_dir.path().join("tail"), &ends[0])?;
+
+        let control = ScanControl::default();
+        let folder = scan_dir.path().join("scan");
+        assert!(scan_folder_cancellable(&db, &folder.to_string_lossy(), &control).is_err());
+        assert!(control.report().imported > 0);
         Ok(())
     }
 

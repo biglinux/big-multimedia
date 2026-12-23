@@ -55,7 +55,8 @@ pub fn get_library_tracks(
     Ok(tracks)
 }
 
-/// Albums with >1 distinct artist (compilations).
+/// Albums with >1 distinct artist (compilations). Songs without an album form
+/// none.
 ///
 /// # Errors
 ///
@@ -68,7 +69,7 @@ pub fn get_compilation_albums(
     age_secs: Option<i64>,
 ) -> crate::Result<Vec<(String, i64)>> {
     let mut sql =
-        String::from("SELECT COALESCE(album, '') AS alb, COUNT(*) AS cnt FROM tracks WHERE 1=1");
+        String::from("SELECT album AS alb, COUNT(*) AS cnt FROM tracks WHERE album <> ''");
     let mut param_values: Vec<String> = Vec::new();
 
     append_parent_filters(&mut sql, &mut param_values, parent_filters)?;
