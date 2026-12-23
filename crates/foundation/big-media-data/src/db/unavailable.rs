@@ -21,6 +21,8 @@ pub struct ReviewItem {
     pub track: Track,
     pub availability: Availability,
     pub playlist_count: usize,
+    /// Whether a saved playback queue holds the track.
+    pub in_queue: bool,
     relations: Relations,
 }
 /// Where the library uses a track, compared again before its removal.
@@ -58,7 +60,8 @@ pub fn availability(path: &str) -> Availability {
         Err(_) => Availability::NoAccess,
     }
 }
-/// A saved queue holds a track by its path, a playlist by its id.
+/// A saved queue holds a track by its path, a playlist by its id. The table of
+/// older versions is the queue only until the first save by path.
 fn relations(conn: &Connection, track: &Track) -> Result<Relations> {
     let mut stmt=conn.prepare("SELECT playlist_id,position FROM playlist_tracks WHERE track_id=?1 ORDER BY playlist_id,position LIMIT 10001")?;
     let playlists = stmt
@@ -72,6 +75,7 @@ fn relations(conn: &Connection, track: &Track) -> Result<Relations> {
     let mut stmt = conn.prepare(
         "SELECT queue_name,position FROM playback_queue_items WHERE file_path=?2
          UNION ALL SELECT '',position FROM queue_tracks WHERE track_id=?1
+         AND NOT EXISTS (SELECT 1 FROM playback_queues WHERE name='music')
          ORDER BY 1,2 LIMIT 10001",
     )?;
     let queues = stmt
@@ -153,6 +157,7 @@ pub fn page(
                     track,
                     availability: status,
                     playlist_count: relations.playlists.len(),
+                    in_queue: !relations.queues.is_empty(),
                     relations,
                 });
             }
@@ -392,9 +397,12 @@ mod tests {
     }
     #[test]
     fn changed_saved_queue_blocks_removal() {
-        use crate::db::queries_advanced::{QueueSession, SavedQueue, save_queue_session};
+        use crate::db::queries_advanced::{
+            QueueSession, SavedQueue, load_queue_session, save_queue_session,
+        };
         let dir = tempfile::tempdir().unwrap();
         let (db, entries) = missing(dir.path(), 1);
+        assert!(!entries[0].in_queue);
         let queue = SavedQueue {
             tracks: vec![entries[0].track.clone()],
             current: None,
@@ -407,7 +415,10 @@ mod tests {
         assert_refused(&db, &entries, 1, "queued after the review");
         let stop = AtomicBool::new(false);
         let review = page(&db, 0, None, &stop).unwrap();
+        assert!(review.entries[0].in_queue);
         assert_eq!(remove_reviewed(&db, &review.entries, &stop).unwrap(), 1);
+        let kept = load_queue_session(&db.lock().unwrap()).unwrap();
+        assert_eq!(kept.music.tracks[0].file_path, entries[0].track.file_path);
     }
     #[test]
     fn cancelled_review_never_deletes() {

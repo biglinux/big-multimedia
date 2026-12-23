@@ -12,6 +12,7 @@ crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 crates/big-audio-player/src/audio/ui/audio_shell/export.rs
+crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 crates/big-audio-player/src/audio/ui/audio_shell/mpris.rs
 crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs

@@ -1693,6 +1693,14 @@ msgid "records need review"
 msgstr "registros precisam de revisão"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"The playback queue has changes that are not saved yet, so nothing was "
+"removed. Try again once they are saved."
+msgstr ""
+"A fila de reprodução tem alterações que ainda não foram salvas, então nada foi "
+"removido. Tente de novo quando elas estiverem salvas."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
 msgstr "Selecione os registros de arquivos não encontrados que deseja remover."
 
@@ -1708,6 +1716,13 @@ msgstr ""
 "As avaliações e os vínculos com playlists salvas serão removidos. Os "
 "arquivos não serão excluídos. Se um arquivo voltar a ser encontrado ou um "
 "registro mudar, toda a remoção é cancelada."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#, rust-format
+msgid "{count} selected song is in the playback queue."
+msgid_plural "{count} selected songs are in the playback queue."
+msgstr[0] "{count} música selecionada está na fila de reprodução."
+msgstr[1] "{count} músicas selecionadas estão na fila de reprodução."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -1739,6 +1754,10 @@ msgstr "Selecionar"
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr ""
 "Local remoto ou não compatível — não pode ser removido por esta revisão"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "In the playback queue"
+msgstr "Na fila de reprodução"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop

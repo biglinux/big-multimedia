@@ -82,16 +82,22 @@ Library menu → Review unavailable files scans a fixed ID snapshot in bounded
 pages: at most 2,048 examined records and 100 review entries per page. New imports
 are included only after Restart review. Only NotFound entries are selectable;
 permission failures, nonregular paths and remote items are shown but not removable.
-There is no automatic selection. The dialog shows ratings/playlist impact, asks
-for confirmation with Cancel as default, and rechecks the filesystem plus the
-exact row and playlist/queue relations inside the removal transaction.
+There is no automatic selection. The dialog shows ratings/playlist impact and
+which records are in the saved playback queue, asks for confirmation with Cancel
+as default, and rechecks the filesystem plus the exact row and playlist/queue
+relations inside the removal transaction.
 
 Removal deletes only selected database records/links, never media files and never
-the current in-memory playback queue. A restored file, altered rating/relation,
-cancellation or query error cancels the selection before commit. An ambiguous
-commit result is reported as unconfirmed and requires checking again. A filesystem
-can change after the final check; this is not an atomic transaction spanning
-SQLite and removable devices.
+the current in-memory playback queue. A record in the queue can be removed: the
+saved queue keeps the song by its path, without its rating or library record. Only
+a queue that an older version saved, and that has not changed since, loses the
+song. Removal is refused while the queue in use has a change that is not saved
+yet.
+
+A restored file, altered rating/relation, cancellation or query error cancels the
+selection before commit. An ambiguous commit result is reported as unconfirmed and
+requires checking again. A filesystem can change after the final check; this is
+not an atomic transaction spanning SQLite and removable devices.
 
 At most two scans are admitted globally. Directory iteration, DB-lock waits and
 metadata/album-art probes check cancellation. Probes have supervised deadlines;

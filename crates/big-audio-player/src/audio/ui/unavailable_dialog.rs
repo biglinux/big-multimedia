@@ -4,7 +4,7 @@ use crate::db::{
     DbHandle,
     unavailable::{self, Availability, ReviewItem},
 };
-use crate::i18n::i18n;
+use crate::i18n::{i18n, ni18n};
 use adw::prelude::*;
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use std::cell::{Cell, RefCell};
@@ -34,9 +34,17 @@ struct View {
     remove: glib::WeakRef<gtk::Button>,
     parent: glib::WeakRef<gtk::Window>,
     changed: Rc<dyn Fn()>,
+    queue_unsaved: Rc<dyn Fn() -> bool>,
 }
 
-pub(super) fn show(parent: &gtk::Window, db: DbHandle, on_changed: impl Fn() + 'static) {
+/// `queue_unsaved` says whether the queue in use differs from the saved one, the
+/// only one a review reads.
+pub(super) fn show(
+    parent: &gtk::Window,
+    db: DbHandle,
+    on_changed: impl Fn() + 'static,
+    queue_unsaved: impl Fn() -> bool + 'static,
+) {
     let dialog = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(i18n("Review Unavailable Files"))
         .content_width(640)
@@ -107,6 +115,7 @@ pub(super) fn show(parent: &gtk::Window, db: DbHandle, on_changed: impl Fn() + '
         remove: remove.downgrade(),
         parent: parent.downgrade(),
         changed: Rc::new(on_changed),
+        queue_unsaved: Rc::new(queue_unsaved),
     };
     let v = view.clone();
     restart.connect_clicked(move |_| {
@@ -223,6 +232,16 @@ impl View {
             progress
         ));
     }
+    /// Whether the queue in use is not saved yet, which the person is then told.
+    fn waits_for_queue(&self) -> bool {
+        let waits = (self.queue_unsaved)();
+        if waits {
+            self.message(&i18n(
+                "The playback queue has changes that are not saved yet, so nothing was removed. Try again once they are saved.",
+            ));
+        }
+        waits
+    }
     fn confirm_removal(&self) {
         if self.busy.get() || self.cancel.load(Ordering::Acquire) {
             return;
@@ -239,10 +258,13 @@ impl View {
             self.message(&i18n("Select the missing records you want to remove."));
             return;
         }
+        if self.waits_for_queue() {
+            return;
+        }
         let Some(parent) = self.parent.upgrade() else {
             return;
         };
-        let body = format!(
+        let mut body = format!(
             "{}: {}. {}",
             i18n("Selected records"),
             selected.len(),
@@ -250,10 +272,26 @@ impl View {
                 "Their ratings and saved playlist links will be removed. Media files will not be deleted. A restored file or changed record cancels the whole selection.",
             )
         );
+        let queued = selected.iter().filter(|item| item.in_queue).count();
+        if queued > 0 {
+            body.push('\n');
+            body.push_str(
+                &ni18n(
+                    "{count} selected song is in the playback queue.",
+                    "{count} selected songs are in the playback queue.",
+                    queued as u64,
+                )
+                .replace("{count}", &queued.to_string()),
+            );
+        }
         self.busy(true);
         let view = self.clone();
         let answered = move |remove: bool| {
             if !remove || view.cancel.load(Ordering::Acquire) {
+                view.busy(false);
+                return;
+            }
+            if view.waits_for_queue() {
                 view.busy(false);
                 return;
             }
@@ -340,13 +378,18 @@ fn review_row(list: &gtk::ListBox, item: &ReviewItem) -> gtk::CheckButton {
         Availability::NotLocal => "Remote items are not checked as local files",
         Availability::Present => "Available again",
     });
-    let detail = gtk::Label::new(Some(&format!(
+    let mut facts = format!(
         "{reason} · {}: {} · {}: {}",
         i18n("Rating"),
         item.track.rating,
         i18n("Saved playlists"),
         item.playlist_count
-    )));
+    );
+    if item.in_queue {
+        facts.push_str(" · ");
+        facts.push_str(&i18n("In the playback queue"));
+    }
+    let detail = gtk::Label::new(Some(&facts));
     detail.set_wrap(true);
     detail.set_xalign(0.0);
     text.append(&detail);
