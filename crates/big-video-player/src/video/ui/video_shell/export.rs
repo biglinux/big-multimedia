@@ -29,10 +29,18 @@ impl VideoShell {
     }
 
     pub(in crate::video::ui::video_shell) fn current_file(&self) -> Option<String> {
-        self.mpv
-            .borrow()
-            .as_ref()
-            .and_then(|mpv| mpv.get_current_file())
+        let path = self.mpv.borrow().as_ref()?.get_current_file()?;
+        Some(self.name_on_disk(path))
+    }
+
+    /// What a file mpv opened as `path` is called on disk; an address stays
+    /// the one that plays.
+    pub(in crate::video::ui::video_shell) fn name_on_disk(&self, path: String) -> String {
+        if is_remote_uri(&path) {
+            path
+        } else {
+            self.stored_urls.stored_url(&path).to_owned()
+        }
     }
 
     /// The playing file as a path on this computer; `None` for a stream or disc.

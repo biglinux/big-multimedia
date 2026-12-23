@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:41-0300\n"
+"POT-Creation-Date: 2026-12-23 11:02-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1555,6 +1555,7 @@ msgid "Loading episodes…"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/component.rs
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Loading…"
 msgstr ""
@@ -1614,6 +1615,8 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Playing"
 msgstr ""
 
@@ -1729,6 +1732,7 @@ msgid "In the playback queue"
 msgstr ""
 
 #: crates/big-video-player/src/lib.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "Big Video Player"
@@ -2087,6 +2091,7 @@ msgid "Also resize the minimize, maximize and close buttons"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Sharpness"
 msgstr ""
@@ -2105,6 +2110,7 @@ msgid "Too much draws bright outlines around edges"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Smooth Gradients"
 msgstr ""
@@ -4050,6 +4056,10 @@ msgid "by hand"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
+msgid "Smooth Gradients off"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
 msgstr ""
 
@@ -4835,17 +4845,28 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
-msgid "{} file moved to trash"
-msgid_plural "{} files moved to trash"
+msgid "{} file could not be restored. Restore it from the trash."
+msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] ""
 msgstr[1] ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
-msgid "{} file could not be restored. Restore it from the trash."
-msgid_plural "{} files could not be restored. Restore them from the trash."
+msgid "Could not move {failed} of {total} file to trash"
+msgid_plural "Could not move {failed} of {total} files to trash"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+#, rust-format
+msgid "{} file moved to trash"
+msgid_plural "{} files moved to trash"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
+msgid "Nothing to play was found in what you opened"
+msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 #, rust-format

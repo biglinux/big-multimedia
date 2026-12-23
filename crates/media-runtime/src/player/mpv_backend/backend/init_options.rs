@@ -132,6 +132,8 @@ pub(super) fn apply_playback_options(init: &MpvInitializer) -> Result<(), MpvErr
     init.set_option("demuxer-max-back-bytes", "4MiB")?;
     init.set_option("framedrop", "vo")?;
     init.set_option("vd-lavc-skiploopfilter", "nonref")?;
+    // The sync pages set both for one video; a saved position brings its own back.
+    init.set_option("reset-on-next-file", "sub-delay,audio-delay")?;
     init.set_option("screenshot-format", "png")?;
     init.set_option("screenshot-template", "%F-%p")?;
     Ok(())

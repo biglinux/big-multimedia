@@ -40,16 +40,17 @@ pub(crate) fn build_queue_view(
     let list = gtk::ListView::new(Some(selection.clone()), Some(factory));
     attach_context_menu_keys(state, &list);
     list.set_single_click_activate(true);
-    attach_reorder_keys(state, &list);
+    attach_row_keys(state, &list);
     list.add_css_class("navigation-sidebar");
     list.add_css_class("queue-list");
     // The queue lists videos only, no folder rows ahead of them.
     finish_list_view(state, &list, &selection, store, filter, 0)
 }
 
-/// Alt+Up and Alt+Down move the focused row one place. Capture phase: the
-/// list's own row keeps plain arrow keys, and took these too.
-fn attach_reorder_keys(state: &Rc<BrowserState>, list: &gtk::ListView) {
+/// Alt+Up and Alt+Down move the focused row one place, Delete removes it.
+/// Capture phase: the list's own row keeps plain arrow keys, and took these
+/// too.
+fn attach_row_keys(state: &Rc<BrowserState>, list: &gtk::ListView) {
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     {
@@ -57,9 +58,10 @@ fn attach_reorder_keys(state: &Rc<BrowserState>, list: &gtk::ListView) {
         let list = list.downgrade();
         keys.connect_key_pressed(move |_, key, _, modifiers| {
             use gtk::gdk::Key;
-            let step: isize = match key {
-                Key::Up if modifiers.contains(gtk::gdk::ModifierType::ALT_MASK) => -1,
-                Key::Down if modifiers.contains(gtk::gdk::ModifierType::ALT_MASK) => 1,
+            let step: Option<isize> = match key {
+                Key::Up if modifiers.contains(gtk::gdk::ModifierType::ALT_MASK) => Some(-1),
+                Key::Down if modifiers.contains(gtk::gdk::ModifierType::ALT_MASK) => Some(1),
+                Key::Delete | Key::KP_Delete => None,
                 _ => return glib::Propagation::Proceed,
             };
             let Some(from) = list
@@ -70,6 +72,12 @@ fn attach_reorder_keys(state: &Rc<BrowserState>, list: &gtk::ListView) {
                 .and_then(|row| queue_index_of(&row))
             else {
                 return glib::Propagation::Proceed;
+            };
+            let Some(step) = step else {
+                if let Some(path) = state.item_at(from) {
+                    chrome::remove_from_queue(&state, &path);
+                }
+                return glib::Propagation::Stop;
             };
             let Some(to) = from.checked_add_signed(step) else {
                 return glib::Propagation::Stop;
@@ -272,16 +280,7 @@ fn bind_queue_row(state: &Rc<BrowserState>, queue_cell: &gtk::ListItem, generati
         return;
     };
 
-    let marks = RowMarks::of_queue(state, &entry);
-    if marks.current {
-        pos.set_label("▶");
-        pos.update_property(&[gtk::accessible::Property::Label(&i18n("Playing"))]);
-    } else {
-        pos.set_label(&(entry.index + 1).to_string());
-        pos.reset_property(gtk::AccessibleProperty::Label);
-    }
-    marks.apply_to_row(&row);
-    set_accent(&pos, marks.current);
+    paint_marks(state, &row, &pos, &entry);
     title.set_label(&entry.display_name);
     length.set_visible(false);
     watched.set_visible(false);
@@ -311,6 +310,27 @@ fn bind_queue_row(state: &Rc<BrowserState>, queue_cell: &gtk::ListItem, generati
             detail,
         },
     );
+}
+
+/// Show in `row`, with its position label `pos`, whether `entry` plays.
+fn paint_marks(state: &BrowserState, row: &gtk::Box, pos: &gtk::Label, entry: &PlaylistEntry) {
+    let marks = RowMarks::of_queue(state, entry);
+    if marks.current {
+        pos.set_label("▶");
+        pos.update_property(&[gtk::accessible::Property::Label(&i18n("Playing"))]);
+    } else {
+        pos.set_label(&(entry.index + 1).to_string());
+        pos.reset_property(gtk::AccessibleProperty::Label);
+    }
+    marks.apply_to_row(row);
+    set_accent(pos, marks.current);
+}
+
+/// [`paint_marks`] again on a row already bound to `entry`.
+pub(super) fn repaint(state: &BrowserState, row: &gtk::Box, entry: &PlaylistEntry) {
+    if let Some(parts) = QueueRow::of(row) {
+        paint_marks(state, row, &parts.pos, entry);
+    }
 }
 
 /// A queue row's parts, found from its widget tree (built by

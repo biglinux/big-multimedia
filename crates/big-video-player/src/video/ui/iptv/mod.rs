@@ -92,6 +92,9 @@ pub enum VideoIptvBrowserInput {
 /// Intents emitted by the browser for the shell to act on.
 #[derive(Debug)]
 pub enum VideoIptvBrowserOutput {
+    /// The person chose a channel; its account is being read, and what they
+    /// open meanwhile wins over it.
+    ChannelChosen,
     /// Play this channel (with a display title) in the main player; the
     /// provider's list named it.
     PlayChannel {
@@ -474,6 +477,7 @@ impl VideoIptvBrowser {
         };
         let origin = provider.source.list_origin();
         let sender = sender.clone();
+        let _ = sender.output(VideoIptvBrowserOutput::ChannelChosen);
         let activation = Rc::clone(&self.activation);
         activation.set(activation.get() + 1);
         let this_activation = activation.get();

@@ -212,6 +212,13 @@ impl EditMode {
         }
     }
 
+    /// The shown file is called `to` on disk: its marks stay with it.
+    pub(super) fn follow_rename(&mut self, from: &str, to: &str) {
+        if self.file.as_deref() == Some(from) {
+            self.file = Some(to.to_owned());
+        }
+    }
+
     pub(super) fn bar_widget(&self) -> gtk::Widget {
         use gtk::prelude::*;
         self.bar.root.clone().upcast()

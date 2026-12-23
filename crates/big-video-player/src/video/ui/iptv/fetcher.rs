@@ -338,6 +338,45 @@ mod tests {
         }
     }
 
+    /// Serve `body` to every request on a loopback port, whose address it
+    /// returns.
+    fn list_server(body: &'static str) -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let _ = stream.read(&mut [0; 4096]);
+                let length = body.len();
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n{body}"
+                );
+            }
+        });
+        address
+    }
+
+    #[test]
+    fn only_lists_without_secrets_are_cached() {
+        let server = list_server("#EXTM3U\n#EXTINF:-1,One\nhttp://tv.test/1\n");
+        let list = |query: &str| {
+            let url = format!("{server}/list.m3u{query}");
+            provider("List", IptvKind::M3uUrl { url })
+        };
+
+        let public = format!("public {server}");
+        fetch_provider_channels(&list(""), &public).unwrap();
+        assert!(cache::read(&public).is_some());
+
+        let secret = format!("secret {server}");
+        cache::write(&secret, "cached before its password was known");
+        fetch_provider_channels(&list("?username=ana&password=s3cret"), &secret).unwrap();
+        assert_eq!(cache::read(&secret), None);
+        cache::retire(&public);
+    }
+
     #[test]
     fn saved_playlists_hold_no_xtream_password() {
         let urls = channel_urls(

@@ -7,7 +7,9 @@ use crate::media::iptv::keyring::SecretService;
 use big_media_engines::url::ListOrigin;
 use big_media_runtime::player::mpv_backend::TargetSource;
 
+use crate::i18n::i18n;
 use crate::media::iptv::IptvProvider;
+use crate::video::ui::iptv::fetch_error_text;
 use crate::video::ui::iptv::fetcher::{FetchError, played_channels};
 
 /// What an open request resolved to.
@@ -35,6 +37,17 @@ impl OpenedList {
             ..Self::default()
         }
     }
+
+    /// Why none of it plays, `None` when it does.
+    pub(super) fn refusal(&self) -> Option<String> {
+        if let Some(error) = &self.channel_error {
+            return Some(fetch_error_text(error));
+        }
+        self.entries.is_empty().then(|| {
+            crate::media::iptv::left_out_notice(self.truncated, self.skipped)
+                .unwrap_or_else(|| i18n("Nothing to play was found in what you opened"))
+        })
+    }
 }
 
 /// Resolve an open request off the main thread. Pure + `Send` (captures only
@@ -49,10 +62,13 @@ pub(super) fn resolve_open_files(
     if paths.is_empty() {
         return None;
     }
+    if paths.len() > 1 {
+        return listed_together(paths);
+    }
 
     // A playlist file on disk; an HLS stream ends in .m3u8 too, and it is
     // played, not read as a file: every IPTV channel was one.
-    if paths.len() == 1 && !is_remote_uri(&paths[0]) && playlist::is_playlist_file(&paths[0]) {
+    if !is_remote_uri(&paths[0]) && playlist::is_playlist_file(&paths[0]) {
         let parsed =
             playlist::parse_playlist_file(&big_media_engines::url::media_path(&paths[0])).ok()?;
         if parsed.entries.is_empty() && parsed.skipped == 0 {
@@ -66,7 +82,7 @@ pub(super) fn resolve_open_files(
         });
     }
 
-    if paths.len() == 1 && !is_remote_uri(&paths[0]) {
+    if !is_remote_uri(&paths[0]) {
         // Single local file → scan its folder, start at this file, and show that
         // folder as the sidebar's browse context.
         let alone = OpenedList::from_entries(vec![paths[0].clone()]);
@@ -90,20 +106,35 @@ pub(super) fn resolve_open_files(
         };
     }
 
-    if paths.len() == 1 {
-        // Single remote URI / stream → just that entry.
-        return Some(OpenedList::from_entries(paths));
-    }
+    // Single remote URI / stream → just that entry.
+    Some(OpenedList::from_entries(paths))
+}
 
-    let media: Vec<String> = paths
-        .iter()
-        .filter(|p| playlist::is_media_file(p))
-        .cloned()
-        .collect();
-    if media.is_empty() {
-        return None;
+/// Several files and addresses opened at once, in the order given, each
+/// playlist file among them read in its place.
+fn listed_together(paths: Vec<String>) -> Option<OpenedList> {
+    use big_media_runtime::media::playlist;
+
+    let mut list = OpenedList::default();
+    for path in paths {
+        if is_remote_uri(&path) || playlist::is_media_file(&path) {
+            list.entries.push(path);
+        } else if playlist::is_playlist_file(&path) {
+            match playlist::parse_playlist_file(&big_media_engines::url::media_path(&path)) {
+                Ok(parsed) => {
+                    list.entries.extend(parsed.entries);
+                    list.truncated |= parsed.truncated;
+                    list.skipped += parsed.skipped;
+                    list.source = TargetSource::List(ListOrigin::LocalFile);
+                }
+                Err(error) => log::warn!(
+                    "could not read the playlist {}: {error}",
+                    crate::video::redaction::redact_path(&path)
+                ),
+            }
+        }
     }
-    Some(OpenedList::from_entries(media))
+    (!list.entries.is_empty() || list.skipped > 0).then_some(list)
 }
 
 /// `list` with the played URLs of the IPTV channels it names by their stored

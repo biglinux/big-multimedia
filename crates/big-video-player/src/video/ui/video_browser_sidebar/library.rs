@@ -4,7 +4,8 @@
 //!
 //! BigSearch's index daemon answers when it runs: a search is one name query
 //! and a folder's count one `list` query. Folders it does not index, or no
-//! daemon at all, are scanned here instead, once per folder per session.
+//! daemon at all, are scanned here instead, and searched for a while without
+//! reading the disk again.
 //!
 //! The protocol is one JSON line each way over the user's own Unix socket
 //! (`$XDG_RUNTIME_DIR/biglinux/indexd.sock`, as `big-indexd-client` defines
@@ -18,7 +19,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use big_os_kit::settings::{UserDir, home_dir, user_dir};
@@ -28,6 +29,7 @@ use super::{BrowserState, VideoBrowserSidebarOutput};
 use crate::i18n::{i18n, ni18n};
 use crate::media::{playlist, thumbnail};
 use crate::settings::keys;
+use crate::video::ui::video_shell::focus_first;
 
 /// Search results listed; a search that wants more is better narrowed.
 const SHOWN: usize = 40;
@@ -35,6 +37,13 @@ const SHOWN: usize = 40;
 const TS_READ: usize = 200;
 /// A daemon that does not answer quickly is left out, not waited on.
 const TIMEOUT: Duration = Duration::from_secs(3);
+
+/// How long a scanned folder answers searches before it is read again: a name
+/// typed at an easy pace, not the changes other programs make meanwhile.
+const SCAN_KEPT: Duration = Duration::from_secs(30);
+
+/// The videos of each scanned folder, and when it was read.
+pub(super) type Scans = HashMap<String, (Instant, Vec<String>)>;
 
 // Folders
 
@@ -100,11 +109,20 @@ fn drives() -> Vec<String> {
     drives
 }
 
+/// The library folders `chosen`, then the drives not among them.
+fn with_drives(mut chosen: Vec<String>) -> Vec<String> {
+    for drive in drives() {
+        if !chosen.contains(&drive) {
+            chosen.push(drive);
+        }
+    }
+    chosen
+}
+
 /// Whether `dir` is one of the places: a library folder or a drive.
 pub(super) fn is_place(settings: &crate::settings::Settings, dir: &str) -> bool {
-    folders(settings)
+    with_drives(folders(settings))
         .iter()
-        .chain(drives().iter())
         .any(|place| place == dir)
 }
 
@@ -316,12 +334,7 @@ struct Found {
 
 /// Videos in `folders` whose name matches `query`: the daemon for what it
 /// indexes, a scan (kept in `scanned`) for the rest.
-fn search(
-    daemon: Option<&Daemon>,
-    folders: &[String],
-    query: &str,
-    scanned: &mut HashMap<String, Vec<String>>,
-) -> Found {
+fn search(daemon: Option<&Daemon>, folders: &[String], query: &str, scanned: &mut Scans) -> Found {
     // A folder inside another chosen one would only count its videos twice.
     let outer = folders
         .iter()
@@ -338,13 +351,15 @@ fn search(
         }
     }
     let query = query.to_lowercase();
+    scanned.retain(|_, (read, _)| read.elapsed() < SCAN_KEPT);
     for dir in rest {
-        let files = scanned.entry(dir.clone()).or_insert_with(|| {
-            playlist::scan_folder_recursive(&big_media_engines::url::media_path(dir))
+        let (_, files) = scanned.entry(dir.clone()).or_insert_with(|| {
+            let files = playlist::scan_folder_recursive(&big_media_engines::url::media_path(dir))
                 .files
                 .into_iter()
                 .filter(|path| playlist::is_video_file(path))
-                .collect()
+                .collect();
+            (Instant::now(), files)
         });
         let matches: Vec<&String> = files
             .iter()
@@ -384,12 +399,8 @@ pub(super) fn build_places(state: &Rc<BrowserState>) {
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
         .build();
-    let chosen = folders(&state.settings);
     let mut counts: Vec<(String, adw::ActionRow)> = Vec::new();
-    for dir in chosen
-        .iter()
-        .chain(drives().iter().filter(|drive| !chosen.contains(drive)))
-    {
+    for dir in &with_drives(folders(&state.settings)) {
         let row = adw::ActionRow::builder()
             .title(glib::markup_escape_text(&place_name(dir)))
             .subtitle(glib::markup_escape_text(dir))
@@ -422,9 +433,10 @@ pub(super) fn build_places(state: &Rc<BrowserState>) {
     }
     list.append(&choose);
     page.append(&list);
-    state.places.replace(Some(page.downgrade()));
+    let places = scrolled(&page);
+    state.places.replace(Some(places.downgrade()));
     if let Some(container) = state.container() {
-        container.append(&page);
+        container.append(&places);
     }
     fill_counts(state, counts);
 }
@@ -529,7 +541,12 @@ pub(super) fn refresh(state: &Rc<BrowserState>, query_text: String) {
         let wanted = query_text.clone();
         let (mut found, scanned) = gio::spawn_blocking(move || {
             let daemon = socket().and_then(|socket| Daemon::find(&socket));
-            let found = search(daemon.as_ref(), &folders, &wanted, &mut scanned);
+            let found = search(
+                daemon.as_ref(),
+                &with_drives(folders),
+                &wanted,
+                &mut scanned,
+            );
             (found, scanned)
         })
         .await
@@ -792,8 +809,22 @@ pub(super) fn build_customize(state: &Rc<BrowserState>) {
     page.append(&defaults);
 
     if let Some(container) = state.container() {
-        container.append(&page);
+        container.append(&scrolled(&page));
+        // The rows are what a removed folder's focus belongs on, not the
+        // panel's buttons above them.
+        if state.refocus.take().is_some() {
+            focus_first(list.upcast_ref());
+        }
     }
+}
+
+/// `page` in the room the panel has left, scrolled when it needs more.
+fn scrolled(page: &gtk::Box) -> gtk::ScrolledWindow {
+    gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .vexpand(true)
+        .child(page)
+        .build()
 }
 
 /// A small dim note in the sidebar. Its natural width stays short of the
@@ -958,6 +989,23 @@ mod tests {
         assert_eq!(found.total, 1);
         assert_eq!(found.paths.len(), 1, "{:?}", found.paths);
         assert!(found.paths[0].ends_with("Holiday Trip.mp4"));
+    }
+
+    /// A scan answers the keys typed after it, and not a search made later.
+    #[test]
+    fn old_scan_is_read_again() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("Old Name.mp4"), b"").unwrap();
+        let folders = [dir.path().to_string_lossy().into_owned()];
+        let mut scanned = Scans::new();
+        let hits = |scanned: &mut Scans, query| search(None, &folders, query, scanned).total;
+        assert_eq!(hits(&mut scanned, "name"), 1);
+        std::fs::write(dir.path().join("New Name.mp4"), b"").unwrap();
+        assert_eq!(hits(&mut scanned, "name"), 1);
+        for (read, _) in scanned.values_mut() {
+            *read = read.checked_sub(SCAN_KEPT).unwrap();
+        }
+        assert_eq!(hits(&mut scanned, "name"), 2);
     }
 
     #[test]
