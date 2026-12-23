@@ -1,12 +1,12 @@
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use big_media_data::media_probe::probe_json;
 
 use crate::media::playlist::VideoMeta;
 
 use super::cache::{
-    ACTIVE_PROBES, CACHE_EVICT_COUNT, CacheEntry, MAX_CACHE_ENTRIES, MAX_PROBES, acquire_slot,
-    evict_oldest, meta_cache, release_slot, save_meta_cache_to_disk,
+    ACTIVE_PROBES, MAX_PROBES, UNSAVED, acquire_slot, cached, has_streams, meta_cache, queue_save,
+    release_slot, remember,
 };
 
 /// Synchronous; call from a background thread.
@@ -15,50 +15,36 @@ pub fn probe_metadata(path: &str) -> Option<VideoMeta> {
     Some(parse_ffprobe(&root))
 }
 
-/// Atomic-semaphore gated to cap concurrent ffprobe children. A network
-/// stream is never opened: the playlist probes every card, and an IPTV panel
-/// counts each probe against the account or refuses a stored channel URL.
+/// The metadata of `path`, from the cache while the file is unchanged. Atomic-semaphore
+/// gated to cap concurrent ffprobe children. A network stream is never opened: the
+/// playlist probes every card, and an IPTV panel counts each probe against the account
+/// or refuses a stored channel URL.
 pub fn probe_metadata_cached(path: &str) -> Option<VideoMeta> {
     if big_media_engines::url::is_stream_uri(path) {
         return None;
     }
-    let current_mtime =
+    let mtime =
         big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(path)).unwrap_or(0);
-    if let Some(entry) = meta_cache().lock().ok()?.get(path).cloned()
-        && entry.mtime == current_mtime
-        && (entry.meta.codec.is_some() || entry.meta.resolution.is_some())
-    {
-        return Some(entry.meta);
+    let cached = cached(&mut *meta_cache().lock().ok()?, path, mtime);
+    if cached.as_ref().is_some_and(has_streams) {
+        UNSAVED.store(true, Ordering::Release);
     }
-
-    let fast_dur = super::super::native_duration::fast_read_duration(path);
-
-    acquire_slot(&ACTIVE_PROBES, MAX_PROBES);
-    let meta = probe_metadata(path);
-    release_slot(&ACTIVE_PROBES);
-
-    let mut meta = meta.unwrap_or_default();
-    if meta.duration_secs.is_none() {
-        meta.duration_secs = fast_dur;
-    }
-    if meta.duration_secs.is_none() && meta.codec.is_none() && meta.resolution.is_none() {
-        return None;
-    }
-
-    if let Ok(mut cache) = meta_cache().lock() {
-        if cache.len() >= MAX_CACHE_ENTRIES {
-            evict_oldest(&mut cache, CACHE_EVICT_COUNT);
+    let meta = cached.or_else(|| {
+        acquire_slot(&ACTIVE_PROBES, MAX_PROBES);
+        let meta = probe_metadata(path);
+        release_slot(&ACTIVE_PROBES);
+        let mut meta = meta.unwrap_or_default();
+        if meta.duration_secs.is_none() {
+            meta.duration_secs = super::super::native_duration::fast_read_duration(path);
         }
-        cache.insert(
-            path.to_string(),
-            CacheEntry {
-                meta: meta.clone(),
-                mtime: current_mtime,
-            },
-        );
-        save_meta_cache_to_disk(&cache);
-    }
-    Some(meta)
+        remember(&mut *meta_cache().lock().ok()?, path, mtime, meta.clone());
+        if has_streams(&meta) {
+            queue_save();
+        }
+        Some(meta)
+    })?;
+    let known = meta.duration_secs.is_some() || meta.codec.is_some() || meta.resolution.is_some();
+    known.then_some(meta)
 }
 
 pub(super) fn parse_ffprobe(root: &serde_json::Value) -> VideoMeta {

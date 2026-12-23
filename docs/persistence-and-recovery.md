@@ -14,13 +14,24 @@ Independent JSON state uses `deferred::Document` with the exact bytes it loaded.
 The same cooperating-writer lock covers compare and publication. Saves replace
 the file atomically and are not fsynced: losing the last seconds of player state
 to a power cut is acceptable, a sync per edit is not. Invalid source, external
-conflict and disk errors remain observable states. Retry does not implicitly
-rebase or overwrite an external revision. Resolve a conflict by restarting the
-player; edits that were not saved are lost. A failed save is not made
+conflict and disk errors remain observable states. A failed save is not made
 successful merely because the worker finished.
 
+When another window or program changed a file since it was loaded, the next save
+or Retry does what its store allows:
+
+- `settings.conf`, IPTV providers and IPTV favorites merge. The save keeps the
+  outside change and writes over it only the keys, providers or favorites this
+  player changed. A file that does not parse at that moment, or a merge over the
+  store's limit, refuses the save; Retry works once the file is repaired.
+- Podcast subscriptions refuse. Retry never overwrites the outside change:
+  restart the player to load it; edits that were not saved are lost.
+
+A file refused when the player loaded it is never saved over, whichever store it
+belongs to, until a restart reads it again.
+
 Preferences pages show a banner with Retry Saving only when a settings write
-failed. The IPTV provider and channel lists show a status line (saved, saving or
+failed, and one without it when the settings file was refused at start. The IPTV provider and channel lists show a status line (saved, saving or
 failed) with Retry saving. Main-store settings, generic JSON state, IPTV provider
 state, favorites, recents and playlist exports write to disk outside the GTK
 callback. Snapshot construction and widget updates stay on GTK. Initial loading
@@ -87,16 +98,22 @@ Library menu → Review unavailable files scans a fixed ID snapshot in bounded
 pages: at most 2,048 examined records and 100 review entries per page. New imports
 are included only after Restart review. Only NotFound entries are selectable;
 permission failures, nonregular paths and remote items are shown but not removable.
-There is no automatic selection. The dialog shows ratings/playlist impact, asks
-for confirmation with Cancel as default, and rechecks the filesystem plus the
-exact row and playlist/queue relations inside the removal transaction.
+There is no automatic selection. The dialog shows ratings/playlist impact and
+which records are in the saved playback queue, asks for confirmation with Cancel
+as default, and rechecks the filesystem plus the exact row and playlist/queue
+relations inside the removal transaction.
 
 Removal deletes only selected database records/links, never media files and never
-the current in-memory playback queue. A restored file, altered rating/relation,
-cancellation or query error cancels the selection before commit. An ambiguous
-commit result is reported as unconfirmed and requires checking again. A filesystem
-can change after the final check; this is not an atomic transaction spanning
-SQLite and removable devices.
+the current in-memory playback queue. A record in the queue can be removed: the
+saved queue keeps the song by its path, without its rating or library record. Only
+a queue that an older version saved, and that has not changed since, loses the
+song. Removal is refused while the queue in use has a change that is not saved
+yet.
+
+A restored file, altered rating/relation, cancellation or query error cancels the
+selection before commit. An ambiguous commit result is reported as unconfirmed and
+requires checking again. A filesystem can change after the final check; this is
+not an atomic transaction spanning SQLite and removable devices.
 
 At most two scans are admitted globally. Directory iteration, DB-lock waits and
 metadata/album-art probes check cancellation. Probes have supervised deadlines;

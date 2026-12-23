@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:00-0300\n"
+"POT-Creation-Date: 2026-12-23 10:09-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1730,6 +1730,14 @@ msgid "records need review"
 msgstr "registros precisam de revisão"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid ""
+"The playback queue has changes that are not saved yet, so nothing was "
+"removed. Try again once they are saved."
+msgstr ""
+"A fila de reprodução tem alterações que ainda não foram salvas, então nada "
+"foi removido. Tente de novo quando elas estiverem salvas."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
 msgstr "Selecione os registros de arquivos não encontrados que deseja remover."
 
@@ -1745,6 +1753,13 @@ msgstr ""
 "As avaliações e os vínculos com playlists salvas serão removidos. Os "
 "arquivos não serão excluídos. Se um arquivo voltar a ser encontrado ou um "
 "registro mudar, toda a remoção é cancelada."
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#, rust-format
+msgid "{count} selected song is in the playback queue."
+msgid_plural "{count} selected songs are in the playback queue."
+msgstr[0] "{count} música selecionada está na fila de reprodução."
+msgstr[1] "{count} músicas selecionadas estão na fila de reprodução."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -1776,6 +1791,10 @@ msgstr "Selecionar"
 msgid "Remote or unsupported location: not eligible for removal here"
 msgstr ""
 "Local remoto ou não compatível — não pode ser removido por esta revisão"
+
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+msgid "In the playback queue"
+msgstr "Na fila de reprodução"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
@@ -5451,6 +5470,17 @@ msgstr ""
 "Verifique o espaço livre em disco e tente de novo."
 
 #: crates/media-runtime/src/settings/saving.rs
+#, rust-format
+msgid ""
+"The settings file {path} could not be read, so the player uses the default "
+"settings and saves no changes. Correct or remove the file, then open the "
+"player again."
+msgstr ""
+"Não foi possível ler o arquivo de configurações {path}, então o reprodutor "
+"usa as configurações padrão e não salva alterações. Corrija ou remova o "
+"arquivo e abra o reprodutor novamente."
+
+#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Saves and exports are still finishing. The window will close afterwards. "
 "Keeping it open does not cancel those operations."
@@ -5467,10 +5497,6 @@ msgid "Keep Open"
 msgstr "Manter aberto"
 
 #: crates/media-runtime/src/settings/saving.rs
-msgid "Some Changes Are Not Confirmed as Saved"
-msgstr "Algumas alterações ainda não têm confirmação de salvamento"
-
-#: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Keep the player open to review saving errors and retry. Continuing may "
 "discard unsaved session changes; it does not mark them as saved."
@@ -5478,6 +5504,10 @@ msgstr ""
 "Mantenha o reprodutor aberto para ver os erros e tentar salvar de novo. "
 "Continuar pode descartar as alterações não salvas desta sessão; elas não são "
 "marcadas como salvas."
+
+#: crates/media-runtime/src/settings/saving.rs
+msgid "Some Changes Are Not Confirmed as Saved"
+msgstr "Algumas alterações ainda não têm confirmação de salvamento"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Continue Without Saved Changes"

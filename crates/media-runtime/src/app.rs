@@ -402,8 +402,23 @@ pub struct AboutDialogConfig {
     pub credits: Option<(&'static str, &'static [&'static str])>,
 }
 
+/// Show `message` in `notice`, under what it already shows, so that no problem
+/// found while the player starts hides another.
+pub fn show_start_problem(
+    notice: &big_media_widgets::layout::media_window::MediaNotice,
+    message: &str,
+) {
+    let banner = notice.widget();
+    let shown = banner.title();
+    if !banner.is_revealed() {
+        notice.show(message);
+    } else if !shown.contains(message) {
+        notice.show(&format!("{shown}\n{message}"));
+    }
+}
+
 /// Add a player's application actions: `app.about`, which presents `about`
-/// over the active window, and `app.quit`.
+/// over the active window, and `app.quit`, which closes the player's window.
 pub fn install_app_actions(
     app: &impl glib::object::IsA<gtk::Application>,
     about: AboutDialogConfig,
@@ -411,15 +426,17 @@ pub fn install_app_actions(
     use adw::prelude::*;
 
     let app = app.upcast_ref::<gtk::Application>();
-    let entry = gio::ActionEntry::builder("about")
+    let about = gio::ActionEntry::builder("about")
         .activate(move |app: &gtk::Application, _, _| {
             if let Some(window) = app.active_window() {
                 build_about_dialog(&about).present(Some(&window));
             }
         })
         .build();
-    big_media_app::desktop::install_quit_action(app);
-    app.add_action_entries([entry]);
+    let quit = gio::ActionEntry::builder("quit")
+        .activate(|app: &gtk::Application, _, _| crate::settings::saving::quit(app))
+        .build();
+    app.add_action_entries([about, quit]);
 }
 
 fn build_about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
@@ -466,6 +483,36 @@ mod tests {
         assert_eq!(slot.sender(), Some("newer"));
         slot.clear(newer);
         assert_eq!(slot.sender(), None);
+    }
+
+    #[test]
+    fn application_actions_are_installed() {
+        use gtk::prelude::*;
+
+        let app = gtk::Application::new(
+            Some("br.com.biglinux.ActionsTest"),
+            gio::ApplicationFlags::default(),
+        );
+        let about = AboutDialogConfig {
+            app_name: "Player",
+            app_icon: "player",
+            comments: "",
+            credits: None,
+        };
+        install_app_actions(&app, about);
+        assert!(app.lookup_action("quit").is_some());
+        assert!(app.lookup_action("about").is_some());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn start_problems_show_together() {
+        adw::init().unwrap();
+        let notice = big_media_widgets::layout::media_window::MediaNotice::new();
+        for problem in ["no engine", "refused settings", "no engine"] {
+            show_start_problem(&notice, problem);
+        }
+        assert_eq!(notice.widget().title(), "no engine\nrefused settings");
     }
 
     #[test]

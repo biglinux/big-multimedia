@@ -206,8 +206,8 @@ fn run_expiry_action(action: &str) -> String {
     match action {
         BIG_SLEEP_ACTION_QUIT => {
             glib::timeout_add_local_once(ACTION_GRACE, || {
-                if let Some(app) = gio::Application::default() {
-                    crate::settings::saving::quit_after_writes(&app);
+                if let Some(app) = gio::Application::default().and_downcast::<gtk::Application>() {
+                    crate::settings::saving::quit(&app);
                 }
             });
             i18n("Sleep timer: closing player")

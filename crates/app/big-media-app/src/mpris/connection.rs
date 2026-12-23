@@ -234,8 +234,8 @@ impl Mpris {
     }
 
     /// Publish what changed in the state the callback reads; the owner calls
-    /// this after changing it. While playing, the next tick publishes instead,
-    /// within a second.
+    /// this after changing it, except for a position alone. While playing, the
+    /// taskbar progress and a length that keeps growing follow within a second.
     pub fn sync(&self) {
         if let Some(exported) = self.exported.get() {
             exported.publisher.sync();
@@ -287,8 +287,12 @@ impl Drop for ExportedPlayer {
 
 #[cfg(test)]
 mod tests {
+    use super::super::types::PlaybackStatus;
     use super::*;
     use crate::tray::tests::{call, iterate_until};
+    use std::cell::RefCell;
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
 
     fn has_owner(host: &gio::DBusConnection, name: &str) -> bool {
         call(
@@ -338,6 +342,85 @@ mod tests {
         }
     }
 
+    /// While playing, a corrected length and a pause reach the desktop at once;
+    /// a position alone sends nothing, and a length that keeps growing waits.
+    #[test]
+    #[ignore = "needs its own session bus: dbus-run-session -- cargo test -p big-media-app mpris -- --ignored"]
+    fn changes_are_published_at_once() {
+        let host = glib::MainContext::default()
+            .block_on(private_session_bus())
+            .unwrap();
+        let name = "org.mpris.MediaPlayer2.BigPausedPlayer";
+        let state = Arc::new(Mutex::new(PlayerState {
+            status: PlaybackStatus::Playing,
+            track_id: Some("/br/com/biglinux/TestPlayer/Track/1".to_owned()),
+            duration_secs: 60.0,
+            ..PlayerState::default()
+        }));
+        let shown = state.clone();
+        let player = Mpris::new(
+            name,
+            "br.com.biglinux.TestPlayer",
+            Box::new(|_| {}),
+            Box::new(move || shown.lock().unwrap().clone()),
+            false,
+        );
+        iterate_until(|| player.exported.get().is_some());
+        let changes = Rc::new(RefCell::new(Vec::new()));
+        let seen = changes.clone();
+        let subscription = host.subscribe_to_signal(
+            Some(name),
+            Some("org.freedesktop.DBus.Properties"),
+            Some("PropertiesChanged"),
+            Some(MPRIS_PATH),
+            None,
+            gio::DBusSignalFlags::NONE,
+            move |signal| seen.borrow_mut().push(signal.parameters.print(false)),
+        );
+        // A round trip on the bus: the subscription is in place after it.
+        assert!(has_owner(&host, name));
+
+        let started = Instant::now();
+        let set = |position, duration, status| {
+            let mut state = state.lock().unwrap();
+            state.position_secs = position;
+            state.duration_secs = duration;
+            state.status = status;
+            drop(state);
+            player.sync();
+        };
+        set(1.0, 60.0, PlaybackStatus::Playing);
+        set(1.0, 58.0, PlaybackStatus::Playing);
+        set(1.0, 59.0, PlaybackStatus::Playing);
+        set(1.0, 59.5, PlaybackStatus::Playing);
+        set(1.0, 60.0, PlaybackStatus::Paused);
+        iterate_until(|| changes.borrow().len() >= 3);
+        let delay = started.elapsed();
+        assert!(delay < Duration::from_millis(500), "after {delay:?}");
+        let expected = [
+            "'mpris:length': <int64 58000000>",
+            "'mpris:length': <int64 59000000>",
+            "'PlaybackStatus': <'Paused'>",
+        ];
+        assert_eq!(changes.borrow().len(), expected.len());
+        for (change, expected) in changes.borrow().iter().zip(expected) {
+            assert!(change.contains(expected), "{change}");
+        }
+        drop(subscription);
+        // Closed here, the drop leaves nothing on the main context the next test shares.
+        let publisher = &player.exported.get().unwrap().publisher;
+        publisher
+            .connection
+            .close_sync(gio::Cancellable::NONE)
+            .unwrap();
+        drop(player);
+        let _ = host.close_sync(gio::Cancellable::NONE);
+        let context = glib::MainContext::default();
+        while context.pending() {
+            context.iteration(false);
+        }
+    }
+
     /// The connection closing under a held name, as when the session bus goes
     /// away, releases the name without ending the process.
     #[test]
@@ -354,7 +437,7 @@ mod tests {
             Box::new(PlayerState::default),
             false,
         );
-        iterate_until(|| has_owner(&host, name));
+        iterate_until(|| player.exported.get().is_some());
         let exported = player.exported.get().unwrap();
         exported
             .publisher

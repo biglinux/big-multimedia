@@ -138,10 +138,12 @@ fn refused_settings_file_stays_untouched() {
         std::fs::write(&path, refused).unwrap();
         let settings = Settings::from_path(path.clone());
         assert_eq!(settings.save_status().phase, SavePhase::Failed, "{index}");
+        assert_eq!(settings.refused_file().as_ref(), Some(&path), "{index}");
         assert_eq!(settings.get_string(keys::HWDEC), "auto-safe", "{index}");
         settings.put_double(keys::VOLUME, 42.0);
         assert!(settings.try_flush().is_err(), "{index}");
         assert_eq!(std::fs::read(&path).unwrap(), refused, "{index}");
+        assert!(Settings::refused_unsaved().is_some(), "{index}");
     }
 }
 

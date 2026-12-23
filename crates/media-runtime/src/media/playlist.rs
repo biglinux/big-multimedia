@@ -3,7 +3,7 @@
 
 pub use super::fuzzy_search::fuzzy_match;
 pub use super::metadata_cache::{
-    meta_summary, probe_metadata, probe_metadata_cached, resolution_label,
+    meta_summary, probe_metadata, probe_metadata_cached, resolution_label, save_metadata_cache,
 };
 pub use super::playlist_scan::{
     IptvChannel, breadcrumb_segments, folder_display_name, is_audio_file, is_media_file,

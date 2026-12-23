@@ -40,21 +40,13 @@ thread_local! {
     /// While the icon is on: whether a tray host shows it.
     static TRAY_SHOWN: std::cell::RefCell<Option<std::rc::Rc<std::cell::Cell<bool>>>> =
         const { std::cell::RefCell::new(None) };
-    /// The person asked to quit: the close that follows ends the player.
-    static QUITTING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Whether closing the window should hide it to the tray instead: the icon
 /// is on, a tray host shows it (without one the window could not come back),
-/// and no quit was asked for.
-pub(crate) fn close_hides_window() -> bool {
-    !QUITTING.get()
-        && TRAY_SHOWN.with_borrow(|shown| shown.as_ref().is_some_and(|shown| shown.get()))
-}
-
-/// The next close ends the player even with the tray icon on.
-pub(super) fn mark_quitting() {
-    QUITTING.set(true);
+/// and the person is not `quitting`.
+pub(crate) fn close_hides_window(quitting: bool) -> bool {
+    !quitting && TRAY_SHOWN.with_borrow(|shown| shown.as_ref().is_some_and(|shown| shown.get()))
 }
 
 /// The tray icon, when the setting is on; its menu offers Pause while
@@ -153,17 +145,16 @@ mod tests {
 
     #[test]
     fn close_hides_only_to_shown_tray() {
-        assert!(!close_hides_window(), "no icon: close ends the player");
+        assert!(!close_hides_window(false), "no icon: close ends the player");
         let shown = std::rc::Rc::new(std::cell::Cell::new(false));
         TRAY_SHOWN.set(Some(shown.clone()));
         assert!(
-            !close_hides_window(),
+            !close_hides_window(false),
             "no tray host: the window could not come back"
         );
         shown.set(true);
-        assert!(close_hides_window());
-        mark_quitting();
-        assert!(!close_hides_window(), "Quit ends the player");
+        assert!(close_hides_window(false));
+        assert!(!close_hides_window(true), "Quit ends the player");
     }
 
     #[test]

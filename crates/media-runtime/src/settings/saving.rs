@@ -5,12 +5,135 @@ use crate::i18n::i18n;
 use adw::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::time::Duration;
+
+/// Work that ends within this time closes the window without a dialog.
+const SHORT_WAIT: Duration = Duration::from_millis(250);
+
+/// What the person decided about the close of one window under way.
+#[derive(Default)]
+struct Closing {
+    /// They asked to quit: the close ends the player even where a plain close
+    /// hides its window.
+    quitting: Cell<bool>,
+    /// A question or a wait for pending work holds the close.
+    deciding: Cell<bool>,
+    /// They consented to lose the unsaved changes.
+    discard: Cell<bool>,
+}
+
+impl Closing {
+    /// Forget every decision: the close took place, or Keep Open took it back.
+    fn reset(&self) {
+        self.quitting.set(false);
+        self.deciding.set(false);
+        self.discard.set(false);
+    }
+}
+
+thread_local! {
+    static CLOSING: RefCell<Vec<(glib::WeakRef<gtk::Window>, Rc<Closing>)>> =
+        const { RefCell::new(Vec::new()) };
+}
+
+fn closing(window: &gtk::Window) -> Rc<Closing> {
+    CLOSING.with_borrow_mut(|windows| {
+        windows.retain(|(window, _)| window.upgrade().is_some());
+        let known = windows
+            .iter()
+            .find(|(known, _)| known.upgrade().as_ref() == Some(window));
+        if let Some((_, closing)) = known {
+            return closing.clone();
+        }
+        let closing = Rc::<Closing>::default();
+        windows.push((window.downgrade(), closing.clone()));
+        closing
+    })
+}
+
+/// Whether the person asked to quit `window` and has not taken it back.
+pub fn quitting(window: &gtk::Window) -> bool {
+    closing(window).quitting.get()
+}
+
+/// End the player of `window`: close what is open over it, which would take the
+/// close, then the window, asking what a normal close asks. A dialog or window
+/// that refuses to close keeps the player open.
+pub fn quit_window(window: &gtk::Window) {
+    let closing = closing(window);
+    if closing.quitting.get() {
+        window.present();
+    } else if close_over(window) {
+        closing.quitting.set(true);
+        window.close();
+    }
+}
+
+/// Close the windows and dialogs over `window`, each with what is over it. False
+/// when one stays open, which is then presented.
+fn close_over(window: &gtk::Window) -> bool {
+    // Preferences belongs to no application, so `Application::windows` misses it.
+    for other in gtk::Window::list_toplevels() {
+        let Ok(other) = other.downcast::<gtk::Window>() else {
+            continue;
+        };
+        if !other.is_visible() || other.transient_for().as_ref() != Some(window) {
+            continue;
+        }
+        if !close_over(&other) {
+            return false;
+        }
+        other.close();
+        if other.is_visible() {
+            other.present();
+            return false;
+        }
+    }
+    let dialogs = window
+        .downcast_ref::<adw::ApplicationWindow>()
+        .map(adw::ApplicationWindow::dialogs)
+        .or_else(|| {
+            window
+                .downcast_ref::<adw::Window>()
+                .map(adw::Window::dialogs)
+        });
+    let dialogs: Vec<_> = dialogs
+        .iter()
+        .flat_map(|dialogs| dialogs.iter::<adw::Dialog>().flatten())
+        .collect();
+    let closed = dialogs.iter().rev().all(adw::Dialog::close);
+    if !closed {
+        window.present();
+    }
+    closed
+}
+
+/// Quit `app` through its player's window, or once its saves end when it has
+/// none.
+pub fn quit(app: &gtk::Application) {
+    let Some(mut window) = app.active_window() else {
+        let app = app.clone();
+        after_writes(move || app.quit());
+        return;
+    };
+    while let Some(parent) = window.transient_for() {
+        window = parent;
+    }
+    quit_window(&window);
+}
 
 /// Put a save-problem banner on `page`. It stays hidden while saving works and
 /// appears with a retry action only when the store reports a failed or
-/// unconfirmed write.
+/// unconfirmed write. A refused settings file shows its own problem instead,
+/// which a retry cannot solve.
 pub fn attach_save_status_banner(page: &adw::PreferencesPage, settings: &Settings) {
     let banner = big_media_widgets::layout::media_window::plain_banner();
+    if let Some(problem) = refused_settings_message(settings) {
+        banner.set_title(&problem);
+        banner.set_revealed(true);
+        page.set_banner(Some(&banner));
+        return;
+    }
     banner.set_button_label(Some(&i18n("Retry Saving")));
     page.set_banner(Some(&banner));
     let store = settings.clone();
@@ -39,6 +162,19 @@ pub fn attach_save_status_banner(page: &adw::PreferencesPage, settings: &Setting
             last = Some(status);
         }
     });
+}
+
+/// What to tell the person when the settings file was refused at start.
+#[must_use]
+pub fn refused_settings_message(settings: &Settings) -> Option<String> {
+    settings.refused_file().map(|file| refused_message(&file))
+}
+
+fn refused_message(file: &std::path::Path) -> String {
+    i18n(
+        "The settings file {path} could not be read, so the player uses the default settings and saves no changes. Correct or remove the file, then open the player again.",
+    )
+    .replace("{path}", &file.display().to_string())
 }
 
 /// Call `refresh` when `widget` maps and after each background save change
@@ -91,32 +227,37 @@ pub fn bind_write_drain_with_unsaved(
             return;
         };
         bound.set(true);
-        let deciding = Rc::new(Cell::new(false));
-        let discard = Rc::new(Cell::new(false));
+        let closing = closing(&window);
         let extra_unsaved = extra_unsaved.clone();
         window.connect_close_request(move |window| {
-            if deciding.get() {
+            if closing.deciding.get() {
+                window.present();
                 return glib::Propagation::Stop;
             }
-            if big_media_data::background::pending() > 0 {
-                deciding.set(true);
-                wait_for_pending_work(window, &deciding);
-                return glib::Propagation::Stop;
+            match close_step(&closing.discard, &*extra_unsaved) {
+                CloseStep::Close => {
+                    closing.reset();
+                    return glib::Propagation::Proceed;
+                }
+                CloseStep::WaitForWork => {
+                    closing.deciding.set(true);
+                    wait_for_pending_work(window, &closing);
+                    return glib::Propagation::Stop;
+                }
+                CloseStep::AskToDiscard => {}
             }
-            if discard.replace(false) || !(unsaved_changes() || extra_unsaved()) {
-                return glib::Propagation::Proceed;
-            }
-            deciding.set(true);
+            closing.deciding.set(true);
             let weak = window.downgrade();
-            let waiting = deciding.clone();
-            let approved = discard.clone();
+            let closing = closing.clone();
             ask_to_discard(window, move |discard| {
-                waiting.set(false);
-                if discard {
-                    approved.set(true);
-                    if let Some(window) = weak.upgrade() {
-                        window.close();
-                    }
+                if !discard {
+                    closing.reset();
+                    return;
+                }
+                closing.deciding.set(false);
+                closing.discard.set(true);
+                if let Some(window) = weak.upgrade() {
+                    window.close();
                 }
             });
             glib::Propagation::Stop
@@ -124,9 +265,80 @@ pub fn bind_write_drain_with_unsaved(
     });
 }
 
-/// Tell the person saves are finishing and close `window` once they are,
-/// unless they choose to keep it open.
-fn wait_for_pending_work(window: &gtk::Window, deciding: &Rc<Cell<bool>>) {
+#[derive(Debug, PartialEq)]
+enum CloseStep {
+    WaitForWork,
+    AskToDiscard,
+    Close,
+}
+
+/// What a close has to do first. `discard` is the person's consent to lose the
+/// unsaved changes, spent by the close it allows.
+fn close_step(discard: &Cell<bool>, extra_unsaved: &dyn Fn() -> bool) -> CloseStep {
+    if big_media_data::background::pending() > 0 {
+        CloseStep::WaitForWork
+    } else if discard.replace(false) || !(unsaved_changes() || extra_unsaved()) {
+        CloseStep::Close
+    } else {
+        CloseStep::AskToDiscard
+    }
+}
+
+/// Close `window` once the pending saves are done. A wait longer than
+/// [`SHORT_WAIT`] is told to the person, who may keep the window open.
+fn wait_for_pending_work(window: &gtk::Window, closing: &Rc<Closing>) {
+    let (wake, changes) = async_channel::bounded(1);
+    let answer = wake.clone();
+    let kept = Rc::new(Cell::new(false));
+    let watch = big_media_data::background::watch(move || {
+        let _ = wake.try_send(());
+    });
+    let weak = window.downgrade();
+    let closing = closing.clone();
+    let hold = window.application().map(|app| app.hold());
+    glib::spawn_future_local(async move {
+        let _watch = watch;
+        let _hold = hold;
+        let done = async {
+            while !kept.get() && big_media_data::background::pending() != 0 {
+                let _ = changes.recv().await;
+            }
+        };
+        let mut done = std::pin::pin!(done);
+        let mut dialog = None;
+        if glib::future_with_timeout(SHORT_WAIT, done.as_mut())
+            .await
+            .is_err()
+        {
+            dialog = weak.upgrade().map(|window| {
+                let (kept, closing) = (kept.clone(), closing.clone());
+                pending_work_dialog(&window, move || {
+                    if !kept.replace(true) {
+                        closing.reset();
+                        let _ = answer.try_send(());
+                    }
+                })
+            });
+            done.await;
+        }
+        if !kept.replace(true) {
+            closing.deciding.set(false);
+            if let Some(dialog) = dialog {
+                dialog.close();
+            }
+            if let Some(window) = weak.upgrade() {
+                window.close();
+            }
+        }
+    });
+}
+
+/// Say over `window` that saves are finishing; `closed` runs when the dialog
+/// closes, which Keep Open does.
+fn pending_work_dialog(
+    window: &gtk::Window,
+    closed: impl Fn() + 'static,
+) -> big_gtk_kit::alert::Alert {
     let body = i18n(
         "Saves and exports are still finishing. The window will close afterwards. Keeping it open does not cancel those operations.",
     );
@@ -136,47 +348,32 @@ fn wait_for_pending_work(window: &gtk::Window, deciding: &Rc<Cell<bool>>) {
         .build();
     dialog.add_response("keep", &i18n("Keep Open"));
     dialog.set_close_response("keep");
-    let (wake, changes) = async_channel::bounded(1);
-    let keep = deciding.clone();
-    let kept = wake.clone();
-    dialog.connect_response(None, move |_, _| {
-        keep.set(false);
-        let _ = kept.try_send(());
-    });
+    dialog.connect_response(None, move |_, _| closed());
+    window.present();
     dialog.present();
-    let watch = big_media_data::background::watch(move || {
-        let _ = wake.try_send(());
-    });
-    let weak = window.downgrade();
-    let waiting = deciding.clone();
-    let hold = window.application().map(|app| app.hold());
-    glib::spawn_future_local(async move {
-        let _watch = watch;
-        let _hold = hold;
-        while waiting.get() && big_media_data::background::pending() != 0 {
-            let _ = changes.recv().await;
-        }
-        if waiting.replace(false) {
-            dialog.close();
-            if let Some(window) = weak.upgrade() {
-                window.close();
-            }
-        }
-    });
+    dialog
 }
 
 fn unsaved_changes() -> bool {
     Settings::any_unsaved() || big_media_data::deferred::any_unsaved()
 }
-/// Ask over `parent` whether to go on without the unsaved changes; `answered`
-/// is told once, true for going on.
-fn ask_to_discard(parent: &impl IsA<gtk::Widget>, answered: impl FnOnce(bool) + 'static) {
+
+/// Ask over `parent`, shown first in case it is hidden in the tray, whether to
+/// go on without the unsaved changes; `answered` is told once, true for going on.
+fn ask_to_discard(parent: &gtk::Window, answered: impl FnOnce(bool) + 'static) {
+    parent.present();
+    let body = Settings::refused_unsaved().map_or_else(
+        || {
+            i18n(
+                "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
+            )
+        },
+        |file| refused_message(&file),
+    );
     big_relm4_components::feedback::confirm::confirm_destructive(
         Some(parent),
         &i18n("Some Changes Are Not Confirmed as Saved"),
-        &i18n(
-            "Keep the player open to review saving errors and retry. Continuing may discard unsaved session changes; it does not mark them as saved.",
-        ),
+        &body,
         &i18n("Continue Without Saved Changes"),
         &i18n("Keep Open"),
         answered,
@@ -260,12 +457,6 @@ pub fn document_status(
     root
 }
 
-/// Defer an explicit quit until admitted work ends; failures require consent.
-pub fn quit_after_writes(app: &gio::Application) {
-    let app = app.clone();
-    after_writes(move || app.quit());
-}
-
 /// Drain normal system actions and ask before leaving unconfirmed local edits.
 /// Forced termination and hosts bypassing this helper are outside this contract.
 pub fn after_writes(action: impl FnOnce() + 'static) {
@@ -302,4 +493,269 @@ fn after_writes_inner(action: Box<dyn FnOnce()>, confirm: bool) {
             action();
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use big_media_data::deferred::Document;
+    use std::time::Instant;
+
+    /// A document whose edit no save can write.
+    fn unsaved_document() -> Document {
+        let document = Document::reviewed("relative".into(), None);
+        document.replace(b"edit".to_vec()).unwrap_err();
+        document
+    }
+
+    fn iterate_until(done: impl Fn() -> bool) {
+        iterate_context_until(&glib::MainContext::default(), done);
+    }
+
+    /// The step once the pending jobs of other tests are done.
+    fn settled_step(discard: &Cell<bool>, extra_unsaved: &dyn Fn() -> bool) -> CloseStep {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            let step = close_step(discard, extra_unsaved);
+            if step != CloseStep::WaitForWork || Instant::now() > deadline {
+                return step;
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    #[test]
+    fn close_waits_for_pending_work() {
+        let export = big_media_data::background::track_operation();
+        let discard = Cell::new(true);
+        assert_eq!(close_step(&discard, &|| false), CloseStep::WaitForWork);
+        assert!(discard.get(), "a wait that ends goes on to close");
+        drop(export);
+        assert_eq!(settled_step(&discard, &|| true), CloseStep::Close);
+    }
+
+    #[test]
+    fn close_asks_about_unsaved_changes() {
+        let discard = Cell::new(false);
+        assert_eq!(settled_step(&discard, &|| true), CloseStep::AskToDiscard);
+        let document = unsaved_document();
+        assert_eq!(settled_step(&discard, &|| false), CloseStep::AskToDiscard);
+        discard.set(true);
+        assert_eq!(settled_step(&discard, &|| false), CloseStep::Close);
+        assert_eq!(settled_step(&discard, &|| false), CloseStep::AskToDiscard);
+        drop(document);
+    }
+
+    /// Run `test` with a main context of its own.
+    fn with_context(test: impl FnOnce(&glib::MainContext)) {
+        let context = glib::MainContext::new();
+        context
+            .with_thread_default(|| test(&context))
+            .expect("a new context has no owner");
+    }
+
+    fn iterate_context_until(context: &glib::MainContext, done: impl Fn() -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !done() {
+            assert!(Instant::now() < deadline, "nothing happened in 10 s");
+            if !context.iteration(false) {
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        }
+    }
+
+    #[test]
+    fn system_action_waits_for_pending_work() {
+        with_context(|context| {
+            let export = big_media_data::background::track_operation();
+            let ran = Rc::new(Cell::new(false));
+            let action = ran.clone();
+            after_writes_inner(Box::new(move || action.set(true)), false);
+            while context.iteration(false) {}
+            assert!(!ran.get(), "ran beside an export");
+            drop(export);
+            iterate_context_until(context, || ran.get());
+        });
+    }
+
+    /// Without a window to ask over, unsaved changes refuse the action.
+    #[test]
+    fn unsaved_changes_refuse_system_action() {
+        with_context(|context| {
+            let document = unsaved_document();
+            let ran = Rc::new(Cell::new(false));
+            let action = ran.clone();
+            after_writes(move || action.set(true));
+            iterate_context_until(context, || Rc::strong_count(&ran) == 1);
+            assert!(!ran.get(), "ran with unsaved changes");
+            drop(document);
+        });
+    }
+
+    #[test]
+    fn panicking_task_reports_failure() {
+        with_context(|context| {
+            let outcome = Rc::new(RefCell::new(None));
+            let told = outcome.clone();
+            acknowledged_task(
+                false,
+                || -> std::io::Result<()> { panic!("disk") },
+                move |result| *told.borrow_mut() = Some(result),
+            );
+            iterate_context_until(context, || outcome.borrow().is_some());
+            let error = outcome.take().unwrap().unwrap_err();
+            assert!(error.to_string().contains("interrupted"), "{error}");
+        });
+    }
+
+    /// A player window hidden to the tray, bound to the close checks.
+    fn hidden_window() -> (adw::Application, adw::ApplicationWindow) {
+        adw::init().unwrap();
+        let app = adw::Application::builder()
+            .application_id("br.com.biglinux.QuitHiddenTest")
+            .build();
+        app.register(gio::Cancellable::NONE).unwrap();
+        let content = gtk::Box::default();
+        bind_write_drain(&content);
+        let window = adw::ApplicationWindow::builder()
+            .application(&app)
+            .content(&content)
+            .build();
+        window.present();
+        iterate_until(|| content.is_mapped());
+        window.set_visible(false);
+        (app, window)
+    }
+
+    /// Quit `window` and choose Keep Open in the dialog that appears.
+    fn quit_then_keep_open(window: &adw::ApplicationWindow) {
+        quit_window(window.upcast_ref());
+        iterate_until(|| {
+            window
+                .visible_dialog()
+                .is_some_and(|asked| asked.is_mapped())
+        });
+        assert!(window.is_visible() && quitting(window.upcast_ref()));
+        window.visible_dialog().unwrap().close();
+        iterate_until(|| !quitting(window.upcast_ref()));
+        assert!(window.is_visible(), "Keep Open leaves the window open");
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn quit_asks_over_hidden_window() {
+        let (app, window) = hidden_window();
+        let document = unsaved_document();
+        quit_then_keep_open(&window);
+        drop(document);
+        window.close();
+        iterate_until(|| app.windows().is_empty());
+    }
+
+    fn asked(window: &adw::ApplicationWindow) -> Option<adw::AlertDialog> {
+        let dialog = window.visible_dialog().filter(WidgetExt::is_mapped)?;
+        dialog.downcast().ok()
+    }
+
+    /// Click the button named `label` under `widget`.
+    fn press(widget: &gtk::Widget, label: &str) {
+        big_gtk_kit::widget_tree::descendants(widget)
+            .filter_map(|child| child.downcast::<gtk::Button>().ok())
+            .find(|button| button.label().as_deref() == Some(label))
+            .expect("a button with this label")
+            .emit_clicked();
+    }
+
+    /// Continuing without the unsaved changes, then Keep Open while an export
+    /// ends, asks again at the next close.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn keep_open_forgets_discard_consent() {
+        let (app, window) = hidden_window();
+        window.present();
+        let document = unsaved_document();
+        window.close();
+        iterate_until(|| asked(&window).is_some());
+        let export = big_media_data::background::track_operation();
+        let question = asked(&window).unwrap();
+        press(question.upcast_ref(), "Continue Without Saved Changes");
+        iterate_until(|| asked(&window).is_some_and(|dialog| dialog != question));
+        asked(&window).unwrap().close();
+        iterate_until(|| window.visible_dialog().is_none());
+        drop(export);
+        window.close();
+        iterate_until(|| asked(&window).is_some() || app.windows().is_empty());
+        assert!(asked(&window).is_some(), "closed without asking");
+        drop(document);
+        window.destroy();
+    }
+
+    /// A window over the player, as Preferences is, with a dialog open in it.
+    fn window_with_dialog(player: &adw::ApplicationWindow) -> (adw::Window, adw::Dialog) {
+        let over = big_media_widgets::layout::secondary_window::secondary_window(|builder| {
+            builder
+                .transient_for(player)
+                .modal(true)
+                .content(&gtk::Box::default())
+        });
+        over.present();
+        iterate_until(|| over.is_mapped());
+        let dialog = big_gtk_kit::dialog::Dialog::builder(Some(&over))
+            .child(&gtk::Box::default())
+            .build();
+        dialog.present();
+        let dialog = dialog.dialog().clone();
+        iterate_until(|| dialog.is_mapped());
+        (over, dialog)
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn quit_closes_dialogs_over_preferences() {
+        let (app, window) = hidden_window();
+        window.present();
+        let (over, dialog) = window_with_dialog(&window);
+        dialog.set_can_close(false);
+        quit_window(window.upcast_ref());
+        assert!(over.is_visible() && window.is_visible());
+        assert!(
+            !quitting(window.upcast_ref()),
+            "a refused quit stays pending"
+        );
+        dialog.set_can_close(true);
+        quit_window(window.upcast_ref());
+        iterate_until(|| app.windows().is_empty());
+        assert!(!over.is_visible());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn quit_action_closes_open_dialog() {
+        let (app, window) = hidden_window();
+        crate::app::install_app_actions(
+            &app,
+            crate::app::AboutDialogConfig {
+                app_name: "Player",
+                app_icon: "player",
+                comments: "",
+                credits: None,
+            },
+        );
+        window.present();
+        app.activate_action("about", None);
+        iterate_until(|| window.visible_dialog().is_some_and(|open| open.is_mapped()));
+        app.activate_action("quit", None);
+        iterate_until(|| app.windows().is_empty());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn hidden_quit_shows_pending_work() {
+        let (app, window) = hidden_window();
+        let export = big_media_data::background::track_operation();
+        quit_then_keep_open(&window);
+        quit_window(window.upcast_ref());
+        drop(export);
+        iterate_until(|| app.windows().is_empty());
+    }
 }

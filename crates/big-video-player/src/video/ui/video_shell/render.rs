@@ -347,9 +347,12 @@ fn wire_software_fallback(
         Ok(context) => context,
         Err(error) => {
             error!("video: software render context failed: {error}");
-            notice.show(&i18n(
-                "Video could not start. Try Automatic video output in Settings, or check that mpv is installed.",
-            ));
+            big_media_runtime::app::show_start_problem(
+                notice,
+                &i18n(
+                    "Video could not start. Try Automatic video output in Settings, or check that mpv is installed.",
+                ),
+            );
             return;
         }
     };
@@ -411,7 +414,7 @@ fn wire_software_fallback(
                 Err(message) => {
                     pending = false;
                     if !error_shown {
-                        notice.show(&message);
+                        big_media_runtime::app::show_start_problem(&notice, &message);
                         error_shown = true;
                     }
                 }
@@ -480,24 +483,28 @@ fn render_glarea_frame(fast_render_context_slot: &FastRenderContextSlot, gl_area
     );
 }
 
-/// On close, save the resume position and a volume still inside
-/// [`big_media_runtime::settings::VOLUME_SAVE_DELAY`], flush settings and shut mpv's audio output down
-/// cleanly. Connected on first realize, before the map that binds the close
-/// check for unsaved settings.
+/// Connected before the close check that may keep the window open, so a change
+/// still inside [`big_media_runtime::settings::VOLUME_SAVE_DELAY`] is part of it.
+/// Only a window that closes is unrealized, a host's own reference to it or not.
 pub(super) fn wire_close(
     window: &gtk::Window,
     mpv: &Rc<RefCell<Option<Arc<MpvBackend>>>>,
     settings: &Settings,
 ) {
-    let mpv = mpv.clone();
     let settings = settings.clone();
+    let playing = mpv.clone();
     window.connect_close_request(move |_| {
+        if let Some(mpv) = playing.borrow().as_ref() {
+            settings.put_video_volume_percent(mpv.get_volume());
+        }
+        glib::Propagation::Proceed
+    });
+    let mpv = mpv.clone();
+    window.connect_unrealize(move |_| {
         if let Some(mpv) = mpv.borrow().as_ref() {
             mpv.save_resume_position();
-            settings.put_video_volume_percent(mpv.get_volume());
             mpv.shutdown_audio();
         }
-        settings.flush();
-        glib::Propagation::Proceed
+        crate::media::playlist::save_metadata_cache();
     });
 }

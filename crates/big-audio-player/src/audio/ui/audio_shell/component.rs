@@ -466,16 +466,20 @@ impl Component for AudioShell {
         let (mpv, engine_failure) = match build_mpv_backend(&sender, &settings) {
             Ok(mpv) => (Some(mpv), None),
             Err(message) => {
-                notice.show(&message);
+                big_media_runtime::app::show_start_problem(&notice, &message);
                 (None, Some(message))
             }
         };
-        // Shown over the engine's failure, which the next attempt to play
-        // shows again.
+        if let Some(problem) = crate::settings::saving::refused_settings_message(&settings) {
+            big_media_runtime::app::show_start_problem(&notice, &problem);
+        }
         if crate::audio::reset::incomplete() {
-            notice.show(&i18n(
-                "Some of what you chose to reset could not be deleted. The player's log names each item that stayed.",
-            ));
+            big_media_runtime::app::show_start_problem(
+                &notice,
+                &i18n(
+                    "Some of what you chose to reset could not be deleted. The player's log names each item that stayed.",
+                ),
+            );
         }
         // Standalone shutdown can precede model destruction; save while mpv is alive.
         let shutdown_handler = gio::Application::default().and_then(|app| {
@@ -605,7 +609,15 @@ impl Component for AudioShell {
         // instead of leaving an orphaned dead window; the host process and
         // every sibling module/surface keep running.
         big_media_app::containment::contain_embedded_update(root, "player-audio", || {
+            let position_moved = matches!(
+                message,
+                AudioShellInput::Player(PlayerEvent::PositionChanged(_))
+            );
             self.handle_shell_input(message, sender);
+            if position_moved {
+                self.mpris_state.move_snapshot();
+                return;
+            }
             self.publish_mpris_snapshot();
             // Nothing to play or pause: the bar would offer controls that do
             // nothing, unless it drives a TV or carries a status line.

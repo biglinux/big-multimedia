@@ -57,8 +57,9 @@ fn finite(value: f64) -> f64 {
 }
 
 impl VideoShell {
-    /// Mirror one mpv event into the MPRIS snapshot.
-    pub(super) fn mirror_mpris(&mut self, event: &PlayerEvent) {
+    /// Mirror one mpv event into the MPRIS snapshot. True when the desktop has a
+    /// change to be told of, which a position alone is not.
+    pub(super) fn mirror_mpris(&mut self, event: &PlayerEvent) -> bool {
         let mpris = &self.mpris;
         let mpv = self.mpv.borrow().clone();
         let mut state = self
@@ -98,9 +99,10 @@ impl VideoShell {
                 state.position_secs = finite(*position);
                 // The folder around an opened file, and any queue change,
                 // lands after its `FileLoaded`.
-                if let Some(mpv) = mpv {
-                    (state.can_prev, state.can_next) = self.playlist_neighbors(&mpv);
-                }
+                let neighbors = mpv.map(|mpv| self.playlist_neighbors(&mpv));
+                let known = (state.can_prev, state.can_next);
+                (state.can_prev, state.can_next) = neighbors.unwrap_or(known);
+                return (state.can_prev, state.can_next) != known;
             }
             PlayerEvent::DurationChanged(duration) => state.duration_secs = finite(*duration),
             PlayerEvent::PauseChanged(paused) if state.track_id.is_some() => {
@@ -116,10 +118,9 @@ impl VideoShell {
                 state.position_secs = finite(*position);
                 mpris.emit_seeked(state.position_secs);
             }
-            // Between playlist entries the next `FileLoaded` restores the track.
-            // Past the last entry (or after Stop) mpv sits idle with nothing to
-            // resume, so nothing is offered until a file loads again.
-            PlayerEvent::EndFile(_) => {
+            // Nothing is left to resume, so nothing is offered until a file loads
+            // again. An entry that gives way to the next stays until that loads.
+            event if self.ends_playback(event, mpv.as_deref()) => {
                 *state = PlayerState {
                     volume_pct: state.volume_pct,
                     rate: state.rate,
@@ -128,9 +129,23 @@ impl VideoShell {
             }
             _ => {}
         }
+        true
     }
 
-    /// Act on a command from the bus, revalidated against the current snapshot.
+    /// Whether `event` leaves nothing playing: mpv sits idle, or `keep-open`
+    /// holds the last frame instead of going on to the next entry.
+    fn ends_playback(&self, event: &PlayerEvent, mpv: Option<&MpvBackend>) -> bool {
+        match event {
+            PlayerEvent::Idle => true,
+            PlayerEvent::EndFile(_) if self.ended => mpv.is_none_or(|mpv| {
+                mpv.holds_at_end()
+                    || self.settings.get_string(keys::KEEP_OPEN) == "always"
+                    || !self.playlist_neighbors(mpv).1
+            }),
+            _ => false,
+        }
+    }
+
     /// Whether the playlist has an entry before and after the playing one;
     /// repeat-playlist wraps past the last entry.
     fn playlist_neighbors(&self, mpv: &MpvBackend) -> (bool, bool) {
@@ -139,6 +154,7 @@ impl VideoShell {
         (index > 0, wraps || (index >= 0 && index + 1 < count))
     }
 
+    /// Act on a command from the bus, revalidated against the current snapshot.
     pub(super) fn handle_mpris_command(
         &self,
         command: MprisCommand,
@@ -160,7 +176,7 @@ impl VideoShell {
             }
             MprisCommand::Quit => {
                 if let Some(window) = window {
-                    window.close();
+                    crate::settings::saving::quit_window(window);
                 }
             }
             MprisCommand::OpenUri(target) => {

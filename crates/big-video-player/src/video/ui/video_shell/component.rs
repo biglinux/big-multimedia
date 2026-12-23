@@ -378,6 +378,14 @@ impl Component for VideoShell {
             });
         }
         let notice = MediaNotice::new();
+        if let Some(problem) = crate::settings::saving::refused_settings_message(&settings) {
+            // Shown once the window has placed its focus: the banner's text
+            // would take it, and the keys with it.
+            let notice = notice.clone();
+            glib::idle_add_local_once(move || {
+                big_media_runtime::app::show_start_problem(&notice, &problem);
+            });
+        }
 
         // Put away by Escape or a click on the video: release both buttons.
         playlist_panel.revealer.connect_reveal_child_notify({
@@ -724,10 +732,12 @@ impl Component for VideoShell {
                     // After the shell reacts (a load-time shuffle reorders the
                     // playlist), so MPRIS sees the final position.
                     self.on_player_event(event.clone(), window_ref);
-                    self.mirror_mpris(&event);
+                    if !self.mirror_mpris(&event) {
+                        return;
+                    }
                 }
                 VideoShellInput::EngineFailed(message) => {
-                    self.notify(&message);
+                    big_media_runtime::app::show_start_problem(&self.notice, &message);
                     self.engine_failure = Some(message);
                 }
                 VideoShellInput::Mpris(command) => {
