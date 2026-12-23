@@ -2,8 +2,8 @@
 
 ## Build and check
 
-The toolchain is pinned in `rust-toolchain.toml`. Native dependencies: GTK 4.22,
-libadwaita 1.9, libmpv and SQLite development files.
+The toolchain is pinned in `rust-toolchain.toml`. Native dependencies: GTK 4.24,
+libadwaita 1.10, libmpv and SQLite development files.
 
 ```sh
 cargo build --workspace --locked

@@ -48,8 +48,8 @@ cd big-video-player && makepkg -si
 ### Build from source
 
 You need the Rust toolchain pinned in
-[`rust-toolchain.toml`](rust-toolchain.toml), GTK 4.22 or newer, libadwaita
-1.9 or newer, and the libmpv, SQLite, gettext and pkgconf development files.
+[`rust-toolchain.toml`](rust-toolchain.toml), GTK 4.24 or newer, libadwaita
+1.10 or newer, and the libmpv, SQLite, gettext and pkgconf development files.
 
 ```sh
 cargo build --workspace --locked

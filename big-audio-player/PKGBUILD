@@ -19,7 +19,7 @@ pkgdesc='Music and audio player for BigLinux'
 arch=('x86_64')
 url="https://github.com/biglinux/big-multimedia"
 license=('GPL-3.0-or-later')
-depends=('gtk4>=4.22' 'libadwaita>=1.9' 'mpv' 'ffmpeg' 'sqlite')
+depends=('gtk4>=4.24' 'libadwaita>=1.10' 'mpv' 'ffmpeg' 'sqlite')
 makedepends=('git' 'cargo' 'pkgconf' 'gettext' 'appstream')
 checkdepends=('desktop-file-utils')
 optdepends=('deepfilternet3-native: light voice noise reduction (DeepFilterNet3)'
