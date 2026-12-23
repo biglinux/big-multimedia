@@ -53,7 +53,7 @@ use crate::audio::ui::playlist_library_dialog::{
     prompt_playlist_name, save_queue_prompt_spec,
 };
 use crate::audio::ui::playlist_panel::{
-    PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput, PlaylistPanelOutput,
+    PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput, PlaylistPanelOutput, QUEUE_LIST_CLASS,
 };
 use crate::db::models::{RadioStation, Track, WatchFolder};
 use crate::db::queries_advanced::{TrackMetadataUpdate, update_track_metadata};

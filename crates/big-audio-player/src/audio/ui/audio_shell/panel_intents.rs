@@ -101,7 +101,7 @@ impl AudioShell {
                 self.queue.move_track(from, to);
                 self.commit_queue();
             }
-            PlaylistPanelOutput::CommitSortedOrder { order } => {
+            PlaylistPanelOutput::CommitOrder { order } => {
                 let before = self.queue.tracks().to_vec();
                 if self.queue.reorder(&order) {
                     self.history().snapshot(before);

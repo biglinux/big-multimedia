@@ -60,6 +60,9 @@ pub(super) fn wire_keyboard_shortcuts(
                 !focus_accepts_text(&widget)
                     && !focus_in_menu(&widget)
                     && !focus_presses_on_space(&widget)
+            } else if action.starts_with("move-selected-") {
+                // The list would move its cursor, whatever modifier is held.
+                focused_list(&widget).is_some_and(|list| list.has_css_class(QUEUE_LIST_CLASS))
             } else {
                 false
             };
@@ -186,6 +189,8 @@ pub(super) fn shortcut_message(action: &str) -> Option<AudioShellInput> {
         "redo" => AudioShellInput::Redo,
         "scroll-to-playing" => AudioShellInput::ScrollToPlaying,
         "select-all" => AudioShellInput::SelectAllInQueue,
+        "move-selected-up" => AudioShellInput::MoveSelectedInQueue { down: false },
+        "move-selected-down" => AudioShellInput::MoveSelectedInQueue { down: true },
         "add-folder" => AudioShellInput::ShowManageFolders,
         "show-equalizer" => AudioShellInput::ShowEqualizer,
         _ => return None,
@@ -224,6 +229,15 @@ fn focus_presses_on_space(widget: &gtk::Widget) -> bool {
         .is_some_and(|focus| {
             focus.is::<gtk::Button>() || focus.is::<gtk::CheckButton>() || focus.is::<gtk::Switch>()
         })
+}
+
+/// The drawn list that has the focus.
+fn focused_list(widget: &gtk::Widget) -> Option<big_item_view::ItemView> {
+    widget
+        .root()
+        .and_downcast::<gtk::Window>()
+        .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
+        .and_downcast()
 }
 
 fn media_key_action(keyval: gdk::Key) -> Option<&'static str> {
