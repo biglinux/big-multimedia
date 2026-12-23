@@ -185,6 +185,9 @@ impl AudioShell {
                 self.announce_now_playing(&name);
                 self.radio_station_name = name;
                 self.radio_station_icon = None;
+                // A cover still being read belongs to the song before.
+                self.now_playing_gen = self.now_playing_gen.wrapping_add(1);
+                self.apply_resolved_art(None);
                 self.fetch_station_icon(&url, favicon, sender);
                 if let Some(mpv) = &self.mpv {
                     // Faster than real time, a live stream runs dry.

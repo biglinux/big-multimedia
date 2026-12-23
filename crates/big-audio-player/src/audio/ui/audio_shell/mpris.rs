@@ -248,7 +248,12 @@ impl AudioShell {
             status,
             track_id,
             position_secs: finite(*s.position.lock().unwrap_or_else(PoisonError::into_inner)),
-            duration_secs: finite(*s.duration.lock().unwrap_or_else(PoisonError::into_inner)),
+            // For a station mpv reports what it has buffered.
+            duration_secs: if self.is_stream {
+                0.0
+            } else {
+                finite(*s.duration.lock().unwrap_or_else(PoisonError::into_inner))
+            },
             volume_pct: finite(*s.volume.lock().unwrap_or_else(PoisonError::into_inner)),
             rate: *s.rate.lock().unwrap_or_else(PoisonError::into_inner),
             title,

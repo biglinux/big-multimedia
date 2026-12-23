@@ -555,3 +555,24 @@ fn next_moves_on_from_a_repeated_song() {
     assert!(!journey.shell(|shell| shell.is_playing));
     assert!(journey.shell(|shell| shell.queue.repeat() == RepeatMode::One));
 }
+
+/// Guards: regression: the desktop's media controls kept the cover of the last
+/// song, and showed a length, while a station played.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn station_has_no_cover_or_length() {
+    let dir = tempfile::tempdir().unwrap();
+    let journey = Journey::open();
+    journey.play(&[song(dir.path(), "a.wav", 30)]);
+    journey.settle(Duration::from_millis(500));
+    journey.shell(|shell| {
+        *shell.mpris_state.art_url.lock().unwrap() = "file:///cover.jpg".into();
+    });
+    let published = || journey.shell(|shell| shell.mpris_state.snapshot.lock().unwrap().clone());
+    assert!(published().duration_secs > 29.0);
+
+    journey.tune_in(&format!("{}/mp3", radio(mp3_frame())));
+    journey.settle(Duration::from_secs(1));
+    assert_eq!(published().art_url, "");
+    assert_eq!(published().duration_secs, 0.0);
+}
