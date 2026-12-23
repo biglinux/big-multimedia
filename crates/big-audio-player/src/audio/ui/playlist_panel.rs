@@ -295,6 +295,15 @@ pub struct FoundMusic {
     pub songs: u64,
 }
 
+/// What the shell shares with the panel.
+pub struct PlaylistPanelInit {
+    /// The window's split view, whose folded sidebar the title row reopens.
+    pub split_view: adw::OverlaySplitView,
+    /// The lyrics split: the panel puts its list at the end of it, so the
+    /// title row stays above both.
+    pub lyrics_paned: gtk::Paned,
+}
+
 /// Relm4 playlist/queue panel component.
 pub struct PlaylistPanel {
     store: gio::ListStore,
@@ -525,8 +534,7 @@ fn queue_behavior(
 }
 
 impl Component for PlaylistPanel {
-    /// The shell's split view, whose folded sidebar the toolbar reopens.
-    type Init = adw::OverlaySplitView;
+    type Init = PlaylistPanelInit;
     type Input = PlaylistPanelInput;
     type Output = PlaylistPanelOutput;
     type CommandOutput = ();
@@ -538,10 +546,14 @@ impl Component for PlaylistPanel {
     }
 
     fn init(
-        split_view: Self::Init,
+        init: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let PlaylistPanelInit {
+            split_view,
+            lyrics_paned,
+        } = init;
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection = gtk::MultiSelection::new(Some(store.clone()));
         let current_track_identity: Rc<RefCell<Option<glib::Object>>> = Rc::new(RefCell::new(None));
@@ -657,7 +669,8 @@ impl Component for PlaylistPanel {
                 true
             });
         }
-        root.set_content(Some(&content));
+        lyrics_paned.set_end_child(Some(&content));
+        root.set_content(Some(&lyrics_paned));
 
         let model = Self {
             store,
@@ -947,14 +960,17 @@ mod tests {
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn deleting_moves_the_selection_down() {
-        use super::{PlaylistPanel, PlaylistPanelInput};
+        use super::{PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput};
         use gtk::prelude::SelectionModelExt;
         use relm4::{Component, ComponentController};
 
         gtk::init().unwrap();
         adw::init().unwrap();
         let panel = PlaylistPanel::builder()
-            .launch(adw::OverlaySplitView::new())
+            .launch(PlaylistPanelInit {
+                split_view: adw::OverlaySplitView::new(),
+                lyrics_paned: gtk::Paned::new(gtk::Orientation::Vertical),
+            })
             .detach();
         let show = |names: &[&str], playing: &str| {
             panel.emit(PlaylistPanelInput::SetQueue {

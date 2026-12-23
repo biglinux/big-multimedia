@@ -52,7 +52,9 @@ use crate::audio::ui::playlist_library_dialog::{
     PlaylistLibraryDialog, PlaylistLibraryDialogInput, PlaylistLibraryDialogOutput,
     prompt_playlist_name, save_queue_prompt_spec,
 };
-use crate::audio::ui::playlist_panel::{PlaylistPanel, PlaylistPanelInput, PlaylistPanelOutput};
+use crate::audio::ui::playlist_panel::{
+    PlaylistPanel, PlaylistPanelInit, PlaylistPanelInput, PlaylistPanelOutput,
+};
 use crate::db::models::{RadioStation, Track, WatchFolder};
 use crate::db::queries_advanced::{TrackMetadataUpdate, update_track_metadata};
 use crate::db::{self, DbHandle, queries};
@@ -116,7 +118,7 @@ pub struct AudioShell {
     radio: Controller<RadioPanel>,
     /// Lyrics panel; shares the Queue tab's vertical space with the playlist.
     lyrics: Controller<LyricsPanel>,
-    /// Vertical split holding the lyrics panel (start) over the queue (end);
+    /// Vertical split holding the lyrics panel (start) over the queue's list (end);
     /// the shell drives its position on show/expand.
     lyrics_paned: gtk::Paned,
     /// Whether the lyrics panel is shown (gates the on-demand fetch).

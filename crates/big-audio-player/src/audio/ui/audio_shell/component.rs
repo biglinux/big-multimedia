@@ -80,8 +80,21 @@ impl Component for AudioShell {
             .max_sidebar_width(400.0)
             .sidebar_width_fraction(0.33)
             .build();
+        // Lyrics (start, hidden until toggled) over the queue's list (end),
+        // both under the queue panel's title row.
+        let lyrics_paned = gtk::Paned::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .vexpand(true)
+            .shrink_start_child(true)
+            .shrink_end_child(false)
+            .resize_start_child(true)
+            .resize_end_child(true)
+            .build();
         let playlist = PlaylistPanel::builder()
-            .launch(split_view.clone())
+            .launch(PlaylistPanelInit {
+                split_view: split_view.clone(),
+                lyrics_paned: lyrics_paned.clone(),
+            })
             .forward(sender.input_sender(), AudioShellInput::Playlist);
         let trim = TrimBar::builder()
             .launch(TrimBarInit {
@@ -135,18 +148,7 @@ impl Component for AudioShell {
             .launch(())
             .forward(sender.input_sender(), AudioShellInput::Podcast);
 
-        // The Queue tab is a vertical split: lyrics (start, hidden until toggled)
-        // over the playlist (end).
-        let lyrics_paned = gtk::Paned::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .vexpand(true)
-            .shrink_start_child(true)
-            .shrink_end_child(false)
-            .resize_start_child(true)
-            .resize_end_child(true)
-            .build();
         lyrics_paned.set_start_child(Some(lyrics.widget()));
-        lyrics_paned.set_end_child(Some(playlist.widget()));
         lyrics.widget().set_visible(false);
 
         // LEFT sidebar pane (distinct `.sidebar-pane` color): Music | Files |
@@ -305,7 +307,7 @@ impl Component for AudioShell {
         // the content box it contributes 0 px when collapsed, so the transport
         // (the sole bottom bar) sits flush to the window edge.
         let content_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content_box.append(&lyrics_paned);
+        content_box.append(playlist.widget());
         content_box.append(downloads.widget());
         let queue_save_banner = plain_banner();
         content_box.append(&queue_save_banner);
