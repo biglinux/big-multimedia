@@ -7,13 +7,16 @@
 
 use std::cmp::Ordering;
 
-/// Compare names the way people read them: ignoring case, and with runs of
-/// digits compared as numbers, so "Episode 2" comes before "Episode 10".
+use crate::text::without_accents;
+
+/// Compare names the way people read them: ignoring case and accents, and with
+/// runs of digits compared as numbers, so "Episode 2" comes before "Episode 10".
 /// Names equal that way fall back to a plain comparison, so the order is
 /// total.
 #[must_use]
 pub fn natural_cmp(a: &str, b: &str) -> Ordering {
-    let (mut left, mut right) = (a.chars().peekable(), b.chars().peekable());
+    let (a_plain, b_plain) = (without_accents(a), without_accents(b));
+    let (mut left, mut right) = (a_plain.chars().peekable(), b_plain.chars().peekable());
     loop {
         match (left.peek().copied(), right.peek().copied()) {
             (None, None) => return a.cmp(b),
@@ -77,8 +80,8 @@ pub fn natural_path_cmp(a: &str, b: &str) -> Ordering {
 ///
 /// Recognized keys are `"date"` (filesystem modified time), `"size"`
 /// (filesystem length in bytes), and anything else, which falls back to a
-/// case-insensitive sort on the file-stem, each folder's files together. Filesystem errors on individual
-/// entries silently sort those entries as `UNIX_EPOCH` or `0`.
+/// [`natural_cmp`] sort on the file stem, each folder's files together. An
+/// entry the filesystem cannot answer for sorts as `UNIX_EPOCH` or `0`.
 pub fn sort_paths(paths: &mut [String], sort_key: &str, descending: bool) {
     match sort_key {
         "date" => sort_paths_by_metadata_key(paths, descending, |path| {
@@ -165,6 +168,13 @@ fn display_stem(path: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accented_names_stay_with_their_letter() {
+        let mut names = ["Zona", "Água", "Azul", "ébano", "Fim", "agua"];
+        names.sort_by(|a, b| natural_cmp(a, b));
+        assert_eq!(names, ["agua", "Água", "Azul", "ébano", "Fim", "Zona"]);
+    }
 
     #[test]
     fn natural_order_reads_numbers_as_numbers() {
