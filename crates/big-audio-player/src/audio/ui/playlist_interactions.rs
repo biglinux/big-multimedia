@@ -160,9 +160,9 @@ pub(super) fn show_track_context_menu(
         }
         {
             let out = sender.clone();
-            let track_id = first_track.id;
+            let path = first_track.file_path.clone();
             menu.append_button(i18n("Add to Playlist…"), &[], move || {
-                let _ = out.output(PlaylistPanelOutput::ShowAddToPlaylistDialog(track_id));
+                let _ = out.output(PlaylistPanelOutput::ShowAddToPlaylistDialog(path.clone()));
             });
         }
         {

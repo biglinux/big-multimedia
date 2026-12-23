@@ -770,3 +770,43 @@ fn retried_library_keeps_the_saved_queue() {
     journey.send(AudioShellInput::Undo);
     assert_eq!(journey.shell(queued), [kept]);
 }
+
+/// Guards: regression: a song opened before its folder was added was said to
+/// be outside the library, and one whose record is gone kept the queue from
+/// being saved as a playlist.
+#[test]
+#[ignore = "requires an isolated home and GTK session"]
+fn queue_saves_the_songs_the_library_holds() {
+    let dir = tempfile::tempdir().unwrap();
+    let [added_later, removed] = ["later.wav", "removed.wav"].map(|n| song(dir.path(), n, 30));
+    let journey = Journey::open();
+    let db = journey.shell(|shell| shell.db.clone().unwrap());
+    let library_song = |path: &str| {
+        queries::insert_track(&db.lock().unwrap(), &Track::new_external_path(path)).unwrap()
+    };
+    let id = library_song(&removed);
+    let mut stale = Track::new_external_path(&removed);
+    stale.id = id;
+    queries::delete_track(&db.lock().unwrap(), id).unwrap();
+    journey.send(AudioShellInput::PlaylistTracksForQueue(vec![
+        Track::new_external_path(&added_later),
+        stale,
+    ]));
+    let added = library_song(&added_later);
+    journey.send(AudioShellInput::PlaylistLibraryDialog(
+        PlaylistLibraryDialogOutput::SaveCurrent {
+            name: "Journey".into(),
+        },
+    ));
+    journey.wait("answer", |shell| shell.notice.widget().is_revealed());
+    let conn = db.lock().unwrap();
+    let playlists = queries::get_all_playlists(&conn).unwrap();
+    let saved = playlists.iter().find(|playlist| playlist.name == "Journey");
+    let saved = saved.map(|playlist| {
+        let tracks = queries::get_playlist_tracks(&conn, playlist.id).unwrap();
+        queries::delete_playlist(&conn, playlist.id).unwrap();
+        tracks.iter().map(|track| track.id).collect::<Vec<_>>()
+    });
+    queries::delete_track(&conn, added).unwrap();
+    assert_eq!(saved, Some(vec![added]));
+}

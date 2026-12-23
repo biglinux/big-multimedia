@@ -1,4 +1,6 @@
-use super::playlist_library_dialog_actions::{added_to_playlist_text, saved_playlist_text};
+use super::playlist_library_dialog_actions::{
+    added_to_playlist_text, not_changed_text, not_created_text, saved_playlist_text,
+};
 use super::queue_state::{BesideQueue, remove_rows};
 use super::*;
 
@@ -32,19 +34,19 @@ impl AudioShell {
                     &big_media_engines::url::media_path(&path),
                 );
             }
-            LibraryPanelOutput::ShowAddToPlaylist(track_ids) => {
-                self.request_add_to_playlist(&track_ids, sender);
+            LibraryPanelOutput::ShowAddToPlaylist(paths) => {
+                self.request_add_to_playlist(paths, sender);
             }
             LibraryPanelOutput::AddTracksToPlaylist {
                 track_ids,
                 playlist_id,
                 name,
-            } => self.change_playlists(sender, move |conn| {
+            } => self.change_playlists(not_changed_text(), sender, move |conn| {
                 let added = queries::add_tracks_to_playlist(conn, playlist_id, &track_ids)?;
                 Ok(Some(added_to_playlist_text(&name, track_ids.len(), added)))
             }),
             LibraryPanelOutput::CreatePlaylistWithTracks { name, track_ids } => {
-                self.change_playlists(sender, move |conn| {
+                self.change_playlists(not_created_text(), sender, move |conn| {
                     queries::create_playlist_with_tracks(conn, &name, &track_ids)?;
                     Ok(Some(saved_playlist_text(&name, track_ids.len())))
                 });
@@ -166,8 +168,8 @@ impl AudioShell {
             PlaylistPanelOutput::OpenFiles(paths) => {
                 self.resolve_and_insert(self.queue.len(), paths, sender);
             }
-            PlaylistPanelOutput::ShowAddToPlaylistDialog(track_id) => {
-                self.request_add_to_playlist(&[track_id], sender);
+            PlaylistPanelOutput::ShowAddToPlaylistDialog(path) => {
+                self.request_add_to_playlist(vec![path], sender);
             }
             PlaylistPanelOutput::ShowTrackInfo(track) => self.show_track_metadata_dialog(&track),
             PlaylistPanelOutput::DownloadEpisodes(episodes) => {
