@@ -47,9 +47,7 @@ impl AudioShell {
             return;
         }
         if self.scan_running() {
-            self.notify(&i18n(
-                "This folder will be scanned when the running scan ends.",
-            ));
+            self.notify(&folder_waits_text());
             self.folders_waiting.push(folder);
             return;
         }
@@ -139,6 +137,7 @@ impl AudioShell {
             return;
         }
         self.scan_slot.0.borrow_mut().take();
+        self.notice.withdraw(&folder_waits_text());
         // A clean import shows in the library itself, so it clears the
         // "Scanning" line; the bar keeps a short line for a scan that did not
         // end well.
@@ -335,9 +334,7 @@ impl AudioShell {
         self.stop_radio_recording();
         let Some((delay, generation)) = self.radio_retry.schedule(Instant::now()) else {
             self.handle_mpris_command(MprisCommand::Stop, sender);
-            self.notify(&i18n(
-                "The station stopped playing. Press Play to try again.",
-            ));
+            self.notify(&station_stopped_text());
             return;
         };
         let input = sender.input_sender().clone();
@@ -593,7 +590,6 @@ impl AudioShell {
         if !self.is_stream && status != PlaybackStatus::Stopped {
             return;
         }
-        self.cancel_pending_opens();
         if !swap_queue_for_tab(
             name,
             &mut self.podcast_mode,
@@ -603,6 +599,7 @@ impl AudioShell {
         ) {
             return;
         }
+        self.cancel_pending_opens();
         // The podcast tab shows the episode again; the music tab never had it.
         self.beside_queue = None;
         let loaded = loaded_after_swap(&self.queue, &self.current_file);
@@ -635,6 +632,14 @@ impl AudioShell {
 struct RecordingSavedPaths {
     file_name: String,
     folder_name: String,
+}
+
+fn folder_waits_text() -> String {
+    i18n("This folder will be scanned when the running scan ends.")
+}
+
+pub(super) fn station_stopped_text() -> String {
+    i18n("The station stopped playing. Press Play to try again.")
 }
 
 fn feed_error_text(error: FeedError) -> String {
