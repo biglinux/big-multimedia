@@ -72,7 +72,7 @@ impl VideoShell {
                 self.osd.show_and_schedule_hide();
             }
             PlayerEvent::FileLoaded(_title) => {
-                self.drop_edit_for_new_file();
+                self.show_edited_file();
                 // Idle mode ("close player" / "close after first file") is only
                 // safe with a file loaded: on an empty playlist `idle=no` would
                 // make mpv quit at startup.
@@ -212,8 +212,9 @@ impl VideoShell {
                 self.playing = false;
                 self.sync_screen_inhibit(root);
                 // Held on the last frame, mpv is not paused, yet Play is what
-                // the button offers.
-                self.ended = self
+                // the button offers. Leaving that frame for another file also
+                // ends this one: `FileLoaded` then clears the mark.
+                self.ended |= self
                     .mpv
                     .borrow()
                     .as_ref()
@@ -914,7 +915,7 @@ pub(super) fn play(mpv: &MpvBackend, settings: &Settings) {
 /// after each one and there is a next, else this file from its start.
 fn play_from_end(mpv: &MpvBackend, settings: &Settings) {
     let has_next = mpv.get_playlist_pos() + 1 < mpv.get_playlist_count();
-    if has_next && settings.get_string(keys::KEEP_OPEN) == "always" {
+    if has_next && settings.get_string(keys::KEEP_OPEN) == "always" && !mpv.holds_at_end() {
         mpv.playlist_next();
     } else {
         mpv.seek_absolute(0.0);
