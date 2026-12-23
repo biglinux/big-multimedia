@@ -133,13 +133,23 @@ mod resolve_open_files_tests {
         let sort = (String::new(), false);
         let nothing = resolve_open_files(vec![empty.to_str().unwrap().into()], &sort).unwrap();
         assert!(nothing.refusal().is_some());
+
+        // Seasons and disc folders: mpv reads them itself.
+        std::fs::create_dir(empty.join("Season 1")).unwrap();
+        let empty = empty.to_str().unwrap().to_owned();
+        for paths in [vec![empty.clone()], vec![empty.clone(), inside("a.mp4")]] {
+            let list = resolve_open_files(paths, &sort).unwrap();
+            assert_eq!(list.entries[0], empty);
+        }
     }
 
     #[test]
     fn missing_file_is_named() {
         let sort = (String::new(), false);
-        let gone = resolve_open_files(vec!["/x/gone.mkv".into()], &sort).unwrap();
-        assert!(gone.refusal().unwrap().contains("gone.mkv"));
+        for name in ["gone.mkv", "gone.m3u"] {
+            let gone = resolve_open_files(vec![format!("/x/{name}")], &sort).unwrap();
+            assert!(gone.refusal().unwrap().contains(name));
+        }
     }
 
     #[test]

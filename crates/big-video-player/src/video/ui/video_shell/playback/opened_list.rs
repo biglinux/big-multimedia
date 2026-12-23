@@ -73,11 +73,23 @@ pub(super) fn resolve_open_files(paths: Vec<String>, sort: &(String, bool)) -> O
         return listed_together(paths, sort);
     }
 
+    // Not absolute: an address of a scheme only mpv knows.
+    let opened = big_media_engines::url::media_path(&paths[0]);
+    if !is_remote_uri(&paths[0]) && opened.is_absolute() && !opened.exists() {
+        return Some(OpenedList {
+            missing: Some(
+                opened
+                    .file_name()
+                    .map_or_default(|name| name.to_string_lossy().into_owned()),
+            ),
+            ..OpenedList::default()
+        });
+    }
+
     // A playlist file on disk; an HLS stream ends in .m3u8 too, and it is
     // played, not read as a file: every IPTV channel was one.
     if !is_remote_uri(&paths[0]) && playlist::is_playlist_file(&paths[0]) {
-        let parsed =
-            playlist::parse_playlist_file(&big_media_engines::url::media_path(&paths[0])).ok()?;
+        let parsed = playlist::parse_playlist_file(&opened).ok()?;
         if parsed.entries.is_empty() && parsed.skipped == 0 {
             return None;
         }
@@ -90,22 +102,10 @@ pub(super) fn resolve_open_files(paths: Vec<String>, sort: &(String, bool)) -> O
     }
 
     if !is_remote_uri(&paths[0]) {
-        let opened = big_media_engines::url::media_path(&paths[0]);
         if opened.is_dir() {
             return Some(OpenedList {
                 folder: Some(big_media_engines::url::path_text(&opened).into_owned()),
-                ..OpenedList::from_entries(sorted_folder(&opened, sort))
-            });
-        }
-        // Not absolute: an address of a scheme only mpv knows.
-        if opened.is_absolute() && !opened.exists() {
-            return Some(OpenedList {
-                missing: Some(
-                    opened
-                        .file_name()
-                        .map_or_default(|name| name.to_string_lossy().into_owned()),
-                ),
-                ..OpenedList::default()
+                ..OpenedList::from_entries(opened_folder(&opened, sort))
             });
         }
         // Single local file → scan its folder, start at this file, and show that
@@ -143,6 +143,24 @@ fn sorted_folder(folder: &std::path::Path, (key, descending): &(String, bool)) -
     files
 }
 
+/// What an opened `folder` plays: its videos and songs, else the folder itself
+/// when it holds others, which mpv reads as a disc or walks.
+fn opened_folder(folder: &std::path::Path, sort: &(String, bool)) -> Vec<String> {
+    let mut files = sorted_folder(folder, sort);
+    if files.is_empty() && has_visible_folder(folder) {
+        files.push(big_media_engines::url::path_text(folder).into_owned());
+    }
+    files
+}
+
+fn has_visible_folder(folder: &std::path::Path) -> bool {
+    std::fs::read_dir(folder).is_ok_and(|entries| {
+        entries.flatten().any(|entry| {
+            !entry.file_name().as_encoded_bytes().starts_with(b".") && entry.path().is_dir()
+        })
+    })
+}
+
 /// Several files, folders and addresses opened at once, in the order given,
 /// each playlist file and folder among them read in its place.
 fn listed_together(paths: Vec<String>, sort: &(String, bool)) -> Option<OpenedList> {
@@ -168,7 +186,7 @@ fn listed_together(paths: Vec<String>, sort: &(String, bool)) -> Option<OpenedLi
         } else {
             let folder = big_media_engines::url::media_path(&path);
             if folder.is_dir() {
-                list.entries.extend(sorted_folder(&folder, sort));
+                list.entries.extend(opened_folder(&folder, sort));
             }
         }
     }
