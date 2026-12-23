@@ -265,8 +265,11 @@ fn refused_edit_leaves_the_file() {
     assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 3);
 }
 
-/// An ID3v2 tag of `version` 3 or 4 holding `frames`, each its name and body.
-fn id3(version: u8, frames: &[(&str, &[u8])]) -> Vec<u8> {
+/// ID3v2 frames, each its name and body.
+type Frames<'a> = &'a [(&'a str, &'a [u8])];
+
+/// An ID3v2 tag of `version` 3 or 4 holding `frames`.
+fn id3(version: u8, frames: Frames) -> Vec<u8> {
     let size = |size: usize| [size >> 21, size >> 14, size >> 7, size].map(|b| b as u8 & 0x7f);
     let mut body = Vec::new();
     for (name, content) in frames {
@@ -741,7 +744,7 @@ fn atoms_of_one_byte_keep_their_size() {
 #[cfg_attr(miri, ignore)]
 fn id3_frames_that_would_go_unseen_are_refused() {
     let dir = tempfile::tempdir().unwrap();
-    let refused: [(&str, u8, &[(&str, &[u8])]); 5] = [
+    let refused: [(&str, u8, Frames); 5] = [
         ("links", 3, &[("WOAR", b"http://a"), ("WOAR", b"http://b")]),
         (
             "ratings",
