@@ -155,6 +155,7 @@ impl VideoShell {
                 self.subtitle_lift.apply();
                 self.tv_follow_loaded();
                 self.tv_catch_up_loaded();
+                self.offer_tv_file();
             }
             PlayerEvent::Buffering(buffering) => {
                 self.buffering = buffering;
