@@ -368,9 +368,9 @@ fn add_song_menu_items(
     menu.append_separator();
     {
         let output_sender = sender.clone();
-        let track_ids: Vec<i64> = songs.iter().map(|track| track.id).collect();
+        let paths: Vec<String> = songs.iter().map(|track| track.file_path.clone()).collect();
         menu.append_button(i18n("Add to Playlist…"), &[], move || {
-            let _ = output_sender.output(LibraryPanelOutput::ShowAddToPlaylist(track_ids.clone()));
+            let _ = output_sender.output(LibraryPanelOutput::ShowAddToPlaylist(paths.clone()));
         });
     }
     let [track] = songs else {

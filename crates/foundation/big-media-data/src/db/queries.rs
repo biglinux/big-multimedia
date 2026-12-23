@@ -173,7 +173,7 @@ pub fn get_file_stamps(
     paths: &[String],
 ) -> crate::Result<Vec<Option<FileStamp>>> {
     let mut statement =
-        conn.prepare_cached("SELECT file_size, modified_at FROM tracks WHERE file_path = ?1")?;
+        conn.prepare("SELECT file_size, modified_at FROM tracks WHERE file_path = ?1")?;
     let stamps = paths
         .iter()
         .map(|path| {
@@ -212,6 +212,16 @@ pub fn add_watch_folder(conn: &Connection, path: &str) -> crate::Result<i64> {
         params![path],
     )?;
     Ok(conn.last_insert_rowid())
+}
+
+/// Whether the folder at `path` is watched.
+///
+/// # Errors
+///
+/// SQLite refuses the query.
+pub fn is_watched(conn: &Connection, path: &str) -> crate::Result<bool> {
+    let mut statement = conn.prepare("SELECT 1 FROM watch_folders WHERE path = ?1")?;
+    Ok(statement.exists([path])?)
 }
 
 /// The watched folders, by path.

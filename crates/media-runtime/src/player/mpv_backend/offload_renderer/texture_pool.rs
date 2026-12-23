@@ -200,10 +200,9 @@ impl TexturePool {
         };
         picture.connect_map(redraw.clone());
         let on_window = picture.downgrade();
-        picture
-            .property_expression("root")
+        gtk::PropertyExpression::new(gtk::Widget::static_type(), gtk::Expression::NONE, "root")
             .chain_property::<gtk::Window>("suspended")
-            .watch(gtk::Widget::NONE, move || {
+            .watch(Some(picture), move || {
                 if let Some(picture) = on_window.upgrade() {
                     redraw(&picture);
                 }

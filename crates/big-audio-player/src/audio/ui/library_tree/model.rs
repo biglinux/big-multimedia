@@ -135,6 +135,12 @@ impl LibraryTreeHandle {
             .is_focus()
             .then(|| view.cursor().and_then(path_at))
             .flatten();
+        shown.scrolled_away = view
+            .cursor()
+            .is_some_and(|cursor| !view.visible_range().contains(&cursor))
+            .then(|| view.vadjustment())
+            .flatten()
+            .map(|scrolled| scrolled.value());
         find_open(
             self.root_store.upcast_ref(),
             &|position| tree.child_row(position),
@@ -164,6 +170,9 @@ impl LibraryTreeHandle {
         model.set_selection(&found.selected, &gtk::Bitset::new_range(0, model.n_items()));
         if let Some(position) = found.focused.get() {
             view.scroll_to(position, gtk::ListScrollFlags::FOCUS);
+            if let (Some(offset), Some(scrolled)) = (shown.scrolled_away, view.vadjustment()) {
+                scrolled.set_value(offset);
+            }
         }
     }
 }
@@ -177,6 +186,8 @@ struct ShownRows {
     open: HashSet<RowPath>,
     selected: HashSet<RowPath>,
     focused: Option<RowPath>,
+    /// The scroll offset, where the focused row is off screen.
+    scrolled_away: Option<f64>,
 }
 
 /// Positions of the selected and focused rows, found again in a new tree.

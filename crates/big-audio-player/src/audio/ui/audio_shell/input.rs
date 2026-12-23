@@ -72,6 +72,13 @@ pub enum AudioShellInput {
     ViewTabChanged(String),
     /// Saved radio stations resolved (async DB result) → push to the radio panel.
     RadioStationsResolved(Vec<RadioStation>),
+    /// The folder a person chose was added to the watched ones, or could not be.
+    FolderWatched {
+        /// Folder path.
+        folder: String,
+        /// Whether the library holds it.
+        saved: bool,
+    },
     /// A bounded, cancellable import finished (earlier commits are preserved).
     LibraryScanFinished(Arc<library_scan_engine::ScanControl>),
     /// Dropped/opened paths resolved to tracks (async DB result) → insert

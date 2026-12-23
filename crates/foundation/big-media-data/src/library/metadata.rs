@@ -36,7 +36,7 @@ impl FileStamp {
 ///
 /// # Errors
 ///
-/// ffprobe cannot read the file.
+/// ffprobe cannot read the file or finds no audio in it.
 pub fn read_track_metadata(path: &str) -> Result<Track> {
     read_track_metadata_cancellable(path, &AtomicBool::new(false))
 }
@@ -44,7 +44,7 @@ pub fn read_track_metadata(path: &str) -> Result<Track> {
 ///
 /// # Errors
 ///
-/// The probe is cancelled or ffprobe cannot read the file.
+/// The probe is cancelled, ffprobe cannot read the file or finds no audio in it.
 pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Result<Track> {
     if cancelled.load(Ordering::Acquire) {
         return Err(Error::Cancelled);
@@ -58,13 +58,19 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         big_media_engines::media_files::extension(&file_path).map(|ext| ext.to_uppercase());
 
     let audio = first_audio_stream(&probe);
-    let duration_secs = probe_number(&probe["format"]["duration"])
-        .or_else(|| audio.and_then(|stream| probe_number(&stream["duration"])))
-        .unwrap_or(0.0);
+    let duration = probe_number(&probe["format"]["duration"])
+        .or_else(|| audio.and_then(|stream| probe_number(&stream["duration"])));
     let bitrate = audio
         .and_then(|stream| probe_i32(&stream["bit_rate"]))
         .or_else(|| probe_i32(&probe["format"]["bit_rate"]));
     let sample_rate = audio.and_then(|stream| probe_i32(&stream["sample_rate"]));
+    // ffprobe takes any file named `.flac` for one when nothing in it matches.
+    if duration.is_none() && sample_rate.is_none_or(|rate| rate == 0) {
+        return Err(Error::invalid_argument(
+            "media_file",
+            "The file holds no audio",
+        ));
+    }
     let channels = audio.and_then(|stream| probe_i32(&stream["channels"]));
 
     let title = tag_value(&probe, &["title"]);
@@ -106,7 +112,7 @@ pub fn read_track_metadata_cancellable(path: &str, cancelled: &AtomicBool) -> Re
         disc_number,
         year,
         genre,
-        duration_secs,
+        duration_secs: duration.unwrap_or(0.0),
         file_size: stamp.size,
         bitrate,
         sample_rate,
@@ -277,6 +283,17 @@ mod tests {
             ["-protocol_whitelist", "file,pipe", "-i"],
             "{argv:?}"
         );
+    }
+
+    /// Guards: regression: a text file entered the library as a song of no
+    /// length.
+    #[test]
+    #[cfg_attr(miri, ignore)]
+    fn text_named_as_a_song_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let notes = dir.path().join("notes.flac");
+        fs::write(&notes, "not audio\n".repeat(30)).unwrap();
+        assert!(read_track_metadata(notes.to_str().unwrap()).is_err());
     }
 
     #[test]

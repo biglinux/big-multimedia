@@ -5,7 +5,6 @@
 use crate::db::models::Track;
 use crate::db::{DbHandle, queries};
 use crate::library::{metadata, scanner};
-#[cfg(test)]
 use std::path::Path;
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -125,8 +124,8 @@ fn lock_db<'a>(
         .to_owned()
     })
 }
-/// Import the songs of `folders`, watching each from here on. A folder that
-/// cannot be read is left out and the others still scanned.
+/// Import the songs of those of `folders` still watched. A folder that cannot
+/// be read is left out and the others still scanned.
 ///
 /// # Errors
 ///
@@ -143,13 +142,15 @@ pub(crate) fn scan_folders(
         if cancelled.load(Ordering::Acquire) {
             return Err("Scan cancelled".into());
         }
-        if !big_media_engines::url::media_path(folder).is_dir() {
-            control.leave_out(folder, LeftOut::FolderMissing);
+        // Removed since the scan was asked for.
+        if !queries::is_watched(&*lock_db(db, cancelled)?, folder)
+            .map_err(|_| "Could not read watch folders")?
+        {
             continue;
         }
-        {
-            let conn = lock_db(db, cancelled)?;
-            queries::add_watch_folder(&conn, folder).map_err(|_| "Could not save watch folder")?;
+        if let Some(reason) = unopened(&big_media_engines::url::media_path(folder)) {
+            control.leave_out(folder, reason);
+            continue;
         }
         let walked = scanner::visit_audio_files_cancellable(folder, cancelled, |path| {
             files.push(big_media_engines::url::path_text(path).into_owned());
@@ -173,6 +174,18 @@ pub(crate) fn scan_folders(
     import_new_and_changed(db, files, control).map_err(|error| {
         log::warn!("library scan ended early: {error}");
         "Scan incomplete; confirmed batches were kept".to_owned()
+    })
+}
+
+/// Why `folder` does not open, if it does not.
+fn unopened(folder: &Path) -> Option<LeftOut> {
+    use std::io::ErrorKind::{NotADirectory, NotFound, PermissionDenied};
+    let error = std::fs::read_dir(folder).err()?;
+    log::warn!("{} does not open: {error}", folder.display());
+    Some(match error.kind() {
+        NotFound | NotADirectory => LeftOut::FolderMissing,
+        PermissionDenied => LeftOut::FolderLocked,
+        _ => LeftOut::FolderIncomplete,
     })
 }
 
@@ -360,8 +373,14 @@ mod tests {
     use rusqlite::Connection;
     use std::fs;
 
+    fn watch(db: &DbHandle, folder: &str) {
+        let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+        queries::add_watch_folder(&conn, folder).expect("watched folder");
+    }
+
     /// Scan `folder` alone: the songs imported and the files skipped.
     fn scan_one(db: &DbHandle, folder: &str) -> Result<(usize, usize), String> {
+        watch(db, folder);
         let control = ScanControl::default();
         scan_folders(db, &[folder.to_owned()], &control)?;
         Ok((
@@ -514,6 +533,9 @@ mod tests {
 
         let control = ScanControl::default();
         let folders = [missing.clone(), present.to_string_lossy().into_owned()];
+        for folder in &folders {
+            watch(&db, folder);
+        }
         scan_folders(&db, &folders, &control)?;
 
         assert_eq!(control.imported.load(Ordering::Acquire), 1);
@@ -617,6 +639,7 @@ mod tests {
         let control = ScanControl::default();
         let folder = scan_dir.path().join("scan");
         let folder = folder.to_string_lossy().into_owned();
+        watch(&db, &folder);
         scan_folders(&db, std::slice::from_ref(&folder), &control)?;
         assert_eq!(
             control.problems().named,
@@ -645,6 +668,7 @@ mod tests {
 
         let control = ScanControl::default();
         let folder = scan_dir.path().to_string_lossy().into_owned();
+        watch(&db, &folder);
         scan_folders(&db, &[folder], &control)?;
         assert_eq!(control.imported.load(Ordering::Acquire), 2);
         assert!(!control.failed.load(Ordering::Acquire));
@@ -750,6 +774,60 @@ mod tests {
 
         drop(conn);
         scan_dir.close()?;
+        Ok(())
+    }
+
+    /// Guards: regression: a scan brought back the folders removed while it ran.
+    #[test]
+    fn removed_folder_stays_removed() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        fs::write(scan_dir.path().join("song.wav"), silent_wav_file_bytes(800))?;
+        let folder = scan_dir.path().to_string_lossy().into_owned();
+        scan_folders(&db, &[folder], &ScanControl::default())?;
+        let conn = db.lock().unwrap_or_else(PoisonError::into_inner);
+        assert!(queries::get_watch_folders(&conn)?.is_empty());
+        assert!(queries::get_all_file_paths(&conn)?.is_empty());
+        Ok(())
+    }
+
+    /// Guards: regression: a folder the person may not read was reported as
+    /// one on a drive to connect.
+    #[test]
+    fn locked_folder_is_told_from_missing() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        use std::os::unix::fs::PermissionsExt;
+        let db = memory_library_db()?;
+        let scan_dir = tempfile::tempdir()?;
+        let locked = scan_dir.path().join("locked");
+        fs::create_dir_all(locked.join("music"))?;
+        let folders = [
+            locked.clone(),
+            locked.join("music"),
+            scan_dir.path().join("gone"),
+        ]
+        .map(|folder| folder.to_string_lossy().into_owned());
+        for folder in &folders {
+            watch(&db, folder);
+        }
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000))?;
+        let control = ScanControl::default();
+        let scanned = scan_folders(&db, &folders, &control);
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755))?;
+        scanned?;
+        let reasons: Vec<LeftOut> = control
+            .problems()
+            .named
+            .iter()
+            .map(|named| named.1)
+            .collect();
+        assert_eq!(
+            reasons,
+            [
+                LeftOut::FolderLocked,
+                LeftOut::FolderLocked,
+                LeftOut::FolderMissing
+            ]
+        );
         Ok(())
     }
 

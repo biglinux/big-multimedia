@@ -753,7 +753,8 @@ fn rejected_custom_option_keeps_the_rest() {
 
 #[test]
 fn custom_options_outlast_replaced_values() {
-    let custom = "cache-secs=77,script-opts=a=b,glsl-shaders=/x.glsl,no-such-option=1";
+    let custom =
+        "cache-secs=77,script-opts=a=b,glsl-shaders=/x.glsl,no-such-option=1,profile=high-quality";
     let options = parse_custom_options(custom);
     let mpv = MpvClient::with_initializer(|init| {
         apply_custom_options(init, &options);
@@ -763,16 +764,18 @@ fn custom_options_outlast_replaced_values() {
     let (tx, _rx) = async_channel::unbounded();
     let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-custom", "test-custom", true);
     let values = || {
-        ["cache-secs", "script-opts", "glsl-shaders"].map(|key| backend.get_property_string(key))
+        ["cache-secs", "script-opts", "glsl-shaders", "scale"]
+            .map(|key| backend.get_property_string(key))
     };
     let at_start = values();
     let kept = backend.custom_option_values(custom);
     backend.set_cache_secs(10);
     backend.set_custom_shaders("");
+    backend.apply_render_profile("default");
     assert_ne!(values(), at_start);
     backend.restore_custom_options(&kept);
     assert_eq!(values(), at_start);
-    assert_eq!(at_start[2], "/x.glsl");
+    assert_eq!(at_start[2..], ["/x.glsl", "ewa_lanczossharp"]);
 }
 
 #[test]

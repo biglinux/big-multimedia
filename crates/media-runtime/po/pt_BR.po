@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:49-0300\n"
+"POT-Creation-Date: 2026-12-23 11:41-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -836,10 +836,6 @@ msgid "Status"
 msgstr "Status"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-msgid "The playlist could not be changed. Your previous playlist was kept."
-msgstr "Não foi possível alterar a playlist. A versão anterior foi preservada."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlists Folder"
 msgstr "Importar pasta de playlists"
 
@@ -904,11 +900,49 @@ msgstr "Playlists importadas: {playlists}. Músicas nelas: {songs}."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
+"No playlist was changed: playlists hold songs from the library, not internet "
+"addresses."
+msgstr ""
+"Nenhuma playlist foi alterada: playlists guardam músicas da biblioteca, não "
+"endereços da internet."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
 "Nenhuma playlist foi alterada: elas só aceitam músicas da biblioteca. "
 "Adicione antes a pasta das músicas em Pastas de música."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid ""
+"{count} file is not in the library and was left out. Add its folder in Music "
+"Folders to include it."
+msgid_plural ""
+"{count} files are not in the library and were left out. Add their folders in "
+"Music Folders to include them."
+msgstr[0] ""
+"{count} arquivo ficou de fora porque não está na biblioteca. Para incluí-lo, "
+"adicione a pasta dele em Pastas de música."
+msgstr[1] ""
+"{count} arquivos ficaram de fora porque não estão na biblioteca. Para incluí-"
+"los, adicione as pastas deles em Pastas de música."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+#, rust-format
+msgid "{count} internet address was left out."
+msgid_plural "{count} internet addresses were left out."
+msgstr[0] "{count} endereço da internet ficou de fora."
+msgstr[1] "{count} endereços da internet ficaram de fora."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid "The playlist could not be changed. Your previous playlist was kept."
+msgstr "Não foi possível alterar a playlist. A versão anterior foi preservada."
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
+msgid "The playlist could not be created."
+msgstr "Não foi possível criar a playlist."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -937,21 +971,6 @@ msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
 msgstr[0] "{count} música já estava lá."
 msgstr[1] "{count} músicas já estavam lá."
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, rust-format
-msgid ""
-"{count} file is not in the library and was left out. Add its folder in Music "
-"Folders to include it."
-msgid_plural ""
-"{count} files are not in the library and were left out. Add their folders in "
-"Music Folders to include them."
-msgstr[0] ""
-"{count} arquivo ficou de fora porque não está na biblioteca. Para incluí-lo, "
-"adicione a pasta dele em Pastas de música."
-msgstr[1] ""
-"{count} arquivos ficaram de fora porque não estão na biblioteca. Para incluí-"
-"los, adicione as pastas deles em Pastas de música."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
@@ -994,6 +1013,10 @@ msgstr ""
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Retry Saving"
 msgstr "Tentar salvar de novo"
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "The folder could not be added. Try again."
+msgstr "Não foi possível adicionar a pasta. Tente de novo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
@@ -1767,19 +1790,23 @@ msgstr "O reprodutor não conseguiu ler este arquivo."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
-msgid "“{name}” was left out of the library."
-msgstr "“{name}” ficou fora da biblioteca."
+msgid "“{name}” could not be scanned."
+msgstr "Não foi possível verificar “{name}”."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
-msgid "“{name}” and {count} other were left out of the library."
-msgid_plural "“{name}” and {count} others were left out of the library."
-msgstr[0] "“{name}” e mais {count} item ficaram fora da biblioteca."
-msgstr[1] "“{name}” e mais {count} itens ficaram fora da biblioteca."
+msgid "“{name}” and {count} other could not be scanned."
+msgid_plural "“{name}” and {count} others could not be scanned."
+msgstr[0] "Não foi possível verificar “{name}” e mais {count}."
+msgstr[1] "Não foi possível verificar “{name}” e mais {count}."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-msgid "Left out of the library"
-msgstr "Fora da biblioteca"
+msgid "Songs already in the library were kept."
+msgstr "As músicas que já estavam na biblioteca foram mantidas."
+
+#: crates/big-audio-player/src/audio/ui/scan_progress.rs
+msgid "Not scanned"
+msgstr "Não verificados"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
@@ -6760,6 +6787,19 @@ msgstr ""
 
 #~ msgid "End (seconds)"
 #~ msgstr "Fim (segundos)"
+
+#, rust-format
+#~ msgid "“{name}” was left out of the library."
+#~ msgstr "“{name}” ficou fora da biblioteca."
+
+#, rust-format
+#~ msgid "“{name}” and {count} other were left out of the library."
+#~ msgid_plural "“{name}” and {count} others were left out of the library."
+#~ msgstr[0] "“{name}” e mais {count} item ficaram fora da biblioteca."
+#~ msgstr[1] "“{name}” e mais {count} itens ficaram fora da biblioteca."
+
+#~ msgid "Left out of the library"
+#~ msgstr "Fora da biblioteca"
 
 #~ msgid "The playlist could not be saved."
 #~ msgstr "Não foi possível salvar a playlist."

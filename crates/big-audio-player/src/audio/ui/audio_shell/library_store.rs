@@ -1,4 +1,4 @@
-use super::playlist_library_dialog_actions::{library_ids, nothing_to_list_text};
+use super::playlist_library_dialog_actions::listed_songs;
 use super::*;
 use crate::audio::ui::playlist_panel::FoundMusic;
 use big_media_components::media::files::is_audio_file;
@@ -108,21 +108,30 @@ impl AudioShell {
     }
 
     /// Resolve the existing playlists off-thread, then open the add-to-playlist
-    /// picker (shared library dialog) for the library's `tracks`.
-    pub(super) fn request_add_to_playlist(&self, tracks: &[i64], sender: &ComponentSender<Self>) {
-        let track_ids = library_ids(tracks.iter().copied());
-        if track_ids.is_empty() {
-            self.notify(&nothing_to_list_text());
-            return;
-        }
+    /// picker (shared library dialog) for the songs at `paths` the library
+    /// holds.
+    pub(super) fn request_add_to_playlist(
+        &self,
+        paths: Vec<String>,
+        sender: &ComponentSender<Self>,
+    ) {
         let Some(db) = self.reader() else {
             return;
         };
         let input = sender.input_sender().clone();
-        spawn_db_query(db, queries::get_all_playlists, move |playlists| {
-            let _ = input.send(match playlists {
-                Ok(playlists) => AudioShellInput::AddToPlaylistResolved {
-                    track_ids,
+        let read = move |conn: &rusqlite::Connection| {
+            Ok::<_, big_media_runtime::Error>((
+                listed_songs(conn, paths)?,
+                queries::get_all_playlists(conn)?,
+            ))
+        };
+        spawn_db_query(db, read, move |found| {
+            let _ = input.send(match found {
+                Ok((songs, _)) if songs.ids.is_empty() => {
+                    AudioShellInput::Notify(songs.nothing_to_list_text())
+                }
+                Ok((songs, playlists)) => AudioShellInput::AddToPlaylistResolved {
+                    track_ids: songs.ids,
                     playlists: playlists.into_iter().map(|p| (p.id, p.name)).collect(),
                 },
                 Err(_) => AudioShellInput::PlaylistReadFailed,

@@ -68,8 +68,8 @@ pub enum LibraryPanelInput {
 /// Intents the library panel emits for the shell to act on.
 #[derive(Debug)]
 pub enum LibraryPanelOutput {
-    /// Show the "add to playlist" dialog for tracks by DB id (shell owns the dialog).
-    ShowAddToPlaylist(Vec<i64>),
+    /// Show the "add to playlist" dialog for tracks by path (shell owns the dialog).
+    ShowAddToPlaylist(Vec<String>),
     /// Reveal a file in the desktop file manager.
     RevealInFileManager(String),
     /// Library tree rows were chosen; the shell queues their tracks.
@@ -408,6 +408,53 @@ mod tests {
         assert_eq!(view.cursor(), Some(4));
         window.destroy();
     }
+
+    /// Guards: regression: a scan's end took the list back to the focused row
+    /// from where the person had scrolled.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn refreshed_tree_stays_where_it_was_scrolled() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let panel = LibraryPanel::builder().launch(()).detach();
+        let window = gtk::Window::builder()
+            .child(panel.widget())
+            .default_width(400)
+            .default_height(400)
+            .build();
+        let artists: Vec<String> = (0..60).map(|index| format!("Artist {index:02}")).collect();
+        let artists: Vec<&str> = artists.iter().map(String::as_str).collect();
+        let handle = |tree| panel.model().library_tree_handle.set_tree(tree);
+        handle(tree(&artists, "1"));
+        let view = panel.model().library_tree_handle.view();
+        panel.model().content.set_visible_child_name("tree");
+        window.present();
+        let settle = || {
+            let until = std::time::Instant::now() + std::time::Duration::from_millis(500);
+            while std::time::Instant::now() < until {
+                gtk::glib::MainContext::default().iteration(false);
+            }
+        };
+        settle();
+        view.scroll_to(1, gtk::ListScrollFlags::FOCUS);
+        let scrolled = view.vadjustment().expect("scrolled view");
+        scrolled.set_value(900.0);
+        settle();
+        assert!((scrolled.value() - 900.0).abs() < 1.0);
+
+        handle(tree(&artists, "2"));
+        settle();
+
+        assert!(
+            (scrolled.value() - 900.0).abs() < 1.0,
+            "{}",
+            scrolled.value()
+        );
+        assert_eq!(view.cursor(), Some(1));
+        assert!(view.is_focus());
+        window.destroy();
+    }
+
     #[test]
     #[ignore = "requires an isolated GTK session"]
     fn lookup_answer_fills_only_its_own_song() {

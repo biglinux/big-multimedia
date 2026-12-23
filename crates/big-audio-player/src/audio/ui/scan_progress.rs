@@ -47,21 +47,26 @@ pub(super) fn problems_text(problems: &ScanProblems) -> Option<String> {
     let (path, reason) = problems.named.first()?;
     let name = left_out_name(path, *reason);
     let others = problems.count - 1;
-    Some(if others == 0 {
+    let said = if others == 0 {
         format!(
             "{} {}",
-            i18n("“{name}” was left out of the library.").replace("{name}", &name),
+            i18n("“{name}” could not be scanned.").replace("{name}", &name),
             reason_text(*reason)
         )
     } else {
         ni18n(
-            "“{name}” and {count} other were left out of the library.",
-            "“{name}” and {count} others were left out of the library.",
+            "“{name}” and {count} other could not be scanned.",
+            "“{name}” and {count} others could not be scanned.",
             others as u64,
         )
         .replace("{count}", &others.to_string())
         .replace("{name}", &name)
-    })
+    };
+    Some(format!("{said} {}", kept_text()))
+}
+
+fn kept_text() -> String {
+    i18n("Songs already in the library were kept.")
 }
 
 /// The named problems, each with its reason, and how many more there were.
@@ -70,9 +75,7 @@ fn problems_list(problems: &ScanProblems) -> gtk::ScrolledWindow {
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
         .build();
-    list.update_property(&[gtk::accessible::Property::Label(&i18n(
-        "Left out of the library",
-    ))]);
+    list.update_property(&[gtk::accessible::Property::Label(&i18n("Not scanned"))]);
     for (path, reason) in &problems.named {
         let row = BigDetailRow::new(
             BigDetailRowSpec::new(left_out_name(path, *reason)).subtitle(reason_text(*reason)),
@@ -318,11 +321,12 @@ pub(super) fn show(parent: &gtk::Window, control: Arc<ScanControl>) {
                 outcome.add_css_class(class);
                 outcome.set_visible(true);
                 spinner.set_visible(false);
+                let problems = control.problems();
                 // A finished scan has nothing left to cancel.
                 if let Some(explanation) = explanation.upgrade() {
-                    explanation.set_visible(false);
+                    explanation.set_text(&kept_text());
+                    explanation.set_visible(problems.count > 0);
                 }
-                let problems = control.problems();
                 if problems.count > 0
                     && let Some(content) = content.upgrade()
                 {

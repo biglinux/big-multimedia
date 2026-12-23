@@ -222,14 +222,9 @@ impl MpvBackend {
     pub fn restore_custom_options(&self, values: &CustomOptionValues) {
         self.with_mpv(|mpv| {
             for (name, value) in &values.0 {
-                let restored = if name == "profile" {
-                    mpv.command("apply-profile", &[value])
-                } else if mpv.get_property::<String>(name).ok().as_ref() == Some(value) {
-                    Ok(())
-                } else {
-                    mpv.set_property(name, value.as_str())
-                };
-                if let Err(error) = restored {
+                if mpv.get_property::<String>(name).ok().as_ref() != Some(value)
+                    && let Err(error) = mpv.set_property(name, value.as_str())
+                {
                     error!("Custom mpv option {name:?} not restored: {error}");
                 }
             }
