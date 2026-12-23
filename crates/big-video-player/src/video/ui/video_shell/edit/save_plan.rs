@@ -28,18 +28,15 @@ pub(super) struct SaveCase<'a> {
     /// Sound only: from the marked parts (or what is left without them),
     /// not the whole video.
     pub(super) sound_from_parts: bool,
-    /// The person told the player how to read the colors: the converter
-    /// receives it and makes the video again instead of copying it.
-    pub(super) recolor: bool,
     /// Every change from normal the player shows.
     pub(super) player_changes: &'a [Adjustment],
     /// The sound changes only the player makes, by name.
     pub(super) player_only_sound: &'a [String],
     /// Whether the Stabilize tool asks for a steadied picture.
     pub(super) stabilize: bool,
-    /// Whether the GPU effects the converter takes (sharpness, smooth
-    /// gradients) are on.
-    pub(super) shader_effects: bool,
+    /// The GPU effects on that the converter takes (sharpness, smooth
+    /// gradients), by name.
+    pub(super) shader_effects: &'a [String],
 }
 
 /// The rows the dialog shows and what Save hands over.
@@ -55,10 +52,18 @@ pub(super) struct SavePlan {
     pub(super) summary: String,
     /// Removing the marked parts leaves nothing to save.
     pub(super) nothing_left: bool,
-    /// The video is made again, not copied: slower.
-    pub(super) remade: bool,
+    /// The changes the new video takes into its picture and sound, by name.
+    pub(super) in_picture: Vec<String>,
+    pub(super) in_sound: Vec<String>,
     /// The player's changes the new file does not take, by name.
     pub(super) left_out: Vec<String>,
+}
+
+impl SavePlan {
+    /// The video is made again, not copied: slower.
+    pub(super) fn remade(&self) -> bool {
+        !self.in_picture.is_empty() || !self.in_sound.is_empty()
+    }
 }
 
 /// The names of the player's `changes`, and of the sound changes only it makes,
@@ -104,27 +109,33 @@ fn leaves_out(change: &Adjustment, target: SaveTarget) -> bool {
     }
 }
 
-/// Whether a saved video takes `change` into its picture or sound, so the
-/// converter makes it again instead of copying it.
-fn changes_the_file(change: &Adjustment) -> bool {
+/// What of a saved video a change goes into.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ChangedPart {
+    Picture,
+    Sound,
+}
+
+/// Where a saved video takes `change`, `None` when it does not.
+fn changed_part(change: &Adjustment) -> Option<ChangedPart> {
     match change {
-        Adjustment::Picture(_)
+        Adjustment::SourceColors(_)
+        | Adjustment::Picture(_)
         | Adjustment::Temperature(_)
         | Adjustment::Rotation(_)
         | Adjustment::Flip { .. }
-        | Adjustment::Crop { .. }
-        | Adjustment::Equalizer { .. }
-        | Adjustment::AudioDelay(_) => true,
+        | Adjustment::Crop { .. } => Some(ChangedPart::Picture),
+        Adjustment::Equalizer { .. } | Adjustment::AudioDelay(_) => Some(ChangedPart::Sound),
         // One effect the converter takes is enough, whatever else it leaves out.
         Adjustment::VideoEffects(entries) => entries
             .iter()
-            .any(|entry| crate::video::ui::filters::job_effect(entry).is_some()),
-        Adjustment::SourceColors(_)
-        | Adjustment::Zoom { .. }
+            .any(|entry| crate::video::ui::filters::job_effect(entry).is_some())
+            .then_some(ChangedPart::Picture),
+        Adjustment::Zoom { .. }
         | Adjustment::Speed(_)
         | Adjustment::SubtitleDelay(_)
         | Adjustment::ImageEnhancement(_)
-        | Adjustment::SleepTimer(_) => false,
+        | Adjustment::SleepTimer(_) => None,
     }
 }
 
@@ -214,16 +225,27 @@ pub(super) fn offer(case: &SaveCase) -> SavePlan {
     } else {
         Vec::new()
     };
+    let (mut in_picture, mut in_sound) = (Vec::new(), Vec::new());
+    if case.target == SaveTarget::Video {
+        for change in case.player_changes {
+            match changed_part(change) {
+                Some(ChangedPart::Picture) => in_picture.push(change.label()),
+                Some(ChangedPart::Sound) => in_sound.push(change.label()),
+                None => {}
+            }
+        }
+        in_picture.extend_from_slice(case.shader_effects);
+        if case.stabilize {
+            in_picture.push(i18n("Picture stabilized"));
+        }
+    }
     SavePlan {
         program,
         nothing_left: use_parts && ranges.is_empty(),
         source_choice: case.target == SaveTarget::Sound && !case.parts.is_empty(),
         summary: summary(case, use_parts.then_some(ranges.as_slice())),
-        remade: case.target == SaveTarget::Video
-            && (case.recolor
-                || case.stabilize
-                || case.shader_effects
-                || case.player_changes.iter().any(changes_the_file)),
+        in_picture,
+        in_sound,
         left_out: left_out(case.player_changes, case.player_only_sound, case.target),
         ranges,
     }
@@ -296,11 +318,10 @@ mod tests {
             parts,
             duration: 60.0,
             sound_from_parts,
-            recolor: false,
             player_changes: &[],
             player_only_sound: &[],
             stabilize: false,
-            shader_effects: false,
+            shader_effects: &[],
         })
     }
 
@@ -444,7 +465,7 @@ mod tests {
         ];
         for (target, mode, parts, from_parts, expected) in table {
             let plan = plan(target, mode, parts, from_parts);
-            assert!(!plan.nothing_left && !plan.remade, "{target:?} {mode:?}");
+            assert!(!plan.nothing_left && !plan.remade(), "{target:?} {mode:?}");
             assert_eq!(
                 offered(plan),
                 expected,
@@ -463,14 +484,13 @@ mod tests {
             parts: &TWO,
             duration: 60.0,
             sound_from_parts: true,
-            recolor: true,
-            player_changes: &[],
+            player_changes: &[Adjustment::SourceColors(1)],
             player_only_sound: &[],
             stabilize: false,
-            shader_effects: false,
+            shader_effects: &[],
         };
-        assert!(offer(&case(SaveTarget::Video)).remade);
-        assert!(!offer(&case(SaveTarget::Sound)).remade);
+        assert!(offer(&case(SaveTarget::Video)).remade());
+        assert!(!offer(&case(SaveTarget::Sound)).remade());
     }
 
     #[test]
@@ -481,24 +501,64 @@ mod tests {
             "@monochrome:lavfi=[monochrome]".into(),
             "@colorize:lavfi=[colorize=hue=120]".into(),
         ])];
-        let remade = |changes: &[Adjustment], shader_effects| {
+        let remade = |changes: &[Adjustment], shader_effects: &[String]| {
             offer(&SaveCase {
                 target: SaveTarget::Video,
                 mode: PartsMode::Keep,
                 parts: &TWO,
                 duration: 60.0,
                 sound_from_parts: true,
-                recolor: false,
                 player_changes: changes,
                 player_only_sound: &[],
                 stabilize: false,
                 shader_effects,
             })
-            .remade
+            .remade()
         };
-        assert!(remade(&mixed, false));
-        assert!(remade(&[], true));
-        assert!(!remade(&[], false));
+        assert!(remade(&mixed, &[]));
+        assert!(remade(&[], &["Sharpness".into()]));
+        assert!(!remade(&[], &[]));
+    }
+
+    /// The names are what the job of the same changes carries, so nothing goes
+    /// into the file unsaid.
+    #[test]
+    fn changes_taken_are_named() {
+        let mirrored = Adjustment::Flip {
+            horizontal: true,
+            vertical: false,
+        };
+        let equalizer = Adjustment::Equalizer {
+            bands: "3;0;0;0;0;0;0;0;0;0".into(),
+            preset: String::new(),
+        };
+        let changes = [mirrored.clone(), equalizer.clone(), Adjustment::Speed(1.5)];
+        let taken = |target| {
+            let plan = offer(&SaveCase {
+                target,
+                mode: PartsMode::Keep,
+                parts: &[],
+                duration: 60.0,
+                sound_from_parts: true,
+                player_changes: &changes,
+                player_only_sound: &[],
+                stabilize: true,
+                shader_effects: &["Sharpness".into()],
+            });
+            (plan.in_picture, plan.in_sound)
+        };
+        assert_eq!(
+            taken(SaveTarget::Video),
+            (
+                vec![
+                    mirrored.label(),
+                    "Sharpness".into(),
+                    "Picture stabilized".into()
+                ],
+                vec![equalizer.label()]
+            )
+        );
+        assert_eq!(taken(SaveTarget::Sound), (vec![], vec![]));
     }
 
     /// Oracle: Big Video Converter's docs/player-job.md lists what a video
@@ -530,11 +590,10 @@ mod tests {
                 parts: &TWO,
                 duration: 60.0,
                 sound_from_parts: true,
-                recolor: true,
                 player_changes: &changes,
                 player_only_sound: &["Background noise reduced".into()],
                 stabilize: false,
-                shader_effects: false,
+                shader_effects: &[],
             })
             .left_out
         };

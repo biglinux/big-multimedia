@@ -24,17 +24,15 @@ pub(super) struct SaveRequest {
     pub(super) parts: Vec<(f64, f64)>,
     pub(super) mode: PartsMode,
     pub(super) duration: f64,
-    /// The colors are read another way than the file says.
-    pub(super) recolor: bool,
     /// Every change from normal the player shows.
     pub(super) player_changes: Vec<Adjustment>,
     /// The sound changes only the player makes, by name.
     pub(super) player_only_sound: Vec<String>,
     /// Whether the Stabilize tool asks for a steadied picture.
     pub(super) stabilize: bool,
-    /// Whether the GPU effects the converter takes (sharpness, smooth
-    /// gradients) are on.
-    pub(super) shader_effects: bool,
+    /// The GPU effects on that the converter takes (sharpness, smooth
+    /// gradients), by name.
+    pub(super) shader_effects: Vec<String>,
 }
 
 /// The dialog's page and the rows that change with the choices.
@@ -46,6 +44,9 @@ struct SaveForm {
     from: adw::ToggleGroup,
     source: adw::ActionRow,
     summary: gtk::Label,
+    /// The changes made to the picture and the sound of the new file.
+    in_picture: gtk::Label,
+    in_sound: gtk::Label,
     /// The player's changes the new file leaves out.
     left_out: gtk::Label,
     problem: gtk::Label,
@@ -68,7 +69,8 @@ impl SaveForm {
             .xalign(0.0)
             .css_classes(["heading"])
             .build();
-        let left_out = gtk::Label::builder().wrap(true).xalign(0.0).build();
+        let [in_picture, in_sound, left_out] =
+            std::array::from_fn(|_| gtk::Label::builder().wrap(true).xalign(0.0).build());
         let problem = gtk::Label::builder()
             .wrap(true)
             .xalign(0.0)
@@ -83,6 +85,8 @@ impl SaveForm {
         for widget in [
             choices.upcast_ref::<gtk::Widget>(),
             summary.upcast_ref(),
+            in_picture.upcast_ref(),
+            in_sound.upcast_ref(),
             left_out.upcast_ref(),
             problem.upcast_ref(),
             note.upcast_ref(),
@@ -97,6 +101,8 @@ impl SaveForm {
             from,
             source,
             summary,
+            in_picture,
+            in_sound,
             left_out,
             problem,
             note,
@@ -107,13 +113,26 @@ impl SaveForm {
         self.source.set_visible(plan.source_choice);
         self.summary.set_visible(!plan.nothing_left);
         self.summary.set_label(&plan.summary);
-        self.left_out
-            .set_visible(!plan.nothing_left && !plan.left_out.is_empty());
-        self.left_out.set_label(&format!(
-            "{}\n{}",
-            i18n("Not included, only in the player:"),
-            plan.left_out.join("\n")
-        ));
+        for (label, heading, names) in [
+            (
+                &self.in_picture,
+                i18n("Changes to the picture:"),
+                &plan.in_picture,
+            ),
+            (
+                &self.in_sound,
+                i18n("Changes to the sound:"),
+                &plan.in_sound,
+            ),
+            (
+                &self.left_out,
+                i18n("Not included, only in the player:"),
+                &plan.left_out,
+            ),
+        ] {
+            label.set_visible(!plan.nothing_left && !names.is_empty());
+            label.set_label(&format!("{heading}\n{}", names.join("\n")));
+        }
         let (proceed, converter, missing) = if sound {
             (
                 i18n("Continue in Audio Converter"),
@@ -143,12 +162,10 @@ impl SaveForm {
         self.problem.set_visible(problem.is_some());
         self.problem
             .set_label(problem.as_deref().unwrap_or_default());
-        let note = if plan.remade {
+        let note = if plan.remade() {
             format!(
                 "{converter} {}",
-                i18n(
-                    "Your changes go into the picture, so the video is made again: it takes longer."
-                )
+                i18n("The video is made again with your changes: it takes longer.")
             )
         } else {
             converter
@@ -178,11 +195,10 @@ impl SaveChoice {
             parts: &self.request.parts,
             duration: self.request.duration,
             sound_from_parts: self.from_parts.get(),
-            recolor: self.request.recolor,
             player_changes: &self.request.player_changes,
             player_only_sound: &self.request.player_only_sound,
             stabilize: self.request.stabilize,
-            shader_effects: self.request.shader_effects,
+            shader_effects: &self.request.shader_effects,
         })
     }
 }

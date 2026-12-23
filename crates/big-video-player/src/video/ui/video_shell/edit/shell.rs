@@ -741,13 +741,14 @@ impl VideoShell {
             parts: self.edit.parts.ranges(),
             mode: self.edit.mode,
             duration: self.edit.parts.duration(),
-            recolor: self.video_transform.source_colors() != "auto",
             player_changes: self.player_changes(),
             player_only_sound: self.player_only_sound(),
             stabilize: self.edit.stabilize.get(),
-            shader_effects: self.mpv.borrow().as_ref().is_some_and(|mpv| {
+            shader_effects: self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
                 let (deband, sharpness) = crate::video::ui::filters::job_shader_effects(mpv);
-                deband.is_some() || sharpness.is_some()
+                let deband = deband.map(|_| i18n("Smooth Gradients"));
+                let sharpness = sharpness.map(|_| i18n("Sharpness"));
+                deband.into_iter().chain(sharpness).collect()
             }),
         };
         let input = sender.input_sender().clone();
