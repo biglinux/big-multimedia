@@ -27,6 +27,10 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
 
     let gains = filter_gains(&fx.eq_points);
     let boost = highest_boost(&gains);
+    if gains.iter().any(|gain| gain.abs() > 0.1) {
+        // In 16-bit sound each band would round its result again.
+        filters.push("aformat=sample_fmts=fltp".to_string());
+    }
     if boost > 0.1 {
         // Loud music has no room for a boost: it would go past full scale.
         filters.push(format!("volume=-{boost:.2}dB"));
@@ -114,6 +118,12 @@ mod tests {
         let chain = chain.join(",");
         assert!(chain.contains("equalizer=f=31:"), "{chain}");
         assert!(!chain.contains("f=1000:"), "{chain}");
+    }
+
+    #[test]
+    fn equalizer_runs_in_floating_point() {
+        let chain = build_audio_filter_chain(&effects(false, 0.0, [3.0; 10]));
+        assert_eq!(chain[0], "aformat=sample_fmts=fltp");
     }
 
     /// Level of a tone of `frequency` after FFmpeg ran `chain` on it, in dB

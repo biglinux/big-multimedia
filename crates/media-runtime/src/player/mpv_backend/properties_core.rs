@@ -316,9 +316,11 @@ impl MpvBackend {
         });
     }
 
+    /// On loads every file ahead; off leaves it to mpv, which loads ahead only
+    /// what comes from the network.
     pub fn set_cache(&self, enable: bool) {
         self.with_mpv(|m| {
-            m.set_property_logged("cache", if enable { "yes" } else { "no" });
+            m.set_property_logged("cache", if enable { "yes" } else { "auto" });
         });
     }
 

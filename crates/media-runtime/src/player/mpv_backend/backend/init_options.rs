@@ -184,6 +184,9 @@ pub(super) fn apply_audio_only_options(init: &MpvInitializer) -> Result<(), MpvE
     init.set_option("video", "no")?;
     init.set_option("hwdec", "no")?;
     init.set_option("gapless-audio", "yes")?;
+    // In milliseconds: the sound server asks for sound half as often as with
+    // its own choice.
+    init.set_option("pipewire-buffer", "85")?;
     let profile = crate::player::mpv_backend::types::AudioCacheProfile::Music;
     init.set_option("demuxer-max-bytes", profile.forward_bytes())?;
     init.set_option("demuxer-max-back-bytes", profile.back_bytes())?;
