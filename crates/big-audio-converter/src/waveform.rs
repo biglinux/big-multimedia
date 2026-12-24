@@ -1,5 +1,5 @@
 //! The waveform: a click on its upper band marks where a part starts or ends,
-//! and one below it, next to the seek bar, listens from there.
+//! and one below it, next to the seek bar, goes there.
 
 use std::sync::Arc;
 
@@ -12,8 +12,8 @@ use gtk::{gdk, glib, graphene, gsk, pango};
 
 use crate::view::{Marking, Place, View, between_clicks};
 
-/// Share of the height, from the top, where parts are marked; below it is for
-/// listening.
+/// Share of the height, from the top, where parts are marked; below it a click
+/// only goes there.
 const BAND_SHARE: f64 = 0.5;
 /// Pixels a press moves before it is a drag: a finger that taps a touchpad
 /// moves a few.
@@ -50,8 +50,6 @@ const BAND_LINE: gdk::RGBA = gdk::RGBA::new(0.4, 0.5, 0.8, 0.9);
 pub enum Asked {
     /// Go to this second.
     Seek(f64),
-    /// Play from this second.
-    Listen(f64),
     /// These are the parts, in the order they were marked.
     Mark(Vec<Cut>),
     /// Take the part with this index away.
@@ -76,7 +74,7 @@ pub enum Levels {
 #[derive(Debug, Clone, Copy)]
 enum Held {
     /// A click below the band.
-    Listen,
+    Seek,
     /// A click on the band, until it moves.
     Press(Place),
     Mark(Marking),
@@ -288,7 +286,7 @@ impl Waveform {
         waveform.update_property(&[
             gtk::accessible::Property::Label(&i18n("Waveform")),
             gtk::accessible::Property::Description(&i18n(
-                "On the upper half, click where a segment starts and where it ends, or drag across it; drag its edges or body to adjust it. Click the lower half to listen from a point. Edit Segments provides numeric and keyboard controls.",
+                "On the upper half, click where a segment starts and where it ends, or drag across it; drag its edges or body to adjust it. Click the lower half to move the playback position. Edit Segments provides numeric and keyboard controls.",
             )),
         ]);
         let cursor: CursorLayer = glib::Object::builder()
@@ -687,7 +685,7 @@ impl Waveform {
         } else if self.is_on_band(y) {
             Held::Press(imp.place.get())
         } else {
-            Held::Listen
+            Held::Seek
         }));
     }
 
@@ -702,7 +700,7 @@ impl Waveform {
                 let marking = Marking::begin(place, pressed, &mut imp.cuts.borrow_mut());
                 Held::Mark(marking)
             }
-            None | Some(Held::Press(_) | Held::Listen) => return,
+            None | Some(Held::Press(_) | Held::Seek) => return,
             Some(held) => held,
         };
         imp.held.set(Some(held));
@@ -721,7 +719,7 @@ impl Waveform {
                 let rest = view.seconds - view.shown();
                 self.change_view(|view| view.show_from(from + by / travel.max(1.0) * rest));
             }
-            Held::Press(_) | Held::Listen => {}
+            Held::Press(_) | Held::Seek => {}
         }
     }
 
@@ -729,9 +727,8 @@ impl Waveform {
         let imp = self.imp();
         let time = imp.view.get().time_at(x, f64::from(self.width()));
         match imp.held.take() {
-            Some(Held::Listen) => self.ask(Asked::Listen(time)),
             Some(Held::Press(Place::Free)) => self.mark_at(time),
-            Some(Held::Press(_)) => self.ask(Asked::Seek(time)),
+            Some(Held::Seek | Held::Press(_)) => self.ask(Asked::Seek(time)),
             Some(Held::Mark(marking)) => {
                 marking.end(&mut imp.cuts.borrow_mut());
                 let cuts = imp.cuts.borrow().clone();
@@ -930,7 +927,7 @@ impl Waveform {
         let on_band = if started.is_some() {
             i18n("Click where the segment ends · Esc cancels")
         } else if imp.cuts.borrow().is_empty() && is_read && !imp.is_locked.get() {
-            let below = i18n("Click to listen from there");
+            let below = i18n("Click to move the position");
             let top = (height * BAND_SHARE).round() + 4.0;
             put_label(snapshot, &words_at(self, &below, 0.9), 6.0, top);
             i18n("Click where a segment starts")
@@ -1072,7 +1069,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn a_click_marks_above_and_listens_below() {
+    fn a_click_marks_above_and_only_seeks_below() {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         let told = Rc::new(RefCell::new(Vec::new()));
@@ -1097,13 +1094,13 @@ mod tests {
             waveform.release(x);
             told.take()
         };
-        assert_eq!(click(4.0, 110.0), [Asked::Listen(4.0)]);
+        assert_eq!(click(4.0, 110.0), [Asked::Seek(4.0)]);
         assert!(waveform.has_focus());
         assert_eq!(click(5.0, 90.0), [Asked::Seek(5.0)]);
         // The second click of a double click.
         assert_eq!(click(5.0, 90.0), []);
-        // Listening in between forgets nothing.
-        assert_eq!(click(7.0, 110.0), [Asked::Listen(7.0)]);
+        // Going elsewhere in between forgets nothing.
+        assert_eq!(click(7.0, 110.0), [Asked::Seek(7.0)]);
         let marked = Cut {
             start: 2.0,
             stop: 5.0,
@@ -1115,7 +1112,7 @@ mod tests {
         assert!(waveform.act_on_key(gdk::Key::Escape, false));
         assert_eq!(click(9.0, 90.0), [Asked::Seek(9.0)]);
         waveform.set_editable(false);
-        assert_eq!(click(6.0, 90.0), [Asked::Listen(6.0)]);
+        assert_eq!(click(6.0, 90.0), [Asked::Seek(6.0)]);
     }
 
     #[test]

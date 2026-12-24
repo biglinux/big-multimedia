@@ -1327,14 +1327,6 @@ impl Window {
                 let is_playing = self.preview.is_playing();
                 self.parts.panel.set_position(position, is_playing);
             }
-            Asked::Listen(position) => {
-                let position = self.preview.seek(position);
-                if !self.preview.is_playing() {
-                    self.play();
-                }
-                let is_playing = self.preview.is_playing();
-                self.parts.panel.set_position(position, is_playing);
-            }
             Asked::Mark(cuts) => self.set_parts(id, |marked| *marked = cuts),
             Asked::Remove(index) => {
                 let Some(cut) = entry.state().cuts.get(index).copied() else {
@@ -1672,7 +1664,8 @@ mod tests {
         let entries: Vec<_> = window.model().queue.iter().collect();
         assert_eq!(window.model().active.as_ref(), Some(&entries[0]));
         // Most of the first one is passed over.
-        window.emit(Input::Bar(BarEvent::Waveform(Asked::Listen(2.5))));
+        window.emit(Input::Bar(BarEvent::Waveform(Asked::Seek(2.5))));
+        WidgetExt::activate_action(window.widget(), "win.play-pause", None).expect("play");
         wait(&window, "second file", |window| {
             window.active.as_ref() == Some(&entries[1]) && window.preview.position() > 0.0
         });
