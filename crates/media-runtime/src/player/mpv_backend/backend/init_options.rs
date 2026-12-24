@@ -98,14 +98,13 @@ pub(super) fn apply_video_options(init: &MpvInitializer) -> Result<(), MpvError>
     init.set_option("vo", "libmpv")?;
     init.set_option("hwdec", "auto-safe")?;
     init.set_option("gpu-hwdec-interop", "auto")?;
-    init.set_option("dither-depth", "no")?;
+    init.set_option("dither-depth", "auto")?;
     init.set_option("correct-downscaling", "no")?;
     init.set_option("sigmoid-upscaling", "no")?;
     init.set_option("linear-downscaling", "no")?;
     init.set_option("hdr-compute-peak", "no")?;
     init.set_option("scale", "bilinear")?;
     init.set_option("dscale", "bilinear")?;
-    init.set_option("fbo-format", "rgba8")?;
     init.set_option("video-sync", "audio")?;
     // The render API is called with BLOCK_FOR_TARGET_TIME=0, so mpv must not
     // render ahead of the target display time: without this the frames it hands

@@ -70,7 +70,7 @@ pub const DEFAULT_RENDER_PROFILE: &[MpvProperty] = &[
     text("correct-downscaling", "no"),
     text("sigmoid-upscaling", "no"),
     text("linear-downscaling", "no"),
-    text("dither-depth", "no"),
+    text("dither-depth", "auto"),
     text("deband", "no"),
     bool_prop("hdr-compute-peak", false),
 ];
@@ -171,6 +171,9 @@ mod tests {
         assert!(DEFAULT_RENDER_PROFILE.contains(&text("scale", "bilinear")));
         assert!(BALANCED_RENDER_PROFILE.contains(&text("scale", "lanczos")));
         assert!(HIGH_QUALITY_RENDER_PROFILE.contains(&text("deband", "yes")));
+        for id in RENDER_PROFILE_IDS {
+            assert!(render_profile_properties(id).contains(&text("dither-depth", "auto")));
+        }
     }
 
     #[test]

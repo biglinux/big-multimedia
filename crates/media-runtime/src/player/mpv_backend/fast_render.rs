@@ -16,6 +16,18 @@ type ContextScope = Box<dyn Fn(&mut dyn FnMut())>;
 
 use crate::error::{Error, Result};
 
+const END_OF_PARAMS: mpv_sys::mpv_render_param = mpv_sys::mpv_render_param {
+    type_: 0,
+    data: std::ptr::null_mut(),
+};
+
+/// Client API 2.7 lets the program choose the renderer, and draws with
+/// `gpu-next` when it does not. Ours is `gpu`: `sharpen` and the picture
+/// profiles are written for it.
+const RENDERER_CHOICE_API: std::ffi::c_ulong = (2 << 16) | 7;
+/// `render.h` of client API 2.7; the bindings are older.
+const MPV_RENDER_PARAM_RENDERER: mpv_sys::mpv_render_param_type = 23;
+
 pub struct FastRenderContext {
     render_context: *mut mpv_sys::mpv_render_context,
     update_callback: Option<Box<UpdateCallback>>,
@@ -77,17 +89,25 @@ impl FastRenderContext {
                 type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_ADVANCED_CONTROL,
                 data: std::ptr::addr_of_mut!(advanced).cast(),
             },
-            mpv_sys::mpv_render_param {
-                type_: wl_display.map_or(0, |_| {
-                    mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_WL_DISPLAY
-                }),
-                data: wl_display.unwrap_or(std::ptr::null_mut()),
-            },
-            mpv_sys::mpv_render_param {
-                type_: 0,
-                data: std::ptr::null_mut(),
-            },
+            END_OF_PARAMS,
+            END_OF_PARAMS,
+            END_OF_PARAMS,
         ];
+        let mut next = 3;
+        if let Some(display) = wl_display {
+            params[next] = mpv_sys::mpv_render_param {
+                type_: mpv_sys::mpv_render_param_type_MPV_RENDER_PARAM_WL_DISPLAY,
+                data: display,
+            };
+            next += 1;
+        }
+        // SAFETY: a version query with no preconditions.
+        if unsafe { mpv_sys::mpv_client_api_version() } >= RENDERER_CHOICE_API {
+            params[next] = mpv_sys::mpv_render_param {
+                type_: MPV_RENDER_PARAM_RENDERER,
+                data: c"gpu".as_ptr().cast_mut().cast(),
+            };
+        }
 
         // SAFETY: the caller's contract; params point into this frame.
         let render_context = unsafe { create_mpv_render_context(mpv, &mut params, "gl") }?;
