@@ -1,11 +1,12 @@
 # Big Audio Converter
 
 The window of the BigLinux audio converter: a queue of audio and video files,
-the options of the output, and what became of each file. The conversion itself
-is [`big-media-convert`](../foundation/big-media-convert/README.md).
+the options of the output, and what became of each file. A panel draws the
+sound, marks the parts to keep or remove and plays it as it will be converted.
+The conversion itself is [`big-media-convert`](../foundation/big-media-convert/README.md).
 
-It is not packaged yet: it lacks the waveform, the preview and the removal of
-pauses that the installed converter has.
+It is not packaged yet: it lacks the removal of pauses that the installed
+converter has.
 
 ```sh
 cargo run --locked -p big-audio-converter -- ~/Music/song.flac

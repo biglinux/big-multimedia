@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:34-0300\n"
+"POT-Creation-Date: 2026-12-24 02:19-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -54,6 +54,15 @@ msgid "Main menu"
 msgstr "メインメニュー"
 
 #: crates/big-audio-converter/src/layout.rs
+msgid "Play the Next File Automatically"
+msgstr "次のファイルを自動再生"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio Output"
+msgstr "オーディオ出力"
+
+#: crates/big-audio-converter/src/layout.rs
 msgid "Delete Without Using the Trash"
 msgstr "ゴミ箱を使わずに削除"
 
@@ -92,6 +101,124 @@ msgstr "出力フォルダーを選択"
 msgid "Delete Original Files"
 msgstr "元のファイルを削除する"
 
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Volume in percent"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Above 100% the sound can distort. Standard Volume avoids it."
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume"
+msgstr "音量"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Speed"
+msgstr "速度"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Reduce Background Noise"
+msgstr "背景のノイズを減らす"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Playback position"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Reset Zoom"
+msgstr "ズームをリセット"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Zoom"
+msgstr "ズーム"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Selection Only"
+msgstr "選択範囲のみ"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Edit Segments"
+msgstr "区間の編集"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Adjusted"
+msgstr "調整後"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "元のまま"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Listen with or without adjustments"
+msgstr "調整あり・なしで聴く"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Equalizer"
+msgstr "イコライザー"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Previous track"
+msgstr "前のトラック"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Next track"
+msgstr "次のトラック"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Play"
+msgstr "再生"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Pause"
+msgstr "一時停止"
+
+#: crates/big-audio-converter/src/preview.rs
+msgid ""
+"Sound could not start. Check that your speakers or headphones are connected, "
+"or choose another audio output in the menu."
+msgstr ""
+
+#: crates/big-audio-converter/src/preview.rs
+msgid "This file could not be played."
+msgstr ""
+
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
 msgstr "音声を解析中…"
@@ -118,6 +245,10 @@ msgstr ""
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
 msgstr "キューから取り除く"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Play this file"
+msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -170,6 +301,84 @@ msgstr "失敗"
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Technical Details"
 msgstr "技術的な詳細"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid ""
+"Set start and end times in seconds. Changes are applied only when you press "
+"Apply."
+msgstr ""
+"開始時刻と終了時刻を秒単位で指定します。「適用」を押すまで変更は反映されませ"
+"ん。"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Position (seconds)"
+msgstr "位置（秒）"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Seek"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Add Segment"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Delete All"
+msgstr "すべて削除"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "適用"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Start (seconds)"
+msgstr "開始 (秒)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "End (seconds)"
+msgstr "終了 (秒)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "区間を上に移動"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "区間を下に移動"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "区間を取り除く"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "区間 {number}"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -238,10 +447,6 @@ msgstr "Ogg Vorbis — オープンな形式"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Keep the original format — no conversion, no effects"
 msgstr "元の形式を維持 — 変換なし、エフェクトなし"
-
-#: crates/big-audio-converter/src/sidebar.rs
-msgid "Original"
-msgstr "元のまま"
 
 #: crates/big-audio-converter/src/sidebar.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -485,6 +690,34 @@ msgstr "最高"
 msgid "Fair"
 msgstr "普通"
 
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid ""
+"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"body to adjust it. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"クリックするとその位置から再生します。ドラッグで区間をマークし、端や本体をド"
+"ラッグして調整します。「区間の編集」では数値やキーボードで操作できます。"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "波形を生成できませんでした"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "数値による区間編集は引き続き利用できます。"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Generating waveform…"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there · Drag to mark a segment"
+msgstr "クリックでその位置から再生 · ドラッグで区間をマーク"
+
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
 msgstr "設定を読み込めなかったため、初期設定に戻しました"
@@ -554,24 +787,6 @@ msgstr "OK"
 #: crates/big-audio-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "変換を続ける"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "キャンセル"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -713,6 +928,25 @@ msgid "{count} file"
 msgid_plural "{count} files"
 msgstr[0] "{count} ファイル"
 
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Delete segment {number}?"
+msgstr "区間 {number} を削除しますか？"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete Segment"
+msgstr "区間を削除"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Delete"
+msgstr "削除"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "System default"
+msgstr "システムの既定"
+
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
 "Lyrics: LRCLIB · lyrics.ovh\n"
@@ -793,14 +1027,6 @@ msgstr "ミュージックフォルダーを管理"
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Library"
 msgstr "ライブラリ"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-#: crates/media-runtime/src/audio_effects/response_curve.rs
-msgid "Equalizer"
-msgstr "イコライザー"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1116,11 +1342,6 @@ msgstr ""
 "音楽ファイルはそのまま残ります。"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete"
-msgstr "削除"
-
-#: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Music"
@@ -1400,25 +1621,6 @@ msgid "Cut timeline"
 msgstr "カットのタイムライン"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Play"
-msgstr "再生"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Pause"
-msgstr "一時停止"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1444,15 +1646,6 @@ msgid "Repeat"
 msgstr "リピート"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Volume"
-msgstr "音量"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "PC Volume"
@@ -1467,20 +1660,6 @@ msgstr "TV"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "PC"
 msgstr "PC"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Speed"
-msgstr "速度"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Reduce Background Noise"
-msgstr "背景のノイズを減らす"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3693,10 +3872,6 @@ msgstr "回転なし"
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
 msgstr "元のサイズ"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Zoom"
-msgstr "ズーム"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Fill the Window"
@@ -6278,16 +6453,16 @@ msgid "Conversion cancelled. No incomplete output was published."
 msgstr "変換をキャンセルしました。未完成の出力ファイルは保存されていません。"
 
 #: crates/foundation/big-media-convert/src/filters.rs
-msgid "The media information or conversion settings are invalid."
-msgstr "メディア情報または変換設定が無効です。"
-
-#: crates/foundation/big-media-convert/src/filters.rs
 msgid ""
 "The selected noise reduction plugin is unavailable. Install it or turn noise "
 "reduction off."
 msgstr ""
 "選択したノイズ低減プラグインを利用できません。インストールするか、ノイズ低減"
 "を無効にしてください。"
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr "メディア情報または変換設定が無効です。"
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Every segment must have a finite end time after its start."
@@ -7297,10 +7472,6 @@ msgid "Automatic works for most computers"
 msgstr "ほとんどのコンピューターでは「自動」で問題なく動作します"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio Output"
-msgstr "オーディオ出力"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Takes effect after reopening the player"
 msgstr "プレーヤーを開き直すと有効になります"
 
@@ -7321,10 +7492,6 @@ msgstr "開始と終了は 0.1 秒以上離す必要があります"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit Cut"
 msgstr "カットを編集"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "適用"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Cut Range"
@@ -8044,12 +8211,6 @@ msgstr ""
 #~ msgstr ""
 #~ "再生エンジンを起動できませんでした: {error}。設定 → 詳細設定 → mpv オプ"
 #~ "ションを確認してから、プレーヤーを開き直してください。"
-
-#~ msgid "Start (seconds)"
-#~ msgstr "開始 (秒)"
-
-#~ msgid "End (seconds)"
-#~ msgstr "終了 (秒)"
 
 #~ msgid "Connection error; try again"
 #~ msgstr "接続エラー — もう一度お試しください"

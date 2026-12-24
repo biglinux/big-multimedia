@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:34-0300\n"
+"POT-Creation-Date: 2026-12-24 02:19-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -55,6 +55,15 @@ msgid "Main menu"
 msgstr "Meniul principal"
 
 #: crates/big-audio-converter/src/layout.rs
+msgid "Play the Next File Automatically"
+msgstr "Redă automat fișierul următor"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio Output"
+msgstr "Ieșire audio"
+
+#: crates/big-audio-converter/src/layout.rs
 msgid "Delete Without Using the Trash"
 msgstr "Șterge fără a folosi coșul de gunoi"
 
@@ -93,6 +102,124 @@ msgstr "Alege dosarul de ieșire"
 msgid "Delete Original Files"
 msgstr "Șterge fișierele originale"
 
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Volume in percent"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Above 100% the sound can distort. Standard Volume avoids it."
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume"
+msgstr "Volum"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Speed"
+msgstr "Viteză"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Reduce Background Noise"
+msgstr "Reduce zgomotul de fundal"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Playback position"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Reset Zoom"
+msgstr "Resetează zoomul"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Zoom"
+msgstr "Zoom"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Selection Only"
+msgstr "Doar selecția"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Edit Segments"
+msgstr "Editează segmente"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Adjusted"
+msgstr "Ajustat"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "Original"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Listen with or without adjustments"
+msgstr "Ascultă cu sau fără ajustări"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Equalizer"
+msgstr "Egalizator"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Previous track"
+msgstr "Piesa anterioară"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Next track"
+msgstr "Piesa următoare"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Play"
+msgstr "Redă"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Pause"
+msgstr "Pauză"
+
+#: crates/big-audio-converter/src/preview.rs
+msgid ""
+"Sound could not start. Check that your speakers or headphones are connected, "
+"or choose another audio output in the menu."
+msgstr ""
+
+#: crates/big-audio-converter/src/preview.rs
+msgid "This file could not be played."
+msgstr ""
+
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
 msgstr "Se analizează sunetul…"
@@ -121,6 +248,10 @@ msgstr ""
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
 msgstr "Elimină din coadă"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Play this file"
+msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -173,6 +304,84 @@ msgstr "Eșuat"
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Technical Details"
 msgstr "Detalii tehnice"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid ""
+"Set start and end times in seconds. Changes are applied only when you press "
+"Apply."
+msgstr ""
+"Stabilește începutul și sfârșitul în secunde. Modificările se aplică doar "
+"când apeși Aplică."
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Position (seconds)"
+msgstr "Poziție (secunde)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Seek"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Add Segment"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Delete All"
+msgstr "Șterge tot"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Anulează"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "Aplică"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Start (seconds)"
+msgstr "Început (secunde)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "End (seconds)"
+msgstr "Sfârșit (secunde)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "Mută segmentul în sus"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "Mută segmentul în jos"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "Elimină segmentul"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "Segmentul {number}"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -242,10 +451,6 @@ msgstr "Ogg Vorbis — format deschis"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Keep the original format — no conversion, no effects"
 msgstr "Păstrează formatul original — fără conversie, fără efecte"
-
-#: crates/big-audio-converter/src/sidebar.rs
-msgid "Original"
-msgstr "Original"
 
 #: crates/big-audio-converter/src/sidebar.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -492,6 +697,35 @@ msgstr "Maximă"
 msgid "Fair"
 msgstr "Acceptabilă"
 
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid ""
+"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"body to adjust it. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"Clic pentru a asculta de la un punct. Trage pentru a marca un segment, apoi "
+"trage de marginile sau de mijlocul lui pentru a-l ajusta. „Editează "
+"segmente” oferă controale numerice și de la tastatură."
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "Forma de undă nu a putut fi generată"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "Editarea numerică a segmentelor este în continuare disponibilă."
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Generating waveform…"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there · Drag to mark a segment"
+msgstr "Clic pentru a asculta de acolo · Trage pentru a marca un segment"
+
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
 msgstr "Setările nu au putut fi citite și au fost resetate"
@@ -563,24 +797,6 @@ msgstr "OK"
 #: crates/big-audio-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "Continuă conversia"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Anulează"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -734,6 +950,25 @@ msgstr[0] "{count} fișier"
 msgstr[1] "{count} fișiere"
 msgstr[2] "{count} de fișiere"
 
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Delete segment {number}?"
+msgstr "Ștergi segmentul {number}?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete Segment"
+msgstr "Șterge segmentul"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Delete"
+msgstr "Șterge"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "System default"
+msgstr "Implicită în sistem"
+
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
 "Lyrics: LRCLIB · lyrics.ovh\n"
@@ -814,14 +1049,6 @@ msgstr "Gestionează dosarele de muzică"
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Library"
 msgstr "Bibliotecă"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-#: crates/media-runtime/src/audio_effects/response_curve.rs
-msgid "Equalizer"
-msgstr "Egalizator"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1140,11 +1367,6 @@ msgstr ""
 "dumneavoastră de muzică rămân unde sunt."
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete"
-msgstr "Șterge"
-
-#: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Music"
@@ -1431,25 +1653,6 @@ msgid "Cut timeline"
 msgstr "Cronologia tăierilor"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Play"
-msgstr "Redă"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Pause"
-msgstr "Pauză"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1475,15 +1678,6 @@ msgid "Repeat"
 msgstr "Repetare"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Volume"
-msgstr "Volum"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "PC Volume"
@@ -1498,20 +1692,6 @@ msgstr "TV"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "PC"
 msgstr "PC"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Speed"
-msgstr "Viteză"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Reduce Background Noise"
-msgstr "Reduce zgomotul de fundal"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3759,10 +3939,6 @@ msgstr "Fără rotire"
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
 msgstr "Dimensiune originală"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Zoom"
-msgstr "Zoom"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Fill the Window"
@@ -6390,16 +6566,16 @@ msgid "Conversion cancelled. No incomplete output was published."
 msgstr "Conversie anulată. Nu a fost salvat niciun fișier de ieșire incomplet."
 
 #: crates/foundation/big-media-convert/src/filters.rs
-msgid "The media information or conversion settings are invalid."
-msgstr "Informațiile media sau setările de conversie nu sunt valide."
-
-#: crates/foundation/big-media-convert/src/filters.rs
 msgid ""
 "The selected noise reduction plugin is unavailable. Install it or turn noise "
 "reduction off."
 msgstr ""
 "Modulul de reducere a zgomotului selectat nu este disponibil. Instalează-l "
 "sau dezactivează reducerea zgomotului."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr "Informațiile media sau setările de conversie nu sunt valide."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Every segment must have a finite end time after its start."
@@ -7426,10 +7602,6 @@ msgid "Automatic works for most computers"
 msgstr "Automat funcționează pe majoritatea calculatoarelor"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio Output"
-msgstr "Ieșire audio"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Takes effect after reopening the player"
 msgstr "Intră în vigoare după redeschiderea playerului"
 
@@ -7450,10 +7622,6 @@ msgstr ""
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit Cut"
 msgstr "Editează tăierea"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "Aplică"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Cut Range"
@@ -8179,12 +8347,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Motorul de redare nu a putut porni: {error}. Verificați Setări → Avansat "
 #~ "→ Opțiuni mpv, apoi redeschideți playerul."
-
-#~ msgid "Start (seconds)"
-#~ msgstr "Început (secunde)"
-
-#~ msgid "End (seconds)"
-#~ msgstr "Sfârșit (secunde)"
 
 #~ msgid "Connection error; try again"
 #~ msgstr "Eroare de conexiune — încercați din nou"

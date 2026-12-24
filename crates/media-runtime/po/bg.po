@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:34-0300\n"
+"POT-Creation-Date: 2026-12-24 02:19-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -54,6 +54,15 @@ msgid "Main menu"
 msgstr "Главно меню"
 
 #: crates/big-audio-converter/src/layout.rs
+msgid "Play the Next File Automatically"
+msgstr "Автоматично възпроизвеждане на следващия файл"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio Output"
+msgstr "Аудио изход"
+
+#: crates/big-audio-converter/src/layout.rs
 msgid "Delete Without Using the Trash"
 msgstr "Изтриване без използване на кошчето"
 
@@ -92,6 +101,124 @@ msgstr "Избор на папка за резултатите"
 msgid "Delete Original Files"
 msgstr "Изтриване на оригиналните файлове"
 
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Volume in percent"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Above 100% the sound can distort. Standard Volume avoids it."
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume"
+msgstr "Сила на звука"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Speed"
+msgstr "Скорост"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Reduce Background Noise"
+msgstr "Намаляване на фоновия шум"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Playback position"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Reset Zoom"
+msgstr "Нулиране на мащаба"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Zoom"
+msgstr "Мащаб"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Selection Only"
+msgstr "Само избраното"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Edit Segments"
+msgstr "Редактиране на отрязъци"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Adjusted"
+msgstr "Обработени"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "Първоначални"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Listen with or without adjustments"
+msgstr "Слушане с корекции или без тях"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Equalizer"
+msgstr "Еквалайзер"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Previous track"
+msgstr "Предишна писта"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Next track"
+msgstr "Следваща писта"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Play"
+msgstr "Изпълнение"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Pause"
+msgstr "Пауза"
+
+#: crates/big-audio-converter/src/preview.rs
+msgid ""
+"Sound could not start. Check that your speakers or headphones are connected, "
+"or choose another audio output in the menu."
+msgstr ""
+
+#: crates/big-audio-converter/src/preview.rs
+msgid "This file could not be played."
+msgstr ""
+
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
 msgstr "Анализиране на звука…"
@@ -119,6 +246,10 @@ msgstr ""
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
 msgstr "Премахване от опашката"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Play this file"
+msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -171,6 +302,84 @@ msgstr "Неуспешно"
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Technical Details"
 msgstr "Технически подробности"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid ""
+"Set start and end times in seconds. Changes are applied only when you press "
+"Apply."
+msgstr ""
+"Задайте началните и крайните времена в секунди. Промените се прилагат само "
+"след натискане на „Прилагане“."
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Position (seconds)"
+msgstr "Позиция (секунди)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Seek"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Add Segment"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Delete All"
+msgstr "Изтриване на всички"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Отказ"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "Прилагане"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Start (seconds)"
+msgstr "Начало (секунди)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "End (seconds)"
+msgstr "Край (секунди)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "Преместване на отрязъка нагоре"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "Преместване на отрязъка надолу"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "Премахване на отрязъка"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "Отрязък {number}"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -240,10 +449,6 @@ msgstr "Ogg Vorbis — отворен формат"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Keep the original format — no conversion, no effects"
 msgstr "Запазване на първоначалния формат — без конвертиране и ефекти"
-
-#: crates/big-audio-converter/src/sidebar.rs
-msgid "Original"
-msgstr "Първоначални"
 
 #: crates/big-audio-converter/src/sidebar.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -489,6 +694,36 @@ msgstr "Най-добро"
 msgid "Fair"
 msgstr "Задоволително"
 
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid ""
+"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"body to adjust it. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"Щракнете, за да слушате от дадена точка. Плъзнете, за да маркирате отрязък, "
+"след това плъзнете краищата или средата му, за да го коригирате. "
+"„Редактиране на отрязъци“ предлага числови контроли и управление с "
+"клавиатура."
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "Вълновата форма не може да бъде създадена"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "Числовото редактиране на отрязъци остава достъпно."
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Generating waveform…"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there · Drag to mark a segment"
+msgstr "Щракнете, за да слушате оттам · Плъзнете, за да маркирате отрязък"
+
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
 msgstr "Настройките не можаха да бъдат прочетени и бяха нулирани"
@@ -559,24 +794,6 @@ msgstr "Добре"
 #: crates/big-audio-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "Продължаване на конвертирането"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Отказ"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -724,6 +941,25 @@ msgid_plural "{count} files"
 msgstr[0] "{count} файл"
 msgstr[1] "{count} файла"
 
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Delete segment {number}?"
+msgstr "Да се изтрие ли отрязък {number}?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete Segment"
+msgstr "Изтриване на отрязък"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Delete"
+msgstr "Изтриване"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "System default"
+msgstr "Системен изход по подразбиране"
+
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
 "Lyrics: LRCLIB · lyrics.ovh\n"
@@ -804,14 +1040,6 @@ msgstr "Управление на музикалните папки"
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Library"
 msgstr "Фонотека"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-#: crates/media-runtime/src/audio_effects/response_curve.rs
-msgid "Equalizer"
-msgstr "Еквалайзер"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1131,11 +1359,6 @@ msgstr ""
 "Музикалните ви файлове остават там, където са."
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete"
-msgstr "Изтриване"
-
-#: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Music"
@@ -1416,25 +1639,6 @@ msgid "Cut timeline"
 msgstr "Времева линия на изрязване"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Play"
-msgstr "Изпълнение"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Pause"
-msgstr "Пауза"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1460,15 +1664,6 @@ msgid "Repeat"
 msgstr "Повторение"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Volume"
-msgstr "Сила на звука"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "PC Volume"
@@ -1483,20 +1678,6 @@ msgstr "ТВ"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "PC"
 msgstr "PC"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Speed"
-msgstr "Скорост"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Reduce Background Noise"
-msgstr "Намаляване на фоновия шум"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3726,10 +3907,6 @@ msgstr "Без завъртане"
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
 msgstr "Оригинален размер"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Zoom"
-msgstr "Мащаб"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Fill the Window"
@@ -6337,17 +6514,17 @@ msgid "Conversion cancelled. No incomplete output was published."
 msgstr "Конвертирането е отменено. Не е записан недовършен изходен файл."
 
 #: crates/foundation/big-media-convert/src/filters.rs
-msgid "The media information or conversion settings are invalid."
-msgstr ""
-"Мултимедийната информация или настройките за конвертиране са невалидни."
-
-#: crates/foundation/big-media-convert/src/filters.rs
 msgid ""
 "The selected noise reduction plugin is unavailable. Install it or turn noise "
 "reduction off."
 msgstr ""
 "Избраната приставка за намаляване на шума е недостъпна. Инсталирайте я или "
 "изключете намаляването на шума."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr ""
+"Мултимедийната информация или настройките за конвертиране са невалидни."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Every segment must have a finite end time after its start."
@@ -7366,10 +7543,6 @@ msgid "Automatic works for most computers"
 msgstr "„Автоматично“ работи при повечето компютри"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio Output"
-msgstr "Аудио изход"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Takes effect after reopening the player"
 msgstr "Влиза в сила след повторно отваряне на плейъра"
 
@@ -7390,10 +7563,6 @@ msgstr ""
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit Cut"
 msgstr "Редактиране на изрязването"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "Прилагане"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Cut Range"
@@ -8123,12 +8292,6 @@ msgstr ""
 #~ "Механизмът за изпълнение не можа да стартира: {error}. Проверете "
 #~ "„Настройки → Допълнителни → Опции на mpv“, след което отворете плейъра "
 #~ "отново."
-
-#~ msgid "Start (seconds)"
-#~ msgstr "Начало (секунди)"
-
-#~ msgid "End (seconds)"
-#~ msgstr "Край (секунди)"
 
 #~ msgid "Connection error; try again"
 #~ msgstr "Грешка при връзката — опитайте отново"

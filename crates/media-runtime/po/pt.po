@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:34-0300\n"
+"POT-Creation-Date: 2026-12-24 02:19-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -54,6 +54,15 @@ msgid "Main menu"
 msgstr "Menu principal"
 
 #: crates/big-audio-converter/src/layout.rs
+msgid "Play the Next File Automatically"
+msgstr "Reproduzir o ficheiro seguinte automaticamente"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio Output"
+msgstr "Saída de áudio"
+
+#: crates/big-audio-converter/src/layout.rs
 msgid "Delete Without Using the Trash"
 msgstr "Eliminar sem usar o lixo"
 
@@ -92,6 +101,124 @@ msgstr "Escolher pasta de saída"
 msgid "Delete Original Files"
 msgstr "Eliminar ficheiros originais"
 
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Volume in percent"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Above 100% the sound can distort. Standard Volume avoids it."
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume"
+msgstr "Volume"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Speed"
+msgstr "Velocidade"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Reduce Background Noise"
+msgstr "Reduzir o ruído de fundo"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Playback position"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Reset Zoom"
+msgstr "Repor zoom"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Zoom"
+msgstr "Zoom"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Selection Only"
+msgstr "Apenas a seleção"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Edit Segments"
+msgstr "Editar segmentos"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Adjusted"
+msgstr "Ajustado"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "Original"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Listen with or without adjustments"
+msgstr "Ouvir com ou sem ajustes"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Equalizer"
+msgstr "Equalizador"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Previous track"
+msgstr "Faixa anterior"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Next track"
+msgstr "Faixa seguinte"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Play"
+msgstr "Reproduzir"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Pause"
+msgstr "Pausar"
+
+#: crates/big-audio-converter/src/preview.rs
+msgid ""
+"Sound could not start. Check that your speakers or headphones are connected, "
+"or choose another audio output in the menu."
+msgstr ""
+
+#: crates/big-audio-converter/src/preview.rs
+msgid "This file could not be played."
+msgstr ""
+
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
 msgstr "A analisar o áudio…"
@@ -119,6 +246,10 @@ msgstr ""
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
 msgstr "Remover da fila"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Play this file"
+msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -171,6 +302,84 @@ msgstr "Falhou"
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Technical Details"
 msgstr "Detalhes técnicos"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid ""
+"Set start and end times in seconds. Changes are applied only when you press "
+"Apply."
+msgstr ""
+"Defina o início e o fim em segundos. As alterações só são aplicadas quando "
+"premir Aplicar."
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Position (seconds)"
+msgstr "Posição (segundos)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Seek"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Add Segment"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Delete All"
+msgstr "Eliminar tudo"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "Aplicar"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Start (seconds)"
+msgstr "Início (segundos)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "End (seconds)"
+msgstr "Fim (segundos)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "Mover segmento para cima"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "Mover segmento para baixo"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "Remover segmento"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "Segmento {number}"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -238,10 +447,6 @@ msgstr "Ogg Vorbis — formato aberto"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Keep the original format — no conversion, no effects"
 msgstr "Manter o formato original — sem conversão nem efeitos"
-
-#: crates/big-audio-converter/src/sidebar.rs
-msgid "Original"
-msgstr "Original"
 
 #: crates/big-audio-converter/src/sidebar.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -486,6 +691,35 @@ msgstr "Máxima"
 msgid "Fair"
 msgstr "Razoável"
 
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid ""
+"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"body to adjust it. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"Clique para ouvir a partir de um ponto. Arraste para marcar um segmento e "
+"depois arraste as margens ou o centro para o ajustar. Editar segmentos "
+"oferece controlos numéricos e de teclado."
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "Não foi possível gerar a forma de onda"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "A edição dos segmentos por valores numéricos continua disponível."
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Generating waveform…"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there · Drag to mark a segment"
+msgstr "Clique para ouvir a partir daí · Arraste para marcar um segmento"
+
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
 msgstr "Não foi possível ler as definições; foram repostas"
@@ -557,24 +791,6 @@ msgstr "OK"
 #: crates/big-audio-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "Continuar a converter"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Cancelar"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -721,6 +937,25 @@ msgid_plural "{count} files"
 msgstr[0] "{count} ficheiro"
 msgstr[1] "{count} ficheiros"
 
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Delete segment {number}?"
+msgstr "Eliminar o segmento {number}?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete Segment"
+msgstr "Eliminar segmento"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Delete"
+msgstr "Eliminar"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "System default"
+msgstr "Predefinição do sistema"
+
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
 "Lyrics: LRCLIB · lyrics.ovh\n"
@@ -801,14 +1036,6 @@ msgstr "Gerir pastas de música"
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Library"
 msgstr "Biblioteca"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-#: crates/media-runtime/src/audio_effects/response_curve.rs
-msgid "Equalizer"
-msgstr "Equalizador"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1127,11 +1354,6 @@ msgstr ""
 "ficheiros de música ficam onde estão."
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete"
-msgstr "Eliminar"
-
-#: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Music"
@@ -1421,25 +1643,6 @@ msgid "Cut timeline"
 msgstr "Linha temporal dos cortes"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Play"
-msgstr "Reproduzir"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Pause"
-msgstr "Pausar"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1465,15 +1668,6 @@ msgid "Repeat"
 msgstr "Repetir"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Volume"
-msgstr "Volume"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "PC Volume"
@@ -1488,20 +1682,6 @@ msgstr "TV"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "PC"
 msgstr "PC"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Speed"
-msgstr "Velocidade"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Reduce Background Noise"
-msgstr "Reduzir o ruído de fundo"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3735,10 +3915,6 @@ msgstr "Sem rotação"
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
 msgstr "Tamanho original"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Zoom"
-msgstr "Zoom"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Fill the Window"
@@ -6347,18 +6523,18 @@ msgstr ""
 "Conversão cancelada. Não foi guardado nenhum ficheiro de saída incompleto."
 
 #: crates/foundation/big-media-convert/src/filters.rs
-msgid "The media information or conversion settings are invalid."
-msgstr ""
-"As informações do ficheiro multimédia ou as definições de conversão são "
-"inválidas."
-
-#: crates/foundation/big-media-convert/src/filters.rs
 msgid ""
 "The selected noise reduction plugin is unavailable. Install it or turn noise "
 "reduction off."
 msgstr ""
 "O módulo de redução de ruído selecionado não está disponível. Instale-o ou "
 "desative a redução de ruído."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr ""
+"As informações do ficheiro multimédia ou as definições de conversão são "
+"inválidas."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Every segment must have a finite end time after its start."
@@ -7380,10 +7556,6 @@ msgid "Automatic works for most computers"
 msgstr "Automático funciona na maioria dos computadores"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio Output"
-msgstr "Saída de áudio"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Takes effect after reopening the player"
 msgstr "Aplica-se depois de reabrir o reprodutor"
 
@@ -7403,10 +7575,6 @@ msgstr "O início e o fim têm de estar separados por pelo menos 0,1 segundos"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit Cut"
 msgstr "Editar corte"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "Aplicar"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Cut Range"
@@ -8133,12 +8301,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Não foi possível iniciar o motor de reprodução: {error}. Verifique "
 #~ "Definições → Avançado → Opções do mpv e depois volte a abrir o reprodutor."
-
-#~ msgid "Start (seconds)"
-#~ msgstr "Início (segundos)"
-
-#~ msgid "End (seconds)"
-#~ msgstr "Fim (segundos)"
 
 #~ msgid "Connection error; try again"
 #~ msgstr "Erro de ligação — tente novamente"

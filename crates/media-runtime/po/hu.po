@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:34-0300\n"
+"POT-Creation-Date: 2026-12-24 02:19-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -54,6 +54,15 @@ msgid "Main menu"
 msgstr "Főmenü"
 
 #: crates/big-audio-converter/src/layout.rs
+msgid "Play the Next File Automatically"
+msgstr "A következő fájl automatikus lejátszása"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Audio Output"
+msgstr "Hangkimenet"
+
+#: crates/big-audio-converter/src/layout.rs
 msgid "Delete Without Using the Trash"
 msgstr "Törlés a Kuka használata nélkül"
 
@@ -92,6 +101,124 @@ msgstr "Kimeneti mappa kiválasztása"
 msgid "Delete Original Files"
 msgstr "Eredeti fájlok törlése"
 
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Volume in percent"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Above 100% the sound can distort. Standard Volume avoids it."
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/text.rs
+#: crates/ui/media/big-player-ui/src/playback_bar.rs
+msgid "Volume"
+msgstr "Hangerő"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Speed"
+msgstr "Sebesség"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Reduce Background Noise"
+msgstr "Háttérzaj csökkentése"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Playback position"
+msgstr ""
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Reset Zoom"
+msgstr "Nagyítás visszaállítása"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+msgid "Zoom"
+msgstr "Nagyítás"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Selection Only"
+msgstr "Csak a kijelölés"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Edit Segments"
+msgstr "Szakaszok szerkesztése"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Adjusted"
+msgstr "Módosított"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "Eredeti"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Listen with or without adjustments"
+msgstr "Hallgatás módosításokkal vagy anélkül"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/media-runtime/src/audio_effects/equalizer.rs
+#: crates/media-runtime/src/audio_effects/response_curve.rs
+msgid "Equalizer"
+msgstr "Hangszínszabályzó"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Previous track"
+msgstr "Előző sáv"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Next track"
+msgstr "Következő sáv"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Play"
+msgstr "Lejátszás"
+
+#: crates/big-audio-converter/src/player_bar.rs
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/media-runtime/src/cast/tv.rs
+msgid "Pause"
+msgstr "Szünet"
+
+#: crates/big-audio-converter/src/preview.rs
+msgid ""
+"Sound could not start. Check that your speakers or headphones are connected, "
+"or choose another audio output in the menu."
+msgstr ""
+
+#: crates/big-audio-converter/src/preview.rs
+msgid "This file could not be played."
+msgstr ""
+
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
 msgstr "Hang vizsgálata…"
@@ -119,6 +246,10 @@ msgstr ""
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
 msgstr "Eltávolítás a sorból"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Play this file"
+msgstr ""
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -171,6 +302,84 @@ msgstr "Sikertelen"
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Technical Details"
 msgstr "Technikai részletek"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid ""
+"Set start and end times in seconds. Changes are applied only when you press "
+"Apply."
+msgstr ""
+"Adja meg a kezdési és befejezési időt másodpercben. A módosítások csak az "
+"Alkalmaz gomb megnyomásakor lépnek életbe."
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Position (seconds)"
+msgstr "Pozíció (másodperc)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Seek"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Add Segment"
+msgstr ""
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Delete All"
+msgstr "Összes törlése"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Mégse"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Apply"
+msgstr "Alkalmaz"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Start (seconds)"
+msgstr "Kezdet (másodperc)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "End (seconds)"
+msgstr "Vég (másodperc)"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment up"
+msgstr "Szakasz mozgatása felfelé"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Move segment down"
+msgstr "Szakasz mozgatása lefelé"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+msgid "Remove segment"
+msgstr "Szakasz eltávolítása"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number}"
+msgstr "{number}. szakasz"
+
+#: crates/big-audio-converter/src/segment_editor.rs
+#, rust-format
+msgid "Segment {number} must end after it starts."
+msgstr ""
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -240,10 +449,6 @@ msgstr "Ogg Vorbis — nyílt formátum"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Keep the original format — no conversion, no effects"
 msgstr "Eredeti formátum megtartása — átalakítás és effektek nélkül"
-
-#: crates/big-audio-converter/src/sidebar.rs
-msgid "Original"
-msgstr "Eredeti"
 
 #: crates/big-audio-converter/src/sidebar.rs
 #: crates/media-runtime/src/audio_effects/mod.rs
@@ -488,6 +693,36 @@ msgstr "Legjobb"
 msgid "Fair"
 msgstr "Elfogadható"
 
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid ""
+"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"body to adjust it. Edit Segments provides numeric and keyboard controls."
+msgstr ""
+"Kattintson egy pontra az onnan való lejátszáshoz. Húzással jelöljön meg egy "
+"szakaszt, majd a széleit vagy a közepét húzva igazítsa. A „Szakaszok "
+"szerkesztése” számszerű és billentyűzetes vezérlést kínál."
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Waveform could not be generated"
+msgstr "A hullámforma nem hozható létre"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Numeric segment editing is still available."
+msgstr "A szakaszok számértékekkel történő szerkesztése továbbra is elérhető."
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Generating waveform…"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there · Drag to mark a segment"
+msgstr ""
+"Kattintson az onnan való lejátszáshoz · Húzással jelöljön meg egy szakaszt"
+
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
 msgstr ""
@@ -560,24 +795,6 @@ msgstr "Rendben"
 #: crates/big-audio-converter/src/window.rs
 msgid "Keep Converting"
 msgstr "Átalakítás folytatása"
-
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Mégse"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
@@ -724,6 +941,25 @@ msgid_plural "{count} files"
 msgstr[0] "{count} fájl"
 msgstr[1] "{count} fájl"
 
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Delete segment {number}?"
+msgstr "Törli a(z) {number}. szakaszt?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete Segment"
+msgstr "Szakasz törlése"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+msgid "Delete"
+msgstr "Törlés"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "System default"
+msgstr "Rendszer alapértelmezése"
+
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
 "Lyrics: LRCLIB · lyrics.ovh\n"
@@ -804,14 +1040,6 @@ msgstr "Zenemappák kezelése"
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Library"
 msgstr "Könyvtár"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/media-runtime/src/audio_effects/equalizer.rs
-#: crates/media-runtime/src/audio_effects/response_curve.rs
-msgid "Equalizer"
-msgstr "Hangszínszabályzó"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1130,11 +1358,6 @@ msgstr ""
 "zenefájljai a helyükön maradnak."
 
 #: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-msgid "Delete"
-msgstr "Törlés"
-
-#: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
 #: crates/big-video-player/src/video/keybindings.rs
 msgid "Music"
@@ -1425,25 +1648,6 @@ msgid "Cut timeline"
 msgstr "Vágások idővonala"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-audio-player/src/audio/ui/library_tree/view.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Play"
-msgstr "Lejátszás"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/media-runtime/src/cast/tv.rs
-msgid "Pause"
-msgstr "Szünet"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/seek_preview.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -1469,15 +1673,6 @@ msgid "Repeat"
 msgstr "Ismétlés"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/playback_bar.rs
-msgid "Volume"
-msgstr "Hangerő"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
 msgid "PC Volume"
@@ -1492,20 +1687,6 @@ msgstr "TV"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "PC"
 msgstr "PC"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Speed"
-msgstr "Sebesség"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Reduce Background Noise"
-msgstr "Háttérzaj csökkentése"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3738,10 +3919,6 @@ msgstr "Nincs forgatás"
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Original size"
 msgstr "Eredeti méret"
-
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-msgid "Zoom"
-msgstr "Nagyítás"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 msgid "Fill the Window"
@@ -6353,16 +6530,16 @@ msgstr ""
 "Az átalakítás megszakítva. Befejezetlen kimeneti fájl nem lett véglegesítve."
 
 #: crates/foundation/big-media-convert/src/filters.rs
-msgid "The media information or conversion settings are invalid."
-msgstr "A médiainformációk vagy az átalakítás beállításai érvénytelenek."
-
-#: crates/foundation/big-media-convert/src/filters.rs
 msgid ""
 "The selected noise reduction plugin is unavailable. Install it or turn noise "
 "reduction off."
 msgstr ""
 "A kiválasztott zajcsökkentő bővítmény nem érhető el. Telepítse, vagy "
 "kapcsolja ki a zajcsökkentést."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr "A médiainformációk vagy az átalakítás beállításai érvénytelenek."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Every segment must have a finite end time after its start."
@@ -7379,10 +7556,6 @@ msgid "Automatic works for most computers"
 msgstr "Az Automatikus a legtöbb számítógépen működik"
 
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Audio Output"
-msgstr "Hangkimenet"
-
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Takes effect after reopening the player"
 msgstr "A lejátszó újranyitása után lép érvénybe"
 
@@ -7402,10 +7575,6 @@ msgstr "A kezdet és a vég között legalább 0,1 másodpercnek kell lennie"
 #: crates/ui/media/big-player-ui/src/trim_bar.rs
 msgid "Edit Cut"
 msgstr "Vágás szerkesztése"
-
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Apply"
-msgstr "Alkalmaz"
 
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgid "Cut Range"
@@ -8129,12 +8298,6 @@ msgstr ""
 #~ msgstr ""
 #~ "A lejátszómotor nem indult el: {error}. Ellenőrizze a Beállítások → "
 #~ "Speciális → mpv beállítások részt, majd nyissa meg újra a lejátszót."
-
-#~ msgid "Start (seconds)"
-#~ msgstr "Kezdet (másodperc)"
-
-#~ msgid "End (seconds)"
-#~ msgstr "Vég (másodperc)"
 
 #~ msgid "Connection error; try again"
 #~ msgstr "Kapcsolódási hiba — próbálja újra"

@@ -1,7 +1,11 @@
 crates/big-audio-converter/src/layout.rs
+crates/big-audio-converter/src/player_bar.rs
+crates/big-audio-converter/src/preview.rs
 crates/big-audio-converter/src/queue.rs
 crates/big-audio-converter/src/queue_view.rs
+crates/big-audio-converter/src/segment_editor.rs
 crates/big-audio-converter/src/sidebar.rs
+crates/big-audio-converter/src/waveform.rs
 crates/big-audio-converter/src/window.rs
 crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml

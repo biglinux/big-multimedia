@@ -9,9 +9,15 @@ mod choices;
 mod file_information;
 mod inspection;
 mod layout;
+mod levels;
+mod player_bar;
+mod preview;
 mod queue;
 mod queue_view;
+mod segment_editor;
 mod sidebar;
+mod view;
+mod waveform;
 mod window;
 
 pub use app::run;

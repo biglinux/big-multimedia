@@ -81,6 +81,8 @@ pub fn run() -> glib::ExitCode {
             ("app.quit", "<Control>q"),
             ("win.add-files", "<Control>o"),
             ("win.convert", "<Control>Return"),
+            ("win.play-pause", "<Control>space"),
+            ("win.edit-segments", "<Control>e"),
         ] {
             app.set_accels_for_action(action, &[key]);
         }

@@ -14,6 +14,7 @@ path = "src/main.rs"
 
 [dependencies]
 adw.workspace = true
+big-audio-effects.workspace = true
 big-gtk-kit.workspace = true
 big-media-allocator.workspace = true
 big-media-app.workspace = true

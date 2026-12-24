@@ -6,14 +6,16 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_gtk_kit::alert::Alert;
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::abbreviate_home;
-use big_media_convert::{Cut, Format, Outcome};
+use big_media_convert::{Cut, Effects, Outcome, between};
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_engines::url::path_text;
+use big_media_runtime::audio_effects::present_equalizer;
 use big_media_runtime::settings::saving::after_writes;
 use big_media_widgets::time::duration_hms;
 use big_relm4_components::feedback::confirm::confirm_destructive;
@@ -24,9 +26,14 @@ use crate::batch::{self, Batch, News};
 use crate::choices::{Choices, ChoicesFile};
 use crate::inspection::{Answer, Inspection};
 use crate::layout::{Parts, add_actions, build};
+use crate::levels::{Levels, Reading};
+use crate::player_bar::BarEvent;
+use crate::preview::{self, Preview, Signal};
 use crate::queue::{Queue, QueueEntry, to_convert};
 use crate::queue_view::{Shared, actions};
+use crate::segment_editor::{self, Edited};
 use crate::sidebar::{Change, Event, Session};
+use crate::waveform::{self, Asked};
 
 /// The narrowest window: the sidebar over the queue.
 const LEAST_SIZE: (i32, i32) = (440, 480);
@@ -57,6 +64,22 @@ pub enum Input {
     Clear,
     /// A choice was made in the sidebar.
     Sidebar(Event),
+    /// Something was done on the player's panel.
+    Bar(BarEvent),
+    /// For [`Preview::handle`].
+    Preview(Signal),
+    /// The equalizer's gains, in dB.
+    Equalizer([f64; EQ_BAND_COUNT]),
+    /// The parts of the entry with this id.
+    Parts(u64, Vec<Cut>),
+    /// Take this part of the entry with this id away.
+    RemovePart(u64, Cut),
+    /// The file after the one heard plays next.
+    PlaysNext(bool),
+    /// The menu opens: name the outputs the sound can go to.
+    ListOutputs,
+    /// Send the sound to the output of this name.
+    Output(String),
     /// Ask for the folder to save in.
     ChooseFolder,
     /// Where to save; `None` is beside each source.
@@ -96,6 +119,10 @@ pub enum EntryAct {
     Describe,
     /// Ask before its file is deleted.
     Delete,
+    /// Show its waveform.
+    Show,
+    /// Hear it, or pause it.
+    Play,
 }
 
 /// What other threads tell the window.
@@ -103,6 +130,8 @@ pub enum EntryAct {
 pub enum Heard {
     /// A file of the queue was read.
     Inspected(Answer),
+    /// The waveform of the entry with this id.
+    Levels(u64, Reading),
     /// The conversion got further.
     Progress,
     /// The conversion is over.
@@ -133,6 +162,15 @@ pub struct Window {
     queue: Queue,
     inspection: Inspection,
     shared: Rc<Shared>,
+    /// The entry whose sound is drawn and heard.
+    active: Option<QueueEntry>,
+    levels: Levels,
+    preview: Preview,
+    /// Only what the marked parts leave is heard.
+    hears_parts: bool,
+    /// The source is heard without the changes.
+    hears_original: bool,
+    equalizer: glib::WeakRef<gtk::Window>,
     batch: Option<Batch>,
     /// Keeps the computer awake while it converts.
     inhibited: Option<u32>,
@@ -182,8 +220,10 @@ impl Component for Window {
         });
         let queue = Queue::default();
         add_actions(&root, &choices, sender.input_sender());
-        let parts = build(&root, &queue, &shared, sender.input_sender());
+        let parts = build(&root, &queue, &shared, &choices, sender.input_sender());
         let heard = sender.command_sender().clone();
+        let input = sender.input_sender().clone();
+        let preview = Preview::new(move |signal| _ = input.send(Input::Preview(signal)));
         let may_close = Rc::new(Cell::new(false));
         root.connect_close_request({
             let input = sender.input_sender().clone();
@@ -197,7 +237,7 @@ impl Component for Window {
             }
         });
 
-        let model = Self {
+        let mut model = Self {
             root,
             parts,
             choices,
@@ -209,6 +249,12 @@ impl Component for Window {
                 let _ = heard.send(Heard::Inspected(answer));
             }),
             shared,
+            active: None,
+            levels: Levels::default(),
+            preview,
+            hears_parts: false,
+            hears_original: false,
+            equalizer: glib::WeakRef::new(),
             batch: None,
             inhibited: None,
             follow_up: None,
@@ -223,6 +269,7 @@ impl Component for Window {
         }
         model.show_choices();
         model.show_queue();
+        model.show_active();
         ComponentParts { model, widgets: () }
     }
 
@@ -246,7 +293,10 @@ impl Component for Window {
             Input::Move(entry, target) if self.batch.is_none() => {
                 self.queue.move_to(&entry, &target);
             }
-            Input::Move(..) => {}
+            Input::Equalizer(gains) if self.batch.is_none() => {
+                self.choose(|choices| choices.equalizer = gains);
+            }
+            Input::Move(..) | Input::Equalizer(_) => {}
             Input::AskToClear if self.queue.has_cuts() => self.ask(
                 &i18n("Clear Queue"),
                 &i18n("Remove the queue entries and their edits? Source files will not be deleted."),
@@ -257,12 +307,24 @@ impl Component for Window {
             Input::Clear | Input::AskToClear => {
                 if self.batch.is_none() {
                     self.inspection.clear();
-                    self.queue.clear();
+                    self.take_out(Queue::clear, &sender);
                     self.queue_changed();
                 }
             }
             Input::Sidebar(Event::Card(event)) => self.parts.sidebar.handle(event),
             Input::Sidebar(Event::Change(change)) => self.change(change),
+            Input::Bar(event) => self.act_on_bar(event, &sender),
+            Input::Preview(signal) => self.hear(signal, &sender),
+            Input::Parts(id, cuts) => self.set_parts(id, |marked| *marked = cuts),
+            Input::RemovePart(id, cut) => {
+                self.set_parts(id, |marked| marked.retain(|other| *other != cut));
+            }
+            Input::PlaysNext(plays) => {
+                self.choices.plays_next = plays;
+                self.save();
+            }
+            Input::ListOutputs => self.list_outputs(),
+            Input::Output(name) => self.preview.set_output(name),
             Input::ChooseFolder => self.choose_folder(&sender),
             Input::Folder(folder) => {
                 self.choices.folder = folder;
@@ -321,7 +383,7 @@ impl Component for Window {
         }
     }
 
-    fn update_cmd(&mut self, heard: Heard, _: ComponentSender<Self>, _: &Self::Root) {
+    fn update_cmd(&mut self, heard: Heard, sender: ComponentSender<Self>, _: &Self::Root) {
         match heard {
             Heard::Inspected((id, Ok(tracks))) => {
                 let before = self.queue.len();
@@ -330,13 +392,16 @@ impl Component for Window {
                     self.show_choices();
                 }
                 self.show_queue();
+                self.activate_first(&sender);
             }
+            Heard::Levels(id, reading) => self.show_levels(id, reading),
             Heard::Inspected((id, Err(error))) => {
                 if let Some(entry) = self.queue.refused(id) {
                     let name = entry.state().title().to_owned();
                     self.refuse(name, error.to_string());
                     self.show_choices();
                     self.show_queue();
+                    self.activate_first(&sender);
                 }
             }
             Heard::Progress => {
@@ -347,9 +412,9 @@ impl Component for Window {
                     self.show_summary();
                 }
             }
-            Heard::Finished(outcomes) => self.finish(outcomes),
+            Heard::Finished(outcomes) => self.finish(outcomes, &sender),
             Heard::Deleted(path, Ok(())) => {
-                self.queue.remove_file(&path);
+                self.take_out(|queue| queue.remove_file(&path), &sender);
                 self.queue_changed();
             }
             Heard::Deleted(_, Err(problem)) => {
@@ -519,8 +584,14 @@ impl Window {
             return;
         };
         match act {
+            EntryAct::Show => self.activate(Some(entry), sender),
+            EntryAct::Play if self.active.as_ref() == Some(&entry) => self.play_or_pause(),
+            EntryAct::Play => {
+                self.activate(Some(entry), sender);
+                self.play();
+            }
             EntryAct::Remove => {
-                self.queue.remove(&entry);
+                self.take_out(|queue| _ = queue.remove(&entry), sender);
                 self.queue_changed();
             }
             EntryAct::ShowSource => reveal_in_file_manager(&entry.state().path),
@@ -626,11 +697,14 @@ impl Window {
             skips_trash: self.choices.skips_trash,
             window_size: self.choices.window_size,
             is_maximized: self.choices.is_maximized,
+            waveform_height: self.choices.waveform_height,
+            plays_next: self.choices.plays_next,
             ..Choices::default()
         };
         self.removes_cuts = false;
         self.joins_files = false;
         self.is_handed_over = false;
+        self.close_equalizer();
         self.save();
         self.show_choices();
     }
@@ -675,7 +749,7 @@ impl Window {
         }
     }
 
-    fn finish(&mut self, outcomes: Vec<Outcome>) {
+    fn finish(&mut self, outcomes: Vec<Outcome>, sender: &ComponentSender<Self>) {
         let Some(batch) = self.batch.take() else {
             return;
         };
@@ -684,6 +758,7 @@ impl Window {
         }
         let mut unfinished = Vec::new();
         let mut output = None;
+        let mut gone = Vec::new();
         let count = outcomes.len();
         for (entry, outcome) in batch.entries.iter().zip(outcomes) {
             let mut is_gone = false;
@@ -699,7 +774,7 @@ impl Window {
             }
             if is_gone {
                 // Nothing is left to convert again.
-                self.queue.remove(entry);
+                gone.push(entry.clone());
             } else {
                 entry.update(|state| {
                     state.progress = None;
@@ -707,6 +782,12 @@ impl Window {
                 });
             }
         }
+        let remove_all = |queue: &mut Queue| {
+            for entry in &gone {
+                queue.remove(entry);
+            }
+        };
+        self.take_out(remove_all, sender);
         if self.closes_when_done {
             self.close();
             return;
@@ -750,7 +831,13 @@ impl Window {
     }
 
     fn close(&mut self) {
+        self.preview.close_file();
+        self.levels.stop();
         self.choices.is_maximized = self.root.is_maximized();
+        let waveform = &self.parts.panel.waveform_frame;
+        if waveform.is_mapped() {
+            self.choices.waveform_height = waveform.height();
+        }
         if !self.choices.is_maximized {
             self.choices.window_size = (self.root.width(), self.root.height());
         }
@@ -797,14 +884,20 @@ impl Window {
         self.show_queue();
     }
 
-    fn show_choices(&self) {
+    fn show_choices(&mut self) {
         let choices = self.applied();
         self.parts.sidebar.show(&choices, self.session());
-        let count = if choices.format == Format::Original {
-            0
-        } else {
-            usize::from(choices.standard_volume) + usize::from(choices.compressor > 0)
-        };
+        self.show_heard(&choices);
+        let effects = choices.effects();
+        let count = [
+            effects.standard_volume,
+            effects.compressor.is_some(),
+            effects.noise.is_some(),
+            effects.equalizer != Effects::NONE.equalizer,
+            effects.volume != 1.0,
+            effects.speed != 1.0,
+        ];
+        let count = count.into_iter().filter(|is_applied| *is_applied).count();
         let adjustments = ni18n("{count} adjustment", "{count} adjustments", count as u64)
             .replace("{count}", &count.to_string());
         self.parts.adjustments.set_label(&adjustments);
@@ -855,7 +948,9 @@ impl Window {
         self.shared.is_converting.set(is_converting);
         if is_converting {
             self.parts.sidebar.close();
+            self.close_equalizer();
         }
+        self.parts.panel.set_editable(!is_converting);
         self.parts.sidebar.widget().set_sensitive(!is_converting);
         self.parts.destination.set_sensitive(!is_converting);
         for name in [
@@ -863,6 +958,7 @@ impl Window {
             "reset-settings",
             actions::REMOVE,
             actions::DELETE,
+            "edit-segments",
         ] {
             self.enable(name, !is_converting);
         }
@@ -939,6 +1035,341 @@ impl Window {
         }
         label.set_label(&parts.join(" · "));
         label.set_visible(count > 1);
+    }
+}
+
+/// What is drawn and heard.
+impl Window {
+    /// Show the first file of the queue when none shows yet.
+    fn activate_first(&mut self, sender: &ComponentSender<Self>) {
+        if self.active.is_none() {
+            // Files are read side by side: the first one may be late.
+            let is_pending = self.queue.is_pending();
+            let first = self
+                .queue
+                .iter()
+                .find(|entry| is_pending || entry.state().sound.is_some());
+            self.activate(first, sender);
+        }
+    }
+
+    /// Draw and hear `entry` in place of the one before; what plays goes on
+    /// with it.
+    fn activate(&mut self, entry: Option<QueueEntry>, sender: &ComponentSender<Self>) {
+        // A file still being read has no sound to show.
+        let entry = entry.filter(|entry| entry.state().sound.is_some());
+        if entry == self.active {
+            return;
+        }
+        let was_playing = self.preview.is_playing();
+        if let Some(before) = &self.active {
+            before.update(|state| {
+                state.is_active = false;
+                state.is_playing = false;
+            });
+        }
+        self.active = entry;
+        self.show_active();
+        let source = self.active.as_ref().and_then(|entry| {
+            let state = entry.state();
+            Some((state.path.clone(), state.sound.clone()?))
+        });
+        if let (Some(entry), Some((path, track))) = (&self.active, source) {
+            self.preview.open(Some((path.clone(), track.stream)));
+            let id = entry.id();
+            let heard = sender.command_sender().clone();
+            self.levels.read(path, track, move |reading| {
+                let _ = heard.send(Heard::Levels(id, reading));
+            });
+            entry.update(|state| state.is_active = true);
+        } else {
+            self.preview.open(None);
+            self.levels.stop();
+        }
+        self.show_choices();
+        if was_playing && self.active.is_some() {
+            self.play();
+        } else {
+            self.show_playing();
+        }
+    }
+
+    /// Put the active sound in the panel, from its beginning.
+    fn show_active(&mut self) {
+        let panel = &self.parts.panel;
+        panel.widget.set_visible(self.active.is_some());
+        self.enable("play-pause", self.active.is_some());
+        self.enable("edit-segments", self.active.is_some());
+        if let Some(entry) = &self.active {
+            let state = entry.state();
+            panel.waveform.open(state.seconds, &state.cuts);
+            panel.set_seconds(state.seconds);
+            panel.set_position(0.0, false);
+        }
+    }
+
+    /// Take entries out with `remove`; when the active one is among them, the
+    /// nearest one left takes its place.
+    fn take_out(&mut self, remove: impl FnOnce(&mut Queue), sender: &ComponentSender<Self>) {
+        let Some(active) = self.active.clone() else {
+            remove(&mut self.queue);
+            return;
+        };
+        let before: Vec<_> = self.queue.iter().collect();
+        remove(&mut self.queue);
+        if self.queue.contains(&active) {
+            return;
+        }
+        let place = before.iter().position(|entry| *entry == active);
+        let (ahead, after) = before.split_at(place.unwrap_or(0));
+        let nearest = after
+            .iter()
+            .chain(ahead.iter().rev())
+            .find(|entry| entry.state().sound.is_some() && self.queue.contains(entry));
+        self.activate(nearest.cloned(), sender);
+    }
+
+    fn show_levels(&mut self, id: u64, reading: Reading) {
+        if self.active.as_ref().is_none_or(|entry| entry.id() != id) {
+            return;
+        }
+        let panel = &self.parts.panel;
+        match reading {
+            Ok((peaks, _)) => {
+                panel.waveform.set_levels(waveform::Levels::Read(peaks));
+                panel.set_seconds(panel.waveform.seconds());
+            }
+            Err(error) => {
+                log::warn!("the waveform could not be read: {error}");
+                panel.waveform.set_levels(waveform::Levels::Failed);
+            }
+        }
+    }
+
+    /// Bring what is heard and the panel to `choices`.
+    fn show_heard(&mut self, choices: &Choices) {
+        let mut parts = match &self.active {
+            Some(entry) => entry.state().cuts.clone(),
+            None => Vec::new(),
+        };
+        let panel = &self.parts.panel;
+        panel.waveform.set_cuts(&parts);
+        panel.waveform.set_removes(self.removes_cuts);
+        panel.show(choices, !parts.is_empty(), self.hears_original);
+        panel.set_has_neighbors(self.queue.len() > 1);
+        self.hears_parts &= !parts.is_empty();
+        if !self.hears_parts {
+            parts.clear();
+        } else if self.removes_cuts || !choices.in_marked_order {
+            parts.sort_by(|one, other| one.start.total_cmp(&other.start));
+            if self.removes_cuts {
+                parts = between(&parts, panel.waveform.seconds());
+            }
+        }
+        self.preview.set_parts(parts);
+        let effects = if self.hears_original {
+            Effects::NONE
+        } else {
+            choices.effects()
+        };
+        if let Err(error) = self.preview.set_effects(&effects)
+            && self.preview.is_playing()
+        {
+            self.toast(&error.to_string());
+        }
+    }
+
+    fn play_or_pause(&mut self) {
+        if self.preview.is_playing() {
+            self.preview.pause();
+            self.show_playing();
+        } else {
+            self.play();
+        }
+    }
+
+    fn play(&mut self) {
+        if let Err(problem) = self.preview.play() {
+            self.toast(&problem);
+        }
+        self.show_playing();
+    }
+
+    fn show_playing(&self) {
+        let is_playing = self.preview.is_playing();
+        self.parts.panel.set_playing(is_playing);
+        self.parts
+            .panel
+            .set_position(self.preview.position(), is_playing);
+        if let Some(entry) = &self.active
+            && entry.state().is_playing != is_playing
+        {
+            entry.update(|state| state.is_playing = is_playing);
+        }
+    }
+
+    fn hear(&mut self, signal: Signal, sender: &ComponentSender<Self>) {
+        match self.preview.handle(signal) {
+            None => {}
+            Some(preview::News::Position(position)) => {
+                self.parts.panel.set_position(position, true);
+            }
+            Some(preview::News::PartsEnded) => self.show_playing(),
+            Some(preview::News::Ended) => {
+                self.show_playing();
+                if self.choices.plays_next {
+                    self.play_neighbor(1, false, sender);
+                }
+            }
+            Some(preview::News::Failed(problem)) => {
+                self.show_playing();
+                self.toast(&problem);
+            }
+        }
+    }
+
+    fn play_neighbor(&mut self, step: i64, wraps: bool, sender: &ComponentSender<Self>) {
+        let neighbor = self
+            .active
+            .as_ref()
+            .and_then(|active| self.queue.neighbor(active, step, wraps));
+        if neighbor.is_some() {
+            self.activate(neighbor, sender);
+            self.play();
+        }
+    }
+
+    fn act_on_bar(&mut self, event: BarEvent, sender: &ComponentSender<Self>) {
+        let is_converting = self.batch.is_some();
+        match event {
+            BarEvent::PlayPause => self.play_or_pause(),
+            BarEvent::Previous => self.play_neighbor(-1, true, sender),
+            BarEvent::Next => self.play_neighbor(1, true, sender),
+            BarEvent::PartsOnly(only) => {
+                self.hears_parts = only;
+                self.show_choices();
+            }
+            BarEvent::Original(is_original) => {
+                self.hears_original = is_original;
+                self.show_choices();
+            }
+            BarEvent::Waveform(asked) => self.act_on_waveform(asked, sender),
+            // What converts was decided when it began.
+            _ if is_converting => {}
+            BarEvent::EditParts => self.edit_parts(sender),
+            BarEvent::Equalizer => {
+                let input = sender.input_sender().clone();
+                let window = present_equalizer(&self.root, self.choices.equalizer, move |gains| {
+                    let _ = input.send(Input::Equalizer(gains));
+                });
+                if let Some(window) = window {
+                    self.equalizer.set(Some(&window));
+                }
+            }
+            BarEvent::Volume(volume) => self.choose(|choices| choices.volume = volume),
+            BarEvent::Speed(speed) => self.choose(|choices| choices.speed = speed),
+            BarEvent::NoiseStrength(strength) => {
+                self.choose(|choices| choices.noise_strength = strength);
+            }
+            BarEvent::Noise(model) => self.choose(|choices| choices.noise_model = model),
+            BarEvent::VoiceOnly(level) => self.choose(|choices| choices.voice_only = level),
+        }
+    }
+
+    /// Change what is saved, and hear it.
+    fn choose(&mut self, change: impl FnOnce(&mut Choices)) {
+        let before = self.choices.clone();
+        change(&mut self.choices);
+        if self.choices != before {
+            self.save();
+            self.show_choices();
+        }
+    }
+
+    fn act_on_waveform(&mut self, asked: Asked, sender: &ComponentSender<Self>) {
+        let Some(entry) = &self.active else {
+            return;
+        };
+        let id = entry.id();
+        match asked {
+            Asked::Seek(position) => {
+                let position = self.preview.seek(position);
+                let is_playing = self.preview.is_playing();
+                self.parts.panel.set_position(position, is_playing);
+            }
+            Asked::Mark(cuts) => self.set_parts(id, |marked| *marked = cuts),
+            Asked::Remove(index) => {
+                let Some(cut) = entry.state().cuts.get(index).copied() else {
+                    return;
+                };
+                let body = i18n("Delete segment {number}?");
+                self.ask(
+                    &i18n("Delete Segment"),
+                    &body.replace("{number}", &(index + 1).to_string()),
+                    &i18n("Delete"),
+                    Input::RemovePart(id, cut),
+                    sender,
+                );
+            }
+            Asked::Zoomed(zoom) => self.parts.panel.set_zoom(zoom),
+        }
+    }
+
+    /// Change the parts of the entry `id`, which may not be the active one any
+    /// more.
+    fn set_parts(&mut self, id: u64, change: impl FnOnce(&mut Vec<Cut>)) {
+        let entry = self.queue.iter().find(|entry| entry.id() == id);
+        if let Some(entry) = entry.filter(|_| self.batch.is_none()) {
+            entry.update(|state| change(&mut state.cuts));
+        }
+        self.show_choices();
+    }
+
+    fn edit_parts(&self, sender: &ComponentSender<Self>) {
+        let Some(entry) = &self.active else {
+            return;
+        };
+        let id = entry.id();
+        let edited = Edited {
+            seconds: self.parts.panel.waveform.seconds(),
+            position: self.preview.position(),
+            cuts: &entry.state().cuts,
+        };
+        let input = sender.input_sender().clone();
+        let listen = move |position| {
+            let _ = input.send(Input::Bar(BarEvent::Waveform(Asked::Seek(position))));
+        };
+        let input = sender.input_sender().clone();
+        let apply = move |cuts| _ = input.send(Input::Parts(id, cuts));
+        segment_editor::present(&self.root, &edited, listen, apply);
+    }
+
+    fn close_equalizer(&self) {
+        if let Some(window) = self.equalizer.upgrade() {
+            window.close();
+        }
+    }
+
+    fn list_outputs(&mut self) {
+        let outputs = match self.preview.outputs() {
+            Ok(outputs) => outputs,
+            Err(problem) => {
+                log::warn!("the audio outputs are not known: {problem}");
+                return;
+            }
+        };
+        let menu = &self.parts.outputs;
+        menu.remove_all();
+        for (name, description) in outputs {
+            let label = if name == "auto" {
+                i18n("System default")
+            } else {
+                description
+            };
+            let item = gio::MenuItem::new(Some(&label), None);
+            item.set_action_and_target_value(Some("win.audio-output"), Some(&name.to_variant()));
+            menu.append_item(&item);
+        }
     }
 }
 
@@ -1103,5 +1534,148 @@ mod tests {
             .emit_clicked();
         wait(&window, "close", |_| !root.is_visible());
         assert_eq!(names(folder.path()), ["song.flac"]);
+    }
+
+    /// Without sound: mpv counts the time as if it played.
+    fn silence(window: &Controller<Window>) {
+        window.emit(Input::Output("null/".to_owned()));
+    }
+
+    fn drawn(window: &Window) -> bool {
+        let seconds = window.parts.panel.waveform.seconds();
+        window.active.is_some() && (seconds - 3.0).abs() < 0.1
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn the_file_after_the_one_heard_plays_next() {
+        let folder = tempfile::tempdir().expect("folder");
+        let songs = ["a.wav", "b.wav"].map(|name| folder.path().join(name));
+        for song in &songs {
+            tone(song, 3);
+        }
+        let window = open_window();
+        silence(&window);
+        open(&window, &[&songs[0], &songs[1]], None);
+        wait(&window, "waveform", drawn);
+        let entries: Vec<_> = window.model().queue.iter().collect();
+        assert_eq!(window.model().active.as_ref(), Some(&entries[0]));
+        // Most of the first one is passed over.
+        window.emit(Input::Bar(BarEvent::Waveform(Asked::Seek(2.5))));
+        WidgetExt::activate_action(window.widget(), "win.play-pause", None).expect("play");
+        wait(&window, "second file", |window| {
+            window.active.as_ref() == Some(&entries[1]) && window.preview.position() > 0.0
+        });
+        assert!(entries[1].state().is_playing && !entries[0].state().is_playing);
+        // The end of the queue is the end.
+        window.emit(Input::Bar(BarEvent::Waveform(Asked::Seek(2.5))));
+        wait(&window, "end", |window| !window.preview.is_playing());
+        assert!(!entries[1].state().is_playing);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn only_the_marked_parts_are_heard() {
+        let folder = tempfile::tempdir().expect("folder");
+        let song = folder.path().join("song.wav");
+        tone(&song, 3);
+        let window = open_window();
+        silence(&window);
+        let cuts = [(1.0, 1.4), (2.0, 2.4)].map(|(start, stop)| Cut { start, stop });
+        open(&window, &[&song], Some((cuts.to_vec(), false)));
+        wait(&window, "waveform", drawn);
+        window.emit(Input::Bar(BarEvent::PartsOnly(true)));
+        window.emit(Input::Bar(BarEvent::PlayPause));
+        let heard = std::cell::RefCell::new(Vec::new());
+        wait(&window, "end", |window| {
+            let position = window.preview.position();
+            if window.preview.is_playing() {
+                heard.borrow_mut().push(position);
+            }
+            !heard.borrow().is_empty() && !window.preview.is_playing()
+        });
+        let heard = heard.into_inner();
+        let is_in =
+            |cut: &Cut, position: &f64| (cut.start - 0.05..cut.stop + 0.15).contains(position);
+        for cut in &cuts {
+            assert!(heard.iter().any(|position| is_in(cut, position)));
+        }
+        let is_marked = |position: &f64| cuts.iter().any(|cut| is_in(cut, position));
+        assert!(heard.iter().all(is_marked), "{heard:?}");
+        assert_eq!(window.model().preview.position(), 1.0);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn what_the_panel_changes_is_heard_saved_and_reset() {
+        let folder = tempfile::tempdir().expect("folder");
+        let song = folder.path().join("song.wav");
+        tone(&song, 3);
+        let window = open_window();
+        silence(&window);
+        open(&window, &[&song], None);
+        wait(&window, "waveform", drawn);
+        window.emit(Input::Bar(BarEvent::PlayPause));
+        window.emit(Input::Bar(BarEvent::Volume(2.0)));
+        window.emit(Input::Bar(BarEvent::Speed(0.5)));
+        wait(&window, "speed", |window| window.choices.speed == 0.5);
+        let started = Instant::now();
+        wait(&window, "position", |window| {
+            window.preview.position() > 0.5
+        });
+        // Half a second of the song takes twice as long.
+        assert!(started.elapsed() > Duration::from_millis(700));
+        assert_eq!(window.model().choices.volume, 2.0);
+        window.emit(Input::Reset);
+        wait(&window, "reset", |window| window.choices.speed == 1.0);
+        assert_eq!(window.model().choices.volume, 1.0);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn taking_the_heard_file_out_shows_its_neighbor() {
+        let folder = tempfile::tempdir().expect("folder");
+        let songs = ["a.wav", "b.wav"].map(|name| folder.path().join(name));
+        for song in &songs {
+            tone(song, 3);
+        }
+        let window = open_window();
+        open(&window, &[&songs[0], &songs[1]], None);
+        wait(&window, "waveform", drawn);
+        let entries: Vec<_> = window.model().queue.iter().collect();
+        window.emit(Input::Entry(EntryAct::Show, entries[1].id()));
+        window.emit(Input::Entry(EntryAct::Remove, entries[1].id()));
+        wait(&window, "removal", |window| window.queue.len() == 1);
+        assert_eq!(window.model().active.as_ref(), Some(&entries[0]));
+        window.emit(Input::Clear);
+        wait(&window, "nothing", |window| window.active.is_none());
+        assert!(!window.model().parts.panel.widget.is_visible());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn parts_are_marked_and_taken_away() {
+        let folder = tempfile::tempdir().expect("folder");
+        let song = folder.path().join("song.wav");
+        tone(&song, 3);
+        let window = open_window();
+        open(&window, &[&song], None);
+        wait(&window, "waveform", drawn);
+        let cuts = [(0.5, 1.0), (2.0, 2.5)].map(|(start, stop)| Cut { start, stop });
+        let marked = Asked::Mark(cuts.to_vec());
+        window.emit(Input::Bar(BarEvent::Waveform(marked)));
+        window.emit(Input::Bar(BarEvent::Waveform(Asked::Remove(0))));
+        wait(&window, "question", |window| {
+            window.root.visible_dialog().is_some()
+        });
+        let entry = window.model().active.clone().expect("entry");
+        assert_eq!(entry.state().cuts, cuts);
+        let question = window.widget().visible_dialog().expect("question");
+        descendants(&question)
+            .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
+            .find(|button| button.label().as_deref() == Some("Delete"))
+            .expect("button")
+            .emit_clicked();
+        wait(&window, "removal", |_| entry.state().cuts == cuts[1..]);
     }
 }

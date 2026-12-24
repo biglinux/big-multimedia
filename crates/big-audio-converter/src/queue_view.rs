@@ -27,6 +27,10 @@ pub mod actions {
     pub const DESCRIBE: &str = "describe-entry";
     /// Move the file to the Trash, or delete it.
     pub const DELETE: &str = "delete-entry";
+    /// Show its waveform.
+    pub const SHOW: &str = "show-entry";
+    /// Hear it, or pause.
+    pub const PLAY: &str = "play-entry";
 }
 
 /// What the rows follow besides their entries.
@@ -48,7 +52,6 @@ pub fn queue_list(queue: &Queue, shared: &Rc<Shared>) -> gtk::ListView {
         move |_, item| {
             if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
                 item.set_child(Some(&QueueRow::new(&shared)));
-                item.set_activatable(false);
             }
         }
     });
@@ -73,7 +76,15 @@ pub fn queue_list(queue: &Queue, shared: &Rc<Shared>) -> gtk::ListView {
         .model(&gtk::NoSelection::new(Some(queue.model().clone())))
         .factory(&factory)
         .css_classes(["conversion-queue"])
+        .single_click_activate(true)
         .build();
+    list.connect_activate(|list, position| {
+        let entry = list.model().and_then(|model| model.item(position));
+        if let Some(entry) = entry.and_downcast::<QueueEntry>() {
+            let name = format!("win.{}", actions::SHOW);
+            let _ = list.activate_action(&name, Some(&entry.id().to_variant()));
+        }
+    });
     list.update_property(&[gtk::accessible::Property::Label(&i18n("Files to convert"))]);
     let keys = gtk::EventControllerKey::new();
     // The list takes the arrow keys for itself.
@@ -192,6 +203,7 @@ struct Parts {
     told: gtk::MenuButton,
     output: gtk::Button,
     delete: gtk::Button,
+    play: gtk::Button,
     /// The buttons that act on the entry.
     acting: Vec<gtk::Button>,
 }
@@ -222,6 +234,12 @@ impl QueueRow {
             "edit-delete-symbolic",
             &i18n("Remove from queue"),
             actions::REMOVE,
+            &["flat", "image-button"],
+        );
+        let play = acting(
+            "media-playback-start-symbolic",
+            &i18n("Play this file"),
+            actions::PLAY,
             &["flat", "image-button"],
         );
         let text = gtk::Box::builder()
@@ -292,6 +310,7 @@ impl QueueRow {
         }
         for part in [
             remove.upcast_ref::<gtk::Widget>(),
+            play.upcast_ref(),
             text.upcast_ref(),
             progress.upcast_ref(),
             done.upcast_ref(),
@@ -301,7 +320,14 @@ impl QueueRow {
         ] {
             row.append(part);
         }
-        let acting = vec![remove, source, describe, delete.clone(), output.clone()];
+        let acting = vec![
+            remove,
+            play.clone(),
+            source,
+            describe,
+            delete.clone(),
+            output.clone(),
+        ];
         let _ = row.imp().parts.set(Parts {
             title,
             subtitle,
@@ -310,6 +336,7 @@ impl QueueRow {
             told,
             output,
             delete,
+            play,
             acting,
         });
         let _ = row.imp().shared.set(Rc::clone(shared));
@@ -353,6 +380,21 @@ impl QueueRow {
         };
         parts.title.set_label(state.title());
         parts.subtitle.set_label(&state.subtitle());
+        if state.is_active {
+            self.add_css_class("active-entry");
+        } else {
+            self.remove_css_class("active-entry");
+        }
+        parts.play.set_sensitive(state.sound.is_some());
+        let (icon, name) = if state.is_playing {
+            ("media-playback-pause-symbolic", i18n("Pause"))
+        } else {
+            ("media-playback-start-symbolic", i18n("Play this file"))
+        };
+        if parts.play.icon_name().as_deref() != Some(icon) {
+            parts.play.set_icon_name(icon);
+            name_control(&parts.play, &name);
+        }
         parts.progress.set_visible(state.progress.is_some());
         if let Some(progress) = state.progress {
             parts.progress.set_fraction(progress);

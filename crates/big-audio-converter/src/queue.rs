@@ -26,8 +26,12 @@ pub struct EntryState {
     pub cuts: Vec<Cut>,
     /// In seconds; 0 when unknown.
     pub seconds: f64,
-    /// Nothing is known of the file yet.
-    pub is_inspected: bool,
+    /// What the file says of its sound; `None` until it was read.
+    pub sound: Option<AudioTrack>,
+    /// Its sound is the one drawn and heard.
+    pub is_active: bool,
+    /// It is being heard.
+    pub is_playing: bool,
     /// How far its conversion got, while one runs.
     pub progress: Option<f64>,
     /// What the last conversion made of it.
@@ -124,7 +128,7 @@ impl EntryState {
     /// "0:06 · WAV · 48 kHz · Portuguese · 2 segments".
     #[must_use]
     pub fn subtitle(&self) -> String {
-        if !self.is_inspected {
+        if self.sound.is_none() {
             return i18n("Inspecting audio…");
         }
         let mut length = duration_hms(self.seconds);
@@ -141,7 +145,6 @@ impl EntryState {
     }
 
     fn learn(&mut self, track: &AudioTrack) {
-        self.is_inspected = true;
         self.seconds = track.seconds.unwrap_or(0.0);
         // A track is told apart by its codec, a file by the type it was saved as.
         let kind = match extension(&self.path) {
@@ -152,6 +155,7 @@ impl EntryState {
         let mut parts = vec![kind, format!("{rate} kHz")];
         parts.extend(language_name(&track.language));
         self.kind = parts.join(" · ");
+        self.sound = Some(track.clone());
     }
 
     fn entry(&self) -> Entry {
@@ -356,6 +360,32 @@ impl Queue {
         self.iter()
             .filter(|entry| entry.state().path == path)
             .collect()
+    }
+
+    /// Whether `entry` is still here.
+    #[must_use]
+    pub fn contains(&self, entry: &QueueEntry) -> bool {
+        self.entries.find(entry).is_some()
+    }
+
+    /// The nearest entry `step` places after `entry`, or before it when
+    /// negative, that can be heard; `wraps` goes on from the other end.
+    #[must_use]
+    pub fn neighbor(&self, entry: &QueueEntry, step: i64, wraps: bool) -> Option<QueueEntry> {
+        let count = i64::from(self.entries.n_items());
+        let mut position = i64::from(self.entries.find(entry)?);
+        for _ in 1..count {
+            position += step;
+            if wraps {
+                position = position.rem_euclid(count);
+            }
+            let position = u32::try_from(position).ok()?;
+            let found = self.entries.item(position).and_downcast::<QueueEntry>()?;
+            if found.state().sound.is_some() {
+                return Some(found);
+            }
+        }
+        None
     }
 
     /// Whether some entry has marked parts.

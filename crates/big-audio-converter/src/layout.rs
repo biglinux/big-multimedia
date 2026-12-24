@@ -1,5 +1,6 @@
 //! The widgets of the window, and what each one asks for.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -12,6 +13,7 @@ use big_relm4_components::layout::window_handle::header_bar;
 use gtk::{gdk, gio, glib};
 
 use crate::choices::Choices;
+use crate::player_bar::{BarEvent, LEAST_WAVEFORM, PlayerPanel};
 use crate::queue::Queue;
 use crate::queue_view::{Shared, actions, queue_list};
 use crate::sidebar::Sidebar;
@@ -34,6 +36,9 @@ pub struct Parts {
     pub folder_name: adw::ButtonContent,
     pub removes_originals: gtk::Switch,
     pub removal: gtk::Box,
+    pub panel: PlayerPanel,
+    /// The outputs the sound can go to, listed when the menu opens.
+    pub outputs: gio::Menu,
 }
 
 /// The actions of the window, for its buttons, menu and keys.
@@ -57,14 +62,27 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
             })
             .build()
     };
-    let skips_trash = gio::ActionEntry::builder("skip-trash")
-        .state(choices.skips_trash.to_variant())
+    let switch = |name: &str, is_on: bool, act: fn(bool) -> Input| {
+        let input = input.clone();
+        gio::ActionEntry::builder(name)
+            .state(is_on.to_variant())
+            .change_state(move |_: &adw::ApplicationWindow, action, state| {
+                if let Some(state) = state {
+                    action.set_state(state);
+                    let _ = input.send(act(state.get().unwrap_or(false)));
+                }
+            })
+            .build()
+    };
+    let output = gio::ActionEntry::builder("audio-output")
+        .parameter_type(Some(glib::VariantTy::STRING))
+        .state("auto".to_variant())
         .change_state({
             let input = input.clone();
             move |_: &adw::ApplicationWindow, action, state| {
                 if let Some(state) = state {
                     action.set_state(state);
-                    let _ = input.send(Input::SkipsTrash(state.get().unwrap_or(false)));
+                    let _ = input.send(Input::Output(state.get().unwrap_or_default()));
                 }
             }
         })
@@ -80,7 +98,13 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         on_entry(actions::SHOW_OUTPUT, EntryAct::ShowOutput),
         on_entry(actions::DESCRIBE, EntryAct::Describe),
         on_entry(actions::DELETE, EntryAct::Delete),
-        skips_trash,
+        on_entry(actions::SHOW, EntryAct::Show),
+        on_entry(actions::PLAY, EntryAct::Play),
+        simple("play-pause", || Input::Bar(BarEvent::PlayPause)),
+        simple("edit-segments", || Input::Bar(BarEvent::EditParts)),
+        switch("skip-trash", choices.skips_trash, Input::SkipsTrash),
+        switch("play-next", choices.plays_next, Input::PlaysNext),
+        output,
     ]);
 }
 
@@ -89,6 +113,7 @@ pub fn build(
     root: &adw::ApplicationWindow,
     queue: &Queue,
     shared: &Rc<Shared>,
+    choices: &Choices,
     input: &relm4::Sender<Input>,
 ) -> Parts {
     // The cards and what is dragged in show over the whole window.
@@ -113,7 +138,8 @@ pub fn build(
     ));
     split.set_sidebar(Some(&options));
 
-    let header = queue_header(&split);
+    let outputs = gio::Menu::new();
+    let header = queue_header(&split, &outputs, input);
     let banner = plain_banner();
     banner.connect_button_clicked({
         let input = input.clone();
@@ -149,7 +175,14 @@ pub fn build(
     content.add_bottom_bar(&place.bar);
     split.set_content(Some(&content));
 
-    layer.set_child(Some(&split));
+    let panel = PlayerPanel::new(choices, {
+        let input = input.clone();
+        move |event| _ = input.send(Input::Bar(event))
+    });
+    // Over the queue, where it covers no control of the player.
+    let toasts = adw::ToastOverlay::new();
+    toasts.set_child(Some(&split));
+    layer.set_child(Some(&panes(&toasts, &panel, choices.waveform_height)));
     let drop = adw::StatusPage::builder()
         .icon_name("list-add-symbolic")
         .title(i18n("Drop to Add"))
@@ -159,11 +192,9 @@ pub fn build(
         .build();
     layer.add_overlay(&drop);
     take_drops(root, &drop, shared, input);
-    let toasts = adw::ToastOverlay::new();
-    toasts.set_child(Some(&layer));
-    root.set_content(Some(&toasts));
+    root.set_content(Some(&layer));
 
-    add_breakpoints(root, &split, &header);
+    add_breakpoints(root, &split, &header, &panel.layout);
     Parts {
         toasts,
         sidebar,
@@ -180,7 +211,37 @@ pub fn build(
         folder_name: place.folder_name,
         removes_originals: place.removes_originals,
         removal: place.removal,
+        panel,
+        outputs,
     }
+}
+
+/// The queue over the panel, whose waveform is `height` pixels high when it
+/// first shows and then as high as the person makes it.
+fn panes(queue: &adw::ToastOverlay, panel: &PlayerPanel, height: i32) -> gtk::Paned {
+    let panes = gtk::Paned::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .start_child(queue)
+        .end_child(&panel.widget)
+        .shrink_start_child(false)
+        .shrink_end_child(false)
+        .resize_end_child(false)
+        .build();
+    // Known once the panel has its place: the farthest the handle goes leaves
+    // the waveform at its least height.
+    let first = Cell::new(true);
+    let widget = panel.widget.downgrade();
+    panes.connect_max_position_notify(move |panes| {
+        let is_shown = widget.upgrade().is_some_and(|widget| widget.is_visible());
+        if is_shown && panes.max_position() < i32::MAX && first.replace(false) {
+            let panes = panes.clone();
+            // Not while it takes its size.
+            glib::idle_add_local_once(move || {
+                panes.set_position(panes.max_position() - (height - LEAST_WAVEFORM));
+            });
+        }
+    });
+    panes
 }
 
 /// The bar over the queue and what changes in it.
@@ -198,7 +259,11 @@ struct Header {
     convert: gtk::Button,
 }
 
-fn queue_header(split: &adw::OverlaySplitView) -> Header {
+fn queue_header(
+    split: &adw::OverlaySplitView,
+    outputs: &gio::Menu,
+    input: &relm4::Sender<Input>,
+) -> Header {
     let adjustments = gtk::Label::builder().margin_start(6).visible(false).build();
     let adjustments_place = gtk::Box::default();
     adjustments_place.append(&adjustments);
@@ -263,7 +328,15 @@ fn queue_header(split: &adw::OverlaySplitView) -> Header {
     let menu =
         big_gtk_kit::tooltip::icon_menu_button("open-menu-symbolic", &i18n("Main menu"), &[]);
     menu.set_primary(true);
-    menu.set_popover(Some(&popover_menu(Some(main_menu().upcast_ref()))));
+    menu.set_popover(Some(&popover_menu(Some(main_menu(outputs).upcast_ref()))));
+    menu.connect_active_notify({
+        let input = input.clone();
+        move |menu| {
+            if menu.is_active() {
+                let _ = input.send(Input::ListOutputs);
+            }
+        }
+    });
     let bar = header_bar(
         adw::HeaderBar::builder()
             .decoration_layout(":minimize,maximize,close")
@@ -285,8 +358,15 @@ fn queue_header(split: &adw::OverlaySplitView) -> Header {
     }
 }
 
-fn main_menu() -> gio::Menu {
+fn main_menu(outputs: &gio::Menu) -> gio::Menu {
     let menu = gio::Menu::new();
+    big_gtk_kit::menu::append_shared_section(&menu, None, "converter-playback", || {
+        let section = gio::Menu::new();
+        let next = i18n("Play the Next File Automatically");
+        section.append(Some(&next), Some("win.play-next"));
+        section.append_submenu(Some(&i18n("Audio Output")), outputs);
+        section
+    });
     for (key, items) in [
         (
             "converter-options",
@@ -442,9 +522,14 @@ fn take_drops(
 }
 
 /// Narrow windows lose the queue's summary, then fold the sidebar over the
-/// queue, then name Add Files by its icon. One applies at a time, so each
-/// repeats the wider one's changes.
-fn add_breakpoints(root: &adw::ApplicationWindow, split: &adw::OverlaySplitView, header: &Header) {
+/// queue and put the player's controls in two lines, then name Add Files by its
+/// icon. One applies at a time, so each repeats the wider one's changes.
+fn add_breakpoints(
+    root: &adw::ApplicationWindow,
+    split: &adw::OverlaySplitView,
+    header: &Header,
+    controls: &adw::MultiLayoutView,
+) {
     for (width, is_folded, is_least) in [
         (1080.0, false, false),
         (860.0, true, false),
@@ -458,6 +543,7 @@ fn add_breakpoints(root: &adw::ApplicationWindow, split: &adw::OverlaySplitView,
         breakpoint.add_setter(&header.info, "visible", Some(&false.to_value()));
         if is_folded {
             breakpoint.add_setter(split, "collapsed", Some(&true.to_value()));
+            breakpoint.add_setter(controls, "layout-name", Some(&"narrow".to_value()));
             breakpoint.add_setter(&header.sidebar, "visible", Some(&true.to_value()));
         }
         if is_least {

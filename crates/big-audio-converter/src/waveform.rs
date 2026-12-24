@@ -1,0 +1,969 @@
+//! The waveform: it is listened to with a click and parts are marked on it by
+//! dragging.
+
+use std::sync::Arc;
+
+use adw::prelude::*;
+use adw::subclass::prelude::*;
+use big_media_convert::{Cut, Peaks};
+use big_media_data::i18n::i18n;
+use big_media_widgets::time::{playback_time, playback_time_hundredths};
+use gtk::{gdk, glib, graphene, gsk, pango};
+
+use crate::view::{Marking, Place, View};
+
+/// Pixels a press moves before it is a drag.
+const DRAG_THRESHOLD: f64 = 3.0;
+/// A wheel's notch, or a key.
+const ZOOM_STEP: f64 = 1.2;
+/// The share of what shows that a key or a notch moves over.
+const PAN_STEP: f64 = 0.05;
+/// Height of the bar that shows where a zoomed view is.
+const BAR_HEIGHT: f64 = 10.0;
+const LEAST_THUMB: f64 = 30.0;
+/// Pixels a part needs for its times and number to be read.
+const LEAST_LABELED: f64 = 24.0;
+/// Pixels between two marks of the ruler.
+const RULER_SPACING: f64 = 80.0;
+/// Seconds between two marks of the ruler.
+const RULER_STEPS: [f64; 15] = [
+    0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 15.0, 30.0, 60.0, 120.0, 300.0, 600.0, 1800.0, 3600.0,
+];
+/// Side of the button that removes a part.
+const REMOVE_SIZE: f64 = 22.0;
+
+const WHITE: gdk::RGBA = gdk::RGBA::WHITE;
+const KEPT: gdk::RGBA = gdk::RGBA::new(0.25, 0.82, 0.41, 1.0);
+const REMOVED: gdk::RGBA = gdk::RGBA::new(0.9, 0.27, 0.27, 1.0);
+const START_LINE: gdk::RGBA = gdk::RGBA::new(0.8, 0.2, 0.2, 0.8);
+const STOP_LINE: gdk::RGBA = gdk::RGBA::new(0.2, 0.7, 0.3, 0.8);
+const BACKDROP: gdk::RGBA = gdk::RGBA::new(0.0, 0.0, 0.0, 0.7);
+
+/// What a person asks for on the waveform.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Asked {
+    /// Listen from this second.
+    Seek(f64),
+    /// These are the parts, in the order they were marked.
+    Mark(Vec<Cut>),
+    /// Take the part with this index away.
+    Remove(usize),
+    /// The view shows this much closer.
+    Zoomed(f64),
+}
+
+/// What there is of the waveform.
+#[derive(Debug, Clone, Default)]
+pub enum Levels {
+    /// It is being read, so far to here.
+    #[default]
+    Reading,
+    /// Up to where it was read.
+    Read(Arc<Peaks>),
+    /// It could not be read.
+    Failed,
+}
+
+/// What the held button does.
+#[derive(Debug, Clone, Copy)]
+enum Held {
+    /// A click, until it moves.
+    Press(Place),
+    Mark(Marking),
+    /// The view moves with the pointer; it began at this second.
+    Pan(f64),
+    /// The same, by the bar below.
+    Bar(f64),
+}
+
+mod imp {
+    use std::cell::{Cell, OnceCell, RefCell};
+
+    use adw::subclass::prelude::*;
+    use big_media_convert::Cut;
+    use gtk::{gdk, glib};
+
+    use super::{Asked, Held, Levels};
+    use crate::view::{Place, View};
+
+    /// What the drawn levels were made for.
+    pub type DrawnFor = (View, i32, i32);
+
+    pub struct Waveform {
+        pub(super) view: Cell<View>,
+        pub(super) levels: RefCell<Levels>,
+        pub(super) cuts: RefCell<Vec<Cut>>,
+        pub(super) removes: Cell<bool>,
+        /// A drag marks nothing.
+        pub(super) is_locked: Cell<bool>,
+        pub(super) position: Cell<f64>,
+        pub(super) held: Cell<Option<Held>>,
+        /// Where the pointer is.
+        pub(super) pointer: Cell<Option<(f64, f64)>>,
+        pub(super) place: Cell<Place>,
+        pub(super) drawn: RefCell<Option<(DrawnFor, gdk::MemoryTexture)>>,
+        pub(super) cursor: OnceCell<super::CursorLayer>,
+        pub(super) asked: OnceCell<Box<dyn Fn(Asked)>>,
+    }
+
+    impl Default for Waveform {
+        fn default() -> Self {
+            Self {
+                view: Cell::new(View::of(0.0)),
+                levels: RefCell::default(),
+                cuts: RefCell::default(),
+                removes: Cell::default(),
+                is_locked: Cell::default(),
+                position: Cell::default(),
+                held: Cell::default(),
+                pointer: Cell::default(),
+                place: Cell::new(Place::Free),
+                drawn: RefCell::default(),
+                cursor: OnceCell::new(),
+                asked: OnceCell::new(),
+            }
+        }
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Waveform {
+        const NAME: &'static str = "BigAudioConverterWaveform";
+        type Type = super::Waveform;
+        type ParentType = gtk::Widget;
+
+        fn class_init(class: &mut Self::Class) {
+            class.set_css_name("waveform");
+            class.set_accessible_role(gtk::AccessibleRole::Img);
+        }
+    }
+
+    impl ObjectImpl for Waveform {
+        fn constructed(&self) {
+            self.parent_constructed();
+            self.obj().listen();
+        }
+    }
+
+    impl WidgetImpl for Waveform {
+        fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            self.obj().draw(snapshot);
+        }
+
+        fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
+            self.parent_size_allocate(width, height, baseline);
+            self.obj().show_cursor();
+        }
+    }
+
+    /// Where the sound is and where the pointer is: a layer of its own, so that
+    /// what is under it is not drawn again as it plays.
+    #[derive(Default)]
+    pub struct CursorLayer {
+        pub(super) playhead: Cell<Option<f64>>,
+        pub(super) pointer: RefCell<Option<(f64, String)>>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for CursorLayer {
+        const NAME: &'static str = "BigAudioConverterCursorLayer";
+        type Type = super::CursorLayer;
+        type ParentType = gtk::Widget;
+    }
+
+    impl ObjectImpl for CursorLayer {}
+
+    impl WidgetImpl for CursorLayer {
+        fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            self.obj().draw(snapshot);
+        }
+    }
+}
+
+glib::wrapper! {
+    /// The levels of a sound and the parts marked in it.
+    pub struct Waveform(ObjectSubclass<imp::Waveform>)
+        @extends gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+glib::wrapper! {
+    /// Drawn over the levels.
+    pub struct CursorLayer(ObjectSubclass<imp::CursorLayer>)
+        @extends gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+fn area(x: f64, y: f64, width: f64, height: f64) -> graphene::Rect {
+    graphene::Rect::new(x as f32, y as f32, width as f32, height as f32)
+}
+
+fn faded(color: gdk::RGBA, alpha: f32) -> gdk::RGBA {
+    color.with_alpha(alpha)
+}
+
+/// `words` at `scale` of the font of `widget`, and their size in pixels.
+fn words_at(widget: &impl IsA<gtk::Widget>, words: &str, scale: f64) -> (pango::Layout, f64, f64) {
+    let layout = widget.create_pango_layout(Some(words));
+    let attributes = pango::AttrList::new();
+    attributes.insert(pango::AttrFloat::new_scale(scale));
+    layout.set_attributes(Some(&attributes));
+    let (width, height) = layout.pixel_size();
+    (layout, f64::from(width), f64::from(height))
+}
+
+fn put_words(snapshot: &gtk::Snapshot, layout: &pango::Layout, x: f64, y: f64, alpha: f32) {
+    snapshot.save();
+    snapshot.translate(&graphene::Point::new(x as f32, y as f32));
+    snapshot.append_layout(layout, &faded(WHITE, alpha));
+    snapshot.restore();
+}
+
+/// Words on a dark label whose left end is at `x`, kept within `width`.
+fn put_label(snapshot: &gtk::Snapshot, words: &(pango::Layout, f64, f64), x: f64, y: f64) {
+    let (layout, width, height) = words;
+    let back = gsk::RoundedRect::from_rect(area(x, y, width + 8.0, *height), 4.0);
+    snapshot.push_rounded_clip(&back);
+    snapshot.append_color(&BACKDROP, back.bounds());
+    snapshot.pop();
+    put_words(snapshot, layout, x + 4.0, y, 0.9);
+}
+
+/// `levels` from 0 to 1 as an image of `height` rows with a column for each:
+/// mirrored bars, at least a hairline, their ends smoothed.
+fn bars(levels: &[f32], height: usize) -> Vec<u8> {
+    let center = height as f32 / 2.0;
+    let halves: Vec<f32> = levels
+        .iter()
+        .map(|level| (level * height as f32 * 0.4).max(0.5))
+        .collect();
+    let mut image = vec![0_u8; levels.len() * height];
+    let half = height.div_ceil(2);
+    for (y, row) in image.chunks_exact_mut(levels.len()).take(half).enumerate() {
+        let away = center - (y as f32 + 0.5);
+        for (pixel, bar) in row.iter_mut().zip(&halves) {
+            *pixel = ((bar - away + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
+        }
+    }
+    let (top, bottom) = image.split_at_mut(half * levels.len());
+    for (row, mirrored) in bottom
+        .chunks_exact_mut(levels.len())
+        .rev()
+        .zip(top.chunks_exact(levels.len()))
+    {
+        row.copy_from_slice(mirrored);
+    }
+    image
+}
+
+impl Waveform {
+    /// A waveform that tells `asked` what a person does, and the widget to put
+    /// it in place with.
+    pub fn new(asked: impl Fn(Asked) + 'static) -> (Self, gtk::Overlay) {
+        let waveform: Self = glib::Object::builder()
+            .property("focusable", true)
+            .property("focus-on-click", true)
+            .build();
+        waveform.update_property(&[
+            gtk::accessible::Property::Label(&i18n("Waveform")),
+            gtk::accessible::Property::Description(&i18n(
+                "Click to listen from a point. Drag to mark a segment, then drag its edges or body to adjust it. Edit Segments provides numeric and keyboard controls.",
+            )),
+        ]);
+        let cursor: CursorLayer = glib::Object::builder()
+            .property("can-target", false)
+            .property("accessible-role", gtk::AccessibleRole::Presentation)
+            .build();
+        let overlay = gtk::Overlay::builder()
+            .child(&waveform)
+            .overflow(gtk::Overflow::Hidden)
+            .css_classes(["waveform-frame"])
+            .build();
+        overlay.add_overlay(&cursor);
+        let _ = waveform.imp().cursor.set(cursor);
+        let _ = waveform.imp().asked.set(Box::new(asked));
+        (waveform, overlay)
+    }
+
+    fn ask(&self, asked: Asked) {
+        if matches!(asked, Asked::Remove(_)) && self.imp().is_locked.get() {
+            return;
+        }
+        if let Some(tell) = self.imp().asked.get() {
+            tell(asked);
+        }
+    }
+
+    /// Show all of a sound of `seconds` with `cuts`, its levels still to come.
+    pub fn open(&self, seconds: f64, cuts: &[Cut]) {
+        let imp = self.imp();
+        imp.view.set(View::of(seconds));
+        imp.levels.replace(Levels::Reading);
+        imp.held.set(None);
+        imp.position.set(0.0);
+        self.set_cuts(cuts);
+        self.view_changed();
+        self.ask(Asked::Zoomed(1.0));
+    }
+
+    /// Show `levels` of the sound. A sound of no known length has theirs.
+    pub fn set_levels(&self, levels: Levels) {
+        let imp = self.imp();
+        if let Levels::Read(peaks) = &levels {
+            let mut view = imp.view.get();
+            if view.seconds <= 0.0 || view.zoom() <= 1.0 && peaks.seconds() > view.seconds {
+                view = View::of(peaks.seconds());
+                imp.view.set(view);
+            }
+        }
+        imp.levels.replace(levels);
+        imp.drawn.take();
+        self.queue_draw();
+    }
+
+    /// Length of the sound as far as it is known.
+    #[must_use]
+    pub fn seconds(&self) -> f64 {
+        self.imp().view.get().seconds
+    }
+
+    /// Show `cuts`, unless one is being dragged.
+    pub fn set_cuts(&self, cuts: &[Cut]) {
+        let imp = self.imp();
+        if matches!(imp.held.get(), Some(Held::Mark(_))) || *imp.cuts.borrow() == cuts {
+            return;
+        }
+        imp.cuts.replace(cuts.to_vec());
+        self.point();
+        self.queue_draw();
+    }
+
+    /// Whether the parts are taken out rather than kept.
+    pub fn set_removes(&self, removes: bool) {
+        if self.imp().removes.replace(removes) != removes {
+            self.queue_draw();
+        }
+    }
+
+    /// Whether parts can be marked and removed.
+    pub fn set_editable(&self, is_editable: bool) {
+        self.imp().is_locked.set(!is_editable);
+    }
+
+    /// Put the playhead at the second `position`, and the view around it.
+    pub fn set_position(&self, position: f64, is_playing: bool) {
+        let imp = self.imp();
+        imp.position.set(position);
+        // The person holds the view.
+        if imp.held.get().is_none() {
+            let mut view = imp.view.get();
+            view.follow(position, f64::from(self.width()), is_playing);
+            if view != imp.view.replace(view) {
+                self.view_changed();
+                return;
+            }
+        }
+        self.show_cursor();
+    }
+
+    /// Zoom around the playhead.
+    pub fn zoom_to(&self, zoom: f64) {
+        let view = self.imp().view.get();
+        self.zoom_around(zoom, view.anchor_of(self.imp().position.get()));
+    }
+
+    fn zoom_around(&self, zoom: f64, anchor: f64) {
+        self.change_view(|view| view.zoom_to(zoom, anchor));
+    }
+
+    fn change_view(&self, change: impl FnOnce(&mut View)) {
+        let imp = self.imp();
+        let before = imp.view.get();
+        if before.seconds <= 0.0 {
+            return;
+        }
+        let mut view = before;
+        change(&mut view);
+        if view == before {
+            return;
+        }
+        imp.view.set(view);
+        self.view_changed();
+        if view.zoom() != before.zoom() {
+            self.ask(Asked::Zoomed(view.zoom()));
+        }
+    }
+
+    fn view_changed(&self) {
+        self.queue_draw();
+        self.show_cursor();
+    }
+
+    /// Give the layer above the places of the playhead and the pointer.
+    fn show_cursor(&self) {
+        let imp = self.imp();
+        let Some(cursor) = imp.cursor.get() else {
+            return;
+        };
+        let (view, width) = (imp.view.get(), f64::from(self.width()));
+        let has_sound = view.seconds > 0.0;
+        let x = view.x_of(imp.position.get(), width);
+        cursor.set_playhead((has_sound && (0.0..=width).contains(&x)).then_some(x));
+        let pointer = imp.pointer.get().filter(|_| has_sound);
+        cursor.set_pointer(pointer.map(|(x, _)| x), |x| {
+            playback_time_hundredths(view.time_at(x, width))
+        });
+    }
+
+    fn is_on_bar(&self, y: f64) -> bool {
+        self.imp().view.get().zoom() > 1.0 && y >= f64::from(self.height()) - BAR_HEIGHT
+    }
+
+    /// Left end and width of the bar's thumb.
+    fn thumb(&self) -> (f64, f64) {
+        let view = self.imp().view.get();
+        let width = f64::from(self.width());
+        let thumb = (width / view.zoom()).max(LEAST_THUMB);
+        let rest = view.seconds - view.shown();
+        let share = if rest > 0.0 { view.start() / rest } else { 0.0 };
+        (share * (width - thumb), thumb)
+    }
+
+    /// Left end and top of the button that removes the part `cut`.
+    fn remove_button(&self, cut: Cut) -> (f64, f64) {
+        let view = self.imp().view.get();
+        let width = f64::from(self.width());
+        let start = view.x_of(cut.start, width).clamp(0.0, width);
+        let stop = view.x_of(cut.stop, width).clamp(0.0, width);
+        let x = if stop - start < REMOVE_SIZE + 12.0 {
+            f64::midpoint(start, stop) - REMOVE_SIZE / 2.0
+        } else {
+            stop - REMOVE_SIZE - 6.0
+        };
+        (x, f64::from(self.height()) - REMOVE_SIZE - BAR_HEIGHT - 2.0)
+    }
+
+    /// The part whose removal the pointer at `x`, `y` is on.
+    fn removal_at(&self, x: f64, y: f64) -> Option<usize> {
+        let index = self.imp().place.get().part()?;
+        let cut = *self.imp().cuts.borrow().get(index)?;
+        let (left, top) = self.remove_button(cut);
+        let is_on =
+            (left..=left + REMOVE_SIZE).contains(&x) && (top..=top + REMOVE_SIZE).contains(&y);
+        is_on.then_some(index)
+    }
+
+    /// Follow the pointer: what it is on, and its shape.
+    fn point(&self) {
+        let imp = self.imp();
+        let view = imp.view.get();
+        let mut place = Place::Free;
+        let mut shape = None;
+        if let Some((x, y)) = imp.pointer.get()
+            && view.seconds > 0.0
+        {
+            place = Place::at(x, f64::from(self.width()), &view, &imp.cuts.borrow());
+            shape = Some(match place {
+                _ if self.is_on_bar(y) => "default",
+                _ if self.removal_at(x, y).is_some() => "pointer",
+                Place::Start(_) => "w-resize",
+                Place::Stop(_) => "e-resize",
+                Place::Inside(_) => "move",
+                Place::Free => "crosshair",
+            });
+        }
+        let before = imp.place.replace(place);
+        if before.part() != place.part() {
+            self.queue_draw();
+        }
+        self.set_cursor_from_name(shape);
+    }
+
+    fn listen(&self) {
+        let of = |waveform: Option<gtk::Widget>| waveform.and_downcast::<Self>();
+        let motion = gtk::EventControllerMotion::new();
+        let moved = move |controller: &gtk::EventControllerMotion, x, y| {
+            if let Some(waveform) = of(controller.widget()) {
+                waveform.imp().pointer.set(Some((x, y)));
+                if waveform.imp().held.get().is_none() {
+                    waveform.point();
+                }
+                waveform.show_cursor();
+            }
+        };
+        motion.connect_enter(moved);
+        motion.connect_motion(moved);
+        motion.connect_leave(move |controller| {
+            if let Some(waveform) = of(controller.widget()) {
+                waveform.imp().pointer.set(None);
+                waveform.point();
+                waveform.show_cursor();
+            }
+        });
+        self.add_controller(motion);
+
+        let drag = gtk::GestureDrag::new();
+        drag.connect_drag_begin(move |drag, x, y| {
+            if let Some(waveform) = of(drag.widget()) {
+                let state = drag.current_event_state();
+                waveform.press(x, y, state.contains(gdk::ModifierType::CONTROL_MASK));
+            }
+        });
+        drag.connect_drag_update(move |drag, by, _| {
+            if let (Some(waveform), Some((x, _))) = (of(drag.widget()), drag.start_point()) {
+                waveform.drag(x, by);
+            }
+        });
+        drag.connect_drag_end(move |drag, _, _| {
+            if let (Some(waveform), Some((x, _))) = (of(drag.widget()), drag.start_point()) {
+                waveform.release(x);
+            }
+        });
+        self.add_controller(drag);
+
+        let secondary = gtk::GestureClick::builder().button(3).build();
+        secondary.connect_pressed(move |click, _, x, _| {
+            if let Some(waveform) = of(click.widget()) {
+                let imp = waveform.imp();
+                let (view, width) = (imp.view.get(), f64::from(waveform.width()));
+                let place = Place::at(x, width, &view, &imp.cuts.borrow());
+                if let Some(index) = place.part() {
+                    waveform.ask(Asked::Remove(index));
+                }
+            }
+        });
+        self.add_controller(secondary);
+
+        let scroll = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::BOTH_AXES);
+        scroll.connect_scroll(move |scroll, dx, dy| {
+            let Some(waveform) = of(scroll.widget()) else {
+                return glib::Propagation::Proceed;
+            };
+            let is_shifted = scroll
+                .current_event_state()
+                .contains(gdk::ModifierType::SHIFT_MASK);
+            let view = waveform.imp().view.get();
+            if is_shifted || dx.abs() > dy.abs() {
+                let by = if dx.abs() > dy.abs() { dx } else { dy };
+                let start = view.start() + by * PAN_STEP * view.shown();
+                waveform.change_view(|view| view.show_from(start));
+            } else {
+                let x = waveform.imp().pointer.get().map(|(x, _)| x);
+                let anchor = x.map_or(0.5, |x| x / f64::from(waveform.width()));
+                waveform.zoom_around(view.zoom() * ZOOM_STEP.powf(-dy), anchor);
+            }
+            glib::Propagation::Stop
+        });
+        self.add_controller(scroll);
+
+        let keys = gtk::EventControllerKey::new();
+        keys.connect_key_pressed(move |keys, key, _, modifiers| {
+            let is_control = modifiers.contains(gdk::ModifierType::CONTROL_MASK);
+            match of(keys.widget()) {
+                Some(waveform) if waveform.act_on_key(key, is_control) => glib::Propagation::Stop,
+                _ => glib::Propagation::Proceed,
+            }
+        });
+        self.add_controller(keys);
+    }
+
+    fn act_on_key(&self, key: gdk::Key, is_control: bool) -> bool {
+        let view = self.imp().view.get();
+        let step = PAN_STEP * view.shown();
+        match key {
+            gdk::Key::plus | gdk::Key::equal | gdk::Key::KP_Add if is_control => {
+                self.zoom_to(view.zoom() * ZOOM_STEP);
+            }
+            gdk::Key::minus | gdk::Key::KP_Subtract if is_control => {
+                self.zoom_to(view.zoom() / ZOOM_STEP);
+            }
+            gdk::Key::_0 | gdk::Key::KP_0 if is_control => self.zoom_to(1.0),
+            gdk::Key::Left if view.zoom() > 1.0 => {
+                self.change_view(|view| view.show_from(view.start() - step));
+            }
+            gdk::Key::Right if view.zoom() > 1.0 => {
+                self.change_view(|view| view.show_from(view.start() + step));
+            }
+            gdk::Key::Delete | gdk::Key::KP_Delete | gdk::Key::BackSpace => {
+                match self.imp().place.get().part() {
+                    Some(index) => self.ask(Asked::Remove(index)),
+                    None => return false,
+                }
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    fn press(&self, x: f64, y: f64, is_control: bool) {
+        let imp = self.imp();
+        let view = imp.view.get();
+        if view.seconds <= 0.0 {
+            return;
+        }
+        // A touch comes with no motion before it.
+        imp.pointer.set(Some((x, y)));
+        self.point();
+        if let Some(index) = self.removal_at(x, y).filter(|_| !self.is_on_bar(y)) {
+            self.ask(Asked::Remove(index));
+            return;
+        }
+        imp.held.set(Some(if self.is_on_bar(y) {
+            Held::Bar(view.start())
+        } else if is_control && view.zoom() > 1.0 {
+            self.set_cursor_from_name(Some("grabbing"));
+            Held::Pan(view.start())
+        } else {
+            Held::Press(imp.place.get())
+        }));
+    }
+
+    /// The pointer is `by` pixels from where it was pressed, at `x`.
+    fn drag(&self, x: f64, by: f64) {
+        let imp = self.imp();
+        let (view, width) = (imp.view.get(), f64::from(self.width()));
+        let held = match imp.held.get() {
+            Some(Held::Press(place)) if by.abs() > DRAG_THRESHOLD && !imp.is_locked.get() => {
+                let pressed = view.time_at(x, width);
+                let marking = Marking::begin(place, pressed, &mut imp.cuts.borrow_mut());
+                Held::Mark(marking)
+            }
+            None | Some(Held::Press(_)) => return,
+            Some(held) => held,
+        };
+        imp.held.set(Some(held));
+        match held {
+            Held::Mark(marking) => {
+                let time = view.time_at(x + by, width);
+                let shown = marking.drag(time, view.seconds, &mut imp.cuts.borrow_mut());
+                imp.position.set(shown);
+                self.view_changed();
+            }
+            Held::Pan(from) => {
+                self.change_view(|view| view.show_from(from - by / width * view.shown()));
+            }
+            Held::Bar(from) => {
+                let travel = width - self.thumb().1;
+                let rest = view.seconds - view.shown();
+                self.change_view(|view| view.show_from(from + by / travel.max(1.0) * rest));
+            }
+            Held::Press(_) => {}
+        }
+    }
+
+    fn release(&self, x: f64) {
+        let imp = self.imp();
+        match imp.held.take() {
+            Some(Held::Press(_)) => {
+                let time = imp.view.get().time_at(x, f64::from(self.width()));
+                self.ask(Asked::Seek(time));
+            }
+            Some(Held::Mark(marking)) => {
+                marking.end(&mut imp.cuts.borrow_mut());
+                let cuts = imp.cuts.borrow().clone();
+                self.queue_draw();
+                self.ask(Asked::Mark(cuts));
+                self.ask(Asked::Seek(imp.position.get()));
+            }
+            Some(Held::Pan(_) | Held::Bar(_)) | None => {}
+        }
+        self.point();
+    }
+
+    fn draw(&self, snapshot: &gtk::Snapshot) {
+        let (width, height) = (f64::from(self.width()), f64::from(self.height()));
+        if width <= 0.0 || height <= 0.0 {
+            return;
+        }
+        let imp = self.imp();
+        let view = imp.view.get();
+        if view.seconds <= 0.0 || !matches!(*imp.levels.borrow(), Levels::Read(_)) {
+            self.draw_message(snapshot, width, height);
+        } else {
+            self.draw_levels(snapshot, width, height);
+        }
+        if view.seconds > 0.0 {
+            self.draw_ruler(snapshot, width, height);
+            self.draw_parts(snapshot, width, height);
+        }
+        if view.zoom() > 1.0 {
+            let (x, thumb) = self.thumb();
+            let bounds = area(x, height - BAR_HEIGHT + 2.0, thumb, BAR_HEIGHT - 4.0);
+            snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(
+                bounds,
+                BAR_HEIGHT as f32 / 2.0 - 2.0,
+            ));
+            snapshot.append_color(&faded(WHITE, 0.4), &bounds);
+            snapshot.pop();
+        }
+    }
+
+    fn draw_message(&self, snapshot: &gtk::Snapshot, width: f64, height: f64) {
+        let told = if matches!(*self.imp().levels.borrow(), Levels::Failed) {
+            let failed = i18n("Waveform could not be generated");
+            let instead = i18n("Numeric segment editing is still available.");
+            format!("{failed}\n{instead}")
+        } else {
+            i18n("Generating waveform…")
+        };
+        let (layout, wide, high) = words_at(self, &told, 1.0);
+        layout.set_alignment(pango::Alignment::Center);
+        put_words(
+            snapshot,
+            &layout,
+            (width - wide) / 2.0,
+            (height - high) / 2.0,
+            0.8,
+        );
+    }
+
+    /// The levels in view, drawn once for as long as the view stays.
+    fn drawn_levels(&self) -> Option<gdk::MemoryTexture> {
+        let imp = self.imp();
+        let scale = self
+            .native()
+            .and_then(|native| native.surface())
+            .map_or(1.0, |surface| surface.scale());
+        let pixels = |size: i32| (f64::from(size) * scale).ceil() as i32;
+        let (columns, rows) = (pixels(self.width()), pixels(self.height()));
+        let drawn_for = (imp.view.get(), columns, rows);
+        if let Some((same, texture)) = &*imp.drawn.borrow()
+            && *same == drawn_for
+        {
+            return Some(texture.clone());
+        }
+        let Levels::Read(peaks) = &*imp.levels.borrow() else {
+            return None;
+        };
+        let view = imp.view.get();
+        let levels = peaks.levels(view.start(), view.end(), columns as usize);
+        let image = glib::Bytes::from_owned(bars(&levels, rows as usize));
+        let texture = gdk::MemoryTexture::new(
+            columns,
+            rows,
+            gdk::MemoryFormat::A8,
+            &image,
+            columns as usize,
+        );
+        imp.drawn.replace(Some((drawn_for, texture.clone())));
+        Some(texture)
+    }
+
+    /// The bars in the theme's color, and those of the parts kept in green.
+    fn draw_levels(&self, snapshot: &gtk::Snapshot, width: f64, height: f64) {
+        let Some(texture) = self.drawn_levels() else {
+            return;
+        };
+        let imp = self.imp();
+        let whole = area(0.0, 0.0, width, height);
+        snapshot.push_mask(gsk::MaskMode::Alpha);
+        snapshot.append_scaled_texture(&texture, gsk::ScalingFilter::Nearest, &whole);
+        snapshot.pop();
+        snapshot.append_color(&self.color(), &whole);
+        if !imp.removes.get() {
+            for (_, _, x, wide) in self.parts_in_view(width) {
+                snapshot.append_color(&KEPT, &area(x, 0.0, wide, height));
+            }
+        }
+        snapshot.pop();
+    }
+
+    /// Place, bounds, left end and width of the parts that show.
+    fn parts_in_view(&self, width: f64) -> Vec<(usize, Cut, f64, f64)> {
+        let view = self.imp().view.get();
+        let cuts = self.imp().cuts.borrow();
+        let shown = cuts
+            .iter()
+            .enumerate()
+            .filter(|(_, cut)| cut.stop >= view.start() && cut.start <= view.end());
+        shown
+            .map(|(index, cut)| {
+                let start = view.x_of(cut.start, width).clamp(0.0, width);
+                let stop = view.x_of(cut.stop, width).clamp(0.0, width);
+                (index, *cut, start, (stop - start).max(1.5))
+            })
+            .collect()
+    }
+
+    fn draw_parts(&self, snapshot: &gtk::Snapshot, width: f64, height: f64) {
+        let imp = self.imp();
+        let view = imp.view.get();
+        let removes = imp.removes.get();
+        let color = if removes { REMOVED } else { KEPT };
+        let hovered = imp.place.get().part();
+        // Right end and top of the time labels put so far.
+        let mut labels: Vec<(f64, f64, f64)> = Vec::new();
+        for (index, cut, x, wide) in self.parts_in_view(width) {
+            let is_hovered = hovered == Some(index);
+            let tint = faded(color, if is_hovered { 0.4 } else { 0.25 });
+            snapshot.append_color(&tint, &area(x, 0.0, wide, height));
+            for (time, line) in [(cut.start, &START_LINE), (cut.stop, &STOP_LINE)] {
+                let edge = view.x_of(time, width);
+                if (0.0..=width).contains(&edge) {
+                    snapshot.append_color(line, &area(edge - 1.0, 0.0, 2.0, height));
+                }
+            }
+            // Of hundreds of narrow parts nothing else could be read.
+            if (cut.stop - cut.start) / view.shown() * width < LEAST_LABELED {
+                continue;
+            }
+            for time in [cut.start, cut.stop] {
+                let edge = view.x_of(time, width);
+                if (0.0..=width).contains(&edge) {
+                    let words = words_at(self, &playback_time_hundredths(time), 0.75);
+                    let label = words.1 + 8.0;
+                    let left = (edge - label / 2.0).clamp(1.0, (width - label - 1.0).max(1.0));
+                    // Below those it would cover.
+                    let top = labels
+                        .iter()
+                        .filter(|(start, end, _)| left < end + 4.0 && left + label > start - 4.0)
+                        .map(|(_, _, top)| top + words.2 + 2.0)
+                        .fold(2.0, f64::max);
+                    labels.push((left, left + label, top));
+                    put_label(snapshot, &words, left, top);
+                }
+            }
+            // What is taken out has no order.
+            if !removes {
+                let words = words_at(self, &format!("#{}", index + 1), 0.85);
+                put_label(snapshot, &words, x + 4.0, height - words.2 - 28.0);
+            }
+        }
+        let hovered = hovered.and_then(|index| imp.cuts.borrow().get(index).copied());
+        if let Some(cut) = hovered {
+            self.draw_remove_button(snapshot, cut);
+        }
+        if imp.cuts.borrow().is_empty() && matches!(*imp.levels.borrow(), Levels::Read(_)) {
+            let how = i18n("Click to listen from there · Drag to mark a segment");
+            put_label(snapshot, &words_at(self, &how, 0.9), 6.0, 6.0);
+        }
+    }
+
+    fn draw_remove_button(&self, snapshot: &gtk::Snapshot, cut: Cut) {
+        let (x, y) = self.remove_button(cut);
+        let bounds = area(x, y, REMOVE_SIZE, REMOVE_SIZE);
+        snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(
+            bounds,
+            REMOVE_SIZE as f32 / 2.0,
+        ));
+        snapshot.append_color(&REMOVED, &bounds);
+        snapshot.pop();
+        let size = 14;
+        let icon = gtk::IconTheme::for_display(&self.display()).lookup_icon(
+            "user-trash-symbolic",
+            &[],
+            size,
+            self.scale_factor(),
+            self.direction(),
+            gtk::IconLookupFlags::FORCE_SYMBOLIC,
+        );
+        let inset = (REMOVE_SIZE - f64::from(size)) / 2.0;
+        snapshot.save();
+        snapshot.translate(&graphene::Point::new(
+            (x + inset) as f32,
+            (y + inset) as f32,
+        ));
+        icon.snapshot_symbolic(snapshot, f64::from(size), f64::from(size), &[WHITE]);
+        snapshot.restore();
+    }
+
+    fn draw_ruler(&self, snapshot: &gtk::Snapshot, width: f64, height: f64) {
+        let view = self.imp().view.get();
+        let wanted = view.shown() * RULER_SPACING / width;
+        let away = |step: &f64| (step - wanted).abs();
+        let step = RULER_STEPS
+            .into_iter()
+            .min_by(|one, other| away(one).total_cmp(&away(other)))
+            .unwrap_or(1.0);
+        let foot = if view.zoom() > 1.0 {
+            height - BAR_HEIGHT - 4.0
+        } else {
+            height - 4.0
+        };
+        // Counted, since adding up tenths misses the whole seconds.
+        let first = (view.start() / step).ceil() as u64;
+        let last = (view.end() / step).floor() as u64;
+        // A step far under the nearest one offered would mark every pixel.
+        let last = last.min(first + (width / 4.0) as u64);
+        for count in first..=last {
+            let time = count as f64 * step;
+            let x = view.x_of(time, width);
+            let is_labeled = count.is_multiple_of(5);
+            let tall = if is_labeled { 8.0 } else { 4.0 };
+            snapshot.append_color(&faded(WHITE, 0.3), &area(x, foot - tall, 1.0, tall));
+            if is_labeled {
+                let words = if step < 0.2 {
+                    playback_time_hundredths(time)
+                } else {
+                    playback_time(time)
+                };
+                let (layout, wide, high) = words_at(self, &words, 0.7);
+                let left = (x - wide / 2.0).clamp(2.0, (width - wide - 2.0).max(2.0));
+                put_words(snapshot, &layout, left, foot - tall - high, 0.6);
+            }
+        }
+    }
+}
+
+impl CursorLayer {
+    fn set_playhead(&self, x: Option<f64>) {
+        let before = self.imp().playhead.replace(x);
+        // Under half a pixel nothing would change on screen.
+        let is_same = match (before, x) {
+            (Some(before), Some(x)) => (before * 2.0).round() == (x * 2.0).round(),
+            (None, None) => true,
+            _ => false,
+        };
+        if is_same {
+            self.imp().playhead.set(before);
+        } else {
+            self.queue_draw();
+        }
+    }
+
+    fn set_pointer(&self, x: Option<f64>, time: impl Fn(f64) -> String) {
+        let pointer = &self.imp().pointer;
+        let shown = x.map(|x| (x, time(x)));
+        if *pointer.borrow() != shown {
+            pointer.replace(shown);
+            self.queue_draw();
+        }
+    }
+
+    fn draw(&self, snapshot: &gtk::Snapshot) {
+        let (width, height) = (f64::from(self.width()), f64::from(self.height()));
+        if let Some(x) = self.imp().playhead.get() {
+            snapshot.append_color(&faded(WHITE, 0.1), &area(x - 3.0, 0.0, 6.0, height));
+            snapshot.append_color(&faded(WHITE, 0.92), &area(x - 1.0, 0.0, 2.0, height));
+        }
+        if let Some((x, time)) = &*self.imp().pointer.borrow() {
+            snapshot.append_color(&faded(WHITE, 0.3), &area(*x, 0.0, 1.0, height));
+            let words = words_at(self, time, 0.75);
+            let wide = words.1 + 8.0;
+            let left = if x + wide + 6.0 > width {
+                x - wide - 6.0
+            } else {
+                x + 6.0
+            };
+            put_label(snapshot, &words, left, height / 2.0 - words.2 / 2.0);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bars_are_mirrored_and_never_vanish() {
+        for height in [100, 101] {
+            let image = bars(&[1.0, 0.0], height);
+            let column = |x: usize| -> Vec<u8> { (0..height).map(|y| image[y * 2 + x]).collect() };
+            let covered = |x| column(x).iter().map(|&pixel| f64::from(pixel)).sum::<f64>() / 255.0;
+            assert!((covered(0) - height as f64 * 0.8).abs() < 1.1);
+            assert!((0.9..=2.1).contains(&covered(1)), "{}", covered(1));
+            let mut mirrored = column(0);
+            mirrored.reverse();
+            assert_eq!(mirrored, column(0));
+        }
+    }
+}
