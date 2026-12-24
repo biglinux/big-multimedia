@@ -239,6 +239,13 @@ impl AudioShell {
                 self.tv_follow_loaded();
                 self.tv_catch_up_loaded();
             }
+            PlayerEvent::MetadataChanged(mut tags) if self.is_stream => {
+                let song = tags.remove("song").unwrap_or_default().trim().to_owned();
+                if song != self.radio_station_name && song != self.radio_song {
+                    self.radio_song = song;
+                    self.sync_now_playing_card();
+                }
+            }
             PlayerEvent::Seeked(position) if position.is_finite() && position >= 0.0 => {
                 *self
                     .mpris_state

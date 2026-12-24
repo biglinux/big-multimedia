@@ -578,6 +578,7 @@ impl Component for AudioShell {
                 np_artist,
                 np_album,
                 radio_station_name: String::new(),
+                radio_song: String::new(),
                 radio_station_icon: None,
                 chosen_speed: 1.0,
                 bar_status: std::cell::RefCell::default(),

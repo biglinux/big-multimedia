@@ -301,6 +301,59 @@ fn aac_station_records_as_aac() {
     assert!(saved.starts_with(&aac_frame()), "{:?}", saved.get(..13));
 }
 
+/// Serve silence that names `song` as ICY stations do, between blocks of audio.
+fn naming_radio(song: &str) -> String {
+    const AUDIO_BYTES: usize = 8192;
+    let mut name = format!("StreamTitle='{song}';").into_bytes();
+    name.resize(name.len().next_multiple_of(16), 0);
+    let mut block = mp3_frame().repeat(AUDIO_BYTES / 417 + 1);
+    block.truncate(AUDIO_BYTES);
+    block.push(u8::try_from(name.len() / 16).unwrap());
+    block.extend(name);
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}/named", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for mut client in listener.incoming().flatten() {
+            let block = block.clone();
+            std::thread::spawn(move || {
+                let _ = client.read(&mut [0; 4096]);
+                let head = format!(
+                    "HTTP/1.0 200 OK\r\nContent-Type: audio/mpeg\r\nicy-metaint: {AUDIO_BYTES}\r\n\r\n"
+                );
+                let mut sent = client.write_all(head.as_bytes());
+                while sent.is_ok() {
+                    std::thread::sleep(Duration::from_millis(25));
+                    sent = client.write_all(&block);
+                }
+            });
+        }
+    });
+    address
+}
+
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn station_shows_the_song_it_names() {
+    let named = naming_radio("Cássia Eller - Malandragem");
+    let silent = format!("{}/silent", radio(mp3_frame()));
+    let journey = Journey::open();
+    let card = || {
+        journey.shell(|shell| {
+            [&shell.np_title, &shell.np_artist].map(|label| label.label().to_string())
+        })
+    };
+    let song = ["Cássia Eller - Malandragem", "Station"].map(str::to_owned);
+    // The second time it names the same song again.
+    for _ in 0..2 {
+        journey.tune_in(&named);
+        journey.wait("song named", |shell| !shell.radio_song.is_empty());
+        assert_eq!(card(), song);
+    }
+    journey.tune_in(&silent);
+    settle(Duration::from_millis(500));
+    assert_eq!(card(), ["Station".to_owned(), i18n("Radio")]);
+}
+
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn failed_recording_says_so() {

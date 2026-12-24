@@ -79,6 +79,16 @@ impl AudioShell {
         );
     }
 
+    /// The two lines a station shows: its song over its name, or its name over
+    /// "Radio" while it names no song.
+    pub(super) fn radio_labels(&self) -> (String, String) {
+        if self.radio_song.is_empty() {
+            (self.radio_station_name.clone(), i18n("Radio"))
+        } else {
+            (self.radio_song.clone(), self.radio_station_name.clone())
+        }
+    }
+
     /// Refresh the sidebar-bottom now-playing card from the current track (or a
     /// radio stream). Hidden when nothing is loaded.
     pub(super) fn sync_now_playing_card(&self) {
@@ -88,8 +98,9 @@ impl AudioShell {
                 return;
             }
             self.np_box.set_visible(true);
-            self.np_title.set_label(&self.radio_station_name);
-            self.np_artist.set_label(&i18n("Radio"));
+            let (title, source) = self.radio_labels();
+            self.np_title.set_label(&title);
+            self.np_artist.set_label(&source);
             self.np_album.set_visible(false);
             match &self.radio_station_icon {
                 Some(icon) => self.np_art.set_paintable(Some(icon)),

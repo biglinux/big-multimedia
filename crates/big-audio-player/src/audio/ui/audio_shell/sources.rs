@@ -260,6 +260,7 @@ impl AudioShell {
                 }
                 self.announce_now_playing(&name);
                 self.radio_station_name = name;
+                self.radio_song.clear();
                 self.radio_station_icon = None;
                 // A cover still being read belongs to the song before.
                 self.now_playing_gen = self.now_playing_gen.wrapping_add(1);

@@ -178,6 +178,8 @@ pub struct AudioShell {
     voice_active: std::rc::Rc<big_media_runtime::audio_effects::VoiceStrength>,
     /// Name of the currently-playing radio station (for recording filenames).
     radio_station_name: String,
+    /// The song the station says it plays; empty when it says none.
+    radio_song: String,
     /// The speed the person chose; a station plays at 1× and files at this.
     chosen_speed: f64,
     /// The playback bar's status line. While it says something the bar shows,

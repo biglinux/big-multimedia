@@ -220,11 +220,8 @@ impl AudioShell {
                     .is_some_and(|i| i + 1 < self.queue.len()));
         let can_next = song_after_outside || (!self.is_stream && entry_after_current);
         let (title, artist, album) = if self.is_stream {
-            (
-                self.radio_station_name.clone(),
-                i18n("Radio"),
-                String::new(),
-            )
+            let (title, source) = self.radio_labels();
+            (title, source, String::new())
         } else if let Some(track) = self.loaded_track() {
             (
                 track.display_title().into_owned(),

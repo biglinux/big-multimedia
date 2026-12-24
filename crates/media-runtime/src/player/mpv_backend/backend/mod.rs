@@ -58,6 +58,7 @@ impl PollState {
         self.last_pos = -1.0;
         self.last_dur = -1.0;
         self.last_eof = false;
+        self.last_title.clear();
         self.seek_pending = false;
         self.state_changed = true;
     }
@@ -727,6 +728,13 @@ fn poll_properties(
         if let Ok(artist) = mpv.get_property::<String>("metadata/by-key/artist") {
             meta.insert("artist".to_string(), artist);
         }
+        // What a station says is playing, apart from its address or name.
+        if let Some(song) = ["icy-title", "title"].iter().find_map(|key| {
+            text_property(mpv, &format!("metadata/by-key/{key}"))
+                .filter(|song| !song.trim().is_empty())
+        }) {
+            meta.insert("song".to_string(), song);
+        }
         events.push(PlayerEvent::MetadataChanged(meta));
     }
     if let Ok(buffering) = mpv.get_property::<bool>("paused-for-cache")
@@ -793,8 +801,13 @@ pub(in crate::player::mpv_backend) fn file_name(mpv: &MpvClient, property: &str)
 /// mpv's `media-title`: the file name when the file has no title, which need
 /// not be UTF-8.
 pub(in crate::player::mpv_backend) fn media_title(mpv: &MpvClient) -> Option<String> {
-    let title = mpv.get_property::<std::ffi::OsString>("media-title").ok()?;
-    Some(title.to_string_lossy().into_owned())
+    text_property(mpv, "media-title")
+}
+
+/// A property whose bytes come from the media and need not be UTF-8.
+fn text_property(mpv: &MpvClient, property: &str) -> Option<String> {
+    let text = mpv.get_property::<std::ffi::OsString>(property).ok()?;
+    Some(text.to_string_lossy().into_owned())
 }
 
 /// Resume is on and the loaded file is at its end, so a position saved now
