@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:14-0300\n"
+"POT-Creation-Date: 2026-12-24 03:35-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -451,13 +451,14 @@ msgstr "技术详情"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
-"Set start and end times in seconds. Changes are applied only when you press "
-"Apply."
-msgstr "以秒为单位设置开始和结束时间。只有点击“应用”后，更改才会生效。"
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
+msgstr ""
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Position (seconds)"
-msgstr "位置（秒）"
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Position"
+msgstr "位置"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
@@ -477,12 +478,16 @@ msgid "Apply"
 msgstr "应用"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Start (seconds)"
-msgstr "开始（秒）"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "开始"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "End (seconds)"
-msgstr "结束（秒）"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "结束"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Move segment up"
@@ -4824,10 +4829,6 @@ msgid "Border"
 msgstr "边框"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "位置"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "随窗口缩放"
 
@@ -5685,11 +5686,6 @@ msgid "Delete {cut}"
 msgstr "删除{cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "开始"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
 msgstr "{cut}的起点：提前一帧"
@@ -5698,11 +5694,6 @@ msgstr "{cut}的起点：提前一帧"
 #, rust-format
 msgid "Start of {cut}: one frame later"
 msgstr "{cut}的起点：延后一帧"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "结束"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -7182,8 +7173,8 @@ msgstr "减少背景噪音：关闭"
 msgid "No sound"
 msgstr "无声音"
 
+#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr "."
@@ -8091,6 +8082,20 @@ msgid ""
 msgstr ""
 "首个 Rust 版本，包含 libadwaita 界面、mpv 后端、硬件解码以及与 BigLinux 桌面"
 "的集成。"
+
+#~ msgid ""
+#~ "Set start and end times in seconds. Changes are applied only when you "
+#~ "press Apply."
+#~ msgstr "以秒为单位设置开始和结束时间。只有点击“应用”后，更改才会生效。"
+
+#~ msgid "Position (seconds)"
+#~ msgstr "位置（秒）"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "开始（秒）"
+
+#~ msgid "End (seconds)"
+#~ msgstr "结束（秒）"
 
 #~ msgid "Update dpdfnet-native to find silences."
 #~ msgstr "请更新 dpdfnet-native 以查找静音。"

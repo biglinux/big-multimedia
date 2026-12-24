@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:14-0300\n"
+"POT-Creation-Date: 2026-12-24 03:35-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -455,15 +455,14 @@ msgstr "Tæknilegar upplýsingar"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
-"Set start and end times in seconds. Changes are applied only when you press "
-"Apply."
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
 msgstr ""
-"Stilltu upphafs- og lokatíma í sekúndum. Breytingarnar taka aðeins gildi "
-"þegar þú ýtir á Virkja."
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Position (seconds)"
-msgstr "Staðsetning (sekúndur)"
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Position"
+msgstr "Staðsetning"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
@@ -483,12 +482,16 @@ msgid "Apply"
 msgstr "Virkja"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Start (seconds)"
-msgstr "Byrjun (sekúndur)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Upphaf"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "End (seconds)"
-msgstr "Endir (sekúndur)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Endir"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Move segment up"
@@ -4974,10 +4977,6 @@ msgid "Border"
 msgstr "Jaðar"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Staðsetning"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Stækka með glugganum"
 
@@ -5864,11 +5863,6 @@ msgid "Delete {cut}"
 msgstr "{cut}: eyða"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Upphaf"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
 msgstr "Upphaf ({cut}): einum ramma fyrr"
@@ -5877,11 +5871,6 @@ msgstr "Upphaf ({cut}): einum ramma fyrr"
 #, rust-format
 msgid "Start of {cut}: one frame later"
 msgstr "Upphaf ({cut}): einum ramma síðar"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Endir"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -7446,8 +7435,8 @@ msgstr "Draga úr bakgrunnssuði: slökkt"
 msgid "No sound"
 msgstr "Ekkert hljóð"
 
+#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr ","
@@ -8366,6 +8355,22 @@ msgid ""
 msgstr ""
 "Fyrsta útgáfa í Rust með libadwaita-viðmóti, mpv-bakenda, vélbúnaðarafkóðun "
 "og samþættingu við BigLinux-skjáborðið."
+
+#~ msgid ""
+#~ "Set start and end times in seconds. Changes are applied only when you "
+#~ "press Apply."
+#~ msgstr ""
+#~ "Stilltu upphafs- og lokatíma í sekúndum. Breytingarnar taka aðeins gildi "
+#~ "þegar þú ýtir á Virkja."
+
+#~ msgid "Position (seconds)"
+#~ msgstr "Staðsetning (sekúndur)"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "Byrjun (sekúndur)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "Endir (sekúndur)"
 
 #~ msgid "Update dpdfnet-native to find silences."
 #~ msgstr "Uppfærðu dpdfnet-native til að finna þagnir."

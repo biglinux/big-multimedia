@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:14-0300\n"
+"POT-Creation-Date: 2026-12-24 03:35-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -457,15 +457,14 @@ msgstr "Technikai részletek"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
-"Set start and end times in seconds. Changes are applied only when you press "
-"Apply."
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
 msgstr ""
-"Adja meg a kezdési és befejezési időt másodpercben. A módosítások csak az "
-"Alkalmaz gomb megnyomásakor lépnek életbe."
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Position (seconds)"
-msgstr "Pozíció (másodperc)"
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Position"
+msgstr "Pozíció"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
@@ -485,12 +484,16 @@ msgid "Apply"
 msgstr "Alkalmaz"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Start (seconds)"
-msgstr "Kezdet (másodperc)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Kezdet"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "End (seconds)"
-msgstr "Vég (másodperc)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Vég"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Move segment up"
@@ -5011,10 +5014,6 @@ msgid "Border"
 msgstr "Szegély"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Pozíció"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Növekedés az ablakkal"
 
@@ -5904,11 +5903,6 @@ msgid "Delete {cut}"
 msgstr "{cut} törlése"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Kezdet"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
 msgstr "{cut} kezdete: egy képkockával korábban"
@@ -5917,11 +5911,6 @@ msgstr "{cut} kezdete: egy képkockával korábban"
 #, rust-format
 msgid "Start of {cut}: one frame later"
 msgstr "{cut} kezdete: egy képkockával később"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Vég"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -7502,8 +7491,8 @@ msgstr "Háttérzaj csökkentése: ki"
 msgid "No sound"
 msgstr "Nincs hang"
 
+#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr ","
@@ -8436,6 +8425,22 @@ msgid ""
 msgstr ""
 "Első Rust-kiadás libadwaita felülettel, mpv háttérrendszerrel, hardveres "
 "dekódolással és BigLinux asztali integrációval."
+
+#~ msgid ""
+#~ "Set start and end times in seconds. Changes are applied only when you "
+#~ "press Apply."
+#~ msgstr ""
+#~ "Adja meg a kezdési és befejezési időt másodpercben. A módosítások csak az "
+#~ "Alkalmaz gomb megnyomásakor lépnek életbe."
+
+#~ msgid "Position (seconds)"
+#~ msgstr "Pozíció (másodperc)"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "Kezdet (másodperc)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "Vég (másodperc)"
 
 #~ msgid "Update dpdfnet-native to find silences."
 #~ msgstr "Frissítse a dpdfnet-native csomagot a csendes részek kereséséhez."

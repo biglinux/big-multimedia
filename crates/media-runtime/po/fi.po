@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:14-0300\n"
+"POT-Creation-Date: 2026-12-24 03:35-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -455,15 +455,14 @@ msgstr "Tekniset tiedot"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
-"Set start and end times in seconds. Changes are applied only when you press "
-"Apply."
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
 msgstr ""
-"Aseta alku- ja loppuajat sekunteina. Muutokset otetaan käyttöön vasta, kun "
-"painat Toteuta."
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Position (seconds)"
-msgstr "Sijainti (sekuntia)"
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Position"
+msgstr "Sijainti"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
@@ -483,12 +482,16 @@ msgid "Apply"
 msgstr "Käytä"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Start (seconds)"
-msgstr "Alku (sekunteina)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Alku"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "End (seconds)"
-msgstr "Loppu (sekunteina)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Loppu"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Move segment up"
@@ -4987,10 +4990,6 @@ msgid "Border"
 msgstr "Reunus"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Sijainti"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Kasva ikkunan mukana"
 
@@ -5877,11 +5876,6 @@ msgid "Delete {cut}"
 msgstr "Poista {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Alku"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
 msgstr "Alku ({cut}): yksi ruutu aiemmin"
@@ -5890,11 +5884,6 @@ msgstr "Alku ({cut}): yksi ruutu aiemmin"
 #, rust-format
 msgid "Start of {cut}: one frame later"
 msgstr "Alku ({cut}): yksi ruutu myöhemmin"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Loppu"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -7458,8 +7447,8 @@ msgstr "Vähennä taustakohinaa: pois"
 msgid "No sound"
 msgstr "Ei ääntä"
 
+#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr ","
@@ -8382,6 +8371,22 @@ msgstr ""
 "Ensimmäinen Rust-julkaisu libadwaita-käyttöliittymällä, mpv-"
 "taustajärjestelmällä, laitteistodekoodauksella ja BigLinux-"
 "työpöytäintegraatiolla."
+
+#~ msgid ""
+#~ "Set start and end times in seconds. Changes are applied only when you "
+#~ "press Apply."
+#~ msgstr ""
+#~ "Aseta alku- ja loppuajat sekunteina. Muutokset otetaan käyttöön vasta, "
+#~ "kun painat Toteuta."
+
+#~ msgid "Position (seconds)"
+#~ msgstr "Sijainti (sekuntia)"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "Alku (sekunteina)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "Loppu (sekunteina)"
 
 #~ msgid "Update dpdfnet-native to find silences."
 #~ msgstr "Päivitä dpdfnet-native, jotta hiljaiset kohdat voidaan etsiä."

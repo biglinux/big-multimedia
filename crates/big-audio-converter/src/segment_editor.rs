@@ -10,19 +10,18 @@ use adw::prelude::*;
 use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_gtk_kit::tooltip::icon_button;
+use big_media_components::preference_rows::playback_time_row;
 use big_media_convert::Cut;
 use big_media_data::i18n::i18n;
-use big_media_widgets::input::spin_button::read_typed_numbers;
-use big_relm4_components::input::spin_row;
 
-/// Decimals of a second shown.
-const DIGITS: u32 = 3;
+/// What the rows show of a second.
+const SHOWN_PARTS: f64 = 100.0;
 
 /// A part being edited.
 struct Fields {
     group: adw::PreferencesGroup,
-    start: adw::SpinRow,
-    stop: adw::SpinRow,
+    start: gtk::SpinButton,
+    stop: gtk::SpinButton,
     up: gtk::Button,
     down: gtk::Button,
     /// The times as they came, finer than what shows.
@@ -30,9 +29,8 @@ struct Fields {
 }
 
 /// The number `row` shows, or `exact` where it shows just that.
-fn seconds_of(row: &adw::SpinRow, exact: f64) -> f64 {
-    let scale = 10_f64.powi(DIGITS as i32);
-    if (row.value() * scale).round() == (exact * scale).round() {
+fn seconds_of(row: &gtk::SpinButton, exact: f64) -> f64 {
+    if (row.value() * SHOWN_PARTS).round() == (exact * SHOWN_PARTS).round() {
         exact
     } else {
         row.value()
@@ -77,9 +75,10 @@ pub fn present(
 ) {
     let page = BigDialogPage::scrolled_clamped(560, 480);
     page.append_description(&i18n(
-        "Set start and end times in seconds. Changes are applied only when you press Apply.",
+        "Set when each segment starts and ends. Changes are applied only when you press Apply.",
     ));
-    let position = seconds_row(&i18n("Position (seconds)"), edited.seconds, edited.position);
+    let (position_row, position) =
+        playback_time_row(i18n("Position"), edited.position, edited.seconds).into_parts();
     let seek = gtk::Button::builder()
         .label(i18n("Seek"))
         .valign(gtk::Align::Center)
@@ -93,9 +92,9 @@ pub fn present(
             }
         }
     });
-    position.add_suffix(&seek);
+    position_row.add_suffix(&seek);
     let heard = adw::PreferencesGroup::builder().margin_bottom(12).build();
-    heard.add(&position);
+    heard.add(&position_row);
     let problem = gtk::Label::builder()
         .wrap(true)
         .xalign(0.0)
@@ -197,24 +196,14 @@ pub fn present(
     dialog.present();
 }
 
-fn seconds_row(title: &str, most: f64, value: f64) -> adw::SpinRow {
-    let row = spin_row::with_range(0.0, most, 0.01);
-    row.set_title(title);
-    row.set_digits(DIGITS);
-    read_typed_numbers(&row);
-    row.set_value(value);
-    row
-}
-
 impl Editor {
     fn append(self: &Rc<Self>, cut: Cut) {
         let group = adw::PreferencesGroup::new();
-        // ast-grep-ignore: cut-edit-dialog-owner
-        let start = seconds_row(&i18n("Start (seconds)"), self.seconds, cut.start);
-        // ast-grep-ignore: cut-edit-dialog-owner
-        let stop = seconds_row(&i18n("End (seconds)"), self.seconds, cut.stop);
-        group.add(&start);
-        group.add(&stop);
+        let (start_row, start) =
+            playback_time_row(i18n("Start"), cut.start, self.seconds).into_parts();
+        let (stop_row, stop) = playback_time_row(i18n("End"), cut.stop, self.seconds).into_parts();
+        group.add(&start_row);
+        group.add(&stop_row);
         let suffix = gtk::Box::builder().spacing(6).build();
         let act = |icon: &str, name: String, act: fn(&Self, usize)| {
             let button = icon_button(icon, &name, &["flat"]);
@@ -329,7 +318,7 @@ mod tests {
         adw::init().expect("libadwaita");
         let window = adw::ApplicationWindow::builder().build();
         window.present();
-        // Finer than the thousandths the rows show.
+        // Finer than the hundredths the rows show.
         let first = Cut {
             start: 1.000_04,
             stop: 2.0,
@@ -362,11 +351,19 @@ mod tests {
         };
         let set_last_end = |seconds: f64| {
             descendants(&dialog)
-                .filter_map(|widget| widget.downcast::<adw::SpinRow>().ok())
+                .filter_map(|widget| widget.downcast::<gtk::SpinButton>().ok())
                 .last()
                 .expect("row")
                 .set_value(seconds);
         };
+        let shown: Vec<_> = descendants(&dialog)
+            .filter_map(|widget| widget.downcast::<gtk::SpinButton>().ok())
+            .map(|spin| spin.text().to_string())
+            .collect();
+        assert_eq!(
+            shown,
+            ["0:00.00", "0:01.00", "0:02.00", "0:04.00", "0:05.00"]
+        );
         click("Move segment down");
         set_last_end(0.5);
         click("Apply");

@@ -4,11 +4,8 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_gtk_kit::tooltip;
-use big_media_components::text::ptext;
-use big_media_components::time::{parse_playback_time, playback_time_hundredths};
+use big_media_components::preference_rows::playback_time_row;
 use big_media_data::i18n::i18n;
-use big_media_widgets::input::preference_cards::BigSpinRange;
-use big_media_widgets::input::spin_button::{BigSpinRow, BigSpinRowSpec};
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::dialog_page::BigDialogPage;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
@@ -90,26 +87,8 @@ fn cut_range_group(
             "Use the clock buttons to copy the current playback position",
         ))
         .build();
-    let range = BigSpinRange::new(0.0, duration, 0.1, 5.0);
     let time_row = |title: String, value: f64| {
-        let row = BigSpinRow::new(
-            BigSpinRowSpec::new(title, value, range)
-                .digits(2)
-                .width_chars(11),
-        );
-        row.spin()
-            .connect_input(|spin| Some(parse_playback_time(&spin.text()).ok_or(())));
-        row.spin().connect_output(|spin| {
-            let text = playback_time_hundredths(spin.value())
-                .replace('.', &ptext("decimal separator", "."));
-            if spin.text() != text {
-                spin.set_text(&text);
-            }
-            spin.update_property(&[gtk::accessible::Property::ValueText(&text)]);
-            glib::Propagation::Stop
-        });
-        // The first text was written before the row's own format was set.
-        row.spin().update();
+        let row = playback_time_row(title, value, duration);
         row.row()
             .add_suffix(&playhead_button(&playhead, row.spin()));
         group.add(row.row());

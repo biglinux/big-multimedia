@@ -5,10 +5,13 @@
 //! optional UI.
 
 use adw::prelude::*;
-use big_media_widgets::input::spin_button::read_typed_numbers;
+use big_media_widgets::input::preference_cards::BigSpinRange;
+use big_media_widgets::input::spin_button::{BigSpinRow, BigSpinRowSpec, read_typed_numbers};
 use big_relm4_components::input::spin_row;
+use gtk::glib;
 
-use crate::text::decimal_text;
+use crate::text::{decimal_text, ptext};
+use crate::time::{parse_playback_time, playback_time_hundredths};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct PreferenceSwitchRowSpec {
@@ -217,6 +220,33 @@ fn optional_non_empty_text(text: &str) -> Option<String> {
 
 fn spin_page_increment(step: f64) -> f64 {
     step * 10.0
+}
+
+/// A row for a moment of a recording `duration` seconds long, starting at
+/// `value`: written as clock time to the hundredth, and typed as clock time or
+/// plain seconds.
+#[must_use]
+pub fn playback_time_row(title: impl Into<String>, value: f64, duration: f64) -> BigSpinRow {
+    let range = BigSpinRange::new(0.0, duration, 0.1, 5.0);
+    let row = BigSpinRow::new(
+        BigSpinRowSpec::new(title, value, range)
+            .digits(2)
+            .width_chars(11),
+    );
+    row.spin()
+        .connect_input(|spin| Some(parse_playback_time(&spin.text()).ok_or(())));
+    row.spin().connect_output(|spin| {
+        let text =
+            playback_time_hundredths(spin.value()).replace('.', &ptext("decimal separator", "."));
+        if spin.text() != text {
+            spin.set_text(&text);
+        }
+        spin.update_property(&[gtk::accessible::Property::ValueText(&text)]);
+        glib::Propagation::Stop
+    });
+    // The first text was written before the row's own format was set.
+    row.spin().update();
+    row
 }
 
 #[cfg(test)]

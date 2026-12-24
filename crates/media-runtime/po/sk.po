@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:14-0300\n"
+"POT-Creation-Date: 2026-12-24 03:35-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -458,15 +458,14 @@ msgstr "Technické podrobnosti"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
-"Set start and end times in seconds. Changes are applied only when you press "
-"Apply."
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
 msgstr ""
-"Zadajte časy začiatku a konca v sekundách. Zmeny sa použijú až po stlačení "
-"tlačidla Použiť."
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Position (seconds)"
-msgstr "Pozícia (sekundy)"
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Position"
+msgstr "Umiestnenie"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
@@ -486,12 +485,16 @@ msgid "Apply"
 msgstr "Použiť"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Start (seconds)"
-msgstr "Začiatok (sekundy)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Začiatok"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "End (seconds)"
-msgstr "Koniec (sekundy)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Koniec"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Move segment up"
@@ -5016,10 +5019,6 @@ msgid "Border"
 msgstr "Ohraničenie"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Umiestnenie"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Rásť s oknom"
 
@@ -5914,11 +5913,6 @@ msgid "Delete {cut}"
 msgstr "{cut}: odstrániť"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Začiatok"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
 msgstr "{cut}: začiatok o snímok skôr"
@@ -5927,11 +5921,6 @@ msgstr "{cut}: začiatok o snímok skôr"
 #, rust-format
 msgid "Start of {cut}: one frame later"
 msgstr "{cut}: začiatok o snímok neskôr"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Koniec"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -7509,8 +7498,8 @@ msgstr "Obmedziť šum v pozadí: vypnuté"
 msgid "No sound"
 msgstr "Bez zvuku"
 
+#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr ","
@@ -8440,6 +8429,22 @@ msgid ""
 msgstr ""
 "Prvé vydanie v jazyku Rust s rozhraním libadwaita, backendom mpv, "
 "hardvérovým dekódovaním a integráciou s pracovným prostredím BigLinuxu."
+
+#~ msgid ""
+#~ "Set start and end times in seconds. Changes are applied only when you "
+#~ "press Apply."
+#~ msgstr ""
+#~ "Zadajte časy začiatku a konca v sekundách. Zmeny sa použijú až po "
+#~ "stlačení tlačidla Použiť."
+
+#~ msgid "Position (seconds)"
+#~ msgstr "Pozícia (sekundy)"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "Začiatok (sekundy)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "Koniec (sekundy)"
 
 #~ msgid "Update dpdfnet-native to find silences."
 #~ msgstr "Aktualizujte dpdfnet-native, aby ste mohli zisťovať pauzy."

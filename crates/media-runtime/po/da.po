@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:14-0300\n"
+"POT-Creation-Date: 2026-12-24 03:35-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -457,15 +457,14 @@ msgstr "Tekniske detaljer"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
-"Set start and end times in seconds. Changes are applied only when you press "
-"Apply."
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
 msgstr ""
-"Angiv start- og sluttider i sekunder. Ændringerne anvendes først, når du "
-"trykker Anvend."
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Position (seconds)"
-msgstr "Position (sekunder)"
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Position"
+msgstr "Placering"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
@@ -485,12 +484,16 @@ msgid "Apply"
 msgstr "Anvend"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Start (seconds)"
-msgstr "Start (sekunder)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "Start"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "End (seconds)"
-msgstr "Slut (sekunder)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "Slut"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Move segment up"
@@ -4975,10 +4978,6 @@ msgid "Border"
 msgstr "Kant"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "Placering"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "Vokser med vinduet"
 
@@ -5859,11 +5858,6 @@ msgid "Delete {cut}"
 msgstr "Slet {cut}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "Start"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
 msgstr "Starten af {cut}: ét billede tidligere"
@@ -5872,11 +5866,6 @@ msgstr "Starten af {cut}: ét billede tidligere"
 #, rust-format
 msgid "Start of {cut}: one frame later"
 msgstr "Starten af {cut}: ét billede senere"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "Slut"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -7439,8 +7428,8 @@ msgstr "Reducer baggrundsstøj: fra"
 msgid "No sound"
 msgstr "Ingen lyd"
 
+#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr ","
@@ -8366,6 +8355,22 @@ msgid ""
 msgstr ""
 "Første udgivelse i Rust med libadwaita-brugerflade, mpv-backend, "
 "hardwareafkodning og integration med BigLinux-skrivebordet."
+
+#~ msgid ""
+#~ "Set start and end times in seconds. Changes are applied only when you "
+#~ "press Apply."
+#~ msgstr ""
+#~ "Angiv start- og sluttider i sekunder. Ændringerne anvendes først, når du "
+#~ "trykker Anvend."
+
+#~ msgid "Position (seconds)"
+#~ msgstr "Position (sekunder)"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "Start (sekunder)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "Slut (sekunder)"
 
 #~ msgid "Update dpdfnet-native to find silences."
 #~ msgstr "Opdatér dpdfnet-native for at finde stille passager."

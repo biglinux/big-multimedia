@@ -157,6 +157,7 @@ crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
 crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
 crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 crates/ui/media/big-media-components/src/player_chrome.rs
+crates/ui/media/big-media-components/src/preference_rows.rs
 crates/ui/media/big-media-components/src/text.rs
 crates/ui/media/big-player-ui/src/appearance/audio_colors.rs
 crates/ui/media/big-player-ui/src/appearance/color_palette_controls.rs

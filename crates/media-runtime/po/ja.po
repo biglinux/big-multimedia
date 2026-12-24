@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:14-0300\n"
+"POT-Creation-Date: 2026-12-24 03:35-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -450,15 +450,14 @@ msgstr "技術的な詳細"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
-"Set start and end times in seconds. Changes are applied only when you press "
-"Apply."
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
 msgstr ""
-"開始時刻と終了時刻を秒単位で指定します。「適用」を押すまで変更は反映されませ"
-"ん。"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Position (seconds)"
-msgstr "位置（秒）"
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Position"
+msgstr "位置"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
@@ -478,12 +477,16 @@ msgid "Apply"
 msgstr "適用"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Start (seconds)"
-msgstr "開始 (秒)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "開始"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "End (seconds)"
-msgstr "終了 (秒)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "終了"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Move segment up"
@@ -4954,10 +4957,6 @@ msgid "Border"
 msgstr "縁取り"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "位置"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "ウィンドウに合わせて拡大"
 
@@ -5837,11 +5836,6 @@ msgid "Delete {cut}"
 msgstr "{cut} を削除"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "開始"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
 msgstr "{cut} の開始: 1 フレーム前へ"
@@ -5850,11 +5844,6 @@ msgstr "{cut} の開始: 1 フレーム前へ"
 #, rust-format
 msgid "Start of {cut}: one frame later"
 msgstr "{cut} の開始: 1 フレーム後へ"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "終了"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -7413,8 +7402,8 @@ msgstr "背景のノイズを減らす: オフ"
 msgid "No sound"
 msgstr "音なし"
 
+#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr "."
@@ -8341,6 +8330,22 @@ msgid ""
 msgstr ""
 "libadwaita の UI、mpv バックエンド、ハードウェアデコード、BigLinux デスクトッ"
 "プとの統合を備えた、Rust による最初のリリースです。"
+
+#~ msgid ""
+#~ "Set start and end times in seconds. Changes are applied only when you "
+#~ "press Apply."
+#~ msgstr ""
+#~ "開始時刻と終了時刻を秒単位で指定します。「適用」を押すまで変更は反映されま"
+#~ "せん。"
+
+#~ msgid "Position (seconds)"
+#~ msgstr "位置（秒）"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "開始 (秒)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "終了 (秒)"
 
 #~ msgid "Update dpdfnet-native to find silences."
 #~ msgstr "無音部分を見つけるには dpdfnet-native を更新してください。"

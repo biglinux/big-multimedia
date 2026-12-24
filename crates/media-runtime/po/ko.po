@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:14-0300\n"
+"POT-Creation-Date: 2026-12-24 03:35-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -451,15 +451,14 @@ msgstr "기술 세부 정보"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
-"Set start and end times in seconds. Changes are applied only when you press "
-"Apply."
+"Set when each segment starts and ends. Changes are applied only when you "
+"press Apply."
 msgstr ""
-"시작 및 종료 시간을 초 단위로 설정하세요. 적용을 눌러야 변경 사항이 반영됩니"
-"다."
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Position (seconds)"
-msgstr "위치(초)"
+#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
+msgid "Position"
+msgstr "위치"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
@@ -479,12 +478,16 @@ msgid "Apply"
 msgstr "적용"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "Start (seconds)"
-msgstr "시작 (초)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "Start"
+msgstr "시작"
 
 #: crates/big-audio-converter/src/segment_editor.rs
-msgid "End (seconds)"
-msgstr "끝 (초)"
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+msgid "End"
+msgstr "끝"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Move segment up"
@@ -4905,10 +4908,6 @@ msgid "Border"
 msgstr "테두리"
 
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
-msgid "Position"
-msgstr "위치"
-
-#: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
 msgid "Grow With the Window"
 msgstr "창에 맞춰 확대"
 
@@ -5776,11 +5775,6 @@ msgid "Delete {cut}"
 msgstr "{cut} 삭제"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "Start"
-msgstr "시작"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "Start of {cut}: one frame earlier"
 msgstr "{cut} 시작: 한 프레임 앞당기기"
@@ -5789,11 +5783,6 @@ msgstr "{cut} 시작: 한 프레임 앞당기기"
 #, rust-format
 msgid "Start of {cut}: one frame later"
 msgstr "{cut} 시작: 한 프레임 늦추기"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-msgid "End"
-msgstr "끝"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
@@ -7329,8 +7318,8 @@ msgstr "배경 잡음 줄이기: 끔"
 msgid "No sound"
 msgstr "소리 없음"
 
+#: crates/ui/media/big-media-components/src/preference_rows.rs
 #: crates/ui/media/big-media-components/src/text.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
 msgctxt "decimal separator"
 msgid "."
 msgstr "."
@@ -8246,6 +8235,22 @@ msgid ""
 msgstr ""
 "libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
 "Rust 최초 릴리스입니다."
+
+#~ msgid ""
+#~ "Set start and end times in seconds. Changes are applied only when you "
+#~ "press Apply."
+#~ msgstr ""
+#~ "시작 및 종료 시간을 초 단위로 설정하세요. 적용을 눌러야 변경 사항이 반영됩"
+#~ "니다."
+
+#~ msgid "Position (seconds)"
+#~ msgstr "위치(초)"
+
+#~ msgid "Start (seconds)"
+#~ msgstr "시작 (초)"
+
+#~ msgid "End (seconds)"
+#~ msgstr "끝 (초)"
 
 #~ msgid "Update dpdfnet-native to find silences."
 #~ msgstr "무음 구간을 찾으려면 dpdfnet-native를 업데이트하세요."
