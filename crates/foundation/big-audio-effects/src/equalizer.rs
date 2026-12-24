@@ -126,6 +126,31 @@ pub fn highest_boost(gains: &[f64; EQ_BAND_COUNT]) -> f64 {
         .fold(0.0, f64::max)
 }
 
+/// FFmpeg filters that make a sound follow `points`, the level in dB wanted at
+/// each center frequency. None for a flat curve.
+#[must_use]
+pub fn lavfi_filters(points: &[f64; EQ_BAND_COUNT]) -> Vec<String> {
+    /// In dB. Nobody hears less.
+    const LEAST: f64 = 0.1;
+    let gains = filter_gains(points);
+    let mut filters = Vec::new();
+    if gains.iter().any(|gain| gain.abs() > LEAST) {
+        // In 16-bit sound each band would round its result again.
+        filters.push("aformat=sample_fmts=fltp".to_string());
+    }
+    let boost = highest_boost(&gains);
+    if boost > LEAST {
+        // Loud music has no room for a boost: it would go past full scale.
+        filters.push(format!("volume=-{boost:.2}dB"));
+    }
+    for (frequency, gain) in EQ_BAND_FREQUENCIES_F64.into_iter().zip(gains) {
+        if gain.abs() > LEAST {
+            filters.push(format!("equalizer=f={frequency}:t=o:w=1.0:g={gain:.2}"));
+        }
+    }
+    filters
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

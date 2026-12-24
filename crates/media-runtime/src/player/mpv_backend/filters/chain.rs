@@ -1,4 +1,4 @@
-use big_audio_effects::equalizer::{EQ_BAND_FREQUENCIES_F64, filter_gains, highest_boost};
+use big_audio_effects::equalizer;
 use big_audio_effects::noise_reduction::lavfi_chain;
 
 use crate::player::mpv_backend::AudioEffects;
@@ -25,21 +25,7 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
         }
     }
 
-    let gains = filter_gains(&fx.eq_points);
-    let boost = highest_boost(&gains);
-    if gains.iter().any(|gain| gain.abs() > 0.1) {
-        // In 16-bit sound each band would round its result again.
-        filters.push("aformat=sample_fmts=fltp".to_string());
-    }
-    if boost > 0.1 {
-        // Loud music has no room for a boost: it would go past full scale.
-        filters.push(format!("volume=-{boost:.2}dB"));
-    }
-    for (freq, gain) in EQ_BAND_FREQUENCIES_F64.into_iter().zip(gains) {
-        if gain.abs() > 0.1 {
-            filters.push(format!("equalizer=f={freq}:t=o:w=1.0:g={gain:.2}"));
-        }
-    }
+    filters.extend(equalizer::lavfi_filters(&fx.eq_points));
 
     // Last, so the denoiser taking out music and noise or an equalizer boost
     // leaves the loudness heard where it was.
@@ -53,6 +39,7 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use big_audio_effects::equalizer::EQ_BAND_FREQUENCIES_F64;
     use big_audio_effects::noise_reduction::NoiseModel;
 
     fn effects(normalize: bool, nr_strength: f64, eq_points: [f64; 10]) -> AudioEffects {
