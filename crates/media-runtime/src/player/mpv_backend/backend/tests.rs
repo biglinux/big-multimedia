@@ -367,6 +367,7 @@ fn a_step_reaches_a_line_seconds_away() {
     backend.set_subtitle_track(1);
     backend.set_demuxer_readahead_secs(MpvBackend::SUB_DELAY_LIMIT_SECONDS);
     backend.seek_absolute(2.5);
+    wait_until("the seek", || backend.get_property_f64("time-pos") >= 2.5);
     wait_until("the line at 6 s", || backend.sub_step(1));
     assert!((-4.0..-2.0).contains(&backend.sub_delay()));
     backend.set_sub_delay(0.0);
@@ -488,7 +489,12 @@ fn close_keeps_position_forgets_finished() {
     let saved = || saved_watch_later_lines(&watch_dir);
 
     let (backend, _rx) = open();
-    backend.load_audio_paused(input, TargetSource::Person, AudioCacheProfile::Music, true);
+    backend.load_audio_paused(
+        input,
+        TargetSource::Person,
+        AudioCacheProfile::Podcast,
+        true,
+    );
     // Seek once audio output is up; sent earlier, mpv sometimes drops it.
     wait_until("playback started", || !backend.get_current_ao().is_empty());
     backend.seek_absolute(1.5);
@@ -500,7 +506,12 @@ fn close_keeps_position_forgets_finished() {
     assert_eq!(saved(), ["start=1.500000"], "filters stay with the app");
 
     let (backend, _rx) = open();
-    backend.load_audio_paused(input, TargetSource::Person, AudioCacheProfile::Music, true);
+    backend.load_audio_paused(
+        input,
+        TargetSource::Person,
+        AudioCacheProfile::Podcast,
+        true,
+    );
     wait_until("resumed", || {
         (backend.get_property_f64("time-pos") - 1.5).abs() < 0.01
     });
@@ -533,7 +544,12 @@ fn next_file_forgets_finished() {
     let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-next", "test next", true);
     backend.set_save_position(true);
 
-    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
+    backend.load_audio_paused(
+        &first,
+        TargetSource::Person,
+        AudioCacheProfile::Podcast,
+        true,
+    );
     wait_until("playback started", || !backend.get_current_ao().is_empty());
     backend.seek_absolute(4.0);
     wait_until("end of file", || backend.get_property_bool("eof-reached"));
@@ -545,7 +561,7 @@ fn next_file_forgets_finished() {
     backend.load_audio_paused(
         second.to_str().unwrap(),
         TargetSource::Person,
-        AudioCacheProfile::Music,
+        AudioCacheProfile::Podcast,
         true,
     );
     wait_for_event(&rx, &mut seen, "next file loaded", |e| {
@@ -557,6 +573,64 @@ fn next_file_forgets_finished() {
         saved_watch_later_lines(&watch_dir).is_empty(),
         "a finished file must not resume at its end"
     );
+}
+
+#[test]
+fn song_starts_from_its_beginning() {
+    let temp = tempfile::tempdir().unwrap();
+    let song = write_silence(temp.path());
+    let next = temp.path().join("next.wav");
+    std::fs::copy(&song, &next).unwrap();
+    let watch_dir = temp.path().join("watch_later");
+    let open = || {
+        let mpv = MpvClient::with_initializer(|init| {
+            apply_audio_only_options(init)?;
+            init.set_option("ao", "null")?;
+            init.set_option("watch-later-directory", watch_dir.to_str().unwrap())?;
+            init.set_option("watch-later-options", AUDIO_WATCH_LATER_OPTIONS)
+        })
+        .unwrap();
+        let (tx, rx) = async_channel::unbounded();
+        let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-song", "test song", true);
+        backend.set_save_position(true);
+        (backend, rx)
+    };
+    let load = |backend: &MpvBackend, path: &str, profile| {
+        backend.load_audio_paused(path, TargetSource::Person, profile, true);
+        wait_until("loaded", || {
+            backend.get_current_file().as_deref() == Some(path)
+                && backend.get_property_f64("duration") > 3.0
+        });
+    };
+    let halfway = |backend: &MpvBackend| {
+        wait_until("audio output", || !backend.get_current_ao().is_empty());
+        backend.seek_absolute(1.5);
+        wait_until("seek", || {
+            (backend.get_property_f64("time-pos") - 1.5).abs() < 0.01
+        });
+    };
+
+    // Left for another song and left by closing, a song saves nothing.
+    let (backend, _rx) = open();
+    load(&backend, &song, AudioCacheProfile::Music);
+    halfway(&backend);
+    load(&backend, next.to_str().unwrap(), AudioCacheProfile::Music);
+    halfway(&backend);
+    backend.save_resume_position();
+    drop(backend);
+    assert!(saved_watch_later_lines(&watch_dir).is_empty());
+
+    // A position an episode left at the same path does not move a song.
+    let (backend, _rx) = open();
+    load(&backend, &song, AudioCacheProfile::Podcast);
+    halfway(&backend);
+    backend.save_resume_position();
+    drop(backend);
+    assert_eq!(saved_watch_later_lines(&watch_dir), ["start=1.500000"]);
+    let (backend, _rx) = open();
+    load(&backend, &song, AudioCacheProfile::Music);
+    wait_until("audio output", || !backend.get_current_ao().is_empty());
+    assert!(backend.get_property_f64("time-pos") < 0.5);
 }
 
 /// Guards: recovery: a position saved at a file's end made the file end as it
@@ -582,7 +656,12 @@ fn resume_at_end_starts_over() {
     let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-start-over", "test start over", true);
     backend.set_save_position(true);
 
-    backend.load_audio_paused(&input, TargetSource::Person, AudioCacheProfile::Music, true);
+    backend.load_audio_paused(
+        &input,
+        TargetSource::Person,
+        AudioCacheProfile::Podcast,
+        true,
+    );
     let mut seen = Vec::new();
     wait_for_event(&rx, &mut seen, "file loaded", |e| {
         matches!(e, PlayerEvent::FileLoaded(_))

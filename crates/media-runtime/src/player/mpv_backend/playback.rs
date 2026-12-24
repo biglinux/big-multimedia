@@ -81,9 +81,11 @@ impl MpvBackend {
         if self.audio_only {
             self.set_audio_cache_profile(profile);
         }
-        // Resume stays with the global resume-playback preference: mpv reads
-        // the watch-later file before per-file options, so none can veto it.
-        self.load_replacing(path, Some(if paused { "pause=yes" } else { "pause=no" }));
+        self.load_replacing(
+            path,
+            Some(if paused { "pause=yes" } else { "pause=no" }),
+            profile == AudioCacheProfile::Podcast,
+        );
     }
 
     pub fn load_file_with_audio_profile(
@@ -98,26 +100,34 @@ impl MpvBackend {
         if self.audio_only {
             self.set_audio_cache_profile(profile);
         }
-        self.load_replacing(path, None);
+        self.load_replacing(path, None, profile == AudioCacheProfile::Podcast);
     }
 
     pub fn load_file(&self, path: &str, source: TargetSource) {
         if !admits(source, path) {
             return;
         }
+        let profile = profile_for_uri(path).unwrap_or(AudioCacheProfile::Music);
         if self.audio_only {
-            self.set_audio_cache_profile(profile_for_uri(path).unwrap_or(AudioCacheProfile::Music));
+            self.set_audio_cache_profile(profile);
         }
-        self.load_replacing(path, None);
+        self.load_replacing(
+            path,
+            None,
+            !self.audio_only || profile == AudioCacheProfile::Podcast,
+        );
     }
 
     /// Queue `path` in place of the playlist, with mpv's per-file `options`.
-    fn load_replacing(&self, path: &str, options: Option<&str>) {
+    /// `short_file_resumes` tells an episode or a video from a song.
+    fn load_replacing(&self, path: &str, options: Option<&str>, short_file_resumes: bool) {
         // With resume on, `loadfile replace` saves the position of the file it
-        // replaces; a finished one's is its end, where it would reopen and end
-        // at once. Commands run in order, so the delete follows that save.
-        let finished = self.with_mpv(|mpv| {
-            super::backend::resume_would_end_at_once(mpv)
+        // replaces. Commands run in order, so the delete follows that save.
+        let forgotten = self.with_mpv(|mpv| {
+            let replaced_resumes = self
+                .short_file_resumes
+                .swap(short_file_resumes, Ordering::Relaxed);
+            super::backend::forgets_position(mpv, replaced_resumes)
                 .then(|| mpv.get_property::<std::ffi::OsString>("path").ok())
                 .flatten()
         });
@@ -134,10 +144,10 @@ impl MpvBackend {
             );
             return;
         }
-        if let Some(finished) = finished
-            && let Err(error) = self.queue_command("delete-watch-later-config", &[&finished])
+        if let Some(forgotten) = forgotten
+            && let Err(error) = self.queue_command("delete-watch-later-config", &[&forgotten])
         {
-            error!("Failed to forget a finished file's position: {error}");
+            error!("Failed to forget a file's position: {error}");
         }
     }
 
@@ -159,7 +169,11 @@ impl MpvBackend {
             options.push("ytdl=no".into());
         }
         let options = options.join(",");
-        self.load_replacing(path, (!options.is_empty()).then_some(options.as_str()));
+        self.load_replacing(
+            path,
+            (!options.is_empty()).then_some(options.as_str()),
+            true,
+        );
     }
 
     pub fn load_file_append(&self, path: &str, source: TargetSource) {

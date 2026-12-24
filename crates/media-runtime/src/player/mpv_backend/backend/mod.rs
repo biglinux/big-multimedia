@@ -36,6 +36,7 @@ struct PollState {
     last_buffering: Option<bool>,
     last_eof: bool,
     last_title: String,
+    short_file_resumes: Arc<AtomicBool>,
     last_volume: Option<f64>,
     last_mute: Option<bool>,
     volume_changed: bool,
@@ -103,6 +104,8 @@ pub struct MpvBackend {
     /// spurious EndFile(0) events that cause unwanted queue advance.
     pub(in crate::player::mpv_backend) loading: Arc<AtomicBool>,
     pub(in crate::player::mpv_backend) audio_only: bool,
+    /// Whether the file being opened resumes however short it is, unlike a song.
+    pub(in crate::player::mpv_backend) short_file_resumes: Arc<AtomicBool>,
     pub(in crate::player::mpv_backend) keep_open: Mutex<KeepOpen>,
     pub(in crate::player::mpv_backend) screenshots: Arc<super::screenshots::Screenshots>,
     event_thread: Option<std::thread::JoinHandle<()>>,
@@ -269,12 +272,14 @@ impl MpvBackend {
         let mpv = Arc::new(Mutex::new(mpv));
         let running = Arc::new(AtomicBool::new(true));
         let loading = Arc::new(AtomicBool::new(false));
+        let short_file_resumes = Arc::new(AtomicBool::new(true));
         let stream_volume = volume::VolumeControl::new();
         let screenshots = Arc::new(super::screenshots::Screenshots::new());
         let event_loop = EventLoop {
             mpv: mpv.clone(),
             running: running.clone(),
             loading: loading.clone(),
+            short_file_resumes: short_file_resumes.clone(),
             sender: sender.clone(),
             volume: stream_volume.clone(),
             screenshots: screenshots.clone(),
@@ -292,6 +297,7 @@ impl MpvBackend {
             running,
             loading,
             audio_only,
+            short_file_resumes,
             keep_open: Mutex::new(KeepOpen {
                 mode: "yes".to_string(),
                 held: false,
@@ -436,6 +442,7 @@ struct EventLoop {
     mpv: Arc<Mutex<MpvClient>>,
     running: Arc<AtomicBool>,
     loading: Arc<AtomicBool>,
+    short_file_resumes: Arc<AtomicBool>,
     sender: async_channel::Sender<PlayerEvent>,
     volume: volume::VolumeControl,
     screenshots: Arc<super::screenshots::Screenshots>,
@@ -450,6 +457,7 @@ impl EventLoop {
             state_changed: true,
             // mpv starts with nothing to play: only a later return to idle is news.
             idle: true,
+            short_file_resumes: self.short_file_resumes.clone(),
             ..PollState::default()
         };
         let mut events = Vec::with_capacity(80);
@@ -643,7 +651,7 @@ fn next_event(
             }
             MpvEvent::Shutdown => return Some(PlayerEvent::Shutdown),
             MpvEvent::Hook { id } => {
-                start_over_if_resumed_at_end(mpv);
+                start_over_unless_resumable(mpv, poll.short_file_resumes.load(Ordering::Relaxed));
                 if let Err(error) = mpv.continue_hook(id) {
                     log::error!("Cannot let a file go on opening: {error}");
                 }
@@ -759,7 +767,8 @@ impl MpvBackend {
             {
                 return;
             }
-            let command = if resume_would_end_at_once(mpv) {
+            let short_resumes = self.short_file_resumes.load(Ordering::Relaxed);
+            let command = if forgets_position(mpv, short_resumes) {
                 "delete-watch-later-config"
             } else {
                 "write-watch-later-config"
@@ -770,11 +779,19 @@ impl MpvBackend {
     }
 }
 
-/// Start the opening file from its beginning when its saved position is at
-/// its end, where it would end at once. Runs at `on_preloaded`, after mpv set
-/// the resume `start` and before it seeks there. With resume off, `start` is
-/// the person's own and stays.
-fn start_over_if_resumed_at_end(mpv: &MpvClient) {
+/// A shorter file is a song, heard from its start.
+const SONG_SECONDS: f64 = 20.0 * 60.0;
+
+/// Whether the loaded file is a song. A length mpv does not know counts as one.
+fn is_song(mpv: &MpvClient, short_file_resumes: bool) -> bool {
+    !short_file_resumes && mpv.get_property::<f64>("duration").unwrap_or(0.0) < SONG_SECONDS
+}
+
+/// Start the opening file from its beginning when it is a song, or when its
+/// saved position is at its end, where it would end at once. Runs at
+/// `on_preloaded`, after mpv set the resume `start` and before it seeks there.
+/// With resume off, `start` is the person's own and stays.
+fn start_over_unless_resumable(mpv: &MpvClient, short_file_resumes: bool) {
     if !mpv.get_property::<bool>("resume-playback").unwrap_or(false) {
         return;
     }
@@ -782,10 +799,13 @@ fn start_over_if_resumed_at_end(mpv: &MpvClient) {
         .get_property::<String>("file-local-options/start")
         .ok()
         .and_then(|start| start.parse::<f64>().ok());
-    if let (Some(start), Ok(duration)) = (start, mpv.get_property::<f64>("duration"))
-        && duration > 0.0
-        && start >= duration - 1.0
-    {
+    let Some(start) = start else {
+        return;
+    };
+    let at_end = mpv
+        .get_property::<f64>("duration")
+        .is_ok_and(|duration| duration > 0.0 && start >= duration - 1.0);
+    if at_end || is_song(mpv, short_file_resumes) {
         mpv.set_property_logged("file-local-options/start", "none");
     }
 }
@@ -810,12 +830,16 @@ fn text_property(mpv: &MpvClient, property: &str) -> Option<String> {
     Some(text.to_string_lossy().into_owned())
 }
 
-/// Resume is on and the loaded file is at its end, so a position saved now
-/// would reopen it there and end it at once.
-pub(in crate::player::mpv_backend) fn resume_would_end_at_once(mpv: &MpvClient) -> bool {
+/// Resume is on and the loaded file has no position worth keeping: it is a
+/// song, or at its end, where it would reopen and end at once.
+pub(in crate::player::mpv_backend) fn forgets_position(
+    mpv: &MpvClient,
+    short_file_resumes: bool,
+) -> bool {
     mpv.get_property::<bool>("save-position-on-quit")
         .unwrap_or(false)
-        && mpv.get_property::<bool>("eof-reached").unwrap_or(false)
+        && (mpv.get_property::<bool>("eof-reached").unwrap_or(false)
+            || is_song(mpv, short_file_resumes))
 }
 
 impl Drop for MpvBackend {
