@@ -1,5 +1,5 @@
-//! The waveform: a click on its upper part listens from there, and one on the
-//! band below marks where a part starts or ends.
+//! The waveform: a click on its upper band marks where a part starts or ends,
+//! and one below it, next to the seek bar, listens from there.
 
 use std::sync::Arc;
 
@@ -12,8 +12,9 @@ use gtk::{gdk, glib, graphene, gsk, pango};
 
 use crate::view::{Marking, Place, View, between_clicks};
 
-/// Share of the height that is for listening; parts are marked below it.
-const LISTENING_SHARE: f64 = 0.5;
+/// Share of the height, from the top, where parts are marked; below it is for
+/// listening.
+const BAND_SHARE: f64 = 0.5;
 /// Pixels a press moves before it is a drag: a finger that taps a touchpad
 /// moves a few.
 const DRAG_THRESHOLD: f64 = 8.0;
@@ -74,7 +75,7 @@ pub enum Levels {
 /// What the held button does.
 #[derive(Debug, Clone, Copy)]
 enum Held {
-    /// A click above the band.
+    /// A click below the band.
     Listen,
     /// A click on the band, until it moves.
     Press(Place),
@@ -242,11 +243,11 @@ fn put_label(snapshot: &gtk::Snapshot, words: &(pango::Layout, f64, f64), x: f64
     put_words(snapshot, layout, x + 4.0, y, 0.9);
 }
 
-/// Set the band where parts are marked apart from what is above it.
+/// Set the band where parts are marked apart from what is below it.
 fn draw_band(snapshot: &gtk::Snapshot, width: f64, height: f64) {
-    let top = (height * LISTENING_SHARE).round();
-    snapshot.append_color(&BAND, &area(0.0, top, width, height - top));
-    snapshot.append_color(&BAND_LINE, &area(0.0, top, width, 1.0));
+    let foot = (height * BAND_SHARE).round();
+    snapshot.append_color(&BAND, &area(0.0, 0.0, width, foot));
+    snapshot.append_color(&BAND_LINE, &area(0.0, foot - 1.0, width, 1.0));
 }
 
 /// `levels` from 0 to 1 as an image of `height` rows with a column for each:
@@ -287,7 +288,7 @@ impl Waveform {
         waveform.update_property(&[
             gtk::accessible::Property::Label(&i18n("Waveform")),
             gtk::accessible::Property::Description(&i18n(
-                "Click the upper part to listen from a point. On the band below, click where a segment starts and where it ends, or drag across it; drag its edges or body to adjust it. Edit Segments provides numeric and keyboard controls.",
+                "On the upper half, click where a segment starts and where it ends, or drag across it; drag its edges or body to adjust it. Click the lower half to listen from a point. Edit Segments provides numeric and keyboard controls.",
             )),
         ]);
         let cursor: CursorLayer = glib::Object::builder()
@@ -447,7 +448,7 @@ impl Waveform {
 
     /// Whether `y` is where parts are marked.
     fn is_on_band(&self, y: f64) -> bool {
-        !self.imp().is_locked.get() && y >= f64::from(self.height()) * LISTENING_SHARE
+        !self.imp().is_locked.get() && y < f64::from(self.height()) * BAND_SHARE
     }
 
     /// Wait for the end of a part that starts at `started`, or for nothing.
@@ -499,7 +500,7 @@ impl Waveform {
         } else {
             stop - REMOVE_SIZE - 6.0
         };
-        (x, f64::from(self.height()) - REMOVE_SIZE - BAR_HEIGHT - 2.0)
+        (x, f64::from(self.height()) * BAND_SHARE - REMOVE_SIZE - 4.0)
     }
 
     /// The part whose removal the pointer at `x`, `y` is on.
@@ -900,7 +901,8 @@ impl Waveform {
             // What is taken out has no order.
             if !removes {
                 let words = words_at(self, &format!("#{}", index + 1), 0.85);
-                put_label(snapshot, &words, x + 4.0, height - words.2 - 28.0);
+                let top = height * BAND_SHARE - words.2 - 4.0;
+                put_label(snapshot, &words, x + 4.0, top);
             }
         }
         let hovered = hovered.and_then(|index| imp.cuts.borrow().get(index).copied());
@@ -928,15 +930,16 @@ impl Waveform {
         let on_band = if started.is_some() {
             i18n("Click where the segment ends · Esc cancels")
         } else if imp.cuts.borrow().is_empty() && is_read && !imp.is_locked.get() {
-            let above = i18n("Click to listen from there");
-            put_label(snapshot, &words_at(self, &above, 0.9), 6.0, 6.0);
+            let below = i18n("Click to listen from there");
+            let top = (height * BAND_SHARE).round() + 4.0;
+            put_label(snapshot, &words_at(self, &below, 0.9), 6.0, top);
             i18n("Click where a segment starts")
         } else {
             return;
         };
         let words = words_at(self, &on_band, 0.9);
-        let top = (height * LISTENING_SHARE).round() + 4.0;
-        put_label(snapshot, &words, 6.0, top);
+        // Under the times of the parts.
+        put_label(snapshot, &words, 6.0, 20.0);
     }
 
     fn draw_remove_button(&self, snapshot: &gtk::Snapshot, cut: Cut) {
@@ -1069,7 +1072,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn a_click_listens_above_and_marks_below() {
+    fn a_click_marks_above_and_listens_below() {
         gtk::init().expect("GTK");
         adw::init().expect("libadwaita");
         let told = Rc::new(RefCell::new(Vec::new()));
@@ -1094,25 +1097,25 @@ mod tests {
             waveform.release(x);
             told.take()
         };
-        assert_eq!(click(4.0, 90.0), [Asked::Listen(4.0)]);
+        assert_eq!(click(4.0, 110.0), [Asked::Listen(4.0)]);
         assert!(waveform.has_focus());
-        assert_eq!(click(5.0, 110.0), [Asked::Seek(5.0)]);
+        assert_eq!(click(5.0, 90.0), [Asked::Seek(5.0)]);
         // The second click of a double click.
-        assert_eq!(click(5.0, 110.0), []);
+        assert_eq!(click(5.0, 90.0), []);
         // Listening in between forgets nothing.
-        assert_eq!(click(7.0, 90.0), [Asked::Listen(7.0)]);
+        assert_eq!(click(7.0, 110.0), [Asked::Listen(7.0)]);
         let marked = Cut {
             start: 2.0,
             stop: 5.0,
         };
         let asked = [Asked::Mark(vec![marked]), Asked::Seek(2.0)];
-        assert_eq!(click(2.0, 110.0), asked);
+        assert_eq!(click(2.0, 90.0), asked);
 
-        assert_eq!(click(8.0, 110.0), [Asked::Seek(8.0)]);
+        assert_eq!(click(8.0, 90.0), [Asked::Seek(8.0)]);
         assert!(waveform.act_on_key(gdk::Key::Escape, false));
-        assert_eq!(click(9.0, 110.0), [Asked::Seek(9.0)]);
+        assert_eq!(click(9.0, 90.0), [Asked::Seek(9.0)]);
         waveform.set_editable(false);
-        assert_eq!(click(6.0, 110.0), [Asked::Listen(6.0)]);
+        assert_eq!(click(6.0, 90.0), [Asked::Listen(6.0)]);
     }
 
     #[test]
