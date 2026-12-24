@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:40-0300\n"
+"POT-Creation-Date: 2026-12-24 01:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,6 +17,675 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
+msgid "Add Files"
+msgstr "添加文件"
+
+#: crates/big-audio-converter/src/layout.rs
+#, rust-format
+msgid "Drag files here or use {button}."
+msgstr "将文件拖到此处，或使用{button}。"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Each audio track of a video becomes its own entry."
+msgstr "视频的每条音轨都会成为单独的条目。"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Add Audio or Video Files"
+msgstr "添加音频或视频文件"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Drop to Add"
+msgstr "拖放以添加"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Show settings"
+msgstr "显示设置"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "清空队列"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Main menu"
+msgstr "主菜单"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Delete Without Using the Trash"
+msgstr "删除时不使用回收站"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Reset All Settings…"
+msgstr "重置所有设置…"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "About"
+msgstr "关于"
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 270
+#: crates/big-audio-converter/src/layout.rs
+msgid "Save in the same folder as the original file"
+msgstr "保存在与原始文件相同的文件夹中"
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 271
+#: crates/big-audio-converter/src/layout.rs
+msgid "Folder to save"
+msgstr "保存文件夹"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Save to"
+msgstr "保存到"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-converter/src/window.rs
+msgid "Choose Output Folder"
+msgstr "选择输出文件夹"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Delete Original Files"
+msgstr "删除原始文件"
+
+#: crates/big-audio-converter/src/queue.rs
+msgid "Inspecting audio…"
+msgstr "正在分析音频…"
+
+#: crates/big-audio-converter/src/queue.rs
+msgid "Unknown duration"
+msgstr "时长未知"
+
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "{count} segment"
+msgid_plural "{count} segments"
+msgstr[0] "{count} 个片段"
+
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "Track {number}"
+msgstr "音轨 {number}"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Files to convert"
+msgstr ""
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Remove from queue"
+msgstr "从队列移除"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted"
+msgstr "已转换"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Show output file"
+msgstr "显示输出文件"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+msgid "Open Containing Folder"
+msgstr "打开所在文件夹"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "More Information..."
+msgstr "更多信息…"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "Move to Trash"
+msgstr "移到回收站"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+msgid "Delete Permanently"
+msgstr "永久删除"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted, original kept"
+msgstr "已转换，保留原始文件"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted with warnings"
+msgstr "已转换，但有警告"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancelled"
+msgstr "已取消"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Failed"
+msgstr "失败"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Technical Details"
+msgstr "技术详情"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Allow Conversion to 24-Bit PCM"
+msgstr "允许转换为 24 位 PCM"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Only for floating-point audio saved as FLAC. It lowers the precision. WAV "
+"keeps the original as it is."
+msgstr "仅适用于保存为 FLAC 的浮点音频。这会降低精度。WAV 会原样保留原始音频。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Adjust to the Number of Channels"
+msgstr "根据声道数调整"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The quality above is for stereo. Mono uses half of it, and 5.1 three times "
+"as much."
+msgstr "上面的质量适用于立体声。单声道使用其一半，5.1 使用其三倍。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The original format keeps the encoded audio. Cuts follow packet boundaries "
+"and may not match the exact times. Effects are bypassed in preview and "
+"export."
+msgstr ""
+"原始格式保留编码后的音频。剪切会按数据包边界进行，可能与精确时间不符。预览和"
+"导出时会跳过音效。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr "片段"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "MP3 — plays everywhere"
+msgstr "MP3 — 随处可播放"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "M4A — good quality in small files"
+msgstr "M4A — 文件小，质量好"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Opus — smallest files, great for voice"
+msgstr "Opus — 文件最小，非常适合语音"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "FLAC — lossless, smaller than WAV"
+msgstr "FLAC — 无损，比 WAV 更小"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "WAV — uncompressed"
+msgstr "WAV — 未压缩"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Ogg Vorbis — open format"
+msgstr "Ogg Vorbis — 开放格式"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep the original format — no conversion, no effects"
+msgstr "保留原始格式 — 不转换，不加音效"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "原始"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "单声道"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr "立体声"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#, rust-format
+msgid "{quality}, about {size} MB per minute"
+msgstr "{quality}，每分钟约 {size} MB"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Lossless"
+msgstr "无损"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The original format keeps the audio as it is."
+msgstr "原始格式保持音频不变。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Mark a segment on the waveform first."
+msgstr "请先在波形上标记一个片段。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Mark a segment first."
+msgstr "请先标记一个片段。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Removing keeps the timeline order."
+msgstr "移除时保持时间顺序。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Removing leaves a single file."
+msgstr "移除后只剩一个文件。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Joining files makes one file of everything."
+msgstr "合并文件会把所有内容合成一个文件。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The original format cannot join files"
+msgstr "原始格式无法合并文件"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Add another file to join them."
+msgstr "再添加一个文件即可合并。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Off"
+msgstr "关闭"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "On"
+msgstr "开"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep them"
+msgstr "保留"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Remove them"
+msgstr "移除"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "In timeline order"
+msgstr "按时间顺序"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "In the order marked"
+msgstr "按标记顺序"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Separate files"
+msgstr "单独文件"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Join this file's segments"
+msgstr "合并此文件的片段"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Light"
+msgstr "弱"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Medium"
+msgstr "中"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr "强"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Format"
+msgstr "格式"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "If you are not sure, pick MP3. It plays on any device."
+msgstr "如果不确定，就选 MP3。任何设备都能播放。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Quality"
+msgstr "质量"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The higher the bitrate, the better the sound and the bigger the file."
+msgstr "比特率越高，音质越好，文件也越大。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Channels"
+msgstr "声道"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep it on Original. Mono makes the file about half the size."
+msgstr "保持“原始”即可。单声道可使文件大小减少约一半。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Sample rate"
+msgstr "采样率"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Leave it on Original unless a device or website asks for a specific rate."
+msgstr "除非设备或网站要求特定采样率，否则保持“原始”即可。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Standard Volume"
+msgstr "标准音量"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Evens out the volume between files, so when you play several in a row none "
+"sounds louder or quieter than the others."
+msgstr ""
+"统一各文件之间的音量，连续播放多个文件时，不会有哪个听起来比其他的更响或更"
+"轻。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Lift quiet parts"
+msgstr "提升轻声部分"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Works inside each file, making its quiet parts louder and its loud parts "
+"softer. Standard volume evens out whole files instead."
+msgstr ""
+"在每个文件内部起作用，让轻声部分变响，响亮部分变轻。“标准音量”则以整个文件为"
+"单位统一音量。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Segments"
+msgstr "片段"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Keep saves only the segments you marked. Remove takes them out and saves the "
+"rest."
+msgstr "“保留”只保存已标记的片段。“移除”会去掉这些片段，保存其余部分。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Order"
+msgstr "顺序"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The segments can follow the audio from start to end, or the order in which "
+"you marked them."
+msgstr "片段可以按音频从头到尾的顺序排列，也可以按标记的顺序排列。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Save segments"
+msgstr "保存片段"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Each segment can become its own file, or they can all go into one."
+msgstr "每个片段可以各自成为一个文件，也可以全部合并为一个文件。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Join Into One File"
+msgstr "合并为一个文件"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Puts all the files in the queue into one, in the order they appear. It is "
+"named after the first file."
+msgstr "将队列中的所有文件按排列顺序合并为一个文件，并以第一个文件命名。"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Voice only"
+msgstr "仅限语音"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Good"
+msgstr "良好"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Very good"
+msgstr "很好"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Best"
+msgstr "最佳"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Fair"
+msgstr "一般"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Settings could not be read and were reset"
+msgstr "无法读取设置，已恢复默认值"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Local files only"
+msgstr "仅限本地文件"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Some selected files are remote. Download them before adding them."
+msgstr "部分所选文件位于远程位置。请先下载，再添加。"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Remove the queue entries and their edits? Source files will not be deleted."
+msgstr "确定移除队列中的条目及其编辑内容吗？源文件不会被删除。"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Reset all settings?"
+msgstr "重置所有设置？"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Format, quality, output folder, deleting originals, cutting, effects and "
+"equalizer return to their defaults. The queue and your source files are kept."
+msgstr ""
+"格式、质量、输出文件夹、删除原始文件、剪切、音效和均衡器都将恢复默认值。队列"
+"和源文件将保留。"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Reset"
+msgstr "重置"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Stop the conversion?"
+msgstr "停止转换？"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Closing the window stops the conversion in progress. Files that already "
+"finished are kept."
+msgstr "关闭窗口会停止正在进行的转换。已完成的文件会保留。"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Stop and Close"
+msgstr "停止并关闭"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Could not move the file to Trash"
+msgstr "无法将文件移至回收站"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "The file could not be deleted."
+msgstr "无法删除文件。"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "OK"
+msgstr "确定"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Keep Converting"
+msgstr "继续转换"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "取消"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Wait for the conversion to finish before adding files"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+msgid "The queue limit is 10,000 files. Convert this batch before adding more."
+msgstr "队列最多可容纳 10,000 个文件。请先转换本批文件，再继续添加。"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"“{name}” was already in the queue: the new segments replaced the ones it had"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Select Audio or Video Files"
+msgstr "选择音频或视频文件"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Audio and Video files"
+msgstr "音频和视频文件"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "All files"
+msgstr "所有文件"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete File Permanently?"
+msgstr "永久删除文件？"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"'{name}' will be deleted without going to the Trash and cannot be recovered. "
+"All of its tracks will be removed from the queue."
+msgstr ""
+"“{name}”将被直接删除，不经过回收站，且无法恢复。它的所有音轨都将从队列中移"
+"除。"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Move File to Trash?"
+msgstr "将文件移至回收站？"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"Move '{name}' to Trash? All of its tracks will be removed from the queue."
+msgstr "确定将“{name}”移至回收站吗？它的所有音轨都将从队列中移除。"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Converting audio"
+msgstr "正在转换音频"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Cancelling…"
+msgstr "正在取消…"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "再次检查"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file was not converted"
+msgid_plural "{count} files were not converted"
+msgstr[0] "{count} 个文件未转换"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Show Files"
+msgstr "显示文件"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file converted"
+msgid_plural "{count} files converted"
+msgstr[0] "{count} 个文件已转换"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Other valid files remain in the queue. Check these files and add them again."
+msgstr "其他有效文件仍保留在队列中。请检查这些文件并重新添加。"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Some Files Could Not Be Added"
+msgstr "部分文件无法添加"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} adjustment"
+msgid_plural "{count} adjustments"
+msgstr[0] "{count} 项调整"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Originals are deleted permanently, without the Trash, only after every file "
+"converted from them is checked"
+msgstr ""
+"只有在由其转换的每个文件都通过检查后，才会永久删除原始文件，不经过回收站"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Originals go to the Trash only after every file converted from them is "
+"checked"
+msgstr "只有在由其转换的每个文件都通过检查后，原始文件才会移至回收站"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Join %d file"
+msgid_plural "Join %d files"
+msgstr[0] "合并 %d 个文件"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Convert %d file"
+msgid_plural "Convert %d files"
+msgstr[0] "转换 %d 个文件"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Converting {current} of {total} · {percent}%"
+msgstr "正在转换 {current}/{total} · {percent}%"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} 个文件"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
@@ -245,14 +914,6 @@ msgid "Year"
 msgstr "年份"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Format"
-msgstr "格式"
-
-#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #, fuzzy
 #| msgid "Artist"
 msgid "Unknown Artist"
@@ -323,17 +984,6 @@ msgstr "音量匹配方式"
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Uses the volume information saved in the songs"
 msgstr "使用歌曲中保存的音量信息"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Off"
-msgstr "关闭"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Per Song"
@@ -441,23 +1091,6 @@ msgstr "请选择要删除的内容。播放器会关闭并重新打开。您的
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "删除"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "取消"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -995,13 +1628,6 @@ msgid "The saved playback queue could not be read. It was kept."
 msgstr "无法保存或恢复播放队列。已保留之前保存的队列。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
-msgid "Try Again"
-msgstr "再次检查"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #, fuzzy
 #| msgid ""
 #| "The playback queue could not be saved or restored. Your previous saved "
@@ -1444,12 +2070,6 @@ msgstr "采样率"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Channels"
-msgstr "声道"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "文件大小"
 
@@ -1513,10 +2133,6 @@ msgid "Remove Duplicates"
 msgstr "移除重复项"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "清空队列"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Manage Playlists"
 msgstr "管理播放列表"
@@ -1540,11 +2156,6 @@ msgstr "首选项"
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About"
-msgstr "关于"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "No Episodes Queued"
@@ -1653,18 +2264,8 @@ msgid "{} of 5 stars"
 msgstr "{} 星（满分 5 星）"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete Permanently"
-msgstr "永久删除"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Skip trash: cannot be undone"
 msgstr "跳过回收站——无法撤销"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to Trash"
-msgstr "移到回收站"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
@@ -3784,11 +4385,6 @@ msgid "Later"
 msgstr "延后"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Reset"
-msgstr "重置"
-
-#: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr "向“提前”或“延后”方向拖动、滚动鼠标，或使用方向键"
 
@@ -4003,14 +4599,6 @@ msgstr "重命名…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove From Playlist"
 msgstr "从播放列表中移除"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open Containing Folder"
-msgstr "打开所在文件夹"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Add Files"
-msgstr "添加文件"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Choose From a Folder"
@@ -4582,10 +5170,6 @@ msgid "Playlist files"
 msgstr "播放列表文件"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "All files"
-msgstr "所有文件"
-
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Supports YouTube, HTTP streams, RTSP, RTMP, DVD, and Blu-ray URLs."
 msgstr "支持 YouTube、HTTP 流、RTSP、RTMP、DVD 和 Blu-ray URL。"
 
@@ -4706,12 +5290,6 @@ msgstr "移除片段"
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "What to do with the cuts"
 msgstr "如何处理片段"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
-msgid "Cuts"
-msgstr "片段"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5339,6 +5917,12 @@ msgid "Keeping the original format cannot join files. Select an audio format."
 msgstr "保留原始格式时无法合并文件。请选择一种音频格式。"
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "请选择有效的本地媒体文件。"
+
+#: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
 "The source changed during conversion. No output was published; add the file "
 "again."
@@ -5406,6 +5990,11 @@ msgstr "这种原始音频格式无法保留所有标签或封面图。"
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Artwork is not preserved by this output profile."
 msgstr "此输出配置不会保留封面图。"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "These tags are not in the converted file: {tags}."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
@@ -5531,9 +6120,8 @@ msgid "The whole file is marked for removal."
 msgstr "整个文件都已标记为移除。"
 
 #: crates/foundation/big-media-convert/src/media.rs
-#: crates/foundation/big-media-convert/src/render.rs
-msgid "Select a valid local media file."
-msgstr "请选择有效的本地媒体文件。"
+msgid "This file has no supported audio track."
+msgstr "此文件没有受支持的音轨。"
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -5652,12 +6240,6 @@ msgid ""
 msgstr "请选择一个方案，或拖动各个点。方向键也可以移动获得焦点的点。"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "单声道"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Recommended: the filter works better"
 msgstr "推荐：过滤效果更好"
 
@@ -5666,10 +6248,6 @@ msgid ""
 "Turns down every sound that is not a human voice, from the noise of poor "
 "recordings to explosions that drown out the dialogue in films."
 msgstr "调低所有非人声的声音，从劣质录音中的噪音，到电影里盖过对白的爆炸声。"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Quality"
-msgstr "质量"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -6308,11 +6886,6 @@ msgstr "低"
 msgid "Studio"
 msgstr "录音室"
 
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr "立体声"
-
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
 msgstr "播放速度"
@@ -6591,10 +7164,6 @@ msgstr "清除已完成的下载"
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Hide downloads panel"
 msgstr "隐藏下载面板"
-
-#: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancelled"
-msgstr "已取消"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancel download"
@@ -7176,6 +7745,12 @@ msgstr ""
 "首个 Rust 版本，包含 libadwaita 界面、mpv 后端、硬件解码以及与 BigLinux 桌面"
 "的集成。"
 
+#~ msgid "Medium"
+#~ msgstr "中度"
+
+#~ msgid "Strong"
+#~ msgstr "强力"
+
 #~ msgid "The library could not be read, so lyrics were not searched online."
 #~ msgstr "无法读取资料库，因此未在线搜索歌词。"
 
@@ -7237,18 +7812,6 @@ msgstr ""
 
 #~ msgid "Clearer Voice: Off"
 #~ msgstr "更清晰的人声：关闭"
-
-#~ msgctxt "strength"
-#~ msgid "Light"
-#~ msgstr "弱"
-
-#~ msgctxt "strength"
-#~ msgid "Medium"
-#~ msgstr "中"
-
-#~ msgctxt "strength"
-#~ msgid "Strong"
-#~ msgstr "强"
 
 #~ msgctxt "size"
 #~ msgid "Small"

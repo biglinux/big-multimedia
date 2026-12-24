@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:40-0300\n"
+"POT-Creation-Date: 2026-12-24 01:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,6 +16,706 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
+msgid "Add Files"
+msgstr "Lisa faile"
+
+#: crates/big-audio-converter/src/layout.rs
+#, rust-format
+msgid "Drag files here or use {button}."
+msgstr "Lohista failid siia või kasuta {button}."
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Each audio track of a video becomes its own entry."
+msgstr "Video iga helirada saab eraldi kirjeks."
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Add Audio or Video Files"
+msgstr "Lisa heli- või videofaile"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Drop to Add"
+msgstr "Lisamiseks lase lahti"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Show settings"
+msgstr "Näita sätteid"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Tühjenda järjekord"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Main menu"
+msgstr "Peamenüü"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Delete Without Using the Trash"
+msgstr "Kustuta prügikasti kasutamata"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Reset All Settings…"
+msgstr "Lähtesta kõik sätted…"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "About"
+msgstr "Teave"
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 270
+#: crates/big-audio-converter/src/layout.rs
+msgid "Save in the same folder as the original file"
+msgstr "Salvesta samasse kausta kui originaalfail."
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 271
+#: crates/big-audio-converter/src/layout.rs
+msgid "Folder to save"
+msgstr "Salvestamise kaust"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Save to"
+msgstr "Salvesta asukohta"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-converter/src/window.rs
+msgid "Choose Output Folder"
+msgstr "Vali väljundkaust"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Delete Original Files"
+msgstr "Kustuta originaalfailid"
+
+#: crates/big-audio-converter/src/queue.rs
+msgid "Inspecting audio…"
+msgstr "Heli uurimine…"
+
+#: crates/big-audio-converter/src/queue.rs
+msgid "Unknown duration"
+msgstr "Kestus teadmata"
+
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "{count} segment"
+msgid_plural "{count} segments"
+msgstr[0] "{count} lõik"
+msgstr[1] "{count} lõiku"
+
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "Track {number}"
+msgstr "Rada {number}"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Files to convert"
+msgstr ""
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Remove from queue"
+msgstr "Eemalda järjekorrast"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted"
+msgstr "Teisendatud"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Show output file"
+msgstr "Näita väljundfaili"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+msgid "Open Containing Folder"
+msgstr "Ava sisaldav kaust"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "More Information..."
+msgstr "Lisateave…"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "Move to Trash"
+msgstr "Teisalda prügikasti"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+msgid "Delete Permanently"
+msgstr "Kustuta jäädavalt"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted, original kept"
+msgstr "Teisendatud, originaal säilitatud"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted with warnings"
+msgstr "Teisendatud hoiatustega"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancelled"
+msgstr "Tühistatud"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Failed"
+msgstr "Ebaõnnestus"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Technical Details"
+msgstr "Tehnilised üksikasjad"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Allow Conversion to 24-Bit PCM"
+msgstr "Luba teisendamine 24-bitiseks PCM-iks"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Only for floating-point audio saved as FLAC. It lowers the precision. WAV "
+"keeps the original as it is."
+msgstr ""
+"Ainult ujukomaarvulise heli jaoks, mis salvestatakse FLAC-vormingus. See "
+"vähendab täpsust. WAV jätab originaali muutmata."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Adjust to the Number of Channels"
+msgstr "Kohanda kanalite arvu järgi"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The quality above is for stereo. Mono uses half of it, and 5.1 three times "
+"as much."
+msgstr ""
+"Ülal valitud kvaliteet on stereo jaoks. Mono kasutab sellest poole ja 5.1 "
+"kolm korda rohkem."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The original format keeps the encoded audio. Cuts follow packet boundaries "
+"and may not match the exact times. Effects are bypassed in preview and "
+"export."
+msgstr ""
+"Algne vorming säilitab kodeeritud heli. Lõiked järgivad pakettide piire ega "
+"pruugi täpselt aegadega kokku langeda. Eelkuulamisel ja ekspordil efekte ei "
+"kasutata."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr "Lõiked"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "MP3 — plays everywhere"
+msgstr "MP3 — mängib kõikjal"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "M4A — good quality in small files"
+msgstr "M4A — hea kvaliteet väikestes failides"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Opus — smallest files, great for voice"
+msgstr "Opus — kõige väiksemad failid, suurepärane kõne jaoks"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "FLAC — lossless, smaller than WAV"
+msgstr "FLAC — kadudeta, väiksem kui WAV"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "WAV — uncompressed"
+msgstr "WAV — pakkimata"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Ogg Vorbis — open format"
+msgstr "Ogg Vorbis — avatud vorming"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep the original format — no conversion, no effects"
+msgstr "Säilita algne vorming — ilma teisenduse ja efektideta"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "Algne"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mono"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr "Stereo"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#, rust-format
+msgid "{quality}, about {size} MB per minute"
+msgstr "{quality}, umbes {size} MB minutis"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Lossless"
+msgstr "Kadudeta"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The original format keeps the audio as it is."
+msgstr "Algne vorming jätab heli muutmata."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Mark a segment on the waveform first."
+msgstr "Märgi kõigepealt lainekujul lõik."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Mark a segment first."
+msgstr "Märgi kõigepealt lõik."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Removing keeps the timeline order."
+msgstr "Eemaldamisel jääb ajajoone järjekord."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Removing leaves a single file."
+msgstr "Eemaldamine jätab ühe faili."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Joining files makes one file of everything."
+msgstr "Failide ühendamisel saab kõigest üks fail."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The original format cannot join files"
+msgstr "Algse vorminguga ei saa faile ühendada"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Add another file to join them."
+msgstr "Lisa veel üks fail, et neid ühendada."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Off"
+msgstr "Väljas"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "On"
+msgstr "Sees"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep them"
+msgstr "Jäta alles"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Remove them"
+msgstr "Eemalda"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "In timeline order"
+msgstr "Ajajoone järjekorras"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "In the order marked"
+msgstr "Märkimise järjekorras"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Separate files"
+msgstr "Eraldi failid"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Join this file's segments"
+msgstr "Ühenda selle faili lõigud"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Light"
+msgstr "Kerge"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Medium"
+msgstr "Keskmine"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr "Tugev"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Format"
+msgstr "Vorming"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "If you are not sure, pick MP3. It plays on any device."
+msgstr "Kui sa pole kindel, vali MP3. See mängib igas seadmes."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Quality"
+msgstr "Kvaliteet"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The higher the bitrate, the better the sound and the bigger the file."
+msgstr "Mida suurem bitikiirus, seda parem heli ja seda suurem fail."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Channels"
+msgstr "Kanalid"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep it on Original. Mono makes the file about half the size."
+msgstr "Jäta „Algne“ valituks. Mono muudab faili umbes poole väiksemaks."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Sample rate"
+msgstr "Diskreetimissagedus"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Leave it on Original unless a device or website asks for a specific rate."
+msgstr ""
+"Jäta „Algne“ valituks, kui seade või veebisait just kindlat sagedust ei nõua."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Standard Volume"
+msgstr "Tavahelitugevus"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Evens out the volume between files, so when you play several in a row none "
+"sounds louder or quieter than the others."
+msgstr ""
+"Ühtlustab failide helitugevust, nii et mitut järjest kuulates ei kõla ükski "
+"teistest valjemini ega vaiksemini."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Lift quiet parts"
+msgstr "Tõsta vaiksemat"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Works inside each file, making its quiet parts louder and its loud parts "
+"softer. Standard volume evens out whole files instead."
+msgstr ""
+"Toimib iga faili sees, muutes vaiksed kohad valjemaks ja valjud vaiksemaks. "
+"„Tavahelitugevus“ ühtlustab hoopis terveid faile."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Segments"
+msgstr "Lõigud"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Keep saves only the segments you marked. Remove takes them out and saves the "
+"rest."
+msgstr ""
+"Valik „Jäta alles“ salvestab ainult lõigud, mille märkisid. Valik „Eemalda“ "
+"lõikab need välja ja salvestab ülejäänu."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Order"
+msgstr "Järjekord"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The segments can follow the audio from start to end, or the order in which "
+"you marked them."
+msgstr ""
+"Lõigud võivad järgida heli algusest lõpuni või järjekorda, milles sa need "
+"märkisid."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Save segments"
+msgstr "Salvesta lõigud"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Each segment can become its own file, or they can all go into one."
+msgstr "Iga lõik võib saada eraldi failiks või võivad kõik minna ühte faili."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Join Into One File"
+msgstr "Ühenda üheks failiks"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Puts all the files in the queue into one, in the order they appear. It is "
+"named after the first file."
+msgstr ""
+"Ühendab kõik järjekorras olevad failid samas järjestuses üheks. Fail saab "
+"esimese faili nime."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Voice only"
+msgstr "Ainult kõne"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Good"
+msgstr "Hea"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Very good"
+msgstr "Väga hea"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Best"
+msgstr "Parim"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Fair"
+msgstr "Rahuldav"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Settings could not be read and were reset"
+msgstr "Seadeid ei õnnestunud lugeda ja need lähtestati"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Local files only"
+msgstr "Ainult kohalikud failid"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Some selected files are remote. Download them before adding them."
+msgstr "Mõni valitud fail asub kaugserveris. Enne lisamist laadi need alla."
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Remove the queue entries and their edits? Source files will not be deleted."
+msgstr ""
+"Kas eemaldada järjekorra kirjed ja nende muudatused? Lähtefaile ei kustutata."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Reset all settings?"
+msgstr "Kas lähtestada kõik sätted?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Format, quality, output folder, deleting originals, cutting, effects and "
+"equalizer return to their defaults. The queue and your source files are kept."
+msgstr ""
+"Vorming, kvaliteet, väljundkaust, originaalfailide kustutamine, lõikamine, "
+"efektid ja ekvalaiser lähtestatakse vaikeväärtustele. Järjekord ja "
+"lähtefailid säilivad."
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Reset"
+msgstr "Lähtesta"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Stop the conversion?"
+msgstr "Kas peatada teisendamine?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Closing the window stops the conversion in progress. Files that already "
+"finished are kept."
+msgstr ""
+"Akna sulgemine peatab käimasoleva teisendamise. Juba valmis failid jäävad "
+"alles."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Stop and Close"
+msgstr "Peata ja sulge"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Could not move the file to Trash"
+msgstr "Faili ei õnnestunud prügikasti teisaldada"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "The file could not be deleted."
+msgstr "Faili ei saanud kustutada."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "OK"
+msgstr "Olgu"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Keep Converting"
+msgstr "Jätka teisendamist"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Loobu"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Wait for the conversion to finish before adding files"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+msgid "The queue limit is 10,000 files. Convert this batch before adding more."
+msgstr ""
+"Järjekorda mahub kuni 10 000 faili. Enne uute lisamist teisenda see komplekt."
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"“{name}” was already in the queue: the new segments replaced the ones it had"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Select Audio or Video Files"
+msgstr "Vali heli- või videofailid"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Audio and Video files"
+msgstr "Heli- ja videofailid"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "All files"
+msgstr "Kõik failid"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete File Permanently?"
+msgstr "Kas kustutada fail jäädavalt?"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"'{name}' will be deleted without going to the Trash and cannot be recovered. "
+"All of its tracks will be removed from the queue."
+msgstr ""
+"„{name}“ kustutatakse prügikasti kasutamata ja seda ei saa taastada. Kõik "
+"selle rajad eemaldatakse järjekorrast."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Move File to Trash?"
+msgstr "Kas teisaldada fail prügikasti?"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"Move '{name}' to Trash? All of its tracks will be removed from the queue."
+msgstr ""
+"Kas teisaldada „{name}“ prügikasti? Kõik selle rajad eemaldatakse "
+"järjekorrast."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Converting audio"
+msgstr "Heli teisendamine"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Cancelling…"
+msgstr "Katkestamine…"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "Kontrolli uuesti"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file was not converted"
+msgid_plural "{count} files were not converted"
+msgstr[0] "{count} faili ei teisendatud"
+msgstr[1] "{count} faili ei teisendatud"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Show Files"
+msgstr "Näita faile"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file converted"
+msgid_plural "{count} files converted"
+msgstr[0] "{count} fail teisendatud"
+msgstr[1] "{count} faili teisendatud"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Other valid files remain in the queue. Check these files and add them again."
+msgstr ""
+"Teised sobivad failid jäävad järjekorda. Kontrolli neid faile ja lisa need "
+"uuesti."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Some Files Could Not Be Added"
+msgstr "Mõnda faili ei saanud lisada"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} adjustment"
+msgid_plural "{count} adjustments"
+msgstr[0] "{count} kohandus"
+msgstr[1] "{count} kohandust"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Originals are deleted permanently, without the Trash, only after every file "
+"converted from them is checked"
+msgstr ""
+"Originaalid kustutatakse jäädavalt, prügikasti kasutamata, alles siis, kui "
+"kõik neist teisendatud failid on kontrollitud"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Originals go to the Trash only after every file converted from them is "
+"checked"
+msgstr ""
+"Originaalid teisaldatakse prügikasti alles siis, kui kõik neist teisendatud "
+"failid on kontrollitud"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Join %d file"
+msgid_plural "Join %d files"
+msgstr[0] "Ühenda %d fail"
+msgstr[1] "Ühenda %d faili"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Convert %d file"
+msgid_plural "Convert %d files"
+msgstr[0] "Teisenda %d fail"
+msgstr[1] "Teisenda %d faili"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Converting {current} of {total} · {percent}%"
+msgstr "Teisendan {current}/{total} · {percent}%"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} fail"
+msgstr[1] "{count} faili"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
@@ -244,14 +944,6 @@ msgid "Year"
 msgstr "Aasta"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Format"
-msgstr "Vorming"
-
-#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #, fuzzy
 #| msgid "Artist"
 msgid "Unknown Artist"
@@ -322,17 +1014,6 @@ msgstr "Helitugevuse ühtlustamine"
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Uses the volume information saved in the songs"
 msgstr "Kasutab lugudesse salvestatud helitugevuse teavet"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Off"
-msgstr "Väljas"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Per Song"
@@ -446,23 +1127,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "Kustuta"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Loobu"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -1026,13 +1690,6 @@ msgstr ""
 "järjekord säilitati."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
-msgid "Try Again"
-msgstr "Kontrolli uuesti"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #, fuzzy
 #| msgid ""
 #| "The playback queue could not be saved or restored. Your previous saved "
@@ -1488,12 +2145,6 @@ msgstr "Diskreetimissagedus"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Channels"
-msgstr "Kanalid"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "Faili suurus"
 
@@ -1559,10 +2210,6 @@ msgid "Remove Duplicates"
 msgstr "Eemalda duplikaadid"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Tühjenda järjekord"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Manage Playlists"
 msgstr "Halda esitusloendeid"
@@ -1586,11 +2233,6 @@ msgstr "Eelistused"
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "Klaviatuuri kiirklahvid"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About"
-msgstr "Teave"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "No Episodes Queued"
@@ -1701,18 +2343,8 @@ msgid "{} of 5 stars"
 msgstr "{} 5 tärnist"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete Permanently"
-msgstr "Kustuta jäädavalt"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Skip trash: cannot be undone"
 msgstr "Jäta prügikast vahele – ei saa tagasi võtta"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to Trash"
-msgstr "Teisalda prügikasti"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
@@ -3892,11 +4524,6 @@ msgid "Later"
 msgstr "Hiljem"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Reset"
-msgstr "Lähtesta"
-
-#: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr "Lohistage suunas Varem või Hiljem, kerige või kasutage nooleklahve"
 
@@ -4111,14 +4738,6 @@ msgstr "Nimeta ümber…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove From Playlist"
 msgstr "Eemalda esitusloendist"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open Containing Folder"
-msgstr "Ava sisaldav kaust"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Add Files"
-msgstr "Lisa faile"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Choose From a Folder"
@@ -4700,10 +5319,6 @@ msgid "Playlist files"
 msgstr "Esitusloendi failid"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "All files"
-msgstr "Kõik failid"
-
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Supports YouTube, HTTP streams, RTSP, RTMP, DVD, and Blu-ray URLs."
 msgstr "Toetab YouTube'i, HTTP voogusid, RTSP, RTMP, DVD ja Blu-ray URL-e."
 
@@ -4831,12 +5446,6 @@ msgstr "Eemalda lõiked"
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "What to do with the cuts"
 msgstr "Mida lõigetega teha"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
-msgid "Cuts"
-msgstr "Lõiked"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5487,6 +6096,12 @@ msgid "Keeping the original format cannot join files. Select an audio format."
 msgstr "Algse vormingu säilitamisel ei saa faile ühendada. Vali helivorming."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Vali sobiv kohalik meediafail."
+
+#: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
 "The source changed during conversion. No output was published; add the file "
 "again."
@@ -5566,6 +6181,11 @@ msgstr "See toorheli vorming ei saa säilitada kõiki silte ega kaanepilte."
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Artwork is not preserved by this output profile."
 msgstr "See väljundprofiil ei säilita kaanepilti."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "These tags are not in the converted file: {tags}."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
@@ -5699,9 +6319,8 @@ msgid "The whole file is marked for removal."
 msgstr "Kogu fail on märgitud eemaldamiseks."
 
 #: crates/foundation/big-media-convert/src/media.rs
-#: crates/foundation/big-media-convert/src/render.rs
-msgid "Select a valid local media file."
-msgstr "Vali sobiv kohalik meediafail."
+msgid "This file has no supported audio track."
+msgstr "Selles failis pole toetatud helirada."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -5828,12 +6447,6 @@ msgstr ""
 "olevat punkti."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mono"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Recommended: the filter works better"
 msgstr "Soovitatav: filter töötab paremini"
 
@@ -5844,10 +6457,6 @@ msgid ""
 msgstr ""
 "Vähendab kõiki helisid, mis pole inimhääl, alates halbade salvestiste mürast "
 "kuni plahvatusteni, mis filmides dialoogi summutavad."
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Quality"
-msgstr "Kvaliteet"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -6509,11 +7118,6 @@ msgstr "Madal"
 msgid "Studio"
 msgstr "Stuudio"
 
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr "Stereo"
-
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
 msgstr "Esituskiirus"
@@ -6794,10 +7398,6 @@ msgstr "Tühjenda lõpetatud allalaadimised"
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Hide downloads panel"
 msgstr "Peida allalaadimiste paneel"
-
-#: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancelled"
-msgstr "Tühistatud"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancel download"
@@ -7386,6 +7986,12 @@ msgstr ""
 "Esimene Rusti väljalase libadwaita liidese, mpv taustaprogrammi, "
 "riistvaralise dekodeerimise ja BigLinuxi töölauaga integreerimisega."
 
+#~ msgid "Medium"
+#~ msgstr "Keskmine"
+
+#~ msgid "Strong"
+#~ msgstr "Tugev"
+
 #~ msgid "The library could not be read, so lyrics were not searched online."
 #~ msgstr "Kogu ei saanud lugeda, seega laulusõnu võrgust ei otsitud."
 
@@ -7452,18 +8058,6 @@ msgstr ""
 
 #~ msgid "Clearer Voice: Off"
 #~ msgstr "Selgem hääl: väljas"
-
-#~ msgctxt "strength"
-#~ msgid "Light"
-#~ msgstr "Kerge"
-
-#~ msgctxt "strength"
-#~ msgid "Medium"
-#~ msgstr "Keskmine"
-
-#~ msgctxt "strength"
-#~ msgid "Strong"
-#~ msgstr "Tugev"
 
 #~ msgctxt "size"
 #~ msgid "Small"

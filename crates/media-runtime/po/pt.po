@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:40-0300\n"
+"POT-Creation-Date: 2026-12-24 01:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,6 +16,710 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
+msgid "Add Files"
+msgstr "Adicionar ficheiros"
+
+#: crates/big-audio-converter/src/layout.rs
+#, rust-format
+msgid "Drag files here or use {button}."
+msgstr "Arraste ficheiros para aqui ou use {button}."
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Each audio track of a video becomes its own entry."
+msgstr "Cada faixa de áudio de um vídeo torna-se uma entrada própria."
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Add Audio or Video Files"
+msgstr "Adicionar ficheiros de áudio ou vídeo"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Drop to Add"
+msgstr "Largar para adicionar"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Show settings"
+msgstr "Mostrar definições"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Limpar fila"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Main menu"
+msgstr "Menu principal"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Delete Without Using the Trash"
+msgstr "Eliminar sem usar o lixo"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Reset All Settings…"
+msgstr "Repor todas as definições…"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "About"
+msgstr "Acerca de"
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 270
+#: crates/big-audio-converter/src/layout.rs
+msgid "Save in the same folder as the original file"
+msgstr "Guardar na mesma pasta que o ficheiro original"
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 271
+#: crates/big-audio-converter/src/layout.rs
+msgid "Folder to save"
+msgstr "Pasta para guardar"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Save to"
+msgstr "Guardar em"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-converter/src/window.rs
+msgid "Choose Output Folder"
+msgstr "Escolher pasta de saída"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Delete Original Files"
+msgstr "Eliminar ficheiros originais"
+
+#: crates/big-audio-converter/src/queue.rs
+msgid "Inspecting audio…"
+msgstr "A analisar o áudio…"
+
+#: crates/big-audio-converter/src/queue.rs
+msgid "Unknown duration"
+msgstr "Duração desconhecida"
+
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "{count} segment"
+msgid_plural "{count} segments"
+msgstr[0] "{count} segmento"
+msgstr[1] "{count} segmentos"
+
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "Track {number}"
+msgstr "Faixa {number}"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Files to convert"
+msgstr ""
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Remove from queue"
+msgstr "Remover da fila"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted"
+msgstr "Convertido"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Show output file"
+msgstr "Mostrar ficheiro de saída"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+msgid "Open Containing Folder"
+msgstr "Abrir pasta que contém o ficheiro"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "More Information..."
+msgstr "Mais informações…"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "Move to Trash"
+msgstr "Mover para o lixo"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+msgid "Delete Permanently"
+msgstr "Eliminar permanentemente"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted, original kept"
+msgstr "Convertido, original mantido"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted with warnings"
+msgstr "Convertido com avisos"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancelled"
+msgstr "Cancelada"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Failed"
+msgstr "Falhou"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Technical Details"
+msgstr "Detalhes técnicos"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Allow Conversion to 24-Bit PCM"
+msgstr "Permitir conversão para PCM de 24 bits"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Only for floating-point audio saved as FLAC. It lowers the precision. WAV "
+"keeps the original as it is."
+msgstr ""
+"Só para áudio de vírgula flutuante guardado em FLAC. Reduz a precisão. O WAV "
+"mantém o original tal como está."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Adjust to the Number of Channels"
+msgstr "Ajustar ao número de canais"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The quality above is for stereo. Mono uses half of it, and 5.1 three times "
+"as much."
+msgstr "A qualidade acima é para estéreo. Mono usa metade e 5.1 o triplo."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The original format keeps the encoded audio. Cuts follow packet boundaries "
+"and may not match the exact times. Effects are bypassed in preview and "
+"export."
+msgstr ""
+"O formato original mantém o áudio codificado. Os cortes seguem os limites "
+"dos pacotes e podem não coincidir com os tempos exatos. Os efeitos são "
+"ignorados na pré-visualização e na exportação."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr "Cortes"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "MP3 — plays everywhere"
+msgstr "MP3 — funciona em todo o lado"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "M4A — good quality in small files"
+msgstr "M4A — boa qualidade em ficheiros pequenos"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Opus — smallest files, great for voice"
+msgstr "Opus — ficheiros mais pequenos, ideal para voz"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "FLAC — lossless, smaller than WAV"
+msgstr "FLAC — sem perdas, mais pequeno que WAV"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "WAV — uncompressed"
+msgstr "WAV — sem compressão"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Ogg Vorbis — open format"
+msgstr "Ogg Vorbis — formato aberto"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep the original format — no conversion, no effects"
+msgstr "Manter o formato original — sem conversão nem efeitos"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "Original"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mono"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr "Estéreo"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#, rust-format
+msgid "{quality}, about {size} MB per minute"
+msgstr "{quality}, cerca de {size} MB por minuto"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Lossless"
+msgstr "Sem perdas"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The original format keeps the audio as it is."
+msgstr "O formato original mantém o áudio como está."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Mark a segment on the waveform first."
+msgstr "Marque primeiro um segmento na forma de onda."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Mark a segment first."
+msgstr "Marque primeiro um segmento."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Removing keeps the timeline order."
+msgstr "Ao remover, mantém-se a ordem cronológica."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Removing leaves a single file."
+msgstr "Remover deixa um único ficheiro."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Joining files makes one file of everything."
+msgstr "Ao juntar ficheiros, fica um só ficheiro com tudo."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The original format cannot join files"
+msgstr "O formato original não permite juntar ficheiros"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Add another file to join them."
+msgstr "Adicione outro ficheiro para os juntar."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Off"
+msgstr "Desativado"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "On"
+msgstr "Ligado"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep them"
+msgstr "Mantê-los"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Remove them"
+msgstr "Removê-los"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "In timeline order"
+msgstr "Por ordem cronológica"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "In the order marked"
+msgstr "Pela ordem em que foram marcados"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Separate files"
+msgstr "Ficheiros separados"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Join this file's segments"
+msgstr "Juntar os segmentos deste ficheiro"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Light"
+msgstr "Ligeira"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Medium"
+msgstr "Média"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr "Forte"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Format"
+msgstr "Formato"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "If you are not sure, pick MP3. It plays on any device."
+msgstr "Se não tiver a certeza, escolha MP3. Toca em qualquer dispositivo."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Quality"
+msgstr "Qualidade"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The higher the bitrate, the better the sound and the bigger the file."
+msgstr "Quanto maior a taxa de bits, melhor o som e maior o ficheiro."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Channels"
+msgstr "Canais"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep it on Original. Mono makes the file about half the size."
+msgstr ""
+"Deixe em Original. Mono reduz o ficheiro para cerca de metade do tamanho."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Sample rate"
+msgstr "Frequência de amostragem"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Leave it on Original unless a device or website asks for a specific rate."
+msgstr ""
+"Deixe em Original, a não ser que um dispositivo ou site peça uma frequência "
+"específica."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Standard Volume"
+msgstr "Volume padrão"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Evens out the volume between files, so when you play several in a row none "
+"sounds louder or quieter than the others."
+msgstr ""
+"Iguala o volume entre ficheiros. Assim, ao ouvir vários seguidos, nenhum soa "
+"mais alto ou mais baixo do que os outros."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Lift quiet parts"
+msgstr "Realçar sons baixos"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Works inside each file, making its quiet parts louder and its loud parts "
+"softer. Standard volume evens out whole files instead."
+msgstr ""
+"Atua dentro de cada ficheiro. Aumenta o volume das partes baixas e reduz o "
+"das altas. Já o «Volume padrão» iguala ficheiros inteiros."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Segments"
+msgstr "Segmentos"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Keep saves only the segments you marked. Remove takes them out and saves the "
+"rest."
+msgstr ""
+"«Mantê-los» guarda só os segmentos que marcou. «Removê-los» retira-os e "
+"guarda o resto."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Order"
+msgstr "Ordem"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The segments can follow the audio from start to end, or the order in which "
+"you marked them."
+msgstr ""
+"Os segmentos podem seguir o áudio do início ao fim, ou a ordem em que os "
+"marcou."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Save segments"
+msgstr "Guardar segmentos"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Each segment can become its own file, or they can all go into one."
+msgstr ""
+"Cada segmento pode ser um ficheiro próprio, ou podem ficar todos num só."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Join Into One File"
+msgstr "Juntar num só ficheiro"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Puts all the files in the queue into one, in the order they appear. It is "
+"named after the first file."
+msgstr ""
+"Junta todos os ficheiros da fila num só, pela ordem em que aparecem. Fica "
+"com o nome do primeiro ficheiro."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Voice only"
+msgstr "Apenas voz"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Good"
+msgstr "Boa"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Very good"
+msgstr "Muito boa"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Best"
+msgstr "Máxima"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Fair"
+msgstr "Razoável"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Settings could not be read and were reset"
+msgstr "Não foi possível ler as definições; foram repostas"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Local files only"
+msgstr "Apenas ficheiros locais"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Some selected files are remote. Download them before adding them."
+msgstr ""
+"Alguns dos ficheiros selecionados são remotos. Transfira-os antes de os "
+"adicionar."
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Remove the queue entries and their edits? Source files will not be deleted."
+msgstr ""
+"Remover os elementos da fila e as respetivas edições? Os ficheiros de origem "
+"não serão eliminados."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Reset all settings?"
+msgstr "Repor todas as definições?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Format, quality, output folder, deleting originals, cutting, effects and "
+"equalizer return to their defaults. The queue and your source files are kept."
+msgstr ""
+"O formato, a qualidade, a pasta de saída, a eliminação dos originais, os "
+"cortes, os efeitos e o equalizador regressam às predefinições. A fila e os "
+"ficheiros de origem são mantidos."
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Reset"
+msgstr "Repor"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Stop the conversion?"
+msgstr "Parar a conversão?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Closing the window stops the conversion in progress. Files that already "
+"finished are kept."
+msgstr ""
+"Fechar a janela para a conversão em curso. Os ficheiros já concluídos são "
+"mantidos."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Stop and Close"
+msgstr "Parar e fechar"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Could not move the file to Trash"
+msgstr "Não foi possível mover o ficheiro para o lixo"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "The file could not be deleted."
+msgstr "Não foi possível eliminar o ficheiro."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "OK"
+msgstr "OK"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Keep Converting"
+msgstr "Continuar a converter"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Wait for the conversion to finish before adding files"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+msgid "The queue limit is 10,000 files. Convert this batch before adding more."
+msgstr ""
+"A fila tem um limite de 10 000 ficheiros. Converta este lote antes de "
+"adicionar mais."
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"“{name}” was already in the queue: the new segments replaced the ones it had"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Select Audio or Video Files"
+msgstr "Selecionar ficheiros de áudio ou vídeo"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Audio and Video files"
+msgstr "Ficheiros de áudio e vídeo"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "All files"
+msgstr "Todos os ficheiros"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete File Permanently?"
+msgstr "Eliminar ficheiro permanentemente?"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"'{name}' will be deleted without going to the Trash and cannot be recovered. "
+"All of its tracks will be removed from the queue."
+msgstr ""
+"«{name}» será eliminado sem passar pelo lixo e não poderá ser recuperado. "
+"Todas as suas faixas serão removidas da fila."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Move File to Trash?"
+msgstr "Mover ficheiro para o lixo?"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"Move '{name}' to Trash? All of its tracks will be removed from the queue."
+msgstr ""
+"Mover «{name}» para o lixo? Todas as suas faixas serão removidas da fila."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Converting audio"
+msgstr "A converter áudio"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Cancelling…"
+msgstr "A cancelar…"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "Verificar novamente"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file was not converted"
+msgid_plural "{count} files were not converted"
+msgstr[0] "{count} ficheiro não foi convertido"
+msgstr[1] "{count} ficheiros não foram convertidos"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Show Files"
+msgstr "Mostrar ficheiros"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file converted"
+msgid_plural "{count} files converted"
+msgstr[0] "{count} ficheiro convertido"
+msgstr[1] "{count} ficheiros convertidos"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Other valid files remain in the queue. Check these files and add them again."
+msgstr ""
+"Os outros ficheiros válidos continuam na fila. Verifique estes ficheiros e "
+"volte a adicioná-los."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Some Files Could Not Be Added"
+msgstr "Não foi possível adicionar alguns ficheiros"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} adjustment"
+msgid_plural "{count} adjustments"
+msgstr[0] "{count} ajuste"
+msgstr[1] "{count} ajustes"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Originals are deleted permanently, without the Trash, only after every file "
+"converted from them is checked"
+msgstr ""
+"Os originais só são eliminados permanentemente, sem passar pelo lixo, depois "
+"de verificado cada ficheiro convertido a partir deles"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Originals go to the Trash only after every file converted from them is "
+"checked"
+msgstr ""
+"Os originais só vão para o lixo depois de verificado cada ficheiro "
+"convertido a partir deles"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Join %d file"
+msgid_plural "Join %d files"
+msgstr[0] "Juntar %d ficheiro"
+msgstr[1] "Juntar %d ficheiros"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Convert %d file"
+msgid_plural "Convert %d files"
+msgstr[0] "Converter %d ficheiro"
+msgstr[1] "Converter %d ficheiros"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Converting {current} of {total} · {percent}%"
+msgstr "A converter {current} de {total} · {percent}%"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} ficheiro"
+msgstr[1] "{count} ficheiros"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
@@ -244,14 +948,6 @@ msgid "Year"
 msgstr "Ano"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Format"
-msgstr "Formato"
-
-#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #, fuzzy
 #| msgid "Artist"
 msgid "Unknown Artist"
@@ -322,17 +1018,6 @@ msgstr "Igualar o volume por"
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Uses the volume information saved in the songs"
 msgstr "Usa a informação de volume guardada nas músicas"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Off"
-msgstr "Desativado"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Per Song"
@@ -445,23 +1130,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "Eliminar"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Cancelar"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -1036,13 +1704,6 @@ msgstr ""
 "anteriormente foi mantida."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
-msgid "Try Again"
-msgstr "Verificar novamente"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #, fuzzy
 #| msgid ""
 #| "The playback queue could not be saved or restored. Your previous saved "
@@ -1505,12 +2166,6 @@ msgstr "Taxa de amostragem"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Channels"
-msgstr "Canais"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "Tamanho do ficheiro"
 
@@ -1576,10 +2231,6 @@ msgid "Remove Duplicates"
 msgstr "Remover duplicados"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Limpar fila"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Manage Playlists"
 msgstr "Gerir listas de reprodução"
@@ -1603,11 +2254,6 @@ msgstr "Preferências"
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de teclado"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About"
-msgstr "Acerca de"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "No Episodes Queued"
@@ -1718,18 +2364,8 @@ msgid "{} of 5 stars"
 msgstr "{} de 5 estrelas"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete Permanently"
-msgstr "Eliminar permanentemente"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Skip trash: cannot be undone"
 msgstr "Ignorar o lixo — não pode ser anulado"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to Trash"
-msgstr "Mover para o lixo"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
@@ -3925,11 +4561,6 @@ msgid "Later"
 msgstr "Depois"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Reset"
-msgstr "Repor"
-
-#: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr "Arraste para Antes ou Depois, percorra ou utilize as teclas de seta"
 
@@ -4144,14 +4775,6 @@ msgstr "Mudar o nome…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove From Playlist"
 msgstr "Remover da lista de reprodução"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open Containing Folder"
-msgstr "Abrir pasta que contém o ficheiro"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Add Files"
-msgstr "Adicionar ficheiros"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Choose From a Folder"
@@ -4734,10 +5357,6 @@ msgid "Playlist files"
 msgstr "Ficheiros de lista de reprodução"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "All files"
-msgstr "Todos os ficheiros"
-
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Supports YouTube, HTTP streams, RTSP, RTMP, DVD, and Blu-ray URLs."
 msgstr "Suporta URL do YouTube, fluxos HTTP, RTSP, RTMP, DVD e Blu-ray."
 
@@ -4867,12 +5486,6 @@ msgstr "Remover os cortes"
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "What to do with the cuts"
 msgstr "O que fazer com os cortes"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
-msgid "Cuts"
-msgstr "Cortes"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5530,6 +6143,12 @@ msgstr ""
 "de áudio."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Selecione um ficheiro multimédia local válido."
+
+#: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
 "The source changed during conversion. No output was published; add the file "
 "again."
@@ -5611,6 +6230,11 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Artwork is not preserved by this output profile."
 msgstr "Este perfil de saída não preserva as imagens de capa."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "These tags are not in the converted file: {tags}."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
@@ -5763,9 +6387,8 @@ msgid "The whole file is marked for removal."
 msgstr "Todo o ficheiro está marcado para remoção."
 
 #: crates/foundation/big-media-convert/src/media.rs
-#: crates/foundation/big-media-convert/src/render.rs
-msgid "Select a valid local media file."
-msgstr "Selecione um ficheiro multimédia local válido."
+msgid "This file has no supported audio track."
+msgstr "Este ficheiro não contém nenhuma faixa de áudio compatível."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -5896,12 +6519,6 @@ msgstr ""
 "ponto selecionado."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mono"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Recommended: the filter works better"
 msgstr "Recomendado: o filtro funciona melhor"
 
@@ -5912,10 +6529,6 @@ msgid ""
 msgstr ""
 "Baixa todo o som que não seja voz humana, do ruído das más gravações às "
 "explosões que abafam os diálogos nos filmes."
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Quality"
-msgstr "Qualidade"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -6586,11 +7199,6 @@ msgstr "Baixa"
 msgid "Studio"
 msgstr "Estúdio"
 
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr "Estéreo"
-
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
 msgstr "Velocidade de reprodução"
@@ -6875,10 +7483,6 @@ msgstr "Limpar transferências concluídas"
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Hide downloads panel"
 msgstr "Ocultar o painel de transferências"
-
-#: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancelled"
-msgstr "Cancelada"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancel download"
@@ -7473,6 +8077,12 @@ msgstr ""
 "Primeira versão em Rust com interface libadwaita, motor mpv, descodificação "
 "por hardware e integração com o ambiente de trabalho BigLinux."
 
+#~ msgid "Medium"
+#~ msgstr "Médio"
+
+#~ msgid "Strong"
+#~ msgstr "Forte"
+
 #~ msgid "The library could not be read, so lyrics were not searched online."
 #~ msgstr ""
 #~ "Não foi possível ler a biblioteca, por isso as letras não foram "
@@ -7544,18 +8154,6 @@ msgstr ""
 
 #~ msgid "Clearer Voice: Off"
 #~ msgstr "Voz mais clara: desativada"
-
-#~ msgctxt "strength"
-#~ msgid "Light"
-#~ msgstr "Ligeira"
-
-#~ msgctxt "strength"
-#~ msgid "Medium"
-#~ msgstr "Média"
-
-#~ msgctxt "strength"
-#~ msgid "Strong"
-#~ msgstr "Forte"
 
 #~ msgctxt "size"
 #~ msgid "Small"

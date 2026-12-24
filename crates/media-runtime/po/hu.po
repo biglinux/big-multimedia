@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:40-0300\n"
+"POT-Creation-Date: 2026-12-24 01:34-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,6 +16,713 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
+msgid "Add Files"
+msgstr "Fájlok hozzáadása"
+
+#: crates/big-audio-converter/src/layout.rs
+#, rust-format
+msgid "Drag files here or use {button}."
+msgstr "Húzza ide a fájlokat, vagy használja: {button}."
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Each audio track of a video becomes its own entry."
+msgstr "A videók minden hangsávja külön elem lesz."
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Add Audio or Video Files"
+msgstr "Hang- vagy videofájlok hozzáadása"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Drop to Add"
+msgstr "Ejtse ide a hozzáadáshoz"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Show settings"
+msgstr "Beállítások megjelenítése"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+msgid "Clear Queue"
+msgstr "Várólista törlése"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Main menu"
+msgstr "Főmenü"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Delete Without Using the Trash"
+msgstr "Törlés a Kuka használata nélkül"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Reset All Settings…"
+msgstr "Összes beállítás visszaállítása…"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "About"
+msgstr "Névjegy"
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 270
+#: crates/big-audio-converter/src/layout.rs
+msgid "Save in the same folder as the original file"
+msgstr "Mentse ugyanabba a mappába, mint az eredeti fájl"
+
+# File: big-video-converter/big-video-converter/usr/share/big-video-
+# converter/ui/conversion_page.py, line: 271
+#: crates/big-audio-converter/src/layout.rs
+msgid "Folder to save"
+msgstr "Mentési mappa"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Save to"
+msgstr "Mentés helye"
+
+#: crates/big-audio-converter/src/layout.rs
+#: crates/big-audio-converter/src/window.rs
+msgid "Choose Output Folder"
+msgstr "Kimeneti mappa kiválasztása"
+
+#: crates/big-audio-converter/src/layout.rs
+msgid "Delete Original Files"
+msgstr "Eredeti fájlok törlése"
+
+#: crates/big-audio-converter/src/queue.rs
+msgid "Inspecting audio…"
+msgstr "Hang vizsgálata…"
+
+#: crates/big-audio-converter/src/queue.rs
+msgid "Unknown duration"
+msgstr "Ismeretlen időtartam"
+
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "{count} segment"
+msgid_plural "{count} segments"
+msgstr[0] "{count} szakasz"
+msgstr[1] "{count} szakasz"
+
+#: crates/big-audio-converter/src/queue.rs
+#, rust-format
+msgid "Track {number}"
+msgstr "{number}. sáv"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Files to convert"
+msgstr ""
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Remove from queue"
+msgstr "Eltávolítás a sorból"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted"
+msgstr "Átalakítva"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Show output file"
+msgstr "Kimeneti fájl megjelenítése"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+msgid "Open Containing Folder"
+msgstr "Tartalmazó mappa megnyitása"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "More Information..."
+msgstr "További információk…"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
+#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
+msgid "Move to Trash"
+msgstr "Áthelyezés a Kukába"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+msgid "Delete Permanently"
+msgstr "Végleges törlés"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted, original kept"
+msgstr "Átalakítva, az eredeti megmaradt"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Converted with warnings"
+msgstr "Átalakítva figyelmeztetésekkel"
+
+#: crates/big-audio-converter/src/queue_view.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancelled"
+msgstr "Megszakítva"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Failed"
+msgstr "Sikertelen"
+
+#: crates/big-audio-converter/src/queue_view.rs
+msgid "Technical Details"
+msgstr "Technikai részletek"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Allow Conversion to 24-Bit PCM"
+msgstr "Átalakítás engedélyezése 24 bites PCM-re"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Only for floating-point audio saved as FLAC. It lowers the precision. WAV "
+"keeps the original as it is."
+msgstr ""
+"Csak FLAC formátumban mentett lebegőpontos hanghoz. Csökkenti a pontosságot. "
+"A WAV változatlanul megtartja az eredetit."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Adjust to the Number of Channels"
+msgstr "Igazítás a csatornák számához"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The quality above is for stereo. Mono uses half of it, and 5.1 three times "
+"as much."
+msgstr ""
+"A fenti minőség sztereóra vonatkozik. A monó ennek a felét, az 5.1 a "
+"háromszorosát használja."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The original format keeps the encoded audio. Cuts follow packet boundaries "
+"and may not match the exact times. Effects are bypassed in preview and "
+"export."
+msgstr ""
+"Az eredeti formátum megtartja a kódolt hangot. A vágások a csomaghatárokhoz "
+"igazodnak, és nem feltétlenül esnek pontosan a megadott időkre. Az effektek "
+"az előnézetben és az exportban kimaradnak."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
+msgid "Cuts"
+msgstr "Vágások"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "MP3 — plays everywhere"
+msgstr "MP3 — mindenhol lejátszható"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "M4A — good quality in small files"
+msgstr "M4A — jó minőség kis fájlméretben"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Opus — smallest files, great for voice"
+msgstr "Opus — a legkisebb fájlok, beszédhez kiváló"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "FLAC — lossless, smaller than WAV"
+msgstr "FLAC — veszteségmentes, a WAV-nál kisebb"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "WAV — uncompressed"
+msgstr "WAV — tömörítetlen"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Ogg Vorbis — open format"
+msgstr "Ogg Vorbis — nyílt formátum"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep the original format — no conversion, no effects"
+msgstr "Eredeti formátum megtartása — átalakítás és effektek nélkül"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Original"
+msgstr "Eredeti"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Mono"
+msgstr "Mono"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+#: crates/ui/media/big-player-ui/src/audio_preferences.rs
+msgid "Stereo"
+msgstr "Sztereó"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#, rust-format
+msgid "{quality}, about {size} MB per minute"
+msgstr "{quality}, percenként kb. {size} MB"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Lossless"
+msgstr "Veszteségmentes"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The original format keeps the audio as it is."
+msgstr "Az eredeti formátum változatlanul hagyja a hangot."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Mark a segment on the waveform first."
+msgstr "Előbb jelöljön meg egy szakaszt a hullámformán."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Mark a segment first."
+msgstr "Előbb jelöljön meg egy szakaszt."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Removing keeps the timeline order."
+msgstr "Eltávolításkor az idővonal sorrendje marad."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Removing leaves a single file."
+msgstr "Eltávolítás után egy fájl marad."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Joining files makes one file of everything."
+msgstr "A fájlok egyesítésekor mindenből egyetlen fájl lesz."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The original format cannot join files"
+msgstr "Az eredeti formátummal nem lehet fájlokat egyesíteni"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Add another file to join them."
+msgstr "Adjon hozzá még egy fájlt az egyesítéshez."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Off"
+msgstr "Ki"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "On"
+msgstr "Be"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep them"
+msgstr "Megtartás"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Remove them"
+msgstr "Eltávolítás"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "In timeline order"
+msgstr "Idővonal szerinti sorrendben"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "In the order marked"
+msgstr "Megjelölés sorrendjében"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Separate files"
+msgstr "Külön fájlok"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Join this file's segments"
+msgstr "A fájl szakaszainak egyesítése"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Light"
+msgstr "Enyhe"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Medium"
+msgstr "Közepes"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgctxt "strength"
+msgid "Strong"
+msgstr "Erős"
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Format"
+msgstr "Formátum"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "If you are not sure, pick MP3. It plays on any device."
+msgstr ""
+"Ha nem biztos benne, válassza az MP3-at. Bármilyen eszközön lejátszható."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+msgid "Quality"
+msgstr "Minőség"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "The higher the bitrate, the better the sound and the bigger the file."
+msgstr "Minél nagyobb a bitráta, annál jobb a hang és annál nagyobb a fájl."
+
+#: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Channels"
+msgstr "Csatornák"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Keep it on Original. Mono makes the file about half the size."
+msgstr ""
+"Hagyja Eredeti értéken. A monó nagyjából felére csökkenti a fájl méretét."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Sample rate"
+msgstr "Mintavételi frekvencia"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Leave it on Original unless a device or website asks for a specific rate."
+msgstr ""
+"Hagyja Eredeti értéken, hacsak egy eszköz vagy weboldal nem kér adott "
+"frekvenciát."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Standard Volume"
+msgstr "Normál hangerő"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Evens out the volume between files, so when you play several in a row none "
+"sounds louder or quieter than the others."
+msgstr ""
+"Kiegyenlíti a fájlok hangerejét, így ha többet egymás után játszik le, egyik "
+"sem szól hangosabban vagy halkabban a többinél."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Lift quiet parts"
+msgstr "Halkak erősítése"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Works inside each file, making its quiet parts louder and its loud parts "
+"softer. Standard volume evens out whole files instead."
+msgstr ""
+"Minden fájlon belül hat: a halk részeket felerősíti, a hangosakat "
+"lehalkítja. A „Normál hangerő” viszont egész fájlokat egyenlít ki."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Segments"
+msgstr "Szakaszok"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Keep saves only the segments you marked. Remove takes them out and saves the "
+"rest."
+msgstr ""
+"A „Megtartás” csak a megjelölt szakaszokat menti. Az „Eltávolítás” kivágja "
+"őket, és a többit menti."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Order"
+msgstr "Sorrend"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"The segments can follow the audio from start to end, or the order in which "
+"you marked them."
+msgstr ""
+"A szakaszok követhetik a hanganyagot az elejétől a végéig, vagy azt a "
+"sorrendet, amelyben megjelölte őket."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Save segments"
+msgstr "Szakaszok mentése"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Each segment can become its own file, or they can all go into one."
+msgstr "Minden szakasz lehet külön fájl, vagy mind egy fájlba kerülhet."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Join Into One File"
+msgstr "Egyesítés egy fájlba"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Puts all the files in the queue into one, in the order they appear. It is "
+"named after the first file."
+msgstr ""
+"A sor összes fájlját egy fájlba egyesíti, abban a sorrendben, ahogy "
+"szerepelnek. A neve az első fájlé lesz."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Voice only"
+msgstr "Csak beszédhez"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Good"
+msgstr "Jó"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Very good"
+msgstr "Nagyon jó"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Best"
+msgstr "Legjobb"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Fair"
+msgstr "Elfogadható"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Settings could not be read and were reset"
+msgstr ""
+"A beállításokat nem sikerült beolvasni, ezért visszaálltak az alapértékre"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Local files only"
+msgstr "Csak helyi fájlok"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Some selected files are remote. Download them before adding them."
+msgstr ""
+"Néhány kiválasztott fájl távoli helyen található. Hozzáadás előtt töltse le "
+"őket."
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Remove the queue entries and their edits? Source files will not be deleted."
+msgstr ""
+"Eltávolítja a sor elemeit és a hozzájuk tartozó szerkesztéseket? A "
+"forrásfájlok nem törlődnek."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Reset all settings?"
+msgstr "Visszaállítja az összes beállítást?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Format, quality, output folder, deleting originals, cutting, effects and "
+"equalizer return to their defaults. The queue and your source files are kept."
+msgstr ""
+"A formátum, a minőség, a kimeneti mappa, az eredeti fájlok törlése, a vágás, "
+"az effektek és a hangszínszabályzó visszaáll az alapértékekre. A sor és a "
+"forrásfájlok megmaradnak."
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/track_options.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "Reset"
+msgstr "Visszaállítás"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Stop the conversion?"
+msgstr "Leállítja az átalakítást?"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Closing the window stops the conversion in progress. Files that already "
+"finished are kept."
+msgstr ""
+"Az ablak bezárása leállítja a folyamatban lévő átalakítást. A már elkészült "
+"fájlok megmaradnak."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Stop and Close"
+msgstr "Leállítás és bezárás"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Could not move the file to Trash"
+msgstr "A fájlt nem sikerült áthelyezni a Kukába"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "The file could not be deleted."
+msgstr "A fájlt nem sikerült törölni."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "OK"
+msgstr "Rendben"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Keep Converting"
+msgstr "Átalakítás folytatása"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Mégse"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Wait for the conversion to finish before adding files"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+msgid "The queue limit is 10,000 files. Convert this batch before adding more."
+msgstr ""
+"A sor legfeljebb 10 000 fájlt tartalmazhat. További fájlok hozzáadása előtt "
+"alakítsa át ezt az adagot."
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"“{name}” was already in the queue: the new segments replaced the ones it had"
+msgstr ""
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Select Audio or Video Files"
+msgstr "Hang- vagy videofájlok kiválasztása"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Audio and Video files"
+msgstr "Hang- és videofájlok"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+msgid "All files"
+msgstr "Minden fájl"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Delete File Permanently?"
+msgstr "Véglegesen törli a fájlt?"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"'{name}' will be deleted without going to the Trash and cannot be recovered. "
+"All of its tracks will be removed from the queue."
+msgstr ""
+"A(z) „{name}” fájl a Kuka megkerülésével törlődik, és nem állítható helyre. "
+"Az összes sávja kikerül a sorból."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Move File to Trash?"
+msgstr "Áthelyezi a fájlt a Kukába?"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid ""
+"Move '{name}' to Trash? All of its tracks will be removed from the queue."
+msgstr ""
+"Áthelyezi a(z) „{name}” fájlt a Kukába? Az összes sávja kikerül a sorból."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Converting audio"
+msgstr "Hang átalakítása"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Cancelling…"
+msgstr "Megszakítás…"
+
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "Ellenőrzés újra"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file was not converted"
+msgid_plural "{count} files were not converted"
+msgstr[0] "{count} fájl átalakítása nem sikerült"
+msgstr[1] "{count} fájl átalakítása nem sikerült"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Show Files"
+msgstr "Fájlok megjelenítése"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file converted"
+msgid_plural "{count} files converted"
+msgstr[0] "{count} fájl átalakítva"
+msgstr[1] "{count} fájl átalakítva"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Other valid files remain in the queue. Check these files and add them again."
+msgstr ""
+"A többi érvényes fájl a sorban marad. Ellenőrizze ezeket a fájlokat, és adja "
+"hozzá őket újra."
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Some Files Could Not Be Added"
+msgstr "Néhány fájlt nem sikerült hozzáadni"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} adjustment"
+msgid_plural "{count} adjustments"
+msgstr[0] "{count} módosítás"
+msgstr[1] "{count} módosítás"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Originals are deleted permanently, without the Trash, only after every file "
+"converted from them is checked"
+msgstr ""
+"Az eredeti fájlok csak akkor törlődnek véglegesen, a Kuka megkerülésével, ha "
+"minden belőlük átalakított fájl ellenőrizve lett"
+
+#: crates/big-audio-converter/src/window.rs
+msgid ""
+"Originals go to the Trash only after every file converted from them is "
+"checked"
+msgstr ""
+"Az eredeti fájlok csak akkor kerülnek a Kukába, ha minden belőlük "
+"átalakított fájl ellenőrizve lett"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Join %d file"
+msgid_plural "Join %d files"
+msgstr[0] "%d fájl egyesítése"
+msgstr[1] "%d fájl egyesítése"
+
+#: crates/big-audio-converter/src/window.rs
+msgid "Convert %d file"
+msgid_plural "Convert %d files"
+msgstr[0] "%d fájl átalakítása"
+msgstr[1] "%d fájl átalakítása"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "Converting {current} of {total} · {percent}%"
+msgstr "Átalakítás: {current}/{total} · {percent}%"
+
+#: crates/big-audio-converter/src/window.rs
+#, rust-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} fájl"
+msgstr[1] "{count} fájl"
 
 #: crates/big-audio-player/src/audio/app.rs
 msgid ""
@@ -244,14 +951,6 @@ msgid "Year"
 msgstr "Év"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Format"
-msgstr "Formátum"
-
-#: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 #, fuzzy
 #| msgid "Artist"
 msgid "Unknown Artist"
@@ -322,17 +1021,6 @@ msgstr "Hangerő-kiegyenlítés módja"
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Uses the volume information saved in the songs"
 msgstr "A dalokban tárolt hangerő-információt használja"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Off"
-msgstr "Ki"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Per Song"
@@ -445,23 +1133,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Delete"
 msgstr "Törlés"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Mégse"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
@@ -1037,13 +1708,6 @@ msgstr ""
 "előzőleg mentett várólista megmaradt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
-msgid "Try Again"
-msgstr "Ellenőrzés újra"
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #, fuzzy
 #| msgid ""
 #| "The playback queue could not be saved or restored. Your previous saved "
@@ -1504,12 +2168,6 @@ msgstr "Mintavételi frekvencia"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Channels"
-msgstr "Csatornák"
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Size"
 msgstr "Fájlméret"
 
@@ -1575,10 +2233,6 @@ msgid "Remove Duplicates"
 msgstr "Ismétlődések eltávolítása"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-msgid "Clear Queue"
-msgstr "Várólista törlése"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
 msgid "Manage Playlists"
 msgstr "Lejátszólisták kezelése"
@@ -1602,11 +2256,6 @@ msgstr "Beállítások"
 #: crates/media-runtime/src/shortcut_capture.rs
 msgid "Keyboard Shortcuts"
 msgstr "Billentyűparancsok"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "About"
-msgstr "Névjegy"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "No Episodes Queued"
@@ -1719,18 +2368,8 @@ msgid "{} of 5 stars"
 msgstr "{} / 5 csillag"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-msgid "Delete Permanently"
-msgstr "Végleges törlés"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Skip trash: cannot be undone"
 msgstr "A Kuka kihagyása — nem vonható vissza"
-
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
-msgid "Move to Trash"
-msgstr "Áthelyezés a Kukába"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete from Storage"
@@ -3921,11 +4560,6 @@ msgid "Later"
 msgstr "Később"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "Reset"
-msgstr "Visszaállítás"
-
-#: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr ""
 "Húzza a Korábban vagy a Később felé, görgessen, vagy használja a "
@@ -4142,14 +4776,6 @@ msgstr "Átnevezés…"
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 msgid "Remove From Playlist"
 msgstr "Eltávolítás a lejátszólistáról"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/context_menu.rs
-msgid "Open Containing Folder"
-msgstr "Tartalmazó mappa megnyitása"
-
-#: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
-msgid "Add Files"
-msgstr "Fájlok hozzáadása"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
 msgid "Choose From a Folder"
@@ -4732,10 +5358,6 @@ msgid "Playlist files"
 msgstr "Lejátszólista-fájlok"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-msgid "All files"
-msgstr "Minden fájl"
-
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Supports YouTube, HTTP streams, RTSP, RTMP, DVD, and Blu-ray URLs."
 msgstr ""
 "Támogatja a YouTube-, HTTP-adatfolyam-, RTSP-, RTMP-, DVD- és Blu-ray-URL-"
@@ -4870,12 +5492,6 @@ msgstr "A vágások eltávolítása"
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "What to do with the cuts"
 msgstr "Mi történjen a vágásokkal"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
-msgid "Cuts"
-msgstr "Vágások"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5534,6 +6150,12 @@ msgstr ""
 "hangformátumot."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Válasszon érvényes helyi médiafájlt."
+
+#: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
 "The source changed during conversion. No output was published; add the file "
 "again."
@@ -5616,6 +6238,11 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Artwork is not preserved by this output profile."
 msgstr "Ez a kimeneti profil nem őrzi meg a borítóképet."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "These tags are not in the converted file: {tags}."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
@@ -5764,9 +6391,8 @@ msgid "The whole file is marked for removal."
 msgstr "A teljes fájl eltávolításra van jelölve."
 
 #: crates/foundation/big-media-convert/src/media.rs
-#: crates/foundation/big-media-convert/src/render.rs
-msgid "Select a valid local media file."
-msgstr "Válasszon érvényes helyi médiafájlt."
+msgid "This file has no supported audio track."
+msgstr "A fájlban nincs támogatott hangsáv."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -5893,12 +6519,6 @@ msgstr ""
 "nyílbillentyűkkel is mozgatható."
 
 #: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Mono"
-msgstr "Mono"
-
-#: crates/media-runtime/src/audio_effects/mod.rs
 msgid "Recommended: the filter works better"
 msgstr "Ajánlott: a szűrő jobban működik"
 
@@ -5909,10 +6529,6 @@ msgid ""
 msgstr ""
 "Lehalkít minden hangot, ami nem emberi beszéd, a rossz felvételek zajától a "
 "filmek párbeszédeit elnyomó robbanásokig."
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-msgid "Quality"
-msgstr "Minőség"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 #, rust-format
@@ -6581,11 +7197,6 @@ msgstr "Alacsony"
 msgid "Studio"
 msgstr "Stúdió"
 
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-#: crates/ui/media/big-player-ui/src/audio_preferences.rs
-msgid "Stereo"
-msgstr "Sztereó"
-
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Playback speed"
 msgstr "Lejátszási sebesség"
@@ -6871,10 +7482,6 @@ msgstr "Befejezett letöltések törlése"
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Hide downloads panel"
 msgstr "Letöltések panel elrejtése"
-
-#: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancelled"
-msgstr "Megszakítva"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Cancel download"
@@ -7543,18 +8150,6 @@ msgstr ""
 
 #~ msgid "Clearer Voice: Off"
 #~ msgstr "Érthetőbb beszéd: ki"
-
-#~ msgctxt "strength"
-#~ msgid "Light"
-#~ msgstr "Enyhe"
-
-#~ msgctxt "strength"
-#~ msgid "Medium"
-#~ msgstr "Közepes"
-
-#~ msgctxt "strength"
-#~ msgid "Strong"
-#~ msgstr "Erős"
 
 #~ msgctxt "size"
 #~ msgid "Small"

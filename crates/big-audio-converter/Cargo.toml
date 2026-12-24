@@ -1,0 +1,39 @@
+[package]
+name = "big-audio-converter"
+publish = false
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+description = "BigLinux audio converter"
+repository = "https://github.com/biglinux/big-multimedia"
+
+[[bin]]
+name = "big-audio-converter-gui"
+path = "src/main.rs"
+
+[dependencies]
+adw.workspace = true
+big-gtk-kit.workspace = true
+big-media-allocator.workspace = true
+big-media-app.workspace = true
+big-media-components.workspace = true
+big-media-convert = { path = "../foundation/big-media-convert", version = "0.1.0" }
+big-media-data.workspace = true
+big-media-engines.workspace = true
+big-media-runtime = { workspace = true, features = ["audio"] }
+big-media-widgets.workspace = true
+big-os-kit.workspace = true
+big-relm4-components.workspace = true
+gio = { workspace = true, features = ["v2_80"] }
+glib.workspace = true
+gtk.workspace = true
+log.workspace = true
+relm4.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

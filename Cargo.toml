@@ -11,6 +11,7 @@ exclude = ["fuzz", "third_party/relm4"]
 members = [
     "crates/big-audio-player",
     "crates/big-video-player",
+    "crates/big-audio-converter",
     # Media engine + shared component crates.
     "crates/media-runtime",
     "crates/foundation/big-media-allocator",

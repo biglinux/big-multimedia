@@ -11,6 +11,7 @@ big-video-player/            Package recipe (PKGBUILD) of the video player
 crates/
 ├── big-video-player/        Video player (binary)
 ├── big-audio-player/        Audio player (binary)
+├── big-audio-converter/     Audio converter (binary, not packaged yet)
 ├── media-runtime/           big-media-runtime: mpv engine, casting, probing, settings, translations
 ├── foundation/              big-media-allocator, big-audio-effects, big-media-engines, big-mpv-render, big-media-data,
 │                            big-media-convert

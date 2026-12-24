@@ -6,6 +6,7 @@
 //! `parent` is the toplevel window, which both the file dialog and the alerts
 //! take.
 
+use big_media_app::files::abbreviate_home;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -321,19 +322,6 @@ fn build_folder_buttons(
     (buttons, add_folder_button)
 }
 
-/// Rewrite a path inside the home folder to a `~`-abbreviated display form.
-pub(super) fn abbreviate_home(path: &str) -> String {
-    let Some(home) = big_os_kit::settings::home_dir() else {
-        return path.to_string();
-    };
-    let path = big_media_engines::url::media_path(path);
-    match path.strip_prefix(&home) {
-        Ok(rest) if rest.as_os_str().is_empty() => "~".to_string(),
-        Ok(rest) => format!("~/{}", rest.display()),
-        Err(_) => path.display().to_string(),
-    }
-}
-
 /// Error-styled circular trash button used for each folder row.
 fn build_remove_button(folder_label: &str) -> gtk::Button {
     let remove_folder_button = tooltip::icon_button(
@@ -441,28 +429,5 @@ mod tests {
         assert!(list.row_at_index(0).is_some() && list.row_at_index(1).is_none());
         assert!(open.add_folder.upgrade().expect("button").is_focus());
         window.destroy();
-    }
-
-    #[cfg(not(miri))]
-    #[test]
-    fn abbreviate_home_rewrites_prefix() {
-        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
-        let input = home.join("Music/Albums");
-        assert_eq!(
-            abbreviate_home(&input.to_string_lossy()),
-            "~/Music/Albums".to_string()
-        );
-    }
-
-    #[cfg(not(miri))]
-    #[test]
-    fn abbreviate_home_keeps_external_path() {
-        assert_eq!(
-            abbreviate_home("/mnt/media/lib"),
-            "/mnt/media/lib".to_string()
-        );
-        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
-        let sibling = format!("{}2/Music", home.display());
-        assert_eq!(abbreviate_home(&sibling), sibling);
     }
 }

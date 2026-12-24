@@ -242,6 +242,31 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
+name = "big-audio-converter"
+version = "0.1.0"
+dependencies = [
+ "big-gtk-kit",
+ "big-media-allocator",
+ "big-media-app",
+ "big-media-components",
+ "big-media-convert",
+ "big-media-data",
+ "big-media-engines",
+ "big-media-runtime",
+ "big-media-widgets",
+ "big-os-kit",
+ "big-relm4-components",
+ "gio",
+ "glib",
+ "gtk4",
+ "libadwaita",
+ "log",
+ "relm4",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "big-audio-effects"
 version = "0.1.0"
 

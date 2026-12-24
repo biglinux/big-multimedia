@@ -55,9 +55,46 @@ pub fn folder_display_name(path: &str) -> String {
         )
 }
 
+/// Rewrite a path inside the home folder to a `~`-abbreviated display form.
+#[must_use]
+pub fn abbreviate_home(path: &str) -> String {
+    let Some(home) = big_os_kit::settings::home_dir() else {
+        return path.to_string();
+    };
+    let path = big_media_engines::url::media_path(path);
+    match path.strip_prefix(&home) {
+        Ok(rest) if rest.as_os_str().is_empty() => "~".to_string(),
+        Ok(rest) => format!("~/{}", rest.display()),
+        Err(_) => path.display().to_string(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(not(miri))]
+    #[test]
+    fn abbreviate_home_rewrites_prefix() {
+        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
+        let input = home.join("Music/Albums");
+        assert_eq!(
+            abbreviate_home(&input.to_string_lossy()),
+            "~/Music/Albums".to_string()
+        );
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    fn abbreviate_home_keeps_external_path() {
+        assert_eq!(
+            abbreviate_home("/mnt/media/lib"),
+            "/mnt/media/lib".to_string()
+        );
+        let home = big_os_kit::settings::home_dir().expect("an absolute home folder");
+        let sibling = format!("{}2/Music", home.display());
+        assert_eq!(abbreviate_home(&sibling), sibling);
+    }
 
     #[test]
     fn unicode_stem_keeps_letters() {
