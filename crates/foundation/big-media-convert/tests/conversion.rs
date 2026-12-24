@@ -11,9 +11,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 
+use big_audio_effects::noise_reduction::NoiseModel;
 use big_media_convert::{
-    Cancel, Channels, Converted, Cut, CutUse, Cuts, Effects, Entry, Error, Format, Job, Originals,
-    Outcome, Output, Progress, Track, run,
+    AudioTrack, Cancel, Channels, Converted, Cut, CutUse, Cuts, Effects, Entry, Error, Format, Job,
+    Noise, Originals, Outcome, Output, Progress, Track, audio_tracks, run,
 };
 use serde_json::Value;
 
@@ -646,6 +647,15 @@ fn cuts_after_a_gap_follow_the_clock() {
         let made = samples(&output(&job(Format::Wav, vec![entry(&source, cuts)])));
         assert!(made == parts(&whole, cuts), "{cuts:?}");
     }
+
+    // Too short to hear, and all that follows would be late by it.
+    let short = folder.path().join("short.nut");
+    let gap = "asetnsamples=1024,aselect=not(between(n\\,140\\,143))";
+    let sound = ["-i", plain.to_str().unwrap(), "-af", gap];
+    ffmpeg(&[&sound[..], &["-c:a", "pcm_s16le"]].concat(), &short);
+    let cuts = [cut(1.0, 2.0), cut(4.0, 5.0)];
+    let made = samples(&output(&job(Format::Wav, vec![entry(&short, &cuts)])));
+    assert!(made == parts(&whole, &cuts), "short");
 }
 
 /// A recording of a radio does this between programs.
@@ -670,6 +680,60 @@ fn a_sound_that_changes_its_format_is_cut_and_measured_whole() {
     let made = output(&standard);
     assert!(peak(&made) <= -1.2, "{}", peak(&made));
     assert!((seconds(&made) - 12.0).abs() < 0.1, "{}", seconds(&made));
+}
+
+/// The program is another package, which not every computer has.
+#[test]
+fn the_offline_denoiser_takes_a_sound_that_changes_its_format() {
+    if Command::new("dpdfnet-enhance")
+        .arg("--help")
+        .output()
+        .is_err()
+    {
+        return;
+    }
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("radio.aac");
+    let halves = ["2", "1"].map(|channels| {
+        let half = folder.path().join("half.aac");
+        let tone = ["-f", "lavfi", "-i", "sine=300:r=48000:d=6"];
+        ffmpeg(&[&tone[..], &["-ac", channels]].concat(), &half);
+        std::fs::read(half).unwrap()
+    });
+    std::fs::write(&source, halves.concat()).unwrap();
+    let cuts = [cut(1.0, 5.0), cut(7.0, 11.0)];
+    let mut job = job(Format::Wav, vec![entry(&source, &cuts)]);
+    job.effects.noise = Some(Noise {
+        model: NoiseModel::DpdfNet2,
+        strength: 0.5,
+        voice_only: None,
+    });
+    let made = output(&job);
+    assert!((seconds(&made) - 8.0).abs() < 0.05, "{}", seconds(&made));
+}
+
+/// The silence before the sound is there, as without the change.
+#[test]
+fn a_late_sound_that_changes_its_format_follows_the_clock() {
+    let folder = tempfile::tempdir().unwrap();
+    let make = |name: &str, channels: &str| {
+        let path = folder.path().join(name);
+        let tone = ["-f", "lavfi", "-i", "sine=300:r=48000:d=6"];
+        ffmpeg(&[&tone[..], &["-ac", channels]].concat(), &path);
+        std::fs::read(path).unwrap()
+    };
+    let whole = folder.path().join("both.ac3");
+    std::fs::write(&whole, [make("1.ac3", "2"), make("2.ac3", "1")].concat()).unwrap();
+    let film = folder.path().join("film.mkv");
+    let picture = ["-f", "lavfi", "-i", "color=s=32x32:d=15:r=10"];
+    let late = ["-itsoffset", "2", "-i", whole.to_str().unwrap()];
+    ffmpeg(&[&picture[..], &late, &["-c:a", "copy"]].concat(), &film);
+    let cuts = [cut(0.0, 5.0), cut(9.0, 13.0)];
+    let made = output(&job(Format::Wav, vec![entry(&film, &cuts)]));
+    assert!((seconds(&made) - 9.0).abs() < 0.001, "{}", seconds(&made));
+    let first = samples(&made).iter().position(|sample| sample.abs() > 100);
+    let start = first.unwrap() as f64 / (2 * RATE) as f64;
+    assert!((start - 2.0).abs() < 0.02, "{start}");
 }
 
 /// True peak in dB.
@@ -724,6 +788,44 @@ fn tags_of_ogg_reach_every_format() {
             let made = output(&job(format, vec![entry(&source, &[])]));
             assert_eq!(tag(&made, "title").as_deref(), Some("Sweep"), "{made:?}");
         }
+    }
+}
+
+#[test]
+fn tags_kept_beside_the_sound_reach_the_output() {
+    let folder = tempfile::tempdir().unwrap();
+    let ogg = folder.path().join("song.ogg");
+    sweep(&ogg, 1.0);
+    let source = folder.path().join("song.mka");
+    ffmpeg(&["-i", ogg.to_str().unwrap(), "-c", "copy"], &source);
+    for format in [Format::Mp3, Format::Flac] {
+        let made = output(&job(format, vec![entry(&source, &[])]));
+        assert_eq!(tag(&made, "artist").as_deref(), Some("Nobody"), "{made:?}");
+    }
+}
+
+#[test]
+fn tags_a_format_cannot_hold_are_named() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.flac");
+    sweep(&plain, 1.0);
+    let source = folder.path().join("song.flac");
+    let more = [
+        "-metadata",
+        "album_artist=Somebody",
+        "-metadata",
+        "lyrics=La",
+    ];
+    ffmpeg(
+        &[&["-i", plain.to_str().unwrap()][..], &more].concat(),
+        &source,
+    );
+    let notes = |format| converted(&job(format, vec![entry(&source, &[])])).notes;
+    let told = "These tags are not in the converted file: album_artist, lyrics.";
+    assert_eq!(notes(Format::Wav), [told]);
+    for format in [Format::Mp3, Format::M4a, Format::Ogg, Format::Original] {
+        let is_named = |note: &String| note.starts_with("These tags");
+        assert!(!notes(format).iter().any(is_named), "{format:?}");
     }
 }
 
@@ -832,17 +934,25 @@ fn a_source_with_lost_chapters_is_kept() {
 #[test]
 fn a_source_with_damaged_sound_is_kept() {
     let folder = tempfile::tempdir().unwrap();
-    for format in [Format::Flac, Format::Opus] {
-        let source = folder.path().join("damaged.wv");
-        sweep(&source, 5.0);
-        let mut bytes = std::fs::read(&source).unwrap();
-        let middle = bytes.len() / 2;
-        bytes[middle..middle + 200].fill(0x55);
-        std::fs::write(&source, bytes).unwrap();
-        let mut job = job(format, vec![entry(&source, &[])]);
-        job.originals = Originals::Delete;
-        assert!(original(&outcomes(&job)[0]), "{format:?}");
-        assert!(source.exists());
+    for (name, format) in [
+        ("damaged.wv", Format::Flac),
+        ("damaged.wv", Format::Opus),
+        ("damaged.tta", Format::Flac),
+    ] {
+        for channels in ["1", "2"] {
+            let plain = folder.path().join("plain.wav");
+            sweep(&plain, 5.0);
+            let source = folder.path().join(name);
+            ffmpeg(&["-i", plain.to_str().unwrap(), "-ac", channels], &source);
+            let mut bytes = std::fs::read(&source).unwrap();
+            let middle = bytes.len() / 2;
+            bytes[middle..middle + 200].fill(0x55);
+            std::fs::write(&source, bytes).unwrap();
+            let mut job = job(format, vec![entry(&source, &[])]);
+            job.originals = Originals::Delete;
+            assert!(original(&outcomes(&job)[0]), "{name} {channels}");
+            assert!(source.exists());
+        }
     }
 }
 
@@ -908,7 +1018,14 @@ fn the_queue_decides_who_gets_a_name() {
     let short = folder.path().join("song.wav");
     sweep(&short, 1.0);
     let entries = vec![entry(&long, &[]), entry(&short, &[])];
-    let outcomes = outcomes(&job(Format::Opus, entries));
+    let job = job(Format::Opus, entries);
+    let advanced = Mutex::new(Vec::new());
+    let note = |progress: Progress| advanced.lock().unwrap().push(progress.entry);
+    let outcomes = run(&job, &Cancel::default(), &note, &|_| Ok(()));
+    // The second is not held back until the first is done.
+    let advanced = advanced.into_inner().unwrap();
+    let second = advanced.iter().position(|&entry| entry == 1);
+    assert!(second < advanced.iter().rposition(|&entry| entry == 0));
     let names = outcomes.iter().map(|outcome| {
         let path = &outcome.as_ref().unwrap().outputs[0];
         path.file_name().unwrap().to_str().unwrap()
@@ -936,4 +1053,56 @@ fn a_pipe_is_refused_without_reading_it() {
     assert!(status.success());
     let message = failure(&job(Format::Mp3, vec![entry(&pipe, &[])]));
     assert_eq!(message, "Select a valid local media file.");
+}
+
+#[test]
+fn a_video_lists_its_audio_tracks() {
+    let folder = tempfile::tempdir().unwrap();
+    let video = folder.path().join("film.mkv");
+    let sound = "sine=r=44100:d=2";
+    let picture = "color=s=16x16:d=2";
+    ffmpeg(
+        &[
+            &["-f", "lavfi", "-i", picture, "-f", "lavfi", "-i", sound][..],
+            &[
+                "-map", "0:v", "-map", "1:a", "-map", "1:a", "-c:a:0", "flac",
+            ],
+            &[
+                "-c:a:1",
+                "ac3",
+                "-ac:a:1",
+                "2",
+                "-metadata:s:a:1",
+                "language=por",
+            ],
+        ]
+        .concat(),
+        &video,
+    );
+    let tracks = audio_tracks(&video, &Cancel::default()).unwrap();
+    let facts: Vec<_> = tracks
+        .iter()
+        .map(|track| {
+            let AudioTrack {
+                stream, channels, ..
+            } = *track;
+            (
+                stream,
+                track.codec.as_str(),
+                channels,
+                track.language.as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(facts, [(1, "flac", 1, ""), (2, "ac3", 2, "por")]);
+    assert!(tracks.iter().all(|track| track.sample_rate == 44_100));
+    assert!(
+        tracks
+            .iter()
+            .all(|track| (track.seconds.unwrap() - 2.0).abs() < 0.1)
+    );
+
+    let silent = folder.path().join("silent.mkv");
+    ffmpeg(&["-f", "lavfi", "-i", picture], &silent);
+    assert!(audio_tracks(&silent, &Cancel::default()).is_err());
 }

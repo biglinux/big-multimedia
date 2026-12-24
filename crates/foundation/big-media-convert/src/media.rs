@@ -1,5 +1,6 @@
 //! What a source holds, and the parts of it to convert.
 
+use std::collections::BTreeSet;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
@@ -17,6 +18,31 @@ const END_TOLERANCE: f64 = 0.05;
 const REPORT_LIMIT: usize = 8 * 1024 * 1024;
 /// Parts one file may be handed over with.
 const MAX_SEGMENTS: usize = 10_000;
+
+/// What people write about a song, by FFmpeg's names. Other tags are mostly
+/// the traces of a program.
+const TAGS: [&str; 14] = [
+    "album",
+    "album_artist",
+    "artist",
+    "comment",
+    "composer",
+    "copyright",
+    "date",
+    "disc",
+    "genre",
+    "lyrics",
+    "performer",
+    "publisher",
+    "title",
+    "track",
+];
+
+/// The one of [`TAGS`] that `key` is. Lyrics name their language after it.
+fn tag(key: &str) -> Option<&'static str> {
+    let name = key.split_once('-').map_or(key, |(name, _)| name);
+    TAGS.into_iter().find(|tag| tag.eq_ignore_ascii_case(name))
+}
 
 /// A marked part of a source, in seconds.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -184,7 +210,8 @@ pub(crate) struct Media {
     pub(crate) chapters: usize,
     /// FFmpeg's name of the container.
     pub(crate) format: String,
-    start: f64,
+    /// Which of [`TAGS`] the file or a sound of it has.
+    pub(crate) tags: BTreeSet<&'static str>,
     duration: Option<f64>,
 }
 
@@ -207,8 +234,52 @@ pub(crate) struct Stream {
     pub(crate) channels: u32,
     /// Bits of each sample, 0 when the codec does not say.
     pub(crate) bits: u32,
-    start: Option<f64>,
+    /// The tag as the file has it, empty for none.
+    language: String,
     duration: Option<f64>,
+}
+
+/// An audio track of a file, for a person to choose from.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AudioTrack {
+    /// FFmpeg's index of the stream, as [`Track::stream`](crate::Track::stream) takes it.
+    pub stream: u32,
+    /// FFmpeg's name of the codec.
+    pub codec: String,
+    /// In Hz.
+    pub sample_rate: u32,
+    /// How many channels it has.
+    pub channels: u32,
+    /// The language its tag names, as the file writes it; often empty.
+    pub language: String,
+    /// In seconds; `None` when the file does not say.
+    pub seconds: Option<f64>,
+}
+
+/// The audio tracks of the file at `path`, which is absolute. Blocks while
+/// ffprobe reads it.
+///
+/// # Errors
+///
+/// `path` is no regular file, ffprobe cannot read it or is not installed, it
+/// holds no audio, or `cancel` was asked for.
+pub fn audio_tracks(path: &Path, cancel: &Cancel) -> Result<Vec<AudioTrack>> {
+    let media = Media::probe(path, cancel)?;
+    let tracks: Vec<_> = media
+        .sounds()
+        .map(|stream| AudioTrack {
+            stream: stream.index,
+            codec: stream.codec.clone(),
+            sample_rate: stream.rate,
+            channels: stream.channels,
+            language: stream.language.clone(),
+            seconds: stream.duration.or(media.duration),
+        })
+        .collect();
+    if tracks.is_empty() {
+        return Err(Error::new(i18n("This file has no supported audio track.")));
+    }
+    Ok(tracks)
 }
 
 /// ffprobe writes most numbers as text.
@@ -263,7 +334,11 @@ impl Stream {
             rate: number(stream, "sample_rate").unwrap_or(0),
             channels: number(stream, "channels").unwrap_or(0),
             bits: bits.unwrap_or(0),
-            start: seconds(stream, "start_time"),
+            language: stream
+                .pointer("/tags/language")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
             duration: seconds(stream, "duration").filter(|&seconds| seconds > 0.0),
         })
     }
@@ -302,17 +377,29 @@ impl Media {
                 .and_then(Value::as_str)
                 .unwrap_or_default()
                 .to_owned(),
-            start: seconds(format, "start_time").unwrap_or(0.0),
+            tags: streams
+                .iter()
+                .filter(|stream| stream.get("codec_type").is_some_and(|kind| kind == "audio"))
+                .chain([format])
+                .filter_map(|part| part.get("tags")?.as_object())
+                .flat_map(serde_json::Map::keys)
+                .filter_map(|key| tag(key))
+                .collect(),
             duration: seconds(format, "duration").filter(|&seconds| seconds > 0.0),
         })
+    }
+
+    /// The audio streams FFmpeg can decode.
+    fn sounds(&self) -> impl Iterator<Item = &Stream> {
+        self.streams
+            .iter()
+            .filter(|stream| stream.kind == Kind::Audio && stream.rate > 0 && stream.channels > 0)
     }
 
     /// The audio stream `index`, or the first one: FFmpeg by itself takes the
     /// one with the most channels.
     pub(crate) fn audio(&self, index: Option<u32>) -> Result<&Stream> {
-        self.streams
-            .iter()
-            .filter(|stream| stream.kind == Kind::Audio && stream.rate > 0 && stream.channels > 0)
+        self.sounds()
             .find(|stream| index.is_none_or(|index| stream.index == index))
             .ok_or_else(|| Error::new(i18n("This file does not contain the selected audio track.")))
     }
@@ -331,9 +418,9 @@ impl Media {
         }
     }
 
-    /// How long after the start of the file `stream` begins, in seconds.
-    pub(crate) fn delay(&self, stream: &Stream) -> f64 {
-        (stream.start.unwrap_or(self.start) - self.start).max(0.0)
+    /// Whether the file holds more than sound and its images.
+    pub(crate) fn has_other_streams(&self) -> bool {
+        self.streams.iter().any(|stream| stream.kind == Kind::Other)
     }
 
     /// The images attached to the file.

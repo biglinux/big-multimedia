@@ -6,6 +6,7 @@
 //! one by one and joined by the `concat` demuxer.
 
 use std::cell::{Cell, OnceCell};
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -29,6 +30,9 @@ const PARTS_PER_RUN: usize = 256;
 const SECONDS_PER_OPENING: f64 = 2.0;
 /// A lossy decoder needs the sound before a part to get the part right.
 const PREROLL: f64 = 0.5;
+/// Seconds missing from a stream that become silence: more than the millisecond
+/// Matroska rounds to, less than a packet.
+const LEAST_GAP: f64 = 0.01;
 /// Seeks go to a multiple of 40 ms, a whole number of samples at the usual
 /// rates.
 const SEEKS_PER_SECOND: u32 = 25;
@@ -71,12 +75,24 @@ impl Piece<'_> {
         let preroll = if self.stream.bits > 0 { 0.0 } else { PREROLL };
         let Stream { index, rate, .. } = *self.stream;
         let mut inputs = inputs(self.path, index, rate, self.cuts, preroll);
-        if self.media.format == "wav" && self.stream.codec.starts_with("pcm_") {
-            for input in &mut inputs {
-                input.is_plain_wav = true;
-            }
+        for input in &mut inputs {
+            input.options = self.options();
         }
         inputs
+    }
+
+    /// What FFmpeg should know before it opens the source.
+    fn options(&self) -> &'static [&'static str] {
+        match self.stream.codec.as_str() {
+            // FFmpeg need not look for DTS in it once more, through 5 MB.
+            codec if self.media.format == "wav" && codec.starts_with("pcm_") => {
+                &["-probesize", "32768"]
+            }
+            // Damaged sound of these decodes without an error. Others tell by
+            // themselves, and the check costs FLAC half of its decoding again.
+            "wavpack" | "tta" | "ape" => &["-err_detect", "crccheck"],
+            _ => &[],
+        }
     }
 }
 
@@ -87,7 +103,8 @@ fn inputs(path: &Path, stream: u32, rate: u32, cuts: &[Cut], preroll: f64) -> Ve
         path: path.to_owned(),
         stream,
         part,
-        is_plain_wav: false,
+        options: &[],
+        is_on_clock: false,
     };
     if cuts.is_empty() {
         return vec![input(Part::All)];
@@ -130,8 +147,11 @@ struct Input {
     path: PathBuf,
     stream: u32,
     part: Part,
-    /// FFmpeg need not look for DTS in it once more, through 5 MB.
-    is_plain_wav: bool,
+    /// See [`Piece::options`].
+    options: &'static [&'static str],
+    /// Its time stamps count from the start of the source, which can come
+    /// before its first sound.
+    is_on_clock: bool,
 }
 
 enum Part {
@@ -209,6 +229,8 @@ pub(crate) struct Rendered {
     pub(crate) seconds: f64,
     /// Part of a source could not be read.
     pub(crate) has_errors: bool,
+    /// [`Media::tags`] of it.
+    pub(crate) tags: BTreeSet<&'static str>,
 }
 
 /// Where the sound of a command comes from.
@@ -244,6 +266,7 @@ impl Render<'_> {
         Ok(Rendered {
             seconds: written.seconds(sound),
             has_errors: self.state.has_errors.get(),
+            tags: written.tags,
         })
     }
 
@@ -290,7 +313,8 @@ impl Render<'_> {
                 path: samples,
                 stream: 0,
                 part: Part::All,
-                is_plain_wav: false,
+                options: &[],
+                is_on_clock: false,
             }];
             let gain = standard_gain(&printed.text);
             self.stage(&Feed::Inputs(&cleaned), &gain, &Target::Output, 0.9..1.0)?;
@@ -313,6 +337,7 @@ impl Render<'_> {
                 format!("aformat=sample_fmts=flt:sample_rates={rate}:channel_layouts={channels}c");
             let mut command = ffmpeg()?;
             command
+                .args(piece.options())
                 .args(LOCAL_INPUT_PROTOCOLS)
                 .arg("-i")
                 .arg(piece.path)
@@ -321,22 +346,11 @@ impl Render<'_> {
                 .args(PROGRESS)
                 .arg(&path);
             self.ffmpeg_run(vec![command], 0.0..0.0)?;
-            // The clock of the new file starts with its sound.
-            let delay = piece.media.delay(piece.stream);
-            let cuts: Vec<Cut> = piece
-                .cuts
-                .iter()
-                .filter_map(|cut| {
-                    let cut = Cut {
-                        start: (cut.start - delay).max(0.0),
-                        stop: cut.stop - delay,
-                    };
-                    (cut.start < cut.stop).then_some(cut)
-                })
-                .collect();
-            if piece.cuts.is_empty() || !cuts.is_empty() {
-                steady.extend(inputs(&path, 0, rate, &cuts, 0.0));
-            }
+            let inputs = inputs(&path, 0, rate, piece.cuts, 0.0);
+            steady.extend(inputs.into_iter().map(|input| Input {
+                is_on_clock: !piece.cuts.is_empty(),
+                ..input
+            }));
         }
         Ok(steady)
     }
@@ -509,8 +523,9 @@ impl Render<'_> {
     fn describe(&self, command: &mut Command, input: usize, first: &Piece<'_>) {
         let of_sound = format!("{input}:s:{}", first.stream.index);
         command.args(["-map_metadata", &input.to_string()]);
-        // Ogg keeps the tags of the file with its sound.
-        if first.media.format == "ogg" {
+        // Ogg keeps the tags of the file with its sound, and Matroska may. Beside
+        // a picture they name the track. Those of the file come first.
+        if !first.media.has_other_streams() {
             command.args(["-map_metadata", &of_sound]);
         }
         command.args(["-map_metadata:s:a:0", &of_sound]);
@@ -571,7 +586,8 @@ impl Render<'_> {
                 path,
                 stream: 0,
                 part: Part::All,
-                is_plain_wav: false,
+                options: &[],
+                is_on_clock: false,
             });
         }
         Ok(parts)
@@ -687,12 +703,12 @@ impl Render<'_> {
     }
 }
 
-const PROGRESS: [&str; 3] = ["-nostats", "-progress", "pipe:1"];
+const PROGRESS: [&str; 2] = ["-progress", "pipe:1"];
 
 /// FFmpeg, printing what [`Printed`] and the measure are read from.
 fn ffmpeg() -> Result<Command> {
     let mut command = program("ffmpeg")?;
-    command.args(["-hide_banner", "-nostdin", "-v", "level+info"]);
+    command.args(["-hide_banner", "-nostdin", "-nostats", "-v", "level+info"]);
     Ok(command)
 }
 
@@ -712,9 +728,6 @@ fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String
             // and 2.1 s this way, 353 MiB and 3.4 s with threads for each.
             command.args(["-threads", "1"]);
         }
-        if input.is_plain_wav {
-            command.args(["-probesize", "32768"]);
-        }
         if let Part::Picked { from, seconds, .. } = input.part {
             if from > 0.0 {
                 command.args(["-ss", &format!("{from:.2}")]);
@@ -722,7 +735,12 @@ fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String
             // The filter ends the last part; this only stops the reading.
             command.args(["-t", &format!("{:.3}", seconds + 0.1)]);
         }
+        if input.is_on_clock {
+            // Else FFmpeg takes the first sound as the start.
+            command.args(["-seek_timestamp", "1"]);
+        }
         command
+            .args(input.options)
             .args(LOCAL_INPUT_PROTOCOLS)
             .arg("-i")
             .arg(&input.path);
@@ -756,7 +774,8 @@ fn pick(
     rate: u32,
     ranges: &[(u64, u64)],
 ) {
-    let on_clock = format!("[{source}]aresample={rate}:async=1:first_pts=0");
+    let on_clock =
+        format!("[{source}]aresample={rate}:async=1:min_hard_comp={LEAST_GAP}:first_pts=0");
     if let [(start, stop)] = ranges {
         let _ = write!(
             graph,

@@ -40,8 +40,9 @@ const HIGHEST_RATE: u32 = 768_000;
 const OPUS_CLOCK: u32 = 48_000;
 
 impl Format {
-    /// The rates it takes; empty for any.
-    fn rates(self) -> &'static [u32] {
+    /// The sample rates it takes, in Hz; empty for any.
+    #[must_use]
+    pub fn rates(self) -> &'static [u32] {
         match self {
             Self::Mp3 => &MP3_RATES,
             Self::Opus => &OPUS_RATES,
@@ -50,8 +51,15 @@ impl Format {
         }
     }
 
-    fn is_lossy(self) -> bool {
-        matches!(self, Self::Mp3 | Self::Ogg | Self::M4a | Self::Opus)
+    /// The bitrates to choose from, in kbit/s; empty where nothing is lost.
+    #[must_use]
+    pub fn bitrates(self) -> &'static [u32] {
+        match self {
+            Self::Mp3 | Self::M4a | Self::Opus => &BITRATES,
+            // Vorbis has no 32 kbit/s for two channels.
+            Self::Ogg => &BITRATES[1..],
+            Self::Flac | Self::Wav | Self::Original => &[],
+        }
     }
 }
 
@@ -153,8 +161,9 @@ impl Encoding {
         }
         let rate = output_rate(output, stream.rate)?;
         let count = channels.map_or(stream.channels, |channels| channels as u32);
-        if let Some(bitrate) = output.bitrate.filter(|_| format.is_lossy()) {
-            if !BITRATES.contains(&bitrate) || (format == Format::Ogg && bitrate == 32) {
+        let bitrates = format.bitrates();
+        if let Some(bitrate) = output.bitrate.filter(|_| !bitrates.is_empty()) {
+            if !bitrates.contains(&bitrate) {
                 return Err(Error::new(i18n(
                     "The selected bitrate is not supported by this output profile.",
                 )));

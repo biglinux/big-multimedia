@@ -2,8 +2,8 @@
 //! output the next one's input.
 
 use std::io::{self, ErrorKind, Read};
-use std::os::fd::AsFd;
-use std::process::{Child, Command, Stdio};
+use std::os::fd::{AsFd, BorrowedFd};
+use std::process::{Child, ChildStderr, Command, Stdio};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -54,6 +54,38 @@ impl Printed {
     fn shorten(&mut self) {
         let excess = self.text.len().saturating_sub(DIAGNOSTICS_LIMIT);
         self.text.drain(..excess);
+    }
+}
+
+/// What one child prints, apart from the others': FFmpeg writes a line in
+/// pieces, which would mix in one pipe.
+struct Diagnostics {
+    pipe: ChildStderr,
+    is_open: bool,
+    /// The start of a line that has not ended.
+    line: Vec<u8>,
+}
+
+impl Diagnostics {
+    fn new(pipe: ChildStderr) -> Self {
+        Self {
+            pipe,
+            is_open: true,
+            line: Vec::new(),
+        }
+    }
+
+    /// Give the lines that end in `data` to `printed`. What FFmpeg writes over
+    /// ends in a carriage return.
+    fn add(&mut self, data: &[u8], printed: &mut Printed) {
+        for part in data.split_inclusive(|byte| matches!(byte, b'\n' | b'\r')) {
+            self.line.extend_from_slice(part);
+            if part.ends_with(b"\n") || part.ends_with(b"\r") || self.line.len() > DIAGNOSTICS_LIMIT
+            {
+                printed.add(&self.line);
+                self.line.clear();
+            }
+        }
     }
 }
 
@@ -205,32 +237,28 @@ pub(crate) fn run(
     commands: Vec<Command>,
     mut on_output: impl FnMut(&[u8]) -> Result<bool>,
 ) -> Result<Printed> {
-    let (mut diagnostics, diagnostics_writer) = io::pipe()?;
     let mut children = Children {
         cancel,
         started: Vec::with_capacity(commands.len()),
     };
     let mut output = None;
+    let mut diagnostics = Vec::with_capacity(commands.len());
     for mut command in commands {
         command
             .stdin(output.take().map_or_else(Stdio::null, Stdio::from))
             .stdout(Stdio::piped())
-            .stderr(diagnostics_writer.try_clone()?);
+            .stderr(Stdio::piped());
         children.start(command)?;
-        output = children
-            .started
-            .last_mut()
-            .and_then(|child| child.stdout.take());
+        if let Some(child) = children.started.last_mut() {
+            output = child.stdout.take();
+            diagnostics.extend(child.stderr.take().map(Diagnostics::new));
+        }
     }
-    // The children hold the only write ends left: the reading ends with them.
-    drop(diagnostics_writer);
 
     let mut printed = Printed::default();
-    let mut line = Vec::new();
-    let mut diagnostics_open = true;
     let mut chunk = vec![0; READ_CHUNK];
     let mut advanced = Instant::now();
-    while output.is_some() || diagnostics_open {
+    while output.is_some() || !diagnostics.is_empty() {
         let left = STALL_LIMIT.saturating_sub(advanced.elapsed());
         if left.is_zero() {
             return Err(Error::with_details(
@@ -238,12 +266,11 @@ pub(crate) fn run(
                 String::from_utf8_lossy(&printed.text).into_owned(),
             ));
         }
-        let (output_ready, diagnostics_ready) = readable(
-            output.as_ref().map(AsFd::as_fd),
-            diagnostics_open.then(|| diagnostics.as_fd()),
-            left,
-        )?;
-        if output_ready && let Some(pipe) = &mut output {
+        let pipes = diagnostics.iter().map(|one| one.pipe.as_fd());
+        let ready = readable(pipes.chain(output.as_ref().map(AsFd::as_fd)), left)?;
+        if ready.get(diagnostics.len()) == Some(&true)
+            && let Some(pipe) = &mut output
+        {
             match read(pipe, &mut chunk)? {
                 Some([]) => output = None,
                 Some(data) => {
@@ -255,25 +282,23 @@ pub(crate) fn run(
                 None => {}
             }
         }
-        if diagnostics_ready {
-            match read(&mut diagnostics, &mut chunk)? {
-                Some([]) => diagnostics_open = false,
-                Some(data) => {
-                    for part in data.split_inclusive(|&byte| byte == b'\n') {
-                        line.extend_from_slice(part);
-                        if part.ends_with(b"\n") || line.len() > DIAGNOSTICS_LIMIT {
-                            printed.add(&line);
-                            line.clear();
-                        }
-                    }
-                }
+        for (one, _) in diagnostics
+            .iter_mut()
+            .zip(ready)
+            .filter(|(_, ready)| *ready)
+        {
+            match read(&mut one.pipe, &mut chunk)? {
+                Some([]) => one.is_open = false,
+                Some(data) => one.add(data, &mut printed),
                 None => {}
             }
+        }
+        for ended in diagnostics.extract_if(.., |one| !one.is_open) {
+            printed.add(&ended.line);
         }
     }
     let succeeded = children.reap()?;
     cancel.check()?;
-    printed.add(&line);
     printed.shorten();
     if succeeded {
         Ok(printed)
@@ -282,15 +307,12 @@ pub(crate) fn run(
     }
 }
 
-/// Which of the two pipes has bytes or ended, after at most `at_most`.
-fn readable(
-    first: Option<std::os::fd::BorrowedFd<'_>>,
-    second: Option<std::os::fd::BorrowedFd<'_>>,
+/// Which of `pipes` have bytes or ended, after at most `at_most`.
+fn readable<'a>(
+    pipes: impl Iterator<Item = BorrowedFd<'a>>,
     at_most: Duration,
-) -> Result<(bool, bool)> {
-    let mut pipes: Vec<_> = [first, second]
-        .into_iter()
-        .flatten()
+) -> Result<Vec<bool>> {
+    let mut pipes: Vec<_> = pipes
         .map(|pipe| PollFd::from_borrowed_fd(pipe, PollFlags::IN))
         .collect();
     let at_most = Timespec::try_from(at_most).map_err(io::Error::other)?;
@@ -298,10 +320,10 @@ fn readable(
         Ok(_) | Err(rustix::io::Errno::INTR) => {}
         Err(error) => return Err(io::Error::from(error).into()),
     }
-    let mut ready = pipes.iter().map(|pipe| !pipe.revents().is_empty());
-    let first = first.is_some() && ready.next().unwrap_or(false);
-    let second = second.is_some() && ready.next().unwrap_or(false);
-    Ok((first, second))
+    Ok(pipes
+        .iter()
+        .map(|pipe| !pipe.revents().is_empty())
+        .collect())
 }
 
 /// The bytes read, none at the end of the pipe, `None` when a signal
@@ -371,6 +393,29 @@ mod tests {
         assert_eq!(told("[error"), (false, false));
         let change = "[fc#0 @ 0x5] [info] Reconfiguring filter graph because audio parameters\n";
         assert_eq!(told(change), (false, true));
+    }
+
+    #[test]
+    fn lines_of_two_commands_do_not_mix() {
+        let commands = vec![
+            python(
+                "import os, time; os.write(2, b'[err'); time.sleep(0.3); os.write(2, b'or] x\\n')",
+            ),
+            python(
+                "import os, time; time.sleep(0.1); os.write(2, b'[info] size=1 \\r[info] y\\n')",
+            ),
+        ];
+        assert!(
+            run(&Cancel::default(), commands, |_| Ok(true))
+                .unwrap()
+                .has_errors
+        );
+        let over = python("import os; os.write(2, b'[info] size=1 \\r[error] x\\n')");
+        assert!(
+            run(&Cancel::default(), vec![over], |_| Ok(true))
+                .unwrap()
+                .has_errors
+        );
     }
 
     #[test]

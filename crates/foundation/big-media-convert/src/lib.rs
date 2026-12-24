@@ -23,5 +23,5 @@ pub use error::Error;
 pub use job::{
     BITRATES, Channels, CutUse, Cuts, Effects, Entry, Format, Job, Noise, Originals, Output, Track,
 };
-pub use media::{Cut, parse_segments};
+pub use media::{AudioTrack, Cut, audio_tracks, parse_segments};
 pub use process::Cancel;
