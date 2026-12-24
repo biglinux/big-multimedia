@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:19-0300\n"
+"POT-Creation-Date: 2026-12-24 03:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -101,6 +101,136 @@ msgstr "Vybrat výstupní složku"
 msgid "Delete Original Files"
 msgstr "Smazat původní soubory"
 
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
+msgstr "{percent} %"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Pauses longer than"
+msgstr "Pauzy delší než"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Find Pauses"
+msgstr "Najít pauzy"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid "Undo"
+msgstr "Zpět"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Finding pauses"
+msgstr "Hledání pauz"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Citlivost na hlas"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"Citlivá detekce zachová tiché nebo neobvyklé hlasy a propustí více šumu a "
+"hudby; přísná odstraní více hudby a může useknout tichá slova."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "Zkontrolovat znovu"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Open a file to find its pauses"
+msgstr "Otevřete soubor a najděte v něm pauzy"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/foundation/big-media-convert/src/pauses.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#, rust-format
+msgid "Unavailable: install {package}"
+msgstr "Nedostupné: nainstalujte {package}"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Takes about a minute for each hour of audio."
+msgstr "Trvá zhruba minutu na každou hodinu zvuku."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Made for speech. Pauses are found on the voice cleaned by DPDFNet."
+msgstr "Určeno pro řeč. Pauzy se hledají v hlase vyčištěném pomocí DPDFNet."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "Finding pauses: {percent}%"
+msgstr "Hledání pauz: {percent} %"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "Speech marked in {count} segment"
+msgid_plural "Speech marked in {count} segments"
+msgstr[0] "Řeč označena: {count} úsek"
+msgstr[1] "Řeč označena: {count} úseky"
+msgstr[2] "Řeč označena: {count} úseků"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "This replaces the {count} segment already marked on the file."
+msgid_plural "This replaces the {count} segments already marked on the file."
+msgstr[0] "Tím se nahradí {count} úsek, který je v souboru již označen."
+msgstr[1] "Tím se nahradí {count} úseky, které jsou v souboru již označeny."
+msgstr[2] "Tím se nahradí {count} úseků, které jsou v souboru již označeny."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Nothing is deleted from the original file."
+msgstr "Z původního souboru se nic nemaže."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "No pauses found. Nothing would change."
+msgstr "Nebyly nalezeny žádné pauzy. Nic by se nezměnilo."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "{count} pause · {duration} shorter"
+msgid_plural "{count} pauses · {duration} shorter"
+msgstr[0] "{count} pauza · o {duration} kratší"
+msgstr[1] "{count} pauzy · o {duration} kratší"
+msgstr[2] "{count} pauz · o {duration} kratší"
+
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
 msgstr ""
@@ -136,6 +266,10 @@ msgid "Reduce Background Noise"
 msgstr "Omezit šum v pozadí"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Play or pause. Keyboard shortcut: Ctrl+Space."
+msgstr "Spustí nebo pozastaví přehrávání. Klávesová zkratka: Ctrl+Space."
+
+#: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
 msgstr ""
 
@@ -153,9 +287,17 @@ msgid "Selection Only"
 msgstr "Jen výběr"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview only the marked segments."
+msgstr "Přehraje pouze označené úseky."
+
+#: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Upravit úseky"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
+msgstr "Nastaví přesné časy každého úseku. Klávesová zkratka: Ctrl+E."
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Adjusted"
@@ -184,8 +326,16 @@ msgid "Previous track"
 msgstr "Předchozí stopa"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview the previous file."
+msgstr "Přehraje předchozí soubor."
+
+#: crates/big-audio-converter/src/player_bar.rs
 msgid "Next track"
 msgstr "Následující stopa"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview the next file."
+msgstr "Přehraje následující soubor."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -228,6 +378,7 @@ msgid "Unknown duration"
 msgstr "Neznámá délka"
 
 #: crates/big-audio-converter/src/queue.rs
+#: crates/big-audio-converter/src/sidebar.rs
 #, rust-format
 msgid "{count} segment"
 msgid_plural "{count} segments"
@@ -297,6 +448,7 @@ msgid "Cancelled"
 msgstr "Zrušeno"
 
 #: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/sidebar.rs
 msgid "Failed"
 msgstr "Nezdařilo se"
 
@@ -327,25 +479,6 @@ msgstr ""
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
 msgstr "Smazat vše"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Zrušit"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -476,6 +609,22 @@ msgid "The original format keeps the audio as it is."
 msgstr "Původní formát ponechá zvuk beze změny."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Off"
+msgstr "Vypnuto"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Add a file first."
+msgstr "Nejprve přidejte soubor."
+
+#: crates/big-audio-converter/src/sidebar.rs
 msgid "Mark a segment on the waveform first."
 msgstr "Nejprve označte úsek na zvukové křivce."
 
@@ -502,18 +651,6 @@ msgstr "Původní formát neumí spojovat soubory"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Add another file to join them."
 msgstr "Přidejte další soubor, abyste je mohli spojit."
-
-#: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Off"
-msgstr "Vypnuto"
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "On"
@@ -625,6 +762,15 @@ msgid ""
 msgstr ""
 "Pracuje uvnitř každého souboru. Zesílí jeho tiché části a ztlumí hlasité. "
 "„Standardní hlasitost“ naopak vyrovnává celé soubory."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Remove Pauses"
+msgstr "Odstranit pauzy"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Finds the silences between sentences and leaves them out of the saved file."
+msgstr "Najde ticho mezi větami a vynechá ho z uloženého souboru."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Segments"
@@ -850,14 +996,6 @@ msgid "Cancelling…"
 msgstr "Rušení…"
 
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
-msgid "Try Again"
-msgstr "Zkontrolovat znovu"
-
-#: crates/big-audio-converter/src/window.rs
 #, rust-format
 msgid "{count} file was not converted"
 msgid_plural "{count} files were not converted"
@@ -1066,12 +1204,6 @@ msgstr "Odebrat vybrané záznamy"
 #| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
 msgstr "Odebrat vybrané záznamy"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
-msgid "Undo"
-msgstr "Zpět"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Redo"
@@ -5684,25 +5816,8 @@ msgstr[1] "{count} sekundy"
 msgstr[2] "{count} sekund"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "{seconds} s"
-msgstr "{seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Pauzy delší než"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Voice Sensitivity"
-msgstr "Citlivost na hlas"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid ""
-"Sensitive keeps quiet or unusual voices and lets more noise and music "
-"through; strict removes more music and may cut faint words."
-msgstr ""
-"Citlivá detekce zachová tiché nebo neobvyklé hlasy a propustí více šumu a "
-"hudby; přísná odstraní více hudby a může useknout tichá slova."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Silences"
@@ -6032,19 +6147,9 @@ msgstr "Ukládá se s videem"
 msgid "This video has no sound, so there are no silences to find."
 msgstr ""
 
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
 msgstr "Hledání pauz vyžaduje balíček dpdfnet-native."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Update dpdfnet-native to find silences."
-msgstr "Aktualizujte dpdfnet-native, abyste mohli zjišťovat pauzy."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-#, fuzzy
-#| msgid "The station could not be saved."
-msgid "The sound of this video could not be analyzed."
-msgstr "Stanici se nepodařilo uložit."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
@@ -6601,6 +6706,15 @@ msgstr "Originál je odkaz a byl zachován; jeho cíl se nepřesouvá."
 msgid "The original changed after it was converted and was kept."
 msgstr "Originál se po převodu změnil a byl zachován."
 
+#: crates/foundation/big-media-convert/src/pauses.rs
+#, rust-format
+msgid "Update the {package} package and try again."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/pauses.rs
+msgid "The sound of this file could not be analyzed."
+msgstr ""
+
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
 msgstr ""
@@ -6682,11 +6796,6 @@ msgid ""
 msgstr ""
 "Zeslabí každý zvuk, který není lidský hlas, od šumu ve špatných nahrávkách "
 "po výbuchy, které ve filmech přehlušují dialogy."
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-#, rust-format
-msgid "Unavailable: install {package}"
-msgstr "Nedostupné: nainstalujte {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgctxt "noise filter quality"
@@ -7367,11 +7476,6 @@ msgstr "Omezit šum v pozadí: zapnuto"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: Off"
 msgstr "Omezit šum v pozadí: vypnuto"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-#, rust-format
-msgid "{percent}%"
-msgstr "{percent} %"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
@@ -8090,6 +8194,35 @@ msgstr "Upravit časy výstřihu"
 msgid "Remove this cut"
 msgstr "Odebrat tento výstřih"
 
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Big Audio Converter"
+msgstr ""
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "Audio Converter"
+msgstr "Převodník zvuku"
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "Convert audio, remove pauses and join recordings"
+msgstr ""
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
+msgstr ""
+
+#: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Convert or Edit Audio"
+msgstr "Převést nebo upravit zvuk"
+
+#: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter-video.desktop
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Extract Audio"
+msgstr "Extrahovat zvuk"
+
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Music Player"
 msgstr "Hudební přehrávač"
@@ -8120,10 +8253,66 @@ msgstr "video;přehrávač;film;tv;titulky;mpv;mpris;vaapi;"
 msgid "New Window"
 msgstr "Nové okno"
 
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
+msgid "Convert audio files using Big Audio Converter"
+msgstr "Převést zvukové soubory pomocí Big Audio Converter"
+
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
+msgid "Extract audio from video files using Big Audio Converter"
+msgstr "Extrahovat zvuk z videosouborů pomocí Big Audio Converter"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "No local media files"
+msgstr "Žádné místní multimediální soubory"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Download remote files before converting them."
+msgstr "Před převodem stáhněte vzdálené soubory."
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Application Launch Error"
+msgstr "Chyba při spuštění aplikace"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Big Audio Converter could not be started. Check that it is installed."
+msgstr ""
+"Big Audio Converter se nepodařilo spustit. Zkontrolujte, zda je nainstalován."
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "BigLinux"
 msgstr "BigLinux"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Convert audio and export selected segments"
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
+"an audio track from a video. Preview effects and mark segments to keep or "
+"remove on the waveform, or enter their times with the keyboard."
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Remove pauses marks the speech between the pauses, so the export leaves them "
+"out. Keeping the original format avoids re-encoding, with cut precision "
+"limited by the codec and container. Optional speech noise reduction uses "
+"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
+"the destination supports them."
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Queue, conversion settings and the waveform with marked segments"
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Remove pauses from speech, keep segments per file across the queue, and "
+"remember the equalizer."
+msgstr ""
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
@@ -8215,6 +8404,14 @@ msgid ""
 msgstr ""
 "První vydání v Rustu s rozhraním libadwaita, backendem mpv, hardwarovým "
 "dekódováním a integrací s desktopem BigLinuxu."
+
+#~ msgid "Update dpdfnet-native to find silences."
+#~ msgstr "Aktualizujte dpdfnet-native, abyste mohli zjišťovat pauzy."
+
+#, fuzzy
+#~| msgid "The station could not be saved."
+#~ msgid "The sound of this video could not be analyzed."
+#~ msgstr "Stanici se nepodařilo uložit."
 
 #~ msgid "Medium"
 #~ msgstr "Střední"

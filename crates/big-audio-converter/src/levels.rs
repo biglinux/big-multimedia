@@ -1,10 +1,11 @@
 //! Reading the waveform of the file on screen, and keeping those last read.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, PoisonError};
-use std::time::SystemTime;
+use std::sync::Arc;
 
 use big_media_convert::{AudioTrack, Cancel, Error, Peaks, peaks};
+
+use crate::kept::{Kept, Sound};
 
 /// Sounds kept, of up to 256 KiB each.
 const MOST_KEPT: usize = 16;
@@ -12,35 +13,19 @@ const MOST_KEPT: usize = 16;
 /// What was read, and whether it is all of it.
 pub type Reading = Result<(Arc<Peaks>, bool), Error>;
 
-/// A sound as it was when it was read.
-#[derive(PartialEq)]
-struct Sound {
-    path: PathBuf,
-    stream: u32,
-    size: u64,
-    modified: Option<SystemTime>,
-}
-
-impl Sound {
-    fn of(path: &Path, stream: u32) -> std::io::Result<Self> {
-        let file = std::fs::metadata(path)?;
-        Ok(Self {
-            path: path.to_owned(),
-            stream,
-            size: file.len(),
-            modified: file.modified().ok(),
-        })
-    }
-}
-
-/// The sounds last read, the latest at the end.
-type Kept = Arc<Mutex<Vec<(Sound, Arc<Peaks>)>>>;
-
 /// Reads one sound at a time, the last one asked for.
-#[derive(Default)]
 pub struct Levels {
-    kept: Kept,
+    kept: Arc<Kept<Sound, Peaks>>,
     reading: Arc<Cancel>,
+}
+
+impl Default for Levels {
+    fn default() -> Self {
+        Self {
+            kept: Arc::new(Kept::new(MOST_KEPT)),
+            reading: Arc::default(),
+        }
+    }
 }
 
 impl Levels {
@@ -82,28 +67,16 @@ impl Drop for Levels {
 fn read(
     path: &Path,
     track: &AudioTrack,
-    kept: &Kept,
+    kept: &Kept<Sound, Peaks>,
     cancel: &Cancel,
     so_far: impl FnMut(Peaks),
 ) -> Result<Arc<Peaks>, Error> {
     let sound = Sound::of(path, track.stream)?;
-    let lock = || kept.lock().unwrap_or_else(PoisonError::into_inner);
-    {
-        let mut kept = lock();
-        if let Some(place) = kept.iter().position(|(other, _)| *other == sound) {
-            let found = kept.remove(place);
-            let peaks = Arc::clone(&found.1);
-            kept.push(found);
-            return Ok(peaks);
-        }
+    if let Some(peaks) = kept.find(&sound) {
+        return Ok(peaks);
     }
     let peaks = Arc::new(peaks(path, track, cancel, so_far)?);
-    let mut kept = lock();
-    kept.retain(|(other, _)| (&other.path, other.stream) != (&sound.path, sound.stream));
-    if kept.len() == MOST_KEPT {
-        kept.remove(0);
-    }
-    kept.push((sound, Arc::clone(&peaks)));
+    kept.keep(sound, Arc::clone(&peaks));
     Ok(peaks)
 }
 

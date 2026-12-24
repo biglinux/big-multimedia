@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:19-0300\n"
+"POT-Creation-Date: 2026-12-24 03:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -101,6 +101,136 @@ msgstr "Vælg outputmappe"
 msgid "Delete Original Files"
 msgstr "Slet originale filer"
 
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
+msgstr "{percent} %"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Pauses longer than"
+msgstr "Pauser længere end"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Find Pauses"
+msgstr "Find pauser"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "Annullér"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid "Undo"
+msgstr "Fortryd"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Finding pauses"
+msgstr "Søger efter pauser"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "Stemmefølsomhed"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"En følsom indstilling bevarer svage eller usædvanlige stemmer og lukker mere "
+"støj og musik igennem; en streng fjerner mere musik og kan skære svage ord "
+"væk."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "Kontrollér igen"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Open a file to find its pauses"
+msgstr "Åbn en fil for at finde dens pauser"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/foundation/big-media-convert/src/pauses.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#, rust-format
+msgid "Unavailable: install {package}"
+msgstr "Ikke tilgængelig: installér {package}"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Takes about a minute for each hour of audio."
+msgstr "Tager omkring et minut pr. time lyd."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Made for speech. Pauses are found on the voice cleaned by DPDFNet."
+msgstr "Lavet til tale. Pauserne findes i stemmen renset af DPDFNet."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "Finding pauses: {percent}%"
+msgstr "Søger efter pauser: {percent} %"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "Speech marked in {count} segment"
+msgid_plural "Speech marked in {count} segments"
+msgstr[0] "Tale markeret i {count} segment"
+msgstr[1] "Tale markeret i {count} segmenter"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "This replaces the {count} segment already marked on the file."
+msgid_plural "This replaces the {count} segments already marked on the file."
+msgstr[0] ""
+"Dette erstatter det {count} segment, der allerede er markeret i filen."
+msgstr[1] ""
+"Dette erstatter de {count} segmenter, der allerede er markeret i filen."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Nothing is deleted from the original file."
+msgstr "Der slettes intet fra den originale fil."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "No pauses found. Nothing would change."
+msgstr "Ingen pauser fundet. Intet ville ændre sig."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "{count} pause · {duration} shorter"
+msgid_plural "{count} pauses · {duration} shorter"
+msgstr[0] "{count} pause · {duration} kortere"
+msgstr[1] "{count} pauser · {duration} kortere"
+
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
 msgstr ""
@@ -136,6 +266,10 @@ msgid "Reduce Background Noise"
 msgstr "Reducer baggrundsstøj"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Play or pause. Keyboard shortcut: Ctrl+Space."
+msgstr "Afspil eller sæt på pause. Tastaturgenvej: Ctrl+Mellemrum."
+
+#: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
 msgstr ""
 
@@ -153,9 +287,17 @@ msgid "Selection Only"
 msgstr "Kun markering"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview only the marked segments."
+msgstr "Lyt kun til de markerede segmenter."
+
+#: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "Rediger segmenter"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
+msgstr "Angiv de præcise tider for hvert segment. Tastaturgenvej: Ctrl+E."
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Adjusted"
@@ -184,8 +326,16 @@ msgid "Previous track"
 msgstr "Forrige nummer"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview the previous file."
+msgstr "Lyt til den forrige fil."
+
+#: crates/big-audio-converter/src/player_bar.rs
 msgid "Next track"
 msgstr "Næste nummer"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview the next file."
+msgstr "Lyt til den næste fil."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -228,6 +378,7 @@ msgid "Unknown duration"
 msgstr "Ukendt varighed"
 
 #: crates/big-audio-converter/src/queue.rs
+#: crates/big-audio-converter/src/sidebar.rs
 #, rust-format
 msgid "{count} segment"
 msgid_plural "{count} segments"
@@ -296,6 +447,7 @@ msgid "Cancelled"
 msgstr "Annulleret"
 
 #: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/sidebar.rs
 msgid "Failed"
 msgstr "Mislykkedes"
 
@@ -326,25 +478,6 @@ msgstr ""
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
 msgstr "Slet alle"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "Annullér"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -477,6 +610,22 @@ msgid "The original format keeps the audio as it is."
 msgstr "Det originale format beholder lyden uændret."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Off"
+msgstr "Fra"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Add a file first."
+msgstr "Tilføj først en fil."
+
+#: crates/big-audio-converter/src/sidebar.rs
 msgid "Mark a segment on the waveform first."
 msgstr "Markér først et segment på bølgeformen."
 
@@ -503,18 +652,6 @@ msgstr "Det oprindelige format kan ikke samle filer"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Add another file to join them."
 msgstr "Tilføj endnu en fil for at samle dem."
-
-#: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Off"
-msgstr "Fra"
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "On"
@@ -626,6 +763,15 @@ msgid ""
 msgstr ""
 "Virker inden i hver fil og gør dens svage dele højere og høje dele lavere. "
 "»Standardlydstyrke« udjævner i stedet hele filer."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Remove Pauses"
+msgstr "Fjern pauser"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Finds the silences between sentences and leaves them out of the saved file."
+msgstr "Finder stilheden mellem sætningerne og udelader den i den gemte fil."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Segments"
@@ -850,14 +996,6 @@ msgid "Cancelling…"
 msgstr "Annullerer…"
 
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
-msgid "Try Again"
-msgstr "Kontrollér igen"
-
-#: crates/big-audio-converter/src/window.rs
 #, rust-format
 msgid "{count} file was not converted"
 msgid_plural "{count} files were not converted"
@@ -1060,12 +1198,6 @@ msgstr "Fjern valgte poster"
 #| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
 msgstr "Fjern valgte poster"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
-msgid "Undo"
-msgstr "Fortryd"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Redo"
@@ -5654,26 +5786,8 @@ msgstr[0] "{count} sekund"
 msgstr[1] "{count} sekunder"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "{seconds} s"
-msgstr "{seconds} s"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "Stille passager længere end"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Voice Sensitivity"
-msgstr "Stemmefølsomhed"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid ""
-"Sensitive keeps quiet or unusual voices and lets more noise and music "
-"through; strict removes more music and may cut faint words."
-msgstr ""
-"En følsom indstilling bevarer svage eller usædvanlige stemmer og lukker mere "
-"støj og musik igennem; en streng fjerner mere musik og kan skære svage ord "
-"væk."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Silences"
@@ -5996,19 +6110,9 @@ msgstr "Gemmes med videoen"
 msgid "This video has no sound, so there are no silences to find."
 msgstr ""
 
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
 msgstr "Pakken dpdfnet-native er nødvendig for at finde stille passager."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Update dpdfnet-native to find silences."
-msgstr "Opdatér dpdfnet-native for at finde stille passager."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-#, fuzzy
-#| msgid "The station could not be saved."
-msgid "The sound of this video could not be analyzed."
-msgstr "Stationen kunne ikke gemmes."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
@@ -6564,6 +6668,15 @@ msgstr "Originalen er et link og blev bevaret; dets mål flyttes ikke."
 msgid "The original changed after it was converted and was kept."
 msgstr "Originalen blev ændret efter konverteringen og blev bevaret."
 
+#: crates/foundation/big-media-convert/src/pauses.rs
+#, rust-format
+msgid "Update the {package} package and try again."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/pauses.rs
+msgid "The sound of this file could not be analyzed."
+msgstr ""
+
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
 msgstr ""
@@ -6645,11 +6758,6 @@ msgid ""
 msgstr ""
 "Skruer ned for al lyd, der ikke er en menneskestemme, fra støj i dårlige "
 "optagelser til eksplosioner, der overdøver dialogen i film."
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-#, rust-format
-msgid "Unavailable: install {package}"
-msgstr "Ikke tilgængelig: installér {package}"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgctxt "noise filter quality"
@@ -7326,11 +7434,6 @@ msgstr "Reducer baggrundsstøj: til"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: Off"
 msgstr "Reducer baggrundsstøj: fra"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-#, rust-format
-msgid "{percent}%"
-msgstr "{percent} %"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
@@ -8051,6 +8154,35 @@ msgstr "Redigér kliptider"
 msgid "Remove this cut"
 msgstr "Fjern dette klip"
 
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Big Audio Converter"
+msgstr ""
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "Audio Converter"
+msgstr "Lydkonverter"
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "Convert audio, remove pauses and join recordings"
+msgstr ""
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
+msgstr ""
+
+#: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Convert or Edit Audio"
+msgstr "Konvertér eller rediger lyd"
+
+#: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter-video.desktop
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Extract Audio"
+msgstr "Udtræk lyd"
+
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Music Player"
 msgstr "Musikafspiller"
@@ -8081,10 +8213,67 @@ msgstr "video;afspiller;film;tv;undertekster;mpv;mpris;vaapi;"
 msgid "New Window"
 msgstr "Nyt vindue"
 
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
+msgid "Convert audio files using Big Audio Converter"
+msgstr "Konvertér lydfiler med Big Audio Converter"
+
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
+msgid "Extract audio from video files using Big Audio Converter"
+msgstr "Udtræk lyd fra videofiler med Big Audio Converter"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "No local media files"
+msgstr "Ingen lokale mediefiler"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Download remote files before converting them."
+msgstr "Download eksterne filer, før du konverterer dem."
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Application Launch Error"
+msgstr "Fejl ved programstart"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Big Audio Converter could not be started. Check that it is installed."
+msgstr ""
+"Big Audio Converter kunne ikke startes. Kontrollér, at programmet er "
+"installeret."
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "BigLinux"
 msgstr "BigLinux"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Convert audio and export selected segments"
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
+"an audio track from a video. Preview effects and mark segments to keep or "
+"remove on the waveform, or enter their times with the keyboard."
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Remove pauses marks the speech between the pauses, so the export leaves them "
+"out. Keeping the original format avoids re-encoding, with cut precision "
+"limited by the codec and container. Optional speech noise reduction uses "
+"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
+"the destination supports them."
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Queue, conversion settings and the waveform with marked segments"
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Remove pauses from speech, keep segments per file across the queue, and "
+"remember the equalizer."
+msgstr ""
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
@@ -8177,6 +8366,14 @@ msgid ""
 msgstr ""
 "Første udgivelse i Rust med libadwaita-brugerflade, mpv-backend, "
 "hardwareafkodning og integration med BigLinux-skrivebordet."
+
+#~ msgid "Update dpdfnet-native to find silences."
+#~ msgstr "Opdatér dpdfnet-native for at finde stille passager."
+
+#, fuzzy
+#~| msgid "The station could not be saved."
+#~ msgid "The sound of this video could not be analyzed."
+#~ msgstr "Stationen kunne ikke gemmes."
 
 #~ msgid "Medium"
 #~ msgstr "Middel"

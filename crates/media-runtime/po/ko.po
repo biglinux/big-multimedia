@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:19-0300\n"
+"POT-Creation-Date: 2026-12-24 03:14-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -101,6 +101,131 @@ msgstr "출력 폴더 선택"
 msgid "Delete Original Files"
 msgstr "원본 파일 삭제"
 
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+#, rust-format
+msgid "{percent}%"
+msgstr "{percent}%"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Pauses longer than"
+msgstr "다음보다 긴 공백"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#, rust-format
+msgid "{seconds} s"
+msgstr "{seconds}초"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Find Pauses"
+msgstr "공백 찾기"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/segment_editor.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+#: crates/media-runtime/src/sleep_timer.rs
+#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
+#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
+msgid "Cancel"
+msgstr "취소"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid "Undo"
+msgstr "실행 취소"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Finding pauses"
+msgstr "공백 찾는 중"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid "Voice Sensitivity"
+msgstr "목소리 감도"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
+msgid ""
+"Sensitive keeps quiet or unusual voices and lets more noise and music "
+"through; strict removes more music and may cut faint words."
+msgstr ""
+"민감하게 하면 작거나 특이한 목소리도 남지만 소음과 음악도 더 많이 통과합니"
+"다. 엄격하게 하면 음악을 더 많이 제거하지만 작게 말한 단어가 잘릴 수 있습니"
+"다."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-converter/src/window.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
+#: crates/ui/media/big-player-ui/src/search_notice.rs
+#, fuzzy
+#| msgid "Check Again"
+msgid "Try Again"
+msgstr "다시 확인"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Open a file to find its pauses"
+msgstr "공백을 찾으려면 파일을 여세요"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#: crates/foundation/big-media-convert/src/pauses.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#, rust-format
+msgid "Unavailable: install {package}"
+msgstr "사용할 수 없음: {package}을(를) 설치하세요"
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Takes about a minute for each hour of audio."
+msgstr "오디오 1시간당 약 1분이 걸립니다."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Made for speech. Pauses are found on the voice cleaned by DPDFNet."
+msgstr "음성용입니다. DPDFNet으로 정리한 목소리에서 공백을 찾습니다."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "Finding pauses: {percent}%"
+msgstr "공백 찾는 중: {percent}%"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "Speech marked in {count} segment"
+msgid_plural "Speech marked in {count} segments"
+msgstr[0] "음성을 {count}개 구간에 표시했습니다"
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "This replaces the {count} segment already marked on the file."
+msgid_plural "This replaces the {count} segments already marked on the file."
+msgstr[0] "파일에 이미 표시된 구간 {count}개를 대체합니다."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "Nothing is deleted from the original file."
+msgstr "원본 파일에서는 아무것도 삭제되지 않습니다."
+
+#: crates/big-audio-converter/src/pause_card.rs
+msgid "No pauses found. Nothing would change."
+msgstr "공백을 찾지 못했습니다. 바뀌는 것이 없습니다."
+
+#: crates/big-audio-converter/src/pause_card.rs
+#, rust-format
+msgid "{count} pause · {duration} shorter"
+msgid_plural "{count} pauses · {duration} shorter"
+msgstr[0] "공백 {count}개 · {duration} 단축"
+
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
 msgstr ""
@@ -136,6 +261,10 @@ msgid "Reduce Background Noise"
 msgstr "배경 잡음 줄이기"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Play or pause. Keyboard shortcut: Ctrl+Space."
+msgstr "재생하거나 일시 정지합니다. 키보드 단축키: Ctrl+Space."
+
+#: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
 msgstr ""
 
@@ -153,9 +282,17 @@ msgid "Selection Only"
 msgstr "선택 영역만"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview only the marked segments."
+msgstr "표시한 구간만 미리 듣습니다."
+
+#: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Edit Segments"
 msgstr "구간 편집"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Set the exact times of each segment. Keyboard shortcut: Ctrl+E."
+msgstr "각 구간의 정확한 시간을 설정합니다. 키보드 단축키: Ctrl+E."
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Adjusted"
@@ -184,8 +321,16 @@ msgid "Previous track"
 msgstr "이전 트랙"
 
 #: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview the previous file."
+msgstr "이전 파일을 미리 듣습니다."
+
+#: crates/big-audio-converter/src/player_bar.rs
 msgid "Next track"
 msgstr "다음 트랙"
+
+#: crates/big-audio-converter/src/player_bar.rs
+msgid "Preview the next file."
+msgstr "다음 파일을 미리 듣습니다."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -228,6 +373,7 @@ msgid "Unknown duration"
 msgstr "길이 알 수 없음"
 
 #: crates/big-audio-converter/src/queue.rs
+#: crates/big-audio-converter/src/sidebar.rs
 #, rust-format
 msgid "{count} segment"
 msgid_plural "{count} segments"
@@ -295,6 +441,7 @@ msgid "Cancelled"
 msgstr "취소됨"
 
 #: crates/big-audio-converter/src/queue_view.rs
+#: crates/big-audio-converter/src/sidebar.rs
 msgid "Failed"
 msgstr "실패"
 
@@ -325,25 +472,6 @@ msgstr ""
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
 msgstr "모두 삭제"
-
-#: crates/big-audio-converter/src/segment_editor.rs
-#: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#: crates/media-runtime/src/sleep_timer.rs
-#: crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
-#: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
-#: crates/ui/media/big-player-ui/src/radio_panel/widgets.rs
-msgid "Cancel"
-msgstr "취소"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/ui/media/big-player-ui/src/cut_edit_dialog.rs
@@ -474,6 +602,22 @@ msgid "The original format keeps the audio as it is."
 msgstr "원본 형식은 오디오를 그대로 둡니다."
 
 #: crates/big-audio-converter/src/sidebar.rs
+#: crates/big-audio-player/src/audio/preferences.rs
+#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
+#: crates/big-video-player/src/video/ui/media_adjust.rs
+#: crates/big-video-player/src/video/ui/preferences/general.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/media-runtime/src/audio_effects/mod.rs
+#: crates/ui/media/big-media-components/src/player_chrome.rs
+msgid "Off"
+msgstr "끔"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Add a file first."
+msgstr "먼저 파일을 추가하세요."
+
+#: crates/big-audio-converter/src/sidebar.rs
 msgid "Mark a segment on the waveform first."
 msgstr "먼저 파형에서 구간을 표시하세요."
 
@@ -500,18 +644,6 @@ msgstr "원본 형식으로는 파일을 합칠 수 없습니다"
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Add another file to join them."
 msgstr "파일을 합치려면 다른 파일을 추가하세요."
-
-#: crates/big-audio-converter/src/sidebar.rs
-#: crates/big-audio-player/src/audio/preferences.rs
-#: crates/big-video-player/src/video/ui/filters/groups_shader.rs
-#: crates/big-video-player/src/video/ui/media_adjust.rs
-#: crates/big-video-player/src/video/ui/preferences/general.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/media-runtime/src/audio_effects/mod.rs
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-msgid "Off"
-msgstr "끔"
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "On"
@@ -621,6 +753,15 @@ msgid ""
 msgstr ""
 "각 파일 안에서 작은 소리는 키우고 큰 소리는 줄입니다. 반면 표준 음량은 파일 "
 "전체 음량을 서로 맞춥니다."
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Remove Pauses"
+msgstr "공백 제거"
+
+#: crates/big-audio-converter/src/sidebar.rs
+msgid ""
+"Finds the silences between sentences and leaves them out of the saved file."
+msgstr "문장 사이의 무음을 찾아 저장하는 파일에서 뺍니다."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Segments"
@@ -844,14 +985,6 @@ msgid "Cancelling…"
 msgstr "취소 중…"
 
 #: crates/big-audio-converter/src/window.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
-msgid "Try Again"
-msgstr "다시 확인"
-
-#: crates/big-audio-converter/src/window.rs
 #, rust-format
 msgid "{count} file was not converted"
 msgid_plural "{count} files were not converted"
@@ -1046,12 +1179,6 @@ msgstr "선택한 레코드 제거"
 #| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
 msgstr "선택한 레코드 제거"
-
-#: crates/big-audio-player/src/audio/keybindings.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
-msgid "Undo"
-msgstr "실행 취소"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 msgid "Redo"
@@ -5579,26 +5706,8 @@ msgid_plural "{count} seconds"
 msgstr[0] "{count}초"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-#, rust-format
-msgid "{seconds} s"
-msgstr "{seconds}초"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Silences Longer Than"
 msgstr "다음보다 긴 무음"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid "Voice Sensitivity"
-msgstr "목소리 감도"
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
-msgid ""
-"Sensitive keeps quiet or unusual voices and lets more noise and music "
-"through; strict removes more music and may cut faint words."
-msgstr ""
-"민감하게 하면 작거나 특이한 목소리도 남지만 소음과 음악도 더 많이 통과합니"
-"다. 엄격하게 하면 음악을 더 많이 제거하지만 작게 말한 단어가 잘릴 수 있습니"
-"다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 msgid "Detect Silences"
@@ -5913,19 +6022,9 @@ msgstr "비디오와 함께 저장됨"
 msgid "This video has no sound, so there are no silences to find."
 msgstr ""
 
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
 msgstr "무음 구간을 찾으려면 dpdfnet-native 패키지가 필요합니다."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-msgid "Update dpdfnet-native to find silences."
-msgstr "무음 구간을 찾으려면 dpdfnet-native를 업데이트하세요."
-
-#: crates/big-video-player/src/video/ui/video_shell/edit/silences.rs
-#, fuzzy
-#| msgid "The station could not be saved."
-msgid "The sound of this video could not be analyzed."
-msgstr "방송국을 저장할 수 없습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/strip.rs
 #, rust-format
@@ -6470,6 +6569,15 @@ msgstr "원본이 링크이므로 유지했습니다. 링크 대상은 이동하
 msgid "The original changed after it was converted and was kept."
 msgstr "변환 후 원본이 변경되어 유지했습니다."
 
+#: crates/foundation/big-media-convert/src/pauses.rs
+#, rust-format
+msgid "Update the {package} package and try again."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/pauses.rs
+msgid "The sound of this file could not be analyzed."
+msgstr ""
+
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
 msgstr ""
@@ -6553,11 +6661,6 @@ msgid ""
 msgstr ""
 "사람 목소리가 아닌 모든 소리를 줄입니다. 음질이 나쁜 녹음의 잡음부터 영화에"
 "서 대사를 덮는 폭발음까지."
-
-#: crates/media-runtime/src/audio_effects/mod.rs
-#, rust-format
-msgid "Unavailable: install {package}"
-msgstr "사용할 수 없음: {package}을(를) 설치하세요"
 
 #: crates/media-runtime/src/audio_effects/mod.rs
 msgctxt "noise filter quality"
@@ -7221,11 +7324,6 @@ msgstr "배경 잡음 줄이기: 켬"
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise: Off"
 msgstr "배경 잡음 줄이기: 끔"
-
-#: crates/ui/media/big-media-components/src/player_chrome.rs
-#, rust-format
-msgid "{percent}%"
-msgstr "{percent}%"
 
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "No sound"
@@ -7939,6 +8037,35 @@ msgstr "구간 시간 편집"
 msgid "Remove this cut"
 msgstr "이 구간 제거"
 
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Big Audio Converter"
+msgstr ""
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "Audio Converter"
+msgstr "오디오 변환기"
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "Convert audio, remove pauses and join recordings"
+msgstr ""
+
+#: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
+msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
+msgstr ""
+
+#: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Convert or Edit Audio"
+msgstr "오디오 변환 또는 편집"
+
+#: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter-video.desktop
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Extract Audio"
+msgstr "오디오 추출"
+
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Music Player"
 msgstr "음악 플레이어"
@@ -7969,10 +8096,65 @@ msgstr "비디오;동영상;플레이어;영화;tv;자막;mpv;mpris;vaapi;"
 msgid "New Window"
 msgstr "새 창"
 
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
+msgid "Convert audio files using Big Audio Converter"
+msgstr "Big Audio Converter로 오디오 파일 변환"
+
+#: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
+msgid "Extract audio from video files using Big Audio Converter"
+msgstr "Big Audio Converter로 동영상 파일에서 오디오 추출"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "No local media files"
+msgstr "로컬 미디어 파일 없음"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Download remote files before converting them."
+msgstr "원격 파일은 변환하기 전에 다운로드하세요."
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Application Launch Error"
+msgstr "애플리케이션 실행 오류"
+
+#: crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
+msgid "Big Audio Converter could not be started. Check that it is installed."
+msgstr "Big Audio Converter를 시작하지 못했습니다. 설치되어 있는지 확인하세요."
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 #: crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 msgid "BigLinux"
 msgstr "BigLinux"
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Convert audio and export selected segments"
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Convert local audio to MP3, M4A, Opus, FLAC, WAV or Ogg Vorbis, or extract "
+"an audio track from a video. Preview effects and mark segments to keep or "
+"remove on the waveform, or enter their times with the keyboard."
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Remove pauses marks the speech between the pauses, so the export leaves them "
+"out. Keeping the original format avoids re-encoding, with cut precision "
+"limited by the codec and container. Optional speech noise reduction uses "
+"DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
+"the destination supports them."
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid "Queue, conversion settings and the waveform with marked segments"
+msgstr ""
+
+#: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+msgid ""
+"Remove pauses from speech, keep segments per file across the queue, and "
+"remember the equalizer."
+msgstr ""
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
@@ -8064,6 +8246,14 @@ msgid ""
 msgstr ""
 "libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
 "Rust 최초 릴리스입니다."
+
+#~ msgid "Update dpdfnet-native to find silences."
+#~ msgstr "무음 구간을 찾으려면 dpdfnet-native를 업데이트하세요."
+
+#, fuzzy
+#~| msgid "The station could not be saved."
+#~ msgid "The sound of this video could not be analyzed."
+#~ msgstr "방송국을 저장할 수 없습니다."
 
 #~ msgid "Medium"
 #~ msgstr "보통"

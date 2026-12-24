@@ -35,11 +35,12 @@ or open a video or a song with it from the file manager.
 
 ### Packages
 
-Each player has its own recipe:
-[`big-audio-player/PKGBUILD`](big-audio-player/PKGBUILD) and
-[`big-video-player/PKGBUILD`](big-video-player/PKGBUILD). Build tools that
-understand one package per directory, such as `gitrepo`, list both and build
-the ones you choose. Inside a checkout, either recipe builds the working tree:
+Each program has its own recipe:
+[`big-audio-player/PKGBUILD`](big-audio-player/PKGBUILD),
+[`big-video-player/PKGBUILD`](big-video-player/PKGBUILD) and
+[`big-audio-converter/PKGBUILD`](big-audio-converter/PKGBUILD). Build tools that
+understand one package per directory, such as `gitrepo`, list them and build
+the ones you choose. Inside a checkout, each recipe builds the working tree:
 
 ```sh
 cd big-video-player && makepkg -si

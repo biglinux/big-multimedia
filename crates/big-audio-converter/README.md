@@ -3,10 +3,13 @@
 The window of the BigLinux audio converter: a queue of audio and video files,
 the options of the output, and what became of each file. A panel draws the
 sound, marks the parts to keep or remove and plays it as it will be converted.
+Remove Pauses finds the silences between sentences with `dpdfnet-enhance`, of
+the `dpdfnet-native` package, and marks the speech between them.
 The conversion itself is [`big-media-convert`](../foundation/big-media-convert/README.md).
 
-It is not packaged yet: it lacks the removal of pauses that the installed
-converter has.
+Its recipe is in [`big-audio-converter/`](../../big-audio-converter/PKGBUILD) at
+the repository root. `resources/` holds the desktop entry, the AppStream
+metadata, the icons and the entries of the menus of Dolphin, Nemo and Files.
 
 ```sh
 cargo run --locked -p big-audio-converter -- ~/Music/song.flac
@@ -18,8 +21,8 @@ files this way.
 
 ## Settings
 
-`~/.config/audio-converter/config.json`, with the keys of the installed
-converter. Keys this program does not know are kept, and a file it cannot read
+`~/.config/audio-converter/config.json`, with the keys of the Python
+converter it replaces. Keys this program does not know are kept, and a file it cannot read
 is set aside as `config.invalid.json`.
 
 ## Validate a change

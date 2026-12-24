@@ -15,6 +15,8 @@ use big_media_data::deferred::{Document, Phase};
 use big_os_kit::file_io;
 use serde_json::{Map, Value};
 
+use crate::pauses::LENGTHS;
+
 /// How far each step of Lift Quiet Parts goes; the first is off.
 pub const COMPRESSOR_STEPS: [f64; 4] = [0.0, 0.35, 0.65, 1.0];
 const DEFAULT_BITRATE: u32 = 192;
@@ -80,6 +82,10 @@ pub struct Choices {
     pub noise_strength: f64,
     /// Silence what is not a voice, from 1 to 5; 0 is off.
     pub voice_only: u8,
+    /// The least pause that is removed, in seconds.
+    pub pause_length: f64,
+    /// How clear a voice must be not to count as a pause, from 1 to 5.
+    pub voice_sensitivity: u8,
     /// In dB.
     pub equalizer: [f64; EQ_BAND_COUNT],
     /// The file after the one heard plays next.
@@ -186,6 +192,11 @@ impl Choices {
             noise_model,
             noise_strength,
             voice_only,
+            pause_length: number("pause_length", 0.0..=60.0)
+                .filter(|length| LENGTHS.contains(length))
+                .unwrap_or(1.0),
+            voice_sensitivity: number("voice_sensitivity", 1.0..=5.0)
+                .map_or(3, |level| level.round() as u8),
             equalizer,
             plays_next: is_on("auto_advance_enabled", true),
             in_marked_order: number("cut_audio_mode", 0.0..=2.0) == Some(2.0),
@@ -234,6 +245,8 @@ impl Choices {
                 (self.noise_strength > 0.0).into(),
             ),
             ("voice_only_enabled", (self.voice_only > 0).into()),
+            ("pause_length", self.pause_length.into()),
+            ("voice_sensitivity", self.voice_sensitivity.into()),
             ("equalizer_bands", gains.join(",").into()),
             ("auto_advance_enabled", self.plays_next.into()),
             (
@@ -425,6 +438,7 @@ mod tests {
                 "noise_reduction_enabled": "true", "noise_strength": "50",
                 "voice_only_enabled": true, "voice_only_sensitivity": 4,
                 "equalizer_bands": "1,-2.5,0,0,0,0,0,0,0,40", "auto_advance_enabled": false,
+                "pause_length": "0.5", "voice_sensitivity": 4.0,
                 "delete_originals": true, "output_directory": "/music", "window_width": "900"}"#,
         );
         assert_eq!(choices.format, Format::M4a);
@@ -435,6 +449,7 @@ mod tests {
         assert_eq!(choices.compressor, 2);
         assert_eq!((choices.volume, choices.speed), (2.5, 1.5));
         assert_eq!(choices.voice_only, 4);
+        assert_eq!((choices.pause_length, choices.voice_sensitivity), (0.5, 4));
         assert_eq!(choices.noise_model, NoiseModel::DpdfNet2);
         // Half of the 48 dB that were 100 %.
         assert_eq!(
@@ -457,7 +472,8 @@ mod tests {
         let odd = r#"{"conversion_format": "exe", "conversion_bitrate": "7k", "audio_channels": 9,
             "sample_rate": "original", "compressor_enabled": 3, "output_directory": "music",
             "conversion_volume": 1001, "conversion_speed": 0, "noise_engine": "none",
-            "noise_strength": "40", "equalizer_bands": "1,2,nan", "visualizer_height": 1,
+            "noise_strength": "40", "pause_length": 0.7, "voice_sensitivity": 6,
+            "equalizer_bands": "1,2,nan", "visualizer_height": 1,
             "window_width": "NaN", "window_height": -1, "delete_originals": "yes"}"#;
         assert_eq!(read(odd), Choices::default());
     }
@@ -481,6 +497,8 @@ mod tests {
             noise_model: NoiseModel::DeepFilterNet3,
             noise_strength: 1.0,
             voice_only: 2,
+            pause_length: 2.0,
+            voice_sensitivity: 5,
             equalizer: [0.5, -12.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0, 12.0],
             plays_next: false,
             in_marked_order: true,

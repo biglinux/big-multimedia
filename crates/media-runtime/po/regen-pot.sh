@@ -78,8 +78,26 @@ xgettext \
 	--join-existing \
 	--output="$HERE/big-media-runtime.pot" \
 	--directory="$ROOT" \
+	crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop \
+	crates/big-audio-converter/resources/file-managers/kio/*.desktop \
 	crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop \
 	crates/big-video-player/resources/applications/br.com.biglinux.VideoPlayer.desktop
+# File managers have their own formats: Nemo's is a desktop entry by another name.
+xgettext \
+	--add-location=file \
+	--from-code=UTF-8 \
+	--join-existing \
+	--language=Desktop \
+	--output="$HERE/big-media-runtime.pot" \
+	--directory="$ROOT" \
+	crates/big-audio-converter/resources/file-managers/nemo/*.nemo_action
+xgettext \
+	--add-location=file \
+	--from-code=UTF-8 \
+	--join-existing \
+	--output="$HERE/big-media-runtime.pot" \
+	--directory="$ROOT" \
+	crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_extension.py
 xgettext \
 	--add-location=file \
 	--from-code=UTF-8 \
@@ -87,6 +105,7 @@ xgettext \
 	--join-existing \
 	--output="$HERE/big-media-runtime.pot" \
 	--directory="$ROOT" \
+	crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml \
 	crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml \
 	crates/big-video-player/resources/metainfo/br.com.biglinux.VideoPlayer.metainfo.xml
 

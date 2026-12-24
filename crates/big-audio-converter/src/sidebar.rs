@@ -10,11 +10,13 @@ use big_gtk_kit::side_card::{ValueRow, tile};
 use big_gtk_kit::widget_tree::{children, descendants};
 use big_media_components::audio::labels::bitrate_kbps_label_from_bps;
 use big_media_convert::{Channels, Format};
-use big_media_data::i18n::{i18n, pi18n};
+use big_media_data::i18n::{i18n, ni18n, pi18n};
 use big_relm4_components::text::one_decimal;
 use gtk::glib;
 
 use crate::choices::{COMPRESSOR_STEPS, Choices, FORMATS, sample_rates};
+use crate::pause_card::{PauseAct, PauseCard, percent_label};
+use crate::pauses::Stage;
 
 /// Rows moving under a still pointer are not the pointer reaching them.
 const SCROLL_QUIET: Duration = Duration::from_millis(300);
@@ -46,6 +48,10 @@ pub enum Change {
     JoinsCuts(bool),
     /// All files become one.
     JoinsFiles(bool),
+    /// The least pause to remove, in seconds.
+    PauseLength(f64),
+    /// How clear a voice must be, from 1 to 5.
+    VoiceSensitivity(u8),
 }
 
 /// What the sidebar asks of the window.
@@ -53,6 +59,8 @@ pub enum Change {
 pub enum Event {
     /// A choice was made.
     Change(Change),
+    /// Something was asked of the search for pauses.
+    Pauses(PauseAct),
     /// Pass it to [`Sidebar::handle`].
     Card(CardEvent),
 }
@@ -87,6 +95,7 @@ enum Setting {
     SampleRate,
     StandardVolume,
     Compressor,
+    Pauses,
     CutUse,
     CutOrder,
     CutOutput,
@@ -95,6 +104,7 @@ enum Setting {
 
 struct Row {
     row: ValueRow,
+    /// The choices of its card, or whatever else the card holds.
     tiles: gtk::Grid,
 }
 
@@ -105,6 +115,7 @@ pub struct Sidebar {
     cards: HoverCards,
     precision: adw::SwitchRow,
     follows_channels: adw::SwitchRow,
+    pauses: PauseCard,
     copy_notice: gtk::Label,
     /// The format whose qualities and rates the tiles offer.
     offered: Cell<Option<Format>>,
@@ -136,6 +147,8 @@ impl Sidebar {
             &emit,
         );
 
+        let pauses = PauseCard::new(&emit);
+
         let mut rows = Vec::new();
         let mut contents = Vec::new();
         for (setting, icon, title, description) in descriptions() {
@@ -156,6 +169,9 @@ impl Sidebar {
                 Setting::Quality => Some(&follows_channels),
                 _ => None,
             };
+            if setting == Setting::Pauses {
+                tiles.attach(pauses.widget(), 0, 0, 1, 1);
+            }
             contents.push(card_content(&description, &tiles, extra));
             rows.push(Row { row, tiles });
         }
@@ -163,7 +179,7 @@ impl Sidebar {
         let output = list();
         let cuts = list();
         for (index, row) in rows.iter().enumerate() {
-            let is_cut = index >= Setting::CutUse as usize;
+            let is_cut = index >= Setting::Pauses as usize;
             (if is_cut { &cuts } else { &output }).append(&row.row.row);
             let activated = Rc::clone(&emit);
             row.row
@@ -223,6 +239,7 @@ impl Sidebar {
             cards,
             precision,
             follows_channels,
+            pauses,
             copy_notice,
             offered: Cell::new(None),
             scrolled_at,
@@ -257,9 +274,14 @@ impl Sidebar {
         }
         if self.cards.handle(event)
             && let Some(open) = self.cards.open()
-            && let Some(chosen) = self.tiles(open).iter().find(|tile| tile.is_active())
         {
-            chosen.grab_focus();
+            if let Some(chosen) = self.tiles(open).iter().find(|tile| tile.is_active()) {
+                chosen.grab_focus();
+            } else {
+                self.rows[open]
+                    .tiles
+                    .child_focus(gtk::DirectionType::TabForward);
+            }
         }
     }
 
@@ -435,6 +457,23 @@ impl Sidebar {
         self.show_cuts(choices, session);
     }
 
+    /// Show where the search for pauses stands, with its `choices`.
+    pub fn show_pauses(&self, choices: &Choices, stage: &Stage<'_>) {
+        self.pauses.show(choices, stage);
+        let value = match stage {
+            Stage::Searching(percent) => percent_label(*percent),
+            Stage::Failed(_) => i18n("Failed"),
+            Stage::Marked { parts, .. } => {
+                ni18n("{count} segment", "{count} segments", *parts as u64)
+                    .replace("{count}", &parts.to_string())
+            }
+            _ => i18n("Off"),
+        };
+        let unavailable = (*stage == Stage::NoFile).then(|| i18n("Add a file first."));
+        self.present(Setting::Pauses, 0, &value, unavailable.as_deref());
+        self.mark_applied(Setting::Pauses, matches!(stage, Stage::Marked { .. }));
+    }
+
     fn show_cuts(&self, choices: &Choices, session: Session) {
         let removes = session.removes_cuts;
         let either = |setting, is_second, names: [String; 2], unavailable: Option<String>| {
@@ -529,7 +568,7 @@ fn capitalized(text: &str) -> String {
     })
 }
 
-fn descriptions() -> [(Setting, &'static str, String, String); 10] {
+fn descriptions() -> [(Setting, &'static str, String, String); 11] {
     [
         (
             Setting::Format,
@@ -570,6 +609,12 @@ fn descriptions() -> [(Setting, &'static str, String, String); 10] {
             i18n(
                 "Works inside each file, making its quiet parts louder and its loud parts softer. Standard volume evens out whole files instead.",
             ),
+        ),
+        (
+            Setting::Pauses,
+            "big-audio-converter-remove-pauses-symbolic",
+            i18n("Remove Pauses"),
+            i18n("Finds the silences between sentences and leaves them out of the saved file."),
         ),
         (
             Setting::CutUse,

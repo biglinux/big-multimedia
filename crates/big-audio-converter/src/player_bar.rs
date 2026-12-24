@@ -379,6 +379,10 @@ fn voice_control(choices: &Choices, tell: &Tell) -> (Control, gtk::Popover, Voic
     (voice, popover, settings)
 }
 
+fn play_help() -> String {
+    i18n("Play or pause. Keyboard shortcut: Ctrl+Space.")
+}
+
 /// The controls in one line, and in two where they do not fit.
 fn lay_out(adjust: &gtk::Box, transport: &gtk::Box, tools: &gtk::Box) -> adw::MultiLayoutView {
     let view = adw::MultiLayoutView::new();
@@ -506,6 +510,7 @@ impl PlayerPanel {
             .css_classes(["flat"])
             .build();
         parts_only.update_property(&[gtk::accessible::Property::Label(&i18n("Selection Only"))]);
+        parts_only.set_tooltip_text(Some(&i18n("Preview only the marked segments.")));
         parts_only.connect_toggled({
             let choose = Rc::clone(&choose);
             move |button| choose(BarEvent::PartsOnly(button.is_active()))
@@ -515,6 +520,9 @@ impl PlayerPanel {
             .valign(gtk::Align::Center)
             .css_classes(["flat"])
             .build();
+        edit.set_tooltip_text(Some(&i18n(
+            "Set the exact times of each segment. Keyboard shortcut: Ctrl+E.",
+        )));
         edit.connect_clicked(does(BarEvent::EditParts));
         let compared = adw::ToggleGroup::builder()
             .valign(gtk::Align::Center)
@@ -561,8 +569,9 @@ impl PlayerPanel {
         tools.append(&compared);
         tools.append(&zoom.place);
         tools.append(&equalizer);
-        let neighbor = |icon: &str, name: String, event: BarEvent| {
+        let neighbor = |icon: &str, name: String, help: String, event: BarEvent| {
             let button = icon_button(icon, &name, &["flat", "circular"]);
+            button.set_tooltip_text(Some(&help));
             button.set_valign(gtk::Align::Center);
             button.connect_clicked(does(event));
             button
@@ -571,11 +580,13 @@ impl PlayerPanel {
             neighbor(
                 "media-skip-backward-symbolic",
                 i18n("Previous track"),
+                i18n("Preview the previous file."),
                 BarEvent::Previous,
             ),
             neighbor(
                 "media-skip-forward-symbolic",
                 i18n("Next track"),
+                i18n("Preview the next file."),
                 BarEvent::Next,
             ),
         ];
@@ -584,6 +595,7 @@ impl PlayerPanel {
             &i18n("Play"),
             &["circular", "suggested-action", "play-button"],
         );
+        play.set_tooltip_text(Some(&play_help()));
         play.connect_clicked(does(BarEvent::PlayPause));
         let transport = row(8);
         transport.append(&neighbors[0]);
@@ -685,6 +697,7 @@ impl PlayerPanel {
         if self.play.icon_name().as_deref() != Some(icon) {
             self.play.set_icon_name(icon);
             name_control(&self.play, &name);
+            self.play.set_tooltip_text(Some(&play_help()));
         }
     }
 

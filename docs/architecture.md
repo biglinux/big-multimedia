@@ -6,12 +6,13 @@ belongs.
 ## Crates
 
 ```text
+big-audio-converter/         Package recipe (PKGBUILD) of the audio converter
 big-audio-player/            Package recipe (PKGBUILD) of the audio player
 big-video-player/            Package recipe (PKGBUILD) of the video player
 crates/
 ├── big-video-player/        Video player (binary)
 ├── big-audio-player/        Audio player (binary)
-├── big-audio-converter/     Audio converter (binary, not packaged yet)
+├── big-audio-converter/     Audio converter (binary)
 ├── media-runtime/           big-media-runtime: mpv engine, casting, probing, settings, translations
 ├── foundation/              big-media-allocator, big-audio-effects, big-media-engines, big-mpv-render, big-media-data,
 │                            big-media-convert
@@ -28,8 +29,9 @@ interface components, so they look, sound and behave alike. The runtime's
 module map and subprocess rules are in
 [its architecture notes](../crates/media-runtime/ARCHITECTURE.md).
 
-- Each player keeps its own `resources/` (desktop file, AppStream metadata,
-  icon), `application-assets/` (GResource CSS) and `build.rs`.
+- Each program keeps its own `resources/` (desktop file, AppStream metadata,
+  icon) and `build.rs`, and each player its `application-assets/` (GResource
+  CSS).
 - The only external BigLinux dependency is
   [big-gtk-kit](https://github.com/biglinux/big-gtk-kit), the shared GTK
   building blocks.

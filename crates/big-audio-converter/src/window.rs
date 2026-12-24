@@ -27,6 +27,8 @@ use crate::choices::{Choices, ChoicesFile};
 use crate::inspection::{Answer, Inspection};
 use crate::layout::{Parts, add_actions, build};
 use crate::levels::{Levels, Reading};
+use crate::pause_card::PauseAct;
+use crate::pauses::{self, Before, PauseFinder, Search};
 use crate::player_bar::BarEvent;
 use crate::preview::{self, Preview, Signal};
 use crate::queue::{Queue, QueueEntry, to_convert};
@@ -132,6 +134,8 @@ pub enum Heard {
     Inspected(Answer),
     /// The waveform of the entry with this id.
     Levels(u64, Reading),
+    /// What a search for pauses told.
+    Pauses(Search, pauses::News),
     /// The conversion got further.
     Progress,
     /// The conversion is over.
@@ -156,15 +160,17 @@ pub struct Window {
     /// window, and the next one's would be cut out unasked.
     removes_cuts: bool,
     joins_files: bool,
-    /// Another program asked for the parts in one file, in the order of the
-    /// source: so it is until the person chooses, without being saved.
-    is_handed_over: bool,
+    /// The parts go into one file in the order of the source, as another
+    /// program or Remove Pauses asked: so it is until the person chooses,
+    /// without being saved.
+    is_one_piece: bool,
     queue: Queue,
     inspection: Inspection,
     shared: Rc<Shared>,
     /// The entry whose sound is drawn and heard.
     active: Option<QueueEntry>,
     levels: Levels,
+    pauses: PauseFinder,
     preview: Preview,
     /// Only what the marked parts leave is heard.
     hears_parts: bool,
@@ -243,7 +249,7 @@ impl Component for Window {
             choices,
             removes_cuts: false,
             joins_files: false,
-            is_handed_over: false,
+            is_one_piece: false,
             queue,
             inspection: Inspection::new(move |answer| {
                 let _ = heard.send(Heard::Inspected(answer));
@@ -251,6 +257,7 @@ impl Component for Window {
             shared,
             active: None,
             levels: Levels::default(),
+            pauses: PauseFinder::default(),
             preview,
             hears_parts: false,
             hears_original: false,
@@ -312,7 +319,8 @@ impl Component for Window {
                 }
             }
             Input::Sidebar(Event::Card(event)) => self.parts.sidebar.handle(event),
-            Input::Sidebar(Event::Change(change)) => self.change(change),
+            Input::Sidebar(Event::Change(change)) => self.change(change, &sender),
+            Input::Sidebar(Event::Pauses(act)) => self.act_on_pauses(act, &sender),
             Input::Bar(event) => self.act_on_bar(event, &sender),
             Input::Preview(signal) => self.hear(signal, &sender),
             Input::Parts(id, cuts) => self.set_parts(id, |marked| *marked = cuts),
@@ -395,6 +403,12 @@ impl Component for Window {
                 self.activate_first(&sender);
             }
             Heard::Levels(id, reading) => self.show_levels(id, reading),
+            Heard::Pauses(search, news) => {
+                if self.pauses.hear(search, news) {
+                    self.mark_speech();
+                }
+                self.show_pauses();
+            }
             Heard::Inspected((id, Err(error))) => {
                 if let Some(entry) = self.queue.refused(id) {
                     let name = entry.state().title().to_owned();
@@ -440,7 +454,7 @@ impl Window {
     /// The choices as they apply now.
     fn applied(&self) -> Choices {
         let mut choices = self.choices.clone();
-        if self.is_handed_over {
+        if self.is_one_piece {
             choices.in_marked_order = false;
             choices.joins_cuts = true;
         }
@@ -543,7 +557,7 @@ impl Window {
         if is_marked {
             // The parts are handed over to be kept.
             self.removes_cuts = false;
-            self.is_handed_over |= join;
+            self.is_one_piece |= join;
         }
     }
 
@@ -642,8 +656,8 @@ impl Window {
         });
     }
 
-    fn change(&mut self, change: Change) {
-        if self.is_handed_over && matches!(change, Change::MarkedOrder(_) | Change::JoinsCuts(_)) {
+    fn change(&mut self, change: Change, sender: &ComponentSender<Self>) {
+        if self.is_one_piece && matches!(change, Change::MarkedOrder(_) | Change::JoinsCuts(_)) {
             // What shows stays, but for what the person changes.
             let applied = self.applied();
             let is_same = match change {
@@ -655,7 +669,7 @@ impl Window {
                 return;
             }
             self.choices = applied;
-            self.is_handed_over = false;
+            self.is_one_piece = false;
         }
         let before = (self.choices.clone(), self.removes_cuts, self.joins_files);
         let choices = &mut self.choices;
@@ -681,6 +695,8 @@ impl Window {
             Change::JoinsCuts(joins) => choices.joins_cuts = joins,
             Change::RemovesCuts(removes) => self.removes_cuts = removes,
             Change::JoinsFiles(joins) => self.joins_files = joins,
+            Change::PauseLength(length) => choices.pause_length = length,
+            Change::VoiceSensitivity(level) => choices.voice_sensitivity = level,
         }
         // Showing a choice reports it too.
         let is_saved = before.0 != self.choices;
@@ -689,6 +705,15 @@ impl Window {
         }
         if is_saved || (before.1, before.2) != (self.removes_cuts, self.joins_files) {
             self.show_choices();
+        }
+        if before.0.voice_sensitivity != self.choices.voice_sensitivity
+            && (self.pauses.is_found() || self.pauses.is_searching())
+        {
+            // What was found is of another voice.
+            self.unmark_speech();
+            self.find_pauses(sender);
+        } else if before.0.pause_length != self.choices.pause_length && self.pauses.is_found() {
+            self.mark_speech();
         }
     }
 
@@ -703,7 +728,8 @@ impl Window {
         };
         self.removes_cuts = false;
         self.joins_files = false;
-        self.is_handed_over = false;
+        self.is_one_piece = false;
+        self.pauses.forget();
         self.close_equalizer();
         self.save();
         self.show_choices();
@@ -713,6 +739,8 @@ impl Window {
         if self.batch.is_some() || self.queue.is_pending() || entries.is_empty() {
             return;
         }
+        // What is marked now is what is converted.
+        self.pauses.stop();
         for entry in self.queue.iter() {
             entry.update(|state| state.outcome = None);
         }
@@ -887,6 +915,7 @@ impl Window {
     fn show_choices(&mut self) {
         let choices = self.applied();
         self.parts.sidebar.show(&choices, self.session());
+        self.show_pauses();
         self.show_heard(&choices);
         let effects = choices.effects();
         let count = [
@@ -1068,6 +1097,7 @@ impl Window {
                 state.is_playing = false;
             });
         }
+        self.pauses.forget();
         self.active = entry;
         self.show_active();
         let source = self.active.as_ref().and_then(|entry| {
@@ -1323,6 +1353,79 @@ impl Window {
             entry.update(|state| change(&mut state.cuts));
         }
         self.show_choices();
+    }
+
+    fn act_on_pauses(&mut self, act: PauseAct, sender: &ComponentSender<Self>) {
+        match act {
+            PauseAct::Find => self.find_pauses(sender),
+            PauseAct::Cancel => {
+                self.pauses.stop();
+                self.show_pauses();
+            }
+            PauseAct::Undo => self.unmark_speech(),
+        }
+    }
+
+    fn find_pauses(&mut self, sender: &ComponentSender<Self>) {
+        let source = self.active.as_ref().and_then(|entry| {
+            let state = entry.state();
+            Some((state.path.clone(), state.sound.clone()?))
+        });
+        let Some((path, track)) = source.filter(|_| self.batch.is_none()) else {
+            return;
+        };
+        let heard = sender.command_sender().clone();
+        self.pauses.find(
+            path,
+            track,
+            self.choices.voice_sensitivity,
+            move |search, news| _ = heard.send(Heard::Pauses(search, news)),
+        );
+        self.show_pauses();
+    }
+
+    /// Mark the speech found, in place of what the last marking put there.
+    fn mark_speech(&mut self) {
+        self.unmark_speech();
+        let Some(entry) = &self.active else {
+            return;
+        };
+        let id = entry.id();
+        let now = Before {
+            cuts: entry.state().cuts.clone(),
+            removes_cuts: self.removes_cuts,
+            is_one_piece: self.is_one_piece,
+        };
+        if let Some(cuts) = self.pauses.mark(self.choices.pause_length, now) {
+            self.removes_cuts = false;
+            self.is_one_piece = true;
+            self.set_parts(id, |marked| *marked = cuts);
+        } else {
+            self.show_pauses();
+        }
+    }
+
+    /// Give back what marking the speech replaced, unless the parts were
+    /// changed since then.
+    fn unmark_speech(&mut self) {
+        let Some(entry) = &self.active else {
+            return;
+        };
+        let id = entry.id();
+        let before = self.pauses.undo(&entry.state().cuts);
+        if let Some(before) = before {
+            self.removes_cuts = before.removes_cuts;
+            self.is_one_piece = before.is_one_piece;
+            self.set_parts(id, |marked| *marked = before.cuts);
+        }
+    }
+
+    fn show_pauses(&self) {
+        let state = self.active.as_ref().map(QueueEntry::state);
+        let stage = self
+            .pauses
+            .stage(state.as_deref().map(|state| &*state.cuts));
+        self.parts.sidebar.show_pauses(&self.choices, &stage);
     }
 
     fn edit_parts(&self, sender: &ComponentSender<Self>) {
@@ -1677,5 +1780,62 @@ mod tests {
             .expect("button")
             .emit_clicked();
         wait(&window, "removal", |_| entry.state().cuts == cuts[1..]);
+    }
+
+    /// Two recorded words, with two seconds between them.
+    fn words(path: &Path) {
+        let word = |name: &str| format!("/usr/share/sounds/alsa/{name}.wav");
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-nostdin", "-i", &word("Front_Center")])
+            .args(["-i", &word("Rear_Left"), "-filter_complex"])
+            .arg("[0:a]apad=pad_dur=2[a];[a][1:a]concat=n=2:v=0:a=1")
+            .arg(path)
+            .status()
+            .expect("ffmpeg");
+        assert!(made.success());
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session, dpdfnet-native and alsa-utils"]
+    fn pauses_are_removed_and_given_back() {
+        let folder = tempfile::tempdir().expect("folder");
+        let song = folder.path().join("words.wav");
+        words(&song);
+        let window = open_window();
+        let own = [Cut {
+            start: 0.5,
+            stop: 1.0,
+        }];
+        open(&window, &[&song], Some((own.to_vec(), false)));
+        window.emit(Input::Sidebar(Event::Change(Change::RemovesCuts(true))));
+        window.emit(Input::Sidebar(Event::Change(Change::JoinsCuts(false))));
+        let entry = window.model().active.clone().expect("entry");
+        let cuts = || entry.state().cuts.clone();
+        let find = Input::Sidebar(Event::Pauses(PauseAct::Find));
+        let length = |length| Input::Sidebar(Event::Change(Change::PauseLength(length)));
+        window.emit(find);
+        wait(&window, "speech", |_| cuts() != own);
+        let speech = cuts();
+        assert_eq!(speech.len(), 2, "{speech:?}");
+        let pause = speech[1].start - speech[0].stop;
+        assert!((1.5..3.0).contains(&pause), "{speech:?}");
+        assert!(!window.model().removes_cuts && window.model().applied().joins_cuts);
+        // As marked for this once, it is not saved.
+        assert!(!window.model().choices.joins_cuts);
+
+        let undo = || Input::Sidebar(Event::Pauses(PauseAct::Undo));
+        window.emit(undo());
+        wait(&window, "undo", |_| cuts() == own);
+        assert!(window.model().removes_cuts && !window.model().applied().joins_cuts);
+
+        window.emit(length(0.5));
+        wait(&window, "another length", |_| cuts() != own);
+        // Parts the person changed are theirs.
+        let id = entry.id();
+        window.emit(Input::Parts(id, speech[..1].to_vec()));
+        window.emit(undo());
+        window.emit(Input::Sidebar(Event::Change(Change::JoinsFiles(true))));
+        wait(&window, "messages", |window| window.joins_files);
+        assert_eq!(cuts(), speech[..1]);
     }
 }
