@@ -13,7 +13,7 @@ use gtk::{gdk, glib, graphene, gsk, pango};
 use crate::view::{Marking, Place, View, between_clicks};
 
 /// Share of the height that is for listening; parts are marked below it.
-const LISTENING_SHARE: f64 = 0.6;
+const LISTENING_SHARE: f64 = 0.5;
 /// Pixels a press moves before it is a drag: a finger that taps a touchpad
 /// moves a few.
 const DRAG_THRESHOLD: f64 = 8.0;
@@ -1094,25 +1094,25 @@ mod tests {
             waveform.release(x);
             told.take()
         };
-        assert_eq!(click(4.0, 60.0), [Asked::Listen(4.0)]);
+        assert_eq!(click(4.0, 90.0), [Asked::Listen(4.0)]);
         assert!(waveform.has_focus());
-        assert_eq!(click(5.0, 160.0), [Asked::Seek(5.0)]);
+        assert_eq!(click(5.0, 110.0), [Asked::Seek(5.0)]);
         // The second click of a double click.
-        assert_eq!(click(5.0, 160.0), []);
+        assert_eq!(click(5.0, 110.0), []);
         // Listening in between forgets nothing.
-        assert_eq!(click(7.0, 60.0), [Asked::Listen(7.0)]);
+        assert_eq!(click(7.0, 90.0), [Asked::Listen(7.0)]);
         let marked = Cut {
             start: 2.0,
             stop: 5.0,
         };
         let asked = [Asked::Mark(vec![marked]), Asked::Seek(2.0)];
-        assert_eq!(click(2.0, 160.0), asked);
+        assert_eq!(click(2.0, 110.0), asked);
 
-        assert_eq!(click(8.0, 160.0), [Asked::Seek(8.0)]);
+        assert_eq!(click(8.0, 110.0), [Asked::Seek(8.0)]);
         assert!(waveform.act_on_key(gdk::Key::Escape, false));
-        assert_eq!(click(9.0, 160.0), [Asked::Seek(9.0)]);
+        assert_eq!(click(9.0, 110.0), [Asked::Seek(9.0)]);
         waveform.set_editable(false);
-        assert_eq!(click(6.0, 160.0), [Asked::Listen(6.0)]);
+        assert_eq!(click(6.0, 110.0), [Asked::Listen(6.0)]);
     }
 
     #[test]
