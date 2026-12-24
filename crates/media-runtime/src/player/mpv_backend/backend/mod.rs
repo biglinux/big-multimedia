@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use super::{EndReason, PlayerEvent, TrackMetadata};
@@ -83,9 +83,9 @@ pub(in crate::player::mpv_backend) struct KeepOpen {
 
 pub struct MpvBackend {
     pub(in crate::player::mpv_backend) hwdec_before_filters: Mutex<Option<String>>,
-    /// The render context draws with a software GL, so the CPU decodes.
+    /// What `auto-safe` means once the render context names the GPU that draws.
     #[cfg(feature = "video")]
-    pub(in crate::player::mpv_backend) software_gl: AtomicBool,
+    pub(in crate::player::mpv_backend) drawing_gpu_decoders: OnceLock<&'static str>,
     /// Locked mpv client. Drop uses mpv_terminate_destroy instead of plain
     /// mpv_destroy so libmpv internal threads are joined before teardown.
     pub(in crate::player::mpv_backend) mpv: Arc<Mutex<MpvClient>>,
@@ -299,7 +299,7 @@ impl MpvBackend {
             has_af: AtomicBool::new(false),
             hwdec_before_filters: Mutex::new(None),
             #[cfg(feature = "video")]
-            software_gl: AtomicBool::new(false),
+            drawing_gpu_decoders: OnceLock::new(),
             stream_volume,
             #[cfg(feature = "video")]
             sub_margin_base: std::sync::atomic::AtomicI64::new(0),

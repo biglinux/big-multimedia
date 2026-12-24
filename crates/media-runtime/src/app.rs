@@ -31,6 +31,21 @@ fn set_bootstrap_env(name: &str, value: &str) {
     }
 }
 
+/// Settle, before any driver loads, how the GPU that draws also decodes.
+///
+/// CUDA holds the card at its highest clocks while it decodes unless told not
+/// to. A session's `LIBVA_DRIVER_NAME=nvidia` would load NVIDIA's VA-API
+/// wrapper on a Mesa card, and NVIDIA cards decode through NVDEC here.
+pub fn prepare_hardware_decoding() {
+    set_default_env("CUDA_DISABLE_PERF_BOOST", "1");
+    if std::env::var_os("LIBVA_DRIVER_NAME").is_some_and(|driver| driver == "nvidia") {
+        // SAFETY: callers run this from main() before any other thread starts.
+        unsafe {
+            std::env::remove_var("LIBVA_DRIVER_NAME");
+        }
+    }
+}
+
 /// Render with GTK's GL renderer and keep GDK from opening Vulkan.
 ///
 /// GDK creates a Vulkan instance to probe dmabuf formats even when GSK renders

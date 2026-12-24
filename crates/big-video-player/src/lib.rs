@@ -112,6 +112,7 @@ pub fn run() -> gtk::glib::ExitCode {
     // GTK 4.18+ accepts without a warning: it ignores "ngl" and falls back to
     // its own default, which may be Vulkan.
     big_media_runtime::app::use_gl_renderer(true);
+    big_media_runtime::app::prepare_hardware_decoding();
     big_media_runtime::app::init_process_locale();
     big_media_runtime::app::boot_player(&[resources::VIDEO_PLAYER_SHELL]);
 

@@ -383,6 +383,12 @@ pub(crate) fn attach_write_fence(
     }
 }
 
+/// [`render_node`] of the current context, before any dma-buf work.
+pub(crate) fn current_render_node() -> Option<std::ffi::CString> {
+    let egl = EglDmaBufFns::load()?;
+    render_node(&egl, egl.import.as_ref()?)
+}
+
 /// The render node of the device the current context draws on.
 pub(crate) fn render_node(egl: &EglDmaBufFns, import: &ImportFns) -> Option<std::ffi::CString> {
     // SAFETY: the context is current (caller); the device string is owned by

@@ -112,7 +112,6 @@ pub(super) fn apply_video_options(init: &MpvInitializer) -> Result<(), MpvError>
     init.set_option("video-timing-offset", "0")?;
     init.set_option("interpolation", "no")?;
     init.set_option("vd-lavc-dr", "auto")?;
-    init.set_option("hwdec-extra-frames", "2")?;
     Ok(())
 }
 
@@ -169,7 +168,6 @@ pub(super) fn apply_playback_options(init: &MpvInitializer) -> Result<(), MpvErr
     init.set_option("demuxer-max-bytes", "10MiB")?;
     init.set_option("demuxer-max-back-bytes", "4MiB")?;
     init.set_option("framedrop", "vo")?;
-    init.set_option("vd-lavc-skiploopfilter", "nonref")?;
     // The sync pages set both for one video; a saved position brings its own back.
     init.set_option("reset-on-next-file", "sub-delay,audio-delay")?;
     init.set_option("screenshot-format", "png")?;

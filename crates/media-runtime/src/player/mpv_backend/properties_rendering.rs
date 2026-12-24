@@ -1,8 +1,6 @@
 //! Rendering & GPU: hardware decoding, GPU API, ICC color management,
 //! render context, sharpen, deband, auto-window-resize, screensaver, render profiles.
 
-use std::sync::atomic::Ordering;
-
 use log::info;
 
 use super::MpvBackend;
@@ -40,11 +38,11 @@ impl MpvBackend {
     }
 
     pub fn set_hwdec(&self, mode: &str) {
-        // Drawing in software, the CPU decodes too.
-        let mode = if self.software_gl.load(Ordering::Relaxed) {
-            "no"
-        } else {
-            mode
+        let mode = match self.drawing_gpu_decoders.get() {
+            // Drawing in software, the CPU decodes too.
+            Some(&"no") => "no",
+            Some(decoders) if mode == "auto-safe" => decoders,
+            _ => mode,
         };
         self.with_mpv(|m| {
             let mut filters = self
@@ -147,7 +145,7 @@ impl MpvBackend {
     ) -> crate::error::Result<super::fast_render::FastRenderContext> {
         // SAFETY: the caller has the creation GL context current.
         let driver = unsafe { super::fast_render::current_gl_driver() };
-        let interop = hwdec_interop_for(&driver.vendor, &driver.renderer);
+        let (interop, decoders) = decoding_on(&driver.vendor, &driver.renderer);
         // One line per render context: the driver a bug report needs.
         info!(
             "video: GL {} / {}, hwdec interop {interop}",
@@ -155,11 +153,16 @@ impl MpvBackend {
         );
         self.with_mpv(|m| {
             m.set_property_logged("gpu-hwdec-interop", interop.to_string());
+            // `vaapi-copy` otherwise opens the first GPU of the machine.
+            if interop == "vaapi"
+                && let Some(node) = super::egl_dmabuf::current_render_node()
+                && let Ok(node) = node.into_string()
+            {
+                m.set_property_logged("vaapi-device", node);
+            }
         });
-        if interop == "no" {
-            self.software_gl.store(true, Ordering::Relaxed);
-            self.set_hwdec("no");
-        }
+        let _ = self.drawing_gpu_decoders.set(decoders);
+        self.set_hwdec(&self.get_hwdec());
         // SAFETY: with_owner retains this backend until after the C render
         // context is freed. The caller provides the current GL/display context.
         unsafe {
@@ -186,53 +189,70 @@ impl MpvBackend {
     }
 }
 
-/// The hwdec interops mpv loads for a GL context of `vendor` and `renderer`:
-/// the decoder of the GPU that draws. Loading every interop starts CUDA, which
-/// keeps a hybrid laptop's NVIDIA GPU awake while another GPU draws. A
-/// software GL loads none.
-fn hwdec_interop_for(vendor: &str, renderer: &str) -> &'static str {
+/// The hwdec interop mpv loads and the decoders it tries for a GL context of
+/// `vendor` and `renderer`: those of the GPU that draws. Another GPU's would
+/// keep a hybrid laptop's NVIDIA card awake and copy each frame between cards.
+/// A software GL has none.
+fn decoding_on(vendor: &str, renderer: &str) -> (&'static str, &'static str) {
     let lowercase = renderer.to_ascii_lowercase();
     if ["llvmpipe", "softpipe", "software"]
         .iter()
         .any(|name| lowercase.contains(name))
     {
-        "no"
-    } else if vendor.is_empty() || super::fast_render::is_proprietary_nvidia(vendor, renderer) {
-        "auto"
+        ("no", "no")
+    } else if super::fast_render::is_proprietary_nvidia(vendor, renderer) {
+        ("cuda", "nvdec,nvdec-copy")
+    } else if vendor.is_empty() {
+        ("auto", "auto-safe")
     } else {
-        "vaapi"
+        ("vaapi", "vaapi,vaapi-copy")
     }
 }
 
 #[cfg(test)]
-mod interop_tests {
-    use super::hwdec_interop_for;
+mod decoding_tests {
+    use super::decoding_on;
 
     #[test]
-    fn interop_follows_drawing_gpu() {
-        assert_eq!(
-            hwdec_interop_for("NVIDIA Corporation", "NVIDIA GeForce GTX 1050 Ti/PCIe/SSE2"),
-            "auto"
-        );
-        assert_eq!(
-            hwdec_interop_for("Intel", "Mesa Intel(R) HD Graphics 630 (KBL GT2)"),
-            "vaapi"
-        );
-        assert_eq!(
-            hwdec_interop_for("AMD", "AMD Radeon Graphics (radeonsi, renoir)"),
-            "vaapi"
-        );
-        assert_eq!(
-            hwdec_interop_for("Mesa", "llvmpipe (LLVM 23.1.4, 256 bits)"),
-            "no"
-        );
-        assert_eq!(
-            hwdec_interop_for(
-                "Mesa",
-                "zink Vulkan 1.4(NVIDIA GeForce GTX 1660 Ti (NVIDIA_PROPRIETARY))"
+    fn decoding_follows_drawing_gpu() {
+        let nvidia = ("cuda", "nvdec,nvdec-copy");
+        let mesa = ("vaapi", "vaapi,vaapi-copy");
+        for (vendor, renderer, expected) in [
+            (
+                "NVIDIA Corporation",
+                "NVIDIA GeForce GTX 1050 Ti/PCIe/SSE2",
+                nvidia,
             ),
-            "auto"
-        );
-        assert_eq!(hwdec_interop_for("", ""), "auto");
+            ("Intel", "Mesa Intel(R) HD Graphics 630 (KBL GT2)", mesa),
+            ("AMD", "AMD Radeon Graphics (radeonsi, renoir)", mesa),
+            ("Mesa", "llvmpipe (LLVM 23.1.4, 256 bits)", ("no", "no")),
+            (
+                "Mesa",
+                "zink Vulkan 1.4(NVIDIA GeForce GTX 1660 Ti (NVIDIA_PROPRIETARY))",
+                nvidia,
+            ),
+            ("", "", ("auto", "auto-safe")),
+        ] {
+            assert_eq!(decoding_on(vendor, renderer), expected, "{renderer}");
+        }
+    }
+
+    #[test]
+    #[cfg(not(miri))]
+    fn automatic_choice_becomes_the_decoders_of_the_drawing_gpu() {
+        let (sender, _events) = async_channel::unbounded();
+        let backend = super::MpvBackend::new_audio_only_with_output(sender, "").unwrap();
+        backend
+            .drawing_gpu_decoders
+            .set("vaapi,vaapi-copy")
+            .unwrap();
+        for (chosen, decoders) in [
+            ("auto-safe", "vaapi,vaapi-copy"),
+            ("nvdec-copy", "nvdec-copy"),
+            ("no", "no"),
+        ] {
+            backend.set_hwdec(chosen);
+            assert_eq!(backend.get_hwdec(), decoders, "{chosen}");
+        }
     }
 }
