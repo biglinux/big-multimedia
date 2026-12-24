@@ -25,6 +25,9 @@ pub fn get_library_track_count(
     Ok(n)
 }
 
+/// A parent filter matching the songs whose artist or album artist it names.
+pub const ANY_ARTIST: &str = "any_artist";
+
 /// Backs leaf nodes and the detail panel.
 ///
 /// # Errors
@@ -61,6 +64,14 @@ fn append_parent_filters(
     parent_filters: &[(&str, &str)],
 ) -> crate::Result<()> {
     for (pcol, pval) in parent_filters {
+        if *pcol == ANY_ARTIST {
+            let idx = param_values.len() + 1;
+            sql.push_str(&format!(
+                " AND ?{idx} IN (COALESCE(artist, ''), COALESCE(album_artist, ''))"
+            ));
+            param_values.push((*pval).to_string());
+            continue;
+        }
         let pc = validate_column(pcol)?;
         let expr = column_text_expr(pc);
         let idx = param_values.len() + 1;

@@ -11,6 +11,7 @@ use crate::audio::library_grouping::{GroupBy, LibraryGrouping};
 use crate::audio::ui::library_tree::{LibraryTreeNode, LibraryTreeSelection, LibraryTreeSnapshot};
 use crate::db::models::Track;
 use crate::db::queries;
+use crate::db::queries_advanced::ANY_ARTIST;
 use crate::i18n::i18n;
 use big_media_components::playlist_order::natural_cmp;
 
@@ -93,7 +94,20 @@ fn query_tracks_for_node(
                 _ => GroupBy::Artist,
             };
             filters.push((group_by.column(), node_key));
-            queries::get_library_tracks(conn, &filters, filter_text, age_secs)
+            // The rows either tag names, then those grouped under it.
+            let mut artist = None;
+            for filter in &mut filters {
+                if filter.0 == GroupBy::Artist.column() {
+                    artist = Some(filter.1);
+                    filter.0 = ANY_ARTIST;
+                }
+            }
+            let mut tracks = queries::get_library_tracks(conn, &filters, filter_text, age_secs)?;
+            if let Some(artist) = artist {
+                let various = various_artists_names();
+                tracks.retain(|track| browsing_artist(track, &various) == artist);
+            }
+            Ok(tracks)
         }
     }
 }
@@ -102,22 +116,36 @@ fn query_tracks_for_node(
 /// `secondary`: the ASCII unit separator, which tag text does not use.
 const PARENT_FILTER_SEPARATOR: char = '\u{1f}';
 
+/// What tags name the artist of a compilation, in lower case.
+fn various_artists_names() -> [String; 5] {
+    let translated = i18n("Various Artists").to_lowercase();
+    ["various artists", "various", "va", "v.a.", &translated].map(str::to_owned)
+}
+
+fn is_various(name: &str, various: &[String]) -> bool {
+    various.contains(&name.trim().to_lowercase())
+}
+
+/// The artist a song is found under: its album's, so a song with a guest stays
+/// with the rest of the album. A compilation has none, and its songs keep theirs.
+fn browsing_artist<'a>(track: &'a Track, various: &[String]) -> &'a str {
+    track
+        .album_artist
+        .as_deref()
+        .filter(|name| !name.trim().is_empty() && !is_various(name, various))
+        .or(track.artist.as_deref())
+        .unwrap_or_default()
+}
+
 /// The albums of several artists among `tracks`, by title, each with its songs
 /// in their incoming order: those whose album artist says so, and those of one
 /// folder that name several artists and no album artist. A title two artists
 /// share is not one.
 fn compilations(tracks: &[Track]) -> Vec<(&str, Vec<&Track>)> {
-    let various = [
-        "various artists",
-        "various",
-        "va",
-        "v.a.",
-        &i18n("Various Artists").to_lowercase(),
-    ];
-    let album_artist = |track: &Track| {
-        let name = track.album_artist.as_deref().unwrap_or_default();
-        name.trim().to_lowercase()
-    };
+    let various = various_artists_names();
+    fn album_artist(track: &Track) -> &str {
+        track.album_artist.as_deref().unwrap_or_default().trim()
+    }
     let mut albums: HashMap<&str, Vec<&Track>> = HashMap::new();
     for track in tracks {
         if let Some(album) = track.album.as_deref().filter(|album| !album.is_empty()) {
@@ -136,7 +164,7 @@ fn compilations(tracks: &[Track]) -> Vec<(&str, Vec<&Track>)> {
             }
             songs.retain(|song| {
                 let name = album_artist(song);
-                various.contains(&name.as_str())
+                is_various(name, &various)
                     || name.is_empty() && artists[&Path::new(&song.file_path).parent()].len() > 1
             });
             (!songs.is_empty()).then_some((album, songs))
@@ -226,13 +254,14 @@ pub(crate) fn try_build_library_tree_snapshot(
 }
 
 /// The text a track groups under for `group_by`, as the SQL grouping spells it:
-/// `COALESCE(column, '')`, with the integer columns cast to text.
-fn group_value(track: &Track, group_by: GroupBy) -> String {
+/// `COALESCE(column, '')`, with the integer columns cast to text. An artist is
+/// the [`browsing_artist`].
+fn group_value(track: &Track, group_by: GroupBy, various: &[String]) -> String {
     let text = |value: &Option<String>| value.clone().unwrap_or_default();
     let number = |value: Option<i32>| value.map_or_default(|n| n.to_string());
     match group_by {
         GroupBy::None => String::new(),
-        GroupBy::Artist => text(&track.artist),
+        GroupBy::Artist => browsing_artist(track, various).to_owned(),
         GroupBy::AlbumArtist => text(&track.album_artist),
         GroupBy::Album => text(&track.album),
         GroupBy::Genre => text(&track.genre),
@@ -253,10 +282,11 @@ fn group_nodes(
     parent_filters: &str,
 ) -> Vec<LibraryTreeNode> {
     let group_by = grouping.level(level_idx);
+    let various = various_artists_names();
     let mut groups: HashMap<String, Vec<&Track>> = HashMap::new();
     for track in tracks {
         groups
-            .entry(group_value(track, group_by))
+            .entry(group_value(track, group_by, &various))
             .or_default()
             .push(track);
     }
@@ -532,11 +562,43 @@ mod tests {
     }
 
     #[test]
+    fn guest_songs_stay_with_the_album() -> MediaResult<()> {
+        let conn = setup_db()?;
+        for (path, artist, album_artist) in [
+            ("/1", "Ana", "Ana"),
+            ("/2", "Ana feat. Bia", "Ana"),
+            ("/3", "Ana", ""),
+            ("/4", "Bia", "Various Artists"),
+        ] {
+            insert_track(&conn, &track(path, artist, album_artist, path, "", 2000))?;
+        }
+        let grouping = LibraryGrouping::artist_album();
+        let tree = build_library_tree_snapshot(&conn, &grouping, "", None);
+        let groups: Vec<_> = tree.level0[2..]
+            .iter()
+            .map(|node| (node.key.as_str(), node.count))
+            .collect();
+        assert_eq!(groups, [("Ana", 3), ("Bia", 1)]);
+        for (path, songs) in [
+            (&["Ana"][..], &["/1", "/2", "/3"][..]),
+            (&["Ana", "/2"], &["/2"]),
+            (&["Bia"], &["/4"]),
+        ] {
+            let node = tree_node(&tree.level0, path);
+            let (kind, key, parents) = (node.kind, &node.key, &node.secondary);
+            let tracks = query_tracks_for_node(&conn, kind, key, parents, "", None, &grouping)?;
+            let mut found: Vec<_> = tracks.iter().map(|track| &track.file_path).collect();
+            found.sort_unstable();
+            assert_eq!(found, songs, "{path:?}");
+        }
+        Ok(())
+    }
+
+    #[test]
     fn artist_grouping_uses_artist_column() -> MediaResult<()> {
         let conn = setup_db()?;
         seed_library(&conn)?;
-        // Plain artist grouping → filters on `artist`. "VA" is an album_artist
-        // only, so it matches nothing here.
+        // "VA" names a compilation, whose songs stay with their own artists.
         let by_artist = query_tracks_for_node(
             &conn,
             BrowserNodeKind::Artist,
