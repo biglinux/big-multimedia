@@ -11,9 +11,11 @@ use client::MpvEvent;
 use log::{debug, info};
 use std::collections::HashMap;
 use std::ffi::c_void;
+#[cfg(feature = "video")]
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use super::{EndReason, PlayerEvent, TrackMetadata};
@@ -82,6 +84,7 @@ pub(in crate::player::mpv_backend) struct KeepOpen {
 }
 
 pub struct MpvBackend {
+    #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) hwdec_before_filters: Mutex<Option<String>>,
     /// What `auto-safe` means once the render context names the GPU that draws.
     #[cfg(feature = "video")]
@@ -297,6 +300,7 @@ impl MpvBackend {
             event_sender: sender,
             wakeup,
             has_af: AtomicBool::new(false),
+            #[cfg(feature = "video")]
             hwdec_before_filters: Mutex::new(None),
             #[cfg(feature = "video")]
             drawing_gpu_decoders: OnceLock::new(),

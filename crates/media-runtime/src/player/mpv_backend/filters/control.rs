@@ -158,9 +158,8 @@ pub(in crate::player::mpv_backend) fn order_video_filters(mpv: &MpvClient) {
     }
 }
 
-// The flip it adds is the video player's.
 #[cfg(test)]
-#[cfg(all(not(miri), feature = "video"))]
+#[cfg(not(miri))]
 mod tests {
     use super::{MpvBackend, vf_entries, vf_label};
 

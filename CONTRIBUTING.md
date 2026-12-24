@@ -8,11 +8,15 @@ libadwaita 1.10, libmpv and SQLite development files.
 ```sh
 cargo build --workspace --locked
 cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo clippy -p big-audio-player --all-targets --locked -- -D warnings
 cargo test --workspace --locked --all-features
 scripts/check-media-surface-imports.sh
 python3 <big-gtk-kit checkout>/scripts/kit_revision.py --check
 ast-grep scan
 ```
+
+The second clippy run builds the audio player as its package does, without the
+`video` feature that a workspace build turns on for every crate.
 
 The kit's `scripts/kit_revision.py --check`, run from this repository's root,
 requires one big-gtk-kit revision in every manifest and lockfile, the fuzz
