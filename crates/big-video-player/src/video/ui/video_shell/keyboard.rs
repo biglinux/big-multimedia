@@ -23,8 +23,14 @@ const SPEED_MIN: f64 = 0.25;
 const SPEED_MAX: f64 = 4.0;
 const PANSCAN_STEP: f64 = 0.1;
 
-/// Install the keyboard shortcuts and the edit-mode keys (I and O mark the
-/// start and end of a part, Esc leaves edit mode).
+/// Whether each of the two places where keys mark parts is open.
+pub(super) struct MarkingModes {
+    pub(super) editing: Rc<Cell<bool>>,
+    pub(super) cutting: Rc<Cell<bool>>,
+}
+
+/// Install the keyboard shortcuts and the keys of edit mode and the cutting
+/// screen (I and O mark the start and end of a part, Esc steps out).
 ///
 /// Controllers on the content root see a key only when the focus is inside
 /// it. Clicking the video focuses nothing, and the focus also goes away when
@@ -41,7 +47,7 @@ pub(super) fn wire_keyboard_shortcuts(
     tv: &Rc<big_media_runtime::cast::tv::TvLink>,
     settings: &Settings,
     sender: &ComponentSender<VideoShell>,
-    editing: Rc<Cell<bool>>,
+    MarkingModes { editing, cutting }: MarkingModes,
     popovers: &[gtk::Popover],
     osd_areas: &[gtk::Widget],
 ) {
@@ -65,6 +71,15 @@ pub(super) fn wire_keyboard_shortcuts(
             // Ctrl+O, Ctrl+I and the like stay the window's shortcuts.
             let shortcut =
                 ModifierType::CONTROL_MASK | ModifierType::ALT_MASK | ModifierType::SUPER_MASK;
+            if cutting.get()
+                && let Some(action) = cutting_action(keyval, state)
+            {
+                let closes_menu = keyval == Key::Escape && close_open_popovers(&menus.popovers);
+                if !closes_menu {
+                    let _ = input.send(VideoShellInput::Cut(action));
+                }
+                return glib::Propagation::Stop;
+            }
             if !editing.get() || state.intersects(shortcut) {
                 return glib::Propagation::Proceed;
             }
@@ -87,9 +102,11 @@ pub(super) fn wire_keyboard_shortcuts(
     edit_controller.connect_key_pressed({
         let edit = edit.clone();
         move |controller, keyval, _code, state| {
-            if controller
-                .widget()
-                .is_some_and(|widget| focus_accepts_text(&widget))
+            // Escape is no text: on the cutting screen it leaves a time field.
+            if keyval != gtk::gdk::Key::Escape
+                && controller
+                    .widget()
+                    .is_some_and(|widget| focus_accepts_text(&widget))
             {
                 return glib::Propagation::Proceed;
             }
@@ -159,6 +176,37 @@ pub(super) fn wire_keyboard_shortcuts(
         }
     });
     big_media_app::keybindings::attach_to_window(root, window_controller);
+}
+
+/// What a key does on the cutting screen.
+fn cutting_action(
+    key: gtk::gdk::Key,
+    state: gtk::gdk::ModifierType,
+) -> Option<super::cutting::CutAction> {
+    use super::cutting::CutAction;
+    use gtk::gdk::{Key, ModifierType};
+    let modifiers = state
+        & (ModifierType::CONTROL_MASK
+            | ModifierType::SHIFT_MASK
+            | ModifierType::ALT_MASK
+            | ModifierType::SUPER_MASK);
+    let undoes = matches!(key, Key::z | Key::Z);
+    if undoes && modifiers == ModifierType::CONTROL_MASK {
+        return Some(CutAction::Undo);
+    }
+    if undoes && modifiers == ModifierType::CONTROL_MASK | ModifierType::SHIFT_MASK {
+        return Some(CutAction::Redo);
+    }
+    if !(modifiers - ModifierType::SHIFT_MASK).is_empty() {
+        return None;
+    }
+    Some(match key {
+        Key::i | Key::I => CutAction::Begin,
+        Key::o | Key::O => CutAction::Finish,
+        Key::Delete | Key::KP_Delete => CutAction::Unmark,
+        Key::Escape => CutAction::Escape,
+        _ => return None,
+    })
 }
 
 /// Activate `focus` as Space would, `true` when it took the key. GTK gives a

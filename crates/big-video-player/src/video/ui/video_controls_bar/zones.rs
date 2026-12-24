@@ -443,12 +443,8 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
         .valign(gtk::Align::Center)
         .build();
 
-    let edit_button = tooltip::icon_toggle_button(
-        "edit-cut-symbolic",
-        &i18n("Edit Video"),
-        false,
-        &["osd-btn"],
-    );
+    let edit_button =
+        tooltip::icon_toggle_button("edit-cut-symbolic", &i18n("Cut Video"), false, &["osd-btn"]);
     edit_button.set_valign(gtk::Align::Center);
 
     let subtitle_menu_button = tooltip::icon_button(

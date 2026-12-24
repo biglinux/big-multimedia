@@ -12,7 +12,7 @@ use crate::i18n::{i18n, ni18n};
 
 /// What the person saves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum SaveTarget {
+pub(in super::super) enum SaveTarget {
     Video,
     Sound,
 }
@@ -68,7 +68,7 @@ impl SavePlan {
 
 /// The names of the player's `changes`, and of the sound changes only it makes,
 /// that a file saved as `target` does not take.
-pub(super) fn left_out(
+pub(in super::super) fn left_out(
     changes: &[Adjustment],
     player_only_sound: &[String],
     target: SaveTarget,
@@ -114,13 +114,13 @@ fn leaves_out(change: &Adjustment, target: SaveTarget) -> bool {
 
 /// What of a saved video a change goes into.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum ChangedPart {
+pub(in super::super) enum ChangedPart {
     Picture,
     Sound,
 }
 
 /// Where a saved video takes `change`, `None` when it does not.
-fn changed_part(change: &Adjustment) -> Option<ChangedPart> {
+pub(in super::super) fn changed_part(change: &Adjustment) -> Option<ChangedPart> {
     match change {
         Adjustment::SourceColors(_)
         | Adjustment::Picture(_)
@@ -147,7 +147,7 @@ fn changed_part(change: &Adjustment) -> Option<ChangedPart> {
 /// The player's `changes` and the Stabilize tool's choice as a video job
 /// carries them; `shader` holds the GPU effects (smooth gradients, sharpness), which
 /// mpv runs before and after its filter chain.
-pub(super) fn job_adjust(
+pub(in super::super) fn job_adjust(
     changes: &[Adjustment],
     source_colors: Option<&str>,
     shader: (Option<JobEffect>, Option<JobEffect>),

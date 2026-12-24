@@ -1,25 +1,32 @@
-//! The times edit mode shows: tenths of a second for a mark, and a
+//! The times the cut and edit modes show: tenths of a second for a mark, and a
 //! frame step for its buttons.
 
+use big_media_components::text::ptext;
 use big_media_components::time::playback_time;
 
 /// mpv reports no frame rate until frames decode (paused right after a file
 /// loads); a step then moves by one frame of 25 fps video.
 const UNKNOWN_FPS: f64 = 25.0;
 
-/// `secs` as `M:SS.t` or `H:MM:SS.t`, rounded to the tenth.
-pub(super) fn clock_text(secs: f64) -> String {
+/// `secs` as `M:SS.t` or `H:MM:SS.t`, rounded to the tenth, with the decimal
+/// separator of the interface language.
+pub(in super::super) fn clock_text(secs: f64) -> String {
     let tenths = if secs.is_finite() {
         (secs.max(0.0) * 10.0).round() as u64
     } else {
         0
     };
-    format!("{}.{}", playback_time((tenths / 10) as f64), tenths % 10)
+    let separator = ptext("decimal separator", ".");
+    format!(
+        "{}{separator}{}",
+        playback_time((tenths / 10) as f64),
+        tenths % 10
+    )
 }
 
 /// `time` moved by `frames` whole frames of `fps` video, on the frame grid
 /// and inside `0..=duration`.
-pub(super) fn step_frames(time: f64, frames: i64, fps: f64, duration: f64) -> f64 {
+pub(in super::super) fn step_frames(time: f64, frames: i64, fps: f64, duration: f64) -> f64 {
     let fps = if fps.is_finite() && fps > 0.0 {
         fps
     } else {

@@ -1,0 +1,302 @@
+//! The cutting screen: mark parts of the video while watching it, say whether
+//! they stay or leave, and save what is left as a new video. The marks live in
+//! [`marks`], the widgets that take the controls' place in [`tray`], and
+//! [`shell`] is the shell side: entering, leaving, playing and saving.
+
+use std::cell::Cell;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::rc::Rc;
+
+use big_media_convert::VideoCut;
+use gtk::prelude::*;
+
+mod closer;
+mod edge_control;
+mod header;
+mod marks;
+mod pictures;
+mod reel;
+mod save_dialog;
+mod saving;
+mod shell;
+mod stripes;
+mod tray;
+
+use super::edit::{Edge, PartsMode};
+use edge_control::EdgeStep;
+use marks::Marks;
+use save_dialog::{SaveDialog, SaveRequest};
+use saving::{Change, Saving};
+use tray::{Doing, Tray};
+
+/// What the person does on the cutting screen, sent to the shell.
+#[derive(Clone, Debug)]
+pub enum CutAction {
+    /// The controls bar's Cut button or its window action.
+    Toggle,
+    /// Back to playing; the marks stay for this video.
+    Leave,
+    /// Escape: one step out of what is being done, and at last out of here.
+    Escape,
+    /// Go on in edit mode, with these marks.
+    OpenEditor,
+
+    /// A press on the strip: go there and choose the part under it.
+    Point(f64),
+    Seek(f64),
+    TogglePlay,
+    Frame {
+        forward: bool,
+    },
+    /// Playback should be at the end of a piece about now.
+    Reached,
+
+    /// Begin a part at the playhead.
+    Begin,
+    /// End the part begun at the playhead.
+    Finish,
+    /// Whichever of the two comes next.
+    Mark,
+    GiveUp,
+    SetMode(PartsMode),
+    Undo,
+    Redo,
+
+    /// Play the chosen part.
+    PlayPart,
+    /// Unmark the chosen part.
+    Unmark,
+    MoveEdge {
+        id: u64,
+        edge: Edge,
+        time: f64,
+    },
+    StepEdge {
+        id: u64,
+        edge: Edge,
+        step: EdgeStep,
+    },
+    /// Show an end of part `id` closely.
+    Adjust {
+        id: u64,
+        edge: Edge,
+    },
+    AdjustChosen,
+    /// Go to the other end of the part being adjusted.
+    AdjustEnd(Edge),
+    StepHeld(EdgeStep),
+    PlaceHeld(f64),
+    /// Play from the start being adjusted, or up to the end.
+    PlayEdge,
+    Done,
+
+    Watch,
+    StopWatching,
+    Joint {
+        forward: bool,
+    },
+
+    /// Open the save dialog, or bring it back while it saves.
+    Save,
+    Write {
+        cut: Box<VideoCut>,
+        wanted: PathBuf,
+    },
+    /// Hand the marked video to Big Video Converter with these changes.
+    HandOver {
+        changes: Vec<Change>,
+    },
+    CancelSaving,
+    SavingProgress(f64),
+    /// The new file, what went wrong, or neither when it was cancelled.
+    SavingEnded(Result<PathBuf, Option<String>>),
+    OpenSaved(PathBuf),
+    DialogClosed,
+    /// The window or the tray changed size.
+    Relayout,
+}
+
+/// The cutting screen's state and widgets, which the shell owns.
+pub(super) struct CutMode {
+    /// Shared with the cutting keys.
+    pub(super) active: Rc<Cell<bool>>,
+    act: Rc<dyn Fn(CutAction)>,
+    marks: Marks,
+    doing: Doing,
+    tray: Tray,
+    header: Option<header::CutHeader>,
+    /// The file `marks` belongs to.
+    file: Option<String>,
+    /// The marks of the videos shown before, lost when the program ends.
+    other_files: HashMap<String, Marks>,
+    /// Pause when playback reaches this time.
+    play_until: Option<f64>,
+    /// A seek was asked for and playback is not there yet: until then the
+    /// position told is the one it leaves.
+    is_seeking: bool,
+    /// The new video being saved, or just saved while its dialog says so.
+    saving: Option<Saving>,
+    /// What the notice row says about the last video saved.
+    told: Option<String>,
+    /// What the dialog asks about, kept so it can come back while saving.
+    request: Option<SaveRequest>,
+    dialog: Option<SaveDialog>,
+}
+
+impl CutMode {
+    /// The tray, for the controls bar, reporting through `act`.
+    pub(super) fn new(act: Rc<dyn Fn(CutAction)>) -> Self {
+        Self {
+            active: Rc::default(),
+            marks: Marks::default(),
+            doing: Doing::default(),
+            tray: Tray::new(&act),
+            header: None,
+            file: None,
+            other_files: HashMap::new(),
+            play_until: None,
+            is_seeking: false,
+            saving: None,
+            told: None,
+            request: None,
+            dialog: None,
+            act,
+        }
+    }
+
+    pub(super) fn tray_widget(&self) -> gtk::Widget {
+        self.tray.root.clone().upcast()
+    }
+
+    /// Put the buttons in `header` in place of `player`'s, and ask for
+    /// [`CutAction::Relayout`] as `overlay` or the tray changes size.
+    pub(super) fn install(
+        &mut self,
+        overlay: &gtk::Overlay,
+        header: &adw::HeaderBar,
+        player: Vec<gtk::Widget>,
+    ) {
+        self.header = Some(header::CutHeader::install(header, player, &self.act));
+        let (active, act) = (Rc::clone(&self.active), Rc::clone(&self.act));
+        let tray = self.tray.root.downgrade();
+        let placed = Cell::new(None);
+        // The overlay places its children on every change of size.
+        overlay.connect_get_child_position(move |overlay, child| {
+            if active.get() && tray.upgrade()?.is_ancestor(child) {
+                let (_, height, ..) = child.measure(gtk::Orientation::Vertical, overlay.width());
+                let sizes = Some((overlay.width(), overlay.height(), height));
+                if placed.replace(sizes) != sizes {
+                    act(CutAction::Relayout);
+                }
+            }
+            None
+        });
+    }
+
+    /// Bring back the marks of `file`, and keep those of the video it
+    /// replaces.
+    fn show_file(&mut self, file: Option<String>) {
+        if self.file == file {
+            return;
+        }
+        let marks = file.as_ref().and_then(|file| self.other_files.remove(file));
+        let left = std::mem::replace(&mut self.marks, marks.unwrap_or_default());
+        if let Some(left_file) = std::mem::replace(&mut self.file, file)
+            && !left.is_untouched()
+        {
+            self.other_files.insert(left_file, left);
+        }
+    }
+
+    /// The shown file is called `to` on disk: its marks stay with it.
+    pub(super) fn follow_rename(&mut self, from: &str, to: &str) {
+        if self.file.as_deref() == Some(from) {
+            self.file = Some(to.to_owned());
+        }
+    }
+
+    pub(super) fn set_paused(&self, paused: bool) {
+        self.tray.set_paused(paused);
+    }
+
+    /// Whether the keyboard focus is in one of the widgets that go away.
+    fn has_focus(&self) -> bool {
+        self.tray.has_focus()
+            || self
+                .header
+                .as_ref()
+                .is_some_and(header::CutHeader::has_focus)
+    }
+
+    fn is_writing(&self) -> bool {
+        matches!(self.saving, Some(Saving::Writing { .. }))
+    }
+
+    /// Show the marks and what is being done with them.
+    fn show(&mut self, position: f64) {
+        if matches!(self.doing, Doing::Adjusting(_)) && self.marks.parts().selected().is_none() {
+            self.doing = Doing::Marking;
+        }
+        self.tray.show(&self.marks, self.doing, position);
+        self.show_header();
+    }
+
+    fn show_header(&self) {
+        if let Some(header) = &self.header {
+            let can_save = self.marks.parts().pending().is_none() && self.marks.outcome().is_some();
+            header.show(can_save, self.saving.as_ref());
+        }
+    }
+}
+
+/// Send `fraction` on only when the percentage shown changes.
+struct ProgressSteps {
+    last: Cell<i64>,
+    sender: async_channel::Sender<f64>,
+}
+
+impl ProgressSteps {
+    fn report(&self, fraction: f64) {
+        let percent = (fraction * 100.0).round() as i64;
+        if self.last.replace(percent) != percent {
+            // Closed once the shell is gone: the file is still finished.
+            let _ = self.sender.try_send(fraction);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[cfg(not(miri))]
+    #[ignore = "requires an isolated GTK session"]
+    fn each_video_keeps_its_marks() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let mut cut = CutMode::new(Rc::new(|_| {}));
+        let show = |cut: &mut CutMode, file: Option<&str>| {
+            cut.show_file(file.map(str::to_owned));
+            cut.marks.set_duration(60.0);
+        };
+        show(&mut cut, Some("/a.mkv"));
+        cut.marks.begin(5.0);
+        cut.marks.finish(10.0);
+        cut.marks.set_mode(PartsMode::Remove);
+
+        show(&mut cut, Some("/b.mkv"));
+        assert_eq!(cut.marks.parts().ranges(), []);
+        assert_eq!(cut.marks.mode(), PartsMode::Keep);
+        show(&mut cut, None);
+        show(&mut cut, Some("/a.mkv"));
+        assert_eq!(cut.marks.parts().ranges(), [(5.0, 10.0)]);
+        assert_eq!(cut.marks.mode(), PartsMode::Remove);
+        assert!(cut.marks.can_undo(), "its steps come back too");
+
+        cut.follow_rename("/a.mkv", "/c.mkv");
+        show(&mut cut, Some("/c.mkv"));
+        assert_eq!(cut.marks.parts().ranges(), [(5.0, 10.0)]);
+    }
+}

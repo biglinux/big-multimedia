@@ -13,7 +13,7 @@ use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
 use big_media_convert::can_find_speech;
-use big_media_runtime::converter_handoff::{self, JobRange, JobSource, VideoJob};
+use big_media_runtime::converter_handoff::{self, JobAdjust, JobRange, JobSource, VideoJob};
 use big_media_runtime::settings::keys;
 
 use super::super::adjustments::Adjustment;
@@ -62,7 +62,19 @@ impl VideoShell {
                 program, ranges, ..
             } => {
                 if program == converter_handoff::VIDEO_CONVERTER {
-                    self.hand_video_job(&ranges, sender);
+                    if let Some(mpv) = self.mpv.borrow().clone() {
+                        let colors = self.video_transform.source_colors();
+                        let adjust = job_adjust(
+                            &self.player_changes(),
+                            (colors != "auto").then_some(colors),
+                            crate::video::ui::filters::job_shader_effects(
+                                &mpv,
+                                &self.render_profile(),
+                            ),
+                            self.edit.stabilize.get(),
+                        );
+                        self.hand_video_job(&ranges, adjust, sender);
+                    }
                 } else {
                     self.hand_sound(&ranges, sender);
                 }
@@ -178,9 +190,11 @@ impl VideoShell {
             self.notify(&i18n("This video has no length to edit"));
             return;
         }
+        self.leave_cut();
         self.close_panel(sender);
         self.playlist_panel.hide();
         self.edit.active.set(true);
+        self.bars_pinned.set(true);
         if let Some(mpv) = self.mpv.borrow().as_ref() {
             mpv.hold_at_end(true);
         }
@@ -213,17 +227,7 @@ impl VideoShell {
     /// with the edit rows folded where it would be too short. The rail fits
     /// the room the unfolded rows leave, so it stays put as they fold.
     fn relayout_edit(&self) {
-        // The bars themselves, without the fade the gradient look adds.
-        let header = self
-            .osd
-            .header_revealer
-            .child()
-            .and_then(|bar| bar.first_child())
-            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
-        let controls =
-            super::super::osd::controls_bar_height(&self.osd.controls_revealer, &self.settings);
-        apply_video_inset(&self.main_overlay, header, controls);
-        self.subtitle_lift.apply();
+        self.inset_between_bars();
         let (top, bottom) = self.panel_edges();
         let unfolded_bottom = bottom + self.edit.bar.folded_height();
         let height = self.main_overlay.height();
@@ -237,6 +241,22 @@ impl VideoShell {
                 .fold(height - place.top - unfolded_bottom < wanted.min(CARD_LEAST_HEIGHT));
             self.edit.card.place(place);
         }
+    }
+
+    /// Give the video the room between the header and the controls, so its
+    /// whole frame shows.
+    pub(in crate::video::ui::video_shell) fn inset_between_bars(&self) {
+        // The bars themselves, without the fade the gradient look adds.
+        let header = self
+            .osd
+            .header_revealer
+            .child()
+            .and_then(|bar| bar.first_child())
+            .map_or(0, |bar| bar.measure(gtk::Orientation::Vertical, -1).1);
+        let controls =
+            super::super::osd::controls_bar_height(&self.osd.controls_revealer, &self.settings);
+        apply_video_inset(&self.main_overlay, header, controls);
+        self.subtitle_lift.apply();
     }
 
     /// Where a tool's card goes: at the window's right edge between the bars,
@@ -270,6 +290,7 @@ impl VideoShell {
                 .emit(VideoControlsBarInput::SetEditMode(false));
             return;
         }
+        self.bars_pinned.set(false);
         self.edit.play_until = None;
         self.release_held_end();
         // Its answer would arrive while edit mode is closed and be dropped,
@@ -329,13 +350,13 @@ impl VideoShell {
     }
 
     /// Every change from normal the player shows now, read from mpv.
-    fn player_changes(&self) -> Vec<Adjustment> {
+    pub(in crate::video::ui::video_shell) fn player_changes(&self) -> Vec<Adjustment> {
         self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
             super::super::adjustments::detect(mpv, &self.settings, &self.video_transform)
         })
     }
 
-    fn player_only_sound(&self) -> Vec<String> {
+    pub(in crate::video::ui::video_shell) fn player_only_sound(&self) -> Vec<String> {
         self.mpv.borrow().as_ref().map_or_else(Vec::new, |mpv| {
             super::super::adjustments::player_only_sound(
                 self.settings.noise_strength() > 0.0
@@ -346,7 +367,7 @@ impl VideoShell {
         })
     }
 
-    fn render_profile(&self) -> String {
+    pub(in crate::video::ui::video_shell) fn render_profile(&self) -> String {
         self.settings.get_string(keys::RENDER_PROFILE)
     }
 
@@ -359,7 +380,7 @@ impl VideoShell {
 
     /// The live position, read from mpv rather than the last tick so a mark
     /// lands on the frame shown.
-    fn edit_position(&self) -> f64 {
+    pub(in crate::video::ui::video_shell) fn edit_position(&self) -> f64 {
         self.mpv
             .borrow()
             .as_ref()
@@ -367,7 +388,7 @@ impl VideoShell {
     }
 
     /// The best known length: mpv's, while the cached one is not in yet.
-    fn edit_duration(&self) -> f64 {
+    pub(in crate::video::ui::video_shell) fn edit_duration(&self) -> f64 {
         if self.duration_secs > 0.0 {
             self.duration_secs
         } else {
@@ -382,7 +403,9 @@ impl VideoShell {
     /// being played.
     pub(in crate::video::ui::video_shell) fn feed_edit_position(&mut self, position: f64) {
         if !self.edit.active.get() {
-            self.release_held_end();
+            if !self.bars_pinned.get() {
+                self.release_held_end();
+            }
             return;
         }
         self.edit.bar.set_playhead(position);
@@ -398,7 +421,7 @@ impl VideoShell {
 
     /// Outside edit mode mpv goes on to the next video again. Released on the
     /// last frame it would go there at once, away from the video just edited.
-    fn release_held_end(&self) {
+    pub(in crate::video::ui::video_shell) fn release_held_end(&self) {
         if let Some(mpv) = self.mpv.borrow().as_ref()
             && mpv.holds_at_end()
             && !mpv.eof_reached()
@@ -429,13 +452,15 @@ impl VideoShell {
     }
 
     /// Hand the playing file to Big Video Converter as a job keeping `ranges`
-    /// (all when empty), with every change the player and the tools made.
-    fn hand_video_job(&self, ranges: &[(f64, f64)], sender: &ComponentSender<Self>) {
+    /// (all when empty), made with `adjust`.
+    pub(in crate::video::ui::video_shell) fn hand_video_job(
+        &self,
+        ranges: &[(f64, f64)],
+        adjust: JobAdjust,
+        sender: &ComponentSender<Self>,
+    ) {
         let Some(path) = self.current_local_input() else {
             self.notify(&i18n("Cannot export a network stream"));
-            return;
-        };
-        let Some(mpv) = self.mpv.borrow().clone() else {
             return;
         };
         let size = match std::fs::metadata(&path) {
@@ -449,20 +474,14 @@ impl VideoShell {
         let source = JobSource {
             path,
             size,
-            duration: self.edit.parts.duration(),
+            duration: self.edit_duration(),
         };
         let ranges = ranges
             .iter()
             .map(|&(start, end)| JobRange { start, end })
             .collect();
         let mut job = VideoJob::new(source, ranges);
-        let colors = self.video_transform.source_colors();
-        job.adjust = job_adjust(
-            &self.player_changes(),
-            (colors != "auto").then_some(colors),
-            crate::video::ui::filters::job_shader_effects(&mpv, &self.render_profile()),
-            self.edit.stabilize.get(),
-        );
+        job.adjust = adjust;
         // The answer can come when the converter closes, long after this
         // shell: through the input, nothing of the shell is held until then.
         let input = sender.input_sender().clone();
@@ -773,7 +792,11 @@ fn edge_time(start: f64, end: f64, edge: Edge) -> f64 {
 /// `overlay` by `top`/`bottom` margins so the full frame shows clear of the
 /// pinned edit bars; `(0, 0)` restores edge-to-edge. The OSD bars + welcome /
 /// buffering boxes are left untouched.
-fn apply_video_inset(overlay: &gtk::Overlay, top: i32, bottom: i32) {
+pub(in crate::video::ui::video_shell) fn apply_video_inset(
+    overlay: &gtk::Overlay,
+    top: i32,
+    bottom: i32,
+) {
     for widget in big_gtk_kit::widget_tree::children(overlay) {
         if widget.is::<gtk::GLArea>()
             || widget.is::<gtk::Picture>()

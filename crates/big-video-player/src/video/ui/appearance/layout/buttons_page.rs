@@ -199,7 +199,7 @@ fn build_spec() -> ZoneLayoutSpec {
                 // The controls bar leads its end zone with the Edit button.
                 fixed: vec![FixedControl {
                     placement: ZonePlacement::End,
-                    label: i18n("Edit Video"),
+                    label: i18n("Cut Video"),
                     icon: "edit-cut-symbolic".to_owned(),
                 }],
             }),

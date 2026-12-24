@@ -104,8 +104,16 @@ crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 crates/big-video-player/src/video/ui/video_shell/actions.rs
 crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 crates/big-video-player/src/video/ui/video_shell/component.rs
+crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
+crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
+crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
+crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
+crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
+crates/big-video-player/src/video/ui/video_shell/edit/clock.rs
 crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 crates/big-video-player/src/video/ui/video_shell/edit/header.rs
 crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs

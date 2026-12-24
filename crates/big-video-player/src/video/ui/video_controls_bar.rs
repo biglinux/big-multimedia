@@ -5,7 +5,7 @@
 //!   • center box:
 //!       START  = volume / speed / voice hover popovers (shared builders)
 //!       CENTER = previous · play/pause · next
-//!       END    = edit toggle · subtitle and audio-track popover buttons · TV ·
+//!       END    = cut toggle · subtitle and audio-track popover buttons · TV ·
 //!                fullscreen
 //!
 //! In edit mode the shell's edit bar takes the seek row's place.
@@ -64,6 +64,8 @@ pub struct VideoControlsBarInit {
     pub tv: Rc<big_media_runtime::cast::tv::TvLink>,
     /// The edit bar, shown in place of the seek row in edit mode.
     pub edit_content: gtk::Widget,
+    /// What takes the place of both rows on the cutting screen.
+    pub cut_content: gtk::Widget,
 }
 
 /// Display state pushed into the bar by the shell.
@@ -93,8 +95,10 @@ pub enum VideoControlsBarInput {
     /// Edit mode on or off: the edit bar or the seek row, and the Edit button
     /// pressed or not.
     SetEditMode(bool),
-    /// Give the keyboard focus to the Edit button, where leaving edit mode
-    /// returns a focus it hid.
+    /// The cutting screen on or off: its content, or the seek row and buttons.
+    SetCutting(bool),
+    /// Give the keyboard focus to the Edit button, where leaving edit mode or
+    /// the cutting screen returns a focus it hid.
     FocusEditButton,
     /// Mirror an external mixer volume change (pavucontrol etc.) onto the volume
     /// slider + readout, without pushing the value back to the sound server.
@@ -174,8 +178,12 @@ pub struct VideoControlsBar {
     /// Bottom OSD button-zone handles used by the Appearance dialog's live
     /// layout editor.
     bar_buttons: BarButtons,
-    /// The seek row, or the edit bar in edit mode; hidden without a file.
+    /// The seek row, or the edit bar in edit mode; hidden without a file and
+    /// on the cutting screen.
     top_stack: gtk::Stack,
+    button_row: adw::BreakpointBin,
+    has_media: bool,
+    is_cutting: bool,
     /// Pressed in edit mode; a click asks the shell, which says back.
     edit_button: gtk::ToggleButton,
     /// Set while the shell's answer is shown, so it is not asked again.
@@ -347,7 +355,7 @@ impl Component for VideoControlsBar {
                 syncing.set(true);
                 button.set_active(!button.is_active());
                 syncing.set(false);
-                let _ = button.activate_action("win.edit", None);
+                let _ = button.activate_action("win.cut", None);
             }
         });
         center.set_end_widget(Some(&end_widgets.end_box));
@@ -406,6 +414,7 @@ impl Component for VideoControlsBar {
         }
         big_gtk_kit::breakpoint::add(&responsive, breakpoint);
         root.append(&responsive);
+        root.append(&init.cut_content);
 
         wire_signals(
             &sender,
@@ -420,6 +429,9 @@ impl Component for VideoControlsBar {
 
         let model = Self {
             top_stack,
+            button_row: responsive,
+            has_media: false,
+            is_cutting: false,
             edit_button: end_widgets.edit_button,
             edit_button_syncing,
             position_label,
@@ -452,7 +464,14 @@ impl Component for VideoControlsBar {
 
     fn update(&mut self, message: Self::Input, _sender: ComponentSender<Self>, _root: &Self::Root) {
         match message {
-            VideoControlsBarInput::SetHasMedia(on) => self.top_stack.set_visible(on),
+            VideoControlsBarInput::SetHasMedia(on) => {
+                self.has_media = on;
+                self.show_rows();
+            }
+            VideoControlsBarInput::SetCutting(on) => {
+                self.is_cutting = on;
+                self.show_rows();
+            }
             VideoControlsBarInput::SetPaused(paused) => {
                 set_play_pause(&self.play_button, paused, &i18n("Play"), &i18n("Pause"));
             }
@@ -572,6 +591,12 @@ impl VideoControlsBar {
             self.subtitle_menu_popover.clone(),
             self.audio_track_menu_popover.clone(),
         ]
+    }
+
+    fn show_rows(&self) {
+        self.top_stack
+            .set_visible(self.has_media && !self.is_cutting);
+        self.button_row.set_visible(!self.is_cutting);
     }
 
     /// The Edit button, which edit mode's buttons fly out of.

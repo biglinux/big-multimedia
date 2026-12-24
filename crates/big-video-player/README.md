@@ -103,7 +103,8 @@ big-video-player [--new-window] [--maximized] [FILE|URI...]
 - `src/video/app.rs`: the `adw::Application` subclass (actions, accelerators,
   file-open broker).
 - `src/video/ui/video_shell/`: the root Relm4 component that owns the mpv
-  backend, the render surface, MPRIS and edit mode (`edit/`).
+  backend, the render surface, MPRIS, the cutting screen (`cutting/`) and edit
+  mode (`edit/`).
 - `src/video/ui/`: controls bar, browser sidebar, preferences, appearance,
   filters, IPTV and cast components.
 - `application-assets/resources/`: GResource CSS.

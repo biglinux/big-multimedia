@@ -163,6 +163,71 @@ part-strip.remove .cut-number,
   box-shadow: inset 4px 0 var(--destructive-bg-color);
 }
 
+/* The cutting screen's tray. The strips draw their playhead and the line the
+   cut falls on in their text color. */
+.cut-tray {
+  padding: 8px 10px 4px;
+}
+.cut-tray button {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 999px;
+}
+.cut-tray button.circular {
+  min-width: 36px;
+  min-height: 36px;
+}
+.cut-tray button.mark-button {
+  min-width: 116px;
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background-color: var(--window-fg-color);
+  color: var(--window-bg-color);
+}
+.cut-tray button.mark-button:hover {
+  background-color: alpha(var(--window-fg-color), 0.88);
+}
+.cut-tray button.cut-play {
+  min-width: 44px;
+  min-height: 44px;
+}
+reel,
+closer {
+  color: var(--accent-bg-color);
+}
+reel:focus-visible,
+closer:focus-visible,
+reel > edge:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+reel > edge {
+  color: var(--window-fg-color);
+}
+reel > edge.held {
+  color: var(--accent-bg-color);
+}
+.part-number {
+  min-width: 16px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: var(--window-fg-color);
+  color: var(--window-bg-color);
+}
+.part-number.chosen {
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+}
+.cut-says {
+  padding: 12px;
+  border-radius: 12px;
+  background-color: var(--card-bg-color);
+}
+.cut-says.cannot-copy {
+  background-color: alpha(var(--warning-bg-color), 0.2);
+}
+
 /* Sidebar resizable drag handle */
 .sidebar-drag-handle {
   background: alpha(@borders, 0.3);

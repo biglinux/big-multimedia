@@ -74,6 +74,14 @@ impl Component for VideoShell {
         };
         let mut edit = super::edit::EditMode::new(Rc::clone(&edit_act), super::panel::PAGE_WIDTH);
 
+        let cut_act: Rc<dyn Fn(super::cutting::CutAction)> = {
+            let input = sender.input_sender().clone();
+            Rc::new(move |action| {
+                let _ = input.send(VideoShellInput::Cut(action));
+            })
+        };
+        let mut cut = super::cutting::CutMode::new(cut_act);
+
         // OSD controls bar (app-local).
         // Connected on first use (the TV page), never merely by starting.
         let tv = big_media_runtime::cast::tv::TvLink::new();
@@ -84,6 +92,7 @@ impl Component for VideoShell {
                 mpv: mpv.clone(),
                 tv: tv.clone(),
                 edit_content: edit.bar_widget(),
+                cut_content: cut.tray_widget(),
             })
             .forward(sender.input_sender(), VideoShellInput::Controls);
 
@@ -431,7 +440,7 @@ impl Component for VideoShell {
         // `OSD_HIDE_DELAY_MS` without it, wherever the pointer rests. The welcome
         // screen is up at init, so the OSD never auto-hides until the first file
         // loads.
-        let editing = edit.active.clone();
+        let bars_pinned = Rc::<Cell<bool>>::default();
         // The TV menu too: its popover taking the focus is not the window
         // losing it, and the header must not fold away from under it.
         let header_popovers: Vec<gtk::Popover> = vec![open_menu_popover]
@@ -451,7 +460,7 @@ impl Component for VideoShell {
             controls.model().menu_popovers().into(),
             controls.model().hover_popovers().to_vec(),
             !opening_files,
-            editing.clone(),
+            bars_pinned.clone(),
         );
         super::menus::wire_menu_dismissal(&root, &menu_popovers);
         // The volume and voice set there are left out of a saved video, which
@@ -477,7 +486,7 @@ impl Component for VideoShell {
             chrome.bottom_revealer(),
             &mpv,
             &settings,
-            &editing,
+            &bars_pinned,
         );
         // The settings panel sits over the video, clear of header and controls,
         // which stay shown while it is open.
@@ -504,16 +513,13 @@ impl Component for VideoShell {
             &osd,
             &settings,
         );
-        edit.install(
-            &main_overlay,
-            chrome.header(),
-            vec![
-                osd_buttons.header_start.clone().upcast(),
-                osd_buttons.header_end.clone().upcast(),
-                pills.upcast(),
-            ],
-            &edit_act,
-        );
+        let player_header: Vec<gtk::Widget> = vec![
+            osd_buttons.header_start.clone().upcast(),
+            osd_buttons.header_end.clone().upcast(),
+            pills.upcast(),
+        ];
+        cut.install(&main_overlay, chrome.header(), player_header.clone());
+        edit.install(&main_overlay, chrome.header(), player_header, &edit_act);
         for revealer in [&panel.revealer, &playlist_panel.revealer] {
             // The fade starts from a panel's closing, as from a menu's.
             revealer.connect_reveal_child_notify({
@@ -537,7 +543,7 @@ impl Component for VideoShell {
         // the window (when not fullscreen).
         wire_video_input(&root, &main_overlay, &osd_areas, &sender);
         // Window-level keyboard shortcuts (space/seek/volume/fullscreen/…).
-        // Edit-mode keys (I, O, Esc) ride along: they act only in edit mode,
+        // The keys of edit mode and of the cutting screen act only there,
         // so they never shadow the normal bindings outside it.
         super::keyboard::wire_keyboard_shortcuts(
             &root,
@@ -545,7 +551,10 @@ impl Component for VideoShell {
             &tv,
             &settings,
             &sender,
-            editing,
+            super::keyboard::MarkingModes {
+                editing: edit.active.clone(),
+                cutting: cut.active.clone(),
+            },
             &menu_popovers,
             &osd_areas,
         );
@@ -726,6 +735,8 @@ impl Component for VideoShell {
                 speech_steps: crate::video::ui::track_options::SpeechSteps::default(),
                 _shell_input: shell_input,
                 edit,
+                cut,
+                bars_pinned,
                 mpris,
                 mpris_state,
                 mpris_tv,
@@ -767,6 +778,7 @@ impl Component for VideoShell {
             VideoShellInput::Controls(out) => self.on_controls(out, window_ref),
             VideoShellInput::Playlist(out) => self.on_playlist(out, &sender),
             VideoShellInput::Edit(action) => self.on_edit(action, window_ref, &sender),
+            VideoShellInput::Cut(action) => self.on_cut(action, window_ref, &sender),
             VideoShellInput::Iptv(out) => self.on_iptv(out),
             VideoShellInput::ShowIptvBrowser => {
                 if let Some(root) = window_ref {

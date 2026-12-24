@@ -50,6 +50,7 @@ const DRAG_THRESHOLD: f64 = 8.0;
 mod actions;
 mod adjustments;
 mod component;
+mod cutting;
 mod dialogs;
 mod edit;
 mod export;
@@ -184,6 +185,12 @@ pub struct VideoShell {
     _shell_input: big_media_runtime::app::ShellInputRegistration<relm4::Sender<VideoShellInput>>,
     /// Edit mode: the marked parts, the edit bar, tools and header.
     edit: edit::EditMode,
+    /// The cutting screen: the marks, the tray in the controls' place and
+    /// the new video being saved.
+    cut: cutting::CutMode,
+    /// Set in edit mode and on the cutting screen: the header and the
+    /// controls stay, with the video between them.
+    bars_pinned: Rc<Cell<bool>>,
     /// MPRIS2 service, inactive without a session bus.
     mpris: big_media_app::mpris::Mpris,
     /// Snapshot the MPRIS service polls, mirrored from mpv events.

@@ -1,0 +1,281 @@
+//! What saving the marked video offers and says. No GTK.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use big_media_components::text::decimal_text;
+use big_media_convert::{Cancel, Cut, LeftOut, Obstacle, VideoCut};
+use big_media_runtime::converter_handoff::{JobAdjust, JobEffect};
+use big_os_kit::settings::{UserDir, home_dir, user_dir};
+use gio::prelude::*;
+
+use super::super::adjustments::Adjustment;
+use super::super::edit::parts::PartsMode;
+use super::super::edit::save_plan::{ChangedPart, changed_part, job_adjust};
+use crate::i18n::i18n;
+
+/// A saving under way or just over.
+#[derive(Clone, Debug)]
+pub(super) enum Saving {
+    Writing {
+        name: String,
+        fraction: f64,
+        cancel: Arc<Cancel>,
+    },
+    Saved(PathBuf),
+    Failed(String),
+}
+
+/// One change from normal the player shows and a new file can have.
+#[derive(Clone, Debug)]
+pub enum Change {
+    Shown(Adjustment),
+    SmoothGradients(JobEffect),
+    Sharpness(JobEffect),
+}
+
+impl Change {
+    pub(super) fn label(&self) -> String {
+        match self {
+            Self::Shown(adjustment) => adjustment.label(),
+            Self::SmoothGradients(_) => i18n("Smooth Gradients"),
+            Self::Sharpness(_) => i18n("Sharpness"),
+        }
+    }
+
+    /// What of the video it changes.
+    pub(super) fn part(&self) -> String {
+        match self {
+            Self::Shown(adjustment) if changed_part(adjustment) == Some(ChangedPart::Sound) => {
+                i18n("Sound")
+            }
+            _ => i18n("Picture"),
+        }
+    }
+}
+
+/// The changes among `shown` and the GPU `effects` that a new file takes.
+pub(super) fn takeable(
+    shown: Vec<Adjustment>,
+    (smooth_gradients, sharpness): (Option<JobEffect>, Option<JobEffect>),
+) -> Vec<Change> {
+    shown
+        .into_iter()
+        .filter(|adjustment| changed_part(adjustment).is_some())
+        .map(Change::Shown)
+        .chain(smooth_gradients.map(Change::SmoothGradients))
+        .chain(sharpness.map(Change::Sharpness))
+        .collect()
+}
+
+/// `changes` as the converter takes them; `source_colors` is how the player
+/// reads the colors, sent only when that is among them.
+pub(super) fn adjust_for(changes: Vec<Change>, source_colors: &str) -> JobAdjust {
+    let mut shown = Vec::new();
+    let mut effects = (None, None);
+    for change in changes {
+        match change {
+            Change::Shown(adjustment) => shown.push(adjustment),
+            Change::SmoothGradients(effect) => effects.0 = Some(effect),
+            Change::Sharpness(effect) => effects.1 = Some(effect),
+        }
+    }
+    let is_recolored = shown
+        .iter()
+        .any(|adjustment| matches!(adjustment, Adjustment::SourceColors(_)));
+    job_adjust(
+        &shown,
+        is_recolored.then_some(source_colors),
+        effects,
+        false,
+    )
+}
+
+/// Seconds of picture made again that still take a moment.
+const MOMENT: f64 = 30.0;
+
+/// How the new file comes to be, as a title and a line.
+pub(super) fn copying_words(cut: &VideoCut, at_key_frames: bool) -> (String, String) {
+    if at_key_frames {
+        return (
+            i18n("An exact copy, ready in a moment"),
+            i18n("Nothing is made again: picture and sound are the original's."),
+        );
+    }
+    let again = cut.encoded_seconds();
+    if again > MOMENT {
+        return (
+            i18n("Keeps the original quality, but takes longer"),
+            i18n("{length} of the picture has to be made again; the rest is copied.").replace(
+                "{length}",
+                &big_media_components::time::playback_time(again.round()),
+            ),
+        );
+    }
+    let line = if again > 0.0 {
+        i18n("Only an instant beside each cut is made again; the rest is copied.")
+    } else {
+        i18n("Nothing is made again: picture and sound are the original's.")
+    };
+    (i18n("Keeps the original quality, ready in a moment"), line)
+}
+
+/// Why the file cannot be copied in parts.
+pub(super) fn obstacle_words(obstacle: Obstacle) -> String {
+    match obstacle {
+        Obstacle::Picture => i18n("The format of its picture does not let its parts be copied."),
+        Obstacle::Sound => i18n("The format of its sound does not let its parts be copied."),
+        Obstacle::Interlaced => i18n("Its picture is interlaced, as in old TV recordings."),
+        Obstacle::DolbyVision => i18n("Its picture is Dolby Vision, which a cut would lose."),
+        Obstacle::KeyFrames => i18n("Its picture has no safe place to be cut at."),
+    }
+}
+
+pub(super) fn left_out_name(left_out: LeftOut) -> String {
+    match left_out {
+        LeftOut::Subtitles => i18n("subtitles"),
+        LeftOut::Chapters => i18n("chapters"),
+        LeftOut::Other => i18n("attached files"),
+    }
+}
+
+/// How far the `real` parts, at key frames, reach beyond the ones `kept`, up
+/// to the next one: a line for each that moved.
+pub(super) fn shifts(kept: &[Cut], real: &[Cut], mode: PartsMode) -> Vec<String> {
+    /// What the tenths shown would write as nothing.
+    const LEAST: f64 = 0.05;
+    let name = match mode {
+        PartsMode::Keep => i18n("Part {number}: {changes}"),
+        PartsMode::Remove => i18n("Piece {number}: {changes}"),
+    };
+    let numbered = kept.iter().zip(1_usize..);
+    let moved = numbered.filter_map(|(part, number)| {
+        let real = real
+            .iter()
+            .find(|real| real.start <= part.start + LEAST && part.stop <= real.stop + LEAST)?;
+        let seconds = |by: f64| decimal_text(by, 1);
+        let neighbor = |index: Option<usize>| index.and_then(|index| kept.get(index));
+        let least = neighbor(number.checked_sub(2)).map_or(0.0, |before| before.stop);
+        let most = neighbor(Some(number)).map_or(f64::INFINITY, |after| after.start);
+        let before = part.start - real.start.max(least);
+        let after = real.stop.min(most) - part.stop;
+        let start = (before > LEAST)
+            .then(|| i18n("begins {seconds} s earlier").replace("{seconds}", &seconds(before)));
+        let end = (after > LEAST)
+            .then(|| i18n("ends {seconds} s later").replace("{seconds}", &seconds(after)));
+        let changes: Vec<String> = start.into_iter().chain(end).collect();
+        (!changes.is_empty()).then(|| {
+            name.replace("{number}", &number.to_string())
+                .replace("{changes}", &changes.join(", "))
+        })
+    });
+    moved.collect()
+}
+
+/// The name offered for what is cut from the video at `path`.
+pub(super) fn offered_name(path: &Path) -> String {
+    let name = path.file_stem().unwrap_or_default().to_string_lossy();
+    i18n("{name} (cut)").replace("{name}", &name)
+}
+
+/// Longest name taken, in bytes: a file system's 255 less an extension and the
+/// number a taken name gets.
+const MOST_NAME_BYTES: usize = 240;
+
+/// `name` as a file can have it, `None` when none can.
+pub(super) fn file_name(name: &str) -> Option<&str> {
+    let name = name.trim();
+    let is_fit = !name.is_empty()
+        && !name.starts_with('.')
+        && !name.contains(['/', '\0'])
+        && name.len() <= MOST_NAME_BYTES;
+    is_fit.then_some(name)
+}
+
+/// The folder of the video at `source` when files can be made there, else the
+/// person's folder of videos.
+pub(super) fn folder_for(source: &Path) -> PathBuf {
+    let beside = source.parent().filter(|folder| can_write(folder));
+    beside
+        .map(Path::to_path_buf)
+        .or_else(|| user_dir(UserDir::Videos))
+        .or_else(home_dir)
+        .unwrap_or_else(|| PathBuf::from("/"))
+}
+
+fn can_write(folder: &Path) -> bool {
+    let asked = gio::FILE_ATTRIBUTE_ACCESS_CAN_WRITE;
+    gio::File::for_path(folder)
+        .query_info(asked, gio::FileQueryInfoFlags::NONE, gio::Cancellable::NONE)
+        .is_ok_and(|info| info.boolean(asked))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cut(start: f64, stop: f64) -> Cut {
+        Cut { start, stop }
+    }
+
+    #[test]
+    fn key_frames_say_how_far_each_part_moves() {
+        let kept = [cut(10.0, 20.0), cut(30.0, 40.0), cut(41.0, 50.0)];
+        // The last two met and became one.
+        let real = [cut(8.2, 20.0), cut(29.0, 50.5)];
+        assert_eq!(
+            shifts(&kept, &real, PartsMode::Keep),
+            [
+                "Part 1: begins 1.8 s earlier",
+                "Part 2: begins 1.0 s earlier, ends 1.0 s later",
+                "Part 3: begins 1.0 s earlier, ends 0.5 s later",
+            ]
+        );
+        assert_eq!(
+            shifts(&kept, &kept, PartsMode::Remove),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn names_a_file_cannot_have_are_refused() {
+        assert_eq!(file_name("  Beach (cut) "), Some("Beach (cut)"));
+        for name in ["", "  ", "a/b", ".hidden", "..", "a\0b"] {
+            assert_eq!(file_name(name), None, "{name:?}");
+        }
+        assert_eq!(file_name(&"a".repeat(240)).map(str::len), Some(240));
+        assert_eq!(file_name(&"a".repeat(241)), None);
+        assert_eq!(offered_name(Path::new("/v/Beach.2.mp4")), "Beach.2 (cut)");
+    }
+
+    #[test]
+    fn a_folder_that_takes_no_file_is_not_offered() {
+        let folder = tempfile::tempdir().unwrap();
+        assert_eq!(folder_for(&folder.path().join("a.mp4")), folder.path());
+        assert_ne!(folder_for(Path::new("/proc/a.mp4")), Path::new("/proc"));
+    }
+
+    /// Only what the person left checked reaches the converter.
+    #[test]
+    fn the_converter_gets_the_changes_chosen() {
+        let shown = vec![
+            Adjustment::SourceColors(1),
+            Adjustment::Rotation(90),
+            Adjustment::Speed(1.5),
+            Adjustment::AudioDelay(0.25),
+        ];
+        let sharpness = JobEffect {
+            id: "sharpness",
+            level: Some(50.0),
+        };
+        let mut changes = takeable(shown, (None, Some(sharpness)));
+        let parts: Vec<String> = changes.iter().map(Change::part).collect();
+        assert_eq!(parts, ["Picture", "Picture", "Sound", "Picture"]);
+        changes.remove(0);
+        let adjust = serde_json::to_value(adjust_for(changes, "pq")).unwrap();
+        assert_eq!(adjust["rotation"], 90);
+        assert_eq!(adjust["audio_delay"], 0.25);
+        assert_eq!(adjust["effects"][0]["id"], "sharpness");
+        assert_eq!(adjust.get("source_colors"), None);
+    }
+}

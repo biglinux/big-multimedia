@@ -34,11 +34,11 @@ impl VideoShell {
                         self.follow_ending(&mpv);
                         self.playing = !mpv.is_paused();
                         self.sync_screen_inhibit(root);
-                        self.controls
-                            .emit(VideoControlsBarInput::SetPaused(mpv.is_paused()));
+                        self.show_paused(mpv.is_paused());
                     }
                 }
                 self.feed_edit_position(pos);
+                self.feed_cut_position(pos);
                 self.shuffle_when_listed();
                 // The playlist's end time moves with the minutes, not frames.
                 let second = pos as i64;
@@ -57,6 +57,7 @@ impl VideoShell {
                 self.controls
                     .emit(VideoControlsBarInput::SetDurationSecs(dur));
                 self.feed_edit_duration(dur);
+                self.feed_cut_duration(dur);
             }
             PlayerEvent::PauseChanged(paused) => {
                 self.playing = !paused;
@@ -67,8 +68,7 @@ impl VideoShell {
                 self.refresh_speech_steps();
                 self.sync_screen_inhibit(root);
                 if !tv {
-                    self.controls
-                        .emit(VideoControlsBarInput::SetPaused(paused || self.ended));
+                    self.show_paused(paused || self.ended);
                 }
                 // The controls stay shown while paused; resuming re-arms the
                 // auto-hide.
@@ -79,6 +79,7 @@ impl VideoShell {
                 self.set_opening(false);
                 self.settle_renamed_entries();
                 self.show_edited_file();
+                self.show_cut_file();
                 if let Some(mpv) = self.mpv.borrow().as_ref() {
                     self.follow_ending(mpv);
                     self.video_transform.reset_for_new_file(mpv);
@@ -86,8 +87,7 @@ impl VideoShell {
                     // the next file without a pause change to report it.
                     self.playing = !mpv.is_paused();
                     if std::mem::take(&mut self.ended) && !tv {
-                        self.controls
-                            .emit(VideoControlsBarInput::SetPaused(mpv.is_paused()));
+                        self.show_paused(mpv.is_paused());
                     }
                     // A live stream never reports a duration: without this the
                     // previous file's length stayed, and seeks used it.
@@ -106,6 +106,7 @@ impl VideoShell {
                         .emit(VideoControlsBarInput::SetDurationSecs(duration));
                 }
                 self.feed_edit_duration(self.duration_secs);
+                self.feed_cut_duration(self.duration_secs);
                 self.hdr_hint.set_visible(false);
                 self.refresh_panel_of_file();
                 self.sync_screen_inhibit(root);
@@ -172,6 +173,9 @@ impl VideoShell {
                 self.controls
                     .emit(VideoControlsBarInput::SetChapters(chapters));
             }
+            PlayerEvent::Seeked(position) => {
+                self.cut_seek_landed(position);
+            }
             PlayerEvent::RateChanged(_) => {
                 super::send_to_shell(VideoShellInput::SpeedChanged);
             }
@@ -225,6 +229,7 @@ impl VideoShell {
                     if self.edit.active.get() {
                         self.leave_edit();
                     }
+                    self.leave_cut();
                     self.reveal_pending_welcome();
                     if let Some(root) = root {
                         root.set_title(Some(&i18n("Big Video Player")));
@@ -242,8 +247,11 @@ impl VideoShell {
                     .borrow()
                     .as_ref()
                     .is_some_and(|mpv| mpv.eof_reached());
-                if self.ended && !tv {
-                    self.controls.emit(VideoControlsBarInput::SetPaused(true));
+                if self.ended {
+                    self.end_cut_playback();
+                    if !tv {
+                        self.show_paused(true);
+                    }
                 }
                 match reason {
                     EndReason::Error => {
@@ -620,6 +628,12 @@ impl VideoShell {
         }
     }
 
+    /// Show Play or Pause on whichever play button is on screen.
+    fn show_paused(&self, paused: bool) {
+        self.controls.emit(VideoControlsBarInput::SetPaused(paused));
+        self.cut.set_paused(paused);
+    }
+
     /// Tell the person something, in the row above the content.
     pub(crate) fn notify(&self, message: &str) {
         self.notice.show(message);
@@ -905,6 +919,7 @@ impl VideoShell {
                 if index as i64 == playing {
                     self.stored_urls.rename_playing(from, to.clone());
                     self.edit.follow_rename(from, to);
+                    self.cut.follow_rename(from, to);
                     self.controls
                         .emit(VideoControlsBarInput::SetCurrentFile(Some(to.clone())));
                     self.playlist

@@ -11,14 +11,14 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 mod bar;
-mod clock;
+pub(super) mod clock;
 mod cuts_page;
 mod fly_in;
 mod header;
-mod parts;
+pub(super) mod parts;
 mod save_dialog;
-mod save_plan;
-mod shell;
+pub(super) mod save_plan;
+pub(super) mod shell;
 mod silences;
 mod strip;
 mod tool_pages;
@@ -107,7 +107,7 @@ pub enum EditAction {
 
 /// The edit-mode state and widgets the shell owns.
 pub(super) struct EditMode {
-    /// Shared with the OSD, which stays shown, and the edit keys.
+    /// Shared with the edit keys.
     pub(super) active: Rc<Cell<bool>>,
     /// How edit mode's widgets report to the shell.
     act: Rc<dyn Fn(EditAction)>,
@@ -216,6 +216,15 @@ impl EditMode {
     pub(super) fn follow_rename(&mut self, from: &str, to: &str) {
         if self.file.as_deref() == Some(from) {
             self.file = Some(to.to_owned());
+        }
+    }
+
+    /// Start from the parts marked on the cutting screen, unless this video
+    /// already has some here.
+    pub(super) fn take_marks(&mut self, parts: &parts::Parts, mode: PartsMode) {
+        if self.parts.list().is_empty() && self.parts.pending().is_none() {
+            self.parts = parts.clone();
+            self.mode = mode;
         }
     }
 

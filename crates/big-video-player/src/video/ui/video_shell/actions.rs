@@ -68,6 +68,9 @@ pub(super) fn install_window_actions(
         ("edit", || {
             VideoShellInput::Edit(super::edit::EditAction::Toggle)
         }),
+        ("cut", || {
+            VideoShellInput::Cut(super::cutting::CutAction::Toggle)
+        }),
     ];
     for (name, message) in pairs {
         let sender = sender.clone();
