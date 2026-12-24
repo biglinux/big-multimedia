@@ -15,13 +15,16 @@ mod job;
 mod media;
 mod originals;
 mod output;
+mod peaks;
 mod process;
 mod render;
 
 pub use batch::{Converted, Original, Outcome, Progress, run};
 pub use error::Error;
+pub use filters::{PREVIEW_VOLUME, preview_filters};
 pub use job::{
     BITRATES, Channels, CutUse, Cuts, Effects, Entry, Format, Job, Noise, Originals, Output, Track,
 };
-pub use media::{AudioTrack, Cut, audio_tracks, parse_segments};
+pub use media::{AudioTrack, Cut, audio_tracks, between, parse_segments};
+pub use peaks::{Peaks, peaks};
 pub use process::Cancel;

@@ -191,7 +191,7 @@ pub(super) fn build_start_box(
                 }
             }
         });
-    let voice_popover = build_voice_popover(
+    let (voice_popover, _) = build_voice_popover(
         &voice_box,
         &voice_button,
         initial_noise_reduction_percent,

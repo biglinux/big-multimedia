@@ -143,13 +143,10 @@ pub(crate) fn placed(
     Ok(placed)
 }
 
-/// What no part of `cuts`, in order, covers.
-pub(crate) fn rest(cuts: &[Cut], media: &Media, stream: &Stream) -> Result<Vec<Cut>> {
-    let end = media.end(stream).ok_or_else(|| {
-        Error::new(i18n(
-            "The length of this file is unknown, so marked segments cannot be removed. Keep them instead.",
-        ))
-    })?;
+/// What no part of `cuts`, in the order of the source, covers of a source that
+/// ends at the second `end`.
+#[must_use]
+pub fn between(cuts: &[Cut], end: f64) -> Vec<Cut> {
     let mut rest = Vec::with_capacity(cuts.len() + 1);
     let mut from = 0.0_f64;
     let ending = Cut {
@@ -157,16 +154,29 @@ pub(crate) fn rest(cuts: &[Cut], media: &Media, stream: &Stream) -> Result<Vec<C
         stop: end,
     };
     for cut in cuts.iter().copied().chain([ending]) {
-        let kept = Cut {
-            start: from,
-            stop: cut.start,
-        };
-        let (first, after) = kept.samples(stream.rate);
-        if after > first {
-            rest.push(kept);
+        if cut.start > from {
+            rest.push(Cut {
+                start: from,
+                stop: cut.start,
+            });
         }
         from = from.max(cut.stop);
     }
+    rest
+}
+
+/// What [`between`] leaves of `media`, if anything.
+pub(crate) fn rest(cuts: &[Cut], media: &Media, stream: &Stream) -> Result<Vec<Cut>> {
+    let end = media.end(stream).ok_or_else(|| {
+        Error::new(i18n(
+            "The length of this file is unknown, so marked segments cannot be removed. Keep them instead.",
+        ))
+    })?;
+    let mut rest = between(cuts, end);
+    rest.retain(|kept| {
+        let (first, after) = kept.samples(stream.rate);
+        after > first
+    });
     if rest.is_empty() {
         return Err(Error::new(i18n("The whole file is marked for removal.")));
     }

@@ -193,6 +193,24 @@ pub(super) fn apply_audio_only_options(init: &MpvInitializer) -> Result<(), MpvE
     Ok(())
 }
 
+/// A player of files a program is about to convert: it keeps no position, opens
+/// nothing a file names and holds little of it in memory.
+pub(super) fn apply_preview_options(init: &MpvInitializer) -> Result<(), MpvError> {
+    apply_audio_only_options(init)?;
+    init.set_option("config", "no")?;
+    init.set_option("keep-open", "no")?;
+    init.set_option("ytdl", "no")?;
+    init.set_option("resume-playback", "no")?;
+    init.set_option("access-references", "no")?;
+    // An HLS playlist under the name of a song would reach the network.
+    init.set_option("demuxer-lavf-o", "protocol_whitelist=file")?;
+    init.set_option("audio-file-auto", "no")?;
+    init.set_option("replaygain", "no")?;
+    let profile = crate::player::mpv_backend::types::AudioCacheProfile::Podcast;
+    init.set_option("demuxer-max-bytes", profile.forward_bytes())?;
+    init.set_option("demuxer-max-back-bytes", profile.back_bytes())
+}
+
 /// What mpv restores per file. Filters, speed, volume and picture settings
 /// belong to the apps' own settings: restored behind their back, the UI
 /// would disagree with what mpv plays.

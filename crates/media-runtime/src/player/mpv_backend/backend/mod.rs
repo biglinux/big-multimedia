@@ -21,8 +21,8 @@ use std::time::Duration;
 use super::{EndReason, PlayerEvent, TrackMetadata};
 use init_options::{
     AUDIO_WATCH_LATER_OPTIONS, VIDEO_WATCH_LATER_OPTIONS, apply_audio_only_options,
-    apply_audio_output, apply_custom_options, apply_playback_options, apply_video_options,
-    apply_watch_later, parse_custom_options,
+    apply_audio_output, apply_custom_options, apply_playback_options, apply_preview_options,
+    apply_video_options, apply_watch_later, parse_custom_options,
 };
 
 /// Last-seen property values of the event loop, plus events produced while
@@ -208,6 +208,29 @@ impl MpvBackend {
             sender,
             "mpv-audio-events",
             "MpvBackend initialized (audio-only)",
+            true,
+        ))
+    }
+
+    /// Create an audio engine to hear files before they are converted. `heard`
+    /// gets its events on the calling thread, which runs the main loop.
+    ///
+    /// # Errors
+    ///
+    /// mpv cannot be created or refuses an option.
+    pub fn new_preview(heard: impl Fn(PlayerEvent) + 'static) -> Result<Self, MpvError> {
+        let mpv = MpvClient::with_initializer(apply_preview_options)?;
+        let (sender, events) = async_channel::bounded(64);
+        gtk::glib::spawn_future_local(async move {
+            while let Ok(event) = events.recv().await {
+                heard(event);
+            }
+        });
+        Ok(Self::finish_mpv_init(
+            mpv,
+            sender,
+            "mpv-preview",
+            "MpvBackend initialized (preview)",
             true,
         ))
     }

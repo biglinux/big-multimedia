@@ -213,7 +213,7 @@ pub fn set_volume_maximum(scale: &gtk::Scale, maximum_volume_percent: f64) {
 /// The mouse wheel over a control moves its slider a `step` a notch, up for
 /// more, without opening anything: the slider in the popover already takes
 /// the wheel, the control it hangs from did not.
-fn scroll_moves(parent: &gtk::Box, scale: &gtk::Scale, step: f64) {
+pub fn scroll_moves(parent: &gtk::Box, scale: &gtk::Scale, step: f64) {
     // Discrete: a touchpad's stream of small deltas adds up to whole notches.
     let scroll = gtk::EventControllerScroll::new(
         gtk::EventControllerScrollFlags::VERTICAL | gtk::EventControllerScrollFlags::DISCRETE,
@@ -286,14 +286,15 @@ pub fn build_speed_popover(
 /// Layout: title → vertical slider → value label → `settings`. The trough and
 /// the value label follow the slider; `parent`, the box of `voice_button` and
 /// its word, stands out in the accent color while the voice is on.
-/// `on_value_changed` gets the 0–100 pct.
+/// `on_value_changed` gets the 0–100 pct, also for a value set on the slider
+/// returned.
 pub fn build_voice_popover(
     parent: &gtk::Box,
     voice_button: &gtk::Button,
     initial_strength_percent: f64,
     on_value_changed: impl Fn(f64) + 'static,
     settings: &impl IsA<gtk::Widget>,
-) -> gtk::Popover {
+) -> (gtk::Popover, gtk::Scale) {
     let voice_spec = voice_popover_spec(initial_strength_percent);
     let (popover, column) =
         build_vertical_popover_shell(parent, &voice_spec.title, voice_spec.shell_spacing);
@@ -381,7 +382,7 @@ pub fn build_voice_popover(
     // Click: cycle presets if visible, else show popover.
     {
         let voice_popover = popover.clone();
-        let voice_scale = scale;
+        let voice_scale = scale.clone();
         voice_button.connect_clicked(move |_| {
             if voice_popover.is_visible() {
                 let current_voice_strength = voice_scale.value();
@@ -394,7 +395,7 @@ pub fn build_voice_popover(
         });
     }
 
-    popover
+    (popover, scale)
 }
 
 fn volume_scale_popover_spec(

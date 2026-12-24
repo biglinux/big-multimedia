@@ -58,6 +58,8 @@ pub mod playlist_order;
 /// libadwaita preference-row builders for player/converter settings.
 pub mod preference_rows;
 /// Full-window media surface, chrome, OSD layering, and immersion policy.
+pub mod seek_bar;
+
 pub mod surface;
 /// Process-local translation hook used by widgets in this crate.
 pub mod text;

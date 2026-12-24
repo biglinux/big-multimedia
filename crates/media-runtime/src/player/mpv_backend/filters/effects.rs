@@ -19,26 +19,34 @@ impl MpvBackend {
     /// the caller must also rebuild the chain once the slider settles.
     /// Returns `false` when no denoiser took the command.
     pub fn set_noise_strength(&self, model: NoiseModel, strength: f64) -> bool {
-        if !self.has_af.load(Ordering::Relaxed) {
-            return false;
-        }
-        let value = model.attenuation_control(strength);
-        self.with_mpv(|mpv| {
-            mpv.command(
-                "af-command",
-                &[AUDIO_FILTER_LABEL, "c0", &value, LADSPA_FILTER_NAME],
-            )
-            .is_ok()
-        })
+        self.command_audio_filter(
+            LADSPA_FILTER_NAME,
+            "c0",
+            &model.attenuation_control(strength),
+        )
+    }
+
+    /// Send `command` to the running filters named `filter`; `false` when none
+    /// took it. As with [`Self::set_noise_strength`], the next seek forgets it.
+    pub fn command_audio_filter(&self, filter: &str, command: &str, value: &str) -> bool {
+        self.has_af.load(Ordering::Relaxed)
+            && self.with_mpv(|mpv| {
+                mpv.command("af-command", &[AUDIO_FILTER_LABEL, command, value, filter])
+                    .is_ok()
+            })
     }
 
     pub fn apply_audio_effects(&self, fx: &AudioEffects) {
-        let filters = build_audio_filter_chain(fx);
+        self.set_audio_filters(&build_audio_filter_chain(fx));
+    }
 
+    /// Play through `filters`, FFmpeg's audio filters in order; none plays the
+    /// sound as it is.
+    pub fn set_audio_filters(&self, filters: &[String]) {
         self.with_mpv(|mpv| {
             if filters.is_empty() {
                 if self.has_af.swap(false, Ordering::Relaxed) {
-                    debug!("apply_audio_effects: af=\"\" (clearing previous filters)");
+                    debug!("audio filters cleared");
                     mpv.set_property_logged("af", String::new());
                     let _ = mpv.command("ao-reload", &[]);
                 }
@@ -49,7 +57,7 @@ impl MpvBackend {
                 // live commands.
                 let graph = filters.join(",");
                 let chain = format!("@{AUDIO_FILTER_LABEL}:lavfi=graph=%{}%{graph}", graph.len());
-                debug!("apply_audio_effects: af=\"{chain}\"");
+                debug!("audio filters: af=\"{chain}\"");
                 mpv.set_property_logged("af", chain);
             }
         });

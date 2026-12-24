@@ -20,8 +20,9 @@ const READ_CHUNK: usize = 64 * 1024;
 /// A child that gets no further for this long is stuck, on a network folder
 /// that went away for one. Nothing limits a conversion that advances.
 const STALL_LIMIT: Duration = Duration::from_mins(10);
-/// Below the programs the person is using.
-const CHILD_NICE: i32 = 10;
+/// The priority of what nobody waits for in front of the window: below the
+/// programs the person is using.
+const BACKGROUND_NICE: i32 = 10;
 
 /// What the commands of a [`run`] printed as diagnostics.
 #[derive(Debug, Default)]
@@ -152,6 +153,7 @@ fn end(child: Pid) {
 /// The children of one [`run`], ended and reaped when it returns early.
 struct Children<'a> {
     cancel: &'a Cancel,
+    nice: Option<i32>,
     started: Vec<Child>,
 }
 
@@ -172,7 +174,9 @@ impl Children<'_> {
         let pid = Pid::from_child(&child);
         running.children.push(pid);
         drop(running);
-        if let Err(error) = rustix::process::setpriority_process(Some(pid), CHILD_NICE) {
+        if let Some(nice) = self.nice
+            && let Err(error) = rustix::process::setpriority_process(Some(pid), nice)
+        {
             log::debug!("priority of {pid:?}: {error}");
         }
         self.started.push(child);
@@ -235,10 +239,29 @@ pub(crate) fn program(name: &str) -> Result<Command> {
 pub(crate) fn run(
     cancel: &Cancel,
     commands: Vec<Command>,
+    on_output: impl FnMut(&[u8]) -> Result<bool>,
+) -> Result<Printed> {
+    run_at(None, cancel, commands, on_output)
+}
+
+/// [`run`] below the programs the person is using.
+pub(crate) fn run_in_background(
+    cancel: &Cancel,
+    commands: Vec<Command>,
+    on_output: impl FnMut(&[u8]) -> Result<bool>,
+) -> Result<Printed> {
+    run_at(Some(BACKGROUND_NICE), cancel, commands, on_output)
+}
+
+fn run_at(
+    nice: Option<i32>,
+    cancel: &Cancel,
+    commands: Vec<Command>,
     mut on_output: impl FnMut(&[u8]) -> Result<bool>,
 ) -> Result<Printed> {
     let mut children = Children {
         cancel,
+        nice,
         started: Vec::with_capacity(commands.len()),
     };
     let mut output = None;

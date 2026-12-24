@@ -20,7 +20,7 @@ use crate::encoding::{Encoding, keeps_chapters, pcm_codec, takes_cover};
 use crate::error::{Error, Result};
 use crate::filters::{Chain, MEASURE, OFFLINE_DENOISER, OfflineDenoiser, standard_gain};
 use crate::media::{Cut, Media, Stream, ffprobe};
-use crate::process::{Cancel, Printed, program, run};
+use crate::process::{Cancel, Printed, program, run_in_background};
 
 /// Parts joined in one run. Every input costs FFmpeg a demuxer and a decoder,
 /// and every part some filters. More are joined through lossless files.
@@ -368,10 +368,10 @@ impl Render<'_> {
         filters
     }
 
-    /// Run `commands` as [`run`] does and note what FFmpeg tells of the
+    /// Run `commands` as [`run_in_background`] does and note what FFmpeg tells of the
     /// sources.
     fn ffmpeg_run(&self, commands: Vec<Command>, span: std::ops::Range<f64>) -> Result<Printed> {
-        let printed = run(self.cancel, commands, self.reader(span))?;
+        let printed = run_in_background(self.cancel, commands, self.reader(span))?;
         let State {
             has_errors,
             changes_format,
@@ -706,7 +706,7 @@ impl Render<'_> {
 const PROGRESS: [&str; 2] = ["-progress", "pipe:1"];
 
 /// FFmpeg, printing what [`Printed`] and the measure are read from.
-fn ffmpeg() -> Result<Command> {
+pub(crate) fn ffmpeg() -> Result<Command> {
     let mut command = program("ffmpeg")?;
     command.args(["-hide_banner", "-nostdin", "-nostats", "-v", "level+info"]);
     Ok(command)

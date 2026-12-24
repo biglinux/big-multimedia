@@ -1,7 +1,7 @@
 //! The effects as FFmpeg filters.
 
-use big_audio_effects::equalizer;
 use big_audio_effects::noise_reduction::{NoiseModel, VoiceGate, lavfi_chain};
+use big_audio_effects::{LOUDNORM_STREAMING, equalizer};
 use big_media_data::i18n::i18n;
 
 use crate::error::{Error, Result};
@@ -49,9 +49,7 @@ impl Chain {
         plugin: impl Fn(NoiseModel) -> bool,
     ) -> Result<Self> {
         if !is_valid(effects) {
-            return Err(Error::new(i18n(
-                "The media information or conversion settings are invalid.",
-            )));
+            return Err(invalid());
         }
         let mut first = Vec::new();
         let mut denoiser = None;
@@ -102,6 +100,41 @@ impl Chain {
             is_slow: effects.noise.is_some(),
         })
     }
+}
+
+/// The one filter of [`preview_filters`] that takes FFmpeg's `volume` command
+/// for [`Effects::volume`]: the equalizer has a volume of its own.
+pub const PREVIEW_VOLUME: &str = "volume@heard";
+
+/// The filters that let a person hear `effects` before converting. The speed is
+/// left to the player. The volume is always there, as [`PREVIEW_VOLUME`], so
+/// that it can change while it plays.
+///
+/// # Errors
+///
+/// A number is out of range, or the noise reduction chosen is not installed.
+pub fn preview_filters(effects: &Effects) -> Result<Vec<String>> {
+    let heard = Effects {
+        volume: 1.0,
+        speed: 1.0,
+        ..effects.clone()
+    };
+    if !is_valid(effects) {
+        return Err(invalid());
+    }
+    let mut filters = Chain::with_denoiser(&heard, false, NoiseModel::plugin_available)?.first;
+    filters.push(format!("{PREVIEW_VOLUME}={}", effects.volume));
+    if effects.standard_volume {
+        // The one gain a conversion applies is known only at the end.
+        filters.push(LOUDNORM_STREAMING.to_owned());
+    }
+    Ok(filters)
+}
+
+fn invalid() -> Error {
+    Error::new(i18n(
+        "The media information or conversion settings are invalid.",
+    ))
 }
 
 /// Whether FFmpeg takes every number of `effects`. `NaN` is in no range.
@@ -249,6 +282,26 @@ mod tests {
         ] {
             assert_eq!(tempo(speed), steps, "{speed}");
         }
+    }
+
+    #[test]
+    fn a_preview_keeps_a_volume_to_change_and_no_speed() {
+        assert_eq!(preview_filters(&Effects::NONE).unwrap(), ["volume@heard=1"]);
+        let effects = Effects {
+            compressor: Some(0.5),
+            volume: 1.5,
+            speed: 2.0,
+            standard_volume: true,
+            ..Effects::NONE
+        };
+        let filters = preview_filters(&effects).unwrap();
+        assert!(filters[0].starts_with("acompressor="));
+        assert_eq!(filters[1..], ["volume@heard=1.5", LOUDNORM_STREAMING]);
+        let loud = Effects {
+            volume: 11.0,
+            ..Effects::NONE
+        };
+        assert!(preview_filters(&loud).is_err());
     }
 
     fn summary(loudness: &str, peak: &str) -> Vec<u8> {

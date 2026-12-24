@@ -54,7 +54,7 @@ impl MpvBackend {
     }
 
     pub fn set_speed(&self, speed: f64) {
-        if speed.is_finite() && (0.25..=4.0).contains(&speed) {
+        if (0.1..=5.0).contains(&speed) {
             let _ = self.queue_command("set", &["speed", &speed.to_string()]);
         }
     }
@@ -98,6 +98,65 @@ impl MpvBackend {
                 m.set_property_logged("aid", id);
             }
         });
+    }
+
+    /// Play the track FFmpeg numbers `stream` in the open file; `false` when it
+    /// has no such sound.
+    pub fn select_audio_stream(&self, stream: u32) -> bool {
+        self.with_mpv(|m| {
+            let count = m.get_property::<i64>("track-list/count").unwrap_or(0);
+            let track = (0..count).find(|track| {
+                let of = |name: &str| format!("track-list/{track}/{name}");
+                m.get_property::<i64>(&of("ff-index")) == Ok(i64::from(stream))
+                    && m.get_property::<String>(&of("type"))
+                        .is_ok_and(|kind| kind == "audio")
+            });
+            let id = track.and_then(|track| {
+                m.get_property::<i64>(&format!("track-list/{track}/id"))
+                    .ok()
+            });
+            if let Some(id) = id {
+                m.set_property_logged("aid", id);
+            }
+            id.is_some()
+        })
+    }
+
+    /// The outputs sound can go to, as mpv's name and the words for a person.
+    /// The first, `auto`, is the system's choice. Only those of the sound
+    /// server, where there is one: ALSA names the same devices again.
+    pub fn audio_outputs(&self) -> Vec<(String, String)> {
+        #[derive(serde::Deserialize)]
+        struct Output {
+            name: String,
+            description: String,
+        }
+        let list = self.with_mpv(|m| m.get_property::<String>("audio-device-list"));
+        let list: Vec<Output> = match list.map(|list| serde_json::from_str(&list)) {
+            Ok(Ok(list)) => list,
+            Ok(Err(error)) => {
+                log::warn!("mpv's audio outputs were not understood: {error}");
+                Vec::new()
+            }
+            Err(error) => {
+                log::warn!("mpv did not list the audio outputs: {error}");
+                Vec::new()
+            }
+        };
+        let server = ["pipewire/", "pulse/"]
+            .into_iter()
+            .find(|server| list.iter().any(|output| output.name.starts_with(server)));
+        list.into_iter()
+            .filter(|output| {
+                output.name == "auto" || server.is_none_or(|server| output.name.starts_with(server))
+            })
+            .map(|output| (output.name, output.description))
+            .collect()
+    }
+
+    /// Send the sound to the output mpv names `name`.
+    pub fn set_audio_output(&self, name: &str) {
+        self.with_mpv(|m| m.set_property_logged("audio-device", name.to_owned()));
     }
 
     /// Load an external sound file for the open video as a new track, and play
