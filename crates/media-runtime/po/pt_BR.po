@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:02-0300\n"
+"POT-Creation-Date: 2026-12-24 15:13-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6301,10 +6301,12 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/media.rs
 #: crates/foundation/big-media-convert/src/render.rs
+#: crates/foundation/big-media-convert/src/video_cut.rs
 msgid "Select a valid local media file."
 msgstr "Escolha um arquivo de áudio ou vídeo válido neste computador."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/video_cut.rs
 msgid ""
 "The source changed during conversion. No output was published; add the file "
 "again."
@@ -6513,10 +6515,12 @@ msgstr ""
 "As informações de mídia ou as configurações de conversão são inválidas."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/video_cut.rs
 msgid "Every segment must have a finite end time after its start."
 msgstr "Cada trecho precisa ter um tempo de fim finito e posterior ao início."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/video_cut.rs
 msgid "A segment extends beyond the source audio. Adjust its end time."
 msgstr "Um trecho ultrapassa a duração do áudio. Ajuste seu fim."
 
@@ -6626,6 +6630,14 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/render.rs
 msgid "The output contains no readable audio. No file was published."
 msgstr "O resultado não contém áudio legível. Nenhum arquivo foi salvo."
+
+#: crates/foundation/big-media-convert/src/video_cut/save.rs
+msgid ""
+"The parts of this video could not be joined without converting it. Convert "
+"the whole video instead."
+msgstr ""
+"Não foi possível juntar as partes deste vídeo sem convertê-lo. Converta o "
+"vídeo inteiro."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"

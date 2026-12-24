@@ -132,6 +132,8 @@ crates/foundation/big-media-convert/src/originals.rs
 crates/foundation/big-media-convert/src/pauses.rs
 crates/foundation/big-media-convert/src/process.rs
 crates/foundation/big-media-convert/src/render.rs
+crates/foundation/big-media-convert/src/video_cut.rs
+crates/foundation/big-media-convert/src/video_cut/save.rs
 crates/media-runtime/src/audio_effects/equalizer.rs
 crates/media-runtime/src/audio_effects/mod.rs
 crates/media-runtime/src/audio_effects/response_curve.rs

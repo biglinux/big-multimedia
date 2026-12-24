@@ -678,32 +678,40 @@ impl Render<'_> {
     /// Reads FFmpeg's progress and tells it as a fraction within `span`.
     fn reader(&self, span: std::ops::Range<f64>) -> impl FnMut(&[u8]) -> Result<bool> + use<'_> {
         let seconds = self.pieces.iter().map(Piece::seconds).sum::<f64>() / self.speed;
-        let mut rest = Vec::new();
-        let mut last = -1.0;
-        move |data| {
-            rest.extend_from_slice(data);
-            let Some(end) = rest.iter().rposition(|&byte| byte == b'\n') else {
-                return Ok(false);
-            };
-            let reached = rest[..end]
-                .rsplit(|&byte| byte == b'\n')
-                .find_map(|line| line.strip_prefix(b"out_time_us="))
-                .and_then(|value| std::str::from_utf8(value).ok()?.trim().parse::<f64>().ok());
-            rest.drain(..=end);
-            let Some(reached) = reached.filter(|&reached| reached > last) else {
-                return Ok(false);
-            };
-            last = reached;
+        advanced(move |reached| {
             if seconds > 0.0 && !span.is_empty() {
-                let fraction = (reached / 1e6 / seconds).clamp(0.0, 1.0);
+                let fraction = (reached / seconds).clamp(0.0, 1.0);
                 (self.progress)(span.start + fraction * (span.end - span.start));
             }
-            Ok(true)
-        }
+        })
     }
 }
 
-const PROGRESS: [&str; 2] = ["-progress", "pipe:1"];
+/// Reads what [`PROGRESS`] makes FFmpeg write: whether it advanced, and to
+/// `tell` the second of the output it reached.
+pub(crate) fn advanced(mut tell: impl FnMut(f64)) -> impl FnMut(&[u8]) -> Result<bool> {
+    let mut rest = Vec::new();
+    let mut last = -1.0;
+    move |data| {
+        rest.extend_from_slice(data);
+        let Some(end) = rest.iter().rposition(|&byte| byte == b'\n') else {
+            return Ok(false);
+        };
+        let reached = rest[..end]
+            .rsplit(|&byte| byte == b'\n')
+            .find_map(|line| line.strip_prefix(b"out_time_us="))
+            .and_then(|value| std::str::from_utf8(value).ok()?.trim().parse::<f64>().ok());
+        rest.drain(..=end);
+        let Some(reached) = reached.filter(|&reached| reached > last) else {
+            return Ok(false);
+        };
+        last = reached;
+        tell(reached / 1e6);
+        Ok(true)
+    }
+}
+
+pub(crate) const PROGRESS: [&str; 2] = ["-progress", "pipe:1"];
 
 /// FFmpeg, printing what [`Printed`] and the measure are read from.
 pub(crate) fn ffmpeg() -> Result<Command> {

@@ -13,7 +13,7 @@ use crate::process::{Cancel, captured, program};
 
 /// Players hand over the end of a file as they measured it: a part that ends
 /// this close past the end, above one video frame, means "to the end".
-const END_TOLERANCE: f64 = 0.05;
+pub(crate) const END_TOLERANCE: f64 = 0.05;
 /// Bytes of ffprobe's report on one file.
 const REPORT_LIMIT: usize = 8 * 1024 * 1024;
 /// Parts one file may be handed over with.
@@ -64,7 +64,7 @@ impl Cut {
         (sample(self.start), sample(self.stop))
     }
 
-    fn is_valid(self) -> bool {
+    pub(crate) fn is_valid(self) -> bool {
         self.start.is_finite()
             && self.stop.is_finite()
             && 0.0 <= self.start
@@ -293,7 +293,7 @@ pub fn audio_tracks(path: &Path, cancel: &Cancel) -> Result<Vec<AudioTrack>> {
 }
 
 /// ffprobe writes most numbers as text.
-fn number<T: std::str::FromStr>(object: &Value, key: &str) -> Option<T> {
+pub(crate) fn number<T: std::str::FromStr>(object: &Value, key: &str) -> Option<T> {
     match object.get(key)? {
         Value::String(text) => text.parse().ok(),
         Value::Number(number) => number.to_string().parse().ok(),
@@ -301,7 +301,7 @@ fn number<T: std::str::FromStr>(object: &Value, key: &str) -> Option<T> {
     }
 }
 
-fn seconds(object: &Value, key: &str) -> Option<f64> {
+pub(crate) fn seconds(object: &Value, key: &str) -> Option<f64> {
     number(object, key).filter(|seconds: &f64| seconds.is_finite())
 }
 
