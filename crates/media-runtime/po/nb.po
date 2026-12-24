@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:41-0300\n"
+"POT-Creation-Date: 2026-12-23 22:56-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -544,7 +544,7 @@ msgstr "Spiller nå: {title}"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/mpris.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 msgid "Radio"
 msgstr "Radio"
 
@@ -5466,6 +5466,301 @@ msgstr ""
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "On the TV and here"
 msgstr "På TV-en og her"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Keeping the original format cannot apply effects, change channels or "
+"resample. Select an audio format."
+msgstr ""
+"Med opprinnelig format kan du ikke bruke effekter, endre kanaler eller "
+"sample om. Velg et lydformat."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "Keeping the original format cannot join files. Select an audio format."
+msgstr "Med opprinnelig format kan filer ikke slås sammen. Velg et lydformat."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The source changed during conversion. No output was published; add the file "
+"again."
+msgstr ""
+"Kildefilen ble endret under konverteringen. Ingen utdata ble lagret; legg "
+"til filen på nytt."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "Joined into {name}"
+msgstr "Slått sammen i {name}"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Raising the volume may distort. Turn on Standard Volume or lower the volume."
+msgstr ""
+"Høyere volum kan gi forvrengning. Slå på Standard lydstyrke eller senk "
+"volumet."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The original format keeps the encoded audio, so cuts are approximate and "
+"effects are not applied."
+msgstr ""
+"Opprinnelig format beholder den kodede lyden, så klippene er omtrentlige og "
+"effekter brukes ikke."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Floating-point audio was explicitly converted to 24-bit integer PCM for "
+"FLAC; this is not a bit-exact copy."
+msgstr ""
+"Flyttallslyden ble som tillatt konvertert til 24-bits heltalls-PCM for FLAC; "
+"dette er ikke en bitnøyaktig kopi."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Opus uses a 48 kHz playback sample clock. The source sample rate cannot be "
+"represented unchanged in the output container."
+msgstr ""
+"Opus bruker en samplingsklokke på 48 kHz ved avspilling. Kildens "
+"samplingsfrekvens kan ikke gjengis uendret i utdatabeholderen."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "The output codec requires resampling from {rate} Hz to {final_rate} Hz."
+msgstr ""
+"Utdatakodeken krever endring av samplingsfrekvensen fra {rate} Hz til "
+"{final_rate} Hz."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "This raw audio format cannot preserve all tags or artwork."
+msgstr ""
+"Dette rå lydformatet kan ikke bevare alle metadatakoder eller omslagsbilder."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "Artwork is not preserved by this output profile."
+msgstr "Denne utdataprofilen bevarer ikke omslagsbilder."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Files with more than two channels can only be joined as mono or stereo. "
+"Choose Mono or Stereo under Channels."
+msgstr ""
+"Filer med mer enn to kanaler kan bare slås sammen som mono eller stereo. "
+"Velg Mono eller Stereo under Kanaler."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "This PCM precision cannot be preserved by the selected WAV encoder."
+msgstr "Den valgte WAV-koderen kan ikke bevare denne PCM-presisjonen."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The selected bitrate is not supported by this output profile."
+msgstr "Den valgte bitraten støttes ikke av denne utdataprofilen."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "MP3 supports mono or stereo. Select stereo channels or another format."
+msgstr ""
+"MP3 støtter mono eller stereo. Velg stereokanaler eller et annet format."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The encoder changed the requested sample rate. No output was published."
+msgstr ""
+"Koderen endret den forespurte samplingsfrekvensen. Ingen utdata ble lagret."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"The encoder changed the requested channel count. No output was published."
+msgstr ""
+"Koderen endret det forespurte antallet kanaler. Ingen utdata ble lagret."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"This FFmpeg build cannot preserve the requested FLAC precision. Choose WAV "
+"or install a compatible FFmpeg package."
+msgstr ""
+"Denne FFmpeg-versjonen kan ikke bevare den forespurte FLAC-presisjonen. Velg "
+"WAV eller installer en kompatibel FFmpeg-pakke."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"FLAC cannot preserve this PCM representation. Choose WAV, or turn on Allow "
+"Conversion to 24-Bit PCM under Format."
+msgstr ""
+"FLAC kan ikke bevare denne PCM-representasjonen. Velg WAV eller slå på "
+"«Tillat konvertering til 24-bits PCM» under Format."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "Select a valid output sample rate."
+msgstr "Velg en gyldig samplingsfrekvens for utdata."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The selected codec does not support that sample rate."
+msgstr "Den valgte kodeken støtter ikke denne samplingsfrekvensen."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "There is not enough free disk space. Free some space and try again."
+msgstr "Det er ikke nok ledig diskplass. Frigjør plass og prøv igjen."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "The file or destination is not accessible. Check its permissions."
+msgstr "Filen eller målet er ikke tilgjengelig. Kontroller tillatelsene."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The required audio encoder is unavailable. Install a compatible FFmpeg "
+"package."
+msgstr ""
+"Den nødvendige lydkoderen er utilgjengelig. Installer en kompatibel FFmpeg-"
+"pakke."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "A selected audio effect is unavailable in this FFmpeg installation."
+msgstr "En valgt lydeffekt er utilgjengelig i denne FFmpeg-installasjonen."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The audio could not be processed. Check the file and selected output "
+"settings."
+msgstr ""
+"Lyden kunne ikke behandles. Kontroller filen og de valgte "
+"utdatainnstillingene."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The file or destination could not be accessed. Check permissions and free "
+"disk space."
+msgstr ""
+"Kunne ikke få tilgang til filen eller målet. Kontroller tillatelser og ledig "
+"diskplass."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "Conversion cancelled. No incomplete output was published."
+msgstr "Konverteringen er avbrutt. Ingen ufullstendige utdatafiler ble lagret."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr "Medieinformasjonen eller konverteringsinnstillingene er ugyldige."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid ""
+"The selected noise reduction plugin is unavailable. Install it or turn noise "
+"reduction off."
+msgstr ""
+"Det valgte programtillegget for støyreduksjon er utilgjengelig. Installer "
+"det eller slå av støyreduksjon."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "Every segment must have a finite end time after its start."
+msgstr "Hvert segment må ha en endelig sluttid som er etter starttiden."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "A segment extends beyond the source audio. Adjust its end time."
+msgstr "Et segment går utover kildelydens varighet. Juster sluttiden."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "A segment must contain at least one audio sample."
+msgstr "Et segment må inneholde minst én lydprøve."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid ""
+"The length of this file is unknown, so marked segments cannot be removed. "
+"Keep them instead."
+msgstr ""
+"Lengden på denne filen er ukjent, så merkede segmenter kan ikke fjernes. "
+"Behold dem i stedet."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The whole file is marked for removal."
+msgstr "Hele filen er merket for fjerning."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The media file could not be read. It may be damaged or unsupported."
+msgstr ""
+"Mediefilen kunne ikke leses. Den kan være skadet eller ha et format som ikke "
+"støttes."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "FFprobe returned incomplete media information."
+msgstr "FFprobe returnerte ufullstendig medieinformasjon."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "This file does not contain the selected audio track."
+msgstr "Denne filen inneholder ikke det valgte lydsporet."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original could not be deleted and was kept."
+msgstr "Originalen kunne ikke slettes og ble beholdt."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original could not be moved to the Trash and was kept."
+msgstr "Originalen kunne ikke flyttes til papirkurven og ble beholdt."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original was deleted."
+msgstr "Originalen ble slettet."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original was moved to the Trash."
+msgstr "Originalen ble flyttet til papirkurven."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"Another entry made from this original was not converted, so the original was "
+"kept."
+msgstr ""
+"En annen oppføring laget fra denne originalen ble ikke konvertert, så "
+"originalen ble beholdt."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"Not every audio track of this video was converted in this run, so the "
+"original was kept."
+msgstr ""
+"Ikke alle lydsporene i denne videoen ble konvertert i denne kjøringen, så "
+"originalen ble beholdt."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"The converted file holds only part of the original, so the original was kept."
+msgstr ""
+"Den konverterte filen inneholder bare en del av originalen, så originalen "
+"ble beholdt."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original is a link and was kept; its target is not moved."
+msgstr "Originalen er en lenke og ble beholdt; målet flyttes ikke."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original changed after it was converted and was kept."
+msgstr "Originalen ble endret etter konverteringen og ble beholdt."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr ""
+"Den konverterte filen kunne ikke kontrolleres, så originalen ble beholdt."
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "A program this conversion needs could not be started."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
+msgstr "FFmpeg er ikke installert. Installer FFmpeg-pakken og prøv igjen."
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid ""
+"The conversion stopped advancing. Check that the files can still be read."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "The media information is too large to process safely."
+msgstr "Medieinformasjonen er for omfattende til å behandles trygt."
+
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Velg en gyldig lokal mediefil."
+
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "The output contains no readable audio. No file was published."
+msgstr "Utdataene inneholder ingen lesbar lyd. Ingen fil ble lagret."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"

@@ -359,6 +359,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "big-media-convert"
+version = "0.1.0"
+dependencies = [
+ "big-audio-effects",
+ "big-media-data",
+ "big-media-engines",
+ "big-os-kit",
+ "log",
+ "rustix",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "big-media-data"
 version = "0.1.0"
 dependencies = [

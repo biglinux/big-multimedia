@@ -1,0 +1,254 @@
+//! The effects as FFmpeg filters.
+
+use big_audio_effects::equalizer;
+use big_audio_effects::noise_reduction::{NoiseModel, lavfi_chain};
+use big_media_data::i18n::i18n;
+
+use crate::error::{Error, Result};
+use crate::job::{Effects, Noise};
+use crate::process;
+
+/// DPDFNet outside FFmpeg: the plugin's model and result, on several cores.
+pub(crate) const OFFLINE_DENOISER: &str = "dpdfnet-enhance";
+/// Each filter would round 16-bit samples again.
+const IN_FLOAT: &str = "aformat=sample_fmts=fltp";
+/// Loudness and true-peak limit of the standard volume.
+const TARGET_LUFS: f64 = -16.0;
+const PEAK_LIMIT_DBTP: f64 = -1.5;
+/// Prints the loudness and the true peak of what passes, once at the end.
+pub(crate) const MEASURE: &str = "ebur128=peak=true:framelog=quiet";
+
+/// The effects of a job in order, around the denoiser that runs outside
+/// FFmpeg when there is one.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Chain {
+    /// All the filters, or those before `denoiser`.
+    pub(crate) first: Vec<String>,
+    pub(crate) denoiser: Option<OfflineDenoiser>,
+    /// The filters after `denoiser`.
+    pub(crate) last: Vec<String>,
+    /// Running the chain twice costs more than keeping its result.
+    pub(crate) is_slow: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct OfflineDenoiser {
+    pub(crate) attenuation: String,
+    pub(crate) voice_only: Option<u8>,
+}
+
+impl Chain {
+    pub(crate) fn new(effects: &Effects) -> Result<Self> {
+        let offline = process::installed(OFFLINE_DENOISER);
+        Self::with_denoiser(effects, offline, NoiseModel::plugin_available)
+    }
+
+    fn with_denoiser(
+        effects: &Effects,
+        offline: bool,
+        plugin: impl Fn(NoiseModel) -> bool,
+    ) -> Result<Self> {
+        if !is_valid(effects) {
+            return Err(Error::new(i18n(
+                "The media information or conversion settings are invalid.",
+            )));
+        }
+        let mut first = Vec::new();
+        let mut denoiser = None;
+        if let Some(intensity) = effects.compressor {
+            first.push(compressor(intensity));
+        }
+        match effects.noise {
+            Some(noise) if offline && noise.model == NoiseModel::DpdfNet2 => {
+                denoiser = Some(OfflineDenoiser {
+                    attenuation: noise.model.attenuation_control(noise.strength),
+                    voice_only: noise.voice_only,
+                });
+            }
+            Some(Noise {
+                model,
+                strength,
+                voice_only,
+            }) => {
+                if !plugin(model) {
+                    return Err(Error::new(i18n(
+                        "The selected noise reduction plugin is unavailable. Install it or turn noise reduction off.",
+                    )));
+                }
+                first.push(lavfi_chain(model, strength, false, voice_only));
+            }
+            None => {}
+        }
+        let mut last = equalizer::lavfi_filters(&effects.equalizer);
+        if effects.volume != 1.0 {
+            if last.is_empty() {
+                last.push(IN_FLOAT.to_owned());
+            }
+            last.push(format!("volume={}", effects.volume));
+        }
+        last.extend(tempo(effects.speed));
+        if denoiser.is_none() {
+            first.append(&mut last);
+        }
+        Ok(Self {
+            first,
+            denoiser,
+            last,
+            is_slow: effects.noise.is_some(),
+        })
+    }
+}
+
+/// Whether FFmpeg takes every number of `effects`. `NaN` is in no range.
+fn is_valid(effects: &Effects) -> bool {
+    let unit = 0.0..=1.0;
+    effects.compressor.is_none_or(|value| unit.contains(&value))
+        && effects
+            .noise
+            .is_none_or(|noise| unit.contains(&noise.strength))
+        && effects
+            .equalizer
+            .iter()
+            .all(|gain| (-40.0..=40.0).contains(gain))
+        && (0.0..=10.0).contains(&effects.volume)
+        && (0.1..=10.0).contains(&effects.speed)
+}
+
+/// Lift quiet parts by `intensity`, 0 to 1.
+fn compressor(intensity: f64) -> String {
+    let amplitude = |decibels: f64| 10_f64.powf(decibels / 20.0);
+    format!(
+        "acompressor=threshold={:.6}:ratio={:.1}:attack=150:release=800:makeup={:.4}:knee={:.4}:detection=rms",
+        amplitude(-20.0 - intensity * 20.0),
+        3.0 + intensity * 7.0,
+        amplitude(6.0 + intensity * 12.0),
+        amplitude(12.0 + intensity * 4.0),
+    )
+}
+
+/// Speed without a change of pitch. A step above 2 skips samples, and one
+/// under 0.5 is refused.
+fn tempo(speed: f64) -> Vec<String> {
+    let mut steps = Vec::new();
+    let mut left = speed;
+    while left < 0.5 {
+        steps.push("atempo=0.5".to_owned());
+        left /= 0.5;
+    }
+    while left > 2.0 {
+        steps.push("atempo=2".to_owned());
+        left /= 2.0;
+    }
+    if left != 1.0 {
+        steps.push(format!("atempo={left}"));
+    }
+    steps
+}
+
+/// The one gain that brings a sound to the standard volume, from what
+/// [`MEASURE`] printed; none for silence.
+pub(crate) fn standard_gain(printed: &[u8]) -> Vec<String> {
+    let printed = String::from_utf8_lossy(printed);
+    let Some((_, summary)) = printed.rsplit_once("Summary:") else {
+        return Vec::new();
+    };
+    let value = |label: &str| {
+        let (_, after) = summary.split_once(label)?;
+        let value: f64 = after.split_whitespace().next()?.parse().ok()?;
+        value.is_finite().then_some(value)
+    };
+    // -70 LUFS is where the measure stops hearing.
+    let (Some(loudness), Some(peak)) = (value("I:").filter(|&lufs| lufs > -70.0), value("Peak:"))
+    else {
+        return Vec::new();
+    };
+    let gain = (TARGET_LUFS - loudness).min(PEAK_LIMIT_DBTP - peak);
+    vec![IN_FLOAT.to_owned(), format!("volume={gain:.2}dB")]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn chain(effects: &Effects, offline: bool) -> Chain {
+        Chain::with_denoiser(effects, offline, |_| true).unwrap()
+    }
+
+    fn noise(model: NoiseModel) -> Effects {
+        Effects {
+            noise: Some(Noise {
+                model,
+                strength: 1.0,
+                voice_only: Some(4),
+            }),
+            volume: 2.0,
+            ..Effects::NONE
+        }
+    }
+
+    #[test]
+    fn no_effect_makes_no_filter() {
+        let chain = chain(&Effects::NONE, true);
+        assert!(chain.first.is_empty() && chain.last.is_empty());
+        assert_eq!(chain.denoiser, None);
+    }
+
+    #[test]
+    fn dpdfnet_leaves_ffmpeg_when_its_program_is_there() {
+        let effects = noise(NoiseModel::DpdfNet2);
+        let offline = chain(&effects, true);
+        assert!(offline.first.is_empty());
+        assert_eq!(offline.last, [IN_FLOAT, "volume=2"]);
+        let denoiser = offline.denoiser.unwrap();
+        assert_eq!(denoiser.attenuation, "48.00");
+        assert_eq!(denoiser.voice_only, Some(4));
+        for in_ffmpeg in [
+            chain(&effects, false),
+            chain(&noise(NoiseModel::DeepFilterNet3), true),
+        ] {
+            assert_eq!(in_ffmpeg.denoiser, None);
+            assert!(in_ffmpeg.first[0].contains("ladspa="));
+            assert_eq!(in_ffmpeg.first[1..], [IN_FLOAT, "volume=2"]);
+        }
+    }
+
+    #[test]
+    fn a_missing_plugin_is_refused() {
+        let effects = noise(NoiseModel::DeepFilterNet3);
+        let error = Chain::with_denoiser(&effects, true, |_| false).unwrap_err();
+        assert!(error.to_string().contains("unavailable"));
+    }
+
+    #[test]
+    fn speed_is_split_into_steps_the_filter_does_well() {
+        for (speed, steps) in [
+            (1.0, &[][..]),
+            (1.5, &["atempo=1.5"]),
+            (5.0, &["atempo=2", "atempo=2", "atempo=1.25"]),
+            (4.0, &["atempo=2", "atempo=2"]),
+            (0.2, &["atempo=0.5", "atempo=0.5", "atempo=0.8"]),
+        ] {
+            assert_eq!(tempo(speed), steps, "{speed}");
+        }
+    }
+
+    fn summary(loudness: &str, peak: &str) -> Vec<u8> {
+        format!(
+            "  title : Summary: I: 3\n[Parsed_ebur128_0 @ 0x1] Summary:\n\n  Integrated loudness:\n    \
+             I:         {loudness} LUFS\n    Threshold: -22.0 LUFS\n\n  True peak:\n    Peak:       {peak} dBFS\n"
+        )
+        .into_bytes()
+    }
+
+    /// Expected gains by hand: 4 dB lower to -16 LUFS; 14 dB higher would pass
+    /// the peak limit, which leaves 6.5 dB.
+    #[test]
+    fn standard_volume_stops_at_the_peak_limit() {
+        let gain = |loudness, peak| standard_gain(&summary(loudness, peak)).pop();
+        assert_eq!(gain("-12.0", "-9.3").as_deref(), Some("volume=-4.00dB"));
+        assert_eq!(gain("-30.0", "-8.0").as_deref(), Some("volume=6.50dB"));
+        assert_eq!(gain("-70.0", "-inf"), None);
+        assert_eq!(gain("-70.0", "-90.0"), None);
+        assert_eq!(standard_gain(b""), Vec::<String>::new());
+    }
+}

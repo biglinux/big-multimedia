@@ -1,0 +1,426 @@
+//! Running a whole job: its files side by side, each one's result apart.
+
+use std::collections::BTreeSet;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, PoisonError};
+
+use big_media_data::i18n::i18n;
+use big_media_data::staging::StagedFile;
+
+use crate::encoding::{Encoding, is_bare, takes_cover};
+use crate::error::{Error, Result};
+use crate::filters::Chain;
+use crate::job::{Channels, CutUse, Effects, Entry, Format, Job, Originals};
+use crate::media::{Cut, Identity, Kind, Media, Stream, placed, rest};
+use crate::originals::{Read, remove_originals};
+use crate::output::{publish, wanted_path, with_addition};
+use crate::process::Cancel;
+use crate::render::{Piece, Render};
+
+/// More files at once would wait for the disk, not for a core.
+const MOST_AT_ONCE: usize = 8;
+/// An encoder pads or trims less than this. A file shorter than its source by
+/// more misses what could not be read.
+const LENGTH_TOLERANCE: f64 = 1.0;
+
+/// How far one entry got.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Progress {
+    /// Its place in [`Job::entries`]; the first one for a joined job.
+    pub entry: usize,
+    /// From 0 to 1.
+    pub fraction: f64,
+}
+
+/// What became of one entry.
+pub type Outcome = std::result::Result<Converted, Error>;
+
+/// An entry that was converted.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Converted {
+    /// The files made from it. The first entry of a joined job has the file.
+    pub outputs: Vec<PathBuf>,
+    /// What may not sound right.
+    pub warnings: Vec<String>,
+    /// What the format could not keep, and the file an entry was joined into.
+    pub notes: Vec<String>,
+    /// What became of the source, when the job asked to remove it.
+    pub original: Option<Original>,
+}
+
+/// What became of a source after its conversion.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Original {
+    /// It is still there.
+    pub is_kept: bool,
+    /// Where it went, or why it stayed.
+    pub message: String,
+}
+
+/// Convert every entry of `job` and give each one's outcome, in order. A
+/// failure stops only its own entry. `report` is called from several threads;
+/// `remove` takes a source to where [`Job::originals`] says.
+pub fn run(
+    job: &Job,
+    cancel: &Cancel,
+    report: &(dyn Fn(Progress) + Sync),
+    remove: &dyn Fn(&Path) -> io::Result<()>,
+) -> Vec<Outcome> {
+    let made = match chain(job) {
+        Ok(chain) => Batch {
+            job,
+            cancel,
+            chain,
+            cores: physical_cores(),
+            report,
+        }
+        .run(),
+        Err(error) => job.entries.iter().map(|_| Err(error.clone())).collect(),
+    };
+    let (mut outcomes, reads): (Vec<_>, Vec<_>) = made
+        .into_iter()
+        .map(|made| match made {
+            Ok((converted, read)) => (Ok(converted), Some(read)),
+            Err(error) => (Err(error), None),
+        })
+        .unzip();
+    if job.originals != Originals::Keep && !cancel.is_cancelled() {
+        let permanently = job.originals == Originals::Delete;
+        let originals = remove_originals(&job.entries, &reads, permanently, remove);
+        for (outcome, original) in outcomes.iter_mut().zip(originals) {
+            if let Ok(converted) = outcome {
+                converted.original = original;
+            }
+        }
+    }
+    outcomes
+}
+
+/// The filters of `job`, refused where its format cannot take a change.
+fn chain(job: &Job) -> Result<Chain> {
+    let output = &job.output;
+    if output.format == Format::Original {
+        if job.effects != Effects::NONE || output.channels.is_some() || output.sample_rate.is_some()
+        {
+            return Err(Error::new(i18n(
+                "Keeping the original format cannot apply effects, change channels or resample. Select an audio format.",
+            )));
+        }
+        if job.join {
+            return Err(Error::new(i18n(
+                "Keeping the original format cannot join files. Select an audio format.",
+            )));
+        }
+    }
+    Chain::new(&job.effects)
+}
+
+struct Batch<'a> {
+    job: &'a Job,
+    cancel: &'a Cancel,
+    chain: Chain,
+    cores: usize,
+    report: &'a (dyn Fn(Progress) + Sync),
+}
+
+/// A source as it was found.
+struct Opened<'a> {
+    entry: &'a Entry,
+    identity: Identity,
+    media: Media,
+    stream: Stream,
+    /// The parts to take; empty for all of it.
+    cuts: Vec<Cut>,
+}
+
+type Made = Result<(Converted, Read)>;
+
+impl Batch<'_> {
+    fn run(&self) -> Vec<Made> {
+        let entries = &self.job.entries;
+        if self.job.join && entries.len() > 1 {
+            return match self.convert(0, entries, self.cores) {
+                Ok(made) => made.into_iter().map(Ok).collect(),
+                Err(error) => entries.iter().map(|_| Err(error.clone())).collect(),
+            };
+        }
+        let at_once = self.cores.min(entries.len()).max(1);
+        side_by_side(at_once, entries.len(), |index| {
+            let entry = &entries[index..=index];
+            let made = self.convert(index, entry, self.cores / at_once)?.pop();
+            made.ok_or_else(|| Error::new(String::new()))
+        })
+    }
+
+    /// Make the files of `entries`: of one, or one file of several, on about
+    /// `cores` cores. `first` is the place of the first in the queue.
+    fn convert(
+        &self,
+        first: usize,
+        entries: &[Entry],
+        cores: usize,
+    ) -> Result<Vec<(Converted, Read)>> {
+        let opened = entries
+            .iter()
+            .map(|entry| self.open(entry))
+            .collect::<Result<Vec<_>>>()?;
+        let Some(source) = opened.first() else {
+            return Ok(Vec::new());
+        };
+        let output = &self.job.output;
+        let is_joined = opened.len() > 1;
+        let channels = match output.channels {
+            None if is_joined => Some(common_channels(&opened)?),
+            chosen => chosen,
+        };
+        let encoding = Encoding::new(output, channels, &source.stream)?;
+        let wanted = wanted_path(source.entry, output, encoding.extension, is_joined)?;
+
+        let is_split = !is_joined && self.job.cuts.used_for == CutUse::Separate;
+        let files: Vec<(Vec<Piece<'_>>, PathBuf)> = if is_split && source.cuts.len() > 1 {
+            let part = |(number, cut)| {
+                let wanted = with_addition(&wanted, &format!("_segment{}", number + 1));
+                (vec![source.piece(std::slice::from_ref(cut))], wanted)
+            };
+            source.cuts.iter().enumerate().map(part).collect()
+        } else {
+            let pieces = opened.iter().map(|one| one.piece(&one.cuts));
+            vec![(pieces.collect(), wanted)]
+        };
+
+        let at_once = cores.min(files.len()).max(1);
+        let done = Mutex::new(vec![0.0; files.len()]);
+        let rendered = side_by_side(at_once, files.len(), |number| {
+            let (pieces, wanted) = &files[number];
+            let staged = StagedFile::new(wanted)?;
+            let seconds = Render {
+                cancel: self.cancel,
+                pieces,
+                chain: &self.chain,
+                speed: self.job.effects.speed,
+                standard_volume: self.job.effects.standard_volume,
+                encoding: &encoding,
+                is_joined,
+                // Alone, the denoiser picks the fastest cores itself.
+                denoiser_threads: (cores / at_once < self.cores)
+                    .then_some((cores / at_once).max(1)),
+                output: staged.path(),
+                progress: &|fraction| {
+                    let mut done = done.lock().unwrap_or_else(PoisonError::into_inner);
+                    done[number] = fraction;
+                    let fraction = done.iter().sum::<f64>() / done.len() as f64;
+                    drop(done);
+                    (self.report)(Progress {
+                        entry: first,
+                        fraction,
+                    });
+                },
+            }
+            .run()?;
+            Ok((staged, wanted.clone(), seconds))
+        })
+        .into_iter()
+        .collect::<Result<Vec<_>>>()?;
+
+        for one in &opened {
+            if Identity::of(&one.entry.path).ok() != Some(one.identity) {
+                return Err(Error::new(i18n(
+                    "The source changed during conversion. No output was published; add the file again.",
+                )));
+            }
+        }
+        let expected: f64 = files
+            .iter()
+            .flat_map(|(pieces, _)| pieces)
+            .map(Piece::seconds)
+            .sum();
+        let written: f64 = rendered.iter().map(|(_, _, seconds)| seconds).sum();
+        let is_complete = written * self.job.effects.speed + LENGTH_TOLERANCE >= expected;
+        let staged: Vec<_> = rendered
+            .into_iter()
+            .map(|(staged, wanted, _)| (staged, wanted))
+            .collect();
+        let outputs = publish(&staged, self.cancel)?;
+        (self.report)(Progress {
+            entry: first,
+            fraction: 1.0,
+        });
+        Ok(self.tell(&opened, &encoding, &outputs, is_complete))
+    }
+
+    /// What each of `opened` is told, and what it took from its source.
+    fn tell(
+        &self,
+        opened: &[Opened<'_>],
+        encoding: &Encoding,
+        outputs: &[PathBuf],
+        is_complete: bool,
+    ) -> Vec<(Converted, Read)> {
+        let into = outputs
+            .first()
+            .and_then(|output| output.file_name())
+            .unwrap_or_default()
+            .to_string_lossy();
+        let tell = |(number, one): (usize, &Opened<'_>)| {
+            let mut converted = if number == 0 {
+                Converted {
+                    outputs: outputs.to_vec(),
+                    notes: self.notes(one, encoding),
+                    ..Converted::default()
+                }
+            } else {
+                Converted {
+                    notes: vec![i18n("Joined into {name}").replace("{name}", &into)],
+                    ..Converted::default()
+                }
+            };
+            let effects = &self.job.effects;
+            if number == 0 && effects.volume > 1.0 && !effects.standard_volume {
+                converted.warnings.push(i18n(
+                    "Raising the volume may distort. Turn on Standard Volume or lower the volume.",
+                ));
+            }
+            let streams = &one.media.streams;
+            let tracks = streams.iter().filter(|stream| stream.kind == Kind::Audio);
+            let read = Read {
+                identity: one.identity,
+                stream: one.stream.index,
+                tracks: tracks
+                    .count()
+                    .max(one.entry.track.as_ref().map_or(1, |track| track.of)),
+                is_whole: is_complete
+                    && one.cuts.is_empty()
+                    && streams.iter().all(|stream| stream.kind != Kind::Other),
+                outputs: outputs.to_vec(),
+            };
+            (converted, read)
+        };
+        opened.iter().enumerate().map(tell).collect()
+    }
+
+    /// What the output does not keep from `source`.
+    fn notes(&self, source: &Opened<'_>, encoding: &Encoding) -> Vec<String> {
+        let mut notes = Vec::new();
+        let format = self.job.output.format;
+        if encoding.is_copy {
+            notes.push(i18n(
+                "The original format keeps the encoded audio, so cuts are approximate and effects are not applied.",
+            ));
+        }
+        if format == Format::Flac && source.stream.is_float_pcm() {
+            notes.push(i18n(
+                "Floating-point audio was explicitly converted to 24-bit integer PCM for FLAC; this is not a bit-exact copy.",
+            ));
+        }
+        let rate = source.stream.rate;
+        if format == Format::Opus && rate != 48_000 {
+            notes.push(i18n(
+                "Opus uses a 48 kHz playback sample clock. The source sample rate cannot be represented unchanged in the output container.",
+            ));
+        }
+        if let Some(final_rate) = encoding.rate.filter(|&final_rate| final_rate != rate) {
+            notes.push(
+                i18n("The output codec requires resampling from {rate} Hz to {final_rate} Hz.")
+                    .replace("{rate}", &rate.to_string())
+                    .replace("{final_rate}", &final_rate.to_string()),
+            );
+        }
+        if is_bare(encoding.extension) {
+            notes.push(i18n(
+                "This raw audio format cannot preserve all tags or artwork.",
+            ));
+        } else if source.media.has_cover()
+            && !(takes_cover(encoding.extension) && source.media.cover().is_some())
+        {
+            notes.push(i18n("Artwork is not preserved by this output profile."));
+        }
+        notes
+    }
+
+    fn open<'e>(&self, entry: &'e Entry) -> Result<Opened<'e>> {
+        let identity = Identity::of(&entry.path)?;
+        let media = Media::probe(&entry.path, self.cancel)?;
+        let stream = media
+            .audio(entry.track.as_ref().map(|track| track.stream))?
+            .clone();
+        let cuts = self.job.cuts;
+        let is_removal = cuts.used_for == CutUse::Remove;
+        let in_marked_order = cuts.in_marked_order && !is_removal;
+        let mut parts = placed(&entry.cuts, &media, &stream, in_marked_order)?;
+        if is_removal && !parts.is_empty() {
+            parts = rest(&parts, &media, &stream)?;
+        }
+        Ok(Opened {
+            entry,
+            identity,
+            media,
+            stream,
+            cuts: parts,
+        })
+    }
+}
+
+impl Opened<'_> {
+    fn piece<'a>(&'a self, cuts: &'a [Cut]) -> Piece<'a> {
+        Piece {
+            path: &self.entry.path,
+            media: &self.media,
+            stream: &self.stream,
+            cuts,
+        }
+    }
+}
+
+/// Channels that fit every one of `opened`; mono files stay mono.
+fn common_channels(opened: &[Opened<'_>]) -> Result<Channels> {
+    match opened.iter().map(|one| one.stream.channels).max() {
+        Some(1) => Ok(Channels::Mono),
+        Some(2) => Ok(Channels::Stereo),
+        _ => Err(Error::new(i18n(
+            "Files with more than two channels can only be joined as mono or stereo. Choose Mono or Stereo under Channels.",
+        ))),
+    }
+}
+
+/// `work` for each number below `count`, on at most `at_once` threads. The
+/// results are in order.
+fn side_by_side<T: Send>(at_once: usize, count: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
+    let next = AtomicUsize::new(0);
+    let results = Mutex::new((0..count).map(|_| None).collect::<Vec<_>>());
+    std::thread::scope(|scope| {
+        for _ in 0..at_once.min(count) {
+            scope.spawn(|| {
+                loop {
+                    let number = next.fetch_add(1, Ordering::Relaxed);
+                    if number >= count {
+                        break;
+                    }
+                    let result = work(number);
+                    results.lock().unwrap_or_else(PoisonError::into_inner)[number] = Some(result);
+                }
+            });
+        }
+    });
+    let results = results.into_inner().unwrap_or_else(PoisonError::into_inner);
+    results.into_iter().flatten().collect()
+}
+
+/// Files to work on at once: one a core. The second thread of a core adds
+/// little to an encoder and takes much from whoever uses the computer.
+fn physical_cores() -> usize {
+    let usable = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let cores: BTreeSet<String> = (0..usable)
+        .filter_map(|cpu| {
+            let list = format!("/sys/devices/system/cpu/cpu{cpu}/topology/core_cpus_list");
+            std::fs::read_to_string(list).ok()
+        })
+        .collect();
+    let cores = if cores.is_empty() {
+        usable
+    } else {
+        cores.len()
+    };
+    cores.min(MOST_AT_ONCE)
+}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:41-0300\n"
+"POT-Creation-Date: 2026-12-23 22:56-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -549,7 +549,7 @@ msgstr "Παίζει τώρα: {title}"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/mpris.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 msgid "Radio"
 msgstr "Ραδιόφωνο"
 
@@ -5567,6 +5567,330 @@ msgstr ""
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "On the TV and here"
 msgstr "Στην τηλεόραση και εδώ"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Keeping the original format cannot apply effects, change channels or "
+"resample. Select an audio format."
+msgstr ""
+"Με διατήρηση της αρχικής μορφής δεν εφαρμόζονται εφέ, δεν αλλάζουν κανάλια "
+"και δεν γίνεται επαναδειγματοληψία. Επιλέξτε μορφή ήχου."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "Keeping the original format cannot join files. Select an audio format."
+msgstr ""
+"Με διατήρηση της αρχικής μορφής δεν γίνεται ένωση αρχείων. Επιλέξτε μορφή "
+"ήχου."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The source changed during conversion. No output was published; add the file "
+"again."
+msgstr ""
+"Το αρχείο προέλευσης άλλαξε κατά τη μετατροπή. Δεν αποθηκεύτηκε τελικό "
+"αρχείο εξόδου· προσθέστε το αρχείο ξανά."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "Joined into {name}"
+msgstr "Ενώθηκε στο {name}"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Raising the volume may distort. Turn on Standard Volume or lower the volume."
+msgstr ""
+"Η αύξηση της έντασης μπορεί να προκαλέσει παραμόρφωση. Ενεργοποιήστε την "
+"«Τυπική ένταση» ή χαμηλώστε την ένταση."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The original format keeps the encoded audio, so cuts are approximate and "
+"effects are not applied."
+msgstr ""
+"Η αρχική μορφή διατηρεί τον κωδικοποιημένο ήχο, οπότε οι περικοπές είναι "
+"κατά προσέγγιση και τα εφέ δεν εφαρμόζονται."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Floating-point audio was explicitly converted to 24-bit integer PCM for "
+"FLAC; this is not a bit-exact copy."
+msgstr ""
+"Ο ήχος κινητής υποδιαστολής μετατράπηκε με ρητή άδεια σε ακέραιο PCM 24 bit "
+"για FLAC· δεν πρόκειται για αντίγραφο ταυτόσημο σε επίπεδο bit."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Opus uses a 48 kHz playback sample clock. The source sample rate cannot be "
+"represented unchanged in the output container."
+msgstr ""
+"Το Opus χρησιμοποιεί ρολόι δειγματοληψίας αναπαραγωγής 48 kHz. Ο αρχικός "
+"ρυθμός δειγματοληψίας δεν μπορεί να αναπαρασταθεί αμετάβλητος στον περιέκτη "
+"εξόδου."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "The output codec requires resampling from {rate} Hz to {final_rate} Hz."
+msgstr ""
+"Ο κωδικοποιητής εξόδου απαιτεί επαναδειγματοληψία από {rate} Hz σε "
+"{final_rate} Hz."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "This raw audio format cannot preserve all tags or artwork."
+msgstr ""
+"Αυτή η μορφή ακατέργαστου ήχου δεν μπορεί να διατηρήσει όλες τις ετικέτες ή "
+"τα εξώφυλλα."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "Artwork is not preserved by this output profile."
+msgstr "Αυτό το προφίλ εξόδου δεν διατηρεί εξώφυλλα."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Files with more than two channels can only be joined as mono or stereo. "
+"Choose Mono or Stereo under Channels."
+msgstr ""
+"Τα αρχεία με περισσότερα από δύο κανάλια μπορούν να ενωθούν μόνο ως "
+"μονοφωνικά ή στερεοφωνικά. Επιλέξτε «Μονοφωνικά» ή «Στερεοφωνικά» στα "
+"«Κανάλια»."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "This PCM precision cannot be preserved by the selected WAV encoder."
+msgstr ""
+"Ο επιλεγμένος κωδικοποιητής WAV δεν μπορεί να διατηρήσει αυτή την ακρίβεια "
+"PCM."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The selected bitrate is not supported by this output profile."
+msgstr ""
+"Ο επιλεγμένος ρυθμός μετάδοσης bit δεν υποστηρίζεται από αυτό το προφίλ "
+"εξόδου."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "MP3 supports mono or stereo. Select stereo channels or another format."
+msgstr ""
+"Το MP3 υποστηρίζει μονοφωνικό ή στερεοφωνικό ήχο. Επιλέξτε στερεοφωνικά "
+"κανάλια ή άλλη μορφή."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The encoder changed the requested sample rate. No output was published."
+msgstr ""
+"Ο κωδικοποιητής άλλαξε τον ζητούμενο ρυθμό δειγματοληψίας. Δεν αποθηκεύτηκε "
+"τελικό αρχείο εξόδου."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"The encoder changed the requested channel count. No output was published."
+msgstr ""
+"Ο κωδικοποιητής άλλαξε τον ζητούμενο αριθμό καναλιών. Δεν αποθηκεύτηκε "
+"τελικό αρχείο εξόδου."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"This FFmpeg build cannot preserve the requested FLAC precision. Choose WAV "
+"or install a compatible FFmpeg package."
+msgstr ""
+"Αυτή η έκδοση του FFmpeg δεν μπορεί να διατηρήσει τη ζητούμενη ακρίβεια "
+"FLAC. Επιλέξτε WAV ή εγκαταστήστε ένα συμβατό πακέτο FFmpeg."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"FLAC cannot preserve this PCM representation. Choose WAV, or turn on Allow "
+"Conversion to 24-Bit PCM under Format."
+msgstr ""
+"Το FLAC δεν μπορεί να διατηρήσει αυτή την αναπαράσταση PCM. Επιλέξτε WAV ή "
+"ενεργοποιήστε το «Να επιτρέπεται η μετατροπή σε PCM 24 bit» στη «Μορφή»."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "Select a valid output sample rate."
+msgstr "Επιλέξτε έναν έγκυρο ρυθμό δειγματοληψίας εξόδου."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The selected codec does not support that sample rate."
+msgstr ""
+"Ο επιλεγμένος κωδικοποιητής δεν υποστηρίζει αυτόν τον ρυθμό δειγματοληψίας."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "There is not enough free disk space. Free some space and try again."
+msgstr ""
+"Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο. Ελευθερώστε χώρο και "
+"δοκιμάστε ξανά."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "The file or destination is not accessible. Check its permissions."
+msgstr ""
+"Το αρχείο ή ο προορισμός δεν είναι προσβάσιμος. Ελέγξτε τα δικαιώματα "
+"πρόσβασης."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The required audio encoder is unavailable. Install a compatible FFmpeg "
+"package."
+msgstr ""
+"Ο απαιτούμενος κωδικοποιητής ήχου δεν είναι διαθέσιμος. Εγκαταστήστε ένα "
+"συμβατό πακέτο FFmpeg."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "A selected audio effect is unavailable in this FFmpeg installation."
+msgstr ""
+"Ένα επιλεγμένο εφέ ήχου δεν είναι διαθέσιμο σε αυτή την εγκατάσταση του "
+"FFmpeg."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The audio could not be processed. Check the file and selected output "
+"settings."
+msgstr ""
+"Δεν ήταν δυνατή η επεξεργασία του ήχου. Ελέγξτε το αρχείο και τις "
+"επιλεγμένες ρυθμίσεις εξόδου."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The file or destination could not be accessed. Check permissions and free "
+"disk space."
+msgstr ""
+"Δεν ήταν δυνατή η πρόσβαση στο αρχείο ή στον προορισμό. Ελέγξτε τα "
+"δικαιώματα και τον ελεύθερο χώρο στον δίσκο."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "Conversion cancelled. No incomplete output was published."
+msgstr "Η μετατροπή ακυρώθηκε. Δεν αποθηκεύτηκε κανένα ημιτελές αρχείο εξόδου."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr "Οι πληροφορίες πολυμέσων ή οι ρυθμίσεις μετατροπής δεν είναι έγκυρες."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid ""
+"The selected noise reduction plugin is unavailable. Install it or turn noise "
+"reduction off."
+msgstr ""
+"Το επιλεγμένο πρόσθετο μείωσης θορύβου δεν είναι διαθέσιμο. Εγκαταστήστε το "
+"ή απενεργοποιήστε τη μείωση θορύβου."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "Every segment must have a finite end time after its start."
+msgstr "Κάθε τμήμα πρέπει να έχει πεπερασμένο χρόνο λήξης μετά την έναρξή του."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "A segment extends beyond the source audio. Adjust its end time."
+msgstr ""
+"Ένα τμήμα εκτείνεται πέρα από τον ήχο προέλευσης. Προσαρμόστε τον χρόνο "
+"λήξης του."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "A segment must contain at least one audio sample."
+msgstr "Ένα τμήμα πρέπει να περιέχει τουλάχιστον ένα δείγμα ήχου."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid ""
+"The length of this file is unknown, so marked segments cannot be removed. "
+"Keep them instead."
+msgstr ""
+"Η διάρκεια αυτού του αρχείου είναι άγνωστη, οπότε τα επισημασμένα τμήματα "
+"δεν μπορούν να αφαιρεθούν. Επιλέξτε «Διατήρηση»."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The whole file is marked for removal."
+msgstr "Ολόκληρο το αρχείο έχει επισημανθεί για αφαίρεση."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The media file could not be read. It may be damaged or unsupported."
+msgstr ""
+"Δεν ήταν δυνατή η ανάγνωση του αρχείου πολυμέσων. Ενδέχεται να είναι "
+"κατεστραμμένο ή μη υποστηριζόμενο."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "FFprobe returned incomplete media information."
+msgstr "Το FFprobe επέστρεψε ελλιπείς πληροφορίες πολυμέσων."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "This file does not contain the selected audio track."
+msgstr "Αυτό το αρχείο δεν περιέχει το επιλεγμένο κομμάτι ήχου."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original could not be deleted and was kept."
+msgstr "Δεν ήταν δυνατή η διαγραφή του αρχικού αρχείου, οπότε διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original could not be moved to the Trash and was kept."
+msgstr ""
+"Δεν ήταν δυνατή η μετακίνηση του αρχικού αρχείου στα απορρίμματα, οπότε "
+"διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original was deleted."
+msgstr "Το αρχικό αρχείο διαγράφηκε."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original was moved to the Trash."
+msgstr "Το αρχικό αρχείο μετακινήθηκε στα απορρίμματα."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"Another entry made from this original was not converted, so the original was "
+"kept."
+msgstr ""
+"Μια άλλη καταχώριση που δημιουργήθηκε από αυτό το αρχικό αρχείο δεν "
+"μετατράπηκε, οπότε το αρχικό αρχείο διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"Not every audio track of this video was converted in this run, so the "
+"original was kept."
+msgstr ""
+"Δεν μετατράπηκαν όλα τα κανάλια ήχου αυτού του βίντεο σε αυτή την εκτέλεση, "
+"οπότε το αρχικό αρχείο διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"The converted file holds only part of the original, so the original was kept."
+msgstr ""
+"Το αρχείο που μετατράπηκε περιέχει μόνο μέρος του αρχικού, οπότε το αρχικό "
+"διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original is a link and was kept; its target is not moved."
+msgstr ""
+"Το αρχικό αρχείο είναι σύνδεσμος και διατηρήθηκε· ο προορισμός του δεν "
+"μετακινείται."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original changed after it was converted and was kept."
+msgstr "Το αρχικό αρχείο άλλαξε μετά τη μετατροπή και διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr ""
+"Δεν ήταν δυνατή η επαλήθευση του αρχείου που μετατράπηκε, οπότε το αρχικό "
+"αρχείο διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "A program this conversion needs could not be started."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
+msgstr ""
+"Το FFmpeg δεν είναι εγκατεστημένο. Εγκαταστήστε το πακέτο FFmpeg και "
+"δοκιμάστε ξανά."
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid ""
+"The conversion stopped advancing. Check that the files can still be read."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "The media information is too large to process safely."
+msgstr ""
+"Οι πληροφορίες πολυμέσων είναι υπερβολικά μεγάλες για ασφαλή επεξεργασία."
+
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Επιλέξτε ένα έγκυρο τοπικό αρχείο πολυμέσων."
+
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "The output contains no readable audio. No file was published."
+msgstr "Η έξοδος δεν περιέχει αναγνώσιμο ήχο. Δεν αποθηκεύτηκε τελικό αρχείο."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"

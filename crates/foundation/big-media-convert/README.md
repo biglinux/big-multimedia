@@ -1,0 +1,41 @@
+# big-media-convert
+
+The engine of the BigLinux media converters: it turns a job (files, output
+format, effects, marked parts) into finished files with FFmpeg as a separate
+process. It uses no GTK.
+
+## What it promises
+
+- An output appears under its name only when it is complete, was decoded and
+  has the rate, channels and precision asked for. It never replaces a file: a
+  taken name gets a number.
+- A source is removed only when every entry made from it was converted, all of
+  its sound is in the outputs and it holds nothing but sound. Anything else
+  keeps it and says why.
+- Parts of a lossless or decoded sound are exact to the sample. A copy of
+  encoded sound can only be cut between its packets.
+- `Cancel` ends the running programs at once and leaves no file behind.
+
+## Modules
+
+- `job`: what a job is, the public vocabulary.
+- `batch`: files side by side, and what each one is told.
+- `render`: the FFmpeg commands of one output, and the check of its result.
+- `media`: what a source holds, and the marked parts within it.
+- `encoding`: what each format takes.
+- `filters`: the effects as FFmpeg filters.
+- `output`: names, and putting files in place all or none.
+- `originals`: when a source may go.
+- `process`: child processes, their progress, stalls and cancellation.
+
+## Validate a change
+
+```sh
+cargo nextest run --locked -p big-media-convert
+```
+
+The tests in `tests/conversion.rs` run the installed FFmpeg.
+
+## License
+
+MIT

@@ -18,6 +18,7 @@ members = [
     "crates/foundation/big-media-engines",
     "crates/foundation/big-mpv-render",
     "crates/foundation/big-media-data",
+    "crates/foundation/big-media-convert",
     "crates/app/big-media-app",
     "crates/app/big-media-app-core",
     "crates/ui/generic/big-media-widgets",

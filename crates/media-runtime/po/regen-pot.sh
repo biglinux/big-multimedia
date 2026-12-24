@@ -22,6 +22,7 @@ SOURCES=(
 	crates/media-runtime/src
 	crates/big-video-player/src
 	crates/big-audio-player/src
+	crates/foundation/big-media-convert/src
 	crates/ui/generic/big-media-widgets/src
 	crates/ui/media/big-media-components/src
 	crates/ui/media/big-player-ui/src

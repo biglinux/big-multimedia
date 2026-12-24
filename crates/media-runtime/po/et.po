@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:41-0300\n"
+"POT-Creation-Date: 2026-12-23 22:56-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -545,7 +545,7 @@ msgstr "Mängib praegu: {title}"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/mpris.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 msgid "Radio"
 msgstr "Raadio"
 
@@ -5473,6 +5473,294 @@ msgstr ""
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "On the TV and here"
 msgstr "Teleris ja siin"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Keeping the original format cannot apply effects, change channels or "
+"resample. Select an audio format."
+msgstr ""
+"Algse vormingu säilitamisel ei saa efekte rakendada, kanaleid muuta ega "
+"diskreetimissagedust teisendada. Vali helivorming."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "Keeping the original format cannot join files. Select an audio format."
+msgstr "Algse vormingu säilitamisel ei saa faile ühendada. Vali helivorming."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The source changed during conversion. No output was published; add the file "
+"again."
+msgstr ""
+"Lähtefail muutus teisendamise ajal. Väljundfaili ei salvestatud; lisa fail "
+"uuesti."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "Joined into {name}"
+msgstr "Ühendatud faili {name}"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Raising the volume may distort. Turn on Standard Volume or lower the volume."
+msgstr ""
+"Helitugevuse tõstmine võib moonutada. Lülita sisse Tavahelitugevus või "
+"vähenda helitugevust."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The original format keeps the encoded audio, so cuts are approximate and "
+"effects are not applied."
+msgstr ""
+"Algne vorming säilitab kodeeritud heli, seega on lõiked ligikaudsed ja "
+"efekte ei rakendata."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Floating-point audio was explicitly converted to 24-bit integer PCM for "
+"FLAC; this is not a bit-exact copy."
+msgstr ""
+"Ujukomaarvuline heli teisendati kasutaja loal FLAC-i jaoks 24-bitiseks "
+"täisarvuliseks PCM-iks; see pole bititäpne koopia."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Opus uses a 48 kHz playback sample clock. The source sample rate cannot be "
+"represented unchanged in the output container."
+msgstr ""
+"Opus kasutab taasesitusel 48 kHz diskreetimistakti. Lähtefaili "
+"diskreetimissagedust ei saa väljundkonteineris muutmata kujul esitada."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "The output codec requires resampling from {rate} Hz to {final_rate} Hz."
+msgstr ""
+"Väljundkoodek nõuab diskreetimissageduse muutmist sageduselt {rate} Hz "
+"sagedusele {final_rate} Hz."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "This raw audio format cannot preserve all tags or artwork."
+msgstr "See toorheli vorming ei saa säilitada kõiki silte ega kaanepilte."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "Artwork is not preserved by this output profile."
+msgstr "See väljundprofiil ei säilita kaanepilti."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Files with more than two channels can only be joined as mono or stereo. "
+"Choose Mono or Stereo under Channels."
+msgstr ""
+"Rohkem kui kahe kanaliga faile saab ühendada ainult mono või stereona. Vali "
+"jaotises Kanalid Mono või Stereo."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "This PCM precision cannot be preserved by the selected WAV encoder."
+msgstr "Valitud WAV-kodeerija ei saa seda PCM-i täpsust säilitada."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The selected bitrate is not supported by this output profile."
+msgstr "See väljundprofiil ei toeta valitud bitikiirust."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "MP3 supports mono or stereo. Select stereo channels or another format."
+msgstr ""
+"MP3 toetab monot ja stereot. Vali stereokanalid või mõni teine vorming."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The encoder changed the requested sample rate. No output was published."
+msgstr ""
+"Kodeerija muutis soovitud diskreetimissagedust. Väljundfaili ei salvestatud."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"The encoder changed the requested channel count. No output was published."
+msgstr "Kodeerija muutis soovitud kanalite arvu. Väljundfaili ei salvestatud."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"This FFmpeg build cannot preserve the requested FLAC precision. Choose WAV "
+"or install a compatible FFmpeg package."
+msgstr ""
+"See FFmpegi versioon ei saa säilitada soovitud FLAC-i täpsust. Vali WAV või "
+"paigalda ühilduv FFmpegi pakett."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"FLAC cannot preserve this PCM representation. Choose WAV, or turn on Allow "
+"Conversion to 24-Bit PCM under Format."
+msgstr ""
+"FLAC ei saa seda PCM-esitust säilitada. Vali WAV või lülita jaotises Vorming "
+"sisse „Luba teisendamine 24-bitiseks PCM-iks“."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "Select a valid output sample rate."
+msgstr "Vali sobiv väljundi diskreetimissagedus."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The selected codec does not support that sample rate."
+msgstr "Valitud koodek ei toeta seda diskreetimissagedust."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "There is not enough free disk space. Free some space and try again."
+msgstr "Vaba kettaruumi pole piisavalt. Vabasta ruumi ja proovi uuesti."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "The file or destination is not accessible. Check its permissions."
+msgstr "Failile või sihtkohale puudub juurdepääs. Kontrolli selle õigusi."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The required audio encoder is unavailable. Install a compatible FFmpeg "
+"package."
+msgstr "Vajalik helikodeerija pole saadaval. Paigalda ühilduv FFmpegi pakett."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "A selected audio effect is unavailable in this FFmpeg installation."
+msgstr "Üks valitud heliefekt pole selles FFmpegi paigalduses saadaval."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The audio could not be processed. Check the file and selected output "
+"settings."
+msgstr "Heli ei saanud töödelda. Kontrolli faili ja valitud väljundsätteid."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The file or destination could not be accessed. Check permissions and free "
+"disk space."
+msgstr ""
+"Failile või sihtkohale puudub juurdepääs. Kontrolli õigusi ja vaba "
+"kettaruumi."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "Conversion cancelled. No incomplete output was published."
+msgstr "Teisendamine katkestati. Lõpetamata väljundfaili ei salvestatud."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr "Meediaandmed või teisendamise sätted ei sobi."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid ""
+"The selected noise reduction plugin is unavailable. Install it or turn noise "
+"reduction off."
+msgstr ""
+"Valitud müravähendusplugin pole saadaval. Paigalda see või lülita "
+"müravähendus välja."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "Every segment must have a finite end time after its start."
+msgstr "Igal lõigul peab olema lõplik lõppaeg, mis on algusajast hilisem."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "A segment extends beyond the source audio. Adjust its end time."
+msgstr "Üks lõik ulatub lähtehelist kaugemale. Muuda selle lõpuaega."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "A segment must contain at least one audio sample."
+msgstr "Lõik peab sisaldama vähemalt üht helidiskreeti."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid ""
+"The length of this file is unknown, so marked segments cannot be removed. "
+"Keep them instead."
+msgstr ""
+"Selle faili pikkus pole teada, seega ei saa märgitud lõike eemaldada. Jäta "
+"need hoopis alles."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The whole file is marked for removal."
+msgstr "Kogu fail on märgitud eemaldamiseks."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The media file could not be read. It may be damaged or unsupported."
+msgstr ""
+"Meediafaili ei saanud lugeda. See võib olla kahjustatud või toetamata "
+"vormingus."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "FFprobe returned incomplete media information."
+msgstr "FFprobe tagastas mittetäielikud meediaandmed."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "This file does not contain the selected audio track."
+msgstr "See fail ei sisalda valitud helirada."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original could not be deleted and was kept."
+msgstr "Originaali ei õnnestunud kustutada ja see säilitati."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original could not be moved to the Trash and was kept."
+msgstr "Originaali ei õnnestunud prügikasti teisaldada ja see säilitati."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original was deleted."
+msgstr "Originaal kustutati."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original was moved to the Trash."
+msgstr "Originaal teisaldati prügikasti."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"Another entry made from this original was not converted, so the original was "
+"kept."
+msgstr ""
+"Teist sellest originaalist loodud kirjet ei teisendatud, seega originaal "
+"säilitati."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"Not every audio track of this video was converted in this run, so the "
+"original was kept."
+msgstr ""
+"Selle video kõiki heliradu ei teisendatud selle käivituse ajal, seega "
+"originaal säilitati."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"The converted file holds only part of the original, so the original was kept."
+msgstr ""
+"Teisendatud fail sisaldab ainult osa algfailist, seega jäeti algfail alles."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original is a link and was kept; its target is not moved."
+msgstr "Originaal on link ja see säilitati; selle sihtmärki ei teisaldata."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original changed after it was converted and was kept."
+msgstr "Originaal muutus pärast teisendamist ja see säilitati."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr ""
+"Teisendatud faili ei õnnestunud kontrollida, seega originaal säilitati."
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "A program this conversion needs could not be started."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
+msgstr "FFmpeg pole paigaldatud. Paigalda FFmpegi pakett ja proovi uuesti."
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid ""
+"The conversion stopped advancing. Check that the files can still be read."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "The media information is too large to process safely."
+msgstr "Meediaandmed on ohutuks töötlemiseks liiga mahukad."
+
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Vali sobiv kohalik meediafail."
+
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "The output contains no readable audio. No file was published."
+msgstr "Väljund ei sisalda loetavat heli. Faili ei salvestatud."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"

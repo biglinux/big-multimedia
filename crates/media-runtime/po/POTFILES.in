@@ -14,7 +14,6 @@ crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
-crates/big-audio-player/src/audio/ui/audio_shell/mpris.rs
 crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
@@ -108,6 +107,14 @@ crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 crates/big-video-player/src/video/ui/video_shell/render.rs
 crates/big-video-player/src/video/ui/video_shell/tv.rs
+crates/foundation/big-media-convert/src/batch.rs
+crates/foundation/big-media-convert/src/encoding.rs
+crates/foundation/big-media-convert/src/error.rs
+crates/foundation/big-media-convert/src/filters.rs
+crates/foundation/big-media-convert/src/media.rs
+crates/foundation/big-media-convert/src/originals.rs
+crates/foundation/big-media-convert/src/process.rs
+crates/foundation/big-media-convert/src/render.rs
 crates/media-runtime/src/audio_effects/equalizer.rs
 crates/media-runtime/src/audio_effects/mod.rs
 crates/media-runtime/src/audio_effects/response_curve.rs

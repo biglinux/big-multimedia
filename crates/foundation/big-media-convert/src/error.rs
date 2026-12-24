@@ -1,0 +1,71 @@
+use std::fmt;
+use std::io;
+
+use big_media_data::i18n::i18n;
+
+/// Why a conversion made no file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Error {
+    /// [`crate::Cancel::cancel`] stopped it.
+    Cancelled,
+    /// It could not be done.
+    Failed {
+        /// What happened and what to do, for the person.
+        message: String,
+        /// What FFmpeg or the system said.
+        details: String,
+    },
+}
+
+pub(crate) type Result<T> = std::result::Result<T, Error>;
+
+impl Error {
+    pub(crate) fn new(message: String) -> Self {
+        Self::with_details(message, String::new())
+    }
+
+    pub(crate) fn with_details(message: String, details: String) -> Self {
+        Self::Failed { message, details }
+    }
+
+    /// The failure behind what FFmpeg printed before it ended.
+    pub(crate) fn from_diagnostics(diagnostics: &[u8]) -> Self {
+        let details = String::from_utf8_lossy(diagnostics).trim().to_owned();
+        let text = details.to_lowercase();
+        let has = |words: &str| text.contains(words);
+        let message = if has("no space left") {
+            i18n("There is not enough free disk space. Free some space and try again.")
+        } else if has("permission denied") {
+            i18n("The file or destination is not accessible. Check its permissions.")
+        } else if has("unknown encoder") || has("encoder not found") {
+            i18n("The required audio encoder is unavailable. Install a compatible FFmpeg package.")
+        } else if has("no such filter") {
+            i18n("A selected audio effect is unavailable in this FFmpeg installation.")
+        } else {
+            i18n("The audio could not be processed. Check the file and selected output settings.")
+        };
+        Self::with_details(message, details)
+    }
+}
+
+impl From<io::Error> for Error {
+    fn from(error: io::Error) -> Self {
+        let message = i18n(
+            "The file or destination could not be accessed. Check permissions and free disk space.",
+        );
+        Self::with_details(message, error.to_string())
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Cancelled => formatter.write_str(&i18n(
+                "Conversion cancelled. No incomplete output was published.",
+            )),
+            Self::Failed { message, .. } => formatter.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for Error {}

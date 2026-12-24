@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:41-0300\n"
+"POT-Creation-Date: 2026-12-23 22:56-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -541,7 +541,7 @@ msgstr "지금 재생 중: {title}"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/chrome.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/component.rs
-#: crates/big-audio-player/src/audio/ui/audio_shell/mpris.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
 msgid "Radio"
 msgstr "라디오"
 
@@ -5406,6 +5406,295 @@ msgstr ""
 #: crates/media-runtime/src/cast/tv/card.rs
 msgid "On the TV and here"
 msgstr "TV와 이 화면에서"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Keeping the original format cannot apply effects, change channels or "
+"resample. Select an audio format."
+msgstr ""
+"원본 형식을 유지하면 효과 적용, 채널 변경, 리샘플링을 할 수 없습니다. 오디오 "
+"형식을 선택하세요."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "Keeping the original format cannot join files. Select an audio format."
+msgstr ""
+"원본 형식을 유지하면 파일을 합칠 수 없습니다. 오디오 형식을 선택하세요."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The source changed during conversion. No output was published; add the file "
+"again."
+msgstr ""
+"변환 중 원본이 변경되었습니다. 최종 출력 파일은 저장되지 않았습니다. 파일을 "
+"다시 추가하세요."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "Joined into {name}"
+msgstr "'{name}'에 합쳐짐"
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Raising the volume may distort. Turn on Standard Volume or lower the volume."
+msgstr ""
+"볼륨을 높이면 소리가 왜곡될 수 있습니다. 표준 음량을 켜거나 볼륨을 낮추세요."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The original format keeps the encoded audio, so cuts are approximate and "
+"effects are not applied."
+msgstr ""
+"원본 형식은 인코딩된 오디오를 그대로 두므로 자르기가 대략적이며 효과가 적용되"
+"지 않습니다."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Floating-point audio was explicitly converted to 24-bit integer PCM for "
+"FLAC; this is not a bit-exact copy."
+msgstr ""
+"명시적 허용에 따라 부동소수점 오디오를 FLAC용 24비트 정수 PCM으로 변환했습니"
+"다. 비트 단위로 동일한 복사본은 아닙니다."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Opus uses a 48 kHz playback sample clock. The source sample rate cannot be "
+"represented unchanged in the output container."
+msgstr ""
+"Opus는 재생 시 48 kHz 샘플링 클록을 사용합니다. 원본 샘플레이트를 출력 컨테이"
+"너에 그대로 표현할 수 없습니다."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#, rust-format
+msgid "The output codec requires resampling from {rate} Hz to {final_rate} Hz."
+msgstr "출력 코덱은 {rate} Hz에서 {final_rate} Hz로 리샘플링해야 합니다."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "This raw audio format cannot preserve all tags or artwork."
+msgstr "이 원시 오디오 형식은 모든 태그나 표지 이미지를 보존할 수 없습니다."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "Artwork is not preserved by this output profile."
+msgstr "이 출력 프로필은 표지 이미지를 보존하지 않습니다."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"Files with more than two channels can only be joined as mono or stereo. "
+"Choose Mono or Stereo under Channels."
+msgstr ""
+"채널이 3개 이상인 파일은 모노나 스테레오로만 합칠 수 있습니다. 채널에서 모노"
+"나 스테레오를 선택하세요."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "This PCM precision cannot be preserved by the selected WAV encoder."
+msgstr "선택한 WAV 인코더는 이 PCM 정밀도를 보존할 수 없습니다."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The selected bitrate is not supported by this output profile."
+msgstr "선택한 비트레이트는 이 출력 프로필에서 지원하지 않습니다."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "MP3 supports mono or stereo. Select stereo channels or another format."
+msgstr ""
+"MP3는 모노 또는 스테레오를 지원합니다. 스테레오 채널이나 다른 형식을 선택하세"
+"요."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The encoder changed the requested sample rate. No output was published."
+msgstr ""
+"인코더가 요청한 샘플레이트를 변경했습니다. 최종 출력 파일은 저장되지 않았습니"
+"다."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"The encoder changed the requested channel count. No output was published."
+msgstr ""
+"인코더가 요청한 채널 수를 변경했습니다. 최종 출력 파일은 저장되지 않았습니다."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"This FFmpeg build cannot preserve the requested FLAC precision. Choose WAV "
+"or install a compatible FFmpeg package."
+msgstr ""
+"이 FFmpeg 빌드는 요청한 FLAC 정밀도를 보존할 수 없습니다. WAV를 선택하거나 호"
+"환되는 FFmpeg 패키지를 설치하세요."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid ""
+"FLAC cannot preserve this PCM representation. Choose WAV, or turn on Allow "
+"Conversion to 24-Bit PCM under Format."
+msgstr ""
+"FLAC은 이 PCM 표현 방식을 보존할 수 없습니다. WAV를 선택하거나 형식에서 '24비"
+"트 PCM 변환 허용'을 켜세요."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "Select a valid output sample rate."
+msgstr "유효한 출력 샘플레이트를 선택하세요."
+
+#: crates/foundation/big-media-convert/src/encoding.rs
+msgid "The selected codec does not support that sample rate."
+msgstr "선택한 코덱은 해당 샘플레이트를 지원하지 않습니다."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "There is not enough free disk space. Free some space and try again."
+msgstr "디스크 여유 공간이 부족합니다. 공간을 확보하고 다시 시도하세요."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "The file or destination is not accessible. Check its permissions."
+msgstr "파일이나 대상 위치에 접근할 수 없습니다. 권한을 확인하세요."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The required audio encoder is unavailable. Install a compatible FFmpeg "
+"package."
+msgstr ""
+"필요한 오디오 인코더를 사용할 수 없습니다. 호환되는 FFmpeg 패키지를 설치하세"
+"요."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "A selected audio effect is unavailable in this FFmpeg installation."
+msgstr ""
+"선택한 오디오 효과 중 하나를 이 FFmpeg 설치 환경에서 사용할 수 없습니다."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The audio could not be processed. Check the file and selected output "
+"settings."
+msgstr "오디오를 처리하지 못했습니다. 파일과 선택한 출력 설정을 확인하세요."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid ""
+"The file or destination could not be accessed. Check permissions and free "
+"disk space."
+msgstr ""
+"파일이나 대상 위치에 접근하지 못했습니다. 권한과 디스크 여유 공간을 확인하세"
+"요."
+
+#: crates/foundation/big-media-convert/src/error.rs
+msgid "Conversion cancelled. No incomplete output was published."
+msgstr "변환이 취소되었습니다. 미완성 출력 파일은 저장되지 않았습니다."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid "The media information or conversion settings are invalid."
+msgstr "미디어 정보 또는 변환 설정이 잘못되었습니다."
+
+#: crates/foundation/big-media-convert/src/filters.rs
+msgid ""
+"The selected noise reduction plugin is unavailable. Install it or turn noise "
+"reduction off."
+msgstr ""
+"선택한 잡음 감소 플러그인을 사용할 수 없습니다. 플러그인을 설치하거나 잡음 감"
+"소를 끄세요."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "Every segment must have a finite end time after its start."
+msgstr "모든 구간의 종료 시간은 유한한 값이며 시작 시간보다 뒤여야 합니다."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "A segment extends beyond the source audio. Adjust its end time."
+msgstr "원본 오디오 길이를 넘는 구간이 있습니다. 종료 시간을 조정하세요."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "A segment must contain at least one audio sample."
+msgstr "구간에는 오디오 샘플이 하나 이상 있어야 합니다."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid ""
+"The length of this file is unknown, so marked segments cannot be removed. "
+"Keep them instead."
+msgstr ""
+"이 파일은 길이를 알 수 없어 표시한 구간을 제거할 수 없습니다. 대신 '유지'를 "
+"선택하세요."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The whole file is marked for removal."
+msgstr "파일 전체가 제거 대상으로 표시되어 있습니다."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The media file could not be read. It may be damaged or unsupported."
+msgstr ""
+"미디어 파일을 읽지 못했습니다. 손상되었거나 지원되지 않는 파일일 수 있습니다."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "FFprobe returned incomplete media information."
+msgstr "FFprobe가 불완전한 미디어 정보를 반환했습니다."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "This file does not contain the selected audio track."
+msgstr "이 파일에는 선택한 오디오 트랙이 없습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original could not be deleted and was kept."
+msgstr "원본을 삭제할 수 없어 유지했습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original could not be moved to the Trash and was kept."
+msgstr "원본을 휴지통으로 이동할 수 없어 유지했습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original was deleted."
+msgstr "원본을 삭제했습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original was moved to the Trash."
+msgstr "원본을 휴지통으로 이동했습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"Another entry made from this original was not converted, so the original was "
+"kept."
+msgstr "이 원본에서 만든 다른 항목이 변환되지 않아 원본을 유지했습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"Not every audio track of this video was converted in this run, so the "
+"original was kept."
+msgstr ""
+"이번 실행에서 이 비디오의 모든 오디오 트랙이 변환되지 않아 원본을 유지했습니"
+"다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid ""
+"The converted file holds only part of the original, so the original was kept."
+msgstr "변환된 파일에는 원본의 일부만 들어 있으므로 원본을 유지했습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original is a link and was kept; its target is not moved."
+msgstr "원본이 링크이므로 유지했습니다. 링크 대상은 이동하지 않습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The original changed after it was converted and was kept."
+msgstr "변환 후 원본이 변경되어 유지했습니다."
+
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr "변환된 파일을 검증할 수 없어 원본을 유지했습니다."
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "A program this conversion needs could not be started."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
+msgstr ""
+"FFmpeg가 설치되어 있지 않습니다. FFmpeg 패키지를 설치하고 다시 시도하세요."
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid ""
+"The conversion stopped advancing. Check that the files can still be read."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "The media information is too large to process safely."
+msgstr "미디어 정보가 너무 커서 안전하게 처리할 수 없습니다."
+
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "유효한 로컬 미디어 파일을 선택하세요."
+
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "The output contains no readable audio. No file was published."
+msgstr ""
+"출력에 읽을 수 있는 오디오가 없습니다. 최종 파일은 저장되지 않았습니다."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
