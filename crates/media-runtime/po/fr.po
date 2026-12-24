@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:56-0300\n"
+"POT-Creation-Date: 2026-12-24 00:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5591,6 +5591,16 @@ msgstr ""
 "enregistré ; ajoutez à nouveau le fichier."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+msgid "Part of the original may not have been read, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr ""
+"Le fichier converti n’a pas pu être vérifié, l’original a donc été conservé."
+
+#: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "Joined into {name}"
 msgstr "Fusionné dans {name}"
@@ -5601,6 +5611,19 @@ msgid ""
 msgstr ""
 "Augmenter le volume peut provoquer de la distorsion. Activez Volume standard "
 "ou baissez le volume."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file holds only part of the original, so the original was kept."
+msgstr ""
+"Le fichier converti ne contient qu’une partie de l’original, l’original a "
+"donc été conservé."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file does not have the chapters of the original, so the "
+"original was kept."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -5643,6 +5666,10 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Artwork is not preserved by this output profile."
 msgstr "Ce profil de sortie ne conserve pas les pochettes."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "The chapters are not in the converted file."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -5791,6 +5818,11 @@ msgid "The whole file is marked for removal."
 msgstr "Le fichier entier est marqué pour être retiré."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Sélectionnez un fichier multimédia local valide."
+
+#: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
 msgstr ""
 "Impossible de lire le fichier multimédia. Il est peut-être endommagé ou non "
@@ -5837,13 +5869,6 @@ msgstr ""
 "cette exécution, l’original a donc été conservé."
 
 #: crates/foundation/big-media-convert/src/originals.rs
-msgid ""
-"The converted file holds only part of the original, so the original was kept."
-msgstr ""
-"Le fichier converti ne contient qu’une partie de l’original, l’original a "
-"donc été conservé."
-
-#: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original is a link and was kept; its target is not moved."
 msgstr ""
 "L’original est un lien et a été conservé ; sa cible n’est pas déplacée."
@@ -5851,11 +5876,6 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original changed after it was converted and was kept."
 msgstr "L’original a été modifié après sa conversion et a été conservé."
-
-#: crates/foundation/big-media-convert/src/originals.rs
-msgid "The converted file could not be verified, so the original was kept."
-msgstr ""
-"Le fichier converti n’a pas pu être vérifié, l’original a donc été conservé."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
@@ -5875,10 +5895,6 @@ msgid "The media information is too large to process safely."
 msgstr ""
 "Les informations multimédias sont trop volumineuses pour être traitées en "
 "toute sécurité."
-
-#: crates/foundation/big-media-convert/src/render.rs
-msgid "Select a valid local media file."
-msgstr "Sélectionnez un fichier multimédia local valide."
 
 #: crates/foundation/big-media-convert/src/render.rs
 msgid "The output contains no readable audio. No file was published."

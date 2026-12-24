@@ -1,5 +1,5 @@
 use big_audio_effects::equalizer;
-use big_audio_effects::noise_reduction::lavfi_chain;
+use big_audio_effects::noise_reduction::{VoiceGate, lavfi_chain};
 
 use crate::player::mpv_backend::AudioEffects;
 
@@ -20,7 +20,7 @@ pub fn build_audio_filter_chain(fx: &AudioEffects) -> Vec<String> {
                 fx.nr_model,
                 fx.nr_strength,
                 fx.nr_mono,
-                fx.nr_voice_only,
+                fx.nr_voice_only.map(VoiceGate::lowering),
             ));
         }
     }

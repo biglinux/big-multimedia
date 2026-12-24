@@ -9,9 +9,9 @@ process. It uses no GTK.
 - An output appears under its name only when it is complete, was decoded and
   has the rate, channels and precision asked for. It never replaces a file: a
   taken name gets a number.
-- A source is removed only when every entry made from it was converted, all of
-  its sound is in the outputs and it holds nothing but sound. Anything else
-  keeps it and says why.
+- A source is removed only when every entry made from it was converted, FFmpeg
+  read all of it, its sound and chapters are in the outputs and it holds nothing
+  else but images. Anything else keeps it and says why.
 - Parts of a lossless or decoded sound are exact to the sample. A copy of
   encoded sound can only be cut between its packets.
 - `Cancel` ends the running programs at once and leaves no file behind.

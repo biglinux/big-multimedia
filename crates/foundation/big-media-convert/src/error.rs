@@ -3,6 +3,8 @@ use std::io;
 
 use big_media_data::i18n::i18n;
 
+use crate::process::level;
+
 /// Why a conversion made no file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
@@ -30,7 +32,12 @@ impl Error {
 
     /// The failure behind what FFmpeg printed before it ended.
     pub(crate) fn from_diagnostics(diagnostics: &[u8]) -> Self {
-        let details = String::from_utf8_lossy(diagnostics).trim().to_owned();
+        let details = String::from_utf8_lossy(diagnostics);
+        let details: Vec<&str> = details
+            .lines()
+            .filter(|line| !matches!(level(line.as_bytes()), Some((b"info" | b"warning", _))))
+            .collect();
+        let details = details.join("\n").trim().to_owned();
         let text = details.to_lowercase();
         let has = |words: &str| text.contains(words);
         let message = if has("no space left") {

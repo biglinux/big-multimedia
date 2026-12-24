@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:56-0300\n"
+"POT-Creation-Date: 2026-12-24 00:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5534,6 +5534,15 @@ msgstr ""
 "soubor znovu."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+msgid "Part of the original may not have been read, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr "Převedený soubor se nepodařilo ověřit, proto byl originál zachován."
+
+#: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "Joined into {name}"
 msgstr "Spojeno do {name}"
@@ -5544,6 +5553,18 @@ msgid ""
 msgstr ""
 "Zvýšení hlasitosti může způsobit zkreslení. Zapněte „Standardní hlasitost“ "
 "nebo snižte hlasitost."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file holds only part of the original, so the original was kept."
+msgstr ""
+"Převedený soubor obsahuje jen část originálu, proto byl originál zachován."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file does not have the chapters of the original, so the "
+"original was kept."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -5582,6 +5603,10 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Artwork is not preserved by this output profile."
 msgstr "Tento výstupní profil nezachovává přebaly."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "The chapters are not in the converted file."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -5717,6 +5742,11 @@ msgid "The whole file is marked for removal."
 msgstr "K odstranění je označen celý soubor."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Vyberte platný místní multimediální soubor."
+
+#: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
 msgstr ""
 "Multimediální soubor se nepodařilo přečíst. Může být poškozený nebo "
@@ -5763,22 +5793,12 @@ msgstr ""
 "originál zachován."
 
 #: crates/foundation/big-media-convert/src/originals.rs
-msgid ""
-"The converted file holds only part of the original, so the original was kept."
-msgstr ""
-"Převedený soubor obsahuje jen část originálu, proto byl originál zachován."
-
-#: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original is a link and was kept; its target is not moved."
 msgstr "Originál je odkaz a byl zachován; jeho cíl se nepřesouvá."
 
 #: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original changed after it was converted and was kept."
 msgstr "Originál se po převodu změnil a byl zachován."
-
-#: crates/foundation/big-media-convert/src/originals.rs
-msgid "The converted file could not be verified, so the original was kept."
-msgstr "Převedený soubor se nepodařilo ověřit, proto byl originál zachován."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
@@ -5797,10 +5817,6 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
 msgstr "Informace o médiu jsou příliš rozsáhlé pro bezpečné zpracování."
-
-#: crates/foundation/big-media-convert/src/render.rs
-msgid "Select a valid local media file."
-msgstr "Vyberte platný místní multimediální soubor."
 
 #: crates/foundation/big-media-convert/src/render.rs
 msgid "The output contains no readable audio. No file was published."

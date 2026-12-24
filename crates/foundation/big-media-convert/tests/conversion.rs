@@ -214,7 +214,7 @@ fn cuts_are_exact_to_the_sample() {
     // Most of the file, two parts that touch, one from its start; then little
     // of it, which is opened once a part.
     let most = [cut(0.0, 3.0), cut(3.0, 4.1234), cut(5.000_01, 9.5)];
-    let little = [cut(1.0, 1.3), cut(8.0, 8.50001)];
+    let little = [cut(1.0, 1.3), cut(8.0312, 8.50001)];
     for cuts in [&most[..], &little] {
         let made = output(&job(Format::Wav, vec![entry(&source, cuts)]));
         let expected: Vec<i16> = cuts
@@ -255,11 +255,11 @@ fn cuts_are_exact_to_the_sample() {
 fn hundreds_of_cuts_out_of_order_lose_nothing() {
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("song.wav");
-    sweep(&source, 10.0);
+    sweep(&source, 3.0);
     let whole = samples(&source);
-    let cuts: Vec<Cut> = (0..300)
+    let cuts: Vec<Cut> = (0..260)
         .rev()
-        .map(|number| cut(f64::from(number) / 30.0, f64::from(number) / 30.0 + 0.01))
+        .map(|number| cut(f64::from(number) / 100.0, f64::from(number) / 100.0 + 0.005))
         .collect();
     let mut job = job(Format::Wav, vec![entry(&source, &cuts)]);
     job.cuts.in_marked_order = true;
@@ -599,4 +599,341 @@ fn any_file_name_is_only_a_name() {
             assert!((seconds(&made) - 0.4).abs() < 0.1, "{made:?}");
         }
     }
+}
+
+/// The parts of `whole` that `cuts` cover, one after another.
+fn parts(whole: &[i16], cuts: &[Cut]) -> Vec<i16> {
+    let parts = cuts.iter().flat_map(|&cut| part(whole, cut));
+    parts.copied().collect()
+}
+
+fn original(outcome: &Outcome) -> bool {
+    outcome.as_ref().unwrap().original.as_ref().unwrap().is_kept
+}
+
+#[test]
+fn cuts_of_lossy_sound_are_what_the_whole_has_there() {
+    let folder = tempfile::tempdir().unwrap();
+    for name in ["song.mp3", "song.ogg", "song.m4a"] {
+        let source = folder.path().join(name);
+        sweep(&source, 20.0);
+        let whole = samples(&source);
+        for cuts in [
+            &[cut(12.0, 13.0)][..],
+            &[cut(0.2, 0.7), cut(15.1, 16.000_01)],
+        ] {
+            let made = samples(&output(&job(Format::Wav, vec![entry(&source, cuts)])));
+            assert!(made == parts(&whole, cuts), "{name} {cuts:?}");
+        }
+    }
+}
+
+#[test]
+fn cuts_after_a_gap_follow_the_clock() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.wav");
+    sweep(&plain, 10.0);
+    // Two seconds are missing from the third on, and the clock goes on.
+    let source = folder.path().join("gap.nut");
+    let gap = "aselect=not(between(t\\,3\\,5))";
+    let sound = ["-i", plain.to_str().unwrap(), "-af", gap];
+    ffmpeg(&[&sound[..], &["-c:a", "pcm_s16le"]].concat(), &source);
+    let whole = samples(&plain);
+    for cuts in [
+        &[cut(0.5, 2.5), cut(5.5, 9.0)][..],
+        &[cut(0.5, 0.6), cut(8.0, 8.5)],
+    ] {
+        let made = samples(&output(&job(Format::Wav, vec![entry(&source, cuts)])));
+        assert!(made == parts(&whole, cuts), "{cuts:?}");
+    }
+}
+
+/// A recording of a radio does this between programs.
+#[test]
+fn a_sound_that_changes_its_format_is_cut_and_measured_whole() {
+    let folder = tempfile::tempdir().unwrap();
+    let make = |name: &str, tone: &str, more: &[&str]| {
+        let path = folder.path().join(name);
+        ffmpeg(&[&["-f", "lavfi", "-i", tone][..], more].concat(), &path);
+        std::fs::read(path).unwrap()
+    };
+    let loud = make("1.aac", "sine=300:r=48000:d=6,volume=4", &["-ac", "2"]);
+    let quiet = make("2.aac", "sine=900:r=48000:d=6,volume=0.2", &["-ac", "1"]);
+    let source = folder.path().join("radio.aac");
+    std::fs::write(&source, [loud, quiet].concat()).unwrap();
+
+    let cuts = [cut(1.0, 5.0), cut(7.0, 11.0)];
+    let made = output(&job(Format::Wav, vec![entry(&source, &cuts)]));
+    assert!((seconds(&made) - 8.0).abs() < 0.001, "{}", seconds(&made));
+    let mut standard = job(Format::Flac, vec![entry(&source, &[])]);
+    standard.effects.standard_volume = true;
+    let made = output(&standard);
+    assert!(peak(&made) <= -1.2, "{}", peak(&made));
+    assert!((seconds(&made) - 12.0).abs() < 0.1, "{}", seconds(&made));
+}
+
+/// True peak in dB.
+fn peak(path: &Path) -> f64 {
+    let output = Command::new("ffmpeg")
+        .args(["-hide_banner", "-nostdin", "-i"])
+        .arg(path)
+        .args(["-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"])
+        .output()
+        .unwrap();
+    let printed = String::from_utf8(output.stderr).unwrap();
+    let (_, after) = printed.rsplit_once("Peak:").unwrap();
+    after.split_whitespace().next().unwrap().parse().unwrap()
+}
+
+#[test]
+fn standard_volume_measures_the_channels_it_writes() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("film.flac");
+    // The same short clicks in every channel add up when mixed.
+    let click = "0.5*sin(2*PI*500*t)*lt(mod(t\\,1)\\,0.02)";
+    let six = format!("aevalsrc={}:c=5.1:d=6", [click; 6].join("|"));
+    ffmpeg(&["-f", "lavfi", "-i", &six], &source);
+    let mut job = job(Format::Opus, vec![entry(&source, &[])]);
+    job.output.channels = Some(Channels::Stereo);
+    job.effects.standard_volume = true;
+    // An encoder of whole numbers would have the sum scaled down.
+    let made = output(&job);
+    assert!(peak(&made) <= -0.5, "{}", peak(&made));
+}
+
+#[test]
+fn thousands_of_cuts_lose_nothing() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("talk.wav");
+    sweep(&source, 60.0);
+    let cuts: Vec<Cut> = (0..5000)
+        .map(|number| f64::from(number) * 0.012)
+        .map(|start| cut(start, start + 0.01))
+        .collect();
+    let made = output(&job(Format::Wav, vec![entry(&source, &cuts)]));
+    assert!(samples(&made) == parts(&samples(&source), &cuts), "talk");
+}
+
+#[test]
+fn tags_of_ogg_reach_every_format() {
+    let folder = tempfile::tempdir().unwrap();
+    for name in ["song.ogg", "talk.opus"] {
+        let source = folder.path().join(name);
+        sweep(&source, 1.0);
+        for format in [Format::Mp3, Format::M4a, Format::Flac, Format::Opus] {
+            let made = output(&job(format, vec![entry(&source, &[])]));
+            assert_eq!(tag(&made, "title").as_deref(), Some("Sweep"), "{made:?}");
+        }
+    }
+}
+
+#[test]
+fn level_tags_go_when_the_level_changes() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.flac");
+    sweep(&plain, 1.0);
+    let source = folder.path().join("song.flac");
+    let gain = ["-metadata", "REPLAYGAIN_TRACK_GAIN=-9 dB", "-c", "copy"];
+    ffmpeg(
+        &[&["-i", plain.to_str().unwrap()][..], &gain].concat(),
+        &source,
+    );
+    let mut job = job(Format::Ogg, vec![entry(&source, &[])]);
+    assert!(tag(&output(&job), "REPLAYGAIN_TRACK_GAIN").is_some());
+    job.effects.volume = 0.5;
+    assert_eq!(tag(&output(&job), "REPLAYGAIN_TRACK_GAIN"), None);
+}
+
+#[test]
+fn every_image_is_kept_with_its_name() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.flac");
+    sweep(&plain, 1.0);
+    let source = folder.path().join("song.flac");
+    let red = ["-f", "lavfi", "-i", "color=red:s=32x32:d=1:r=1"];
+    let blue = ["-f", "lavfi", "-i", "color=blue:s=16x16:d=1:r=1"];
+    let maps = ["-map", "0", "-map", "1", "-map", "2", "-c:v", "png"];
+    let marks = [
+        "-disposition:v",
+        "attached_pic",
+        "-metadata:s:v:1",
+        "title=Back",
+    ];
+    let inputs = ["-i", plain.to_str().unwrap()];
+    ffmpeg(&[&inputs[..], &red, &blue, &maps, &marks].concat(), &source);
+    for format in [Format::Mp3, Format::Flac, Format::M4a] {
+        let made = converted(&job(format, vec![entry(&source, &[])]));
+        let report = probe(&made.outputs[0]);
+        let streams = report["streams"].as_array().unwrap();
+        let widths: Vec<_> = streams
+            .iter()
+            .filter(|stream| stream["codec_type"] == "video")
+            .map(|image| image["width"].as_u64().unwrap())
+            .collect();
+        assert_eq!(widths, [32, 16], "{format:?}");
+        assert_eq!(made.notes, [""; 0], "{format:?}");
+        if format != Format::M4a {
+            assert_eq!(streams[2]["tags"]["title"], "Back", "{format:?}");
+        }
+    }
+}
+
+#[test]
+fn a_source_with_lost_chapters_is_kept() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.flac");
+    sweep(&plain, 4.0);
+    let list = folder.path().join("chapters.txt");
+    let chapter = |start, end| format!("[CHAPTER]\nTIMEBASE=1/1\nSTART={start}\nEND={end}\n");
+    let text = format!(";FFMETADATA1\n{}{}", chapter(0, 2), chapter(2, 4));
+    std::fs::write(&list, text).unwrap();
+    let book = |name: &str| {
+        let path = folder.path().join(name);
+        let inputs = ["-i", plain.to_str().unwrap(), "-i", list.to_str().unwrap()];
+        ffmpeg(&[&inputs[..], &["-map_chapters", "1"]].concat(), &path);
+        path
+    };
+    let chapters = |path: &Path| {
+        let output = Command::new("ffprobe")
+            .args(["-v", "error", "-show_chapters", "-of", "json"])
+            .arg(path)
+            .output()
+            .unwrap();
+        let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+        report["chapters"].as_array().unwrap().len()
+    };
+    for (number, (format, speed, is_kept)) in [
+        (Format::Mp3, 1.0, false),
+        (Format::M4a, 1.0, false),
+        (Format::Opus, 1.0, false),
+        (Format::Mp3, 2.0, true),
+        (Format::Flac, 1.0, true),
+        (Format::Ogg, 1.0, true),
+        (Format::Wav, 1.0, true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let source = book(&format!("book-{number}.mka"));
+        let mut job = job(format, vec![entry(&source, &[])]);
+        job.effects.speed = speed;
+        job.originals = Originals::Delete;
+        let outcome = outcomes(&job).remove(0);
+        assert_eq!(original(&outcome), is_kept, "{format:?} {speed}");
+        let made = outcome.unwrap();
+        let expected = if is_kept { 0 } else { 2 };
+        assert_eq!(chapters(&made.outputs[0]), expected, "{format:?} {speed}");
+        let tells = made.notes.iter().any(|note| note.contains("chapters"));
+        assert_eq!(tells, is_kept, "{format:?} {speed}");
+    }
+}
+
+/// The length is right: only what FFmpeg says tells that sound is missing.
+#[test]
+fn a_source_with_damaged_sound_is_kept() {
+    let folder = tempfile::tempdir().unwrap();
+    for format in [Format::Flac, Format::Opus] {
+        let source = folder.path().join("damaged.wv");
+        sweep(&source, 5.0);
+        let mut bytes = std::fs::read(&source).unwrap();
+        let middle = bytes.len() / 2;
+        bytes[middle..middle + 200].fill(0x55);
+        std::fs::write(&source, bytes).unwrap();
+        let mut job = job(format, vec![entry(&source, &[])]);
+        job.originals = Originals::Delete;
+        assert!(original(&outcomes(&job)[0]), "{format:?}");
+        assert!(source.exists());
+    }
+}
+
+#[test]
+fn precision_follows_what_a_codec_decodes_to() {
+    let folder = tempfile::tempdir().unwrap();
+    let plain = folder.path().join("plain.wav");
+    sweep(&plain, 1.0);
+    let inputs = ["-i", plain.to_str().unwrap()];
+    for codec in ["pcm_mulaw", "adpcm_ima_wav"] {
+        let voice = folder.path().join("voice.wav");
+        ffmpeg(&[&inputs[..], &["-c:a", codec]].concat(), &voice);
+        for (format, expected) in [(Format::Wav, "pcm_s16le"), (Format::Flac, "flac")] {
+            let made = output(&job(format, vec![entry(&voice, &[])]));
+            assert_eq!(sound(&made)["codec_name"], expected);
+            assert!(samples(&made) == samples(&voice), "{codec} {format:?}");
+        }
+    }
+    let float = folder.path().join("float.wv");
+    let precise = ["-c:a", "wavpack", "-sample_fmt", "fltp"];
+    ffmpeg(&[&inputs[..], &precise].concat(), &float);
+    let mut job = job(Format::Flac, vec![entry(&float, &[])]);
+    assert!(failure(&job).starts_with("FLAC cannot preserve"));
+    job.output.allow_precision_loss = true;
+    output(&job);
+}
+
+#[test]
+fn copied_flac_parts_are_exact() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("song.flac");
+    sweep(&source, 10.0);
+    for cuts in [&[cut(2.345, 6.0)][..], &[cut(1.0, 2.0), cut(3.3, 4.4)]] {
+        let made = output(&job(Format::Original, vec![entry(&source, cuts)]));
+        assert!(samples(&made) == parts(&samples(&source), cuts), "{cuts:?}");
+        let expected: f64 = cuts.iter().map(|cut| cut.stop - cut.start).sum();
+        assert!((seconds(&made) - expected).abs() < 0.001);
+    }
+}
+
+#[test]
+fn opus_and_vorbis_take_what_is_near() {
+    let folder = tempfile::tempdir().unwrap();
+    let film = folder.path().join("film.flac");
+    let side = "anoisesrc=d=1:a=0.1,aformat=channel_layouts=5.1(side)";
+    ffmpeg(&["-f", "lavfi", "-i", side], &film);
+    let made = output(&job(Format::Opus, vec![entry(&film, &[])]));
+    assert_eq!(sound(&made)["channels"], 6);
+    let voice = folder.path().join("voice.wav");
+    ffmpeg(&["-f", "lavfi", "-i", "sine=r=8000:d=1"], &voice);
+    for format in [Format::Opus, Format::Ogg] {
+        let mut job = job(format, vec![entry(&voice, &[])]);
+        job.output.bitrate = Some(320);
+        output(&job);
+    }
+}
+
+#[test]
+fn the_queue_decides_who_gets_a_name() {
+    let folder = tempfile::tempdir().unwrap();
+    let long = folder.path().join("song.flac");
+    sweep(&long, 30.0);
+    let short = folder.path().join("song.wav");
+    sweep(&short, 1.0);
+    let entries = vec![entry(&long, &[]), entry(&short, &[])];
+    let outcomes = outcomes(&job(Format::Opus, entries));
+    let names = outcomes.iter().map(|outcome| {
+        let path = &outcome.as_ref().unwrap().outputs[0];
+        path.file_name().unwrap().to_str().unwrap()
+    });
+    assert_eq!(names.collect::<Vec<_>>(), ["song.opus", "song-1.opus"]);
+}
+
+#[test]
+fn a_folder_can_look_like_a_url() {
+    let folder = tempfile::tempdir().unwrap();
+    let inside = folder.path().join("what? #1 100%25");
+    std::fs::create_dir(&inside).unwrap();
+    let source = inside.join("song.mp3");
+    sweep(&source, 5.0);
+    let cuts = [cut(1.0, 2.0), cut(3.0, 4.0)];
+    let made = output(&job(Format::Original, vec![entry(&source, &cuts)]));
+    assert!((seconds(&made) - 2.0).abs() < 0.15);
+}
+
+#[test]
+fn a_pipe_is_refused_without_reading_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let pipe = folder.path().join("pipe.wav");
+    let status = Command::new("mkfifo").arg(&pipe).status().unwrap();
+    assert!(status.success());
+    let message = failure(&job(Format::Mp3, vec![entry(&pipe, &[])]));
+    assert_eq!(message, "Select a valid local media file.");
 }

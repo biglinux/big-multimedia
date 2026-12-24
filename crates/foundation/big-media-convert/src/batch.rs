@@ -1,6 +1,6 @@
 //! Running a whole job: its files side by side, each one's result apart.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -9,15 +9,15 @@ use std::sync::{Mutex, PoisonError};
 use big_media_data::i18n::i18n;
 use big_media_data::staging::StagedFile;
 
-use crate::encoding::{Encoding, is_bare, takes_cover};
+use crate::encoding::{Encoding, is_bare, keeps_chapters, takes_cover};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::job::{Channels, CutUse, Effects, Entry, Format, Job, Originals};
 use crate::media::{Cut, Identity, Kind, Media, Stream, placed, rest};
 use crate::originals::{Read, remove_originals};
-use crate::output::{publish, wanted_path, with_addition};
+use crate::output::{publish, wanted_name, wanted_path, with_addition};
 use crate::process::Cancel;
-use crate::render::{Piece, Render};
+use crate::render::{Piece, Render, State};
 
 /// More files at once would wait for the disk, not for a core.
 const MOST_AT_ONCE: usize = 8;
@@ -146,12 +146,28 @@ impl Batch<'_> {
                 Err(error) => entries.iter().map(|_| Err(error.clone())).collect(),
             };
         }
-        let at_once = self.cores.min(entries.len()).max(1);
-        side_by_side(at_once, entries.len(), |index| {
-            let entry = &entries[index..=index];
-            let made = self.convert(index, entry, self.cores / at_once)?.pop();
-            made.ok_or_else(|| Error::new(String::new()))
-        })
+        // One after another where they want the same name, so the order of the
+        // queue decides which one gets it.
+        let mut by_name = BTreeMap::<_, Vec<usize>>::new();
+        for (index, entry) in entries.iter().enumerate() {
+            let name = wanted_name(entry, &self.job.output);
+            by_name.entry(name).or_default().push(index);
+        }
+        let mut groups: Vec<_> = by_name.into_values().collect();
+        groups.sort_unstable();
+        let at_once = self.cores.min(groups.len()).max(1);
+        let made = side_by_side(at_once, groups.len(), |number| {
+            let convert = |&index: &usize| {
+                let entry = &entries[index..=index];
+                let made = self.convert(index, entry, self.cores / at_once);
+                (index, made)
+            };
+            groups[number].iter().map(convert).collect::<Vec<_>>()
+        });
+        let mut made: Vec<_> = made.into_iter().flatten().collect();
+        made.sort_unstable_by_key(|&(index, _)| index);
+        let one = |made: Result<Vec<_>>| made?.pop().ok_or_else(|| Error::new(String::new()));
+        made.into_iter().map(|(_, made)| one(made)).collect()
     }
 
     /// Make the files of `entries`: of one, or one file of several, on about
@@ -175,7 +191,7 @@ impl Batch<'_> {
             None if is_joined => Some(common_channels(&opened)?),
             chosen => chosen,
         };
-        let encoding = Encoding::new(output, channels, &source.stream)?;
+        let encoding = Encoding::new(output, channels, &source.stream, !source.cuts.is_empty())?;
         let wanted = wanted_path(source.entry, output, encoding.extension, is_joined)?;
 
         let is_split = !is_joined && self.job.cuts.used_for == CutUse::Separate;
@@ -195,7 +211,7 @@ impl Batch<'_> {
         let rendered = side_by_side(at_once, files.len(), |number| {
             let (pieces, wanted) = &files[number];
             let staged = StagedFile::new(wanted)?;
-            let seconds = Render {
+            let rendered = Render {
                 cancel: self.cancel,
                 pieces,
                 chain: &self.chain,
@@ -217,9 +233,10 @@ impl Batch<'_> {
                         fraction,
                     });
                 },
+                state: State::default(),
             }
             .run()?;
-            Ok((staged, wanted.clone(), seconds))
+            Ok((staged, wanted.clone(), rendered))
         })
         .into_iter()
         .collect::<Result<Vec<_>>>()?;
@@ -231,23 +248,33 @@ impl Batch<'_> {
                 )));
             }
         }
-        let expected: f64 = files
-            .iter()
-            .flat_map(|(pieces, _)| pieces)
-            .map(Piece::seconds)
-            .sum();
-        let written: f64 = rendered.iter().map(|(_, _, seconds)| seconds).sum();
-        let is_complete = written * self.job.effects.speed + LENGTH_TOLERANCE >= expected;
+        let pieces = || files.iter().flat_map(|(pieces, _)| pieces);
+        let expected: f64 = pieces().map(Piece::seconds).sum();
+        let written: f64 = rendered.iter().map(|(_, _, made)| made.seconds).sum();
+        let is_complete = pieces().all(|piece| piece.seconds() > 0.0)
+            && written * self.job.effects.speed + LENGTH_TOLERANCE >= expected
+            && !rendered.iter().any(|(_, _, made)| made.has_errors);
         let staged: Vec<_> = rendered
             .into_iter()
             .map(|(staged, wanted, _)| (staged, wanted))
             .collect();
-        let outputs = publish(&staged, self.cancel)?;
+        let (outputs, is_durable) = publish(&staged, self.cancel)?;
         (self.report)(Progress {
             entry: first,
             fraction: 1.0,
         });
-        Ok(self.tell(&opened, &encoding, &outputs, is_complete))
+        let loss = if !is_complete {
+            Some(i18n(
+                "Part of the original may not have been read, so the original was kept.",
+            ))
+        } else if !is_durable {
+            Some(i18n(
+                "The converted file could not be verified, so the original was kept.",
+            ))
+        } else {
+            None
+        };
+        Ok(self.tell(&opened, &encoding, &outputs, loss.as_ref()))
     }
 
     /// What each of `opened` is told, and what it took from its source.
@@ -256,7 +283,7 @@ impl Batch<'_> {
         opened: &[Opened<'_>],
         encoding: &Encoding,
         outputs: &[PathBuf],
-        is_complete: bool,
+        loss: Option<&String>,
     ) -> Vec<(Converted, Read)> {
         let into = outputs
             .first()
@@ -267,7 +294,7 @@ impl Batch<'_> {
             let mut converted = if number == 0 {
                 Converted {
                     outputs: outputs.to_vec(),
-                    notes: self.notes(one, encoding),
+                    notes: self.notes(one, opened, encoding),
                     ..Converted::default()
                 }
             } else {
@@ -283,6 +310,19 @@ impl Batch<'_> {
                 ));
             }
             let streams = &one.media.streams;
+            let is_part =
+                !one.cuts.is_empty() || streams.iter().any(|stream| stream.kind == Kind::Other);
+            let loss = if is_part {
+                Some(i18n(
+                    "The converted file holds only part of the original, so the original was kept.",
+                ))
+            } else if self.loses_chapters(one, opened, encoding) {
+                Some(i18n(
+                    "The converted file does not have the chapters of the original, so the original was kept.",
+                ))
+            } else {
+                loss.cloned()
+            };
             let tracks = streams.iter().filter(|stream| stream.kind == Kind::Audio);
             let read = Read {
                 identity: one.identity,
@@ -290,9 +330,7 @@ impl Batch<'_> {
                 tracks: tracks
                     .count()
                     .max(one.entry.track.as_ref().map_or(1, |track| track.of)),
-                is_whole: is_complete
-                    && one.cuts.is_empty()
-                    && streams.iter().all(|stream| stream.kind != Kind::Other),
+                loss,
                 outputs: outputs.to_vec(),
             };
             (converted, read)
@@ -301,7 +339,12 @@ impl Batch<'_> {
     }
 
     /// What the output does not keep from `source`.
-    fn notes(&self, source: &Opened<'_>, encoding: &Encoding) -> Vec<String> {
+    fn notes(
+        &self,
+        source: &Opened<'_>,
+        opened: &[Opened<'_>],
+        encoding: &Encoding,
+    ) -> Vec<String> {
         let mut notes = Vec::new();
         let format = self.job.output.format;
         if encoding.is_copy {
@@ -331,12 +374,23 @@ impl Batch<'_> {
             notes.push(i18n(
                 "This raw audio format cannot preserve all tags or artwork.",
             ));
-        } else if source.media.has_cover()
-            && !(takes_cover(encoding.extension) && source.media.cover().is_some())
+        } else if source
+            .media
+            .images()
+            .any(|image| !(takes_cover(encoding.extension) && image.is_common_image()))
         {
             notes.push(i18n("Artwork is not preserved by this output profile."));
         }
+        if self.loses_chapters(source, opened, encoding) {
+            notes.push(i18n("The chapters are not in the converted file."));
+        }
         notes
+    }
+
+    /// Whether `one` of `opened` has chapters the output does not.
+    fn loses_chapters(&self, one: &Opened<'_>, opened: &[Opened<'_>], encoding: &Encoding) -> bool {
+        let pieces: Vec<_> = opened.iter().map(|one| one.piece(&one.cuts)).collect();
+        one.media.chapters > 0 && !keeps_chapters(encoding, &pieces, self.job.effects.speed)
     }
 
     fn open<'e>(&self, entry: &'e Entry) -> Result<Opened<'e>> {

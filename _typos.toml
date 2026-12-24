@@ -12,6 +12,7 @@ extend-ignore-identifiers-re = [
     # gtk::AccessibleRelation::LabelledBy keeps GTK's British spelling.
     "LabelledBy",
     # libmpv / FFmpeg domain words
+    "anull",
     "mpv",
     "vaapi",
     "nvenc",

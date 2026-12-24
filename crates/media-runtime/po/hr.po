@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:56-0300\n"
+"POT-Creation-Date: 2026-12-24 00:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5555,6 +5555,16 @@ msgstr ""
 "datoteka; ponovno dodajte datoteku."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+msgid "Part of the original may not have been read, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr ""
+"Pretvorenu datoteku nije bilo moguće provjeriti, pa je izvornik zadržan."
+
+#: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "Joined into {name}"
 msgstr "Spojeno u {name}"
@@ -5565,6 +5575,17 @@ msgid ""
 msgstr ""
 "Povećanje glasnoće može izazvati izobličenje. Uključite „Standardna "
 "glasnoća” ili smanjite glasnoću."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file holds only part of the original, so the original was kept."
+msgstr "Pretvorena datoteka sadrži samo dio izvornika, pa je izvornik zadržan."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file does not have the chapters of the original, so the "
+"original was kept."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -5605,6 +5626,10 @@ msgstr "Ovaj sirovi zvučni format ne može sačuvati sve oznake ni omote."
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Artwork is not preserved by this output profile."
 msgstr "Ovaj izlazni profil ne čuva omote."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "The chapters are not in the converted file."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -5744,6 +5769,11 @@ msgid "The whole file is marked for removal."
 msgstr "Cijela je datoteka označena za uklanjanje."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Odaberite valjanu lokalnu medijsku datoteku."
+
+#: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
 msgstr ""
 "Medijsku datoteku nije moguće pročitati. Možda je oštećena ili nepodržana."
@@ -5788,22 +5818,12 @@ msgstr ""
 "zadržan."
 
 #: crates/foundation/big-media-convert/src/originals.rs
-msgid ""
-"The converted file holds only part of the original, so the original was kept."
-msgstr "Pretvorena datoteka sadrži samo dio izvornika, pa je izvornik zadržan."
-
-#: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original is a link and was kept; its target is not moved."
 msgstr "Izvornik je poveznica i zadržan je; njezino odredište se ne premješta."
 
 #: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original changed after it was converted and was kept."
 msgstr "Izvornik se promijenio nakon pretvorbe i zadržan je."
-
-#: crates/foundation/big-media-convert/src/originals.rs
-msgid "The converted file could not be verified, so the original was kept."
-msgstr ""
-"Pretvorenu datoteku nije bilo moguće provjeriti, pa je izvornik zadržan."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
@@ -5821,10 +5841,6 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
 msgstr "Informacije o mediju prevelike su za sigurnu obradu."
-
-#: crates/foundation/big-media-convert/src/render.rs
-msgid "Select a valid local media file."
-msgstr "Odaberite valjanu lokalnu medijsku datoteku."
 
 #: crates/foundation/big-media-convert/src/render.rs
 msgid "The output contains no readable audio. No file was published."

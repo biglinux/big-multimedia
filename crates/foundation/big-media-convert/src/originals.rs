@@ -17,8 +17,8 @@ pub(crate) struct Read {
     pub(crate) stream: u32,
     /// Audio tracks in the source.
     pub(crate) tracks: usize,
-    /// The outputs hold all of the track, and the source nothing but sound.
-    pub(crate) is_whole: bool,
+    /// What the outputs do not have of the source, as a reason to keep it.
+    pub(crate) loss: Option<String>,
     pub(crate) outputs: Vec<PathBuf>,
 }
 
@@ -95,10 +95,8 @@ fn reason_to_keep<'a>(
             "Not every audio track of this video was converted in this run, so the original was kept.",
         ));
     }
-    if reads.iter().any(|read| !read.is_whole) {
-        return Some(i18n(
-            "The converted file holds only part of the original, so the original was kept.",
-        ));
+    if let Some(loss) = reads.iter().find_map(|read| read.loss.clone()) {
+        return Some(loss);
     }
     if paths.any(|path| path.is_symlink()) {
         return Some(i18n(
@@ -163,7 +161,7 @@ mod tests {
                     identity: Identity::of(&source).unwrap(),
                     stream,
                     tracks: tracks as usize,
-                    is_whole: true,
+                    loss: None,
                     outputs: vec![output.clone()],
                 })
             };
@@ -229,7 +227,7 @@ mod tests {
     #[test]
     fn a_part_keeps_the_source() {
         let mut case = Case::new(2);
-        case.first().is_whole = false;
+        case.first().loss = Some("only part".into());
         case.assert_kept("only part");
     }
 

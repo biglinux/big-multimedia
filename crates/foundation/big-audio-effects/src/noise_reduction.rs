@@ -20,9 +20,34 @@ const LEAD_IN_SAMPLES: u32 = 24_000;
 /// Either plugin's output delay, in samples at 48 kHz, while its voice gate runs.
 pub const VOICE_GATE_DELAY_SAMPLES: u32 = 3168;
 
-/// How far the voice gate lowers what is not a voice, in dB: BigSound's
-/// default, which leaves the music faint instead of muted (60 dB mutes).
-const VOICE_GATE_DEPTH_DB: u8 = 40;
+/// What a denoiser does while its voice detector, FireRedVAD, hears no voice.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct VoiceGate {
+    /// From 1, which keeps the faintest voice, to 5, only a clear one.
+    pub sensitivity: u8,
+    /// How far the sound goes down, in dB.
+    pub depth_db: u8,
+}
+
+impl VoiceGate {
+    /// Down to what is barely heard, for listening: BigSound's depth.
+    #[must_use]
+    pub const fn lowering(sensitivity: u8) -> Self {
+        Self {
+            sensitivity,
+            depth_db: 40,
+        }
+    }
+
+    /// Down to silence, for a file that keeps only voices.
+    #[must_use]
+    pub const fn silencing(sensitivity: u8) -> Self {
+        Self {
+            sensitivity,
+            depth_db: 60,
+        }
+    }
+}
 
 /// Models shown in the dropdown, in stored-index order.
 pub const MODELS: [NoiseModel; 2] = [NoiseModel::DeepFilterNet3, NoiseModel::DpdfNet2];
@@ -186,17 +211,22 @@ pub fn any_model_available() -> bool {
 /// # Examples
 ///
 /// ```
-/// use big_audio_effects::noise_reduction::{NoiseModel, lavfi_chain};
+/// use big_audio_effects::noise_reduction::{NoiseModel, VoiceGate, lavfi_chain};
 ///
 /// let chain = lavfi_chain(NoiseModel::DeepFilterNet3, 0.5, false, None);
 /// assert!(chain.contains("controls=c0=8.30|c6=0|c17=0"));
 /// assert!(chain.ends_with("atrim=start_sample=25919,asetpts=PTS-1919/SR/TB"));
-/// let gated = lavfi_chain(NoiseModel::DpdfNet2, 1.0, false, Some(4));
+/// let gated = lavfi_chain(NoiseModel::DpdfNet2, 1.0, false, Some(VoiceGate::lowering(4)));
 /// assert!(gated.contains("controls=c0=48.00|c1=40|c2=1|c3=4"));
 /// assert!(gated.ends_with("asetpts=PTS-3168/SR/TB"));
 /// ```
 #[must_use]
-pub fn lavfi_chain(model: NoiseModel, strength: f64, mono: bool, voice_only: Option<u8>) -> String {
+pub fn lavfi_chain(
+    model: NoiseModel,
+    strength: f64,
+    mono: bool,
+    voice_only: Option<VoiceGate>,
+) -> String {
     let (plugin, label) = model.plugin_and_label();
     let mut delay = model.delay_samples();
     let mut extra = String::from(match model {
@@ -204,11 +234,11 @@ pub fn lavfi_chain(model: NoiseModel, strength: f64, mono: bool, voice_only: Opt
         NoiseModel::DpdfNet2 => "",
     });
     let (depth, detector, sensitivity) = model.voice_gate_controls();
-    if let Some(level) = voice_only {
-        // 40 dB down while FireRedVAD hears no voice, BigSound's depth.
-        let level = level.clamp(1, 5);
+    if let Some(gate) = voice_only {
         extra.push_str(&format!(
-            "|c{depth}={VOICE_GATE_DEPTH_DB}|c{detector}=1|c{sensitivity}={level}"
+            "|c{depth}={}|c{detector}=1|c{sensitivity}={}",
+            gate.depth_db,
+            gate.sensitivity.clamp(1, 5),
         ));
         delay = VOICE_GATE_DELAY_SAMPLES;
     } else if model == NoiseModel::DeepFilterNet3 {
@@ -297,11 +327,21 @@ mod tests {
 
     #[test]
     fn voice_only_gates_either_plugin() {
-        let dfn3 = lavfi_chain(NoiseModel::DeepFilterNet3, 1.0, false, Some(2));
+        let dfn3 = lavfi_chain(
+            NoiseModel::DeepFilterNet3,
+            1.0,
+            false,
+            Some(VoiceGate::lowering(2)),
+        );
         assert!(dfn3.contains("controls=c0=30.00|c6=0|c17=40|c18=1|c19=2,"));
         assert!(dfn3.contains("apad=pad_len=3168,"));
         assert!(dfn3.ends_with("atrim=start_sample=27168,asetpts=PTS-3168/SR/TB"));
-        let dpdfnet = lavfi_chain(NoiseModel::DpdfNet2, 1.0, false, Some(9));
+        let dpdfnet = lavfi_chain(
+            NoiseModel::DpdfNet2,
+            1.0,
+            false,
+            Some(VoiceGate::lowering(9)),
+        );
         assert!(dpdfnet.contains("controls=c0=48.00|c1=40|c2=1|c3=5,"));
     }
 

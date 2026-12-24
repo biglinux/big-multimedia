@@ -2,19 +2,19 @@
 
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
-use std::sync::atomic::AtomicBool;
 
 use big_media_data::i18n::i18n;
-use big_media_data::media_probe::probe_json;
-use big_media_engines::url::path_text;
+use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 use serde_json::Value;
 
 use crate::error::{Error, Result};
-use crate::process::Cancel;
+use crate::process::{Cancel, captured, program};
 
 /// Players hand over the end of a file as they measured it: a part that ends
 /// this close past the end, above one video frame, means "to the end".
 const END_TOLERANCE: f64 = 0.05;
+/// Bytes of ffprobe's report on one file.
+const REPORT_LIMIT: usize = 8 * 1024 * 1024;
 /// Parts one file may be handed over with.
 const MAX_SEGMENTS: usize = 10_000;
 
@@ -181,6 +181,9 @@ impl Identity {
 #[derive(Debug, Clone)]
 pub(crate) struct Media {
     pub(crate) streams: Vec<Stream>,
+    pub(crate) chapters: usize,
+    /// FFmpeg's name of the container.
+    pub(crate) format: String,
     start: f64,
     duration: Option<f64>,
 }
@@ -223,7 +226,8 @@ fn seconds(object: &Value, key: &str) -> Option<f64> {
 
 impl Stream {
     pub(crate) fn is_float_pcm(&self) -> bool {
-        self.codec.starts_with("pcm_f32") || self.codec.starts_with("pcm_f64")
+        // A lossy codec decodes to floating point too, but tells no precision.
+        self.bits > 0 && matches!(self.sample_format.trim_end_matches('p'), "flt" | "dbl")
     }
 
     fn read(stream: &Value) -> Option<Self> {
@@ -243,14 +247,18 @@ impl Stream {
             _ if cover => Kind::Cover,
             _ => Kind::Other,
         };
-        let bits = ["bits_per_raw_sample", "bits_per_sample"]
-            .into_iter()
-            .filter_map(|key| number(stream, key))
-            .find(|&bits| bits > 0);
+        let codec = field("codec_name");
+        let is_linear = codec
+            .strip_prefix("pcm_")
+            .is_some_and(|kind| kind.starts_with(['s', 'u', 'f', 'd', 'b']) && kind != "sga");
+        // Of any other codec `bits_per_sample` is the size of its codes.
+        let bits = number(stream, "bits_per_raw_sample")
+            .filter(|&bits| bits > 0)
+            .or_else(|| number(stream, "bits_per_sample").filter(|_| is_linear));
         Some(Self {
             index: number(stream, "index")?,
             kind,
-            codec: field("codec_name"),
+            codec,
             sample_format: field("sample_fmt"),
             rate: number(stream, "sample_rate").unwrap_or(0),
             channels: number(stream, "channels").unwrap_or(0),
@@ -264,14 +272,17 @@ impl Stream {
 impl Media {
     /// Ask ffprobe about the file at `path`, which is absolute.
     pub(crate) fn probe(path: &Path, cancel: &Cancel) -> Result<Self> {
-        cancel.check()?;
-        let report = probe_json(&path_text(path), &AtomicBool::new(false)).map_err(|error| {
-            Error::with_details(
+        // Reading a pipe or a device could wait forever.
+        if !std::fs::metadata(path)?.is_file() {
+            return Err(Error::new(i18n("Select a valid local media file.")));
+        }
+        let report = ffprobe(path, &[], cancel).map_err(|error| match error {
+            Error::Cancelled => error,
+            Error::Failed { details, .. } => Error::with_details(
                 i18n("The media file could not be read. It may be damaged or unsupported."),
-                error.to_string(),
-            )
+                details,
+            ),
         })?;
-        cancel.check()?;
         Self::read(&report)
     }
 
@@ -282,6 +293,15 @@ impl Media {
         let format = report.get("format").unwrap_or(&Value::Null);
         Ok(Self {
             streams: streams.iter().filter_map(Stream::read).collect(),
+            chapters: report
+                .get("chapters")
+                .and_then(Value::as_array)
+                .map_or(0, Vec::len),
+            format: format
+                .get("format_name")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
             start: seconds(format, "start_time").unwrap_or(0.0),
             duration: seconds(format, "duration").filter(|&seconds| seconds > 0.0),
         })
@@ -311,23 +331,43 @@ impl Media {
         }
     }
 
-    /// Whether the first sample of `stream` is at the start of the file, so
-    /// counting samples and reading the clock lead to the same place.
-    pub(crate) fn starts_with(&self, stream: &Stream) -> bool {
-        let late = stream.start.unwrap_or(self.start) - self.start;
-        late.abs() * f64::from(stream.rate) < 0.5
+    /// How long after the start of the file `stream` begins, in seconds.
+    pub(crate) fn delay(&self, stream: &Stream) -> f64 {
+        (stream.start.unwrap_or(self.start) - self.start).max(0.0)
     }
 
-    /// An image FFmpeg can copy into another file.
-    pub(crate) fn cover(&self) -> Option<&Stream> {
-        self.streams.iter().find(|stream| {
-            stream.kind == Kind::Cover && matches!(stream.codec.as_str(), "mjpeg" | "png")
-        })
+    /// The images attached to the file.
+    pub(crate) fn images(&self) -> impl Iterator<Item = &Stream> {
+        self.streams
+            .iter()
+            .filter(|stream| stream.kind == Kind::Cover)
     }
+}
 
-    pub(crate) fn has_cover(&self) -> bool {
-        self.streams.iter().any(|stream| stream.kind == Kind::Cover)
+impl Stream {
+    /// Whether FFmpeg can copy this image into another file.
+    pub(crate) fn is_common_image(&self) -> bool {
+        matches!(self.codec.as_str(), "mjpeg" | "png")
     }
+}
+
+/// What ffprobe says of the file at `path`, asked with `arguments` as well.
+pub(crate) fn ffprobe(path: &Path, arguments: &[&str], cancel: &Cancel) -> Result<Value> {
+    let mut command = program("ffprobe")?;
+    command
+        .args(LOCAL_INPUT_PROTOCOLS)
+        .args(["-v", "error", "-print_format", "json"])
+        .args(["-show_format", "-show_streams", "-show_chapters"])
+        .args(arguments)
+        .arg("-i")
+        .arg(path);
+    let report = captured(cancel, command, REPORT_LIMIT)?;
+    serde_json::from_slice(&report).map_err(|error| {
+        Error::with_details(
+            i18n("FFprobe returned incomplete media information."),
+            error.to_string(),
+        )
+    })
 }
 
 #[cfg(test)]

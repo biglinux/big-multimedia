@@ -1,7 +1,7 @@
 //! The effects as FFmpeg filters.
 
 use big_audio_effects::equalizer;
-use big_audio_effects::noise_reduction::{NoiseModel, lavfi_chain};
+use big_audio_effects::noise_reduction::{NoiseModel, VoiceGate, lavfi_chain};
 use big_media_data::i18n::i18n;
 
 use crate::error::{Error, Result};
@@ -75,7 +75,12 @@ impl Chain {
                         "The selected noise reduction plugin is unavailable. Install it or turn noise reduction off.",
                     )));
                 }
-                first.push(lavfi_chain(model, strength, false, voice_only));
+                first.push(lavfi_chain(
+                    model,
+                    strength,
+                    false,
+                    voice_only.map(VoiceGate::silencing),
+                ));
             }
             None => {}
         }
@@ -103,9 +108,12 @@ impl Chain {
 fn is_valid(effects: &Effects) -> bool {
     let unit = 0.0..=1.0;
     effects.compressor.is_none_or(|value| unit.contains(&value))
-        && effects
-            .noise
-            .is_none_or(|noise| unit.contains(&noise.strength))
+        && effects.noise.is_none_or(|noise| {
+            unit.contains(&noise.strength)
+                && noise
+                    .voice_only
+                    .is_none_or(|level| (1..=5).contains(&level))
+        })
         && effects
             .equalizer
             .iter()
@@ -208,6 +216,8 @@ mod tests {
         ] {
             assert_eq!(in_ffmpeg.denoiser, None);
             assert!(in_ffmpeg.first[0].contains("ladspa="));
+            // Down to silence, where a player leaves 20 dB more.
+            assert!(in_ffmpeg.first[0].contains("=60|"), "{in_ffmpeg:?}");
             assert_eq!(in_ffmpeg.first[1..], [IN_FLOAT, "volume=2"]);
         }
     }
@@ -217,6 +227,15 @@ mod tests {
         let effects = noise(NoiseModel::DeepFilterNet3);
         let error = Chain::with_denoiser(&effects, true, |_| false).unwrap_err();
         assert!(error.to_string().contains("unavailable"));
+    }
+
+    #[test]
+    fn a_level_the_voice_detector_lacks_is_refused() {
+        for (level, is_taken) in [(0, false), (1, true), (5, true), (6, false)] {
+            let mut effects = noise(NoiseModel::DpdfNet2);
+            effects.noise.as_mut().unwrap().voice_only = Some(level);
+            assert_eq!(is_valid(&effects), is_taken, "{level}");
+        }
     }
 
     #[test]

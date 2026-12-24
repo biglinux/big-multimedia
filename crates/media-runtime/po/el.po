@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:56-0300\n"
+"POT-Creation-Date: 2026-12-24 00:40-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5591,6 +5591,17 @@ msgstr ""
 "αρχείο εξόδου· προσθέστε το αρχείο ξανά."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+msgid "Part of the original may not have been read, so the original was kept."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/originals.rs
+msgid "The converted file could not be verified, so the original was kept."
+msgstr ""
+"Δεν ήταν δυνατή η επαλήθευση του αρχείου που μετατράπηκε, οπότε το αρχικό "
+"αρχείο διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "Joined into {name}"
 msgstr "Ενώθηκε στο {name}"
@@ -5601,6 +5612,19 @@ msgid ""
 msgstr ""
 "Η αύξηση της έντασης μπορεί να προκαλέσει παραμόρφωση. Ενεργοποιήστε την "
 "«Τυπική ένταση» ή χαμηλώστε την ένταση."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file holds only part of the original, so the original was kept."
+msgstr ""
+"Το αρχείο που μετατράπηκε περιέχει μόνο μέρος του αρχικού, οπότε το αρχικό "
+"διατηρήθηκε."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid ""
+"The converted file does not have the chapters of the original, so the "
+"original was kept."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -5643,6 +5667,10 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Artwork is not preserved by this output profile."
 msgstr "Αυτό το προφίλ εξόδου δεν διατηρεί εξώφυλλα."
+
+#: crates/foundation/big-media-convert/src/batch.rs
+msgid "The chapters are not in the converted file."
+msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -5794,6 +5822,11 @@ msgid "The whole file is marked for removal."
 msgstr "Ολόκληρο το αρχείο έχει επισημανθεί για αφαίρεση."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/render.rs
+msgid "Select a valid local media file."
+msgstr "Επιλέξτε ένα έγκυρο τοπικό αρχείο πολυμέσων."
+
+#: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
 msgstr ""
 "Δεν ήταν δυνατή η ανάγνωση του αρχείου πολυμέσων. Ενδέχεται να είναι "
@@ -5842,13 +5875,6 @@ msgstr ""
 "οπότε το αρχικό αρχείο διατηρήθηκε."
 
 #: crates/foundation/big-media-convert/src/originals.rs
-msgid ""
-"The converted file holds only part of the original, so the original was kept."
-msgstr ""
-"Το αρχείο που μετατράπηκε περιέχει μόνο μέρος του αρχικού, οπότε το αρχικό "
-"διατηρήθηκε."
-
-#: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original is a link and was kept; its target is not moved."
 msgstr ""
 "Το αρχικό αρχείο είναι σύνδεσμος και διατηρήθηκε· ο προορισμός του δεν "
@@ -5857,12 +5883,6 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original changed after it was converted and was kept."
 msgstr "Το αρχικό αρχείο άλλαξε μετά τη μετατροπή και διατηρήθηκε."
-
-#: crates/foundation/big-media-convert/src/originals.rs
-msgid "The converted file could not be verified, so the original was kept."
-msgstr ""
-"Δεν ήταν δυνατή η επαλήθευση του αρχείου που μετατράπηκε, οπότε το αρχικό "
-"αρχείο διατηρήθηκε."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
@@ -5883,10 +5903,6 @@ msgstr ""
 msgid "The media information is too large to process safely."
 msgstr ""
 "Οι πληροφορίες πολυμέσων είναι υπερβολικά μεγάλες για ασφαλή επεξεργασία."
-
-#: crates/foundation/big-media-convert/src/render.rs
-msgid "Select a valid local media file."
-msgstr "Επιλέξτε ένα έγκυρο τοπικό αρχείο πολυμέσων."
 
 #: crates/foundation/big-media-convert/src/render.rs
 msgid "The output contains no readable audio. No file was published."

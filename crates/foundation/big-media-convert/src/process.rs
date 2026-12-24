@@ -1,7 +1,6 @@
 //! FFmpeg and its helpers as child processes: one, or several with each one's
 //! output the next one's input.
 
-use std::ffi::OsStr;
 use std::io::{self, ErrorKind, Read};
 use std::os::fd::AsFd;
 use std::process::{Child, Command, Stdio};
@@ -23,6 +22,55 @@ const READ_CHUNK: usize = 64 * 1024;
 const STALL_LIMIT: Duration = Duration::from_mins(10);
 /// Below the programs the person is using.
 const CHILD_NICE: i32 = 10;
+
+/// What the commands of a [`run`] printed as diagnostics.
+#[derive(Debug, Default)]
+pub(crate) struct Printed {
+    /// The end of it.
+    pub(crate) text: Vec<u8>,
+    /// FFmpeg, asked to name the level of each line, told of an error it could
+    /// pass over, such as a damaged packet.
+    pub(crate) has_errors: bool,
+    /// The sound FFmpeg decoded changed its rate, channels or samples.
+    pub(crate) changes_format: bool,
+}
+
+impl Printed {
+    /// Add `line`, with its end.
+    fn add(&mut self, line: &[u8]) {
+        match level(line) {
+            Some((b"error" | b"fatal" | b"panic", _)) => self.has_errors = true,
+            Some((b"info", message)) if message.starts_with(b"Reconfiguring filter graph") => {
+                self.changes_format = true;
+            }
+            _ => {}
+        }
+        self.text.extend_from_slice(line);
+        if self.text.len() > 2 * DIAGNOSTICS_LIMIT {
+            self.shorten();
+        }
+    }
+
+    fn shorten(&mut self) {
+        let excess = self.text.len().saturating_sub(DIAGNOSTICS_LIMIT);
+        self.text.drain(..excess);
+    }
+}
+
+/// The level FFmpeg names in `line`, and the message. Only what comes before
+/// the message counts, since a tag can hold any text.
+pub(crate) fn level(line: &[u8]) -> Option<(&[u8], &[u8])> {
+    let mut rest = line;
+    loop {
+        rest = rest.strip_prefix(b"[")?;
+        let end = rest.windows(2).position(|pair| pair == b"] ")?;
+        let (name, message) = (&rest[..end], &rest[end + 2..]);
+        if !name.windows(3).any(|part| part == b" @ ") {
+            return Some((name, message));
+        }
+        rest = message;
+    }
+}
 
 /// Stops a [`crate::run`] from another thread.
 #[derive(Debug, Default)]
@@ -101,20 +149,27 @@ impl Children<'_> {
 
     /// Wait for every child; whether all of them succeeded.
     fn reap(&mut self) -> Result<bool> {
-        let mut succeeded = true;
-        for mut child in self.started.drain(..) {
-            let pid = Pid::from_child(&child);
-            // Leaves the zombie, and with it the PID, until cancel forgets it.
-            let ended = waitid(
-                WaitId::Pid(pid),
-                WaitIdOptions::EXITED | WaitIdOptions::NOWAIT,
-            );
-            self.cancel.lock().children.retain(|&other| other != pid);
-            ended.map_err(io::Error::from)?;
-            succeeded &= child.wait()?.success();
-        }
-        Ok(succeeded)
+        let ended: Vec<_> = self
+            .started
+            .drain(..)
+            .map(|child| reap(child, self.cancel))
+            .collect();
+        let succeeded = ended.into_iter().collect::<io::Result<Vec<_>>>()?;
+        Ok(succeeded.into_iter().all(|succeeded| succeeded))
     }
+}
+
+/// Wait for `child`, which `cancel` can end until then; whether it succeeded.
+fn reap(mut child: Child, cancel: &Cancel) -> io::Result<bool> {
+    let pid = Pid::from_child(&child);
+    // Leaves the zombie, and with it the PID, until cancel forgets it.
+    let ended = waitid(
+        WaitId::Pid(pid),
+        WaitIdOptions::EXITED | WaitIdOptions::NOWAIT,
+    );
+    cancel.lock().children.retain(|&other| other != pid);
+    ended?;
+    Ok(child.wait()?.success())
 }
 
 impl Drop for Children<'_> {
@@ -145,12 +200,11 @@ pub(crate) fn program(name: &str) -> Result<Command> {
 
 /// Run `commands`, each reading what the one before it writes, and give the
 /// last one's output to `on_output`, which tells whether the work advanced.
-/// Returns the end of what they printed as diagnostics.
 pub(crate) fn run(
     cancel: &Cancel,
     commands: Vec<Command>,
     mut on_output: impl FnMut(&[u8]) -> Result<bool>,
-) -> Result<Vec<u8>> {
+) -> Result<Printed> {
     let (mut diagnostics, diagnostics_writer) = io::pipe()?;
     let mut children = Children {
         cancel,
@@ -171,7 +225,8 @@ pub(crate) fn run(
     // The children hold the only write ends left: the reading ends with them.
     drop(diagnostics_writer);
 
-    let mut printed = Vec::new();
+    let mut printed = Printed::default();
+    let mut line = Vec::new();
     let mut diagnostics_open = true;
     let mut chunk = vec![0; READ_CHUNK];
     let mut advanced = Instant::now();
@@ -180,7 +235,7 @@ pub(crate) fn run(
         if left.is_zero() {
             return Err(Error::with_details(
                 i18n("The conversion stopped advancing. Check that the files can still be read."),
-                String::from_utf8_lossy(&printed).into_owned(),
+                String::from_utf8_lossy(&printed.text).into_owned(),
             ));
         }
         let (output_ready, diagnostics_ready) = readable(
@@ -204,9 +259,12 @@ pub(crate) fn run(
             match read(&mut diagnostics, &mut chunk)? {
                 Some([]) => diagnostics_open = false,
                 Some(data) => {
-                    printed.extend_from_slice(data);
-                    if printed.len() > 2 * DIAGNOSTICS_LIMIT {
-                        printed.drain(..printed.len() - DIAGNOSTICS_LIMIT);
+                    for part in data.split_inclusive(|&byte| byte == b'\n') {
+                        line.extend_from_slice(part);
+                        if part.ends_with(b"\n") || line.len() > DIAGNOSTICS_LIMIT {
+                            printed.add(&line);
+                            line.clear();
+                        }
                     }
                 }
                 None => {}
@@ -215,11 +273,12 @@ pub(crate) fn run(
     }
     let succeeded = children.reap()?;
     cancel.check()?;
-    printed.drain(..printed.len().saturating_sub(DIAGNOSTICS_LIMIT));
+    printed.add(&line);
+    printed.shorten();
     if succeeded {
         Ok(printed)
     } else {
-        Err(Error::from_diagnostics(&printed))
+        Err(Error::from_diagnostics(&printed.text))
     }
 }
 
@@ -271,10 +330,8 @@ pub(crate) fn captured(cancel: &Cancel, command: Command, limit: usize) -> Resul
 }
 
 /// Whether the program `name` is installed.
-pub(crate) fn installed(name: impl AsRef<OsStr>) -> bool {
-    name.as_ref()
-        .to_str()
-        .is_some_and(|name| find_program(name).is_some())
+pub(crate) fn installed(name: &str) -> bool {
+    find_program(name).is_some()
 }
 
 #[cfg(test)]
@@ -297,7 +354,23 @@ mod tests {
             Ok(true)
         });
         assert_eq!(output, b"done");
-        assert_eq!(printed.unwrap(), vec![b'x'; DIAGNOSTICS_LIMIT]);
+        assert_eq!(printed.unwrap().text, vec![b'x'; DIAGNOSTICS_LIMIT]);
+    }
+
+    #[test]
+    fn only_the_level_of_a_line_tells_an_error() {
+        let told = |line: &str| {
+            let mut printed = Printed::default();
+            printed.add(line.as_bytes());
+            (printed.has_errors, printed.changes_format)
+        };
+        assert_eq!(told("[error] Invalid data\n"), (true, false));
+        let nested = "[aist#0:0/flac @ 0x5] [dec:flac @ 0x6] [error] Error submitting packet\n";
+        assert_eq!(told(nested), (true, false));
+        assert_eq!(told("[info]     title : [error] x\n"), (false, false));
+        assert_eq!(told("[error"), (false, false));
+        let change = "[fc#0 @ 0x5] [info] Reconfiguring filter graph because audio parameters\n";
+        assert_eq!(told(change), (false, true));
     }
 
     #[test]
@@ -352,11 +425,11 @@ mod tests {
             std::thread::sleep(Duration::from_millis(100));
             let asked = Instant::now();
             cancel.cancel();
-            assert_eq!(run.join().unwrap(), Err(Error::Cancelled));
+            assert_eq!(run.join().unwrap().err(), Some(Error::Cancelled));
             assert!(asked.elapsed() < Duration::from_secs(2));
         });
         assert!(cancel.lock().children.is_empty());
         let next = run(&cancel, vec![python("")], |_| Ok(true));
-        assert_eq!(next, Err(Error::Cancelled));
+        assert_eq!(next.err(), Some(Error::Cancelled));
     }
 }

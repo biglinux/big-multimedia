@@ -5,6 +5,7 @@ use big_media_data::i18n::i18n;
 use crate::error::{Error, Result};
 use crate::job::{BITRATES, Channels, Format, Output};
 use crate::media::Stream;
+use crate::render::Piece;
 
 /// How the sound is written, and what the file must then hold.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,6 +19,8 @@ pub(crate) struct Encoding {
     pub(crate) channels: Option<u32>,
     /// Least precision of the samples.
     pub(crate) bits: Option<u32>,
+    /// The channel layouts the encoder takes, where it is particular.
+    pub(crate) layouts: Option<&'static str>,
 }
 
 const MP3_RATES: [u32; 9] = [
@@ -28,6 +31,10 @@ const AAC_RATES: [u32; 13] = [
     7350, 8000, 11_025, 12_000, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000, 64_000, 88_200,
     96_000,
 ];
+/// Past 4 GiB the sizes of a plain WAV file no longer fit its header.
+const LARGE_WAV: [&str; 2] = ["-rf64", "auto"];
+/// Of more than two channels; films often have another 5.1.
+const OPUS_LAYOUTS: &str = "3.0|quad|5.0|5.1|6.1|7.1";
 const HIGHEST_RATE: u32 = 768_000;
 /// The clock of every Opus file, whatever its encoder was given.
 const OPUS_CLOCK: u32 = 48_000;
@@ -53,6 +60,13 @@ pub(crate) fn takes_cover(extension: &str) -> bool {
     matches!(extension, "mp3" | "flac" | "m4a")
 }
 
+/// Whether an output of `pieces` has the chapters of the first one.
+pub(crate) fn keeps_chapters(encoding: &Encoding, pieces: &[Piece<'_>], speed: f64) -> bool {
+    // An edit moves the sound away from the times the chapters have.
+    let is_edited = speed != 1.0 || !matches!(pieces, [piece] if piece.cuts.is_empty());
+    !is_edited && matches!(encoding.extension, "mp3" | "m4a" | "opus" | "mka")
+}
+
 /// Bare encoded sound, with no place for tags.
 pub(crate) fn is_bare(extension: &str) -> bool {
     matches!(extension, "aac" | "ac3" | "eac3" | "dts")
@@ -60,6 +74,7 @@ pub(crate) fn is_bare(extension: &str) -> bool {
 
 /// Bits of the integer samples of `stream`; 16 when nothing says.
 fn integer_bits(stream: &Stream) -> u32 {
+    // What a lossy codec stores says nothing about what it decodes to.
     if stream.bits > 0 {
         return stream.bits;
     }
@@ -93,13 +108,21 @@ pub(crate) fn pcm_codec(stream: &Stream) -> Result<&'static str> {
 
 impl Encoding {
     /// How `output` writes the sound of `stream`, with `channels` where the
-    /// job sets them.
+    /// job sets them. `is_cut` when only parts of it are wanted.
     pub(crate) fn new(
         output: &Output,
         channels: Option<Channels>,
         stream: &Stream,
+        is_cut: bool,
     ) -> Result<Self> {
-        let (extension, muxer, codec) = match output.format {
+        let format = if output.format == Format::Original && is_cut && stream.codec == "flac" {
+            // Copied packets keep the length of the whole in the header, and
+            // encoding again loses nothing.
+            Format::Flac
+        } else {
+            output.format
+        };
+        let (extension, muxer, codec) = match format {
             Format::Mp3 => ("mp3", "mp3", "libmp3lame"),
             Format::Flac => ("flac", "flac", "flac"),
             Format::Ogg => ("ogg", "ogg", "libvorbis"),
@@ -112,7 +135,10 @@ impl Encoding {
             }
         };
         let mut arguments = vec!["-f".into(), muxer.into(), "-c:a".into(), codec.into()];
-        let bits = if output.format == Format::Flac {
+        if format == Format::Wav {
+            arguments.extend(LARGE_WAV.map(str::to_owned));
+        }
+        let bits = if format == Format::Flac {
             Some(flac_bits(stream, output.allow_precision_loss)?)
         } else {
             None
@@ -125,9 +151,10 @@ impl Encoding {
                 arguments.extend(["-strict".into(), "experimental".into()]);
             }
         }
+        let rate = output_rate(output, stream.rate)?;
         let count = channels.map_or(stream.channels, |channels| channels as u32);
-        if let Some(bitrate) = output.bitrate.filter(|_| output.format.is_lossy()) {
-            if !BITRATES.contains(&bitrate) || (output.format == Format::Ogg && bitrate == 32) {
+        if let Some(bitrate) = output.bitrate.filter(|_| format.is_lossy()) {
+            if !BITRATES.contains(&bitrate) || (format == Format::Ogg && bitrate == 32) {
                 return Err(Error::new(i18n(
                     "The selected bitrate is not supported by this output profile.",
                 )));
@@ -137,9 +164,10 @@ impl Encoding {
             } else {
                 bitrate
             };
-            arguments.extend(["-b:a".into(), format!("{bitrate}k")]);
+            let most = most_bitrate(format, rate, count);
+            arguments.extend(["-b:a".into(), format!("{}k", bitrate.min(most))]);
         }
-        if output.format == Format::Mp3 && count > 2 {
+        if format == Format::Mp3 && count > 2 {
             return Err(Error::new(i18n(
                 "MP3 supports mono or stereo. Select stereo channels or another format.",
             )));
@@ -147,7 +175,6 @@ impl Encoding {
         if channels.is_some() {
             arguments.extend(["-ac".into(), count.to_string()]);
         }
-        let rate = output_rate(output, stream.rate)?;
         arguments.extend(["-ar".into(), rate.to_string()]);
         Ok(Self {
             extension,
@@ -156,18 +183,23 @@ impl Encoding {
             rate: Some(rate),
             channels: channels.map(|_| count),
             bits,
+            layouts: (format == Format::Opus && count > 2).then_some(OPUS_LAYOUTS),
         })
     }
 
     fn copy(extension: &'static str, muxer: &str) -> Self {
-        let arguments = ["-f", muxer, "-c:a", "copy"].map(str::to_owned);
+        let mut arguments = vec!["-f", muxer, "-c:a", "copy"];
+        if muxer == "wav" {
+            arguments.extend(LARGE_WAV);
+        }
         Self {
             extension,
-            arguments: arguments.into(),
+            arguments: arguments.into_iter().map(str::to_owned).collect(),
             is_copy: true,
             rate: None,
             channels: None,
             bits: None,
+            layouts: None,
         }
     }
 
@@ -191,6 +223,22 @@ impl Encoding {
         };
         Err(Error::new(message))
     }
+}
+
+/// The highest bitrate, in kbit/s, the encoder of `format` takes for this
+/// many `channels`. libvorbis has one for each range of rates.
+fn most_bitrate(format: Format, rate: u32, channels: u32) -> u32 {
+    let each = match (format, rate) {
+        (Format::Opus, _) => 256,
+        (Format::Ogg, ..9000) => 40,
+        (Format::Ogg, ..15_000) => 48,
+        (Format::Ogg, ..19_000) => 96,
+        (Format::Ogg, ..26_000) => 80,
+        (Format::Ogg, ..40_000) => 160,
+        (Format::Ogg, _) => 240,
+        _ => return u32::MAX,
+    };
+    each * channels
 }
 
 /// Precision of the FLAC file made from `stream`.
@@ -297,10 +345,10 @@ mod tests {
         ] {
             let stream = stream("pcm_s16le", "s16", 0, source);
             let mut output = output(Format::M4a);
-            let encoding = Encoding::new(&output, channels, &stream).unwrap();
+            let encoding = Encoding::new(&output, channels, &stream, false).unwrap();
             assert_eq!(option(&encoding, "-b:a"), expected);
             output.bitrate_follows_channels = false;
-            let encoding = Encoding::new(&output, channels, &stream).unwrap();
+            let encoding = Encoding::new(&output, channels, &stream, false).unwrap();
             assert_eq!(option(&encoding, "-b:a"), "192k");
         }
     }
@@ -313,23 +361,23 @@ mod tests {
             (Format::Flac, "44100"),
             (Format::Opus, "48000"),
         ] {
-            let encoding = Encoding::new(&output(format), None, &stream).unwrap();
+            let encoding = Encoding::new(&output(format), None, &stream, false).unwrap();
             assert_eq!(option(&encoding, "-ar"), rate, "{format:?}");
         }
         let mut asked = output(Format::Opus);
         asked.sample_rate = Some(44_100);
-        assert!(Encoding::new(&asked, None, &stream).is_err());
+        assert!(Encoding::new(&asked, None, &stream, false).is_err());
     }
 
     #[test]
     fn settings_a_format_cannot_take_are_refused() {
         let surround = stream("ac3", "fltp", 0, 6);
-        assert!(Encoding::new(&output(Format::Mp3), None, &surround).is_err());
+        assert!(Encoding::new(&output(Format::Mp3), None, &surround, false).is_err());
         let stereo = Some(Channels::Stereo);
-        assert!(Encoding::new(&output(Format::Mp3), stereo, &surround).is_ok());
+        assert!(Encoding::new(&output(Format::Mp3), stereo, &surround, false).is_ok());
         let mut low = output(Format::Ogg);
         low.bitrate = Some(32);
-        assert!(Encoding::new(&low, None, &surround).is_err());
+        assert!(Encoding::new(&low, None, &surround, false).is_err());
     }
 
     #[test]

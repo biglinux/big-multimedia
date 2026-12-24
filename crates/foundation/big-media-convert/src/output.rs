@@ -4,7 +4,7 @@ use std::ffi::OsString;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
-use big_media_data::staging::StagedFile;
+use big_media_data::staging::{CommitOutcome, StagedFile};
 use big_media_engines::media_files::extension;
 
 use crate::error::Result;
@@ -20,17 +20,9 @@ pub(crate) fn wanted_path(
     made: &str,
     joined: bool,
 ) -> io::Result<PathBuf> {
-    let folder = match &output.folder {
-        Some(folder) => std::path::absolute(folder)?,
-        None => entry.path.parent().unwrap_or(Path::new("/")).to_owned(),
-    };
-    let (stem, has_same_extension) = match &entry.track {
-        Some(track) => (OsString::from(track.name.replace('/', "_")), false),
-        None => (
-            entry.path.file_stem().unwrap_or_default().to_owned(),
-            extension(&entry.path).as_deref() == Some(made),
-        ),
-    };
+    let name = std::path::absolute(wanted_name(entry, output))?;
+    let has_same_extension =
+        entry.track.is_none() && extension(&entry.path).as_deref() == Some(made);
     let mark = if joined {
         "-joined"
     } else if output.format == Format::Original {
@@ -40,12 +32,19 @@ pub(crate) fn wanted_path(
     } else {
         ""
     };
-    Ok(folder.join(named(stem, &format!("{mark}.{made}"))))
+    let mut name = name.into_os_string();
+    name.push(format!("{mark}.{made}"));
+    Ok(name.into())
 }
 
-fn named(mut stem: OsString, ending: &str) -> OsString {
-    stem.push(ending);
-    stem
+/// [`wanted_path`] without what follows the name of the source.
+pub(crate) fn wanted_name(entry: &Entry, output: &Output) -> PathBuf {
+    let folder = output.folder.as_deref().or(entry.path.parent());
+    let stem = match &entry.track {
+        Some(track) => OsString::from(track.name.replace('/', "_")),
+        None => entry.path.file_stem().unwrap_or_default().to_owned(),
+    };
+    folder.unwrap_or(Path::new("/")).join(stem)
 }
 
 /// `path` with `addition` after the name, before the extension.
@@ -61,46 +60,54 @@ pub(crate) fn with_addition(path: &Path, addition: &str) -> PathBuf {
 
 /// Give finished files their wanted names, or a numbered one where the name
 /// is taken. When one cannot be placed, those already placed are removed.
-pub(crate) fn publish(staged: &[(StagedFile, PathBuf)], cancel: &Cancel) -> Result<Vec<PathBuf>> {
+/// Also tells whether all of them would outlive a power cut.
+pub(crate) fn publish(
+    staged: &[(StagedFile, PathBuf)],
+    cancel: &Cancel,
+) -> Result<(Vec<PathBuf>, bool)> {
     let mut placed = Placed(Vec::with_capacity(staged.len()));
+    let mut is_durable = true;
     for (file, wanted) in staged {
         cancel.check()?;
-        let path = place(file, wanted)?;
-        let identity = Identity::of(&path);
-        placed.0.push((path, identity?));
+        let (path, outcome) = place(file, wanted)?;
+        let identity = Identity::of(&path).ok();
+        placed.0.push((path, identity));
+        if let CommitOutcome::PublishedNotSynced(error) = outcome {
+            log::warn!("the folder of an output was not synchronized: {error}");
+            is_durable = false;
+        }
     }
     cancel.check()?;
-    Ok(std::mem::take(&mut placed.0)
-        .into_iter()
-        .map(|(path, _)| path)
-        .collect())
+    let paths = std::mem::take(&mut placed.0);
+    Ok((
+        paths.into_iter().map(|(path, _)| path).collect(),
+        is_durable,
+    ))
 }
 
-fn place(file: &StagedFile, wanted: &Path) -> io::Result<PathBuf> {
+fn place(file: &StagedFile, wanted: &Path) -> io::Result<(PathBuf, CommitOutcome)> {
     let mut path = wanted.to_owned();
-    for number in 1_u32.. {
+    let mut number = 0_u32;
+    loop {
         match file.publish(&path) {
-            Ok(outcome) => {
-                outcome.into_io_result()?;
-                break;
-            }
+            Ok(outcome) => return Ok((path, outcome)),
             Err(error) if error.kind() == ErrorKind::AlreadyExists => {
+                number += 1;
                 path = with_addition(wanted, &format!("-{number}"));
             }
             Err(error) => return Err(error),
         }
     }
-    Ok(path)
 }
 
 /// Files placed so far, removed unless all were.
-struct Placed(Vec<(PathBuf, Identity)>);
+struct Placed(Vec<(PathBuf, Option<Identity>)>);
 
 impl Drop for Placed {
     fn drop(&mut self) {
         for (path, identity) in &self.0 {
             // Somebody else's file by now is not ours to remove.
-            if Identity::of(path).is_ok_and(|current| current == *identity)
+            if Identity::of(path).is_ok_and(|current| Some(current) == *identity)
                 && let Err(error) = std::fs::remove_file(path)
             {
                 log::warn!("cannot take back an output: {error}");
@@ -175,7 +182,7 @@ mod tests {
                 .map(|number| {
                     let file = staged(folder, "song.wav", &[number]);
                     let cancel = &cancel;
-                    scope.spawn(move || publish(&[file], cancel).unwrap().remove(0))
+                    scope.spawn(move || publish(&[file], cancel).unwrap().0.remove(0))
                 })
                 .collect();
             publishing
