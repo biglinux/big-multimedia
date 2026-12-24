@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:35-0300\n"
+"POT-Creation-Date: 2026-12-24 08:05-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -853,13 +853,10 @@ msgstr ""
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
-"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"Click the upper part to listen from a point. On the band below, click where "
+"a segment starts and where it ends, or drag across it; drag its edges or "
 "body to adjust it. Edit Segments provides numeric and keyboard controls."
 msgstr ""
-"Κάντε κλικ για ακρόαση από ένα σημείο. Σύρετε για να επισημάνετε ένα τμήμα "
-"και μετά σύρετε τις άκρες ή το κέντρο του για να το προσαρμόσετε. Η "
-"«Επεξεργασία τμημάτων» προσφέρει αριθμητικά χειριστήρια και χειρισμό με "
-"πληκτρολόγιο."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -874,8 +871,16 @@ msgid "Generating waveform…"
 msgstr ""
 
 #: crates/big-audio-converter/src/waveform.rs
-msgid "Click to listen from there · Drag to mark a segment"
-msgstr "Κάντε κλικ για ακρόαση από εκεί · Σύρετε για να επισημάνετε ένα τμήμα"
+msgid "Click where the segment ends · Esc cancels"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -8510,6 +8515,20 @@ msgid ""
 msgstr ""
 "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
 "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
+
+#~ msgid ""
+#~ "Click to listen from a point. Drag to mark a segment, then drag its edges "
+#~ "or body to adjust it. Edit Segments provides numeric and keyboard "
+#~ "controls."
+#~ msgstr ""
+#~ "Κάντε κλικ για ακρόαση από ένα σημείο. Σύρετε για να επισημάνετε ένα "
+#~ "τμήμα και μετά σύρετε τις άκρες ή το κέντρο του για να το προσαρμόσετε. Η "
+#~ "«Επεξεργασία τμημάτων» προσφέρει αριθμητικά χειριστήρια και χειρισμό με "
+#~ "πληκτρολόγιο."
+
+#~ msgid "Click to listen from there · Drag to mark a segment"
+#~ msgstr ""
+#~ "Κάντε κλικ για ακρόαση από εκεί · Σύρετε για να επισημάνετε ένα τμήμα"
 
 #~ msgid ""
 #~ "Set start and end times in seconds. Changes are applied only when you "

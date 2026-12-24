@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:35-0300\n"
+"POT-Creation-Date: 2026-12-24 08:05-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -847,12 +847,14 @@ msgstr "Forma de onda"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
-"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"Click the upper part to listen from a point. On the band below, click where "
+"a segment starts and where it ends, or drag across it; drag its edges or "
 "body to adjust it. Edit Segments provides numeric and keyboard controls."
 msgstr ""
-"Clique para ouvir a partir de um ponto. Arraste para marcar um trecho e "
-"depois arraste as bordas ou o meio dele para ajustar. Editar trechos oferece "
-"controles numéricos e pelo teclado."
+"Clique na parte de cima para ouvir a partir de um ponto. Na faixa de baixo, "
+"clique onde o trecho começa e onde termina, ou arraste sobre ele; arraste as "
+"bordas ou o meio para ajustar. Editar trechos oferece controles numéricos e "
+"pelo teclado."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -867,8 +869,16 @@ msgid "Generating waveform…"
 msgstr "Gerando a forma de onda…"
 
 #: crates/big-audio-converter/src/waveform.rs
-msgid "Click to listen from there · Drag to mark a segment"
-msgstr "Clique para ouvir dali · Arraste para marcar um trecho"
+msgid "Click where the segment ends · Esc cancels"
+msgstr "Clique onde o trecho termina · Esc cancela"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there"
+msgstr "Clique para ouvir dali"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr "Clique onde o trecho começa"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -8266,6 +8276,18 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Click to listen from a point. Drag to mark a segment, then drag its edges "
+#~ "or body to adjust it. Edit Segments provides numeric and keyboard "
+#~ "controls."
+#~ msgstr ""
+#~ "Clique para ouvir a partir de um ponto. Arraste para marcar um trecho e "
+#~ "depois arraste as bordas ou o meio dele para ajustar. Editar trechos "
+#~ "oferece controles numéricos e pelo teclado."
+
+#~ msgid "Click to listen from there · Drag to mark a segment"
+#~ msgstr "Clique para ouvir dali · Arraste para marcar um trecho"
 
 #~ msgid ""
 #~ "Set start and end times in seconds. Changes are applied only when you "

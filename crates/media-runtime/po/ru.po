@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:35-0300\n"
+"POT-Creation-Date: 2026-12-24 08:05-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -851,13 +851,10 @@ msgstr ""
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
-"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"Click the upper part to listen from a point. On the band below, click where "
+"a segment starts and where it ends, or drag across it; drag its edges or "
 "body to adjust it. Edit Segments provides numeric and keyboard controls."
 msgstr ""
-"Щёлкните, чтобы слушать с нужного места. Перетащите, чтобы отметить "
-"фрагмент, затем перетаскивайте его края или сам фрагмент, чтобы уточнить. В "
-"окне «Редактирование фрагментов» можно вводить точные значения и управлять с "
-"клавиатуры."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -872,9 +869,16 @@ msgid "Generating waveform…"
 msgstr ""
 
 #: crates/big-audio-converter/src/waveform.rs
-msgid "Click to listen from there · Drag to mark a segment"
+msgid "Click where the segment ends · Esc cancels"
 msgstr ""
-"Щёлкните, чтобы слушать с этого места · Перетащите, чтобы отметить фрагмент"
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -8448,6 +8452,21 @@ msgid ""
 msgstr ""
 "Первый выпуск на Rust с интерфейсом libadwaita, бэкендом mpv, аппаратным "
 "декодированием и интеграцией с рабочим столом BigLinux."
+
+#~ msgid ""
+#~ "Click to listen from a point. Drag to mark a segment, then drag its edges "
+#~ "or body to adjust it. Edit Segments provides numeric and keyboard "
+#~ "controls."
+#~ msgstr ""
+#~ "Щёлкните, чтобы слушать с нужного места. Перетащите, чтобы отметить "
+#~ "фрагмент, затем перетаскивайте его края или сам фрагмент, чтобы уточнить. "
+#~ "В окне «Редактирование фрагментов» можно вводить точные значения и "
+#~ "управлять с клавиатуры."
+
+#~ msgid "Click to listen from there · Drag to mark a segment"
+#~ msgstr ""
+#~ "Щёлкните, чтобы слушать с этого места · Перетащите, чтобы отметить "
+#~ "фрагмент"
 
 #~ msgid ""
 #~ "Set start and end times in seconds. Changes are applied only when you "

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:35-0300\n"
+"POT-Creation-Date: 2026-12-24 08:05-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -835,12 +835,10 @@ msgstr ""
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
-"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"Click the upper part to listen from a point. On the band below, click where "
+"a segment starts and where it ends, or drag across it; drag its edges or "
 "body to adjust it. Edit Segments provides numeric and keyboard controls."
 msgstr ""
-"클릭하면 그 위치부터 들을 수 있습니다. 드래그하여 구간을 표시한 다음 가장자리"
-"나 본체를 드래그해 조정하세요. 구간 편집에서 숫자와 키보드로 조절할 수 있습니"
-"다."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -855,8 +853,16 @@ msgid "Generating waveform…"
 msgstr ""
 
 #: crates/big-audio-converter/src/waveform.rs
-msgid "Click to listen from there · Drag to mark a segment"
-msgstr "클릭하여 그 위치부터 듣기 · 드래그하여 구간 표시"
+msgid "Click where the segment ends · Esc cancels"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -8235,6 +8241,18 @@ msgid ""
 msgstr ""
 "libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
 "Rust 최초 릴리스입니다."
+
+#~ msgid ""
+#~ "Click to listen from a point. Drag to mark a segment, then drag its edges "
+#~ "or body to adjust it. Edit Segments provides numeric and keyboard "
+#~ "controls."
+#~ msgstr ""
+#~ "클릭하면 그 위치부터 들을 수 있습니다. 드래그하여 구간을 표시한 다음 가장"
+#~ "자리나 본체를 드래그해 조정하세요. 구간 편집에서 숫자와 키보드로 조절할 "
+#~ "수 있습니다."
+
+#~ msgid "Click to listen from there · Drag to mark a segment"
+#~ msgstr "클릭하여 그 위치부터 듣기 · 드래그하여 구간 표시"
 
 #~ msgid ""
 #~ "Set start and end times in seconds. Changes are applied only when you "

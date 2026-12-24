@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:35-0300\n"
+"POT-Creation-Date: 2026-12-24 08:05-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -828,11 +828,10 @@ msgstr ""
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
-"Click to listen from a point. Drag to mark a segment, then drag its edges or "
+"Click the upper part to listen from a point. On the band below, click where "
+"a segment starts and where it ends, or drag across it; drag its edges or "
 "body to adjust it. Edit Segments provides numeric and keyboard controls."
 msgstr ""
-"點一下可從某個位置開始試聽。拖曳可標記一個片段，然後拖曳其邊緣或主體來調整。"
-"「編輯片段」提供數值與鍵盤控制。"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -847,8 +846,16 @@ msgid "Generating waveform…"
 msgstr ""
 
 #: crates/big-audio-converter/src/waveform.rs
-msgid "Click to listen from there · Drag to mark a segment"
-msgstr "點一下從該處試聽 · 拖曳以標記片段"
+msgid "Click where the segment ends · Esc cancels"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click to listen from there"
+msgstr ""
+
+#: crates/big-audio-converter/src/waveform.rs
+msgid "Click where a segment starts"
+msgstr ""
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -8086,6 +8093,17 @@ msgid ""
 msgstr ""
 "首個 Rust 版本，包含 libadwaita 介面、mpv 後端、硬體解碼，以及與 BigLinux 桌"
 "面的整合。"
+
+#~ msgid ""
+#~ "Click to listen from a point. Drag to mark a segment, then drag its edges "
+#~ "or body to adjust it. Edit Segments provides numeric and keyboard "
+#~ "controls."
+#~ msgstr ""
+#~ "點一下可從某個位置開始試聽。拖曳可標記一個片段，然後拖曳其邊緣或主體來調"
+#~ "整。「編輯片段」提供數值與鍵盤控制。"
+
+#~ msgid "Click to listen from there · Drag to mark a segment"
+#~ msgstr "點一下從該處試聽 · 拖曳以標記片段"
 
 #~ msgid ""
 #~ "Set start and end times in seconds. Changes are applied only when you "

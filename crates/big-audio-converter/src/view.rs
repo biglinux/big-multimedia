@@ -160,6 +160,19 @@ impl Place {
     }
 }
 
+/// The part between two clicks, at the seconds `one` and `other` in either
+/// order; none where they are too near for both to be meant.
+#[must_use]
+pub fn between_clicks(one: f64, other: f64, width: f64, view: &View) -> Option<Cut> {
+    let cut = Cut {
+        start: one.min(other),
+        stop: one.max(other),
+    };
+    let seconds = cut.stop - cut.start;
+    let pixels = seconds / view.shown() * width;
+    (seconds >= LEAST_SECONDS && pixels > EDGE_REACH).then_some(cut)
+}
+
 /// A change to the marked parts that goes on while the button is held.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Marking {
@@ -292,6 +305,14 @@ mod tests {
         marking.drag(5.05, 10.0, &mut cuts);
         marking.end(&mut cuts);
         assert!(cuts.is_empty());
+    }
+
+    #[test]
+    fn two_clicks_mark_a_part_either_way_but_a_double_click_none() {
+        let view = View::of(100.0);
+        assert_eq!(between_clicks(7.0, 2.0, 1000.0, &view), Some(cut(2.0, 7.0)));
+        assert_eq!(between_clicks(2.0, 2.4, 1000.0, &view), None);
+        assert_eq!(between_clicks(0.0, 0.05, 1000.0, &View::of(1.0)), None);
     }
 
     #[test]

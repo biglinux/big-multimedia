@@ -1,5 +1,5 @@
-//! The waveform: it is listened to with a click and parts are marked on it by
-//! dragging.
+//! The waveform: a click on its upper part listens from there, and one on the
+//! band below marks where a part starts or ends.
 
 use std::sync::Arc;
 
@@ -10,10 +10,13 @@ use big_media_data::i18n::i18n;
 use big_media_widgets::time::{playback_time, playback_time_hundredths};
 use gtk::{gdk, glib, graphene, gsk, pango};
 
-use crate::view::{Marking, Place, View};
+use crate::view::{Marking, Place, View, between_clicks};
 
-/// Pixels a press moves before it is a drag.
-const DRAG_THRESHOLD: f64 = 3.0;
+/// Share of the height that is for listening; parts are marked below it.
+const LISTENING_SHARE: f64 = 0.6;
+/// Pixels a press moves before it is a drag: a finger that taps a touchpad
+/// moves a few.
+const DRAG_THRESHOLD: f64 = 8.0;
 /// A wheel's notch, or a key.
 const ZOOM_STEP: f64 = 1.2;
 /// The share of what shows that a key or a notch moves over.
@@ -38,12 +41,16 @@ const REMOVED: gdk::RGBA = gdk::RGBA::new(0.9, 0.27, 0.27, 1.0);
 const START_LINE: gdk::RGBA = gdk::RGBA::new(0.8, 0.2, 0.2, 0.8);
 const STOP_LINE: gdk::RGBA = gdk::RGBA::new(0.2, 0.7, 0.3, 0.8);
 const BACKDROP: gdk::RGBA = gdk::RGBA::new(0.0, 0.0, 0.0, 0.7);
+const BAND: gdk::RGBA = gdk::RGBA::new(0.15, 0.2, 0.35, 0.45);
+const BAND_LINE: gdk::RGBA = gdk::RGBA::new(0.4, 0.5, 0.8, 0.9);
 
 /// What a person asks for on the waveform.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Asked {
-    /// Listen from this second.
+    /// Go to this second.
     Seek(f64),
+    /// Play from this second.
+    Listen(f64),
     /// These are the parts, in the order they were marked.
     Mark(Vec<Cut>),
     /// Take the part with this index away.
@@ -67,7 +74,9 @@ pub enum Levels {
 /// What the held button does.
 #[derive(Debug, Clone, Copy)]
 enum Held {
-    /// A click, until it moves.
+    /// A click above the band.
+    Listen,
+    /// A click on the band, until it moves.
     Press(Place),
     Mark(Marking),
     /// The view moves with the pointer; it began at this second.
@@ -94,7 +103,9 @@ mod imp {
         pub(super) levels: RefCell<Levels>,
         pub(super) cuts: RefCell<Vec<Cut>>,
         pub(super) removes: Cell<bool>,
-        /// A drag marks nothing.
+        /// Where the first of the two clicks that mark a part was.
+        pub(super) started: Cell<Option<f64>>,
+        /// Nothing can be marked.
         pub(super) is_locked: Cell<bool>,
         pub(super) position: Cell<f64>,
         pub(super) held: Cell<Option<Held>>,
@@ -113,6 +124,7 @@ mod imp {
                 levels: RefCell::default(),
                 cuts: RefCell::default(),
                 removes: Cell::default(),
+                started: Cell::default(),
                 is_locked: Cell::default(),
                 position: Cell::default(),
                 held: Cell::default(),
@@ -160,6 +172,8 @@ mod imp {
     #[derive(Default)]
     pub struct CursorLayer {
         pub(super) playhead: Cell<Option<f64>>,
+        /// Where a part starts whose end was not yet clicked.
+        pub(super) started: Cell<Option<f64>>,
         pub(super) pointer: RefCell<Option<(f64, String)>>,
     }
 
@@ -228,6 +242,13 @@ fn put_label(snapshot: &gtk::Snapshot, words: &(pango::Layout, f64, f64), x: f64
     put_words(snapshot, layout, x + 4.0, y, 0.9);
 }
 
+/// Set the band where parts are marked apart from what is above it.
+fn draw_band(snapshot: &gtk::Snapshot, width: f64, height: f64) {
+    let top = (height * LISTENING_SHARE).round();
+    snapshot.append_color(&BAND, &area(0.0, top, width, height - top));
+    snapshot.append_color(&BAND_LINE, &area(0.0, top, width, 1.0));
+}
+
 /// `levels` from 0 to 1 as an image of `height` rows with a column for each:
 /// mirrored bars, at least a hairline, their ends smoothed.
 fn bars(levels: &[f32], height: usize) -> Vec<u8> {
@@ -266,7 +287,7 @@ impl Waveform {
         waveform.update_property(&[
             gtk::accessible::Property::Label(&i18n("Waveform")),
             gtk::accessible::Property::Description(&i18n(
-                "Click to listen from a point. Drag to mark a segment, then drag its edges or body to adjust it. Edit Segments provides numeric and keyboard controls.",
+                "Click the upper part to listen from a point. On the band below, click where a segment starts and where it ends, or drag across it; drag its edges or body to adjust it. Edit Segments provides numeric and keyboard controls.",
             )),
         ]);
         let cursor: CursorLayer = glib::Object::builder()
@@ -299,6 +320,7 @@ impl Waveform {
         imp.view.set(View::of(seconds));
         imp.levels.replace(Levels::Reading);
         imp.held.set(None);
+        imp.started.set(None);
         imp.position.set(0.0);
         self.set_cuts(cuts);
         self.view_changed();
@@ -347,6 +369,9 @@ impl Waveform {
     /// Whether parts can be marked and removed.
     pub fn set_editable(&self, is_editable: bool) {
         self.imp().is_locked.set(!is_editable);
+        if !is_editable {
+            self.start_at(None);
+        }
     }
 
     /// Put the playhead at the second `position`, and the view around it.
@@ -408,6 +433,8 @@ impl Waveform {
         let has_sound = view.seconds > 0.0;
         let x = view.x_of(imp.position.get(), width);
         cursor.set_playhead((has_sound && (0.0..=width).contains(&x)).then_some(x));
+        let started = imp.started.get().filter(|_| has_sound);
+        cursor.set_started(started.map(|time| view.x_of(time, width)));
         let pointer = imp.pointer.get().filter(|_| has_sound);
         cursor.set_pointer(pointer.map(|(x, _)| x), |x| {
             playback_time_hundredths(view.time_at(x, width))
@@ -416,6 +443,39 @@ impl Waveform {
 
     fn is_on_bar(&self, y: f64) -> bool {
         self.imp().view.get().zoom() > 1.0 && y >= f64::from(self.height()) - BAR_HEIGHT
+    }
+
+    /// Whether `y` is where parts are marked.
+    fn is_on_band(&self, y: f64) -> bool {
+        !self.imp().is_locked.get() && y >= f64::from(self.height()) * LISTENING_SHARE
+    }
+
+    /// Wait for the end of a part that starts at `started`, or for nothing.
+    fn start_at(&self, started: Option<f64>) {
+        if self.imp().started.replace(started) != started {
+            self.point();
+            self.queue_draw();
+            self.show_cursor();
+        }
+    }
+
+    /// A click on the band at the second `time`: the start of a part, or the
+    /// end of the one started.
+    fn mark_at(&self, time: f64) {
+        let imp = self.imp();
+        if let Some(started) = imp.started.get() {
+            let view = imp.view.get();
+            let Some(cut) = between_clicks(started, time, f64::from(self.width()), &view) else {
+                return;
+            };
+            imp.cuts.borrow_mut().push(cut);
+            self.start_at(None);
+            let cuts = imp.cuts.borrow().clone();
+            self.ask(Asked::Mark(cuts));
+        } else {
+            self.start_at(Some(time));
+        }
+        self.ask(Asked::Seek(time));
     }
 
     /// Left end and width of the bar's thumb.
@@ -461,9 +521,13 @@ impl Waveform {
         if let Some((x, y)) = imp.pointer.get()
             && view.seconds > 0.0
         {
-            place = Place::at(x, f64::from(self.width()), &view, &imp.cuts.borrow());
+            let is_on_band = self.is_on_band(y);
+            // The end of a started part may be anywhere, on another one too.
+            if is_on_band && imp.started.get().is_none() {
+                place = Place::at(x, f64::from(self.width()), &view, &imp.cuts.borrow());
+            }
             shape = Some(match place {
-                _ if self.is_on_bar(y) => "default",
+                _ if self.is_on_bar(y) || !is_on_band => "default",
                 _ if self.removal_at(x, y).is_some() => "pointer",
                 Place::Start(_) => "w-resize",
                 Place::Stop(_) => "e-resize",
@@ -524,6 +588,10 @@ impl Waveform {
         secondary.connect_pressed(move |click, _, x, _| {
             if let Some(waveform) = of(click.widget()) {
                 let imp = waveform.imp();
+                if imp.started.get().is_some() {
+                    waveform.start_at(None);
+                    return;
+                }
                 let (view, width) = (imp.view.get(), f64::from(waveform.width()));
                 let place = Place::at(x, width, &view, &imp.cuts.borrow());
                 if let Some(index) = place.part() {
@@ -577,6 +645,7 @@ impl Waveform {
                 self.zoom_to(view.zoom() / ZOOM_STEP);
             }
             gdk::Key::_0 | gdk::Key::KP_0 if is_control => self.zoom_to(1.0),
+            gdk::Key::Escape if self.imp().started.get().is_some() => self.start_at(None),
             gdk::Key::Left if view.zoom() > 1.0 => {
                 self.change_view(|view| view.show_from(view.start() - step));
             }
@@ -600,6 +669,8 @@ impl Waveform {
         if view.seconds <= 0.0 {
             return;
         }
+        // GTK does it for its own controls only.
+        self.grab_focus();
         // A touch comes with no motion before it.
         imp.pointer.set(Some((x, y)));
         self.point();
@@ -612,8 +683,10 @@ impl Waveform {
         } else if is_control && view.zoom() > 1.0 {
             self.set_cursor_from_name(Some("grabbing"));
             Held::Pan(view.start())
-        } else {
+        } else if self.is_on_band(y) {
             Held::Press(imp.place.get())
+        } else {
+            Held::Listen
         }));
     }
 
@@ -624,10 +697,11 @@ impl Waveform {
         let held = match imp.held.get() {
             Some(Held::Press(place)) if by.abs() > DRAG_THRESHOLD && !imp.is_locked.get() => {
                 let pressed = view.time_at(x, width);
+                self.start_at(None);
                 let marking = Marking::begin(place, pressed, &mut imp.cuts.borrow_mut());
                 Held::Mark(marking)
             }
-            None | Some(Held::Press(_)) => return,
+            None | Some(Held::Press(_) | Held::Listen) => return,
             Some(held) => held,
         };
         imp.held.set(Some(held));
@@ -646,17 +720,17 @@ impl Waveform {
                 let rest = view.seconds - view.shown();
                 self.change_view(|view| view.show_from(from + by / travel.max(1.0) * rest));
             }
-            Held::Press(_) => {}
+            Held::Press(_) | Held::Listen => {}
         }
     }
 
     fn release(&self, x: f64) {
         let imp = self.imp();
+        let time = imp.view.get().time_at(x, f64::from(self.width()));
         match imp.held.take() {
-            Some(Held::Press(_)) => {
-                let time = imp.view.get().time_at(x, f64::from(self.width()));
-                self.ask(Asked::Seek(time));
-            }
+            Some(Held::Listen) => self.ask(Asked::Listen(time)),
+            Some(Held::Press(Place::Free)) => self.mark_at(time),
+            Some(Held::Press(_)) => self.ask(Asked::Seek(time)),
             Some(Held::Mark(marking)) => {
                 marking.end(&mut imp.cuts.borrow_mut());
                 let cuts = imp.cuts.borrow().clone();
@@ -682,6 +756,7 @@ impl Waveform {
             self.draw_levels(snapshot, width, height);
         }
         if view.seconds > 0.0 {
+            draw_band(snapshot, width, height);
             self.draw_ruler(snapshot, width, height);
             self.draw_parts(snapshot, width, height);
         }
@@ -832,10 +907,36 @@ impl Waveform {
         if let Some(cut) = hovered {
             self.draw_remove_button(snapshot, cut);
         }
-        if imp.cuts.borrow().is_empty() && matches!(*imp.levels.borrow(), Levels::Read(_)) {
-            let how = i18n("Click to listen from there · Drag to mark a segment");
-            put_label(snapshot, &words_at(self, &how, 0.9), 6.0, 6.0);
+        self.draw_hints(snapshot, width, height);
+    }
+
+    /// Say what a click does, until there is a part.
+    fn draw_hints(&self, snapshot: &gtk::Snapshot, width: f64, height: f64) {
+        let imp = self.imp();
+        let started = imp.started.get();
+        if let Some(time) = started {
+            let x = imp.view.get().x_of(time, width);
+            if (0.0..=width).contains(&x) {
+                snapshot.append_color(&START_LINE, &area(x - 1.0, 0.0, 2.0, height));
+                let words = words_at(self, &playback_time_hundredths(time), 0.75);
+                let label = words.1 + 8.0;
+                let left = (x - label / 2.0).clamp(1.0, (width - label - 1.0).max(1.0));
+                put_label(snapshot, &words, left, 2.0);
+            }
         }
+        let is_read = matches!(*imp.levels.borrow(), Levels::Read(_));
+        let on_band = if started.is_some() {
+            i18n("Click where the segment ends · Esc cancels")
+        } else if imp.cuts.borrow().is_empty() && is_read && !imp.is_locked.get() {
+            let above = i18n("Click to listen from there");
+            put_label(snapshot, &words_at(self, &above, 0.9), 6.0, 6.0);
+            i18n("Click where a segment starts")
+        } else {
+            return;
+        };
+        let words = words_at(self, &on_band, 0.9);
+        let top = (height * LISTENING_SHARE).round() + 4.0;
+        put_label(snapshot, &words, 6.0, top);
     }
 
     fn draw_remove_button(&self, snapshot: &gtk::Snapshot, cut: Cut) {
@@ -920,6 +1021,12 @@ impl CursorLayer {
         }
     }
 
+    fn set_started(&self, x: Option<f64>) {
+        if self.imp().started.replace(x) != x {
+            self.queue_draw();
+        }
+    }
+
     fn set_pointer(&self, x: Option<f64>, time: impl Fn(f64) -> String) {
         let pointer = &self.imp().pointer;
         let shown = x.map(|x| (x, time(x)));
@@ -936,6 +1043,10 @@ impl CursorLayer {
             snapshot.append_color(&faded(WHITE, 0.92), &area(x - 1.0, 0.0, 2.0, height));
         }
         if let Some((x, time)) = &*self.imp().pointer.borrow() {
+            if let Some(started) = self.imp().started.get() {
+                let part = area(started.min(*x), 0.0, (x - started).abs(), height);
+                snapshot.append_color(&faded(WHITE, 0.15), &part);
+            }
             snapshot.append_color(&faded(WHITE, 0.3), &area(*x, 0.0, 1.0, height));
             let words = words_at(self, time, 0.75);
             let wide = words.1 + 8.0;
@@ -951,7 +1062,58 @@ impl CursorLayer {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
     use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_click_listens_above_and_marks_below() {
+        gtk::init().expect("GTK");
+        adw::init().expect("libadwaita");
+        let told = Rc::new(RefCell::new(Vec::new()));
+        let (waveform, frame) = Waveform::new({
+            let told = Rc::clone(&told);
+            move |asked| told.borrow_mut().push(asked)
+        });
+        waveform.set_size_request(1000, 200);
+        let window = gtk::Window::builder().child(&frame).build();
+        window.present();
+        while waveform.width() == 0 {
+            glib::MainContext::default().iteration(true);
+        }
+        let width = f64::from(waveform.width());
+        waveform.open(10.0, &[]);
+        told.take();
+        // A tap moves a little.
+        let click = |second: f64, y: f64| {
+            let x = second * width / 10.0;
+            waveform.press(x, y, false);
+            waveform.drag(x, 6.0);
+            waveform.release(x);
+            told.take()
+        };
+        assert_eq!(click(4.0, 60.0), [Asked::Listen(4.0)]);
+        assert!(waveform.has_focus());
+        assert_eq!(click(5.0, 160.0), [Asked::Seek(5.0)]);
+        // The second click of a double click.
+        assert_eq!(click(5.0, 160.0), []);
+        // Listening in between forgets nothing.
+        assert_eq!(click(7.0, 60.0), [Asked::Listen(7.0)]);
+        let marked = Cut {
+            start: 2.0,
+            stop: 5.0,
+        };
+        let asked = [Asked::Mark(vec![marked]), Asked::Seek(2.0)];
+        assert_eq!(click(2.0, 160.0), asked);
+
+        assert_eq!(click(8.0, 160.0), [Asked::Seek(8.0)]);
+        assert!(waveform.act_on_key(gdk::Key::Escape, false));
+        assert_eq!(click(9.0, 160.0), [Asked::Seek(9.0)]);
+        waveform.set_editable(false);
+        assert_eq!(click(6.0, 160.0), [Asked::Listen(6.0)]);
+    }
 
     #[test]
     fn bars_are_mirrored_and_never_vanish() {
