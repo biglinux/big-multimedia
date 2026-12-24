@@ -175,7 +175,7 @@ pub struct JobCrop {
 }
 
 /// An effect by the name the converter knows, with its level when it has one.
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct JobEffect {
     pub id: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]

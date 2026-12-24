@@ -1,5 +1,5 @@
 //! Thumbnail generators backed by ffmpeg, in raw RGB24: the seek-bar hover
-//! preview (240×135) and the edit-mode strip (96×54).
+//! preview (240×135) and the strips of the cut and edit modes (160×90).
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -13,8 +13,8 @@ use log::debug;
 pub const THUMB_WIDTH: i32 = 240;
 pub const THUMB_HEIGHT: i32 = 135;
 const THUMB_STRIDE: usize = THUMB_WIDTH as usize * 3; // RGB24
-pub const STRIP_WIDTH: i32 = 96;
-pub const STRIP_HEIGHT: i32 = 54;
+pub const STRIP_WIDTH: i32 = 160;
+pub const STRIP_HEIGHT: i32 = 90;
 const STRIP_STRIDE: usize = STRIP_WIDTH as usize * 3;
 
 pub struct ThumbnailResult {
@@ -201,10 +201,12 @@ fn run_worker(
     }
 }
 
-/// One frame of the edit-mode strip, of `file` at `time` seconds.
+/// One frame of a strip, of `file` at `time` seconds.
 pub struct StripFrame {
     pub file: String,
     pub time: f64,
+    /// It is the frame at `time`, not the key frame before it.
+    pub exact: bool,
     rgb_data: Arc<[u8]>,
 }
 
@@ -224,9 +226,10 @@ impl StripFrame {
 struct StripRequest {
     file: String,
     times: Vec<f64>,
+    exact: bool,
 }
 
-/// Decodes the frames of the edit-mode strip on a worker thread, one batch at
+/// Decodes the frames of a strip on a worker thread, one batch at
 /// a time: a new batch replaces the frames of the last one still to come.
 pub struct StripFrames {
     sender: async_channel::Sender<StripRequest>,
@@ -250,11 +253,22 @@ impl StripFrames {
         Self { sender, cancelled }
     }
 
-    /// Decode `file` at each of `times`, in order.
+    /// Decode the key frame of `file` before each of `times`, in order.
     pub fn request(&self, file: &str, times: Vec<f64>) {
+        self.ask(file, times, false);
+    }
+
+    /// As [`Self::request`], then each of `times` again at its own frame,
+    /// which takes decoding every frame since the key frame.
+    pub fn request_exact(&self, file: &str, times: Vec<f64>) {
+        self.ask(file, times, true);
+    }
+
+    fn ask(&self, file: &str, times: Vec<f64>, exact: bool) {
         let _ = self.sender.force_send(StripRequest {
             file: file.to_owned(),
             times,
+            exact,
         });
     }
 }
@@ -273,8 +287,8 @@ fn run_strip_worker(
 ) {
     // About 4 MB of frames: a few windows of the strip to scroll back to.
     const MAX_CACHE: usize = 4 * 1024 * 1024 / (STRIP_STRIDE * STRIP_HEIGHT as usize);
-    let mut cache: HashMap<(String, u64, i64), Arc<[u8]>> = HashMap::new();
-    let mut lru_order: VecDeque<(String, u64, i64)> = VecDeque::new();
+    let mut cache: HashMap<(String, u64, i64, bool), Arc<[u8]>> = HashMap::new();
+    let mut lru_order: VecDeque<(String, u64, i64, bool)> = VecDeque::new();
     let mut pending = None;
     loop {
         let request = match pending.take() {
@@ -287,7 +301,15 @@ fn run_strip_worker(
         let modified =
             big_os_kit::file_io::modified_secs(&big_media_engines::url::media_path(&request.file))
                 .unwrap_or(0);
-        for &time in &request.times {
+        let passes: &[bool] = if request.exact {
+            &[false, true]
+        } else {
+            &[false]
+        };
+        let wanted = passes
+            .iter()
+            .flat_map(|&exact| request.times.iter().map(move |&time| (time, exact)));
+        for (time, exact) in wanted {
             if cancelled.load(Ordering::Relaxed) {
                 return;
             }
@@ -299,11 +321,12 @@ fn run_strip_worker(
                 request.file.clone(),
                 modified,
                 (time * 1000.0).round() as i64,
+                exact,
             );
             let pixels = if let Some(pixels) = cache.get(&key) {
                 pixels.clone()
             } else {
-                let spec = frame_spec(&request.file, time, STRIP_WIDTH, STRIP_HEIGHT);
+                let spec = frame_spec(&request.file, time, STRIP_WIDTH, STRIP_HEIGHT, exact);
                 let size = STRIP_STRIDE * STRIP_HEIGHT as usize;
                 let Some(pixels) = decode_frame(&spec, size, cancelled) else {
                     continue;
@@ -321,6 +344,7 @@ fn run_strip_worker(
             let frame = StripFrame {
                 file: request.file.clone(),
                 time,
+                exact,
                 rgb_data: pixels,
             };
             if results.force_send(frame).is_err() {
@@ -331,24 +355,21 @@ fn run_strip_worker(
 }
 
 fn preview_frame_spec(file: &str, time: f64) -> BigSubprocessSpec {
-    frame_spec(file, time, THUMB_WIDTH, THUMB_HEIGHT)
+    frame_spec(file, time, THUMB_WIDTH, THUMB_HEIGHT, false)
 }
 
-fn frame_spec(file: &str, time: f64, width: i32, height: i32) -> BigSubprocessSpec {
+fn frame_spec(file: &str, time: f64, width: i32, height: i32, exact: bool) -> BigSubprocessSpec {
+    // The keyframe at or before `time`, decoded alone on one thread: quicker
+    // than decoding up to the exact frame, which a preview does not need.
+    let key_frame_only: &[&str] = if exact {
+        &[]
+    } else {
+        &["-noaccurate_seek", "-skip_frame", "nokey", "-threads", "1"]
+    };
     BigSubprocessSpec::builder()
         .program("ffmpeg")
-        .args([
-            // The keyframe at or before `time`, decoded alone on one thread:
-            // quicker than decoding up to the exact frame, which a preview
-            // does not need.
-            "-noaccurate_seek",
-            "-skip_frame",
-            "nokey",
-            "-threads",
-            "1",
-            "-ss",
-            &format!("{time:.3}"),
-        ])
+        .args(key_frame_only)
+        .args(["-ss", &format!("{time:.3}")])
         .args(input_protocols(file))
         .arg("-i")
         .arg(big_media_engines::url::media_path(file).as_os_str())
@@ -478,7 +499,7 @@ mod tests {
             assert_eq!((frame.file.as_str(), frame.time), (red, 0.0));
             assert_eq!(frame.rgb_data.len(), STRIP_STRIDE * STRIP_HEIGHT as usize);
             assert!(
-                frame.rgb_data[STRIP_STRIDE * 27 + 48 * 3] > 200,
+                frame.rgb_data[STRIP_STRIDE * 45 + 80 * 3] > 200,
                 "red pixels"
             );
         }
@@ -510,9 +531,39 @@ mod tests {
             std::thread::sleep(Duration::from_millis(10));
         };
         assert!(
-            frame.rgb_data[STRIP_STRIDE * 27 + 48 * 3] > 200,
+            frame.rgb_data[STRIP_STRIDE * 45 + 80 * 3] > 200,
             "red pixels"
         );
+    }
+
+    /// The key frame comes at once, the frame asked for after it.
+    #[test]
+    fn exact_strip_frame_follows_its_key_frame() {
+        let dir = tempfile::tempdir().expect("strip fixtures");
+        let clip = dir.path().join("red-then-blue.mkv");
+        let made = std::process::Command::new("ffmpeg")
+            .args(["-loglevel", "error", "-f", "lavfi", "-i"])
+            .arg("color=c=red:s=64x36:r=25:d=1[a];color=c=blue:s=64x36:r=25:d=1[b];[a][b]concat")
+            .args(["-c:v", "mpeg4", "-g", "1000", "-sc_threshold", "1000000000"])
+            .arg(&clip)
+            .status()
+            .expect("run ffmpeg");
+        assert!(made.success(), "make a clip with one keyframe");
+        let (tx, rx) = async_channel::bounded(4);
+        let frames = StripFrames::new(tx);
+        frames.request_exact(clip.to_str().unwrap(), vec![1.5]);
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        let mut seen = Vec::new();
+        while seen.len() < 2 {
+            if let Ok(frame) = rx.try_recv() {
+                let middle = STRIP_STRIDE * 45 + 80 * 3;
+                let is_blue = frame.rgb_data[middle + 2] > 200;
+                seen.push((frame.time, frame.exact, is_blue));
+            }
+            assert!(std::time::Instant::now() < deadline, "no strip frame");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(seen, [(1.5, false, false), (1.5, true, true)]);
     }
 
     #[test]

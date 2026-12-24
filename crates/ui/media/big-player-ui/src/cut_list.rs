@@ -24,7 +24,7 @@ pub struct Cut {
 
 /// Marked cuts plus the first mark of the next one. The cuts are kept sorted,
 /// with overlapping or touching ones merged into the earlier cut.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct CutList {
     duration: f64,
     pending: Option<f64>,

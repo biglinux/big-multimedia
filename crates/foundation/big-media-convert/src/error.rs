@@ -49,7 +49,7 @@ impl Error {
         } else if has("no such filter") {
             i18n("A selected audio effect is unavailable in this FFmpeg installation.")
         } else {
-            i18n("The audio could not be processed. Check the file and selected output settings.")
+            i18n("The file could not be processed. Check it and the selected output settings.")
         };
         Self::with_details(message, details)
     }
