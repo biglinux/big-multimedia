@@ -17,7 +17,7 @@ name = "big_media_data"
 path = "src/lib.rs"
 
 [dependencies]
-big-os-kit = { workspace = true, features = ["http-client"] }
+big-os-kit = { workspace = true, features = ["http-client", "text-fold"] }
 # Pure parsers (Radio-Browser feed, media file-type knowledge, URL policy): a
 # GTK-free leaf.
 big-media-engines = { workspace = true }

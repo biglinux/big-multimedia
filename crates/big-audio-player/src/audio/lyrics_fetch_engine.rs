@@ -5,23 +5,30 @@
 //! `gio::spawn_blocking` and pushes the plain-text result into the panel.
 
 use crate::db::models::Track;
+use crate::library::lrclib::Song;
 use crate::library::metadata;
 
 /// Resolve plain-text lyrics for `track`: those of its file first, then a
-/// `lookup` by its artist, title and album when `online`. LRC `[mm:ss.xx]`
+/// `lookup` of the song when `online`. LRC `[mm:ss.xx]`
 /// timestamps are stripped for plain-text display. `None` when no lyrics are
 /// found.
 pub(crate) fn fetch_lyrics_blocking(
     track: &Track,
     online: bool,
-    lookup: impl FnOnce(&str, &str, Option<&str>) -> Option<String>,
+    lookup: impl FnOnce(&Song<'_>) -> Option<String>,
 ) -> Option<String> {
     metadata::extract_lyrics(&track.file_path)
         .or_else(|| {
             let (Some(artist), Some(title)) = (&track.artist, &track.title) else {
                 return None;
             };
-            online.then(|| lookup(artist, title, track.album.as_deref()))?
+            let song = Song {
+                artist,
+                title,
+                album: track.album.as_deref(),
+                seconds: track.duration_secs,
+            };
+            online.then(|| lookup(&song))?
         })
         .map(|raw| strip_lrc_timestamps(&raw))
 }
@@ -246,9 +253,9 @@ mod tests {
         };
         for (online, found) in [(true, Some("Ana - Mar")), (false, None)] {
             let mut asked = false;
-            let lyrics = fetch_lyrics_blocking(&track, online, |artist, title, _| {
+            let lyrics = fetch_lyrics_blocking(&track, online, |song| {
                 asked = true;
-                Some(format!("{artist} - {title}"))
+                Some(format!("{} - {}", song.artist, song.title))
             });
             assert_eq!((asked, lyrics.as_deref()), (online, found));
         }
@@ -269,7 +276,7 @@ mod tests {
         let lyrics = fetch_lyrics_blocking(
             &Track::new_external_path(audio_path.to_string_lossy()),
             true,
-            |_, _, _| None,
+            |_| None,
         );
         assert_eq!(
             lyrics.as_deref(),

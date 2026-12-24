@@ -447,6 +447,7 @@ source = "git+https://github.com/biglinux/big-gtk-kit?rev=4ba760b43a160d1eb28f1a
 dependencies = [
  "base64",
  "bon",
+ "glib",
  "libc",
  "log",
  "rustix",
