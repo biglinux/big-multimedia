@@ -546,6 +546,7 @@ dependencies = [
  "big-media-allocator",
  "big-media-app",
  "big-media-components",
+ "big-media-convert",
  "big-media-data",
  "big-media-engines",
  "big-media-runtime",

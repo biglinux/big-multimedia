@@ -28,6 +28,8 @@ process. It uses no GTK.
 - `filters`: the effects as FFmpeg filters.
 - `output`: names, and putting files in place all or none.
 - `originals`: when a source may go.
+- `peaks`: how loud a sound is all along it, to draw it.
+- `pauses`: where a recording has speech.
 - `process`: child processes, their progress, stalls and cancellation.
 
 ## Validate a change

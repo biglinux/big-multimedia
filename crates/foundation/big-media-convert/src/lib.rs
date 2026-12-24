@@ -15,6 +15,7 @@ mod job;
 mod media;
 mod originals;
 mod output;
+mod pauses;
 mod peaks;
 mod process;
 mod render;
@@ -26,5 +27,6 @@ pub use job::{
     BITRATES, Channels, CutUse, Cuts, Effects, Entry, Format, Job, Noise, Originals, Output, Track,
 };
 pub use media::{AudioTrack, Cut, audio_tracks, between, parse_segments};
+pub use pauses::{Speech, can_find_speech, find_speech};
 pub use peaks::{Peaks, peaks};
 pub use process::Cancel;

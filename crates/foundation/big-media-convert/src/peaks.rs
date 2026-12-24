@@ -1,13 +1,14 @@
 //! How loud the sound of a file is all along it, to draw its waveform.
 
 use std::path::Path;
+use std::process::Command;
 use std::time::{Duration, Instant};
 
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
 use crate::error::Result;
 use crate::media::AudioTrack;
-use crate::process::{Cancel, run};
+use crate::process::{Cancel, Printed, run};
 use crate::render::ffmpeg;
 
 /// Points kept, 256 KiB of them: past this two become one.
@@ -65,27 +66,15 @@ pub fn peaks(
     cancel: &Cancel,
     mut so_far: impl FnMut(Peaks),
 ) -> Result<Peaks> {
-    let mut read = |on_clock: bool| -> Result<(Peaks, bool)> {
-        let mut command = ffmpeg()?;
-        let filters = if on_clock {
-            // Silence where the track starts after the picture or has a gap.
-            format!("aresample={}:async=1:first_pts=0", track.sample_rate)
-        } else {
-            format!("aresample={}", track.sample_rate)
-        };
-        command
-            // One decoder thread: audio packets are too small to share out.
-            .args(["-threads", "1"])
-            .args(LOCAL_INPUT_PROTOCOLS)
-            .arg("-i")
-            .arg(path)
-            .args(["-map", &format!("0:{}", track.stream)])
-            // FFmpeg writes each frame by itself.
+    let stream = track.stream.to_string();
+    on_clock(path, &stream, track.sample_rate, |mut decode, filters| {
+        // FFmpeg writes each frame by itself.
+        decode
             .args(["-af", &format!("{filters},asetnsamples=16384:p=0")])
             .args(["-ac", &track.channels.to_string(), "-f", "s16le", "pipe:1"]);
         let mut collector = Collector::new(track);
         let mut told = Instant::now();
-        let printed = run(cancel, vec![command], |samples| {
+        let printed = run(cancel, vec![decode], |samples| {
             collector.add(samples);
             if told.elapsed() >= TOLD_EVERY {
                 told = Instant::now();
@@ -93,14 +82,36 @@ pub fn peaks(
             }
             Ok(true)
         })?;
-        Ok((collector.peaks(), printed.changes_format))
+        Ok((collector.peaks(), printed))
+    })
+}
+
+/// Give `read` FFmpeg opening `stream` of the file at `path`, and the filters
+/// that bring its sound to `rate` on the clock of the file: with silence where
+/// the track starts after the picture or has a gap.
+pub(crate) fn on_clock<T>(
+    path: &Path,
+    stream: &str,
+    rate: u32,
+    mut read: impl FnMut(Command, &str) -> Result<(T, Printed)>,
+) -> Result<T> {
+    let mut read = |filters: String| {
+        let mut command = ffmpeg()?;
+        command
+            // One decoder thread: audio packets are too small to share out.
+            .args(["-threads", "1"])
+            .args(LOCAL_INPUT_PROTOCOLS)
+            .arg("-i")
+            .arg(path)
+            .args(["-map", &format!("0:{stream}")]);
+        read(command, &filters)
     };
-    let (peaks, changes_format) = read(true)?;
-    if changes_format {
+    let (found, printed) = read(format!("aresample={rate}:async=1:first_pts=0"))?;
+    if printed.changes_format {
         // There FFmpeg put the silence of all that came before once more.
-        return Ok(read(false)?.0);
+        return Ok(read(format!("aresample={rate}"))?.0);
     }
-    Ok(peaks)
+    Ok(found)
 }
 
 struct Collector {
@@ -200,8 +211,6 @@ fn loudest(samples: &[[u8; 2]]) -> u16 {
 #[cfg(test)]
 #[cfg(not(miri))]
 mod tests {
-    use std::process::Command;
-
     use super::*;
     use crate::media::audio_tracks;
 

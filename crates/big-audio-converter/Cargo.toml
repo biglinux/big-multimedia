@@ -19,7 +19,7 @@ big-gtk-kit.workspace = true
 big-media-allocator.workspace = true
 big-media-app.workspace = true
 big-media-components.workspace = true
-big-media-convert = { path = "../foundation/big-media-convert", version = "0.1.0" }
+big-media-convert.workspace = true
 big-media-data.workspace = true
 big-media-engines.workspace = true
 big-media-runtime = { workspace = true, features = ["audio"] }

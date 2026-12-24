@@ -56,6 +56,7 @@ big-media-app-core = { path = "crates/app/big-media-app-core", version = "0.1.0"
 big-media-allocator = { path = "crates/foundation/big-media-allocator", version = "0.1.0" }
 big-media-widgets = { path = "crates/ui/generic/big-media-widgets", version = "0.1.0" }
 big-media-components = { path = "crates/ui/media/big-media-components", version = "0.1.0" }
+big-media-convert = { path = "crates/foundation/big-media-convert", version = "0.1.0" }
 big-media-data = { path = "crates/foundation/big-media-data", version = "0.1.0", default-features = false }
 big-media-engines = { path = "crates/foundation/big-media-engines", version = "0.1.0" }
 big-mpv-render = { path = "crates/foundation/big-mpv-render", version = "0.1.0" }

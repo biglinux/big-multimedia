@@ -14,7 +14,8 @@ use std::sync::Mutex;
 use big_audio_effects::noise_reduction::NoiseModel;
 use big_media_convert::{
     AudioTrack, Cancel, Channels, Converted, Cut, CutUse, Cuts, Effects, Entry, Error, Format, Job,
-    Noise, Originals, Outcome, Output, Progress, Track, audio_tracks, run,
+    Noise, Originals, Outcome, Output, Progress, Track, audio_tracks, can_find_speech, find_speech,
+    run,
 };
 use serde_json::Value;
 
@@ -680,6 +681,31 @@ fn a_sound_that_changes_its_format_is_cut_and_measured_whole() {
     let made = output(&standard);
     assert!(peak(&made) <= -1.2, "{}", peak(&made));
     assert!((seconds(&made) - 12.0).abs() < 0.1, "{}", seconds(&made));
+}
+
+/// The program is another package, which not every computer has.
+#[test]
+fn noise_without_a_voice_is_one_pause() {
+    if !can_find_speech() {
+        return;
+    }
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("noise.flac");
+    let noise = "anoisesrc=color=pink:amplitude=0.05:duration=4.005:sample_rate=44100";
+    ffmpeg(&["-f", "lavfi", "-i", noise, "-ac", "2"], &source);
+    let mut heard = 0.0;
+    let speech = find_speech(&source, "a:0", 3, &Cancel::default(), |seconds| {
+        assert!(seconds >= heard);
+        heard = seconds;
+    });
+    let speech = speech.unwrap();
+    assert!((speech.seconds() - 4.005).abs() < 0.001);
+    assert_eq!(speech.seconds(), heard);
+    assert_eq!(speech.pauses(1.0), [cut(0.0, speech.seconds())]);
+
+    let absent = folder.path().join("absent.wav");
+    let refused = find_speech(&absent, "a:0", 3, &Cancel::default(), |_| {});
+    assert!(refused.is_err());
 }
 
 /// The program is another package, which not every computer has.

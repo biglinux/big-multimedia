@@ -12,6 +12,7 @@ use crate::player::mpv_backend::TrackStream;
 use crate::video::ui::filters::{VideoFiltersDialog, VideoFiltersDialogInit};
 use crate::video::ui::media_adjust;
 use crate::video::ui::video_controls_bar::VideoControlsBarInput;
+use big_media_convert::can_find_speech;
 use big_media_runtime::converter_handoff::{self, JobRange, JobSource, VideoJob};
 use big_media_runtime::settings::keys;
 
@@ -605,14 +606,7 @@ impl VideoShell {
             move |fraction| progress(EditAction::SilenceProgress(fraction)),
             move |result| {
                 done(EditAction::SilencesFound(
-                    result
-                        .map(|pauses| {
-                            (
-                                pauses.len(),
-                                super::silences::speech_ranges(&pauses, duration),
-                            )
-                        })
-                        .map_err(|error| error.to_string()),
+                    result.map_err(|error| error.to_string()),
                 ));
             },
         );
@@ -713,9 +707,9 @@ impl VideoShell {
             SilenceState::Ready if !self.has_sound() => Some(SilenceView::Unavailable(i18n(
                 "This video has no sound, so there are no silences to find.",
             ))),
-            SilenceState::Ready if !super::silences::denoiser_installed() => Some(
-                SilenceView::Unavailable(super::silences::SearchError::MissingDenoiser.to_string()),
-            ),
+            SilenceState::Ready if !can_find_speech() => Some(SilenceView::Unavailable(i18n(
+                "Finding silences needs the dpdfnet-native package.",
+            ))),
             SilenceState::Ready => Some(SilenceView::Ready {
                 replaces: !parts.list().is_empty(),
             }),
