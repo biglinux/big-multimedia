@@ -62,6 +62,7 @@ impl AudioShell {
                 if state.status == PlaybackStatus::Stopped || tuning_in {
                     if self.is_stream && !self.current_file.is_empty() {
                         self.radio_retry.reset();
+                        self.withdraw_station_notices();
                         self.mpris_state.invalidate();
                         if let Some(mpv) = &self.mpv {
                             mpv.load_file_with_audio_profile(
@@ -94,6 +95,7 @@ impl AudioShell {
             MprisCommand::Stop => {
                 self.stop_radio_recording();
                 self.radio_retry.stop();
+                self.withdraw_station_notices();
                 if self.beside_queue.take().is_some() {
                     if self.queue.is_empty() {
                         self.current_file.clear();

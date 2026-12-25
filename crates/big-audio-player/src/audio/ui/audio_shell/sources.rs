@@ -250,6 +250,7 @@ impl AudioShell {
                 }
                 self.stop_radio_recording();
                 self.radio_retry.reset();
+                self.withdraw_station_notices();
                 self.mpris_state.invalidate();
                 self.beside_queue = None;
                 let status = self.status_for_chosen();
@@ -338,10 +339,19 @@ impl AudioShell {
             self.notify(&station_stopped_text());
             return;
         };
+        self.withdraw_station_notices();
+        self.notify(&station_retrying_text());
         let input = sender.input_sender().clone();
         glib::timeout_add_local_once(delay, move || {
             let _ = input.send(AudioShellInput::RadioReconnect { generation });
         });
+    }
+
+    /// Take back what was said of a station that did not play.
+    pub(super) fn withdraw_station_notices(&self) {
+        for text in [station_stopped_text(), station_retrying_text()] {
+            self.notice.withdraw(&text);
+        }
     }
 
     pub(super) fn radio_reconnect(&mut self, generation: u64) {
@@ -445,7 +455,7 @@ impl AudioShell {
         };
         mpv.set_stream_record(record_path);
         self.notify(&recording_notice(&path));
-        self.recording_path = Some(path.clone());
+        self.recording_path.replace(Some(path.clone()));
         self.radio.emit(RadioPanelInput::RecordingChanged(true));
         let input = sender.input_sender().clone();
         glib::timeout_add_local_once(RECORDING_START_TIMEOUT, move || {
@@ -549,6 +559,14 @@ impl AudioShell {
                 return;
             }
         };
+        for failure in [
+            FeedError::Unreachable,
+            FeedError::TooLarge,
+            FeedError::Unreadable,
+        ] {
+            self.notice.withdraw(&feed_error_text(failure));
+        }
+        self.notice.withdraw(&no_episodes_text());
         if let Some(notice) = left_out_notice(false, feed.skipped) {
             self.notify(&notice);
         }
@@ -564,7 +582,7 @@ impl AudioShell {
     /// from the feed's episodes, and start the first one.
     pub(super) fn enter_podcast_mode(&mut self, title: String, episodes: Vec<(String, String)>) {
         if episodes.is_empty() {
-            self.notify(&i18n("This podcast has no episodes to play."));
+            self.notify(&no_episodes_text());
             return;
         }
         self.cancel_pending_opens();
@@ -643,6 +661,14 @@ pub(super) fn station_stopped_text() -> String {
     i18n("The station stopped playing. Press Play to try again.")
 }
 
+fn station_retrying_text() -> String {
+    i18n("The station is not answering. Trying again…")
+}
+
+fn no_episodes_text() -> String {
+    i18n("This podcast has no episodes to play.")
+}
+
 fn feed_error_text(error: FeedError) -> String {
     match error {
         FeedError::Unreachable => {
@@ -699,6 +725,32 @@ const RECORDING_START_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// mpv's network timeout: how long a stalled station keeps its file open.
 const RECORDING_CLOSE_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// Save what `recording` still holds in memory once the window is gone: the
+/// program ends only after mpv closed the file.
+pub(super) fn finish_recording_on_close(
+    root: &gtk::Box,
+    mpv: Option<&Arc<MpvBackend>>,
+    recording: &Rc<RefCell<Option<PathBuf>>>,
+) {
+    let Some(mpv) = mpv.map(Arc::downgrade) else {
+        return;
+    };
+    let recording = Rc::clone(recording);
+    big_media_runtime::app::on_first_window(root, move |window| {
+        // Hiding to the tray unmaps the window; only its end unrealizes it.
+        window.connect_unrealize(move |_| {
+            let (Some(path), Some(mpv)) = (recording.take(), mpv.upgrade()) else {
+                return;
+            };
+            mpv.set_stream_record("");
+            // Closing the station wakes its reader, which closes the file.
+            mpv.stop();
+            let hold = gio::Application::default().map(|app| app.hold());
+            spawn_blocking_result(move || finish_recording(&path), move |_| drop(hold));
+        });
+    });
+}
 
 /// Whether the recording at `path` holds sound, once mpv closed it; an empty
 /// file is removed. mpv writes the last 256 KiB and closes the file only when

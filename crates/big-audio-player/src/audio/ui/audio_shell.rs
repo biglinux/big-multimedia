@@ -41,7 +41,9 @@ fn assert_isolated_home() {
 pub use input::{AudioShellInput, send_to_shell};
 pub(crate) use tray::close_hides_window;
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, PoisonError};
 
@@ -187,8 +189,9 @@ pub struct AudioShell {
     bar_status: std::cell::RefCell<String>,
     /// The playing station's icon once fetched; the radio icon stands in.
     radio_station_icon: Option<gtk::gdk::Texture>,
-    /// Destination of the in-progress radio recording (None = not recording).
-    recording_path: Option<PathBuf>,
+    /// Destination of the in-progress radio recording (None = not recording),
+    /// shared with the window's end.
+    recording_path: Rc<RefCell<Option<PathBuf>>>,
     recording_generation: u64,
     radio_retry: sources::RadioRetry,
     /// MPRIS2 D-Bus service, inactive if the session bus is unavailable.

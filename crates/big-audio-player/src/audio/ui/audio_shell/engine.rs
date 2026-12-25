@@ -202,8 +202,10 @@ impl AudioShell {
                 if self.is_stream {
                     self.radio_retry.connected(std::time::Instant::now());
                 }
-                self.notice
-                    .withdraw(&super::sources::station_stopped_text());
+                self.withdraw_station_notices();
+                for text in unplayed_texts(&self.current_file) {
+                    self.notice.withdraw(&text);
+                }
                 if !self.mpv.as_ref().is_none_or(|mpv| mpv.is_paused()) {
                     self.notice
                         .withdraw(&big_media_runtime::sleep_timer::paused_text());
@@ -322,23 +324,35 @@ pub(super) fn build_mpv_backend(
     Ok(Arc::new(mpv))
 }
 
+/// That `file` cannot be read, and that it is not there.
+fn unplayed_texts(file: &str) -> [String; 2] {
+    let path = big_media_engines::url::media_path(file);
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    [
+        if big_media_engines::url::is_stream_uri(file) {
+            i18n("Could not open “{file}”. Check that the address can be reached, then try again.")
+        } else {
+            i18n("Could not play “{file}”: it may be unsupported or corrupt.")
+        },
+        i18n(
+            "Could not play “{file}”: the file was moved or deleted, or its drive is not connected.",
+        ),
+    ]
+    .map(|text| text.replace("{file}", &name))
+}
+
 /// Say why `file` did not play. Its drive may take long to answer.
 fn report_unplayed(file: String, sender: &ComponentSender<AudioShell>) {
     let input = sender.input_sender().clone();
     spawn_blocking_result(
         move || {
             let path = big_media_engines::url::media_path(&file);
-            let name = path
-                .file_name()
-                .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-            let reason = if big_media_engines::url::is_stream_uri(&file) || path.exists() {
-                i18n("Could not play “{file}”: it may be unsupported or corrupt.")
+            let [refused, missing] = unplayed_texts(&file);
+            if big_media_engines::url::is_stream_uri(&file) || path.exists() {
+                refused
             } else {
-                i18n(
-                    "Could not play “{file}”: the file was moved or deleted, or its drive is not connected.",
-                )
-            };
-            reason.replace("{file}", &name)
+                missing
+            }
         },
         move |message| {
             let _ = input.send(AudioShellInput::Notify(message));

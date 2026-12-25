@@ -186,8 +186,9 @@ impl Journey {
                 .is_empty()
         });
         self.send(AudioShellInput::Radio(RadioPanelOutput::RecordStream));
-        self.wait("recording", |shell| shell.recording_path.is_some());
-        self.shell(|shell| shell.recording_path.clone()).unwrap()
+        self.wait("recording", |shell| shell.recording_path.borrow().is_some());
+        self.shell(|shell| shell.recording_path.borrow().clone())
+            .unwrap()
     }
 
     /// Record until mpv has written part of the file, and return its path.
@@ -282,6 +283,20 @@ fn recording_survives_what_plays_next() {
     }
 }
 
+/// Guards: regression: the last 256 KiB were lost with the window.
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn recording_is_saved_whole_as_the_window_closes() {
+    let station = format!("{}/one", radio(mp3_frame()));
+    let journey = Journey::open();
+    journey.tune_in(&station);
+    let recording = journey.record();
+    journey.player.window.destroy();
+    journey.wait("recording closed", |_| !sources::is_open_here(&recording));
+    let saved = std::fs::metadata(&recording).unwrap().len();
+    assert!(!saved.is_multiple_of(256 * 1024), "{saved} bytes saved");
+}
+
 /// Guards: regression: an AAC station recorded to a file named `.mp3`, which
 /// mpv refuses to write.
 #[test]
@@ -356,6 +371,32 @@ fn station_shows_the_song_it_names() {
 
 #[test]
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn what_failed_is_not_said_of_what_plays_next() {
+    let episode = format!("{}/episode", radio(mp3_frame()));
+    let journey = Journey::open();
+    let notice_shown = || journey.shell(|shell| shell.notice.widget().is_revealed());
+    journey.send(AudioShellInput::PodcastFeedResolved {
+        request: 0,
+        feed: Err(crate::library::podcast::FeedError::Unreachable),
+    });
+    assert!(notice_shown());
+    journey.send(podcast(&episode));
+    assert!(!notice_shown());
+
+    journey.send(AudioShellInput::Radio(RadioPanelOutput::PlayStation {
+        url: "http://127.0.0.1:1/dead".into(),
+        name: "Station".into(),
+        favicon: String::new(),
+    }));
+    journey.wait("the first try to fail", |shell| {
+        shell.notice.widget().is_revealed()
+    });
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::Stop));
+    assert!(!notice_shown());
+}
+
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn failed_recording_says_so() {
     use std::os::unix::fs::PermissionsExt;
     let station = format!("{}/mp3", radio(mp3_frame()));
@@ -368,7 +409,9 @@ fn failed_recording_says_so() {
     std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o500)).unwrap();
     journey.start_recording();
 
-    journey.wait("recording given up", |shell| shell.recording_path.is_none());
+    journey.wait("recording given up", |shell| {
+        shell.recording_path.borrow().is_none()
+    });
     journey.wait("notice", |shell| {
         shell.notice.widget().title() == i18n("Recording was not saved")
     });

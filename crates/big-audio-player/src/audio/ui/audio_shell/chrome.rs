@@ -29,18 +29,20 @@ impl AudioShell {
 
     /// Re-light the queue's now-playing indicator from its current track while
     /// it plays or is paused. While a radio stream plays, nothing in the queue
-    /// is "playing", so clear it.
+    /// is "playing", so clear it. Before anything was opened, the song Play
+    /// starts is marked as paused.
     pub(super) fn sync_now_playing(&self) {
         let status = *self
             .mpris_state
             .status
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
+        let is_waiting = self.current_file.is_empty() && !self.queue.tracks().is_empty();
         let playback = if self.is_stream {
             PlaybackStatus::Stopped
         } else if self.is_playing {
             PlaybackStatus::Playing
-        } else if status == PlaybackStatus::Paused {
+        } else if status == PlaybackStatus::Paused || is_waiting {
             PlaybackStatus::Paused
         } else {
             PlaybackStatus::Stopped
@@ -50,7 +52,7 @@ impl AudioShell {
             && self
                 .queue
                 .current()
-                .is_some_and(|track| track.file_path == self.current_file))
+                .is_some_and(|track| is_waiting || track.file_path == self.current_file))
         .then(|| self.queue.current_index())
         .flatten();
         self.playlist.emit(PlaylistPanelInput::SetPlaying {

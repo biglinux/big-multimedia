@@ -511,6 +511,8 @@ impl Component for AudioShell {
             Some((app.downgrade(), handler))
         });
         save_volume_on_close(&root, mpv.as_ref(), &settings);
+        let recording_path = Rc::default();
+        super::sources::finish_recording_on_close(&root, mpv.as_ref(), &recording_path);
         let mpris_state = Arc::new(SharedMprisState::default());
         let mpris = build_mpris_service(&sender, &mpris_state, &settings);
         let tray = super::tray::build_tray(&sender, settings.get_bool(keys::TRAY_ICON), false);
@@ -582,7 +584,7 @@ impl Component for AudioShell {
                 radio_station_icon: None,
                 chosen_speed: 1.0,
                 bar_status: std::cell::RefCell::default(),
-                recording_path: None,
+                recording_path,
                 recording_generation: 0,
                 radio_retry: super::sources::RadioRetry::default(),
                 mpris,
@@ -716,7 +718,7 @@ mod lifetime_tests {
             context.iteration(false);
         }
         assert!(
-            player.controller.model().recording_path.is_none(),
+            player.controller.model().recording_path.borrow().is_none(),
             "directory preparation restarted a cancelled recording"
         );
         let source = context

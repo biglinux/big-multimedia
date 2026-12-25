@@ -254,14 +254,19 @@ impl View {
         } else {
             i18n("Continue to check the next part of your library.")
         };
-        self.message(&format!(
-            "{} {} · {} {}. {}",
-            page.checked,
-            i18n("records checked"),
-            count,
-            i18n("records need review"),
-            progress
-        ));
+        let checked = ni18n(
+            "{count} record checked",
+            "{count} records checked",
+            page.checked as u64,
+        )
+        .replace("{count}", &page.checked.to_string());
+        let found = ni18n(
+            "{count} record needs review",
+            "{count} records need review",
+            count as u64,
+        )
+        .replace("{count}", &count.to_string());
+        self.message(&format!("{checked} · {found}. {progress}"));
     }
     /// Whether the queue in use is not saved yet, which the person is then told.
     fn waits_for_queue(&self) -> bool {

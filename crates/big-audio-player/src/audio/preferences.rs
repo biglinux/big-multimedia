@@ -67,7 +67,9 @@ fn leveling_group(settings: &Settings, mpv: Option<&Arc<MpvBackend>>) -> adw::Pr
         add_spin_double_row(
             &leveling_group,
             &i18n("Extra Volume"),
-            &i18n("Positive values play louder and negative ones softer, in decibels"),
+            &i18n(
+                "For songs that say how loud they are: positive values play louder and negative ones softer, in decibels",
+            ),
             keys::REPLAYGAIN_PREAMP,
             -15.0,
             15.0,
@@ -139,7 +141,7 @@ fn playback_group(
     add_switch_row(
         &playback_group,
         &i18n("Resume Where You Left Off"),
-        &i18n("Playing a song again continues from where it stopped"),
+        &i18n("A file of 20 minutes or more continues from where it stopped"),
         keys::RESUME_PLAYBACK,
         settings,
         move |active| {
