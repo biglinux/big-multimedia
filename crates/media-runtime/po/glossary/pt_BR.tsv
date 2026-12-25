@@ -10,6 +10,6 @@ provider	provedor	catalog
 screenshot	captura de tela	catalog
 scan	verificação	catalog
 sidebar	barra lateral	gtk40, catalog
-Preferences	Preferências	catalog, gtk40
+Settings	Configurações	catalog
 save	salvar	catalog
 Retry	Tentar novamente	catalog

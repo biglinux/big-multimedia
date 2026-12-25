@@ -10,7 +10,7 @@ screenshot	снимок экрана	catalog
 provider	провайдер	catalog
 keyring	связка ключей	gnome-keyring, libsecret
 unlock	разблокировать	gtk40
-Preferences	Настройки	catalog
+Settings	Настройки	catalog
 Advanced	Дополнительно	catalog
 Audio Output	Вывод звука	catalog
 Video Output	Вывод видео	catalog

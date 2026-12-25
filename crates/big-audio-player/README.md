@@ -36,7 +36,7 @@ queue; it starts playing when nothing else is. The dropdown above the list
 groups the library by album, artist, genre or year.
 
 The Radio tab lists stations to explore and search: click one to listen, and
-its + button keeps it in My Stations. Reset…, at the end of Preferences, picks
+its + button keeps it in My Stations. Reset…, at the end of Settings, picks
 what the player forgets: settings, library, playlists, stations, podcasts,
 queue or history.
 
@@ -59,7 +59,7 @@ Keyboard Shortcuts, in the main menu, lists every shortcut and changes it.
 - **Internet radio** with recording, and **podcasts** with subscriptions.
 - **Lyrics**, a tag editor and album art. For a song that has no cover or
   lyrics, the player sends its artist, album and title to MusicBrainz, LRCLIB
-  and lyrics.ovh; Find Covers and Lyrics Online, in Preferences, turns that
+  and lyrics.ovh; Find Covers and Lyrics Online, in Settings, turns that
   off.
 - **Listening**: gapless playback, ReplayGain, an equalizer, playback speed
   that keeps voices at their natural pitch, and a sleep timer.

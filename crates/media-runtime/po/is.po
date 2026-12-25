@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:09-0300\n"
+"POT-Creation-Date: 2026-12-25 06:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1526,6 +1526,10 @@ msgid "Appearance"
 msgstr "Útlit"
 
 #: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "Stillingar"
 
@@ -2609,13 +2613,6 @@ msgstr "Umbreyta…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Hlusta í sjónvarpi"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/preferences_window.rs
-msgid "Preferences"
-msgstr "Kjörstillingar"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -6887,16 +6884,10 @@ msgid "Nothing to play was found in what you opened"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
-#, fuzzy
-#| msgid ""
-#| "The playback engine could not start: {error}. Check Preferences → "
-#| "Advanced → mpv Options, then reopen the player."
 msgid ""
-"The playback engine could not start. Check mpv Options in Preferences → "
+"The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
-"Ekki tókst að ræsa spilunarvélina: {error}. Athugaðu Kjörstillingar → "
-"Ítarlegt → mpv-valkostir og opnaðu síðan spilarann aftur."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
@@ -8925,6 +8916,20 @@ msgid ""
 msgstr ""
 "Fyrsta útgáfa í Rust með libadwaita-viðmóti, mpv-bakenda, vélbúnaðarafkóðun "
 "og samþættingu við BigLinux-skjáborðið."
+
+#~ msgid "Preferences"
+#~ msgstr "Kjörstillingar"
+
+#, fuzzy
+#~| msgid ""
+#~| "The playback engine could not start: {error}. Check Preferences → "
+#~| "Advanced → mpv Options, then reopen the player."
+#~ msgid ""
+#~ "The playback engine could not start. Check mpv Options in Preferences → "
+#~ "Advanced, then reopen the player."
+#~ msgstr ""
+#~ "Ekki tókst að ræsa spilunarvélina: {error}. Athugaðu Kjörstillingar → "
+#~ "Ítarlegt → mpv-valkostir og opnaðu síðan spilarann aftur."
 
 #~ msgid "Positive values play louder and negative ones softer, in decibels"
 #~ msgstr "Jákvæð gildi spila hærra og neikvæð lægra, í desíbelum"

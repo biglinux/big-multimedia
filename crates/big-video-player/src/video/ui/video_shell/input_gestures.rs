@@ -241,7 +241,7 @@ pub(super) fn wire_video_input(
         nav.append(Some(&i18n("Open URL…")), Some("win.open-url"));
         nav.append(Some(&i18n("About This Video")), Some("win.media-info"));
         // The one way there with the menu button hidden.
-        nav.append(Some(&i18n("Preferences")), Some("win.preferences"));
+        nav.append(Some(&i18n("Settings")), Some("win.preferences"));
         nav
     });
 

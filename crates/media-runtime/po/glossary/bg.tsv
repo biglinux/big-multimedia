@@ -11,7 +11,7 @@ screenshot	снимка на екрана	catalog
 provider	доставчик	catalog
 keyring	ключодържател	gnome-keyring, libsecret
 unlock	отключване	gtk40, gnome-keyring
-Preferences	Настройки	catalog
+Settings	Настройки	catalog
 Advanced	Допълнителни	catalog
 Audio Output	Аудио изход	catalog
 Video Output	Видео изход	catalog

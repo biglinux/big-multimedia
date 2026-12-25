@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:09-0300\n"
+"POT-Creation-Date: 2026-12-25 06:32-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1461,6 +1461,10 @@ msgid "Appearance"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr ""
 
@@ -2461,13 +2465,6 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/preferences_window.rs
-msgid "Preferences"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
@@ -6563,7 +6560,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"The playback engine could not start. Check mpv Options in Preferences → "
+"The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
 

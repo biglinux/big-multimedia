@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:09-0300\n"
+"POT-Creation-Date: 2026-12-25 06:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1485,6 +1485,10 @@ msgid "Appearance"
 msgstr "外觀"
 
 #: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "設定"
 
@@ -2522,13 +2526,6 @@ msgstr "轉換…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "在電視上收聽"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/preferences_window.rs
-msgid "Preferences"
-msgstr "偏好設定"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -6698,16 +6695,10 @@ msgid "Nothing to play was found in what you opened"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
-#, fuzzy
-#| msgid ""
-#| "The playback engine could not start: {error}. Check Preferences → "
-#| "Advanced → mpv Options, then reopen the player."
 msgid ""
-"The playback engine could not start. Check mpv Options in Preferences → "
+"The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
-"播放引擎無法啟動：{error}。請檢查「偏好設定 → 進階 → mpv 選項」，然後重新開啟"
-"播放器。"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
@@ -8658,6 +8649,20 @@ msgid ""
 msgstr ""
 "首個 Rust 版本，包含 libadwaita 介面、mpv 後端、硬體解碼，以及與 BigLinux 桌"
 "面的整合。"
+
+#~ msgid "Preferences"
+#~ msgstr "偏好設定"
+
+#, fuzzy
+#~| msgid ""
+#~| "The playback engine could not start: {error}. Check Preferences → "
+#~| "Advanced → mpv Options, then reopen the player."
+#~ msgid ""
+#~ "The playback engine could not start. Check mpv Options in Preferences → "
+#~ "Advanced, then reopen the player."
+#~ msgstr ""
+#~ "播放引擎無法啟動：{error}。請檢查「偏好設定 → 進階 → mpv 選項」，然後重新"
+#~ "開啟播放器。"
 
 #~ msgid "Positive values play louder and negative ones softer, in decibels"
 #~ msgstr "正值播放較響，負值播放較輕，單位為分貝"

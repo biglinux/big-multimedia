@@ -10,7 +10,7 @@ screenshot	στιγμιότυπο οθόνης	catalog
 provider	πάροχος	catalog
 keyring	κλειδοθήκη	gnome-keyring, libsecret
 unlock	ξεκλείδωμα	gtk40, gnome-keyring
-Preferences	Προτιμήσεις	catalog
+Settings	Ρυθμίσεις	catalog
 Advanced	Για προχωρημένους	catalog
 Audio Output	Έξοδος ήχου	catalog
 Video Output	Έξοδος βίντεο	catalog

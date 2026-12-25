@@ -14,7 +14,7 @@ password	parool	catalog: Password; gnome-keyring
 keyring	võtmerõngas	gnome-keyring
 playback engine	taasesitusmootor	new
 player	esitaja	catalog: Close the player
-Preferences	Eelistused	catalog
+Settings	Seaded	catalog
 Advanced	Täpsemad	catalog
 mpv Options	mpv valikud	catalog
 Video Output	Videoväljund	catalog

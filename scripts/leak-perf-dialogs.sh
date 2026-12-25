@@ -92,11 +92,11 @@ CLOSE_SLEEP="${LEAK_CLOSE_SLEEP:-0.4}"
 
 # key | app name | binary | ready title | AT-SPI action | title | accessible role.
 dialog_specs=(
-	"audio_preferences|audio|$binary_directory/big-audio-player|Big Audio Player|win.show-preferences|Preferences|window"
-	"audio_appearance|audio|$binary_directory/big-audio-player|Big Audio Player|win.show-appearance|Preferences|window"
+	"audio_preferences|audio|$binary_directory/big-audio-player|Big Audio Player|win.show-preferences|Settings|window"
+	"audio_appearance|audio|$binary_directory/big-audio-player|Big Audio Player|win.show-appearance|Settings|window"
 	"audio_equalizer|audio|$binary_directory/big-audio-player|Big Audio Player|win.show-equalizer|Equalizer|window"
-	"video_preferences|video|$binary_directory/big-video-player|Big Video Player|win.preferences|Preferences|window"
-	"video_appearance|video|$binary_directory/big-video-player|Big Video Player|win.appearance|Preferences|window"
+	"video_preferences|video|$binary_directory/big-video-player|Big Video Player|win.preferences|Settings|window"
+	"video_appearance|video|$binary_directory/big-video-player|Big Video Player|win.appearance|Settings|window"
 )
 
 write_automation_script() {

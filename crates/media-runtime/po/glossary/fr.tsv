@@ -10,7 +10,7 @@ provider	fournisseur	catalog
 screenshot	capture d’écran	catalog
 scan	analyse	catalog
 sidebar	barre latérale	catalog (gtk40 uses "panneau latéral")
-Preferences	Préférences	catalog
+Settings	Paramètres	catalog
 save	enregistrer	catalog
 Retry	Réessayer	catalog
 you	vous	catalog

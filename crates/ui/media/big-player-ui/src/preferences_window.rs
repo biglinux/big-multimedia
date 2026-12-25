@@ -34,7 +34,7 @@ pub fn show_preferences_window(
     categories: Vec<PreferencesCategory>,
     start: &adw::PreferencesPage,
 ) -> adw::Window {
-    let title = i18n("Preferences");
+    let title = i18n("Settings");
     let (width, height) = saved_size(settings, size_keys, default_size);
     let window = secondary_window(|builder| {
         builder

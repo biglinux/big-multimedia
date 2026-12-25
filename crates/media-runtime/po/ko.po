@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:09-0300\n"
+"POT-Creation-Date: 2026-12-25 06:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1503,6 +1503,10 @@ msgid "Appearance"
 msgstr "모양"
 
 #: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "설정"
 
@@ -2562,13 +2566,6 @@ msgstr "변환…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "TV에서 듣기"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/preferences_window.rs
-msgid "Preferences"
-msgstr "환경 설정"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -6787,16 +6784,10 @@ msgid "Nothing to play was found in what you opened"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
-#, fuzzy
-#| msgid ""
-#| "The playback engine could not start: {error}. Check Preferences → "
-#| "Advanced → mpv Options, then reopen the player."
 msgid ""
-"The playback engine could not start. Check mpv Options in Preferences → "
+"The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
-"재생 엔진을 시작할 수 없습니다: {error}. 환경 설정 → 고급 → mpv 옵션을 확인"
-"한 다음 플레이어를 다시 여세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
@@ -8802,6 +8793,20 @@ msgid ""
 msgstr ""
 "libadwaita UI, mpv 백엔드, 하드웨어 디코딩, BigLinux 데스크톱 통합을 갖춘 "
 "Rust 최초 릴리스입니다."
+
+#~ msgid "Preferences"
+#~ msgstr "환경 설정"
+
+#, fuzzy
+#~| msgid ""
+#~| "The playback engine could not start: {error}. Check Preferences → "
+#~| "Advanced → mpv Options, then reopen the player."
+#~ msgid ""
+#~ "The playback engine could not start. Check mpv Options in Preferences → "
+#~ "Advanced, then reopen the player."
+#~ msgstr ""
+#~ "재생 엔진을 시작할 수 없습니다: {error}. 환경 설정 → 고급 → mpv 옵션을 확"
+#~ "인한 다음 플레이어를 다시 여세요."
 
 #~ msgid "Positive values play louder and negative ones softer, in decibels"
 #~ msgstr "양수는 더 크게, 음수는 더 작게 재생됩니다. 단위는 데시벨입니다"

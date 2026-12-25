@@ -81,7 +81,7 @@ pub(super) fn wire_realize(
             Err(e) => {
                 error!("video: failed to init mpv: {e}");
                 let message = i18n(
-                    "The playback engine could not start. Check mpv Options in Preferences → Advanced, then reopen the player.",
+                    "The playback engine could not start. Check mpv Options in Settings → Advanced, then reopen the player.",
                 );
                 let _ = sender.input_sender().send(VideoShellInput::EngineFailed(message));
                 return;

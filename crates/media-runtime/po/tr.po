@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:09-0300\n"
+"POT-Creation-Date: 2026-12-25 06:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1516,6 +1516,10 @@ msgid "Appearance"
 msgstr "Görünüm"
 
 #: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "Ayarlar"
 
@@ -2581,13 +2585,6 @@ msgstr "Dönüştür…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "TV'de dinle"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/preferences_window.rs
-msgid "Preferences"
-msgstr "Tercihler"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -4309,13 +4306,13 @@ msgid ""
 "in Settings."
 msgstr ""
 "Ekran görüntülerinin kaydedileceği bir Resimler veya ev klasörü yok. "
-"Ayarlar'de bir klasör seçin."
+"Ayarlar'da bir klasör seçin."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 #, rust-format
 msgid "Cannot save to {folder}: {error}. Choose another folder in Settings."
 msgstr ""
-"{folder} konumuna kaydedilemiyor: {error}. Ayarlar'de başka bir klasör seçin."
+"{folder} konumuna kaydedilemiyor: {error}. Ayarlar'da başka bir klasör seçin."
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "The screenshot was not saved because of an unexpected error"
@@ -6829,16 +6826,10 @@ msgid "Nothing to play was found in what you opened"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
-#, fuzzy
-#| msgid ""
-#| "The playback engine could not start: {error}. Check Preferences → "
-#| "Advanced → mpv Options, then reopen the player."
 msgid ""
-"The playback engine could not start. Check mpv Options in Preferences → "
+"The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
-"Oynatma motoru başlatılamadı: {error}. Tercihler → Gelişmiş → mpv "
-"seçenekleri bölümünü denetleyin, ardından oynatıcıyı yeniden açın."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
@@ -7632,7 +7623,7 @@ msgid ""
 "reopen the player."
 msgstr ""
 "Ses çıkışından ses verilemedi. Hoparlörlerinizin veya kulaklığınızın bağlı "
-"olduğunu denetleyin ya da Ayarlar'de başka bir Ses çıkışı seçip oynatıcıyı "
+"olduğunu denetleyin ya da Ayarlar'da başka bir Ses çıkışı seçip oynatıcıyı "
 "yeniden açın."
 
 #: crates/media-runtime/src/settings/messages.rs
@@ -8863,6 +8854,20 @@ msgstr ""
 "libadwaita arayüzü, mpv arka ucu, donanımsal kod çözme ve BigLinux masaüstü "
 "bütünleşmesiyle ilk Rust sürümü."
 
+#~ msgid "Preferences"
+#~ msgstr "Tercihler"
+
+#, fuzzy
+#~| msgid ""
+#~| "The playback engine could not start: {error}. Check Preferences → "
+#~| "Advanced → mpv Options, then reopen the player."
+#~ msgid ""
+#~ "The playback engine could not start. Check mpv Options in Preferences → "
+#~ "Advanced, then reopen the player."
+#~ msgstr ""
+#~ "Oynatma motoru başlatılamadı: {error}. Tercihler → Gelişmiş → mpv "
+#~ "seçenekleri bölümünü denetleyin, ardından oynatıcıyı yeniden açın."
+
 #~ msgid "Positive values play louder and negative ones softer, in decibels"
 #~ msgstr ""
 #~ "Pozitif değerler daha yüksek, negatif değerler daha kısık sesle çalar; "
@@ -8892,7 +8897,7 @@ msgstr ""
 #~ "Video could not start. Try Automatic video output in Settings, or check "
 #~ "that mpv is installed."
 #~ msgstr ""
-#~ "Video başlatılamadı. Ayarlar'de Otomatik video çıkışını deneyin veya "
+#~ "Video başlatılamadı. Ayarlar'da Otomatik video çıkışını deneyin veya "
 #~ "mpv'nin kurulu olduğunu denetleyin."
 
 #~ msgid ""
@@ -8900,13 +8905,13 @@ msgstr ""
 #~ "size or select Automatic video output in Settings."
 #~ msgstr ""
 #~ "Video alanı uyumluluk kipi için çok büyük. Pencere boyutunu küçültün veya "
-#~ "Ayarlar'de Otomatik video çıkışını seçin."
+#~ "Ayarlar'da Otomatik video çıkışını seçin."
 
 #~ msgid ""
 #~ "The video frame could not be displayed. Try Automatic video output in "
 #~ "Settings."
 #~ msgstr ""
-#~ "Video karesi görüntülenemedi. Ayarlar'de Otomatik video çıkışını deneyin."
+#~ "Video karesi görüntülenemedi. Ayarlar'da Otomatik video çıkışını deneyin."
 
 #~ msgid ""
 #~ "The audio could not be processed. Check the file and selected output "

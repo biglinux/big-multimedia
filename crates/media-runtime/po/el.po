@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:09-0300\n"
+"POT-Creation-Date: 2026-12-25 06:32-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1539,6 +1539,10 @@ msgid "Appearance"
 msgstr "Εμφάνιση"
 
 #: crates/big-audio-player/src/audio/reset.rs
+#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+#: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
@@ -2640,13 +2644,6 @@ msgstr "Μετατροπή…"
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Listen on a TV"
 msgstr "Ακρόαση σε τηλεόραση"
-
-#: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-#: crates/ui/media/big-player-ui/src/preferences_window.rs
-msgid "Preferences"
-msgstr "Προτιμήσεις"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 #: crates/media-runtime/src/shortcut_capture.rs
@@ -6982,17 +6979,10 @@ msgid "Nothing to play was found in what you opened"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
-#, fuzzy
-#| msgid ""
-#| "The playback engine could not start: {error}. Check Preferences → "
-#| "Advanced → mpv Options, then reopen the player."
 msgid ""
-"The playback engine could not start. Check mpv Options in Preferences → "
+"The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
-"Δεν ήταν δυνατή η εκκίνηση της μηχανής αναπαραγωγής: {error}. Ελέγξτε "
-"Προτιμήσεις → Για προχωρημένους → Επιλογές mpv και, στη συνέχεια, ανοίξτε "
-"ξανά την εφαρμογή."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
@@ -9076,6 +9066,21 @@ msgid ""
 msgstr ""
 "Αρχική έκδοση σε Rust με περιβάλλον libadwaita, υποσύστημα mpv, "
 "αποκωδικοποίηση υλικού και ενσωμάτωση στην επιφάνεια εργασίας του BigLinux."
+
+#~ msgid "Preferences"
+#~ msgstr "Προτιμήσεις"
+
+#, fuzzy
+#~| msgid ""
+#~| "The playback engine could not start: {error}. Check Preferences → "
+#~| "Advanced → mpv Options, then reopen the player."
+#~ msgid ""
+#~ "The playback engine could not start. Check mpv Options in Preferences → "
+#~ "Advanced, then reopen the player."
+#~ msgstr ""
+#~ "Δεν ήταν δυνατή η εκκίνηση της μηχανής αναπαραγωγής: {error}. Ελέγξτε "
+#~ "Προτιμήσεις → Για προχωρημένους → Επιλογές mpv και, στη συνέχεια, ανοίξτε "
+#~ "ξανά την εφαρμογή."
 
 #~ msgid "Positive values play louder and negative ones softer, in decibels"
 #~ msgstr ""

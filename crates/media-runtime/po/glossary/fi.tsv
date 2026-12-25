@@ -13,7 +13,7 @@ provider	palveluntarjoaja	catalog: IPTV Provider
 password	salasana	catalog: Password; gnome-keyring
 keyring	avainnippu	gnome-keyring
 playback engine	toistomoottori	new
-Preferences	Asetukset	catalog
+Settings	Asetukset	catalog
 Advanced	Lisäasetukset	catalog
 mpv Options	mpv-asetukset	catalog
 Video Output	Videotulostus	catalog

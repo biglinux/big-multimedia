@@ -31,7 +31,7 @@ A file refused when the player loaded it is never saved over, whichever store it
 belongs to, until a restart reads it again. The TV panel says so when it is the
 provider list.
 
-Preferences pages show a banner with Retry Saving only when a settings write
+Settings pages show a banner with Retry Saving only when a settings write
 failed, and one without it when the settings file was refused at start. The IPTV provider and channel lists show a status line (saved, saving or
 failed) with Retry saving. Main-store settings, generic JSON state, IPTV provider
 state, favorites, recents and playlist exports write to disk outside the GTK

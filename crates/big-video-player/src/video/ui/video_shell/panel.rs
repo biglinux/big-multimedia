@@ -726,7 +726,7 @@ impl VideoShell {
         for (index, (icon, label, action)) in [
             (
                 "preferences-system-symbolic",
-                i18n("Preferences"),
+                i18n("Settings"),
                 "win.preferences",
             ),
             (

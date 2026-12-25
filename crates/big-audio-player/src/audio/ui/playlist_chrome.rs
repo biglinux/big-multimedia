@@ -119,7 +119,7 @@ fn main_menu() -> gio::Menu {
         (
             "audio-menu-app",
             vec![
-                (i18n("Preferences"), "win.show-preferences"),
+                (i18n("Settings"), "win.show-preferences"),
                 (i18n("Keyboard Shortcuts"), "win.show-shortcuts"),
                 (i18n("About"), "app.about"),
             ],
