@@ -5,10 +5,9 @@ pub use big_media_widgets::theme::{
 };
 use big_player_ui::appearance::saved_color;
 
-/// libadwaita's palette for the scheme in force. libadwaita derives these
-/// variables from named colors that follow the scheme; a desktop theme that
-/// pins the variables as user CSS (BigStyle writes the system's light ones)
-/// would leave light-theme colors on a forced dark scheme.
+/// The desktop theme's palette for the scheme in force, libadwaita's where the
+/// theme names no colors. A theme that pins only these variables, for one
+/// scheme, would leave light colors on a forced dark one.
 const SCHEME_PALETTE_CSS: &str = "\
 :root {
   --window-bg-color: @window_bg_color;
@@ -57,8 +56,8 @@ pub fn apply_color_scheme(
     big_media_widgets::theme::apply_color_scheme(color_source, saved_color(settings, bg_key.0));
 }
 
-/// The palette CSS for `color_source`: the user's colors over libadwaita's
-/// palette for `"custom"`, libadwaita's own for a forced light or dark scheme,
+/// The palette CSS for `color_source`: the user's colors over the theme's
+/// palette for `"custom"`, the theme's own for a forced light or dark scheme,
 /// `None` to follow the system.
 pub fn build_palette_css(
     settings: &crate::settings::Settings,

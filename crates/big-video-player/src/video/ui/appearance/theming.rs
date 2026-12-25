@@ -269,8 +269,6 @@ button.adjustment-reset {{
 }}
 .osd-controls,
 .osd-header headerbar {{
-  --big-float-color: @window_bg_color;
-  --big-float-ink: @window_fg_color;
   --big-float-opacity: {opacity:.0}%;
 }}
 .osd-controls {{
