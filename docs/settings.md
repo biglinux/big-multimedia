@@ -126,7 +126,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `glsl-shaders` | string | empty |  |
 | `builtin-upscaler` | string | empty | How a video smaller than the window is enlarged: `fsr`, `ravu` or `anime`; empty is off. |
 | `tone-mapping` | string | `auto` |  |
-| `target-peak` | integer | `0` |  |
+| `target-peak` | integer | `0` | Brightness of the screen in nits, 10 or more; `0` detects it. |
 | `hdr-compute-peak` | bool | `false` |  |
 | `gamut-mapping-mode` | string | `auto` |  |
 | `icc-profile` | string | empty |  |
