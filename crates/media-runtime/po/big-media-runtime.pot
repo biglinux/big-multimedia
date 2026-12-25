@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 22:43-0300\n"
+"POT-Creation-Date: 2026-12-25 05:11-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -195,6 +195,10 @@ msgid "Finding pauses: {percent}%"
 msgstr ""
 
 #: crates/big-audio-converter/src/pause_card.rs
+msgid "No speech found. Nothing would change."
+msgstr ""
+
+#: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
 msgid "Speech marked in {count} segment"
 msgid_plural "Speech marked in {count} segments"
@@ -251,7 +255,6 @@ msgstr ""
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-media-components/src/player_chrome.rs
 msgid "Reduce Background Noise"
@@ -1345,7 +1348,9 @@ msgid "Extra Volume"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Positive values play louder and negative ones softer, in decibels"
+msgid ""
+"For songs that say how loud they are: positive values play louder and "
+"negative ones softer, in decibels"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -1371,7 +1376,7 @@ msgid "Resume Where You Left Off"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Playing a song again continues from where it stopped"
+msgid "A file of 20 minutes or more continues from where it stopped"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -1588,6 +1593,13 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
+msgid ""
+"Could not open “{file}”. Check that the address can be reached, then try "
+"again."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
+#, rust-format
 msgid "Could not play “{file}”: it may be unsupported or corrupt."
 msgstr ""
 
@@ -1742,6 +1754,7 @@ msgid "PC"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Voice"
 msgstr ""
@@ -1985,15 +1998,19 @@ msgid "There is no Music or home folder to save recordings in."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-msgid "This podcast has no episodes to play."
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "The station is not answering. Trying again…"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "This podcast has no episodes to play."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -2415,6 +2432,7 @@ msgid "Listen on a TV"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
+#: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Preferences"
@@ -2818,12 +2836,18 @@ msgid "Continue to check the next part of your library."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "records checked"
-msgstr ""
+#, rust-format
+msgid "{count} record checked"
+msgid_plural "{count} records checked"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-msgid "records need review"
-msgstr ""
+#, rust-format
+msgid "{count} record needs review"
+msgid_plural "{count} records need review"
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
@@ -3128,8 +3152,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-#: crates/big-video-player/src/video/ui/video_shell/panel.rs
-msgid "Play on a TV"
+msgid "Watch on TV"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
@@ -5178,7 +5201,8 @@ msgid "Cut"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Watch on TV"
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
+msgid "Play on a TV"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
@@ -5874,8 +5898,8 @@ msgstr ""
 msgid ""
 "Settings and appearance go back to their defaults. Your library folders, "
 "keyboard shortcuts, volume, shuffle, and voice and equalizer levels are "
-"kept. Video Output, Audio Output and the custom mpv options take effect "
-"after reopening the player."
+"kept. Compatibility Mode, Audio Output and the custom mpv options take "
+"effect after reopening the player."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -6423,10 +6447,6 @@ msgid "No recent file matches"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-msgid "The screenshot took too long and was not saved"
-msgstr ""
-
-#: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
@@ -6434,6 +6454,10 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/playback.rs
+msgid "The screenshot took too long and was not saved"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -6477,20 +6501,20 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"Video could not start. Try Automatic video output in Settings, or check that "
-"mpv is installed."
+"Video could not start. Set Compatibility Mode to Automatic in Settings, or "
+"check that mpv is installed."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
-"or select Automatic video output in Settings."
+"or set Compatibility Mode to Automatic in Settings."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
-"The video frame could not be displayed. Try Automatic video output in "
-"Settings."
+"The video frame could not be displayed. Set Compatibility Mode to Automatic "
+"in Settings."
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
