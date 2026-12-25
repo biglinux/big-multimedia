@@ -114,35 +114,25 @@ pub fn build_flat_action_popover_button(spec: &BigHamburgerMenuSpec) -> BigActio
     root.set_valign(gtk::Align::Center);
     root.append(&button);
     let popover = build_flat_action_popover(&button, &spec.items);
-    wire_list_rows(&button, &popover, &spec.items);
+    return_focus_on_choice(&button, &popover);
     attach_popover_to_button_with_parent(&root, &button, &popover);
     BigActionPopoverButton { root, popover }
 }
 
-/// Name the list rows the menu buttons sit in, which take the keyboard first,
-/// and have each press its button. `button` opens the menu and gets the keyboard
-/// back before an action opens a dialog, which returns it to who had it.
-fn wire_list_rows(button: &gtk::Button, popover: &gtk::Popover, items: &[BigMenuActionItem]) {
-    let Some(list) = popover.child().and_downcast::<gtk::ListBox>() else {
+/// Give the keyboard back to `button`, which opens the menu, before a row's
+/// action opens a dialog, which returns it to who had it.
+fn return_focus_on_choice(button: &gtk::Button, popover: &gtk::Popover) {
+    let Some(rows) = popover.child() else {
         return;
     };
-    crate::list::row_keys::activate_rows_on_space(&list);
-    list.connect_row_activated(|_, row| {
-        if let Some(button) = row.child().and_downcast::<gtk::Button>() {
-            button.emit_clicked();
-        }
-    });
-    for (row, item) in big_gtk_kit::widget_tree::children(&list).zip(items) {
-        row.update_property(&[gtk::accessible::Property::Label(&item.label)]);
-        let action = row.first_child().and_downcast::<gtk::Button>();
-        if let Some(action) = action {
-            let button = button.downgrade();
-            action.connect_clicked(move |_| {
-                if let Some(button) = button.upgrade() {
-                    button.grab_focus();
-                }
-            });
-        }
+    for row in big_gtk_kit::widget_tree::children(&rows).filter_map(|row| row.downcast().ok()) {
+        let row: gtk::Button = row;
+        let button = button.downgrade();
+        row.connect_clicked(move |_| {
+            if let Some(button) = button.upgrade() {
+                button.grab_focus();
+            }
+        });
     }
 }
 
@@ -217,7 +207,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn activated_row_runs_its_action() {
+    fn chosen_row_runs_its_action_and_returns_the_focus() {
         gtk::init().unwrap();
         let window = gtk::Window::new();
         let ran = Rc::new(Cell::new(false));
@@ -233,10 +223,22 @@ mod tests {
         let menu =
             build_flat_action_popover_button(&BigHamburgerMenuSpec::new("Menu").items([item]));
         window.set_child(Some(&menu.root));
-        let list = menu.popover.child().and_downcast::<gtk::ListBox>().unwrap();
-        let row = list.row_at_index(0).unwrap();
-        list.emit_by_name::<()>("row-activated", &[&row]);
-        assert!(ran.get());
+        window.present();
+        let context = glib::MainContext::default();
+        while !window.is_mapped() {
+            context.iteration(true);
+        }
+        menu.popover.popup();
+        let row = menu.popover.child().unwrap().first_child();
+        row.and_downcast::<gtk::Button>().unwrap().emit_clicked();
+        while !ran.get() {
+            context.iteration(true);
+        }
+        assert_eq!(
+            gtk::prelude::GtkWindowExt::focus(&window),
+            menu.root.first_child(),
+            "the button that opened the menu"
+        );
         window.destroy();
     }
 

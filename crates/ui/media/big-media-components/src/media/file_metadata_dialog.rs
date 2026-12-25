@@ -24,6 +24,7 @@ type CopyableMetadataLines = BigDetailLines;
 pub struct BigMediaFileMetadataDialogLabels {
     pub title: String,
     pub copy: String,
+    pub copied: String,
     pub copy_all: String,
     pub open_folder: String,
     pub track_title: String,
@@ -55,6 +56,7 @@ impl BigMediaFileMetadataDialogLabels {
         Self {
             title: text("File Information"),
             copy: text("Copy"),
+            copied: text("Copied"),
             copy_all: text("Copy All"),
             open_folder: text("Open Folder"),
             track_title: text("Title"),
@@ -253,7 +255,7 @@ fn copyable_metadata_row(
 ) -> adw::ActionRow {
     BigCopyableDetailRow::new(
         // Values come from the file and its tags: "Tom & Jerry" is text.
-        BigCopyableDetailRowSpec::new(title, value, &labels.copy),
+        BigCopyableDetailRowSpec::new(title, value, &labels.copy, &labels.copied),
         Some(copyable_metadata_lines),
     )
     .into_row()

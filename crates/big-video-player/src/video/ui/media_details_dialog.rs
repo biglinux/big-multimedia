@@ -31,7 +31,7 @@ use crate::player::mpv_backend::{MpvBackend, TrackMetadata, VideoParams};
 /// Build one copyable detail row and register it for "Copy All".
 fn media_detail_row(title: &str, value: &str, lines: &BigDetailLines) -> adw::ActionRow {
     BigCopyableDetailRow::new(
-        BigCopyableDetailRowSpec::new(title, value, i18n("Copy")),
+        BigCopyableDetailRowSpec::new(title, value, i18n("Copy"), i18n("Copied")),
         Some(lines),
     )
     .into_row()
