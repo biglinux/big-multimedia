@@ -370,6 +370,8 @@ fn schema_types_tray_icon_and_render_mode() {
         ("tray-icon", "false", true),
         ("tray-icon", "yes", false),
         ("playlist-reorder-hint-seen", "yes", false),
+        ("ui-bar-names", "beside", true),
+        ("ui-bar-names", "above", false),
         ("render-mode", "auto", true),
         ("render-mode", "gl", true),
         ("render-mode", "sw", true),
@@ -377,6 +379,24 @@ fn schema_types_tray_icon_and_render_mode() {
     ] {
         assert_eq!(schema::valid(key, value), valid, "{key}={value}");
     }
+}
+
+#[test]
+fn only_untouched_bar_places_follow_the_new_defaults() {
+    let left = "ui-zone-bottom-left=volume,speed,voice\n";
+    let right = "ui-zone-bottom-right=subtitle,audio-track,tv,fullscreen\n";
+    let places = |file: String| {
+        let parsed = store::parse(file.as_bytes()).unwrap();
+        ["ui-zone-bottom-left", "ui-zone-bottom-right"].map(|key| parsed.contains_key(key))
+    };
+    assert_eq!(places(format!("{left}{right}")), [false, false]);
+    let moved = "ui-zone-bottom-right=tv,subtitle,audio-track,fullscreen\n";
+    assert_eq!(places(format!("{left}{moved}")), [true, true]);
+    // Chosen since: the file already knows the names.
+    assert_eq!(
+        places(format!("{left}{right}ui-bar-names=under\n")),
+        [true, true]
+    );
 }
 
 #[test]

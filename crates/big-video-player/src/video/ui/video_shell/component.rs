@@ -9,6 +9,7 @@ use super::render::{
     FastRenderContextSlot, VideoRealizeOptions, VideoStart, wire_close, wire_realize,
 };
 use super::*;
+use crate::video::ui::video_controls_bar::named_buttons::ButtonFace;
 use big_gtk_kit::immersion::BIG_MEDIA_CHROME_IDLE_CSS_CLASS;
 use big_gtk_kit::tooltip;
 use big_media_components::surface::{
@@ -203,6 +204,31 @@ impl Component for VideoShell {
         // The header's main button opens the settings panel, not a menu.
         let settings_button =
             tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), &["osd-btn"]);
+        // In the header these show icons only; moved to the bottom bar, they
+        // have a name as its own buttons do.
+        for (button, icon, name) in [
+            (
+                keep_above_toggle_button.upcast_ref::<gtk::Button>(),
+                "view-pin-symbolic",
+                i18n("Keep Above"),
+            ),
+            (
+                files_sidebar_toggle_button.upcast_ref(),
+                "folder-symbolic",
+                i18n("Files"),
+            ),
+            (
+                playlist_sidebar_toggle_button.upcast_ref(),
+                "view-list-symbolic",
+                i18n("Playlist"),
+            ),
+            (&settings_button, "open-menu-symbolic", i18n("Main Menu")),
+        ] {
+            ButtonFace::put_on(button, icon, &name);
+        }
+        if let Some(button) = open_menu_root.first_child().and_downcast::<gtk::Button>() {
+            ButtonFace::put_on(&button, "document-open-symbolic", &i18n("Open"));
+        }
         settings_button.set_action_name(Some("win.settings"));
         settings_button.update_property(&[gtk::accessible::Property::HasPopup(true)]);
         settings_button.update_state(&[gtk::accessible::State::Expanded(Some(false))]);

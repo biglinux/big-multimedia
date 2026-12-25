@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:28-0300\n"
+"POT-Creation-Date: 2026-12-24 22:43-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -355,6 +355,7 @@ msgstr "Reproduzir"
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/tray.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Pause"
@@ -1508,6 +1509,7 @@ msgstr "Música"
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
 #: crates/big-video-player/src/video/ui/preferences/mod.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/ui/media/big-player-ui/src/audio_preferences.rs
 msgid "Audio"
 msgstr "Áudio"
@@ -3173,6 +3175,7 @@ msgstr "Trocar legenda oculta"
 
 #: crates/big-video-player/src/video/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
+#: crates/big-video-player/src/video/ui/video_shell/panel.rs
 msgid "Screenshot"
 msgstr "Captura de tela"
 
@@ -3264,17 +3267,17 @@ msgid "Files and Playlist"
 msgstr "Arquivos e playlist"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Audio Track"
+msgstr "Áudio"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_shell/input_gestures.rs
 #: crates/media-runtime/src/playback_shortcuts.rs
 #: crates/big-audio-player/resources/applications/br.com.biglinux.AudioPlayer.desktop
 msgid "Play / Pause"
 msgstr "Tocar / Pausar"
-
-#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/tracks.rs
-#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
-msgid "Audio Track"
-msgstr "Áudio"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3310,6 +3313,26 @@ msgstr "Cortar vídeo"
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Buttons"
 msgstr "Botões"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+msgid "Button Names"
+msgstr "Nomes dos botões"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+msgid "Where the window is too narrow for every name, only the icons show"
+msgstr "Se a janela for estreita demais para todos os nomes, só os ícones aparecem"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+msgid "Under the Icon"
+msgstr "Embaixo do ícone"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+msgid "Beside the Icon"
+msgstr "Ao lado do ícone"
+
+#: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
+msgid "Icons Only"
+msgstr "Só ícones"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -5375,6 +5398,14 @@ msgstr "Mudo"
 msgid "Volume level"
 msgstr "Nível de volume"
 
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Cut"
+msgstr "Cortar"
+
+#: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
+msgid "Watch on TV"
+msgstr "Ver na TV"
+
 #: crates/big-video-player/src/video/ui/video_shell/actions.rs
 msgid "Drop a file or open one to start"
 msgstr "Solte um arquivo ou abra um para começar"
@@ -6926,7 +6957,9 @@ msgstr "Um efeito selecionado está indisponível nesta instalação do FFmpeg."
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
-msgstr "Não foi possível processar o arquivo. Confira o arquivo e as configurações de saída escolhidas."
+msgstr ""
+"Não foi possível processar o arquivo. Confira o arquivo e as configurações "
+"de saída escolhidas."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -9053,9 +9086,6 @@ msgstr ""
 
 #~ msgid "After you choose the folder beside this list."
 #~ msgstr "Depois que você escolher a pasta ao lado desta lista."
-
-#~ msgid "Cut"
-#~ msgstr "Cortar"
 
 #~ msgid ""
 #~ "This folder name cannot yet be stored in the library. No path was changed "

@@ -12,6 +12,7 @@ use big_media_widgets::layout::zone_applier::apply_zone_layout;
 
 use crate::settings::Settings;
 use crate::video::ui::appearance::layout::{CONTROLS, ZONE_KEYS};
+use crate::video::ui::video_controls_bar::named_buttons::{ButtonFace, NamePlace};
 use crate::video::ui::video_controls_bar::{BarButtons, EDIT};
 
 /// The zones of both bars and the buttons placed in them. The window
@@ -92,6 +93,32 @@ impl OsdButtons {
             &fallback,
             &self.visibility(settings),
         );
+
+        // The header has room for icons only.
+        let names = NamePlace::of(settings);
+        for (zones, place) in [
+            (
+                &[&self.header_start, &self.header_end][..],
+                NamePlace::Nowhere,
+            ),
+            (&[start, center, end][..], names),
+        ] {
+            let align = if place == NamePlace::Nowhere {
+                gtk::Align::Center
+            } else {
+                gtk::Align::Fill
+            };
+            for zone in zones {
+                for control in big_gtk_kit::widget_tree::children(*zone) {
+                    control.set_valign(align);
+                }
+                for face in big_gtk_kit::widget_tree::descendants(*zone)
+                    .filter_map(|widget| widget.downcast::<ButtonFace>().ok())
+                {
+                    face.set_name_place(place);
+                }
+            }
+        }
     }
 
     /// Which buttons show: the `ui-show-*` flags, for what acts on the open
@@ -158,8 +185,8 @@ mod tests {
             zones: [(); 3].map(|()| gtk::Box::new(gtk::Orientation::Horizontal, 0)),
             controls: [
                 "volume",
-                "speed",
                 "voice",
+                "speed",
                 "prev",
                 "play",
                 "next",
@@ -169,7 +196,11 @@ mod tests {
                 "tv",
                 "fullscreen",
             ]
-            .map(|id| (id, gtk::Button::new().upcast())),
+            .map(|id| {
+                let button = gtk::Button::new();
+                ButtonFace::put_on(&button, "tv-symbolic", id);
+                (id, button.upcast())
+            }),
         };
         OsdButtons::new(&pin, &open, &switch, &menu, bottom)
     }
@@ -204,11 +235,14 @@ mod tests {
                 ["pin", "open", "playlist"]
             );
             assert_eq!(buttons.placed(&buttons.header_end), ["menu"]);
-            assert_eq!(buttons.placed(&bottom_start), ["volume", "speed", "voice"]);
+            assert_eq!(
+                buttons.placed(&bottom_start),
+                ["volume", "audio-track", "voice", "speed"]
+            );
             assert_eq!(buttons.placed(&bottom_center), ["prev", "play", "next"]);
             assert_eq!(
                 buttons.placed(&bottom_end),
-                [EDIT, "subtitle", "audio-track", "tv", "fullscreen"]
+                [EDIT, "tv", "subtitle", "fullscreen"]
             );
         };
         buttons.apply_settings(&settings);
@@ -234,12 +268,24 @@ mod tests {
             ["volume", "pin", "open"]
         );
         assert_eq!(buttons.placed(&buttons.header_end), ["playlist"]);
-        assert_eq!(buttons.placed(&bottom_start), ["speed", "voice"]);
+        assert_eq!(
+            buttons.placed(&bottom_start),
+            ["audio-track", "speed", "voice"]
+        );
         assert_eq!(
             buttons.placed(&bottom_end),
-            [EDIT, "menu", "tv", "fullscreen", "subtitle", "audio-track"]
+            [EDIT, "menu", "tv", "fullscreen", "subtitle"]
         );
         assert!(!buttons.shows("open"));
+        let named = |id: &str| {
+            let face = buttons.controls[id].first_child();
+            face.and_downcast::<ButtonFace>().unwrap().name_place()
+        };
+        assert_eq!(named("volume"), NamePlace::Nowhere, "moved to the header");
+        assert_eq!(named("tv"), NamePlace::Under);
+        settings.set_string(keys::UI_BAR_NAMES.0, "beside");
+        buttons.apply_settings(&settings);
+        assert_eq!(named("tv"), NamePlace::Beside);
         assert!(buttons.shows("pin") && buttons.shows("play") && buttons.shows(EDIT));
 
         settings.reset_to_defaults();

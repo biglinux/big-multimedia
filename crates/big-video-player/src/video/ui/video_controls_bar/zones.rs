@@ -1,13 +1,12 @@
 use super::*;
 use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::{
-    build_speed_popover, build_voice_popover, build_volume_popover,
+    build_speed_popover, build_voice_popover, build_volume_popover, hold_label_width,
     setup_exclusive_hover_popover_group, volume_icon_name,
 };
 use big_media_widgets::layout::action_popover::attach_popover_to_button;
 
-/// START box widgets: the reparentable control boxes, the readout value labels
-/// the responsive breakpoint hides on a narrow bar, and the hover popovers.
+/// START box widgets: the reparentable control boxes and the hover popovers.
 pub(super) struct StartBoxWidgets {
     pub(super) start_box: gtk::Box,
     /// Both volume controls, placed as one.
@@ -18,20 +17,19 @@ pub(super) struct StartBoxWidgets {
     /// Set while the scale shows mpv's speed, so it is not written back.
     pub(super) speed_suppress: Rc<std::cell::Cell<bool>>,
     pub(super) hover_popovers: Vec<gtk::Popover>,
-    pub(super) readout_labels: [gtk::Label; 4],
     /// The player's volume, the TV's while a TV has the controls.
     pub(super) volume: VolumeControl,
     /// The PC's own, while the player plays along with the TV.
     pub(super) pc_volume: VolumeControl,
 }
 
-/// The volume control's face: its button, the readout beside it and the
-/// popover's mute button, plus the mute state they show.
+/// Where the volume control shows its state: its button and the face on it,
+/// whose name is the readout, and the popover's mute button.
 #[derive(Clone)]
 pub(super) struct SoundIndicator {
     volume_box: gtk::Box,
     button: gtk::Button,
-    label: gtk::Label,
+    face: ButtonFace,
     toggle: gtk::Button,
     muted: Rc<std::cell::Cell<bool>>,
 }
@@ -46,10 +44,10 @@ impl SoundIndicator {
     /// The button names the action it will take and reports pressed while muted.
     pub(super) fn show(&self, muted: bool, volume: f64) {
         self.muted.set(muted);
-        self.button.set_icon_name(volume_icon_name(volume, muted));
+        self.face.set_icon(volume_icon_name(volume, muted));
         let silent = muted || volume <= 0.0;
-        self.label
-            .set_label(&big_media_components::player_chrome::volume_readout(
+        self.face
+            .set_name(&big_media_components::player_chrome::volume_readout(
                 volume, muted,
             ));
         let action = if muted { i18n("Unmute") } else { i18n("Mute") };
@@ -74,7 +72,7 @@ impl SoundIndicator {
         WeakSoundIndicator {
             volume_box: self.volume_box.downgrade(),
             button: self.button.downgrade(),
-            label: self.label.downgrade(),
+            face: self.face.downgrade(),
             toggle: self.toggle.downgrade(),
             muted: self.muted.clone(),
         }
@@ -86,7 +84,7 @@ impl SoundIndicator {
 struct WeakSoundIndicator {
     volume_box: glib::WeakRef<gtk::Box>,
     button: glib::WeakRef<gtk::Button>,
-    label: glib::WeakRef<gtk::Label>,
+    face: glib::WeakRef<ButtonFace>,
     toggle: glib::WeakRef<gtk::Button>,
     muted: Rc<std::cell::Cell<bool>>,
 }
@@ -96,14 +94,14 @@ impl WeakSoundIndicator {
         Some(SoundIndicator {
             volume_box: self.volume_box.upgrade()?,
             button: self.button.upgrade()?,
-            label: self.label.upgrade()?,
+            face: self.face.upgrade()?,
             toggle: self.toggle.upgrade()?,
             muted: self.muted.clone(),
         })
     }
 }
 
-/// START box: volume / speed / voice hover popovers (shared builders) in one
+/// START box: volume / voice / speed hover popovers (shared builders) in one
 /// exclusive-hover group. Returns the box plus the three hover popovers so the
 /// shell's OSD auto-hide can keep the OSD shown while one is open.
 pub(super) fn build_start_box(
@@ -114,7 +112,6 @@ pub(super) fn build_start_box(
     let start_box = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .spacing(2)
-        .valign(gtk::Align::Center)
         .build();
 
     // Volume: the one the player has, and the PC's own beside it while the
@@ -136,32 +133,25 @@ pub(super) fn build_start_box(
 
     // Speed.
     let speed_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let speed_button = hover_button("power-profile-performance-symbolic", &i18n("Speed"));
-    let speed_label = gtk::Label::builder()
-        .label("1×")
-        .width_chars(5)
-        .xalign(0.0)
-        .css_classes(["osd-value-label"])
-        .build();
+    let (speed_button, speed_face) =
+        hover_button("power-profile-performance-symbolic", &i18n("Speed"), "1×");
+    speed_face.name_label().set_width_chars(5);
     speed_box.append(&speed_button);
-    speed_box.append(&speed_label);
-    start_box.append(&speed_box);
 
     // Reduce background noise.
     let voice_box = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    let voice_button = hover_button("avatar-default-symbolic", &i18n("Reduce Background Noise"));
-    let voice_label = gtk::Label::builder()
-        .label(i18n("Voice"))
-        .xalign(0.0)
-        .css_classes(["osd-value-label"])
-        .build();
+    let (voice_button, _) = hover_button(
+        "avatar-default-symbolic",
+        &i18n("Reduce Background Noise"),
+        &i18n("Voice"),
+    );
     voice_box.append(&voice_button);
-    voice_box.append(&voice_label);
     start_box.append(&voice_box);
+    start_box.append(&speed_box);
 
     let speed_suppress = Rc::new(std::cell::Cell::new(false));
     let (speed_popover, speed_scale) =
-        build_speed_popover(&speed_box, &speed_button, &speed_label, {
+        build_speed_popover(&speed_box, &speed_button, speed_face.name_label(), {
             let mpv = mpv.clone();
             let suppress = speed_suppress.clone();
             move |speed| {
@@ -238,24 +228,17 @@ pub(super) fn build_start_box(
             speed_popover,
             voice_popover,
         ],
-        readout_labels: [
-            volume.label.clone(),
-            pc_volume.label.clone(),
-            speed_label,
-            voice_label,
-        ],
         volume,
         pc_volume,
     }
 }
 
-/// One volume control: its button and readout on the bar, and the slider in
-/// its hover popover.
+/// One volume control: its button on the bar, and the slider in its hover
+/// popover.
 pub(super) struct VolumeControl {
     pub(super) volume_box: gtk::Box,
     /// Says whose sound it is, shown while there are two.
     pub(super) mark: gtk::Label,
-    label: gtk::Label,
     popover: gtk::Popover,
     pub(super) scale: gtk::Scale,
     pub(super) sound: SoundIndicator,
@@ -295,17 +278,11 @@ fn build_volume_control(
         .margin_start(4)
         .visible(false)
         .build();
-    let volume_button = hover_button("audio-volume-high-symbolic", &i18n("Mute"));
-    let volume_label = gtk::Label::builder()
-        .label("100")
-        .width_chars(3)
-        .xalign(0.0)
-        .css_classes(["osd-value-label"])
-        .build();
-    big_media_components::player_chrome::hold_volume_readout_width(&volume_label);
+    let (volume_button, volume_face) =
+        hover_button("audio-volume-high-symbolic", &i18n("Mute"), "100");
+    big_media_components::player_chrome::hold_volume_readout_width(volume_face.name_label());
     volume_box.append(&mark);
     volume_box.append(&volume_button);
-    volume_box.append(&volume_label);
 
     let maximum_volume = f64::from(settings.volume_max_percent());
     let (volume_popover, volume_scale, mute_toggle) = build_volume_popover(
@@ -322,7 +299,7 @@ fn build_volume_control(
     let sound = SoundIndicator {
         volume_box: volume_box.clone(),
         button: volume_button.clone(),
-        label: volume_label.clone(),
+        face: volume_face,
         toggle: mute_toggle.clone(),
         muted: Rc::new(std::cell::Cell::new(false)),
     };
@@ -396,7 +373,6 @@ fn build_volume_control(
     VolumeControl {
         volume_box,
         mark,
-        label: volume_label,
         popover: volume_popover,
         scale: volume_scale,
         sound,
@@ -405,26 +381,45 @@ fn build_volume_control(
     }
 }
 
-/// CENTER box: previous · play/pause · next.
-pub(super) fn build_center_box() -> (gtk::Box, gtk::Button, gtk::Button, gtk::Button) {
-    let center = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(8)
-        .valign(gtk::Align::Center)
-        .build();
-
-    let previous_button = osd_button("media-skip-backward-symbolic", &i18n("Previous"));
-    let play_button = osd_button("media-playback-start-symbolic", &i18n("Play"));
-    play_button.add_css_class("osd-btn-play");
-    let next_button = osd_button("media-skip-forward-symbolic", &i18n("Next"));
-
-    center.append(&previous_button);
-    center.append(&play_button);
-    center.append(&next_button);
-    (center, previous_button, play_button, next_button)
+pub(super) struct CenterBoxWidgets {
+    pub(super) center_box: gtk::Box,
+    pub(super) previous_button: gtk::Button,
+    pub(super) play_button: gtk::Button,
+    pub(super) play_face: ButtonFace,
+    pub(super) next_button: gtk::Button,
 }
 
-/// END box: Edit · subtitle popover · audio-track popover · TV · fullscreen.
+/// CENTER box: previous · play/pause · next.
+pub(super) fn build_center_box() -> CenterBoxWidgets {
+    let center_box = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .spacing(8)
+        .build();
+
+    let previous_button = named_button("media-skip-backward-symbolic", &i18n("Previous"));
+    let (play_button, play_face) = osd_button(
+        "media-playback-start-symbolic",
+        &i18n("Play"),
+        &i18n("Play"),
+    );
+    play_button.add_css_class("osd-btn-play");
+    hold_label_width(play_face.name_label(), || vec![i18n("Play"), i18n("Pause")]);
+    let next_button = named_button("media-skip-forward-symbolic", &i18n("Next"));
+
+    center_box.append(&previous_button);
+    center_box.append(&play_button);
+    center_box.append(&next_button);
+    CenterBoxWidgets {
+        center_box,
+        previous_button,
+        play_button,
+        play_face,
+        next_button,
+    }
+}
+
+/// END box: Edit · TV · subtitle popover · fullscreen; and the audio-track
+/// popover button, which the layout puts beside the volume.
 pub(super) struct EndBoxWidgets {
     pub(super) end_box: gtk::Box,
     pub(super) edit_button: gtk::ToggleButton,
@@ -440,18 +435,14 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
     let end_box = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .spacing(6)
-        .valign(gtk::Align::Center)
         .build();
 
     let edit_button =
         tooltip::icon_toggle_button("edit-cut-symbolic", &i18n("Cut Video"), false, &["osd-btn"]);
     edit_button.set_valign(gtk::Align::Center);
+    ButtonFace::put_on(&edit_button, "edit-cut-symbolic", &i18n("Cut"));
 
-    let subtitle_menu_button = tooltip::icon_button(
-        "media-view-subtitles-symbolic",
-        &i18n("Subtitles"),
-        &["osd-btn"],
-    );
+    let subtitle_menu_button = named_button("media-view-subtitles-symbolic", &i18n("Subtitles"));
     // Both track menus are groups, set here: the role cannot change once an
     // assistive technology has read it.
     let subtitle_menu_popover = gtk::Popover::builder()
@@ -459,10 +450,10 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
         .build();
     setup_end_menu_popover(&subtitle_menu_button, &subtitle_menu_popover);
 
-    let audio_track_menu_button = tooltip::icon_button(
+    let (audio_track_menu_button, _) = osd_button(
         "audio-x-generic-symbolic",
         &i18n("Audio Track"),
-        &["osd-btn"],
+        &i18n("Audio"),
     );
     let audio_track_menu_popover = gtk::Popover::builder()
         .accessible_role(gtk::AccessibleRole::Group)
@@ -471,15 +462,14 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
 
     // Here rather than in the menu, where many never look: the corner is
     // where a person finds it's there.
-    let tv_button = osd_button("tv-symbolic", &i18n("Play on a TV"));
+    let (tv_button, _) = osd_button("tv-symbolic", &i18n("Play on a TV"), &i18n("Watch on TV"));
     tv_button.set_action_name(Some("win.cast"));
 
-    let fullscreen_button = osd_button("view-fullscreen-symbolic", &i18n("Fullscreen"));
+    let fullscreen_button = named_button("view-fullscreen-symbolic", &i18n("Fullscreen"));
 
     end_box.append(&edit_button);
-    end_box.append(&subtitle_menu_button);
-    end_box.append(&audio_track_menu_button);
     end_box.append(&tv_button);
+    end_box.append(&subtitle_menu_button);
     end_box.append(&fullscreen_button);
     EndBoxWidgets {
         end_box,
@@ -563,19 +553,26 @@ fn setup_end_menu_popover(button: &gtk::Button, popover: &gtk::Popover) {
 /// How far a bar menu keeps from the window's sides, in pixels.
 const MENU_EDGE_MARGIN: f64 = 8.0;
 
-/// OSD icon button, its name in the tooltip and for screen readers.
-fn osd_button(icon_name: &str, label: &str) -> gtk::Button {
+/// A button of the bar: `label` in the tooltip and for screen readers, and the
+/// shorter `name` with its icon.
+fn osd_button(icon_name: &str, label: &str, name: &str) -> (gtk::Button, ButtonFace) {
     let button = tooltip::icon_button(icon_name, label, &["osd-btn"]);
     button.set_valign(gtk::Align::Center);
-    button
+    let face = ButtonFace::put_on(&button, icon_name, name);
+    (button, face)
+}
+
+/// [`osd_button`] whose name is its whole label.
+fn named_button(icon_name: &str, label: &str) -> gtk::Button {
+    osd_button(icon_name, label, label).0
 }
 
 /// [`osd_button`] for a control whose popover opens on hover and names it: a
 /// tooltip would open beside it.
-fn hover_button(icon_name: &str, label: &str) -> gtk::Button {
-    let button = osd_button(icon_name, label);
+fn hover_button(icon_name: &str, label: &str, name: &str) -> (gtk::Button, ButtonFace) {
+    let (button, face) = osd_button(icon_name, label, name);
     button.set_has_tooltip(false);
-    button
+    (button, face)
 }
 
 /// Level restored by unmuting a control left at 0.

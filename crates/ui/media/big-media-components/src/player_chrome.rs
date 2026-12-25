@@ -473,13 +473,15 @@ fn speed_label_text(speed: f64) -> String {
 /// icon and word, in the theme's color for text on the accent, ringed in the
 /// warning color.
 const VOICE_ON_CSS: &str = "
-.voice-control { border-radius: 999px; padding-right: 8px; }
-.voice-control:dir(rtl) { padding-right: 0; padding-left: 8px; }
+.voice-control { border-radius: var(--voice-control-radius, 999px); }
+.voice-control > label { margin-right: 8px; }
+.voice-control > label:dir(rtl) { margin-right: 0; margin-left: 8px; }
 .voice-control.voice-on {
   background-color: @accent_bg_color;
   box-shadow: inset 0 0 0 1px @warning_color;
 }
 .voice-control.voice-on > button,
+.voice-control.voice-on > button label,
 .voice-control.voice-on > label {
   color: @accent_fg_color;
   text-shadow: none;
@@ -561,11 +563,16 @@ pub fn volume_readout(volume: f64, muted: bool) -> String {
 }
 
 /// Hold a [`volume_readout`] label at the width of its widest text, so muting
-/// does not move the controls beside it. Measured in the label's own font once
-/// it is shown, since its style sets that font.
+/// does not move the controls beside it.
 pub fn hold_volume_readout_width(label: &gtk::Label) {
-    label.connect_map(|label| {
-        let width = [i18n("No sound"), percent_text(100.0)]
+    hold_label_width(label, || vec![i18n("No sound"), percent_text(100.0)]);
+}
+
+/// Hold `label` at the width of the widest of `texts`, the ones it changes
+/// between, measured in its own font each time it is shown.
+pub fn hold_label_width(label: &gtk::Label, texts: impl Fn() -> Vec<String> + 'static) {
+    label.connect_map(move |label| {
+        let width = texts()
             .iter()
             .map(|text| label.create_pango_layout(Some(text)).pixel_size().0)
             .max()

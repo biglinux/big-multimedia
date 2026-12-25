@@ -51,7 +51,29 @@ pub(super) fn parse(content: &[u8]) -> io::Result<HashMap<String, String>> {
             return Err(refused("invalid or duplicate setting"));
         }
     }
+    follow_default_zones(&mut values);
     Ok(values)
+}
+
+/// A file holds every default, so one from before `ui-bar-names` that has the
+/// bottom bar's former places never had them chosen: it follows the current ones.
+fn follow_default_zones(values: &mut HashMap<String, String>) {
+    let former = [
+        (keys::UI_ZONE_BOTTOM_LEFT.0, "volume,speed,voice"),
+        (
+            keys::UI_ZONE_BOTTOM_RIGHT.0,
+            "subtitle,audio-track,tv,fullscreen",
+        ),
+    ];
+    if !values.contains_key(keys::UI_BAR_NAMES.0)
+        && former
+            .iter()
+            .all(|(key, places)| values.get(*key).is_some_and(|saved| saved == places))
+    {
+        for (key, _) in former {
+            values.remove(key);
+        }
+    }
 }
 
 pub(super) fn serialize(values: &HashMap<String, String>) -> io::Result<Vec<u8>> {

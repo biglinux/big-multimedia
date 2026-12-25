@@ -16,10 +16,12 @@ use big_media_widgets::input::zone_layout::{
     slot_key,
 };
 use big_media_widgets::input::zone_layout_editor::BigZoneLayoutEditor;
+use big_player_ui::preference_rows::add_combo_row;
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
 
 use crate::i18n::{gettext_noop, i18n};
 use crate::settings::{Settings, keys};
+use crate::video::ui::video_controls_bar::named_buttons::NamePlace;
 
 /// One control the Buttons page places, and where it goes when no
 /// `ui-zone-*` setting names it.
@@ -77,12 +79,12 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
         show: keys::UI_SHOW_VOLUME,
     },
     OsdControl {
-        id: "speed",
-        label: gettext_noop("Speed"),
-        icon: "power-profile-performance-symbolic",
+        id: "audio-track",
+        label: gettext_noop("Audio Track"),
+        icon: "audio-x-generic-symbolic",
         bar: "bottom",
         placement: ZonePlacement::Start,
-        show: keys::UI_SHOW_SPEED,
+        show: keys::UI_SHOW_AUDIO_TRACK,
     },
     OsdControl {
         id: "voice",
@@ -91,6 +93,14 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
         bar: "bottom",
         placement: ZonePlacement::Start,
         show: keys::UI_SHOW_VOICE,
+    },
+    OsdControl {
+        id: "speed",
+        label: gettext_noop("Speed"),
+        icon: "power-profile-performance-symbolic",
+        bar: "bottom",
+        placement: ZonePlacement::Start,
+        show: keys::UI_SHOW_SPEED,
     },
     OsdControl {
         id: "prev",
@@ -117,28 +127,20 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
         show: keys::UI_SHOW_NEXT,
     },
     OsdControl {
-        id: "subtitle",
-        label: gettext_noop("Subtitles"),
-        icon: "media-view-subtitles-symbolic",
-        bar: "bottom",
-        placement: ZonePlacement::End,
-        show: keys::UI_SHOW_SUBTITLE,
-    },
-    OsdControl {
-        id: "audio-track",
-        label: gettext_noop("Audio Track"),
-        icon: "audio-x-generic-symbolic",
-        bar: "bottom",
-        placement: ZonePlacement::End,
-        show: keys::UI_SHOW_AUDIO_TRACK,
-    },
-    OsdControl {
         id: "tv",
         label: gettext_noop("Play on a TV"),
         icon: "tv-symbolic",
         bar: "bottom",
         placement: ZonePlacement::End,
         show: keys::UI_SHOW_TV,
+    },
+    OsdControl {
+        id: "subtitle",
+        label: gettext_noop("Subtitles"),
+        icon: "media-view-subtitles-symbolic",
+        bar: "bottom",
+        placement: ZonePlacement::End,
+        show: keys::UI_SHOW_SUBTITLE,
     },
     OsdControl {
         id: "fullscreen",
@@ -240,6 +242,26 @@ pub(in crate::video) fn create_buttons_page(
         .title(i18n("Buttons"))
         .icon_name("view-more-symbolic")
         .build();
+
+    let names = BigPreferencesGroupSpec::new(i18n("Bottom Bar")).build();
+    add_combo_row(
+        &names,
+        &i18n("Button Names"),
+        &i18n("Where the window is too narrow for every name, only the icons show"),
+        &[
+            &i18n("Under the Icon"),
+            &i18n("Beside the Icon"),
+            &i18n("Icons Only"),
+        ],
+        NamePlace::VALUES,
+        keys::UI_BAR_NAMES,
+        settings,
+        {
+            let on_changed = on_changed.clone();
+            move |_| on_changed()
+        },
+    );
+    page.add(&names);
 
     let group = BigPreferencesGroupSpec::new(i18n("Button Layout"))
         .description(i18n(

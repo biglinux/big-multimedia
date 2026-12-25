@@ -270,9 +270,11 @@ button.adjustment-reset {{
                    padding: 0;\n\
                    -gtk-icon-size: {isz}px;\n\
                  }}\n\
+                 .osd-controls .osd-btn {{ min-width: 0; }}\n\
+                 .osd-controls .osd-btn image {{ min-width: {bsz}px; }}\n\
+                 .osd-controls .osd-btn-play image {{ min-width: {psz}px; }}\n\
                  .osd-btn-play,\n\
                  .osd-btn-play > button {{\n\
-                   min-width: {psz}px;\n\
                    min-height: {psz}px;\n\
                    -gtk-icon-size: {pisz}px;\n\
                  }}\n",
@@ -284,15 +286,15 @@ button.adjustment-reset {{
             );
             if self.btn_size > NARROW_BUTTON_SIZE {
                 css += &format!(
-                    ".narrow-controls .osd-btn,\n\
+                    ".osd-controls .narrow-controls .osd-btn image {{ min-width: {size}px; }}\n\
+                     .osd-controls .narrow-controls .osd-btn-play image {{ min-width: {play}px; }}\n\
+                     .narrow-controls .osd-btn,\n\
                      .narrow-controls .osd-btn > button {{\n\
-                       min-width: {size}px;\n\
                        min-height: {size}px;\n\
                        -gtk-icon-size: {icon}px;\n\
                      }}\n\
                      .narrow-controls .osd-btn-play,\n\
                      .narrow-controls .osd-btn-play > button {{\n\
-                       min-width: {play}px;\n\
                        min-height: {play}px;\n\
                        -gtk-icon-size: {play_icon}px;\n\
                      }}\n",
@@ -364,13 +366,13 @@ button.adjustment-reset {{
 const SOUND_OFF_CSS: &str = "
 .sound-off {
   background: @warning_bg_color;
-  border-radius: 999px;
-  padding-right: 8px;
+  border-radius: var(--voice-control-radius, 999px);
 }
 .sound-off > label,
 .sound-off > button.osd-btn,
 .sound-off > button.osd-btn:hover,
-.sound-off > button.osd-btn:active {
+.sound-off > button.osd-btn:active,
+.sound-off > button.osd-btn label {
   color: @warning_fg_color;
   text-shadow: none;
 }
@@ -378,9 +380,6 @@ const SOUND_OFF_CSS: &str = "
    warning color it fell short of contrast. */
 .sound-off > label.dim-label {
   opacity: 1;
-}
-.sound-off > .osd-value-label {
-  font-weight: bold;
 }
 .sound-off > .osd-btn image {
   -gtk-icon-shadow: none;

@@ -2,11 +2,11 @@
 //!
 //! Layout:
 //!   • seek row: position label · seek scale · duration label
-//!   • center box:
-//!       START  = volume / speed / voice hover popovers (shared builders)
+//!   • button row, each button with its name or none:
+//!       START  = volume / voice / speed hover popovers (shared builders) ·
+//!                audio-track popover button
 //!       CENTER = previous · play/pause · next
-//!       END    = cut toggle · subtitle and audio-track popover buttons · TV ·
-//!                fullscreen
+//!       END    = cut toggle · TV · subtitle popover button · fullscreen
 //!
 //! In edit mode the shell's edit bar takes the seek row's place.
 //!
@@ -24,23 +24,24 @@ use adw::prelude::*;
 use relm4::{Component, ComponentParts, ComponentSender};
 
 use big_media_components::playback::audio_transport::time_label_chars;
-use big_media_components::playback::set_play_pause;
 
 use crate::i18n::i18n;
 use crate::player::mpv_backend::{MpvBackend, TrackMetadata};
 use crate::player::thumbnail::{ThumbnailGenerator, ThumbnailResult};
 use crate::settings::Settings;
+pub(crate) mod named_buttons;
 mod seek_preview;
 mod signals;
 mod tracks;
 
 mod zones;
 
+use named_buttons::{ButtonFace, ButtonRow};
 use seek_preview::{
     build_seek_preview, wire_neighbor_preview, wire_seek_hover, wire_thumb_consumer,
 };
 use signals::wire_signals;
-use zones::{StartBoxWidgets, build_center_box, build_end_box, build_start_box};
+use zones::{CenterBoxWidgets, StartBoxWidgets, build_center_box, build_end_box, build_start_box};
 
 /// Characters each time label keeps at least, the width of "0:00:00".
 const TIME_CHARS: u32 = 7;
@@ -152,6 +153,7 @@ pub struct VideoControlsBar {
     duration_label: gtk::Label,
     seek_bar: gtk::Scale,
     play_button: gtk::Button,
+    play_face: ButtonFace,
     subtitle_menu_button: gtk::Button,
     subtitle_menu_popover: gtk::Popover,
     audio_track_menu_button: gtk::Button,
@@ -322,9 +324,6 @@ impl Component for VideoControlsBar {
         );
         wire_thumb_consumer(thumb_rx, &preview_thumb, &thumb_gen);
 
-        // Center box.
-        let center = gtk::CenterBox::new();
-
         let StartBoxWidgets {
             start_box,
             volume_zone,
@@ -333,16 +332,19 @@ impl Component for VideoControlsBar {
             speed_scale,
             speed_suppress,
             hover_popovers,
-            readout_labels,
             volume,
             pc_volume,
         } = build_start_box(&init.settings, &init.mpv, &init.tv);
-        center.set_start_widget(Some(&start_box));
 
-        let (controls_center, previous_button, play_button, next_button) = build_center_box();
+        let CenterBoxWidgets {
+            center_box,
+            previous_button,
+            play_button,
+            play_face,
+            next_button,
+        } = build_center_box();
         wire_neighbor_preview(&previous_button, &init.mpv, -1);
         wire_neighbor_preview(&next_button, &init.mpv, 1);
-        center.set_center_widget(Some(&controls_center));
 
         let end_widgets = build_end_box();
         let edit_button_syncing = Rc::new(Cell::new(false));
@@ -358,9 +360,10 @@ impl Component for VideoControlsBar {
                 let _ = button.activate_action("win.cut", None);
             }
         });
-        center.set_end_widget(Some(&end_widgets.end_box));
+        let zones = [start_box, center_box, end_widgets.end_box];
+        let button_row = ButtonRow::new(zones.clone());
         let bar_buttons = BarButtons {
-            zones: [start_box, controls_center, end_widgets.end_box],
+            zones,
             controls: [
                 ("volume", volume_zone.upcast::<gtk::Widget>()),
                 ("speed", speed_box.upcast()),
@@ -382,17 +385,13 @@ impl Component for VideoControlsBar {
             ],
         };
 
-        // Responsive OSD: below a narrow width, hide the value readouts (volume %,
-        // speed, voice level) so the end-zone buttons never spill off the edge;
-        // the icons and controls stay usable in a small window.
         let responsive = adw::BreakpointBin::builder()
             .width_request(320)
             .height_request(36)
             .margin_start(SIDE_INSET)
             .margin_end(SIDE_INSET)
-            .child(&center)
+            .child(&button_row)
             .build();
-        let narrow_classes = ["narrow-controls"].to_value();
         // The largest custom buttons do not fit below this width: the
         // stylesheet caps them under the class.
         let capped = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
@@ -400,19 +399,12 @@ impl Component for VideoControlsBar {
             960.0,
             adw::LengthUnit::Px,
         ));
-        capped.add_setter(&center, "css-classes", Some(&narrow_classes));
+        capped.add_setter(
+            &button_row,
+            "css-classes",
+            Some(&["narrow-controls"].to_value()),
+        );
         big_gtk_kit::breakpoint::add(&responsive, capped);
-        let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
-            adw::BreakpointConditionLengthType::MaxWidth,
-            700.0,
-            adw::LengthUnit::Sp,
-        ));
-        // Only the last breakpoint that matches applies.
-        breakpoint.add_setter(&center, "css-classes", Some(&narrow_classes));
-        for label in &readout_labels {
-            breakpoint.add_setter(label, "visible", Some(&false.to_value()));
-        }
-        big_gtk_kit::breakpoint::add(&responsive, breakpoint);
         root.append(&responsive);
         root.append(&init.cut_content);
 
@@ -438,6 +430,7 @@ impl Component for VideoControlsBar {
             duration_label,
             seek_bar,
             play_button,
+            play_face,
             subtitle_menu_button: end_widgets.subtitle_menu_button,
             subtitle_menu_popover: end_widgets.subtitle_menu_popover,
             audio_track_menu_button: end_widgets.audio_track_menu_button,
@@ -473,7 +466,14 @@ impl Component for VideoControlsBar {
                 self.show_rows();
             }
             VideoControlsBarInput::SetPaused(paused) => {
-                set_play_pause(&self.play_button, paused, &i18n("Play"), &i18n("Pause"));
+                let (icon, action) = if paused {
+                    ("media-playback-start-symbolic", i18n("Play"))
+                } else {
+                    ("media-playback-pause-symbolic", i18n("Pause"))
+                };
+                self.play_face.set_icon(icon);
+                self.play_face.set_name(&action);
+                big_gtk_kit::tooltip::name_control(&self.play_button, &action);
             }
             VideoControlsBarInput::SetPosition(text) => self.position_label.set_text(Some(&text)),
             VideoControlsBarInput::SetDuration(text) => {

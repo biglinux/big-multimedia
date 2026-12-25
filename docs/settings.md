@@ -33,8 +33,8 @@ the player also changed is lost. A file that does not parse is never saved over.
 - The loader checks the keys typed in
   [`keys.rs`](../crates/foundation/big-media-data/src/settings/keys.rs): a bool is `true` or
   `false`, an integer fits 32 bits, a number is finite, and `render-mode`,
-  `tv-resolution` and `noise-voice-sensitivity` take only the values listed.
-  Spaces around such a value are ignored and dropped on the next save. Other
+  `tv-resolution`, `noise-voice-sensitivity` and `ui-bar-names` take only the
+  values listed. Spaces around such a value are ignored and dropped on the next save. Other
   keys keep their value as written; a bool among them reads as `true` only
   when it is exactly `true`.
 - An unknown key that follows these rules is kept, and written back on the
@@ -185,6 +185,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
+| `ui-bar-names` | `under`, `beside`, `icons` | `under` | Where the bottom bar writes its buttons' names: under or beside the icon, or not at all. Where one does not fit, none shows. |
 | `ui-bg-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
 | `ui-bg-opacity` | number | `0.90` |  |
 | `ui-button-custom` | bool | `false` |  |
@@ -221,8 +222,8 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-window-radius` | integer | `12` |  |
 | `ui-window-radius-custom` | bool | `false` |  |
 | `ui-zone-bottom-center` | string | `prev,play,next` |  |
-| `ui-zone-bottom-left` | string | `volume,speed,voice` |  |
-| `ui-zone-bottom-right` | string | `subtitle,audio-track,tv,fullscreen` |  |
+| `ui-zone-bottom-left` | string | `volume,audio-track,voice,speed` |  |
+| `ui-zone-bottom-right` | string | `tv,subtitle,fullscreen` |  |
 | `ui-zone-top-left` | string | `pin,open,playlist` | The video header buttons on the left, in order, separated by commas: `pin` (Keep Above), `open`, `playlist` (Files and Playlist) and `menu` (Settings). Other names are dropped, a name given twice takes its first place, and a button neither top zone names goes to its default side. |
 | `ui-zone-top-right` | string | `menu` | The video header buttons on the right, before the window controls, read as `ui-zone-top-left`. |
 

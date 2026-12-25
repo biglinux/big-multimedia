@@ -676,6 +676,23 @@ impl VideoShell {
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
             .build();
+        // Not on the bar: this, the right-click menu and its key take a picture.
+        if mpv.is_some() {
+            let capture = gtk::Button::builder()
+                .child(
+                    &adw::ButtonContent::builder()
+                        .icon_name("camera-photo-symbolic")
+                        .label(i18n("Screenshot"))
+                        .build(),
+                )
+                .build();
+            let sender = sender.clone();
+            capture.connect_clicked(move |_| {
+                let _ = sender.input_sender().send(VideoShellInput::ClosePanel);
+                let _ = sender.input_sender().send(VideoShellInput::Screenshot);
+            });
+            page.append(&capture);
+        }
         page.append(&grid);
         if !self.adjustments.is_empty() {
             page.prepend(&Self::changes_group(&self.adjustments, sender));
