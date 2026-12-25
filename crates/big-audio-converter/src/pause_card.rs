@@ -234,6 +234,11 @@ impl PauseCard {
                 (title, nothing(), Some(&self.cancel))
             }
             Stage::Failed(problem) => ((*problem).to_owned(), nothing(), Some(&self.find)),
+            Stage::NoSpeech => (
+                i18n("No speech found. Nothing would change."),
+                nothing(),
+                None,
+            ),
             Stage::Found(pauses) => {
                 let next = (pauses.count > 0).then_some(&self.find);
                 (summary(*pauses), nothing(), next)

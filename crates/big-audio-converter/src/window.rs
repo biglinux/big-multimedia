@@ -945,6 +945,10 @@ impl Window {
 
     fn show_folder(&self) {
         let folder = self.choices.folder.as_ref();
+        // A folder chosen with its button hidden is a person asking for one.
+        if folder.is_some() {
+            self.parts.folder.set_visible(true);
+        }
         self.parts.place.set_selected(u32::from(folder.is_some()));
         self.parts.folder.set_visible(folder.is_some());
         let shown = folder.map(|folder| abbreviate_home(&path_text(folder)));

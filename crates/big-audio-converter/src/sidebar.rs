@@ -120,6 +120,8 @@ pub struct Sidebar {
     /// The format whose qualities and rates the tiles offer.
     offered: Cell<Option<Format>>,
     scrolled_at: Rc<Cell<Option<Instant>>>,
+    /// Set while a row is brought into view for its card, which stays.
+    is_revealing: Rc<Cell<bool>>,
     emit: Rc<dyn Fn(Event)>,
 }
 
@@ -220,10 +222,15 @@ impl Sidebar {
             .build();
 
         let scrolled_at = Rc::new(Cell::new(None));
+        let is_revealing = Rc::new(Cell::new(false));
         widget.vadjustment().connect_value_changed({
             let scrolled_at = Rc::clone(&scrolled_at);
+            let is_revealing = Rc::clone(&is_revealing);
             let emit = Rc::clone(&emit);
             move |_| {
+                if is_revealing.get() {
+                    return;
+                }
                 scrolled_at.set(Some(Instant::now()));
                 emit(Event::Card(CardEvent::Close));
             }
@@ -243,6 +250,7 @@ impl Sidebar {
             copy_notice,
             offered: Cell::new(None),
             scrolled_at,
+            is_revealing,
             emit,
         };
         sidebar.offer_fixed_choices();
@@ -270,6 +278,7 @@ impl Sidebar {
                 }
                 return;
             }
+            CardEvent::Activated(index) => self.reveal(index),
             _ => {}
         }
         if self.cards.handle(event)
@@ -283,6 +292,23 @@ impl Sidebar {
                     .child_focus(gtk::DirectionType::TabForward);
             }
         }
+    }
+
+    /// Bring a row cut by the edge into view at once. GTK does it for the
+    /// focus a click gives, but over several frames, each closing the card.
+    fn reveal(&self, index: usize) {
+        let Some(bounds) = self.rows[index].row.row.compute_bounds(&self.widget) else {
+            return;
+        };
+        let (top, bottom) = (
+            f64::from(bounds.y()),
+            f64::from(bounds.y() + bounds.height()),
+        );
+        let scroll = self.widget.vadjustment();
+        let past = (bottom - scroll.page_size()).max(0.0) + top.min(0.0);
+        self.is_revealing.set(true);
+        scroll.set_value(scroll.value() + past);
+        self.is_revealing.set(false);
     }
 
     /// Close the open card.
@@ -731,4 +757,59 @@ fn card_content(
         .tightening_threshold(width)
         .build()
         .upcast()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::RefCell;
+
+    use super::*;
+
+    /// Guards: regression: a click on a row cut by the edge closed its card as
+    /// the row scrolled into view.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn the_card_of_a_half_hidden_row_stays() {
+        gtk::init().expect("GTK");
+        adw::init().expect("libadwaita");
+        let told = Rc::new(RefCell::new(Vec::new()));
+        let layer = gtk::Overlay::new();
+        let mut sidebar = Sidebar::new(&layer, {
+            let told = Rc::clone(&told);
+            move |event| told.borrow_mut().push(event)
+        });
+        layer.set_child(Some(sidebar.widget()));
+        let window = gtk::Window::builder()
+            .child(&layer)
+            .default_width(900)
+            .default_height(600)
+            .build();
+        window.present();
+        let run = |sidebar: &mut Sidebar, time: Duration| {
+            let end = Instant::now() + time;
+            while Instant::now() < end {
+                while glib::MainContext::default().iteration(false) {}
+                for event in told.take() {
+                    if let Event::Card(event) = event {
+                        sidebar.handle(event);
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        };
+        run(&mut sidebar, Duration::from_millis(500));
+        let last = Setting::Pauses as usize;
+        let row = sidebar.rows[last].row.row.clone();
+        let below = row.compute_bounds(&layer).unwrap();
+        // Half the row under the edge.
+        window.set_default_size(900, (below.y() + below.height() / 2.0) as i32);
+        run(&mut sidebar, Duration::from_millis(500));
+
+        row.grab_focus();
+        sidebar.handle(CardEvent::Activated(last));
+        run(&mut sidebar, Duration::from_millis(800));
+        assert_eq!(sidebar.cards.open(), Some(last));
+        let seen = row.compute_bounds(sidebar.widget()).unwrap();
+        assert!(seen.y() + seen.height() <= sidebar.widget().height() as f32 + 1.0);
+    }
 }

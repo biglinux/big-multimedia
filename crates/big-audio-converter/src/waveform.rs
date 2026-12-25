@@ -1094,8 +1094,9 @@ mod tests {
             waveform.release(x);
             told.take()
         };
+        gtk::prelude::GtkWindowExt::set_focus(&window, None::<&gtk::Widget>);
         assert_eq!(click(4.0, 110.0), [Asked::Seek(4.0)]);
-        assert!(waveform.has_focus());
+        assert!(waveform.is_focus());
         assert_eq!(click(5.0, 90.0), [Asked::Seek(5.0)]);
         // The second click of a double click.
         assert_eq!(click(5.0, 90.0), []);

@@ -59,6 +59,8 @@ pub enum Stage<'a> {
     Searching(u8),
     /// Why it could not be done.
     Failed(&'a str),
+    /// The search is over, and nobody speaks.
+    NoSpeech,
     /// The search is over, and no speech of it is marked.
     Found(Pauses),
     /// The speech is marked: in how many parts, in place of how many.
@@ -85,6 +87,8 @@ pub struct PauseFinder {
     failure: Option<String>,
     /// What was found, and its pauses of the length last asked for.
     speech: Option<(Arc<Speech>, Pauses)>,
+    /// The pauses are the whole recording.
+    is_speechless: bool,
     marked: Option<Marked>,
 }
 
@@ -96,6 +100,7 @@ impl Default for PauseFinder {
             running: None,
             failure: None,
             speech: None,
+            is_speechless: false,
             marked: None,
         }
     }
@@ -177,7 +182,8 @@ impl PauseFinder {
     }
 
     /// The speech to mark in a file with the cuts `now`, without its pauses of
-    /// `least` seconds or more; `None` when there is no such pause.
+    /// `least` seconds or more; `None` when there is no such pause, or nothing
+    /// else.
     pub fn mark(&mut self, least: f64, now: Before) -> Option<Vec<Cut>> {
         let (speech, found) = self.speech.as_mut()?;
         let pauses = speech.pauses(least);
@@ -185,10 +191,12 @@ impl PauseFinder {
             count: pauses.len(),
             seconds: pauses.iter().map(|cut| cut.stop - cut.start).sum(),
         };
-        if pauses.is_empty() {
+        let speech = between(&pauses, speech.seconds());
+        self.is_speechless = speech.is_empty();
+        // No marked part at all would save the whole file.
+        if pauses.is_empty() || speech.is_empty() {
             return None;
         }
-        let speech = between(&pauses, speech.seconds());
         self.marked = Some(Marked {
             speech: speech.clone(),
             before: now,
@@ -221,6 +229,9 @@ impl PauseFinder {
                 Stage::Missing
             };
         };
+        if self.is_speechless {
+            return Stage::NoSpeech;
+        }
         match &self.marked {
             Some(marked) if marked.speech == cuts => Stage::Marked {
                 pauses,
