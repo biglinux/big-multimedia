@@ -31,6 +31,11 @@ const AAC_RATES: [u32; 13] = [
     7350, 8000, 11_025, 12_000, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000, 64_000, 88_200,
     96_000,
 ];
+/// Vorbis takes others, but above 50 kHz its encoder refuses every bitrate.
+const OGG_RATES: [u32; 9] = MP3_RATES;
+/// Else FFmpeg makes the blocks as long as the first piece of sound, and the
+/// encoder refuses the few samples a cut may begin with.
+const FLAC_BLOCK: [&str; 2] = ["-frame_size", "4096"];
 /// Past 4 GiB the sizes of a plain WAV file no longer fit its header.
 const LARGE_WAV: [&str; 2] = ["-rf64", "auto"];
 /// Of more than two channels; films often have another 5.1.
@@ -47,7 +52,8 @@ impl Format {
             Self::Mp3 => &MP3_RATES,
             Self::Opus => &OPUS_RATES,
             Self::M4a => &AAC_RATES,
-            Self::Flac | Self::Ogg | Self::Wav | Self::Original => &[],
+            Self::Ogg => &OGG_RATES,
+            Self::Flac | Self::Wav | Self::Original => &[],
         }
     }
 
@@ -152,6 +158,7 @@ impl Encoding {
             None
         };
         if let Some(bits) = bits {
+            arguments.extend(FLAC_BLOCK.map(str::to_owned));
             let samples = if bits <= 16 { "s16" } else { "s32" };
             arguments.extend(["-sample_fmt".into(), samples.into()]);
             arguments.extend(["-bits_per_raw_sample".into(), bits.to_string()]);
@@ -369,6 +376,7 @@ mod tests {
             (Format::Mp3, "44100"),
             (Format::Flac, "44100"),
             (Format::Opus, "48000"),
+            (Format::Ogg, "44100"),
         ] {
             let encoding = Encoding::new(&output(format), None, &stream, false).unwrap();
             assert_eq!(option(&encoding, "-ar"), rate, "{format:?}");

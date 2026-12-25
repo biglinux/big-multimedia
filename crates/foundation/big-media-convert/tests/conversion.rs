@@ -1019,6 +1019,29 @@ fn copied_flac_parts_are_exact() {
     }
 }
 
+/// The cut begins 8 samples before a block of the source ends, fewer than a
+/// FLAC block may have.
+#[test]
+fn flac_part_may_begin_at_the_end_of_a_block() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("song.flac");
+    sweep(&source, 10.0);
+    let start = f64::from(100 * 4096 - 8) / 48_000.0;
+    for cuts in [&[cut(start, 9.5)][..], &[cut(1.0, 2.0), cut(start, 9.5)]] {
+        let made = output(&job(Format::Flac, vec![entry(&source, cuts)]));
+        assert!(samples(&made) == parts(&samples(&source), cuts), "{cuts:?}");
+    }
+}
+
+#[test]
+fn high_rate_becomes_the_nearest_vorbis_has() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("master.flac");
+    ffmpeg(&["-f", "lavfi", "-i", "sine=r=96000:d=1"], &source);
+    let made = output(&job(Format::Ogg, vec![entry(&source, &[])]));
+    assert_eq!(sound(&made)["sample_rate"], "48000");
+}
+
 #[test]
 fn opus_and_vorbis_take_what_is_near() {
     let folder = tempfile::tempdir().unwrap();
