@@ -25,6 +25,7 @@ use gtk::glib;
 use relm4::ComponentSender;
 
 use big_media_components::player_chrome::spawn_blocking_result;
+use big_media_widgets::input::entry_refusal::show_refusal;
 use big_media_widgets::layout::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::{
     dialog_page::BigDialogPage, preferences::BigPreferencesGroupSpec,
@@ -182,17 +183,7 @@ impl EditRows {
                 TagField::Date => i18n("Type a year, such as 1975, or a date, such as 1975-10-31"),
                 _ => i18n("Type a number, such as 3, or 3/12"),
             };
-            // In the title, where touch and a screen reader find it too.
-            row.set_title(&if refused { hint } else { field_title(field) });
-            if refused {
-                row.add_css_class("error");
-                row.update_state(&[gtk::accessible::State::Invalid(
-                    gtk::AccessibleInvalidState::True,
-                )]);
-            } else {
-                row.remove_css_class("error");
-                row.reset_state(gtk::AccessibleState::Invalid);
-            }
+            show_refusal(row, &field_title(field), refused.then_some(&*hint));
         }
     }
 }

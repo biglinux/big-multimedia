@@ -368,7 +368,11 @@ fn words(marks: &Marks, outcome: Option<&Outcome>) -> (String, String) {
     if let Some(start) = parts.pending() {
         return (
             i18n("Marking from {time}").replace("{time}", &clock_text(start)),
-            i18n("Watch, or click further ahead, then use Up to Here"),
+            if marks.is_too_short() {
+                i18n("Too short for a part: go further ahead, then use Up to Here")
+            } else {
+                i18n("Watch, or click further ahead, then use Up to Here")
+            },
         );
     }
     let count = parts.list().len();
@@ -616,6 +620,8 @@ fn choice(
 }
 
 fn row(start: &gtk::Box, center: &impl IsA<gtk::Widget>, end: &gtk::Box) -> gtk::CenterBox {
+    start.set_margin_end(12);
+    end.set_margin_start(12);
     let row = gtk::CenterBox::new();
     row.set_start_widget(Some(start));
     row.set_center_widget(Some(center));

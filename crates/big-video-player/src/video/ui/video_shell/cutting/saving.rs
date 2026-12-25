@@ -182,14 +182,20 @@ pub(super) fn offered_name(path: &Path) -> String {
 /// number a taken name gets.
 const MOST_NAME_BYTES: usize = 240;
 
-/// `name` as a file can have it, `None` when none can.
-pub(super) fn file_name(name: &str) -> Option<&str> {
+/// `name` as a file can have it, or why none can.
+pub(super) fn file_name(name: &str) -> Result<&str, String> {
     let name = name.trim();
-    let is_fit = !name.is_empty()
-        && !name.starts_with('.')
-        && !name.contains(['/', '\0'])
-        && name.len() <= MOST_NAME_BYTES;
-    is_fit.then_some(name)
+    if name.is_empty() {
+        Err(i18n("Type a name"))
+    } else if name.starts_with('.') {
+        Err(i18n("The name cannot start with a dot"))
+    } else if name.contains(['/', '\0']) {
+        Err(i18n("The name cannot have a slash"))
+    } else if name.len() > MOST_NAME_BYTES {
+        Err(i18n("The name is too long"))
+    } else {
+        Ok(name)
+    }
 }
 
 /// The folder of the video at `source` when files can be made there, else the
@@ -239,12 +245,12 @@ mod tests {
 
     #[test]
     fn names_a_file_cannot_have_are_refused() {
-        assert_eq!(file_name("  Beach (cut) "), Some("Beach (cut)"));
+        assert_eq!(file_name("  Beach (cut) "), Ok("Beach (cut)"));
         for name in ["", "  ", "a/b", ".hidden", "..", "a\0b"] {
-            assert_eq!(file_name(name), None, "{name:?}");
+            assert!(file_name(name).is_err(), "{name:?}");
         }
-        assert_eq!(file_name(&"a".repeat(240)).map(str::len), Some(240));
-        assert_eq!(file_name(&"a".repeat(241)), None);
+        assert_eq!(file_name(&"a".repeat(240)).map(str::len), Ok(240));
+        assert!(file_name(&"a".repeat(241)).is_err());
         assert_eq!(offered_name(Path::new("/v/Beach.2.mp4")), "Beach.2 (cut)");
     }
 

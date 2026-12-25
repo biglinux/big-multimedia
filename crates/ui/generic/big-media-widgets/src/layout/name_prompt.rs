@@ -9,6 +9,8 @@ use std::rc::Rc;
 use adw::prelude::*;
 use relm4::gtk;
 
+use crate::input::entry_refusal::show_refusal;
+
 use super::dialog_footer::{BigDialogFooter, BigDialogFooterSpec};
 use big_relm4_components::layout::dialog_page::{BigDialogPage, focus_when_shown};
 use big_relm4_components::layout::preferences::BigPreferencesGroupSpec;
@@ -168,18 +170,9 @@ impl BigNamePromptReply {
     /// Keep the prompt and its text, the entry saying `reason` until it changes.
     pub fn refuse(self, reason: &str) {
         if let Some(entry) = self.entry.upgrade() {
-            show_refusal(&entry, reason);
+            show_refusal(&entry, "", Some(reason));
         }
     }
-}
-
-/// In the title, where touch and a screen reader find it too.
-fn show_refusal(entry: &adw::EntryRow, reason: &str) {
-    entry.set_title(reason);
-    entry.add_css_class("error");
-    entry.update_state(&[gtk::accessible::State::Invalid(
-        gtk::AccessibleInvalidState::True,
-    )]);
 }
 
 impl Drop for BigNamePromptReply {
@@ -218,13 +211,7 @@ fn connect_handlers(
             if let Some(accept_button) = accept_button.upgrade() {
                 accept_button.set_sensitive(checked.is_ok());
             }
-            if let Err(Some(refusal)) = checked {
-                show_refusal(row, &refusal);
-            } else {
-                row.set_title(&title);
-                row.remove_css_class("error");
-                row.reset_state(gtk::AccessibleState::Invalid);
-            }
+            show_refusal(row, &title, checked.err().flatten().as_deref());
         }
     });
     let accept_button = footer.accept_button().downgrade();

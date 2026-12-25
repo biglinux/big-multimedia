@@ -12,6 +12,7 @@ use big_gtk_kit::dialog::Dialog;
 use big_gtk_kit::dialog_page::BigDialogPage;
 use big_media_convert::{Cancel, Cut, Ends, Obstacle, VideoCut, plan_video_cut};
 use big_media_runtime::converter_handoff;
+use big_media_widgets::input::entry_refusal::show_refusal;
 use big_relm4_components::input::entry_row;
 use big_relm4_components::task::spawn_blocking_result;
 
@@ -432,12 +433,9 @@ impl Form {
 
     /// Show what the choices lead to.
     fn show(&self) {
-        let is_fit = file_name(&self.name.text()).is_some();
-        if is_fit {
-            self.name.remove_css_class("error");
-        } else {
-            self.name.add_css_class("error");
-        }
+        let refusal = file_name(&self.name.text()).err();
+        let is_fit = refusal.is_none();
+        show_refusal(&self.name, &i18n("Name"), refusal.as_deref());
         self.changes.set_visible(self.is_changed.get());
         let looked = self.looked();
         let looked = looked.as_ref().unwrap_or(&Looked::Asked);
@@ -563,7 +561,7 @@ impl Form {
         match &*self.looked() {
             Some(Looked::CanCopy(cut)) if !self.takes_changes() => {
                 let (text, folder) = (self.name.text(), self.folder.borrow());
-                if let (Some(name), Some(folder)) = (file_name(&text), &*folder) {
+                if let (Ok(name), Some(folder)) = (file_name(&text), &*folder) {
                     (self.act)(CutAction::Write {
                         cut: Box::new(cut.clone()),
                         wanted: folder.join(format!("{name}.{}", cut.extension())),

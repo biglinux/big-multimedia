@@ -27,6 +27,8 @@ pub(super) struct Marks {
     undone: Vec<Marked>,
     /// The edge the last step moved: moved on, it is still the same step.
     moving: Option<(u64, Edge)>,
+    /// The end last asked for was too near the start to make a part.
+    is_too_short: bool,
 }
 
 impl Default for Marks {
@@ -39,6 +41,7 @@ impl Default for Marks {
             before: Vec::new(),
             undone: Vec::new(),
             moving: None,
+            is_too_short: false,
         }
     }
 }
@@ -86,6 +89,7 @@ impl Marks {
 
     fn replace(&mut self, marked: Marked) -> Marked {
         self.moving = None;
+        self.is_too_short = false;
         let duration = self.now.parts.duration();
         let left = std::mem::replace(&mut self.now, marked);
         self.now.parts.set_duration(duration);
@@ -96,6 +100,7 @@ impl Marks {
         let earlier = self.now.clone();
         change(&mut self.now);
         self.moving = None;
+        self.is_too_short = false;
         if !self.now.is_same_work(&earlier) {
             self.before.push(earlier);
             self.undone.clear();
@@ -112,6 +117,11 @@ impl Marks {
 
     pub(super) fn finish(&mut self, time: f64) {
         self.step(|now| now.parts.finish(time));
+        self.is_too_short = self.now.parts.pending().is_some();
+    }
+
+    pub(super) fn is_too_short(&self) -> bool {
+        self.is_too_short
     }
 
     pub(super) fn give_up(&mut self) {
@@ -335,6 +345,19 @@ mod tests {
         marks.undo();
         marks.begin(50.0);
         assert!(!marks.can_redo(), "a new step ends what was undone");
+    }
+
+    #[test]
+    fn an_end_too_near_the_start_is_told_until_the_next_step() {
+        let mut marks = marked(&[]);
+        marks.begin(10.0);
+        assert!(!marks.is_too_short());
+        marks.finish(10.0 + MIN_PART / 2.0);
+        assert!(marks.is_too_short());
+        assert_eq!(marks.parts().pending(), Some(10.0));
+        marks.finish(12.0);
+        assert!(!marks.is_too_short());
+        assert_eq!(marks.parts().ranges(), [(10.0, 12.0)]);
     }
 
     #[test]

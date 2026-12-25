@@ -3,6 +3,7 @@
 pub mod button_content;
 pub mod debounce;
 pub mod dropdown_row;
+pub mod entry_refusal;
 pub mod preference_cards;
 pub mod radio_group;
 pub mod scale_trough;
