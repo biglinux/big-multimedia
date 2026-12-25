@@ -870,7 +870,7 @@ fn subtitle_delay_stays_within_limit() {
 #[test]
 fn target_peak_reaches_mpv() {
     let (backend, _rx) = null_output_backend("test-target-peak");
-    for (nits, applied) in [(400, "400"), (0, "auto")] {
+    for (nits, applied) in [(400, "400"), (0, "auto"), (5, "10")] {
         backend.set_target_peak(nits);
         assert_eq!(backend.get_property_string("target-peak"), applied);
     }

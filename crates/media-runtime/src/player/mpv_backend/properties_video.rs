@@ -17,6 +17,9 @@ pub struct VideoParams {
     pub width: f64,
 }
 
+/// The dimmest screen mpv takes, in nits.
+pub const LEAST_TARGET_PEAK: i64 = 10;
+
 impl MpvBackend {
     /// The frames the decoder produces (`video-dec-params`), as the file
     /// describes them.
@@ -227,12 +230,13 @@ impl MpvBackend {
         });
     }
 
-    /// 0 is mpv's `auto`, which the option takes only as text.
+    /// 0 is mpv's `auto`, which the option takes only as text; any other value
+    /// is at least [`LEAST_TARGET_PEAK`].
     pub fn set_target_peak(&self, nits: i64) {
         let value = if nits == 0 {
             "auto".to_string()
         } else {
-            nits.to_string()
+            nits.max(LEAST_TARGET_PEAK).to_string()
         };
         self.with_mpv(|m| {
             m.set_property_logged("target-peak", value);

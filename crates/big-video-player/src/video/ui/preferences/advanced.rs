@@ -6,7 +6,7 @@ use big_gtk_kit::file_dialog::FileRequest;
 use std::sync::Arc;
 
 use crate::i18n::i18n;
-use crate::player::mpv_backend::MpvBackend;
+use crate::player::mpv_backend::{LEAST_TARGET_PEAK, MpvBackend};
 use crate::settings::{Settings, keys};
 
 use super::{
@@ -82,7 +82,7 @@ fn hdr_group(
         settings,
         live(mpv, MpvBackend::set_hdr_compute_peak),
     );
-    add_spin_int_row(
+    let peak = add_spin_int_row(
         &group,
         &i18n("Screen Peak Brightness"),
         &i18n("In nits; 0 detects it automatically"),
@@ -93,6 +93,13 @@ fn hdr_group(
         settings,
         live(mpv, MpvBackend::set_target_peak),
     );
+    // Nothing lies between detecting it and the least mpv takes.
+    peak.connect_value_notify(|row| {
+        let least = LEAST_TARGET_PEAK as f64;
+        if row.value() > 0.0 && row.value() < least {
+            row.set_value(least);
+        }
+    });
     add_combo_row(
         &group,
         &i18n("Out-of-Range Colors"),
