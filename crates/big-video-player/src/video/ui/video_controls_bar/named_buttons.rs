@@ -173,7 +173,7 @@ mod imp {
 
         fn class_init(klass: &mut Self::Class) {
             klass.set_css_name("buttonrow");
-            klass.set_accessible_role(gtk::AccessibleRole::Presentation);
+            klass.set_accessible_role(gtk::AccessibleRole::Generic);
         }
     }
 

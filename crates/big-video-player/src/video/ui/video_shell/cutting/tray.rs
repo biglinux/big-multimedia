@@ -12,6 +12,7 @@ use big_media_components::time::{parse_playback_time, playback_time};
 
 use super::super::edit::clock::clock_text;
 use super::super::edit::parts::{Edge, PartsMode};
+use super::super::keyboard::cutting_action;
 use super::CutAction;
 use super::closer::{Closer, CloserView};
 use super::edge_control::EdgeStep;
@@ -384,13 +385,20 @@ fn words(marks: &Marks, outcome: Option<&Outcome>) -> (String, String) {
             i18n("The marked parts take the whole video"),
         );
     };
-    (outcome_title(outcome), outcome_words(marks.mode(), count))
+    (
+        outcome_title(outcome.seconds()),
+        outcome_words(marks.mode(), count),
+    )
 }
 
-/// How long the new video is.
-pub(super) fn outcome_title(outcome: &Outcome) -> String {
-    i18n("The new video will have {length}")
-        .replace("{length}", &playback_time(outcome.seconds().round()))
+/// Tells that the new video will have these many `seconds`.
+pub(super) fn outcome_title(seconds: f64) -> String {
+    let length = if seconds < 1.0 {
+        clock_text(seconds)
+    } else {
+        playback_time(seconds.round())
+    };
+    i18n("The new video will have {length}").replace("{length}", &length)
 }
 
 /// What the new video is made of, with `count` parts marked.
@@ -844,6 +852,25 @@ fn type_time(entry: &gtk::Entry, act: &Act) -> (Rc<RefCell<String>>, impl Fn(&gt
         }
     });
     entry.add_controller(focus);
+    // With nothing typed since, undo and redo are those of the parts.
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    keys.connect_key_pressed({
+        let (act, shown, entry) = (Rc::clone(act), Rc::clone(&shown), entry.downgrade());
+        move |_, key, _, state| {
+            let is_untouched = entry
+                .upgrade()
+                .is_some_and(|entry| *shown.borrow() == entry.text().as_str());
+            match cutting_action(key, state) {
+                Some(action @ (CutAction::Undo | CutAction::Redo)) if is_untouched => {
+                    act(action);
+                    glib::Propagation::Stop
+                }
+                _ => glib::Propagation::Proceed,
+            }
+        }
+    });
+    entry.add_controller(keys);
     (shown, commit)
 }
 
@@ -971,11 +998,29 @@ mod tests {
 
         tray.adjusting.time.set_text("0:12.5");
         done.emit_clicked();
-        let acted = acted.take();
-        let [CutAction::PlaceHeld(time), CutAction::Done] = acted[..] else {
-            panic!("{acted:?}");
+        let placed = acted.take();
+        let [CutAction::PlaceHeld(time), CutAction::Done] = placed[..] else {
+            panic!("{placed:?}");
         };
         assert!((time - 12.5).abs() < 1e-9);
+
+        let undo = || {
+            let keys = tray.adjusting.time.observe_controllers();
+            (0..keys.n_items())
+                .filter_map(|at| keys.item(at)?.downcast::<gtk::EventControllerKey>().ok())
+                .any(|keys| {
+                    let (key, control) = (gtk::gdk::Key::z, gtk::gdk::ModifierType::CONTROL_MASK);
+                    keys.emit_by_name(
+                        "key-pressed",
+                        &[&glib::translate::IntoGlib::into_glib(key), &0_u32, &control],
+                    )
+                })
+        };
+        assert!(!undo(), "what is being typed is undone by the field");
+        let written = tray.adjusting.shown.borrow().clone();
+        tray.adjusting.time.set_text(&written);
+        assert!(undo());
+        assert!(matches!(acted.take()[..], [CutAction::Undo]));
 
         tray.adjusting.time.set_text("soon");
         done.emit_clicked();

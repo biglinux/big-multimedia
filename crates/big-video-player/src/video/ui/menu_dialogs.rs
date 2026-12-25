@@ -181,4 +181,5 @@ pub(super) fn show_screenshot_result(
     notice.show_action(&message, &i18n("Open"), move || {
         big_media_app::desktop::open_file(&path);
     });
+    notice.withdraw_soon(&message);
 }

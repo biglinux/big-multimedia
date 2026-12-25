@@ -88,7 +88,7 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
     },
     OsdControl {
         id: "voice",
-        label: gettext_noop("Reduce Background Noise"),
+        label: gettext_noop("Voice"),
         icon: "avatar-default-symbolic",
         bar: "bottom",
         placement: ZonePlacement::Start,
@@ -128,7 +128,7 @@ pub(crate) const CONTROLS: &[OsdControl] = &[
     },
     OsdControl {
         id: "tv",
-        label: gettext_noop("Play on a TV"),
+        label: gettext_noop("Watch on TV"),
         icon: "tv-symbolic",
         bar: "bottom",
         placement: ZonePlacement::End,

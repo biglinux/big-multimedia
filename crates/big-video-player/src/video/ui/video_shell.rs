@@ -57,7 +57,7 @@ mod export;
 mod idle_wallpaper;
 mod input;
 mod input_gestures;
-mod keyboard;
+pub(super) mod keyboard;
 mod menus;
 mod mpris;
 mod osd;

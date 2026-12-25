@@ -183,12 +183,17 @@ impl CutMode {
         let placed = Cell::new(None);
         // The overlay places its children on every change of size.
         overlay.connect_get_child_position(move |overlay, child| {
-            if active.get() && tray.upgrade()?.is_ancestor(child) {
+            if !tray.upgrade()?.is_ancestor(child) {
+                return None;
+            }
+            // Opening insets the video before the bar hides its own rows, so
+            // the first size seen each time asks again.
+            let sizes = active.get().then(|| {
                 let (_, height, ..) = child.measure(gtk::Orientation::Vertical, overlay.width());
-                let sizes = Some((overlay.width(), overlay.height(), height));
-                if placed.replace(sizes) != sizes {
-                    act(CutAction::Relayout);
-                }
+                (overlay.width(), overlay.height(), height)
+            });
+            if placed.replace(sizes) != sizes && sizes.is_some() {
+                act(CutAction::Relayout);
             }
             None
         });

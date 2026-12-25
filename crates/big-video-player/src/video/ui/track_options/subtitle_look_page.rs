@@ -11,7 +11,7 @@ use gtk::{gdk, pango};
 use super::color_choices::{ColorChoices, Swatch};
 use super::subtitle_preview::SubtitlePreview;
 use super::subtitle_style::{
-    Backdrop, Look, NORMAL_SIZE, SubtitleStyle, matching_look, named_looks,
+    Backdrop, Look, NORMAL_MARGIN, NORMAL_SIZE, SubtitleStyle, matching_look, named_looks,
 };
 use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
@@ -135,6 +135,7 @@ impl LookPage {
                 style.size = NORMAL_SIZE;
                 style.look = named_looks()[0].look.clone();
             });
+            page.set_margin(NORMAL_MARGIN);
         }));
         reset.add(&restore);
         Self {
@@ -229,7 +230,10 @@ impl LookPage {
         self.refresh_border(&style);
         self.margin_row.show(f64::from(margin), margin.to_string());
         self.reset.set_visible(
-            matching != Some(0) || !style.font.is_empty() || style.size != NORMAL_SIZE,
+            matching != Some(0)
+                || !style.font.is_empty()
+                || style.size != NORMAL_SIZE
+                || margin != NORMAL_MARGIN,
         );
         self.updating.set(false);
     }

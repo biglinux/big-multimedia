@@ -46,6 +46,16 @@ impl MpvBackend {
         })
     }
 
+    /// The size of the decoded frames, and how many degrees clockwise the file
+    /// says to turn them; the person's own turn is not in it.
+    pub fn source_frame(&self) -> Option<(i64, i64, i64)> {
+        self.with_mpv(|m| {
+            let param = |key: &str| m.get_property::<i64>(&format!("video-dec-params/{key}"));
+            let (width, height) = (param("w").ok()?, param("h").ok()?);
+            Some((width, height, param("rotate").unwrap_or(0)))
+        })
+    }
+
     /// The source video's size before scaling, when one is loaded.
     pub fn video_source_size(&self) -> Option<(i64, i64)> {
         self.with_mpv(|m| {

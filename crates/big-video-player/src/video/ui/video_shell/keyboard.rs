@@ -14,9 +14,9 @@ use crate::video::keybindings::build_single_key_map;
 use big_media_app::keybindings::focus_accepts_text;
 use big_media_runtime::playback_shortcuts::{MediaKey, ShortcutKeys, media_key};
 
-const SEEK_SHORT_SECS: f64 = 5.0;
+pub(in crate::video::ui) const SEEK_SHORT_SECS: f64 = 5.0;
 /// Shift+arrow seek; the shortcuts dialog calls it 30 s.
-const SEEK_LONG_SECS: f64 = 30.0;
+pub(in crate::video::ui) const SEEK_LONG_SECS: f64 = 30.0;
 const VOLUME_STEP: f64 = 5.0;
 const SPEED_STEP: f64 = 0.1;
 const SPEED_MIN: f64 = 0.25;
@@ -179,7 +179,7 @@ pub(super) fn wire_keyboard_shortcuts(
 }
 
 /// What a key does on the cutting screen.
-fn cutting_action(
+pub(super) fn cutting_action(
     key: gtk::gdk::Key,
     state: gtk::gdk::ModifierType,
 ) -> Option<super::cutting::CutAction> {

@@ -235,11 +235,12 @@ impl Reel {
     /// Move the playhead; drawn again when it moved half a pixel.
     pub(super) fn set_position(&self, position: f64) {
         let stretch = self.stretch();
-        let before = self.imp().position.replace(position);
-        if ((position - before) / stretch.seconds_per_pixel()).abs() >= 0.5 {
+        let before = self.imp().position.get();
+        // Not laid out yet, no time has a place to compare.
+        if stretch.width <= 0.0 || ((position - before) / stretch.seconds_per_pixel()).abs() >= 0.5
+        {
+            self.imp().position.set(position);
             self.queue_draw();
-        } else {
-            self.imp().position.set(before);
         }
     }
 

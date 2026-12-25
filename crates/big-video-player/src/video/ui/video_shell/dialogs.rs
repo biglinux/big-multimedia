@@ -477,7 +477,7 @@ impl VideoShell {
             Some(parent),
             &i18n("Restore Default Settings?"),
             &i18n(
-                "Settings and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Video Output, Audio Output and the custom mpv options take effect after reopening the player.",
+                "Settings and appearance go back to their defaults. Your library folders, keyboard shortcuts, volume, shuffle, and voice and equalizer levels are kept. Compatibility Mode, Audio Output and the custom mpv options take effect after reopening the player.",
             ),
             &i18n("Reset"),
             &i18n("Cancel"),

@@ -349,7 +349,7 @@ fn wire_software_fallback(
             big_media_runtime::app::show_start_problem(
                 notice,
                 &i18n(
-                    "Video could not start. Try Automatic video output in Settings, or check that mpv is installed.",
+                    "Video could not start. Set Compatibility Mode to Automatic in Settings, or check that mpv is installed.",
                 ),
             );
             return;
@@ -437,7 +437,7 @@ fn render_software_frame(
     }
     let message = || {
         i18n(
-            "The video area is too large for compatibility mode. Reduce the window size or select Automatic video output in Settings.",
+            "The video area is too large for compatibility mode. Reduce the window size or set Compatibility Mode to Automatic in Settings.",
         )
     };
     let (stride, length) = aligned_layout(width, height).ok_or_else(message)?;
@@ -446,7 +446,7 @@ fn render_software_frame(
     };
     if context.render_into(frame.pixels_mut(), width, height, stride) < 0 {
         return Err(i18n(
-            "The video frame could not be displayed. Try Automatic video output in Settings.",
+            "The video frame could not be displayed. Set Compatibility Mode to Automatic in Settings.",
         ));
     }
     let bytes = glib::Bytes::from_owned(frame);

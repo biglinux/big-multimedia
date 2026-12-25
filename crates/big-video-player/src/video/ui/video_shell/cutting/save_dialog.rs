@@ -21,6 +21,7 @@ use super::saving::{
     Change, Saving, copying_words, file_name, folder_for, left_out_name, obstacle_words,
     offered_name, shifts,
 };
+use super::tray::outcome_title;
 use crate::i18n::i18n;
 
 const WIDTH: i32 = 560;
@@ -37,8 +38,8 @@ pub(super) struct SaveRequest {
     pub(super) path: PathBuf,
     pub(super) kept: Vec<Cut>,
     pub(super) mode: PartsMode,
-    /// How long it will be, and of what.
-    pub(super) title: String,
+    /// How many seconds it will have, and of what.
+    pub(super) seconds: f64,
     pub(super) words: String,
     /// The player's changes a new file can have.
     pub(super) changes: Vec<Change>,
@@ -67,6 +68,7 @@ struct Form {
     chosen: RefCell<Vec<bool>>,
 
     pages: gtk::Stack,
+    outcome: gtk::Label,
     name: adw::EntryRow,
     names: adw::PreferencesGroup,
     changes: adw::PreferencesGroup,
@@ -164,7 +166,7 @@ impl Form {
         let outcome = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .build();
-        let title = line(&request.title);
+        let title = line("");
         title.add_css_class("heading");
         outcome.append(&title);
         outcome.append(&line(&request.words));
@@ -264,6 +266,7 @@ impl Form {
             cancel: Arc::default(),
             is_changed: Cell::new(false),
             pages,
+            outcome: title,
             name,
             names,
             changes,
@@ -441,6 +444,13 @@ impl Form {
         let by_converter = self.takes_changes() || matches!(looked, Looked::CannotCopy(_));
         let has_converter = converter_handoff::is_installed(converter_handoff::VIDEO_CONVERTER);
         self.show_words(looked, by_converter, has_converter);
+        let seconds = match looked {
+            Looked::CanCopy(cut) if !by_converter => {
+                cut.parts().iter().map(|part| part.stop - part.start).sum()
+            }
+            _ => self.request.seconds,
+        };
+        self.outcome.set_label(&outcome_title(seconds));
         self.show_left_out(looked, by_converter);
 
         self.names.set_visible(!by_converter);
@@ -794,7 +804,7 @@ mod tests {
                 stop: 2.0,
             }],
             mode: PartsMode::Keep,
-            title: String::new(),
+            seconds: 0.0,
             words: String::new(),
             changes: vec![
                 Change::Shown(Adjustment::Rotation(90)),

@@ -21,7 +21,7 @@ use super::edge_control::EdgeStep;
 use super::marks::GoOn;
 use super::save_dialog::{SaveDialog, SaveRequest};
 use super::saving::{Change, Saving, adjust_for, takeable};
-use super::tray::{Doing, outcome_title, outcome_words};
+use super::tray::{Doing, outcome_words};
 use super::{CutAction, ProgressSteps};
 use crate::i18n::i18n;
 use crate::player::mpv_backend::TrackStream;
@@ -529,7 +529,7 @@ impl VideoShell {
                 .map(|(start, stop)| Cut { start, stop })
                 .collect(),
             mode: marks.mode(),
-            title: outcome_title(&outcome),
+            seconds: outcome.seconds(),
             words: outcome_words(marks.mode(), marks.parts().list().len()),
             player_only: left_out(&shown, &self.player_only_sound(), SaveTarget::Video),
             changes: takeable(shown, effects),

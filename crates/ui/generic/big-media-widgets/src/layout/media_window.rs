@@ -24,6 +24,8 @@ use relm4::gtk;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
+use big_gtk_kit::timer::OnceTimer;
+
 #[path = "media_window/sidebar.rs"]
 mod sidebar;
 
@@ -243,7 +245,11 @@ pub fn create_media_root() -> gtk::Box {
 pub struct MediaNotice {
     banner: adw::Banner,
     action: Rc<RefCell<Option<Box<dyn FnOnce()>>>>,
+    leaving: OnceTimer,
 }
+
+/// Long enough to read a notice that need not stay.
+const READING_SECONDS: u32 = 10;
 
 impl Default for MediaNotice {
     fn default() -> Self {
@@ -258,6 +264,7 @@ impl MediaNotice {
         let notice = Self {
             banner: plain_banner(),
             action: Rc::default(),
+            leaving: OnceTimer::new(),
         };
         let action = notice.action.clone();
         notice.banner.connect_button_clicked(move |banner| {
@@ -292,7 +299,22 @@ impl MediaNotice {
         }
     }
 
+    /// Hide the notice in some seconds if it still shows `message`: it matters
+    /// no more, but may have appeared just now.
+    pub fn withdraw_soon(&self, message: &str) {
+        if !self.banner.is_revealed() || self.banner.title() != message {
+            return;
+        }
+        let banner = self.banner.downgrade();
+        self.leaving.arm_seconds(READING_SECONDS, move || {
+            if let Some(banner) = banner.upgrade() {
+                banner.set_revealed(false);
+            }
+        });
+    }
+
     fn present(&self, message: &str, label: &str, action: Option<Box<dyn FnOnce()>>) {
+        self.leaving.cancel();
         *self.action.borrow_mut() = action;
         if !(self.banner.is_revealed() && self.banner.title() == message) {
             self.banner.set_title(message);
@@ -591,6 +613,22 @@ mod tests {
             pending.extend(big_gtk_kit::widget_tree::children(&widget));
         }
         assert_eq!(selectable, [message]);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn only_what_was_told_to_leave_leaves() {
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let notice = super::MediaNotice::new();
+        let is_leaving = || notice.leaving.is_pending();
+        notice.show("one");
+        notice.withdraw_soon("another");
+        assert!(!is_leaving());
+        notice.withdraw_soon("one");
+        assert!(is_leaving());
+        notice.show("two");
+        assert!(!is_leaving(), "a new notice stays");
     }
 
     use super::{BigMediaChromePlacement, BigMediaOverlayLayerRole};

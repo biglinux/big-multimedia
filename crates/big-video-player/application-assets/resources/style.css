@@ -530,7 +530,8 @@ progressbar.queue-watched > trough > progress {
 .osd-btn:focus-visible,
 .osd-btn > button:focus-visible {
   outline: 2px solid @accent_color;
-  outline-offset: 2px;
+  /* Inside: the bars end where their buttons do. */
+  outline-offset: -2px;
 }
 
 /* ── Subtitles and Audio menus ── */

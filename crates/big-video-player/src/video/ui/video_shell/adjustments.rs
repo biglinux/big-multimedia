@@ -314,7 +314,10 @@ impl Adjustment {
                 mpv.set_video_zoom(if normal { 0.0 } else { *zoom });
                 mpv.set_panscan(if normal { 0.0 } else { *panscan });
             }
-            Self::Rotation(degrees) => mpv.set_video_rotate(if normal { 0 } else { *degrees }),
+            Self::Rotation(degrees) => {
+                mpv.set_video_rotate(if normal { 0 } else { *degrees });
+                transform.apply_crop(mpv);
+            }
             Self::Flip {
                 horizontal,
                 vertical,

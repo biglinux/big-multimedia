@@ -30,12 +30,46 @@ pub(super) use picture::build_picture_section;
 /// Debounce window for live slider→mpv updates.
 const SLIDER_DEBOUNCE: Duration = Duration::from_millis(200);
 
+/// What to cut off each side of the picture as it is seen.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CropMargins {
     left: i64,
     right: i64,
     top: i64,
     bottom: i64,
+}
+
+impl CropMargins {
+    /// The same margins on the frame before it is turned `degrees` clockwise.
+    fn before_turn(self, degrees: i64) -> Self {
+        let Self {
+            left,
+            right,
+            top,
+            bottom,
+        } = self;
+        match normalize_rotation(degrees) {
+            90 => Self {
+                left: top,
+                right: bottom,
+                top: right,
+                bottom: left,
+            },
+            180 => Self {
+                left: right,
+                right: left,
+                top: bottom,
+                bottom: top,
+            },
+            270 => Self {
+                left: bottom,
+                right: top,
+                top: left,
+                bottom: right,
+            },
+            _ => self,
+        }
+    }
 }
 
 /// How the picture's colors are read (`MpvBackend::set_source_colors`),
@@ -79,6 +113,15 @@ impl VideoTransformState {
 
     pub(crate) fn set_crop_margins(&self, margins: CropMargins) {
         self.crop_margins.replace(margins);
+    }
+
+    /// Crop the picture on the sides it shows, however it is turned.
+    pub(crate) fn apply_crop(&self, mpv: &MpvBackend) {
+        let crop = mpv.source_frame().and_then(|(width, height, turn)| {
+            let turn = turn + mpv.get_video_rotate();
+            crop_filter_from_margins(width, height, self.crop_margins().before_turn(turn))
+        });
+        mpv.set_video_crop(&crop.unwrap_or_default());
     }
 
     pub(crate) fn source_colors_index(&self) -> usize {
@@ -238,6 +281,7 @@ fn build_transform_group(
         let mpv = Arc::clone(mpv);
         let rotation = rotation.clone();
         let rotation_label = rotation_label.downgrade();
+        let transform_state = transform_state.clone();
         Rc::new(move |degrees| {
             let normalized = normalize_rotation(degrees);
             rotation.set(normalized);
@@ -245,6 +289,7 @@ fn build_transform_group(
                 label.set_label(&rotation_words(normalized));
             }
             mpv.set_video_rotate(normalized);
+            transform_state.apply_crop(&mpv);
         })
     };
     rotate_left.connect_clicked({
@@ -309,14 +354,16 @@ fn build_crop_group(
     transform_state: &VideoTransformState,
 ) {
     let group = BigPreferencesGroupSpec::new(i18n("Crop")).build();
-    let (width, height) = mpv.get_video_dimensions().unwrap_or((0, 0));
+    let (width, height, _) = mpv.source_frame().unwrap_or_default();
     group.set_sensitive(width > 2 && height > 2);
+    // A turn swaps the sides while the page is open.
+    let most = (width.max(height) - 2).max(0);
 
     let margins = transform_state.crop_margins();
-    let left = crop_spin(&i18n("Left"), (width - 2).max(0), margins.left);
-    let right = crop_spin(&i18n("Right"), (width - 2).max(0), margins.right);
-    let top = crop_spin(&i18n("Top"), (height - 2).max(0), margins.top);
-    let bottom = crop_spin(&i18n("Bottom"), (height - 2).max(0), margins.bottom);
+    let left = crop_spin(&i18n("Left"), most, margins.left);
+    let right = crop_spin(&i18n("Right"), most, margins.right);
+    let top = crop_spin(&i18n("Top"), most, margins.top);
+    let bottom = crop_spin(&i18n("Bottom"), most, margins.bottom);
 
     for (title, spin) in [
         (i18n("Left"), &left),
@@ -366,11 +413,7 @@ fn build_crop_group(
                 bottom: bottom.value() as i64,
             };
             transform_state.set_crop_margins(margins);
-            if let Some(crop) = crop_filter_from_margins(width, height, margins) {
-                mpv.set_video_crop(&crop);
-            } else {
-                mpv.set_video_crop("");
-            }
+            transform_state.apply_crop(&mpv);
         })
     };
     for spin in [&left, &right, &top, &bottom] {
@@ -493,6 +536,24 @@ mod tests {
         assert_eq!(normalize_rotation(450), 90);
         assert_eq!(normalize_rotation(-90), 270);
         assert_eq!(normalize_rotation(181), 180);
+    }
+
+    #[test]
+    fn margins_follow_the_sides_of_a_turned_picture() {
+        let seen = CropMargins {
+            left: 1,
+            right: 2,
+            top: 3,
+            bottom: 4,
+        };
+        // Turned a quarter clockwise, the frame's bottom is seen at the left
+        // and its left at the top.
+        let turned = seen.before_turn(90);
+        assert_eq!((turned.bottom, turned.left), (1, 3));
+        assert_eq!((turned.top, turned.right), (2, 4));
+        assert_eq!(turned.before_turn(270), seen);
+        assert_eq!(turned.before_turn(90), seen.before_turn(180));
+        assert_eq!(seen.before_turn(0), seen);
     }
 
     #[test]

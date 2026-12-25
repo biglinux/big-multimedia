@@ -7,6 +7,14 @@ mod opened_list;
 pub(crate) use opened_list::{OpenedList, is_remote_uri};
 use opened_list::{resolve_open_files, with_played_channels};
 
+fn unreachable_text() -> String {
+    i18n("Could not open this address or disc. Check that it can be reached, then try again.")
+}
+
+fn unplayable_text() -> String {
+    i18n("Could not play this file: it may be unsupported or corrupt.")
+}
+
 impl VideoShell {
     /// Reflect an mpv event in the transport display + now-playing title.
     pub(super) fn on_player_event(
@@ -77,6 +85,11 @@ impl VideoShell {
             }
             PlayerEvent::FileLoaded(_title) => {
                 self.set_opening(false);
+                // The next file of a folder loads at once, before the failure
+                // of the last one was read.
+                for failure in [unreachable_text(), unplayable_text()] {
+                    self.notice.withdraw_soon(&failure);
+                }
                 self.settle_renamed_entries();
                 self.show_edited_file();
                 self.show_cut_file();
@@ -256,9 +269,9 @@ impl VideoShell {
                 match reason {
                     EndReason::Error => {
                         self.notify(&if self.opening {
-                            i18n("Could not open this address or disc. Check that it can be reached, then try again.")
+                            unreachable_text()
                         } else {
-                            i18n("Could not play this file: it may be unsupported or corrupt.")
+                            unplayable_text()
                         });
                         self.set_opening(false);
                         self.reveal_pending_welcome();
