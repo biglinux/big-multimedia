@@ -152,7 +152,7 @@ pub struct VideoShell {
     /// Saves the volume once it stays put, not on every slider step.
     volume_save: big_gtk_kit::timer::OnceTimer,
     /// OSD palette and layout CSS, re-applied by the Appearance dialog.
-    theme: big_media_widgets::theme::CssSlot,
+    appearance: crate::video::ui::appearance::Appearance,
     /// Live transform state for values mpv does not expose back directly
     /// (currently flip/crop), shared with cast snapshot construction.
     video_transform: media_adjust::VideoTransformState,

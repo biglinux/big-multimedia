@@ -9,6 +9,7 @@ use super::render::{
     FastRenderContextSlot, VideoRealizeOptions, VideoStart, wire_close, wire_realize,
 };
 use super::*;
+use crate::video::ui::appearance::{Appearance, OSD_BUTTON};
 use crate::video::ui::video_controls_bar::named_buttons::ButtonFace;
 use big_gtk_kit::immersion::BIG_MEDIA_CHROME_IDLE_CSS_CLASS;
 use big_gtk_kit::tooltip;
@@ -142,7 +143,7 @@ impl Component for VideoShell {
             "view-pin-symbolic",
             &i18n("Keep Above"),
             false,
-            &["osd-btn"],
+            OSD_BUTTON,
         );
         let keep_above = Rc::new(Cell::new(None));
         keep_above_toggle_button.connect_toggled({
@@ -160,7 +161,7 @@ impl Component for VideoShell {
         let open_popover_button = build_flat_action_popover_button(
             &BigHamburgerMenuSpec::new(open_label)
                 .icon_name("document-open-symbolic")
-                .css_classes(["osd-btn"])
+                .css_classes(OSD_BUTTON.iter().copied())
                 .items(open_menu_items()),
         );
         let open_menu_root = open_popover_button.root().clone();
@@ -170,13 +171,9 @@ impl Component for VideoShell {
         // (the play queue). Each reveals the sidebar in its mode; clicking the
         // active one hides it. Not a radio pair: both off hides the sidebar.
         let files_sidebar_toggle_button =
-            tooltip::icon_toggle_button("folder-symbolic", &i18n("Files"), false, &["osd-btn"]);
-        let playlist_sidebar_toggle_button = tooltip::icon_toggle_button(
-            "view-list-symbolic",
-            &i18n("Playlist"),
-            false,
-            &["osd-btn"],
-        );
+            tooltip::icon_toggle_button("folder-symbolic", &i18n("Files"), false, OSD_BUTTON);
+        let playlist_sidebar_toggle_button =
+            tooltip::icon_toggle_button("view-list-symbolic", &i18n("Playlist"), false, OSD_BUTTON);
         let sidebar_switch = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         sidebar_switch.append(&files_sidebar_toggle_button);
         sidebar_switch.append(&playlist_sidebar_toggle_button);
@@ -203,7 +200,7 @@ impl Component for VideoShell {
 
         // The header's main button opens the settings panel, not a menu.
         let settings_button =
-            tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), &["osd-btn"]);
+            tooltip::icon_button("open-menu-symbolic", &i18n("Main Menu"), OSD_BUTTON);
         // In the header these show icons only; moved to the bottom bar, they
         // have a name as its own buttons do.
         for (button, icon, name) in [
@@ -268,7 +265,7 @@ impl Component for VideoShell {
         // normal and offer HDR for a grey picture, without covering video.
         let adjustments_pill = gtk::Button::builder()
             .action_name("win.settings")
-            .css_classes(["header-pill", "caption-heading"])
+            .css_classes(["header-pill", "flat", "caption-heading"])
             .can_shrink(true)
             .valign(gtk::Align::Center)
             .visible(false)
@@ -278,7 +275,7 @@ impl Component for VideoShell {
             .tooltip_text(i18n(
                 "Does the picture look grey and washed out? Click to use HDR colors",
             ))
-            .css_classes(["header-pill", "caption-heading", "hdr-hint"])
+            .css_classes(["header-pill", "flat", "caption-heading", "hdr-hint"])
             .can_shrink(true)
             .valign(gtk::Align::Center)
             .visible(false)
@@ -309,7 +306,7 @@ impl Component for VideoShell {
         let tv_pill = gtk::MenuButton::builder()
             .label(i18n("On the TV"))
             .tooltip_text(i18n("The TV is still playing"))
-            .css_classes(["header-pill", "caption-heading"])
+            .css_classes(["header-pill", "flat", "caption-heading"])
             .can_shrink(true)
             .valign(gtk::Align::Center)
             .popover(&gtk::Popover::builder().child(&tv_menu.root).build())
@@ -662,8 +659,8 @@ impl Component for VideoShell {
 
         // The OSD palette + layout CSS has display-wide rules (`popover > contents`,
         // `windowcontrols button`), so in a host it must leave with this player.
-        let theme = CssSlot::new(&root, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
-        crate::video::ui::appearance::apply_appearance(&settings, &theme);
+        let appearance = Appearance::new(&root, chrome.header(), controls.widget());
+        appearance.apply(&settings);
 
         // Window aspect-ratio snap: resize the window to the video's aspect on
         // load and on manual resize (debounced), so no letterbox bars remain.
@@ -744,7 +741,7 @@ impl Component for VideoShell {
                 duration_secs: 0.0,
                 settings,
                 volume_save: big_gtk_kit::timer::OnceTimer::new(),
-                theme,
+                appearance,
                 video_transform,
                 osd,
                 idle_bg,

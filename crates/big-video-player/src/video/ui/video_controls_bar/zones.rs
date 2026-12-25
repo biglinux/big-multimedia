@@ -1,4 +1,5 @@
 use super::*;
+use crate::video::ui::appearance::OSD_BUTTON;
 use big_gtk_kit::tooltip;
 use big_media_components::player_chrome::{
     build_speed_popover, build_voice_popover, build_volume_popover, hold_label_width,
@@ -438,7 +439,7 @@ pub(super) fn build_end_box() -> EndBoxWidgets {
         .build();
 
     let edit_button =
-        tooltip::icon_toggle_button("edit-cut-symbolic", &i18n("Cut Video"), false, &["osd-btn"]);
+        tooltip::icon_toggle_button("edit-cut-symbolic", &i18n("Cut Video"), false, OSD_BUTTON);
     edit_button.set_valign(gtk::Align::Center);
     ButtonFace::put_on(&edit_button, "edit-cut-symbolic", &i18n("Cut"));
 
@@ -556,7 +557,7 @@ const MENU_EDGE_MARGIN: f64 = 8.0;
 /// A button of the bar: `label` in the tooltip and for screen readers, and the
 /// shorter `name` with its icon.
 fn osd_button(icon_name: &str, label: &str, name: &str) -> (gtk::Button, ButtonFace) {
-    let button = tooltip::icon_button(icon_name, label, &["osd-btn"]);
+    let button = tooltip::icon_button(icon_name, label, OSD_BUTTON);
     button.set_valign(gtk::Align::Center);
     let face = ButtonFace::put_on(&button, icon_name, name);
     (button, face)

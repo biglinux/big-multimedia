@@ -412,7 +412,7 @@ impl VideoShell {
     fn open_preferences(&self, root: &adw::ApplicationWindow, open_at: OpenAt) {
         let mpv = self.mpv.borrow().as_ref().map(Arc::clone);
         let settings = self.settings.clone();
-        let theme = self.theme.clone();
+        let appearance = self.appearance.clone();
         let osd_buttons = self.osd_buttons.clone();
         let window = crate::video::ui::preferences::show_preferences(
             root,
@@ -425,7 +425,7 @@ impl VideoShell {
                 }
             },
             move || {
-                crate::video::ui::appearance::apply_appearance(&settings, &theme);
+                appearance.apply(&settings);
                 osd_buttons.apply_settings(&settings);
             },
             |preferences| {
@@ -457,7 +457,7 @@ impl VideoShell {
         let volume_max = f64::from(self.settings.volume_max_percent());
         self.controls
             .emit(VideoControlsBarInput::SetMaxVolume(volume_max));
-        crate::video::ui::appearance::apply_appearance(&self.settings, &self.theme);
+        self.appearance.apply(&self.settings);
         self.osd_buttons.apply_settings(&self.settings);
         self.playlist.emit(VideoBrowserSidebarInput::RefreshFolder);
         self.sync_screen_inhibit(window);
