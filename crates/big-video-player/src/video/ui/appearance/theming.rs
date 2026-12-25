@@ -446,6 +446,28 @@ const FLOATING_CSS: &str = "
 }
 ";
 
+/// A desktop theme gives header bars and the buttons in them a relief, drawn
+/// for a solid plate and smeared over a picture. Window buttons keep theirs.
+/// The focus ring is restated because such a theme swaps it for a shadow.
+const NO_RELIEF_CSS: &str = "
+.osd-header headerbar,
+.osd-header headerbar:backdrop,
+.osd-btn,
+.osd-btn > button,
+.header-pill,
+.header-pill > button {
+  border: none;
+  box-shadow: none;
+}
+.osd-btn:focus-visible,
+.osd-btn > button:focus-visible,
+.header-pill:focus-visible,
+.header-pill > button:focus-visible {
+  outline: 2px solid @accent_color;
+  outline-offset: -2px;
+}
+";
+
 /// The volume control while no sound plays (muted or at 0): a pill in the
 /// theme's warning colors, after every palette rule so no customization
 /// dims it. Its text ("No sound") and shape say it too, not color alone.
@@ -574,6 +596,7 @@ fn build_osd_css(settings: &Settings, osd_css_config: &OsdCssConfig) -> String {
     let mut css = osd_css_config.css_color_foundation(settings);
     css += &osd_css_config.css_widget_styles();
     css += &osd_css_config.css_customizations();
+    css += NO_RELIEF_CSS;
     css += SOUND_OFF_CSS;
     css += PANEL_CSS;
     css += DIM_TEXT_CSS;
@@ -594,6 +617,8 @@ pub(in crate::video) fn apply_appearance(settings: &Settings, slot: &CssSlot) {
 
 #[cfg(test)]
 mod tests {
+    use adw::prelude::*;
+
     use super::*;
 
     #[test]
@@ -616,5 +641,67 @@ mod tests {
         assert!(!outlined("floating", 0.9));
         assert!(outlined("floating", 0.3));
         assert!(outlined("bars", 0.9), "the video's colors fade to nothing");
+    }
+
+    /// What a header bar holding a button, and the button, draw under `sheets`.
+    fn drawn(sheets: &[(&str, u32)], state: gtk::StateFlags) -> Vec<u8> {
+        let button =
+            big_gtk_kit::tooltip::icon_button("open-menu-symbolic", "Main Menu", &["osd-btn"]);
+        let bar = gtk::HeaderBar::builder().show_title_buttons(false).build();
+        bar.pack_start(&button);
+        let header = gtk::Box::builder().css_classes(["osd-header"]).build();
+        header.append(&bar);
+        for (css, priority) in sheets {
+            CssSlot::new(&header, *priority).set(css);
+        }
+        let window = gtk::Window::builder().child(&header).build();
+        window.present();
+        let context = gtk::glib::MainContext::default();
+        let painted = gtk::WidgetPaintable::new(Some(&header));
+        while header.width() == 0 {
+            context.iteration(true);
+        }
+        button.set_state_flags(state, false);
+        context.block_on(gtk::glib::timeout_future(std::time::Duration::from_millis(
+            400,
+        )));
+        let snapshot = gtk::Snapshot::new();
+        painted.snapshot(
+            &snapshot,
+            f64::from(header.width()),
+            f64::from(header.height()),
+        );
+        window.destroy();
+        snapshot.to_node().unwrap().serialize().to_vec()
+    }
+
+    #[test]
+    #[cfg(not(miri))]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_theme_relief_stays_off_the_bars() {
+        gtk::init().unwrap();
+        adw::init().unwrap();
+        let settings = Settings::memory_only();
+        let player = build_osd_css(&settings, &OsdCssConfig::from_settings(&settings));
+        let player = (player.as_str(), gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
+        let theme = (
+            "headerbar { box-shadow: 0 2px 4px red; background-image: linear-gradient(red, blue); }
+             headerbar button:not(.circular):not(.osd) {
+               background-image: linear-gradient(red, blue);
+               border: 1px solid red;
+               box-shadow: 0 2px 4px red;
+             }
+             headerbar button:not(.circular):not(.osd):focus-visible { outline: none; }",
+            gtk::STYLE_PROVIDER_PRIORITY_USER,
+        );
+        let rest = gtk::StateFlags::NORMAL;
+        let focused = gtk::StateFlags::FOCUSED | gtk::StateFlags::FOCUS_VISIBLE;
+
+        assert_eq!(drawn(&[theme, player], rest), drawn(&[player], rest));
+        assert_ne!(
+            drawn(&[theme, player], focused),
+            drawn(&[theme, player], rest),
+            "the keyboard user sees the focus"
+        );
     }
 }
