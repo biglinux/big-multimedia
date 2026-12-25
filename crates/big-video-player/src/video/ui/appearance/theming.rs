@@ -79,6 +79,10 @@ struct OsdCssConfig {
     osd_shadow: bool,
 }
 
+/// The opacity from which a solid bar hides the picture enough for its icons
+/// to read without an outline, which has the bar's own color.
+const PLAIN_ICONS_OPACITY: f64 = 0.7;
+
 /// The largest control bar button, in pixels, whose bar fits a 640 px window.
 const NARROW_BUTTON_SIZE: i32 = 44;
 
@@ -360,7 +364,12 @@ button.adjustment-reset {{
                      -1px  1px 0 @window_bg_color,  1px  1px 0 @window_bg_color,\n\
                       0px -1px 0 @window_bg_color,  0px  1px 0 @window_bg_color,\n\
                      -1px  0px 0 @window_bg_color,  1px  0px 0 @window_bg_color;\n\
-                 }\n\
+                 }\n";
+        }
+        // In a window GTK draws the bars again with every video frame, and an
+        // icon shadow goes through a texture of its own each time.
+        if self.osd_shadow && (self.fade > 0 || self.bg_opacity < PLAIN_ICONS_OPACITY) {
+            css += "\
                  .osd-btn image,\n\
                  .osd-btn-play image,\n\
                  menubutton.osd-btn > button image,\n\
@@ -593,5 +602,19 @@ mod tests {
         settings.put_bool(keys::AUDIO_HIGH_CONTRAST, true);
         let css = build_osd_css(&settings, &OsdCssConfig::from_settings(&settings));
         assert!(!css.contains(big_media_runtime::theming::HIGH_CONTRAST_CSS));
+    }
+
+    #[test]
+    fn icons_are_outlined_only_where_the_picture_shows_through() {
+        let outlined = |look: &str, opacity: f64| {
+            let settings = Settings::memory_only();
+            settings.put_string(keys::UI_LOOK, look);
+            settings.put_double(keys::UI_BG_OPACITY, opacity);
+            build_osd_css(&settings, &OsdCssConfig::from_settings(&settings))
+                .contains("-gtk-icon-shadow:\n")
+        };
+        assert!(!outlined("floating", 0.9));
+        assert!(outlined("floating", 0.3));
+        assert!(outlined("bars", 0.9), "the video's colors fade to nothing");
     }
 }

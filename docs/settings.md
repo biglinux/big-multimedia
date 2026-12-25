@@ -204,7 +204,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-icon-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
 | `ui-look` | `floating`, `bars` | `floating` | The controls over the video: islands apart from the window's edges, or bars along them, which the `ui-controls-*` keys shape. A file from before this key keeps the bars. |
 | `ui-menu-opacity` | number | `0.95` |  |
-| `ui-osd-shadow` | bool | `true` | Draws an outline around the bars' icons and text, so they read over bright video. |
+| `ui-osd-shadow` | bool | `true` | Draws an outline around the bars' icons and text, so they read over bright video. Icons on a solid bar at `ui-bg-opacity` 0.7 or more go without it: it would have the bar's own color. |
 | `ui-show-audio-track` | bool | `true` |  |
 | `ui-show-fullscreen` | bool | `true` |  |
 | `ui-show-menu` | bool | `true` | Shows the Settings button in the video header. |
