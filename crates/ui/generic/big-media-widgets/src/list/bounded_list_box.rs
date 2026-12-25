@@ -132,6 +132,11 @@ impl FocusedRow {
                 .find(|row| given_name(row).as_ref() == Some(name))
         });
         if let Some(row) = same.or_else(|| rows.get(place)) {
+            // The window may still name the row that left, and forgets the new
+            // one with it.
+            if let Some(root) = list.root() {
+                root.set_focus(gtk::Widget::NONE);
+            }
             row.grab_focus();
         }
     }
@@ -153,5 +158,71 @@ mod tests {
         assert_eq!(spec.selection_mode, gtk::SelectionMode::None);
         assert!(spec.css_classes.is_empty());
         assert!(spec.visible);
+    }
+
+    /// Guards: regression: the focus went nowhere, and Escape with it, after a
+    /// dialog over the list had changed it.
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a bare host window for the dialogs"
+    )]
+    fn focus_comes_back_from_a_dialog_that_changed_the_list() {
+        use big_gtk_kit::dialog::Dialog;
+        use relm4::adw;
+        use relm4::adw::prelude::ActionRowExt;
+        gtk::init().expect("isolated GTK session");
+        adw::init().expect("libadwaita");
+        let settle = || {
+            let end = std::time::Instant::now() + std::time::Duration::from_millis(600);
+            while std::time::Instant::now() < end {
+                while glib::MainContext::default().iteration(false) {}
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+        };
+        let list = gtk::ListBox::new();
+        let fill = |list: &gtk::ListBox| {
+            clear_list_box_rows(list);
+            for label in ["a", "b", "c"] {
+                let row = adw::ActionRow::builder().title(label).build();
+                row.add_suffix(&gtk::Button::with_label("Edit"));
+                list.append(&row);
+            }
+        };
+        fill(&list);
+        let window = adw::Window::builder()
+            .default_width(800)
+            .default_height(600)
+            .content(&gtk::Label::new(None))
+            .build();
+        window.present();
+        settle();
+        let below = Dialog::builder(Some(&window)).child(&list).build();
+        below.present();
+        settle();
+        let edit = big_gtk_kit::widget_tree::subtree(
+            list.row_at_index(1).unwrap().upcast_ref::<gtk::Widget>(),
+        )
+        .find_map(|widget| widget.downcast::<gtk::Button>().ok())
+        .unwrap();
+        edit.grab_focus();
+        let above = Dialog::builder(Some(&list))
+            .child(&gtk::Entry::new())
+            .build();
+        above.present();
+        settle();
+
+        above.close();
+        let focused = FocusedRow::of(&list).expect("the row of the button");
+        fill(&list);
+        focused.restore(&list);
+        settle();
+        let row = list.row_at_index(1).unwrap();
+        assert!(
+            big_gtk_kit::focus::holds_focus(&row),
+            "{:?}",
+            gtk::prelude::GtkWindowExt::focus(&window)
+        );
     }
 }
