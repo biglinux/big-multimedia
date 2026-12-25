@@ -33,7 +33,7 @@ the player also changed is lost. A file that does not parse is never saved over.
 - The loader checks the keys typed in
   [`keys.rs`](../crates/foundation/big-media-data/src/settings/keys.rs): a bool is `true` or
   `false`, an integer fits 32 bits, a number is finite, and `render-mode`,
-  `tv-resolution`, `noise-voice-sensitivity` and `ui-bar-names` take only the
+  `tv-resolution`, `noise-voice-sensitivity`, `ui-bar-names` and `ui-look` take only the
   values listed. Spaces around such a value are ignored and dropped on the next save. Other
   keys keep their value as written; a bool among them reads as `true` only
   when it is exactly `true`.
@@ -202,6 +202,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `ui-dialog-color` | string | `#2A2A30` | `#RRGGBB`; the default when it is not. |
 | `ui-font-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
 | `ui-icon-color` | string | `#FFFFFF` | `#RRGGBB`; the default when it is not. |
+| `ui-look` | `floating`, `bars` | `floating` | The controls over the video: islands apart from the window's edges, or bars along them, which the `ui-controls-*` keys shape. A file from before this key keeps the bars. |
 | `ui-menu-opacity` | number | `0.95` |  |
 | `ui-osd-shadow` | bool | `true` | Draws an outline around the bars' icons and text, so they read over bright video. |
 | `ui-show-audio-track` | bool | `true` |  |

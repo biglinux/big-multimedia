@@ -4,4 +4,4 @@
 pub(crate) mod layout;
 mod theming;
 
-pub(in crate::video) use theming::{GRADIENT_FADE_PX, apply_appearance};
+pub(in crate::video) use theming::{apply_appearance, fade_height, is_floating};

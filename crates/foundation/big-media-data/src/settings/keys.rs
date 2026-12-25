@@ -179,6 +179,9 @@ catalog! {
     VIDEO_LIBRARY_FOLDERS: StringKey("video-library-folders") = "";
 
     // UI appearance (video); the chrome takes its colors from the video.
+    /// The controls over the video: islands apart from the window's edges, or
+    /// bars along them.
+    UI_LOOK: StringKey("ui-look") = "floating", one of ["floating", "bars"];
     UI_COLOR_SOURCE: StringKey("ui-color-source") = "gradient";
     UI_BG_COLOR: StringKey("ui-bg-color") = "#2A2A30";
     UI_BG_OPACITY: DoubleKey("ui-bg-opacity") = "0.90";

@@ -400,6 +400,19 @@ fn only_untouched_bar_places_follow_the_new_defaults() {
 }
 
 #[test]
+fn who_had_the_bars_keeps_them() {
+    let look = |file: &str| {
+        let parsed = store::parse(file.as_bytes()).unwrap();
+        parsed.get("ui-look").cloned()
+    };
+    assert_eq!(Settings::defaults()["ui-look"], "floating");
+    assert_eq!(look(""), None);
+    assert_eq!(look("ui-color-source=custom\n").as_deref(), Some("bars"));
+    let chosen = "ui-color-source=gradient\nui-look=floating\n";
+    assert_eq!(look(chosen).as_deref(), Some("floating"));
+}
+
+#[test]
 fn removed_keys_load_as_unknown_text() {
     let file = "mute=maybe\nscreenshot-jpeg-quality=high\ntarget-contrast=auto\n\
                 hdr-contrast-recovery=none\ntarget-colorspace-hint=1\nicc-profile-auto=yes\n\

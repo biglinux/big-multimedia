@@ -87,7 +87,7 @@ struct PanelLayout {
     columns: usize,
     top: i32,
     bottom: i32,
-    /// Short window: smaller blocks and spacing.
+    /// Little room between the bars: smaller blocks and spacing.
     compact: bool,
 }
 
@@ -96,6 +96,8 @@ pub(super) const PAGE_WIDTH: i32 = 420;
 /// The card's inner margins around its head row and around a page.
 const HEAD_INSET: i32 = 8;
 const PAGE_INSET: i32 = 12;
+/// The height the home page needs with its blocks in full size.
+const ROOMY_PAGE: i32 = 448;
 /// Longer than the slowest write delay of a section's control (a filter's
 /// 300 ms), so the chip reads what the section wrote.
 const CHANGES_SETTLE: Duration = Duration::from_millis(500);
@@ -121,7 +123,7 @@ fn panel_layout(width: i32, height: i32, header: i32, controls: i32) -> PanelLay
         columns,
         top,
         bottom,
-        compact: height < 600,
+        compact: height - top - bottom < ROOMY_PAGE,
     }
 }
 

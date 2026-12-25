@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 05:11-0300\n"
+"POT-Creation-Date: 2026-12-25 06:09-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -141,6 +141,7 @@ msgstr ""
 
 #: crates/big-audio-converter/src/pause_card.rs
 #: crates/big-audio-player/src/audio/keybindings.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/panel.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -1625,6 +1626,24 @@ msgstr ""
 msgid "Library Scan"
 msgstr ""
 
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/track_list.rs
+#: crates/big-video-player/src/video/ui/media_details_dialog.rs
+#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
+msgid "Title"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/journey_tests.rs
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
+#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
+#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
+#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
+msgid "Save"
+msgstr ""
+
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
@@ -1668,20 +1687,7 @@ msgid "No song appears twice in the queue."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-msgid "The tags could not be saved. The file was not changed."
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "Save Episode"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/playlist_library_dialog/spec.rs
-#: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-#: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-msgid "Save"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
@@ -1702,6 +1708,23 @@ msgid_plural ""
 "of their folders."
 msgstr[0] ""
 msgstr[1] ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+msgid "The tags could not be saved. The file was not changed."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+msgid "You do not have permission to change files in this folder."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+#: crates/ui/media/big-player-ui/src/download/transfer.rs
+msgid "There is no space left to save this file."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
+msgid "The file was not found."
+msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1974,6 +1997,10 @@ msgid "Show"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+msgid "Review"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
 msgstr ""
 
@@ -2012,6 +2039,18 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
 msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#, rust-format
+msgid "“{name}” was removed."
+msgstr ""
+
+#: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
+#, rust-format
+msgid "{count} song of the library was not found on the disk."
+msgid_plural "{count} songs of the library were not found on the disk."
+msgstr[0] ""
+msgstr[1] ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2277,13 +2316,6 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
-
-#: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#: crates/big-audio-player/src/audio/ui/track_list.rs
-#: crates/big-video-player/src/video/ui/media_details_dialog.rs
-#: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
-msgid "Title"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
@@ -3212,6 +3244,22 @@ msgstr ""
 msgid ""
 "Drag buttons between zones, or move the focused one with Alt+Left and "
 "Alt+Right. Click a button to show or hide it."
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Controls over the Video"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Controls Style"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Floating"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
+msgid "Full-Width Bars"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -5590,6 +5638,22 @@ msgstr ""
 msgid "{name} (cut)"
 msgstr ""
 
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+msgid "Type a name"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+msgid "The name cannot start with a dot"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+msgid "The name cannot have a slash"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
+msgid "The name is too long"
+msgstr ""
+
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
 msgstr ""
@@ -5623,6 +5687,10 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
+msgstr ""
+
+#: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
+msgid "Too short for a part: go further ahead, then use Up to Here"
 msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -6535,7 +6603,6 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/media.rs
 #: crates/foundation/big-media-convert/src/render.rs
-#: crates/foundation/big-media-convert/src/video_cut.rs
 msgid "Select a valid local media file."
 msgstr ""
 
@@ -6732,6 +6799,10 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "This file has no supported audio track."
+msgstr ""
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "Folders cannot be added. Add the files inside them."
 msgstr ""
 
 #: crates/foundation/big-media-convert/src/media.rs
@@ -7719,10 +7790,6 @@ msgid "A file with this name is already in the folder."
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-msgid "There is no space left to save this file."
-msgstr ""
-
-#: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The file could not be saved in this folder. Check its permissions."
 msgstr ""
 
@@ -7884,6 +7951,18 @@ msgstr ""
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "RSS feed URL"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+msgid "This address did not answer"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+msgid "The podcast at this address is too large"
+msgstr ""
+
+#: crates/ui/media/big-player-ui/src/podcast_panel.rs
+msgid "There is no podcast at this address"
 msgstr ""
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs

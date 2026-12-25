@@ -52,6 +52,7 @@ pub(super) fn parse(content: &[u8]) -> io::Result<HashMap<String, String>> {
         }
     }
     follow_default_zones(&mut values);
+    keep_former_look(&mut values);
     Ok(values)
 }
 
@@ -73,6 +74,16 @@ fn follow_default_zones(values: &mut HashMap<String, String>) {
         for (key, _) in former {
             values.remove(key);
         }
+    }
+}
+
+/// A file holds every default, so one with colors and no look is from when the
+/// bars were the only one.
+fn keep_former_look(values: &mut HashMap<String, String>) {
+    if values.contains_key(keys::UI_COLOR_SOURCE.0) {
+        values
+            .entry(keys::UI_LOOK.0.into())
+            .or_insert_with(|| "bars".into());
     }
 }
 

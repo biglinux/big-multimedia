@@ -15,8 +15,20 @@ use big_media_widgets::theme::CssSlot;
 
 use crate::settings::{Settings, keys};
 
-/// Height in pixels of the gradient look's fade beyond each OSD bar.
-pub(crate) const GRADIENT_FADE_PX: i32 = 80;
+/// Height in pixels of the fade beyond each bar in the video's colors.
+const GRADIENT_FADE_PX: i32 = 80;
+
+/// Height in pixels of the fade the controls bar has above it.
+pub(in crate::video) fn fade_height(settings: &Settings) -> i32 {
+    let has_fade = !is_floating(settings)
+        && settings.get_string(keys::UI_COLOR_SOURCE)
+            == big_media_widgets::theme::COLOR_SOURCE_GRADIENT;
+    if has_fade { GRADIENT_FADE_PX } else { 0 }
+}
+
+pub(in crate::video) fn is_floating(settings: &Settings) -> bool {
+    settings.get_string(keys::UI_LOOK) == "floating"
+}
 
 /// Black at `opacity` fading to nothing `direction`-wards along an eased
 /// curve: a straight fade leaves a line where it starts over the picture.
@@ -46,6 +58,8 @@ fn eased_fade(direction: &str, opacity: f64) -> String {
 
 /// All `ui-*` settings the OSD CSS reads, snapshotted once per apply.
 struct OsdCssConfig {
+    is_floating: bool,
+    fade: i32,
     color_source: String,
     bg_opacity: f64,
     menu_opacity: f64,
@@ -71,6 +85,8 @@ const NARROW_BUTTON_SIZE: i32 = 44;
 impl OsdCssConfig {
     fn from_settings(settings: &Settings) -> Self {
         Self {
+            is_floating: is_floating(settings),
+            fade: fade_height(settings),
             color_source: settings.get_string(keys::UI_COLOR_SOURCE),
             bg_opacity: settings.get_double(keys::UI_BG_OPACITY),
             menu_opacity: settings.get_double(keys::UI_MENU_OPACITY),
@@ -233,7 +249,11 @@ button.adjustment-reset {{
     fn css_customizations(&self) -> String {
         let mut css = String::new();
 
-        if self.color_source == big_media_widgets::theme::COLOR_SOURCE_GRADIENT {
+        if self.is_floating {
+            css += &FLOATING_CSS.replace("OPACITY", &format!("{:.2}", self.bg_opacity));
+        }
+
+        if self.fade > 0 {
             css += &format!(
                 ".osd-controls {{\n\
                    background: {bottom};\n\
@@ -245,7 +265,7 @@ button.adjustment-reset {{
                  }}\n",
                 bottom = eased_fade("to top", self.bg_opacity),
                 top = eased_fade("to bottom", self.bg_opacity),
-                fade = GRADIENT_FADE_PX,
+                fade = self.fade,
             );
         }
 
@@ -358,6 +378,65 @@ button.adjustment-reset {{
     }
 }
 
+/// The controls as islands over the picture. The empty ends of the header bar
+/// hide themselves, so an island always holds something.
+const FLOATING_CSS: &str = "
+/* Around the picture while the controls keep clear of it. */
+.big-video-player box.background:not(.idle-bg) {
+  background: black;
+}
+.osd-controls {
+  margin: 0 12px 12px 12px;
+  padding: 8px;
+  border-radius: 30px;
+  box-shadow: inset 0 0 0 1px alpha(@window_fg_color, 0.12);
+}
+.osd-controls .osd-btn {
+  border-radius: 16px;
+}
+.osd-header {
+  background: none;
+}
+.osd-header headerbar {
+  padding: 0;
+}
+.osd-header headerbar > windowhandle > box {
+  padding: 12px 12px 0 12px;
+}
+.osd-header headerbar > windowhandle > box > widget > box.start,
+.osd-header headerbar > windowhandle > box > widget > box.end,
+.osd-header headerbar > windowhandle > box > widget > .title,
+.osd-header headerbar > windowhandle > box > widget > windowtitle {
+  min-height: 36px;
+  padding: 4px;
+  border-radius: 999px;
+  background: alpha(@window_bg_color, OPACITY);
+  box-shadow: inset 0 0 0 1px alpha(@window_fg_color, 0.12);
+}
+.osd-header headerbar > windowhandle > box > widget > .title,
+.osd-header headerbar > windowhandle > box > widget > windowtitle {
+  margin: 0;
+  padding: 0 24px;
+}
+.osd-header headerbar button {
+  border-radius: 999px;
+}
+.settings-panel {
+  margin: 0 4px;
+  --panel-radius: 24px;
+}
+@media (prefers-contrast: more) {
+  .osd-controls,
+  .osd-header headerbar > windowhandle > box > widget > box.start,
+  .osd-header headerbar > windowhandle > box > widget > box.end,
+  .osd-header headerbar > windowhandle > box > widget > .title,
+  .osd-header headerbar > windowhandle > box > widget > windowtitle {
+    background: @window_bg_color;
+    box-shadow: inset 0 0 0 2px @window_fg_color;
+  }
+}
+";
+
 /// The volume control while no sound plays (muted or at 0): a pill in the
 /// theme's warning colors, after every palette rule so no customization
 /// dims it. Its text ("No sound") and shape say it too, not color alone.
@@ -394,7 +473,7 @@ const PANEL_CSS: &str = "
   --dim-opacity: 90%;
   color: @window_fg_color;
   border: 1px solid alpha(@window_fg_color, 0.12);
-  border-radius: 14px;
+  border-radius: var(--panel-radius, 14px);
 }
 .settings-panel button.settings-block,
 .settings-panel button.recent-card,

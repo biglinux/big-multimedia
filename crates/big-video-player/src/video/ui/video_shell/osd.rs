@@ -168,14 +168,7 @@ pub(super) fn controls_bar_height(controls_revealer: &gtk::Revealer, settings: &
     let natural = controls_revealer
         .child()
         .map_or(0, |child| child.measure(gtk::Orientation::Vertical, -1).1);
-    let fade = if settings.get_string(keys::UI_COLOR_SOURCE)
-        == big_media_widgets::theme::COLOR_SOURCE_GRADIENT
-    {
-        crate::video::ui::appearance::GRADIENT_FADE_PX
-    } else {
-        0
-    };
-    natural - fade
+    natural - crate::video::ui::appearance::fade_height(settings)
 }
 
 /// Keeps text subtitles above the controls bar while it shows, on top of the

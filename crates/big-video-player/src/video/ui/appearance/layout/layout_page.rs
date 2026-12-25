@@ -9,9 +9,11 @@ use std::rc::Rc;
 
 use crate::i18n::{gettext_noop, i18n};
 use crate::settings::{Settings, keys};
-use big_player_ui::preference_rows::{add_spin_int_row, add_switch_row};
+use crate::video::ui::appearance::is_floating;
+use big_player_ui::preference_rows::{add_combo_row, add_spin_int_row, add_switch_row};
 
-/// Add the shape groups to `page`, after its color rows.
+/// Add the look of the controls to `page` before its color rows, and the shape
+/// groups after them.
 pub(in crate::video) fn add_layout_groups(
     page: &adw::PreferencesPage,
     settings: &Settings,
@@ -19,7 +21,37 @@ pub(in crate::video) fn add_layout_groups(
 ) {
     page.add(&build_buttons_group(settings, on_changed));
     page.add(&build_window_group(settings, on_changed));
-    page.add(&build_controls_bar_group(settings, on_changed));
+    let shape = build_controls_bar_group(settings, on_changed);
+    // The islands have one shape.
+    shape.set_visible(!is_floating(settings));
+    page.insert(&build_look_group(settings, on_changed, &shape), 0);
+    page.add(&shape);
+}
+
+fn build_look_group(
+    settings: &Settings,
+    on_changed: &Rc<dyn Fn()>,
+    shape: &adw::PreferencesGroup,
+) -> adw::PreferencesGroup {
+    let group = BigPreferencesGroupSpec::new(i18n("Controls over the Video")).build();
+    let on_changed = on_changed.clone();
+    let shape = shape.downgrade();
+    add_combo_row(
+        &group,
+        &i18n("Controls Style"),
+        "",
+        &[&i18n("Floating"), &i18n("Full-Width Bars")],
+        &["floating", "bars"],
+        keys::UI_LOOK,
+        settings,
+        move |look| {
+            if let Some(shape) = shape.upgrade() {
+                shape.set_visible(look == "bars");
+            }
+            on_changed();
+        },
+    );
+    group
 }
 
 fn build_controls_bar_group(
