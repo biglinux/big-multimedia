@@ -11,8 +11,50 @@ use big_os_kit::http_client::{RequestHeaders, http_get_bytes_capped};
 use big_os_kit::uri_path::local_path;
 
 use crate::error::Result;
-use crate::media::iptv::{MAX_PLAYLIST_ENTRIES, PlaylistEntries, decode_playlist};
+use crate::media::iptv::{
+    MAX_PLAYLIST_ENTRIES, PlaylistEntries, decode_playlist, extract_display_name,
+};
 use crate::media::playlist::display_name;
+
+/// One entry of a playlist file.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PlaylistItem {
+    /// A path in the library's spelling, or a stream URI.
+    pub address: String,
+    pub title: Option<String>,
+    pub seconds: Option<f64>,
+}
+
+impl PlaylistItem {
+    /// An entry nothing more is known of.
+    #[must_use]
+    pub fn new(address: String) -> Self {
+        Self {
+            address,
+            ..Self::default()
+        }
+    }
+}
+
+/// An entry as a list spells it, not resolved yet.
+#[derive(Default)]
+struct ListedLine<'a> {
+    address: &'a str,
+    title: Option<String>,
+    seconds: Option<f64>,
+}
+
+/// A title worth showing: an address as a title may hold an account's login.
+fn listed_title(text: &str) -> Option<String> {
+    let text = text.trim();
+    (!text.is_empty() && !text.contains("://")).then(|| text.to_owned())
+}
+
+/// A length, which `0` and `-1` say is not known.
+fn listed_seconds(text: &str) -> Option<f64> {
+    let seconds = text.trim().parse::<f64>().ok()?;
+    (seconds.is_finite() && seconds > 0.0).then_some(seconds)
+}
 
 /// Largest playlist file read.
 const MAX_PLAYLIST_FILE_BYTES: u64 = 16 * 1024 * 1024;
@@ -26,7 +68,7 @@ const PLAYLIST_FETCH_TIMEOUT: Duration = Duration::from_secs(30);
 /// # Errors
 /// The file is missing, unreadable, larger than 16 MiB or holds a NUL byte;
 /// a PLS file has an invalid or repeated `File` index.
-pub fn parse_playlist_file(path: &Path) -> io::Result<PlaylistEntries<String>> {
+pub fn parse_playlist_file(path: &Path) -> io::Result<PlaylistEntries<PlaylistItem>> {
     let bytes = big_os_kit::file_io::read_bounded_if_exists(
         &std::fs::canonicalize(path)?,
         MAX_PLAYLIST_FILE_BYTES,
@@ -56,7 +98,7 @@ pub fn is_playlist_address(address: &str) -> bool {
 /// # Errors
 /// The list cannot be downloaded in 30 seconds, is larger than 16 MiB or
 /// holds a NUL byte; a PLS list has an invalid or repeated `File` index.
-pub fn fetch_playlist(address: &str) -> io::Result<PlaylistEntries<String>> {
+pub fn fetch_playlist(address: &str) -> io::Result<PlaylistEntries<PlaylistItem>> {
     let answer = http_get_bytes_capped(
         address,
         &RequestHeaders::default(),
@@ -76,11 +118,11 @@ pub fn fetch_playlist(address: &str) -> io::Result<PlaylistEntries<String>> {
 pub(super) fn network_entries(
     address: &str,
     bytes: Vec<u8>,
-) -> io::Result<PlaylistEntries<String>> {
+) -> io::Result<PlaylistEntries<PlaylistItem>> {
     let content = playlist_text(bytes)?;
     if content.lines().any(|line| line.starts_with("#EXT-X-")) {
         return Ok(PlaylistEntries {
-            entries: vec![address.to_owned()],
+            entries: vec![PlaylistItem::new(address.to_owned())],
             ..PlaylistEntries::default()
         });
     }
@@ -124,7 +166,7 @@ fn accepted_entries(
     content: &str,
     is_pls: bool,
     accepted: impl Fn(&str) -> Option<String>,
-) -> io::Result<PlaylistEntries<String>> {
+) -> io::Result<PlaylistEntries<PlaylistItem>> {
     let (lines, truncated) = if is_pls {
         pls_lines(content)?
     } else {
@@ -136,47 +178,81 @@ fn accepted_entries(
     };
     for line in lines {
         // Names may start or end with blanks; a sloppy list indents its lines.
-        let trimmed = line.trim();
-        let mut entry = accepted(line);
-        if entry.is_none() && trimmed != line {
-            entry = accepted(trimmed);
+        let trimmed = line.address.trim();
+        let mut address = accepted(line.address);
+        if address.is_none() && trimmed != line.address {
+            address = accepted(trimmed);
         }
-        match entry {
-            Some(entry) => result.entries.push(entry),
+        match address {
+            Some(address) => result.entries.push(PlaylistItem {
+                address,
+                title: line.title,
+                seconds: line.seconds,
+            }),
             None => result.skipped += 1,
         }
     }
     Ok(result)
 }
 
-/// Every non-comment line, at most [`MAX_PLAYLIST_ENTRIES`], and whether more
-/// were left.
-fn m3u_lines(content: &str) -> (Vec<&str>, bool) {
-    let mut lines = content
+/// Every non-comment line with what the `#EXTINF` before it says, at most
+/// [`MAX_PLAYLIST_ENTRIES`], and whether more were left.
+fn m3u_lines(content: &str) -> (Vec<ListedLine<'_>>, bool) {
+    let mut kept = Vec::new();
+    let mut described = ListedLine::default();
+    for line in content
         .strip_prefix('\u{feff}')
         .unwrap_or(content)
         .lines()
-        .filter(|line| !line.trim().is_empty() && !line.trim_start().starts_with('#'));
-    let kept: Vec<&str> = lines.by_ref().take(MAX_PLAYLIST_ENTRIES).collect();
-    let truncated = lines.next().is_some();
-    (kept, truncated)
+        .filter(|line| !line.trim().is_empty())
+    {
+        let trimmed = line.trim_start();
+        if let Some(info) = trimmed.strip_prefix("#EXTINF:") {
+            let length = info.split([',', ' ']).next().unwrap_or_default();
+            described = ListedLine {
+                address: "",
+                title: listed_title(&extract_display_name(info)),
+                seconds: listed_seconds(length),
+            };
+        } else if !trimmed.starts_with('#') {
+            if kept.len() == MAX_PLAYLIST_ENTRIES {
+                return (kept, true);
+            }
+            kept.push(ListedLine {
+                address: line,
+                ..std::mem::take(&mut described)
+            });
+        }
+    }
+    (kept, false)
 }
 
-/// The `FileN=` values in index order, the lowest [`MAX_PLAYLIST_ENTRIES`] of
-/// them, and whether more were left.
-fn pls_lines(content: &str) -> io::Result<(Vec<&str>, bool)> {
+/// The number `key` ends with after `name`, as `File12` does, or `None` for
+/// another key.
+fn pls_index<'a>(key: &'a str, name: &str) -> Option<&'a str> {
+    key.get(..name.len())
+        .filter(|start| start.eq_ignore_ascii_case(name))
+        .and_then(|_| key.get(name.len()..))
+}
+
+/// The `FileN=` values in index order with their `TitleN=` and `LengthN=`, the
+/// lowest [`MAX_PLAYLIST_ENTRIES`] of them, and whether more were left.
+fn pls_lines(content: &str) -> io::Result<(Vec<ListedLine<'_>>, bool)> {
     let invalid = |message| io::Error::new(io::ErrorKind::InvalidData, message);
     let mut ordered = BTreeMap::new();
+    let mut titles = BTreeMap::new();
+    let mut lengths = BTreeMap::new();
     let mut truncated = false;
     for line in content.lines() {
         let Some((key, value)) = line.trim().split_once('=') else {
             continue;
         };
-        let Some(index) = key
-            .get(..4)
-            .filter(|prefix| prefix.eq_ignore_ascii_case("file"))
-            .and_then(|_| key.get(4..))
-        else {
+        if let Some(Ok(index)) = pls_index(key, "title").map(str::parse::<u32>) {
+            titles.insert(index, value);
+        } else if let Some(Ok(index)) = pls_index(key, "length").map(str::parse::<u32>) {
+            lengths.insert(index, value);
+        }
+        let Some(index) = pls_index(key, "file") else {
             continue;
         };
         let index = index
@@ -192,7 +268,17 @@ fn pls_lines(content: &str) -> io::Result<(Vec<&str>, bool)> {
             truncated = true;
         }
     }
-    Ok((ordered.into_values().collect(), truncated))
+    let lines = ordered
+        .into_iter()
+        .map(|(index, address)| ListedLine {
+            address,
+            title: titles.get(&index).and_then(|title| listed_title(title)),
+            seconds: lengths
+                .get(&index)
+                .and_then(|length| listed_seconds(length)),
+        })
+        .collect();
+    Ok((lines, truncated))
 }
 
 /// `entry` as mpv would open it: a stream URI as it is, a `file://` URI as its
@@ -240,23 +326,29 @@ pub const M3U_EXTENSIONS: &[&str] = &["m3u8", "m3u"];
 ///
 /// `items` holds too many entries or a line break, the list exceeds 16 MiB,
 /// or the file cannot be written or published.
-pub fn write_m3u(path: &Path, items: &[String]) -> Result<()> {
+pub fn write_m3u(path: &Path, items: &[PlaylistItem]) -> Result<()> {
     const MAX_BYTES: usize = 16 * 1024 * 1024;
     if items.len() > MAX_PLAYLIST_ENTRIES {
         return Err(crate::Error::internal("Too many playlist entries"));
     }
     let mut content = String::from("#EXTM3U\n");
     for item in items {
-        if item.bytes().any(|b| matches!(b, 0 | b'\r' | b'\n')) {
+        let address = &item.address;
+        if address.bytes().any(|b| matches!(b, 0 | b'\r' | b'\n')) {
             return Err(crate::Error::internal(
                 "A playlist path contains a line break",
             ));
         }
-        let name = display_name(item).replace(['\r', '\n'], " ");
-        if content.len() + item.len() + name.len() + 16 > MAX_BYTES {
+        let title = item.title.as_deref().filter(|title| !title.is_empty());
+        let name = title
+            .map_or_else(|| display_name(address), str::to_owned)
+            .replace(['\r', '\n'], " ");
+        // A length no list has stands for one not known.
+        let seconds = item.seconds.map_or(-1, |seconds| seconds.round() as i64);
+        if content.len() + address.len() + name.len() + 32 > MAX_BYTES {
             return Err(crate::Error::internal("Playlist export exceeds its limit"));
         }
-        content.push_str(&format!("#EXTINF:0,{name}\n{item}\n"));
+        content.push_str(&format!("#EXTINF:{seconds},{name}\n{address}\n"));
     }
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;

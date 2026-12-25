@@ -1,6 +1,6 @@
 use super::setup_db;
 use crate::db::queries_advanced::{
-    delete_radio_station, get_all_radio_stations, insert_radio_station,
+    delete_radio_station, get_all_radio_stations, insert_radio_station, restore_radio_station,
 };
 
 #[test]
@@ -22,12 +22,21 @@ fn insert_and_get_radio_stations() {
 }
 
 #[test]
-fn delete_radio_station_removes_it() {
+fn removed_radio_station_comes_back_in_its_place() {
     let conn = setup_db();
-    insert_radio_station(&conn, "X", "http://x", "", "").unwrap();
-    let list = get_all_radio_stations(&conn).unwrap();
-    assert_eq!(list.len(), 1);
+    for name in ["A", "B", "C"] {
+        insert_radio_station(&conn, name, &format!("http://{name}"), "", "").unwrap();
+    }
+    let names = || -> Vec<String> {
+        let stations = get_all_radio_stations(&conn).unwrap();
+        stations.into_iter().map(|station| station.name).collect()
+    };
+    let id = get_all_radio_stations(&conn).unwrap()[1].id;
 
-    delete_radio_station(&conn, list[0].id).unwrap();
-    assert!(get_all_radio_stations(&conn).unwrap().is_empty());
+    let (station, position) = delete_radio_station(&conn, id).unwrap().unwrap();
+    assert_eq!(names(), ["A", "C"]);
+    assert!(delete_radio_station(&conn, id).unwrap().is_none());
+
+    restore_radio_station(&conn, &station, position).unwrap();
+    assert_eq!(names(), ["A", "B", "C"]);
 }

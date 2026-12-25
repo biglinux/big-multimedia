@@ -184,18 +184,14 @@ impl AudioShell {
                     .emit(AudioPlaybackBarInput::SetSpeed(rate));
             }
             MprisCommand::SetLoopStatus(mode) => {
-                self.queue.set_repeat(match mode {
+                self.set_repeat(match mode {
                     LoopStatus::Track => RepeatMode::One,
                     LoopStatus::Playlist => RepeatMode::All,
                     LoopStatus::None => RepeatMode::None,
                 });
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetRepeat(self.queue.repeat()));
             }
             MprisCommand::SetShuffle(shuffle) => {
-                self.queue.set_shuffle(shuffle);
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetShuffleActive(shuffle));
+                self.set_shuffle(shuffle);
             }
         }
     }

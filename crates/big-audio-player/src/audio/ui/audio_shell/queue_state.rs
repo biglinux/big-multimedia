@@ -378,6 +378,27 @@ impl AudioShell {
         self.without_repeat_one(Self::step_forward)
     }
 
+    /// Repeat as a person chose, on the bar too, and keep it for the next start.
+    pub(super) fn set_repeat(&mut self, repeat: RepeatMode) {
+        self.queue.set_repeat(repeat);
+        self.playback_bar
+            .emit(AudioPlaybackBarInput::SetRepeat(repeat));
+        let mode = match repeat {
+            RepeatMode::None => "no",
+            RepeatMode::One => "file",
+            RepeatMode::All => "playlist",
+        };
+        let _ = self.settings.put_string(keys::LOOP_MODE, mode);
+    }
+
+    /// Shuffle or not, as [`Self::set_repeat`] does.
+    pub(super) fn set_shuffle(&mut self, shuffle: bool) {
+        self.queue.set_shuffle(shuffle);
+        self.playback_bar
+            .emit(AudioPlaybackBarInput::SetShuffleActive(shuffle));
+        let _ = self.settings.put_bool(keys::PLAYLIST_SHUFFLE, shuffle);
+    }
+
     /// Run `step` as if no song repeated: repeat-one is for a song that ends,
     /// not for a person who asks for the next.
     pub(super) fn without_repeat_one(&mut self, step: impl FnOnce(&mut Self) -> bool) -> bool {
@@ -459,7 +480,7 @@ impl AudioShell {
                     } else if !is_stream_uri(&path) && playlist::is_playlist_file(&path) {
                         playlist::parse_playlist_file(&big_media_engines::url::media_path(&path))
                     } else {
-                        resolved.push(path);
+                        resolved.push(PlaylistItem::new(path));
                         continue;
                     };
                     match list {
@@ -477,10 +498,10 @@ impl AudioShell {
                 }
                 (resolved, failed, unreachable, truncated, skipped)
             },
-            move |(paths, failed, unreachable, truncated, skipped)| {
+            move |(items, failed, unreachable, truncated, skipped)| {
                 let _ = input.send(AudioShellInput::OpenPathsResolved {
                     generation,
-                    paths,
+                    items,
                     failed,
                     unreachable,
                     truncated,
@@ -490,11 +511,20 @@ impl AudioShell {
         );
     }
 
-    pub(super) fn append_open_paths(
+    pub(super) fn append_opened(
         &mut self,
-        resolved: Vec<String>,
+        items: Vec<PlaylistItem>,
         sender: &ComponentSender<Self>,
     ) {
+        // What a list says of a stream, which holds no tags to read.
+        let mut listed = std::collections::HashMap::new();
+        let mut resolved = Vec::with_capacity(items.len());
+        for item in items {
+            resolved.push(item.address.clone());
+            if is_stream_uri(&item.address) {
+                listed.entry(item.address.clone()).or_insert(item);
+            }
+        }
         if resolved.is_empty() {
             return;
         }
@@ -512,7 +542,11 @@ impl AudioShell {
         if !added.is_empty() {
             self.snapshot_queue();
             for path in &added {
-                self.queue.add_track(Track::new_external_path(path.clone()));
+                let item = listed.remove(path).unwrap_or_default();
+                self.queue.add_track(Track {
+                    duration_secs: item.seconds.unwrap_or_default(),
+                    ..Track::new_external_path_with_title(path.clone(), item.title)
+                });
             }
         }
         // Opening the file that is already playing leaves it playing.

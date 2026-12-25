@@ -1005,7 +1005,7 @@ fn opened_playlist_address_adds_its_entries() {
             let mut request = [0; 4096];
             let read = client.read(&mut request).unwrap_or(0);
             let answer: &[u8] = if request[..read].starts_with(b"GET /day.m3u") {
-                b"HTTP/1.0 200 OK\r\n\r\n#EXTM3U\none.mp3\ntwo.mp3\nfile:///usr/share/x.mp3\n"
+                "HTTP/1.0 200 OK\r\n\r\n#EXTM3U\n#EXTINF:-1,Rádio Um\none.mp3\ntwo.mp3\nfile:///usr/share/x.mp3\n".as_bytes()
             } else {
                 b"HTTP/1.0 404 Not Found\r\n\r\n"
             };
@@ -1021,6 +1021,11 @@ fn opened_playlist_address_adds_its_entries() {
     open("day.m3u");
     let songs = ["one.mp3", "two.mp3"].map(|name| format!("{server}/{name}"));
     journey.wait("the list's songs", |shell| queued(shell).ends_with(&songs));
+    let names = journey.shell(|shell| -> Vec<_> {
+        let tracks = shell.queue.tracks().iter().rev().take(2);
+        tracks.map(|track| track.title.clone()).collect()
+    });
+    assert_eq!(names, [None, Some("Rádio Um".to_owned())]);
 
     open("gone.pls");
     journey.wait("notice", |shell| {
@@ -1109,4 +1114,150 @@ fn unreadable_queue_is_replaced_once_agreed() {
     journey.wait("queue saved", |shell| !shell.queue_persistence.unsaved());
     let saved = load_queue_session(&db.lock().unwrap()).unwrap().music;
     assert_eq!(saved.tracks[0].file_path, path);
+}
+
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn repeat_and_shuffle_outlive_the_window() {
+    let mut journey = Journey::open();
+    journey.send(AudioShellInput::Playback(
+        AudioPlaybackBarOutput::CycleRepeat,
+    ));
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::SetShuffle(
+        true,
+    )));
+    journey.player.window.destroy();
+    journey.player = crate::open_in_application();
+    journey.wait("second player", |shell| shell.queue_ready);
+    let kept = journey.shell(|shell| (shell.queue.repeat(), shell.queue.shuffle()));
+    assert_eq!(kept, (RepeatMode::All, true));
+}
+
+/// The one widget of type `T` in `dialog` that `chosen` accepts.
+fn widget_in<T: IsA<gtk::Widget>>(dialog: &adw::Dialog, chosen: impl Fn(&T) -> bool) -> Option<T> {
+    big_gtk_kit::widget_tree::subtree(dialog.upcast_ref::<gtk::Widget>())
+        .filter_map(|widget| widget.downcast::<T>().ok())
+        .find(|widget| chosen(widget))
+}
+
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn tags_that_are_not_saved_stay_typed() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let path = song(dir.path(), "a.wav", 1);
+    let allow = |mode| {
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    let journey = Journey::open();
+    journey.shell(|shell| {
+        let track = Box::new(Track::new_external_path(&path));
+        shell.library.emit(LibraryPanelInput::EditTags(track));
+    });
+    wait_dialog(&journey, "tag editor", true);
+    let dialog = open_dialog(&journey).unwrap();
+    let title = widget_in::<adw::EntryRow>(&dialog, |row| row.title() == i18n("Title")).unwrap();
+    journey.wait("tags read", |_| title.is_sensitive());
+    title.set_text("Typed");
+    let save = widget_in::<gtk::Button>(&dialog, |button| {
+        button.label().is_some_and(|label| label == i18n("Save"))
+    })
+    .unwrap();
+    let banner = widget_in::<adw::Banner>(&dialog, |_| true).unwrap();
+
+    allow(0o555);
+    save.emit_clicked();
+    journey.wait("the reason", |_| banner.is_revealed());
+    allow(0o755);
+    assert!(banner.title().contains("permission"), "{}", banner.title());
+    assert!(open_dialog(&journey).is_some() && title.text() == "Typed" && title.is_editable());
+
+    save.emit_clicked();
+    wait_dialog(&journey, "tag editor closed", false);
+    let saved = crate::library::tags::read_tags(&path).unwrap();
+    assert_eq!(saved[TagField::Title as usize], "Typed");
+}
+
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn scan_tells_how_many_songs_are_gone() {
+    let dir = tempfile::tempdir().unwrap();
+    let kept = song(dir.path(), "kept.wav", 1);
+    let journey = Journey::open();
+    let db = journey.shell(|shell| shell.db.clone().unwrap());
+    {
+        let conn = db.lock().unwrap();
+        queries::add_watch_folder(&conn, dir.path().to_str().unwrap()).unwrap();
+        // The last one is of a folder no scan reads.
+        let gone = ["gone.wav", "gone too.wav"].map(|name| dir.path().join(name));
+        for path in gone
+            .iter()
+            .map(PathBuf::as_path)
+            .chain([Path::new("/nonexistent/x.wav")])
+        {
+            queries::insert_track(&conn, &Track::new_external_path(path.to_str().unwrap()))
+                .unwrap();
+        }
+    }
+    journey.send(AudioShellInput::Library(LibraryPanelOutput::ScanNow));
+    let notice = journey.shell(|shell| shell.notice.widget().clone());
+    journey.wait("notice", |_| notice.is_revealed());
+    assert_eq!(
+        notice.title(),
+        "2 songs of the library were not found on the disk."
+    );
+    notice.emit_by_name::<()>("button-clicked", &[]);
+    wait_dialog(&journey, "review", true);
+
+    let conn = db.lock().unwrap();
+    assert!(queries::get_track_by_path(&conn, &kept).unwrap().is_some());
+    conn.execute_batch("DELETE FROM watch_folders; DELETE FROM tracks;")
+        .unwrap();
+}
+
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn removed_station_and_podcast_come_back() {
+    let journey = Journey::open();
+    let notice = journey.shell(|shell| shell.notice.widget().clone());
+    let db = journey.shell(|shell| shell.db.clone().unwrap());
+    let undo = |what: &str| {
+        journey.wait(what, |_| {
+            notice.is_revealed() && notice.title() == format!("“{what}” was removed.")
+        });
+        notice.emit_by_name::<()>("button-clicked", &[]);
+    };
+
+    let id = {
+        let conn = db.lock().unwrap();
+        queries::insert_radio_station(&conn, "Radio Um", "http://a.invalid", "", "").unwrap()
+    };
+    journey.send(AudioShellInput::Radio(RadioPanelOutput::DeleteStation(id)));
+    undo("Radio Um");
+    journey.wait("station back", |_| {
+        let stations = queries::get_all_radio_stations(&db.lock().unwrap()).unwrap();
+        stations.iter().any(|station| station.id == id)
+    });
+
+    let url = "http://127.0.0.1:9/feed.xml".to_owned();
+    let subscribed = || {
+        let urls = crate::library::podcast::load_subscriptions().unwrap().urls;
+        urls.contains(&url)
+    };
+    let panel = journey.shell(|shell| shell.podcast.sender().clone());
+    panel.emit(PodcastPanelInput::RefreshFeeds);
+    settle(Duration::from_millis(500));
+    panel.emit(PodcastPanelInput::Subscribe {
+        url: url.clone(),
+        title: Some("Feed".into()),
+    });
+    journey.wait("subscribed", |_| subscribed());
+    panel.emit(PodcastPanelInput::Unsubscribe(url.clone()));
+    journey.wait("unsubscribed", |_| !subscribed());
+    undo("Feed");
+    journey.wait("subscribed again", |_| subscribed());
+
+    queries::delete_radio_station(&db.lock().unwrap(), id).unwrap();
+    panel.emit(PodcastPanelInput::Unsubscribe(url.clone()));
+    journey.wait("left as found", |_| !subscribed());
 }

@@ -115,10 +115,12 @@ pub(super) fn show_tag_editor(
     split.set_content(Some(&content_page));
     page.content().append(&split);
     page.root().add_bottom_bar(footer.root());
+    let banner = big_media_widgets::layout::media_window::plain_banner();
+    page.root().add_top_bar(&banner);
     dialog.set_child(Some(&page.into_root()));
 
     footer.close_on_cancel(&dialog);
-    wire_save(&dialog, &save_button, track, &rows, sender);
+    wire_save(&dialog, &save_button, &banner, track, &rows, sender);
 
     // The rows cannot take the focus before the file is read, and the file's
     // path would, scrolling the cover out of view.
@@ -148,6 +150,12 @@ impl EditRows {
 
     fn row(&self, field: TagField) -> &adw::EntryRow {
         &self.rows[field as usize]
+    }
+
+    fn set_editable(&self, editable: bool) {
+        for row in &self.rows {
+            row.set_editable(editable);
+        }
     }
 
     /// The fields that differ from the file, or `None` while it was not read
@@ -412,19 +420,28 @@ fn connect_dirty_detection(save_button: &gtk::Button, rows: &EditRows) {
     }
 }
 
-/// Save → collect changes → emit `WriteTags` → close. The shell owns the write.
+/// Save → collect changes → emit `WriteTags` → close once the shell wrote them,
+/// or say why it could not and keep what was typed.
 fn wire_save(
     dialog: &big_gtk_kit::dialog::Dialog,
     save_button: &gtk::Button,
+    banner: &adw::Banner,
     track: &Track,
     rows: &EditRows,
     sender: &ComponentSender<LibraryPanel>,
 ) {
     // Weak: the save button lives in the dialog; a strong clone is a
     // dialog ⇄ button ⇄ closure cycle that leaks the dialog after close.
-    let dialog = dialog.downgrade();
+    let (weak_dialog, banner) = (dialog.downgrade(), banner.downgrade());
     let rows = rows.clone();
     let out = sender.clone();
+    let (outcome, outcomes) = async_channel::bounded(1);
+    dialog.connect_closed({
+        let outcomes = outcomes.clone();
+        move |_| {
+            outcomes.close();
+        }
+    });
     let track_id = track.id;
     let file_path = track.file_path.clone();
     save_button.connect_clicked(move |button| {
@@ -432,14 +449,36 @@ fn wire_save(
         let Some(edits) = rows.changes() else {
             return;
         };
+        rows.set_editable(false);
         let _ = out.output(LibraryPanelOutput::WriteTags {
             track_id,
             file_path: file_path.clone(),
             edits,
+            outcome: outcome.clone(),
         });
-        if let Some(dialog) = dialog.upgrade() {
-            dialog.close();
-        }
+        let (dialog, banner) = (weak_dialog.clone(), banner.clone());
+        let (button, outcomes) = (button.downgrade(), outcomes.clone());
+        let rows = rows.clone();
+        glib::spawn_future_local(async move {
+            let Ok(saved) = outcomes.recv().await else {
+                return;
+            };
+            match saved {
+                Ok(()) => {
+                    if let Some(dialog) = dialog.upgrade() {
+                        dialog.close();
+                    }
+                }
+                Err(reason) => {
+                    if let (Some(button), Some(banner)) = (button.upgrade(), banner.upgrade()) {
+                        banner.set_title(&reason);
+                        banner.set_revealed(true);
+                        button.set_sensitive(true);
+                        rows.set_editable(true);
+                    }
+                }
+            }
+        });
     });
 }
 

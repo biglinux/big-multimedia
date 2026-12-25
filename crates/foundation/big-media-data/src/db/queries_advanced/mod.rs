@@ -12,7 +12,9 @@ pub use queue::{
     QueueSession, SavedQueue, load_queue, load_queue_session, save_queue_positions,
     save_queue_session,
 };
-pub use radio::{delete_radio_station, get_all_radio_stations, insert_radio_station};
+pub use radio::{
+    delete_radio_station, get_all_radio_stations, insert_radio_station, restore_radio_station,
+};
 pub use smart_playlists::{get_most_played, get_never_played, get_recently_added};
 
 // Advanced query tests exercise rusqlite against an in-memory SQLite database.

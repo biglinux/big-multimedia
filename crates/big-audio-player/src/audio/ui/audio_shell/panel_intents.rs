@@ -72,7 +72,8 @@ impl AudioShell {
                 track_id,
                 file_path,
                 edits,
-            } => self.write_tags(track_id, file_path, edits, sender),
+                outcome,
+            } => self.write_tags(track_id, file_path, edits, outcome, sender),
             LibraryPanelOutput::MusicBrainzLookup(track) => {
                 Self::lookup_musicbrainz(&track, sender);
             }
@@ -241,9 +242,11 @@ impl AudioShell {
         track_id: i64,
         file_path: String,
         edits: Vec<(TagField, String)>,
+        outcome: async_channel::Sender<Result<(), String>>,
         sender: &ComponentSender<Self>,
     ) {
         let Some(db) = self.writer() else {
+            let _ = outcome.try_send(Err(tags_not_saved_text(None)));
             return;
         };
         let input = sender.input_sender().clone();
@@ -280,16 +283,24 @@ impl AudioShell {
                 Ok::<_, big_media_data::Error>(Some(track))
             },
             move |written| {
-                let _ = input.send(match written {
-                    Ok(None) => return,
-                    Ok(Some(track)) => AudioShellInput::TagsWritten(Box::new(track)),
+                let answer = match written {
+                    Ok(track) => {
+                        if let Some(track) = track {
+                            let _ = input.send(AudioShellInput::TagsWritten(Box::new(track)));
+                        }
+                        Ok(())
+                    }
                     Err(error) => {
                         log::warn!("tag write failed: {error}");
-                        AudioShellInput::Notify(i18n(
-                            "The tags could not be saved. The file was not changed.",
-                        ))
+                        Err(tags_not_saved_text(Some(&error)))
                     }
-                });
+                };
+                // The editor was closed meanwhile: only a failure is still news.
+                if let Err(unread) = outcome.try_send(answer)
+                    && let Err(reason) = unread.into_inner()
+                {
+                    let _ = input.send(AudioShellInput::Notify(reason));
+                }
             },
         );
     }
@@ -532,6 +543,27 @@ fn episode_destinations(
         destinations.push(dest);
     }
     Ok(destinations)
+}
+
+/// That the tags were not saved, and why when a person can act on it.
+fn tags_not_saved_text(error: Option<&big_media_data::Error>) -> String {
+    use std::io::ErrorKind;
+    let kind = match error {
+        Some(big_media_data::Error::Io(error)) => Some(error.kind()),
+        _ => None,
+    };
+    let kept = i18n("The tags could not be saved. The file was not changed.");
+    let reason = match kind {
+        Some(ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem) => {
+            i18n("You do not have permission to change files in this folder.")
+        }
+        Some(ErrorKind::StorageFull | ErrorKind::QuotaExceeded) => {
+            i18n("There is no space left to save this file.")
+        }
+        Some(ErrorKind::NotFound) => i18n("The file was not found."),
+        _ => return kept,
+    };
+    format!("{kept} {reason}")
 }
 
 #[cfg(test)]

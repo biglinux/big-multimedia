@@ -22,12 +22,13 @@ use relm4::{Component, ComponentParts, ComponentSender};
 
 use crate::media_list::{MediaListView, MediaRow, RowImage};
 use crate::search_notice::SearchNotice;
+use big_media_components::player_chrome::spawn_blocking_result;
 use big_media_data::i18n::i18n;
 use big_media_data::library::podcast::{
-    PodcastSearchResult, Subscriptions, cache_feed_title, fetch_feed, load_subscriptions,
-    load_title_cache, search_podcasts,
+    FeedError, PodcastSearchResult, Subscriptions, cache_feed_title, fetch_feed, load_feed,
+    load_subscriptions, load_title_cache, search_podcasts,
 };
-use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name};
+use big_media_widgets::layout::name_prompt::{BigNamePromptSpec, prompt_name_with_reply};
 
 /// Artwork pixel size for a podcast row.
 const ICON_PX: i32 = 40;
@@ -63,10 +64,22 @@ pub enum PodcastPanelInput {
     TryAgain,
     /// Hide the search section (query cleared).
     ClearSearch,
-    /// Subscribe to a feed URL (save off-thread + refresh).
-    Subscribe(String),
+    /// Subscribe to a feed (save off-thread + refresh).
+    Subscribe {
+        /// Feed URL.
+        url: String,
+        /// The title it carries, when its feed was read already.
+        title: Option<String>,
+    },
     /// Unsubscribe from a feed URL (save off-thread + refresh).
     Unsubscribe(String),
+    /// Subscribe again to a feed at the place it had in the list.
+    Resubscribe {
+        /// Feed URL.
+        url: String,
+        /// Its place among the subscriptions.
+        position: usize,
+    },
     /// Feed-title fetch finished for a subscribed URL.
     FeedTitleResolved {
         /// Feed URL.
@@ -92,6 +105,15 @@ pub enum PodcastPanelOutput {
     LoadFeed(String),
     /// Tell the person about a problem with the subscriptions.
     Notify(String),
+    /// A feed left the subscriptions; [`PodcastPanelInput::Resubscribe`] undoes it.
+    Unsubscribed {
+        /// Feed URL.
+        url: String,
+        /// The place it had among the subscriptions.
+        position: usize,
+        /// Its title, or the URL while that is not known.
+        title: String,
+    },
 }
 
 /// Relm4 podcast tab component.
@@ -325,7 +347,7 @@ impl Component for PodcastPanel {
                 self.search_results.clear();
                 self.rebuild_list();
             }
-            PodcastPanelInput::Subscribe(url) => {
+            PodcastPanelInput::Subscribe { url, title } => {
                 let Some(subscriptions) = self.editable_subscriptions(&sender) else {
                     return;
                 };
@@ -333,19 +355,30 @@ impl Component for PodcastPanel {
                     let _ = sender.output(PodcastPanelOutput::Notify(i18n("Already subscribed")));
                     return;
                 }
-                subscriptions.urls.push(url.clone());
-                persist_subscriptions(subscriptions, &sender);
-                self.failed_title_fetches.remove(&url);
-                self.sync_subscribed();
-                self.rebuild_list();
-                self.resolve_missing_titles(&sender);
+                let position = subscriptions.urls.len();
+                if let Some(title) = title {
+                    self.titles.insert(url.clone(), title);
+                }
+                self.insert_subscription(url, position, &sender);
+            }
+            PodcastPanelInput::Resubscribe { url, position } => {
+                self.insert_subscription(url, position, &sender);
             }
             PodcastPanelInput::Unsubscribe(url) => {
                 let Some(subscriptions) = self.editable_subscriptions(&sender) else {
                     return;
                 };
-                subscriptions.urls.retain(|u| u != &url);
+                let Some(position) = subscriptions.urls.iter().position(|u| u == &url) else {
+                    return;
+                };
+                subscriptions.urls.remove(position);
                 persist_subscriptions(subscriptions, &sender);
+                let title = self.titles.get(&url).unwrap_or(&url).clone();
+                let _ = sender.output(PodcastPanelOutput::Unsubscribed {
+                    url: url.clone(),
+                    position,
+                    title,
+                });
                 self.pending_title_fetches.remove(&url);
                 self.failed_title_fetches.remove(&url);
                 self.sync_subscribed();
@@ -394,6 +427,28 @@ impl PodcastPanel {
         };
         let _ = sender.output(PodcastPanelOutput::Notify(notice));
         None
+    }
+
+    /// Subscribe to a feed not in the list yet, at `position` or the end.
+    fn insert_subscription(
+        &mut self,
+        url: String,
+        position: usize,
+        sender: &ComponentSender<Self>,
+    ) {
+        let Some(subscriptions) = self.editable_subscriptions(sender) else {
+            return;
+        };
+        if subscriptions.urls.contains(&url) {
+            return;
+        }
+        let position = position.min(subscriptions.urls.len());
+        subscriptions.urls.insert(position, url.clone());
+        persist_subscriptions(subscriptions, sender);
+        self.failed_title_fetches.remove(&url);
+        self.sync_subscribed();
+        self.rebuild_list();
+        self.resolve_missing_titles(sender);
     }
 
     fn sync_subscribed(&self) {
@@ -628,9 +683,10 @@ fn row_suffix_builder(
                 let s = sender.clone();
                 let feed_url = row.id.clone();
                 sub.connect_clicked(move |button| {
-                    let _ = s
-                        .input_sender()
-                        .send(PodcastPanelInput::Subscribe(feed_url.clone()));
+                    let _ = s.input_sender().send(PodcastPanelInput::Subscribe {
+                        url: feed_url.clone(),
+                        title: None,
+                    });
                     button.set_sensitive(false);
                     button.set_icon_name("object-select-symbolic");
                 });
@@ -656,8 +712,8 @@ fn search_result_subtitle(result: &PodcastSearchResult) -> String {
     }
 }
 
-/// Present the "add RSS feed" dialog parented to the panel's toplevel window;
-/// a valid subscribe response routes to [`PodcastPanelInput::Subscribe`].
+/// Present the "add RSS feed" dialog parented to the panel's toplevel window.
+/// It subscribes only to an address that answers with a feed.
 fn present_add_feed_dialog(root: &gtk::Box, sender: &ComponentSender<PodcastPanel>) {
     let Some(window) = root.root().and_downcast::<gtk::Window>() else {
         return;
@@ -673,15 +729,43 @@ fn present_add_feed_dialog(root: &gtk::Box, sender: &ComponentSender<PodcastPane
         content_height: 260,
     };
     let s = sender.clone();
-    prompt_name(
+    prompt_name_with_reply(
         Some(window.upcast_ref()),
         &spec,
+        -1,
         accepted_podcast_feed_url,
-        move |url| {
-            let _ = s.input_sender().send(PodcastPanelInput::Subscribe(url));
-            true
+        move |url, reply| {
+            let s = s.clone();
+            let request_url = url.clone();
+            spawn_blocking_result(
+                move || {
+                    let feed = load_feed(&request_url)?;
+                    cache_feed_title(&request_url, &feed.title);
+                    Ok(feed.title)
+                },
+                move |title| match title {
+                    Ok(title) if reply.is_awaited() => {
+                        reply.close();
+                        let _ = s.input_sender().send(PodcastPanelInput::Subscribe {
+                            url,
+                            title: Some(title),
+                        });
+                    }
+                    Ok(_) => {}
+                    Err(error) => reply.refuse(&refused_feed_text(error)),
+                },
+            );
         },
     );
+}
+
+/// Why an address was not subscribed to, short enough for the entry's title.
+fn refused_feed_text(error: FeedError) -> String {
+    match error {
+        FeedError::Unreachable => i18n("This address did not answer"),
+        FeedError::TooLarge => i18n("The podcast at this address is too large"),
+        FeedError::Unreadable => i18n("There is no podcast at this address"),
+    }
 }
 
 fn accepted_podcast_feed_url(url: &str) -> Option<String> {

@@ -161,8 +161,7 @@ pub fn write_tags(path: &str, edits: &TagEdits) -> Result<()> {
     let staged = tempfile::Builder::new()
         .prefix(&crate::staging::staging_prefix())
         .suffix(&format!(".{extension}"))
-        .tempfile_in(parent)
-        .map_err(|e| Error::internal(format!("cannot create tag temp file: {e}")))?;
+        .tempfile_in(parent)?;
 
     let before = probe_file(source)?;
     if let Some(kind) = song_kind(&before) {

@@ -12,7 +12,14 @@ fn playlist(name: &str, content: &[u8]) -> (tempfile::TempDir, std::path::PathBu
     (dir, path)
 }
 
-fn entries(name: &str, content: &str) -> PlaylistEntries<String> {
+fn addresses(list: &PlaylistEntries<PlaylistItem>) -> Vec<String> {
+    list.entries
+        .iter()
+        .map(|item| item.address.clone())
+        .collect()
+}
+
+fn entries(name: &str, content: &str) -> PlaylistEntries<PlaylistItem> {
     let (_dir, path) = playlist(name, content.as_bytes());
     parse_playlist_file(&path).unwrap()
 }
@@ -24,7 +31,7 @@ fn m3u_keeps_stream_urls() {
         "#EXTM3U\n#EXTINF:-1,Station\nhttp://stream.example.com/live\n\n# comment\n  #EXTINF:0,x\nHTTPS://secure.example.com/audio.mp3\n",
     );
     assert_eq!(
-        (list.entries, list.skipped),
+        (addresses(&list), list.skipped),
         (
             vec![
                 "http://stream.example.com/live".to_string(),
@@ -53,7 +60,7 @@ fn local_entries_resolve_against_the_list() {
     .unwrap();
     let list = parse_playlist_file(&m3u).unwrap();
     assert_eq!(
-        (list.entries, list.skipped),
+        (addresses(&list), list.skipped),
         (
             vec![
                 format!("{folder}/song.mp3"),
@@ -91,7 +98,7 @@ fn dotted_entries_name_the_plain_path() {
     )
     .unwrap();
     assert_eq!(
-        parse_playlist_file(&m3u).unwrap().entries,
+        addresses(&parse_playlist_file(&m3u).unwrap()),
         [
             format!("{folder}/Music/a.mp3"),
             format!("{folder}/Lists/b.mp3"),
@@ -108,7 +115,7 @@ fn pls_is_read_in_index_order() {
         "[playlist]\nFile2=http://stream2.example.com\nTitle2=Two\nfile1=http://stream1.example.com\nNumberOfEntries=2\n",
     );
     assert_eq!(
-        list.entries,
+        addresses(&list),
         ["http://stream1.example.com", "http://stream2.example.com"]
     );
 }
@@ -144,7 +151,7 @@ fn comment_only_list_is_empty() {
 fn latin1_list_still_reads() {
     let (_dir, path) = playlist("old.m3u", b"#EXTINF:-1,Not\xedcias\nhttp://a/not\xedcias\n");
     assert_eq!(
-        parse_playlist_file(&path).unwrap().entries,
+        addresses(&parse_playlist_file(&path).unwrap()),
         ["http://a/notícias"]
     );
 }
@@ -159,7 +166,7 @@ fn oversize_file_is_refused() {
     assert!(parse_playlist_file(&path).is_err());
     std::fs::write(&path, vec![b'#'; 16 * 1024 * 1024]).unwrap();
     assert_eq!(
-        parse_playlist_file(&path).unwrap().entries,
+        addresses(&parse_playlist_file(&path).unwrap()),
         Vec::<String>::new()
     );
 }
@@ -171,7 +178,7 @@ fn entry_caps_keep_the_first_entries() {
     assert_eq!((list.entries.len(), list.truncated), (100_000, false));
     let list = entries("list.m3u", &format!("{at_cap}http://b/\n"));
     assert_eq!((list.entries.len(), list.truncated), (100_000, true));
-    assert_eq!(list.entries.last().unwrap(), "http://a/");
+    assert_eq!(addresses(&list).last().unwrap(), "http://a/");
 
     let mut pls = String::from("[playlist]\n");
     for index in (1..=100_001).rev() {
@@ -179,8 +186,8 @@ fn entry_caps_keep_the_first_entries() {
     }
     let list = entries("long.pls", &pls);
     assert_eq!((list.entries.len(), list.truncated), (100_000, true));
-    assert_eq!(list.entries[0], "http://a/1");
-    assert_eq!(list.entries.last().unwrap(), "http://a/100000");
+    assert_eq!(addresses(&list)[0], "http://a/1");
+    assert_eq!(addresses(&list).last().unwrap(), "http://a/100000");
 }
 
 proptest::proptest! {
@@ -197,8 +204,8 @@ proptest::proptest! {
             files.push(path.to_str().unwrap().to_owned());
         }
         let m3u = dir.path().join("list.m3u8");
-        write_m3u(&m3u, &files).unwrap();
-        proptest::prop_assert_eq!(parse_playlist_file(&m3u).unwrap().entries, files);
+        write_m3u(&m3u, &files.iter().cloned().map(PlaylistItem::new).collect::<Vec<_>>()).unwrap();
+        proptest::prop_assert_eq!(addresses(&parse_playlist_file(&m3u).unwrap()), files);
     }
 }
 
@@ -206,7 +213,7 @@ proptest::proptest! {
 fn write_m3u_refuses_line_breaks() {
     let dir = tempfile::tempdir().unwrap();
     let m3u = dir.path().join("list.m3u8");
-    assert!(write_m3u(&m3u, &["/a\n/etc/passwd".to_string()]).is_err());
+    assert!(write_m3u(&m3u, &[PlaylistItem::new("/a\n/etc/passwd".to_string())]).is_err());
     assert!(!m3u.exists());
 }
 
@@ -243,7 +250,7 @@ fn hostile_entries_are_skipped() {
         std::fs::write(&pls, format!("[playlist]\nFile1={control}\nFile2={row}\n")).unwrap();
         for path in [&m3u, &pls] {
             let list = parse_playlist_file(path).unwrap();
-            if list.entries != [control.clone()] || list.skipped != 1 {
+            if addresses(&list) != [control.clone()] || list.skipped != 1 {
                 leaks.push(format!("{} {row}: {list:?}", path.display()));
             }
         }
@@ -277,7 +284,7 @@ fn network_entries_resolve_against_the_address() {
     )
     .unwrap();
     assert_eq!(
-        (list.entries, list.skipped),
+        (addresses(&list), list.skipped),
         (
             [
                 "http://radio.example/lists/one.mp3",
@@ -296,7 +303,7 @@ fn network_entries_resolve_against_the_address() {
     )
     .unwrap();
     assert_eq!(
-        list.entries,
+        addresses(&list),
         ["http://radio.example/a.ogg", "http://radio.example/b.ogg"]
     );
 }
@@ -313,7 +320,7 @@ fn network_list_names_no_file_of_this_computer() {
     )
     .unwrap();
     // A bare path is one on the server.
-    assert_eq!(list.entries, [format!("http://radio.example{song}")]);
+    assert_eq!(addresses(&list), [format!("http://radio.example{song}")]);
     assert_eq!(list.skipped, 3);
 }
 
@@ -325,5 +332,61 @@ fn hls_stream_stays_one_entry() {
         b"#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,\n1.ts\n#EXTINF:10,\n2.ts\n".to_vec(),
     )
     .unwrap();
-    assert_eq!(list.entries, [address]);
+    assert_eq!(addresses(&list), [address]);
+}
+
+/// Oracle: the extended M3U and PLS formats as Winamp wrote them.
+#[test]
+fn lists_name_their_entries() {
+    let named = |address: &str, title: Option<&str>, seconds| PlaylistItem {
+        address: address.to_owned(),
+        title: title.map(str::to_owned),
+        seconds,
+    };
+    let list = network_entries(
+        "http://radio.example/a.m3u",
+        b"#EXTM3U\n#EXTINF:-1 tvg-name=\"x,y\",Globo, SP\nhttp://a/1\nhttp://a/2\n\
+          #EXTINF:215,Ana - Mar\nhttp://a/3.mp3\n#EXTINF:0,http://ana:pw@a/4\nhttp://a/4\n"
+            .to_vec(),
+    )
+    .unwrap();
+    assert_eq!(
+        list.entries,
+        [
+            named("http://a/1", Some("Globo, SP"), None),
+            named("http://a/2", None, None),
+            named("http://a/3.mp3", Some("Ana - Mar"), Some(215.0)),
+            named("http://a/4", None, None),
+        ]
+    );
+    let list = network_entries(
+        "http://radio.example/a.pls",
+        b"[playlist]\nTitle2=Two\nFile2=http://a/2\nFile1=http://a/1\nLength1=-1\nTitle1=One\nLength2=9\n"
+            .to_vec(),
+    )
+    .unwrap();
+    assert_eq!(
+        list.entries,
+        [
+            named("http://a/1", Some("One"), None),
+            named("http://a/2", Some("Two"), Some(9.0)),
+        ]
+    );
+}
+
+#[test]
+fn written_list_names_its_songs() {
+    let dir = tempfile::tempdir().unwrap();
+    let m3u = dir.path().join("list.m3u8");
+    let song = PlaylistItem {
+        address: "/music/01.flac".to_owned(),
+        title: Some("Ana - Mar\nAzul".to_owned()),
+        seconds: Some(214.6),
+    };
+    let unknown = PlaylistItem::new("/music/02.flac".to_owned());
+    write_m3u(&m3u, &[song, unknown]).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(&m3u).unwrap(),
+        "#EXTM3U\n#EXTINF:215,Ana - Mar Azul\n/music/01.flac\n#EXTINF:-1,02\n/music/02.flac\n"
+    );
 }

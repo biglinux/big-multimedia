@@ -131,6 +131,14 @@ impl AudioShell {
                     super::super::scan_progress::show(&window, control);
                 }
             });
+        } else if let missing @ 1.. = control.missing.load(Ordering::Acquire) {
+            let input = sender.input_sender().clone();
+            self.notice
+                .show_action(&missing_songs_text(missing), &i18n("Review"), move || {
+                    let _ = input.send(AudioShellInput::Library(
+                        LibraryPanelOutput::ReviewUnavailable,
+                    ));
+                });
         }
         // A scan started since then has the bar, and the waiting folders.
         if !current {
@@ -233,10 +241,21 @@ impl AudioShell {
             RadioPanelOutput::DeleteStation(id) => {
                 if let Some(db) = self.writer() {
                     let input = sender.input_sender().clone();
+                    let notice = self.notice.clone();
+                    let undo_db = db.clone();
                     spawn_db_query(
                         db,
                         move |conn| queries::delete_radio_station(conn, id),
                         move |deleted| {
+                            if let Ok(Some((station, position))) = &deleted {
+                                offer_station_back(
+                                    &notice,
+                                    station.clone(),
+                                    *position,
+                                    undo_db,
+                                    input.clone(),
+                                );
+                            }
                             let _ = input.send(after_station_write(deleted, || {
                                 i18n("The station could not be removed.")
                             }));
@@ -537,6 +556,17 @@ impl AudioShell {
                 );
             }
             PodcastPanelOutput::Notify(message) => self.notify(&message),
+            PodcastPanelOutput::Unsubscribed {
+                url,
+                position,
+                title,
+            } => {
+                let podcasts = self.podcast.sender().clone();
+                self.notice
+                    .show_action(&removed_text(&title), &i18n("Undo"), move || {
+                        podcasts.emit(PodcastPanelInput::Resubscribe { url, position });
+                    });
+            }
         }
     }
 
@@ -667,6 +697,41 @@ fn station_retrying_text() -> String {
 
 fn no_episodes_text() -> String {
     i18n("This podcast has no episodes to play.")
+}
+
+fn removed_text(name: &str) -> String {
+    i18n("“{name}” was removed.").replace("{name}", name)
+}
+
+/// Say that `station` left the list, with a button that puts it back.
+fn offer_station_back(
+    notice: &big_media_widgets::layout::media_window::MediaNotice,
+    station: RadioStation,
+    position: i64,
+    db: DbHandle,
+    input: relm4::Sender<AudioShellInput>,
+) {
+    let message = removed_text(&station.name);
+    notice.show_action(&message, &i18n("Undo"), move || {
+        spawn_db_query(
+            db,
+            move |conn| queries::restore_radio_station(conn, &station, position),
+            move |restored| {
+                let _ = input.send(after_station_write(restored, || {
+                    i18n("The station could not be saved.")
+                }));
+            },
+        );
+    });
+}
+
+fn missing_songs_text(songs: usize) -> String {
+    ni18n(
+        "{count} song of the library was not found on the disk.",
+        "{count} songs of the library were not found on the disk.",
+        songs as u64,
+    )
+    .replace("{count}", &songs.to_string())
 }
 
 fn feed_error_text(error: FeedError) -> String {

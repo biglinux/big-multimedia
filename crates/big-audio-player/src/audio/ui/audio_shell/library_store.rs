@@ -356,7 +356,9 @@ fn expand_paths(paths: Vec<String>) -> ExpandedPaths {
                 Ok(list) => {
                     expanded.truncated |= list.truncated;
                     expanded.skipped += list.skipped;
-                    expanded.files.extend(list.entries);
+                    expanded
+                        .files
+                        .extend(list.entries.into_iter().map(|item| item.address));
                 }
                 Err(error) => {
                     log::warn!("the playlist could not be read: {error}");

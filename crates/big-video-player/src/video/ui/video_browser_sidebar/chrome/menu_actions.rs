@@ -184,7 +184,13 @@ fn save_playlist(state: &Rc<BrowserState>) {
         let Some(path) = file_dialog::local_path(answer) else {
             return;
         };
-        let items = state.queue.borrow().clone();
+        let items: Vec<_> = state
+            .queue
+            .borrow()
+            .iter()
+            .cloned()
+            .map(playlist::PlaylistItem::new)
+            .collect();
         let parent = state.window().map(|w| w.downgrade());
         crate::settings::saving::acknowledged_task(
             false,

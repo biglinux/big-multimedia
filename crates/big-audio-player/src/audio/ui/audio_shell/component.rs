@@ -537,6 +537,16 @@ impl Component for AudioShell {
         // whatever window mounts this content.
         root.insert_action_group("win", Some(&win_actions));
 
+        let mut queue = PlayQueue::new();
+        queue.set_repeat(match settings.get_string(keys::LOOP_MODE).as_str() {
+            "file" => RepeatMode::One,
+            "playlist" => RepeatMode::All,
+            _ => RepeatMode::None,
+        });
+        queue.set_shuffle(settings.get_bool(keys::PLAYLIST_SHUFFLE));
+        playback_bar.emit(AudioPlaybackBarInput::SetRepeat(queue.repeat()));
+        playback_bar.emit(AudioPlaybackBarInput::SetShuffleActive(queue.shuffle()));
+
         ComponentParts {
             model: Self {
                 library,
@@ -564,7 +574,7 @@ impl Component for AudioShell {
                 saved_music_queue: None,
                 saved_podcast_queue: None,
                 beside_queue: None,
-                queue: PlayQueue::new(),
+                queue,
                 queue_persistence,
                 queue_moves: 0,
                 queue_ready: false,

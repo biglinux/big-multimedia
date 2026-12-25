@@ -311,7 +311,7 @@ impl AudioShell {
             crate::settings::acknowledged_task(
                 false,
                 move || {
-                    let items = playlist_paths(&db, id)?;
+                    let items = playlist_items(&db, id)?;
                     crate::media::playlist_scan::write_m3u(&path, &items)
                         .map_err(std::io::Error::other)
                 },
@@ -578,7 +578,7 @@ fn import_one_playlist(
             "The playlist could not be read safely. Check its format and permissions.",
         ))
     })?;
-    let paths = list.entries;
+    let paths: Vec<String> = list.entries.into_iter().map(|item| item.address).collect();
     if paths.len() > MAX_IMPORTED_SONGS - imported.songs {
         return Err(std::io::Error::other(i18n(
             "The batch import limit was reached. Split the playlists into smaller imports.",
@@ -642,7 +642,7 @@ fn export_playlists(db: &DbHandle, folder: &Path) -> std::io::Result<usize> {
         let name = big_media_app::files::sanitize_filename_stem_preserve_unicode(&name, "playlist");
         // The id keeps equal or equally sanitized names from colliding.
         let target = folder.join(format!("{name}-{id}.m3u8"));
-        let written = playlist_paths(db, id).and_then(|items| {
+        let written = playlist_items(db, id).and_then(|items| {
             crate::media::playlist_scan::write_m3u(&target, &items).map_err(std::io::Error::other)
         });
         if written.is_err() {
@@ -656,10 +656,22 @@ fn export_playlists(db: &DbHandle, folder: &Path) -> std::io::Result<usize> {
     Ok(published)
 }
 
-fn playlist_paths(db: &DbHandle, id: i64) -> std::io::Result<Vec<String>> {
+fn playlist_items(db: &DbHandle, id: i64) -> std::io::Result<Vec<PlaylistItem>> {
     let conn = lock_library(db)?;
     let tracks = queries::get_playlist_tracks(&conn, id).map_err(std::io::Error::other)?;
-    Ok(tracks.into_iter().map(|track| track.file_path).collect())
+    Ok(tracks.into_iter().map(playlist_item).collect())
+}
+
+/// `track` as other players name it in a list: its artist, then its title.
+fn playlist_item(track: Track) -> PlaylistItem {
+    PlaylistItem {
+        title: match (track.artist, track.title) {
+            (Some(artist), Some(title)) => Some(format!("{artist} - {title}")),
+            (_, title) => title,
+        },
+        seconds: (track.duration_secs > 0.0).then_some(track.duration_secs),
+        address: track.file_path,
+    }
 }
 
 #[cfg(test)]
@@ -778,7 +790,7 @@ mod tests {
         let (tx, rx) = mpsc::channel();
         let worker_db = db.clone();
         std::thread::spawn(move || {
-            let one = playlist_paths(&worker_db, 1).is_err();
+            let one = playlist_items(&worker_db, 1).is_err();
             let all = export_playlists(&worker_db, Path::new("/nonexistent")).is_err();
             let _ = tx.send((one, all));
         });

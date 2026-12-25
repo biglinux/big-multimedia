@@ -3,7 +3,7 @@
 //! One batch has at most 64 records; filesystem metadata is read outside the
 //! DB mutex and transaction. Earlier committed batches survive later failures.
 use crate::db::models::Track;
-use crate::db::{DbHandle, queries};
+use crate::db::{DbHandle, queries, unavailable};
 use crate::library::{metadata, scanner};
 use std::path::Path;
 
@@ -42,6 +42,8 @@ pub struct ScanControl {
     pub imported: AtomicUsize,
     pub updated: AtomicUsize,
     pub skipped: AtomicUsize,
+    /// Songs of the library whose files are gone from the scanned folders.
+    pub missing: AtomicUsize,
     /// Taken only for a push or a copy.
     problems: Mutex<ScanProblems>,
     /// What the files of the songs read again hold.
@@ -138,6 +140,7 @@ pub(crate) fn scan_folders(
 ) -> Result<(), String> {
     let cancelled = &control.cancelled;
     let mut files = Vec::new();
+    let mut walked_whole = Vec::new();
     for folder in folders {
         if cancelled.load(Ordering::Acquire) {
             return Err("Scan cancelled".into());
@@ -162,6 +165,7 @@ pub(crate) fn scan_folders(
                     let path = big_media_engines::url::path_text(&path);
                     control.leave_out(&path, LeftOut::FolderLocked);
                 }
+                walked_whole.push(big_media_engines::url::media_path(folder));
             }
             Err(big_media_runtime::Error::Cancelled) => return Err("Scan cancelled".into()),
             Err(_) => control.leave_out(folder, LeftOut::FolderIncomplete),
@@ -171,6 +175,16 @@ pub(crate) fn scan_folders(
     files.sort_unstable();
     files.dedup();
     control.total.store(files.len(), Ordering::Release);
+    let known = queries::get_all_file_paths(&*lock_db(db, cancelled)?)
+        .map_err(|_| "Could not read the library")?;
+    let missing = known.iter().filter(|path| {
+        files.binary_search(path).is_err()
+            && walked_whole
+                .iter()
+                .any(|folder| big_media_engines::url::media_path(path).starts_with(folder))
+            && unavailable::availability(path) == unavailable::Availability::Missing
+    });
+    control.missing.store(missing.count(), Ordering::Release);
     import_new_and_changed(db, files, control).map_err(|error| {
         log::warn!("library scan ended early: {error}");
         "Scan incomplete; confirmed batches were kept".to_owned()

@@ -73,6 +73,7 @@ use crate::i18n::{i18n, ni18n};
 use crate::library::podcast::{FeedError, PodcastFeed};
 use crate::library::tags::TagField;
 use crate::media::iptv::left_out_notice;
+use crate::media::playlist::PlaylistItem;
 use crate::player::mpv_backend::{
     AudioCacheProfile, EndReason, MpvBackend, PlayerEvent, TargetSource,
 };

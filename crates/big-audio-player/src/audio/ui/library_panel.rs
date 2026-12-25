@@ -93,6 +93,8 @@ pub enum LibraryPanelOutput {
         file_path: String,
         /// The changed fields; an empty text clears the tag.
         edits: Vec<(TagField, String)>,
+        /// Takes how it went; closed once the editor is.
+        outcome: async_channel::Sender<Result<(), String>>,
     },
     /// MusicBrainz lookup request (advisory; fills empty fields only).
     MusicBrainzLookup(Box<Track>),

@@ -156,6 +156,30 @@ impl BigNamePromptReply {
     pub fn close(mut self) {
         self.closed = self.dialog.upgrade().is_some_and(|dialog| dialog.close());
     }
+
+    /// Whether the prompt still waits for the outcome, not cancelled meanwhile.
+    #[must_use]
+    pub fn is_awaited(&self) -> bool {
+        self.entry
+            .upgrade()
+            .is_some_and(|entry| entry.root().is_some())
+    }
+
+    /// Keep the prompt and its text, the entry saying `reason` until it changes.
+    pub fn refuse(self, reason: &str) {
+        if let Some(entry) = self.entry.upgrade() {
+            show_refusal(&entry, reason);
+        }
+    }
+}
+
+/// In the title, where touch and a screen reader find it too.
+fn show_refusal(entry: &adw::EntryRow, reason: &str) {
+    entry.set_title(reason);
+    entry.add_css_class("error");
+    entry.update_state(&[gtk::accessible::State::Invalid(
+        gtk::AccessibleInvalidState::True,
+    )]);
 }
 
 impl Drop for BigNamePromptReply {
@@ -194,13 +218,8 @@ fn connect_handlers(
             if let Some(accept_button) = accept_button.upgrade() {
                 accept_button.set_sensitive(checked.is_ok());
             }
-            // In the title, where touch and a screen reader find it too.
             if let Err(Some(refusal)) = checked {
-                row.set_title(&refusal);
-                row.add_css_class("error");
-                row.update_state(&[gtk::accessible::State::Invalid(
-                    gtk::AccessibleInvalidState::True,
-                )]);
+                show_refusal(row, &refusal);
             } else {
                 row.set_title(&title);
                 row.remove_css_class("error");

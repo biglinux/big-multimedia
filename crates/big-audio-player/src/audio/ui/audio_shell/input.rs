@@ -141,7 +141,7 @@ pub enum AudioShellInput {
     OpenPaths(Vec<String>),
     OpenPathsResolved {
         generation: u64,
-        paths: Vec<String>,
+        items: Vec<PlaylistItem>,
         failed: bool,
         /// A playlist address among them gave no list.
         unreachable: bool,

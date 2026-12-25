@@ -10,7 +10,7 @@ use crate::library::metadata::FileStamp;
 pub use super::queries_advanced::{
     delete_radio_station, get_all_radio_stations, get_library_track_count, get_library_tracks,
     get_most_played, get_never_played, get_recently_added, insert_radio_station, load_queue,
-    update_track_rating,
+    restore_radio_station, update_track_rating,
 };
 
 pub(super) fn row_to_track(row: &Row<'_>) -> rusqlite::Result<Track> {

@@ -73,14 +73,10 @@ impl AudioShell {
                     RepeatMode::All => RepeatMode::One,
                     RepeatMode::One => RepeatMode::None,
                 };
-                self.queue.set_repeat(next);
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetRepeat(next));
+                self.set_repeat(next);
             }
             AudioPlaybackBarOutput::ToggleShuffle(active) => {
-                self.queue.set_shuffle(active);
-                self.playback_bar
-                    .emit(AudioPlaybackBarInput::SetShuffleActive(active));
+                self.set_shuffle(active);
             }
             AudioPlaybackBarOutput::ShowTrimExport => {
                 let _ = sender.input_sender().send(AudioShellInput::ShowTrimExport);

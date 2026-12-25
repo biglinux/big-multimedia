@@ -416,7 +416,11 @@ mod tests {
         assert_eq!(urls.played, "http://srv/live/ana/s3c%3Fret/7.ts");
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("playlist.m3u8");
-        let listed: Vec<String> = urls.stored.into_iter().collect();
+        let listed: Vec<_> = urls
+            .stored
+            .into_iter()
+            .map(crate::media::playlist::PlaylistItem::new)
+            .collect();
         crate::media::playlist::write_m3u(&path, &listed).unwrap();
         let saved = std::fs::read_to_string(&path).unwrap();
         assert!(

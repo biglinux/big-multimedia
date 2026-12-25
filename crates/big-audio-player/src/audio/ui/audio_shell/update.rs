@@ -238,7 +238,7 @@ impl AudioShell {
             AudioShellInput::OpenPaths(paths) => self.open_paths(paths, &sender),
             AudioShellInput::OpenPathsResolved {
                 generation,
-                paths,
+                items,
                 failed,
                 unreachable,
                 truncated,
@@ -259,7 +259,7 @@ impl AudioShell {
                 } else if let Some(notice) = left_out_notice(truncated, skipped) {
                     self.notify(&notice);
                 }
-                self.append_open_paths(paths, &sender);
+                self.append_opened(items, &sender);
                 self.resolve_next_open(&sender);
             }
             AudioShellInput::ExternalMetadataResolved(tracks) => {

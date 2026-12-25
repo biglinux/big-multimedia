@@ -182,7 +182,7 @@ fn extract_attr(line: &str, attr: &str) -> Option<String> {
 
 /// The name after the first comma outside the quoted attributes: a name may
 /// hold commas of its own ("Globo, SP"), and an attribute value too.
-fn extract_display_name(line: &str) -> String {
+pub(crate) fn extract_display_name(line: &str) -> String {
     let mut quoted = false;
     for (pos, character) in line.char_indices() {
         match character {
