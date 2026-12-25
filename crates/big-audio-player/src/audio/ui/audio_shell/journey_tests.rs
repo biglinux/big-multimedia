@@ -1120,9 +1120,12 @@ fn unreadable_queue_is_replaced_once_agreed() {
 #[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
 fn repeat_and_shuffle_outlive_the_window() {
     let mut journey = Journey::open();
-    journey.send(AudioShellInput::Playback(
-        AudioPlaybackBarOutput::CycleRepeat,
-    ));
+    // The tests before this one share its settings.
+    while journey.shell(|shell| shell.queue.repeat()) != RepeatMode::All {
+        journey.send(AudioShellInput::Playback(
+            AudioPlaybackBarOutput::CycleRepeat,
+        ));
+    }
     journey.send(AudioShellInput::MprisCommand(MprisCommand::SetShuffle(
         true,
     )));
