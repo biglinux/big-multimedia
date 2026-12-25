@@ -306,14 +306,14 @@ fn cuts_of_a_late_sound_follow_the_clock() {
 }
 
 #[test]
-fn joined_files_fit_the_first() {
+fn joined_files_keep_the_finest_sound() {
     let folder = tempfile::tempdir().unwrap();
     let first = folder.path().join("first.flac");
     sweep(&first, 1.0);
     let second = folder.path().join("second.wav");
-    let tone = "sine=frequency=300:sample_rate=44100:duration=2";
-    ffmpeg(&["-f", "lavfi", "-i", tone], &second);
-    for format in [Format::Flac, Format::Mp3] {
+    let tone = "sine=frequency=300:sample_rate=96000:duration=2";
+    ffmpeg(&["-f", "lavfi", "-i", tone, "-c:a", "pcm_s24le"], &second);
+    for (format, rate) in [(Format::Flac, "96000"), (Format::Mp3, "48000")] {
         let mut job = job(
             format,
             vec![entry(&first, &[]), entry(&second, &[cut(0.5, 1.5)])],
@@ -328,7 +328,10 @@ fn joined_files_fit_the_first() {
         assert!(name.starts_with("first-joined."));
         assert_eq!(other.notes, [format!("Joined into {name}")]);
         assert!((seconds(path) - 2.0).abs() < 0.06);
-        assert_eq!(sound(path)["sample_rate"], "48000");
+        assert_eq!(sound(path)["sample_rate"], rate);
+        if format == Format::Flac {
+            assert_eq!(sound(path)["bits_per_raw_sample"], "24");
+        }
         assert_eq!(sound(path)["channels"], 2);
         assert_eq!(tag(path, "artist").as_deref(), Some("Nobody"));
         assert_eq!(tag(path, "title"), None);
@@ -1095,13 +1098,15 @@ fn a_folder_can_look_like_a_url() {
 }
 
 #[test]
-fn a_pipe_is_refused_without_reading_it() {
+fn a_pipe_and_a_folder_are_refused_without_reading_them() {
     let folder = tempfile::tempdir().unwrap();
     let pipe = folder.path().join("pipe.wav");
     let status = Command::new("mkfifo").arg(&pipe).status().unwrap();
     assert!(status.success());
     let message = failure(&job(Format::Mp3, vec![entry(&pipe, &[])]));
     assert_eq!(message, "Select a valid local media file.");
+    let message = failure(&job(Format::Mp3, vec![entry(folder.path(), &[])]));
+    assert!(message.starts_with("Folders cannot be added."));
 }
 
 #[test]

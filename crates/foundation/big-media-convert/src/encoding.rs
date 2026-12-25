@@ -100,6 +100,28 @@ fn integer_bits(stream: &Stream) -> u32 {
     }
 }
 
+/// A sound that holds each of `streams` whole: the finest samples of any at the
+/// highest rate of any.
+pub(crate) fn finest<'a>(streams: impl Iterator<Item = &'a Stream> + Clone) -> Option<Stream> {
+    let rate = streams.clone().map(|stream| stream.rate).max()?;
+    let mut finest = streams
+        .max_by_key(|stream| {
+            match (
+                stream.is_float_pcm(),
+                stream.sample_format.trim_end_matches('p'),
+            ) {
+                (true, "dbl") => 64,
+                (true, _) => 33,
+                // What a lossy codec decodes to.
+                (false, "flt" | "dbl") => 24,
+                _ => integer_bits(stream),
+            }
+        })?
+        .clone();
+    finest.rate = rate;
+    Some(finest)
+}
+
 /// The PCM that holds the samples of `stream` as they are.
 pub(crate) fn pcm_codec(stream: &Stream) -> Result<&'static str> {
     let format = stream.sample_format.trim_end_matches('p');

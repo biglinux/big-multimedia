@@ -9,7 +9,7 @@ use std::sync::{Mutex, PoisonError};
 use big_media_data::i18n::i18n;
 use big_media_data::staging::StagedFile;
 
-use crate::encoding::{Encoding, is_bare, keeps_chapters, takes_cover};
+use crate::encoding::{Encoding, finest, is_bare, keeps_chapters, takes_cover};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::job::{Channels, CutUse, Effects, Entry, Format, Job, Originals};
@@ -231,7 +231,10 @@ impl Batch<'_> {
             None if is_joined => Some(common_channels(&opened)?),
             chosen => chosen,
         };
-        let encoding = Encoding::new(output, channels, &source.stream, !source.cuts.is_empty())?;
+        let joined = finest(opened.iter().map(|one| &one.stream))
+            .filter(|_| is_joined && output.format != Format::Original);
+        let stream = joined.as_ref().unwrap_or(&source.stream);
+        let encoding = Encoding::new(output, channels, stream, !source.cuts.is_empty())?;
         let wanted = wanted_path(source.entry, output, encoding.extension, is_joined)?;
 
         let is_split = !is_joined && self.job.cuts.used_for == CutUse::Separate;

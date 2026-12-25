@@ -354,13 +354,24 @@ impl Stream {
     }
 }
 
+/// Refuse what is no regular file: reading a pipe or a device could wait
+/// forever.
+pub(crate) fn check_is_file(path: &Path) -> Result<()> {
+    let metadata = std::fs::metadata(path)?;
+    if metadata.is_file() {
+        return Ok(());
+    }
+    Err(Error::new(if metadata.is_dir() {
+        i18n("Folders cannot be added. Add the files inside them.")
+    } else {
+        i18n("Select a valid local media file.")
+    }))
+}
+
 impl Media {
     /// Ask ffprobe about the file at `path`, which is absolute.
     pub(crate) fn probe(path: &Path, cancel: &Cancel) -> Result<Self> {
-        // Reading a pipe or a device could wait forever.
-        if !std::fs::metadata(path)?.is_file() {
-            return Err(Error::new(i18n("Select a valid local media file.")));
-        }
+        check_is_file(path)?;
         let report = ffprobe(path, &[], cancel).map_err(|error| match error {
             Error::Cancelled => error,
             Error::Failed { details, .. } => Error::with_details(

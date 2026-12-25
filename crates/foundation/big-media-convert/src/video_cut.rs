@@ -22,7 +22,7 @@ use serde_json::Value;
 use self::look::Look;
 use self::save::{ENCODING_WEIGHT, List, Saving};
 use crate::error::{Error, Result};
-use crate::media::{Cut, END_TOLERANCE, Identity, ffprobe, number, seconds};
+use crate::media::{Cut, END_TOLERANCE, Identity, check_is_file, ffprobe, number, seconds};
 use crate::output::publish;
 use crate::process::Cancel;
 
@@ -245,9 +245,7 @@ pub fn plan_video_cut(
     ends: Ends,
     cancel: &Cancel,
 ) -> Result<std::result::Result<VideoCut, Obstacle>> {
-    if !std::fs::metadata(path)?.is_file() {
-        return Err(Error::new(i18n("Select a valid local media file.")));
-    }
+    check_is_file(path)?;
     let is_ordered = kept.windows(2).all(|two| two[0].stop <= two[1].start);
     if kept.is_empty() || !is_ordered || !kept.iter().all(|cut| cut.is_valid()) {
         return Err(Error::new(i18n(
