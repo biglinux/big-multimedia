@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5701,7 +5701,7 @@ msgid "Big Video Converter opens with the parts ready."
 msgstr "O Big Video Converter abre com as partes prontas."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
+msgid "The whole file has to be made again"
 msgstr "Este arquivo precisa ser refeito por inteiro"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
@@ -8860,6 +8860,9 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid "This file has to be made again whole"
+#~ msgstr "Este arquivo precisa ser refeito por inteiro"
 
 #~ msgid "Preferences"
 #~ msgstr "Configurações"

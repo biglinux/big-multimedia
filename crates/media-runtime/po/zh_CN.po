@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -174,10 +174,8 @@ msgstr ""
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr "再次检查"
+msgstr "重试"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Open a file to find its pauses"
@@ -205,7 +203,7 @@ msgstr "正在查找停顿：{percent}%"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
+msgstr "未找到语音。不会有任何变化。"
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
@@ -235,11 +233,11 @@ msgstr[0] "{count} 处停顿 · 缩短 {duration}"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
-msgstr ""
+msgstr "音量（百分比）"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Above 100% the sound can distort. Standard Volume avoids it."
-msgstr ""
+msgstr "超过 100% 时声音可能失真。使用“标准音量”可以避免。"
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -272,7 +270,7 @@ msgstr "播放或暂停。键盘快捷键：Ctrl+Space。"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
-msgstr ""
+msgstr "播放位置"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Reset Zoom"
@@ -368,10 +366,11 @@ msgid ""
 "Sound could not start. Check that your speakers or headphones are connected, "
 "or choose another audio output in the menu."
 msgstr ""
+"无法启动声音。请检查扬声器或耳机是否已连接，或在菜单中选择其他音频输出。"
 
 #: crates/big-audio-converter/src/preview.rs
 msgid "This file could not be played."
-msgstr ""
+msgstr "无法播放此文件。"
 
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
@@ -395,7 +394,7 @@ msgstr "音轨 {number}"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Files to convert"
-msgstr ""
+msgstr "要转换的文件"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
@@ -403,7 +402,7 @@ msgstr "从队列移除"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
-msgstr ""
+msgstr "播放此文件"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -462,7 +461,7 @@ msgstr "技术详情"
 msgid ""
 "Set when each segment starts and ends. Changes are applied only when you "
 "press Apply."
-msgstr ""
+msgstr "设置每个片段的开始和结束时间。按“应用”后更改才会生效。"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -471,11 +470,11 @@ msgstr "位置"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
-msgstr ""
+msgstr "跳转"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Add Segment"
-msgstr ""
+msgstr "添加片段"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
@@ -520,7 +519,7 @@ msgstr "片段 {number}"
 #: crates/big-audio-converter/src/segment_editor.rs
 #, rust-format
 msgid "Segment {number} must end after it starts."
-msgstr ""
+msgstr "片段 {number} 的结束时间必须晚于开始时间。"
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -834,7 +833,7 @@ msgstr "一般"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform"
-msgstr ""
+msgstr "波形"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
@@ -842,6 +841,8 @@ msgid ""
 "across it; drag its edges or body to adjust it. Click the lower half to move "
 "the playback position. Edit Segments provides numeric and keyboard controls."
 msgstr ""
+"在上半部分，点击片段的开始处和结束处，或拖过整个片段；拖动片段的边缘或中间可"
+"以调整。点击下半部分可移动播放位置。“编辑片段”提供数值和键盘控制。"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -853,19 +854,19 @@ msgstr "仍可通过数值编辑片段。"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Generating waveform…"
-msgstr ""
+msgstr "正在生成波形…"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where the segment ends · Esc cancels"
-msgstr ""
+msgstr "点击片段的结束处 · 按 Esc 取消"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click to move the position"
-msgstr ""
+msgstr "点击以移动位置"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where a segment starts"
-msgstr ""
+msgstr "点击片段的开始处"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -934,7 +935,7 @@ msgstr "继续转换"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
-msgstr ""
+msgstr "请等转换完成后再添加文件"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
@@ -944,7 +945,7 @@ msgstr "队列最多可容纳 10,000 个文件。请先转换本批文件，再�
 #, rust-format
 msgid ""
 "“{name}” was already in the queue: the new segments replaced the ones it had"
-msgstr ""
+msgstr "“{name}”已在队列中：新片段替换了原有片段"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Select Audio or Video Files"
@@ -1172,16 +1173,12 @@ msgid "Toggle Repeat"
 msgstr "切换重复播放"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Up"
-msgstr "移除所选记录"
+msgstr "上移所选歌曲"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
-msgstr "移除所选记录"
+msgstr "下移所选歌曲"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -1207,10 +1204,8 @@ msgid "Music folders and the equalizer"
 msgstr "音乐文件夹和均衡器"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Shuffle, repeat and undo queue changes"
 msgid "Shuffle, repeat, move songs and undo queue changes"
-msgstr "随机播放、重复播放和撤销队列更改"
+msgstr "随机播放、重复播放、移动歌曲和撤销队列更改"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1288,28 +1283,24 @@ msgid "Year"
 msgstr "年份"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Artist"
 msgid "Unknown Artist"
-msgstr "艺术家"
+msgstr "未知艺术家"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Album"
-msgstr ""
+msgstr "未知专辑"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Genre"
-msgstr ""
+msgstr "未知流派"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Year"
-msgstr ""
+msgstr "未知年份"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Format"
 msgid "Unknown Format"
-msgstr "格式"
+msgstr "未知格式"
 
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
@@ -1375,7 +1366,7 @@ msgstr "额外音量"
 msgid ""
 "For songs that say how loud they are: positive values play louder and "
 "negative ones softer, in decibels"
-msgstr ""
+msgstr "适用于带有响度信息的歌曲：正值播放得更响，负值播放得更轻，单位为分贝"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
@@ -1401,17 +1392,18 @@ msgstr "从上次停止处继续"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A file of 20 minutes or more continues from where it stopped"
-msgstr ""
+msgstr "20 分钟或更长的文件会从上次停止处继续播放"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr ""
+msgstr "在线查找封面和歌词"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "For a song without them, sends its artist, album and title to MusicBrainz "
 "and lyrics sites"
 msgstr ""
+"对于缺少封面或歌词的歌曲，将其艺术家、专辑和标题发送给 MusicBrainz 和歌词网站"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -1625,7 +1617,7 @@ msgstr ""
 msgid ""
 "Could not open “{file}”. Check that the address can be reached, then try "
 "again."
-msgstr ""
+msgstr "无法打开“{file}”。请检查该地址是否可以访问，然后重试。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -1634,12 +1626,11 @@ msgstr "无法播放“{file}”：它可能不受支持或已损坏。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-#, fuzzy, rust-format
-#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+#, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
-msgstr "无法播放“{file}”：它可能不受支持或已损坏。"
+msgstr "无法播放“{file}”：文件已被移动或删除，或其所在的驱动器未连接。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -1677,7 +1668,7 @@ msgstr "保存"
 msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
 "main window to try again."
-msgstr ""
+msgstr "此操作需要音乐资料库，但资料库无法打开。请在主窗口中按“重试”。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1729,34 +1720,29 @@ msgid ""
 msgstr "无法将单集保存到此文件夹。请检查其权限后重试。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy, rust-format
-#| msgid "“{folder}” could not be read in full. Check its permissions."
+#, rust-format
 msgid "“{name}” could not be deleted. Check the permissions of its folder."
 msgid_plural ""
 "{count} files could not be deleted, such as “{name}”. Check the permissions "
 "of their folders."
-msgstr[0] "无法完整读取“{folder}”。请检查其权限。"
+msgstr[0] "无法删除“{name}”等 {count} 个文件。请检查其所在文件夹的权限。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy
-#| msgid "The library could not be read. The queue was not changed."
 msgid "The tags could not be saved. The file was not changed."
-msgstr "无法读取资料库。队列未更改。"
+msgstr "无法保存标签。文件未更改。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "You do not have permission to change files in this folder."
-msgstr ""
+msgstr "您没有权限更改此文件夹中的文件。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "There is no Music or home folder to save recordings in."
 msgid "There is no space left to save this file."
-msgstr "没有可用于保存录音的“音乐”文件夹或主文件夹。"
+msgstr "没有剩余空间来保存此文件。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The file was not found."
-msgstr ""
+msgstr "找不到该文件。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1834,10 +1820,8 @@ msgstr "导入播放列表文件夹"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "This folder could not be read to the end."
-msgstr "无法读取视频文件"
+msgstr "无法完整读取此文件夹。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1886,28 +1870,28 @@ msgid ""
 msgstr "播放列表导入未完全完成。之前已确认的导入已保留。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No songs were found to import."
-msgstr "{count} 个文件夹中没有音乐"
+msgstr "未找到可导入的歌曲。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "Playlists imported: {playlists}. Songs in them: {songs}."
-msgstr ""
+msgstr "已导入播放列表：{playlists}。其中的歌曲：{songs}。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold songs from the library, not internet "
 "addresses."
 msgstr ""
+"未更改任何播放列表：播放列表只能包含资料库中的歌曲，不能包含互联网地址。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
+"未更改任何播放列表：播放列表只能包含资料库中的歌曲。请先在“音乐文件夹”中添加"
+"歌曲所在的文件夹。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -1918,47 +1902,46 @@ msgid_plural ""
 "{count} files are not in the library and were left out. Add their folders in "
 "Music Folders to include them."
 msgstr[0] ""
+"有 {count} 个文件不在资料库中，未被加入。如需加入，请在“音乐文件夹”中添加其所"
+"在的文件夹。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} internet address was left out."
 msgid_plural "{count} internet addresses were left out."
-msgstr[0] ""
+msgstr[0] "有 {count} 个互联网地址未被加入。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
 msgstr "无法更改播放列表。已保留之前的播放列表。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The playlist could not be created."
-msgstr "无法保存播放列表。"
+msgstr "无法创建播放列表。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "“{name}” was saved with {count} song."
 msgid_plural "“{name}” was saved with {count} songs."
-msgstr[0] ""
+msgstr[0] "已保存“{name}”，共 {count} 首歌曲。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy, rust-format
-#| msgid "This will permanently delete “{name}”."
+#, rust-format
 msgid "This song is already in “{name}”."
 msgid_plural "These songs are already in “{name}”."
-msgstr[0] "这将永久删除“{name}”。"
+msgstr[0] "所选歌曲已在“{name}”中。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was added to “{name}”."
 msgid_plural "{count} songs were added to “{name}”."
-msgstr[0] ""
+msgstr[0] "已将 {count} 首歌曲添加到“{name}”。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
-msgstr[0] ""
+msgstr[0] "{count} 首歌曲原本就在其中。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
@@ -1987,21 +1970,13 @@ msgid "Retry"
 msgstr "重试"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid "The saved playback queue could not be read. It was kept."
-msgstr "无法保存或恢复播放队列。已保留之前保存的队列。"
+msgstr "无法读取已保存的播放队列。该队列已保留。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid ""
 "The playback queue could not be saved. Your previous saved queue was kept."
-msgstr "无法保存或恢复播放队列。已保留之前保存的队列。"
+msgstr "无法保存播放队列。之前保存的队列已保留。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -2010,25 +1985,23 @@ msgstr "重试保存"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid "Start a new queue?"
-msgstr ""
+msgstr "开始新队列？"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid ""
 "The queue saved before still cannot be read. Starting a new one deletes it "
 "and saves the songs queued now. Music files, playlists and ratings stay."
 msgstr ""
+"之前保存的队列仍然无法读取。开始新队列会将其删除，并保存当前队列中的歌曲。音"
+"乐文件、播放列表和评分都会保留。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#, fuzzy
-#| msgid "Clear Queue"
 msgid "Start New Queue"
-msgstr "清空队列"
+msgstr "开始新队列"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#, fuzzy
-#| msgid "The station could not be saved."
 msgid "The folder could not be added. Try again."
-msgstr "无法保存电台。"
+msgstr "无法添加文件夹。请重试。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -2040,11 +2013,11 @@ msgstr "正在扫描资料库…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Show"
-msgstr ""
+msgstr "显示"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Review"
-msgstr ""
+msgstr "检查"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
@@ -2072,7 +2045,7 @@ msgstr "没有可用于保存录音的“音乐”文件夹或主文件夹。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
-msgstr ""
+msgstr "当前扫描结束后将扫描此文件夹。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
@@ -2080,7 +2053,7 @@ msgstr "电台已停止播放。按“播放”重试。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station is not answering. Trying again…"
-msgstr ""
+msgstr "电台没有响应。正在重试…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -2089,13 +2062,13 @@ msgstr "此播客没有可播放的单集。"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "“{name}” was removed."
-msgstr ""
+msgstr "已移除“{name}”。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "{count} song of the library was not found on the disk."
 msgid_plural "{count} songs of the library were not found on the disk."
-msgstr[0] ""
+msgstr[0] "资料库中有 {count} 首歌曲在磁盘上找不到。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2104,11 +2077,11 @@ msgstr "无法加载播客。请检查网络连接后重试。"
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "The podcast is larger than {} MB."
-msgstr ""
+msgstr "该播客大于 {} MB。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
-msgstr ""
+msgstr "播放器无法读取此播客的格式。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording to"
@@ -2161,20 +2134,14 @@ msgid "Playlists could not be opened. Please try again."
 msgstr "无法打开播放列表。请重试。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid ""
 "The playlist could not be opened from the internet. Check its address and "
 "your connection."
-msgstr "无法连接到提供商。请检查地址和网络连接；已保存的列表会保留在屏幕上。"
+msgstr "无法从互联网打开播放列表。请检查其地址和您的网络连接。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid "This podcast has no episodes to play."
 msgid "This playlist has no songs yet."
-msgstr "此播客没有可播放的单集。"
+msgstr "此播放列表还没有歌曲。"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -2252,10 +2219,8 @@ msgstr ""
 "件之前，曲目和评分都会保留。"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#, fuzzy
-#| msgid "The station could not be removed."
 msgid "The folder could not be removed. Try again."
-msgstr "无法移除电台。"
+msgstr "无法移除文件夹。请重试。"
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
@@ -2326,14 +2291,12 @@ msgstr "选择文件夹…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, fuzzy
-#| msgid "The music library could not be opened: {}"
 msgid "The Library Could Not Be Opened"
-msgstr "无法打开音乐资料库：{}"
+msgstr "无法打开资料库"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
-msgstr ""
+msgstr "请按“重试”再试一次。您的音乐文件不受影响。"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -2371,11 +2334,11 @@ msgstr "曲目信息"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
-msgstr ""
+msgstr "输入年份（如 1975）或日期（如 1975-10-31）"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
+msgstr "输入数字，如 3 或 3/12"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -2395,10 +2358,8 @@ msgid "File Info"
 msgstr "文件信息"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Album art"
 msgid "No album art"
-msgstr "专辑封面"
+msgstr "无专辑封面"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -2406,10 +2367,8 @@ msgid "Metadata"
 msgstr "元数据"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "The tags of this file could not be read."
-msgstr "无法读取视频文件"
+msgstr "无法读取此文件的标签。"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
@@ -2421,10 +2380,8 @@ msgid "Searching…"
 msgstr "正在搜索…"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Playlists could not be opened. Please try again."
 msgid "MusicBrainz could not be reached. Try Again"
-msgstr "无法打开播放列表。请重试。"
+msgstr "无法连接 MusicBrainz。重试"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2541,7 +2498,7 @@ msgstr "在左侧选择一个播客，即可将其单集加入队列。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "You can still open files and listen to radio and podcasts."
-msgstr ""
+msgstr "您仍然可以打开文件、收听电台和播客。"
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
@@ -2626,10 +2583,8 @@ msgid "Edit / Convert…"
 msgstr "编辑 / 转换…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Remove {station}"
 msgid "Remove Rating"
-msgstr "移除 {station}"
+msgstr "移除评分"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2650,26 +2605,20 @@ msgid "Move this file to the trash?"
 msgstr "将此文件移到回收站？"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete this file permanently?"
-msgstr "永久删除"
+msgstr "永久删除此文件？"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "将这些文件移到回收站？"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete these files permanently?"
-msgstr "永久删除"
+msgstr "永久删除这些文件？"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A playlist with this name already exists"
-msgstr "已存在同名文件"
+msgstr "已有同名的播放列表"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -2783,47 +2732,40 @@ msgstr "松开以播放"
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
-msgstr ""
+msgstr "找不到此文件夹。如果它在某个驱动器上，请连接该驱动器后重新扫描。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
-msgstr ""
+msgstr "您没有权限读取此文件夹。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The player could not read this file."
-msgstr "无法保存播放列表。"
+msgstr "播放器无法读取此文件。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "The station could not be saved."
+#, rust-format
 msgid "“{name}” could not be scanned."
-msgstr "无法保存电台。"
+msgstr "无法扫描“{name}”。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
 msgid "“{name}” and {count} other could not be scanned."
 msgid_plural "“{name}” and {count} others could not be scanned."
-msgstr[0] ""
+msgstr[0] "无法扫描“{name}”和另外 {count} 项。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Songs already in the library were kept."
-msgstr ""
+msgstr "已保留资料库中原有的歌曲。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "No Channels"
 msgid "Not scanned"
-msgstr "没有频道"
+msgstr "未扫描的项目"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "We Found {count} Song"
-#| msgid_plural "We Found {count} Songs"
+#, rust-format
 msgid "And {count} more"
 msgid_plural "And {count} more"
-msgstr[0] "找到 {count} 首歌曲"
+msgstr[0] "还有 {count} 项"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -2839,34 +2781,29 @@ msgstr "已检查"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Updated"
-msgstr ""
+msgstr "已更新"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "已跳过"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid ""
-#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
-#| "and never deletes media files."
 msgid ""
 "You can close this window and keep using the player: the scan goes on. Scan "
 "Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
 "imports and never deletes media files."
 msgstr ""
-"您可以继续使用播放器。取消操作会保留之前已确认的导入，并且绝不会删除媒体文"
-"件。"
+"您可以关闭此窗口并继续使用播放器：扫描会继续进行。点击“音乐文件夹”中的“立即扫"
+"描”可再次打开此窗口。取消扫描会保留之前已确认的导入，绝不会删除媒体文件。"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "取消扫描"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "{current} of {total}"
+#, rust-format
 msgid "{done} of {total}"
-msgstr "第 {current} 个，共 {total} 个"
+msgstr "{done}/{total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -2888,10 +2825,8 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "已请求取消。正在完成当前的安全步骤…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "Looking for TVs…"
 msgid "Looking for songs…"
-msgstr "正在查找电视…"
+msgstr "正在查找歌曲…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
@@ -2951,19 +2886,19 @@ msgstr "继续检查资料库的下一部分。"
 #, rust-format
 msgid "{count} record checked"
 msgid_plural "{count} records checked"
-msgstr[0] ""
+msgstr[0] "已检查 {count} 条记录"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #, rust-format
 msgid "{count} record needs review"
 msgid_plural "{count} records need review"
-msgstr[0] ""
+msgstr[0] "{count} 条记录需要检查"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
 "The playback queue has changes that are not saved yet, so nothing was "
 "removed. Try again once they are saved."
-msgstr ""
+msgstr "播放队列中有尚未保存的更改，因此未移除任何内容。请在保存后重试。"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
@@ -2985,7 +2920,7 @@ msgstr ""
 #, rust-format
 msgid "{count} selected song is in the playback queue."
 msgid_plural "{count} selected songs are in the playback queue."
-msgstr[0] ""
+msgstr[0] "所选歌曲中有 {count} 首在播放队列中。"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -3016,10 +2951,8 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "远程或不受支持的位置——此处不可移除"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#, fuzzy
-#| msgid "Sleep timer: playback paused"
 msgid "In the playback queue"
-msgstr "睡眠定时器：播放已暂停"
+msgstr "在播放队列中"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -3267,7 +3200,7 @@ msgstr "播放 / 暂停"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
-msgstr ""
+msgstr "在电视上观看"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3291,7 +3224,7 @@ msgstr "底栏"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Cut Video"
-msgstr ""
+msgstr "剪切视频"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -3300,23 +3233,23 @@ msgstr "按钮"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Names"
-msgstr ""
+msgstr "按钮名称"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Where the window is too narrow for every name, only the icons show"
-msgstr ""
+msgstr "窗口太窄、无法显示所有名称时，仅显示图标"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Under the Icon"
-msgstr ""
+msgstr "图标下方"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Beside the Icon"
-msgstr ""
+msgstr "图标旁边"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Icons Only"
-msgstr ""
+msgstr "仅图标"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -3332,19 +3265,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
-msgstr ""
+msgstr "视频上的控件"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Style"
-msgstr ""
+msgstr "控件样式"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Floating"
-msgstr ""
+msgstr "悬浮"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Full-Width Bars"
-msgstr ""
+msgstr "全宽栏"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -3604,7 +3537,7 @@ msgstr[0] "{} 个频道"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Favorites"
-msgstr ""
+msgstr "收藏"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -3628,27 +3561,19 @@ msgid "Search channels"
 msgstr "搜索频道"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Some provider passwords are kept only until the player closes because "
-#| "your keyring could not be reached. Unlock your keyring, then reload the "
-#| "channels."
 msgid ""
 "Some provider passwords are still in a plain text file. Unlock your keyring, "
 "then reload the channels."
 msgstr ""
-"由于无法访问密钥环，部分提供商密码仅保留到播放器关闭为止。请解锁密钥环，然后"
-"重新加载频道。"
+"部分提供商密码仍保存在未加密的文本文件中。请解锁密钥环，然后重新加载频道。"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "正在显示缓存的频道——正在更新…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid "Reloading channels…"
 msgid "Opening the channel…"
-msgstr "正在重新加载频道…"
+msgstr "正在打开频道…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3656,6 +3581,8 @@ msgid ""
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
 "player."
 msgstr ""
+"无法读取您的提供商列表，现在添加的提供商也不会保存。请修复或删除文件 iptv-"
+"providers.toml，然后重新启动播放器。"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -3676,15 +3603,11 @@ msgstr "仅显示前 {} 个频道；列表中还有更多频道。"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
-msgstr ""
+msgstr "下面的频道来自之前的列表。"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid "Could not reach the provider. Check the address and your connection."
-msgstr "无法连接到提供商。请检查地址和网络连接；已保存的列表会保留在屏幕上。"
+msgstr "无法连接提供商。请检查地址和您的网络连接。"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3774,6 +3697,8 @@ msgid ""
 "The server address holds a username and password, saved in a plain text "
 "file. This program cannot keep them in your keyring."
 msgstr ""
+"服务器地址中含有用户名和密码，并保存在未加密的文本文件中。此程序无法将它们保"
+"存到您的密钥环。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -3787,13 +3712,13 @@ msgstr "移除"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
-msgstr ""
+msgstr "移除“{provider}”？"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "Its address and saved password are deleted too. To use it again, you will "
 "need to type them."
-msgstr ""
+msgstr "其地址和已保存的密码也会被删除。如需再次使用，您需要重新输入。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
@@ -3807,7 +3732,7 @@ msgstr "正在将密码保存到密钥环…"
 msgid ""
 "Your keyring cannot hold an address or password this long, so nothing was "
 "saved."
-msgstr ""
+msgstr "地址或密码过长，密钥环无法保存，因此未保存任何内容。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -3884,27 +3809,26 @@ msgstr "Referer"
 msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
-msgstr ""
+msgstr "地址中用户名和密码的位置仍显示为 ***。请重新输入完整地址。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a name for this provider."
-msgstr ""
+msgstr "请输入此提供商的名称。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#, fuzzy
-#| msgid "Try other words in the filter."
 msgid "Type the path of the M3U file."
-msgstr "请在筛选框中尝试其他字词。"
+msgstr "请输入 M3U 文件的路径。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
-msgstr ""
+msgstr "请输入以 http:// 或 https:// 开头的完整网址。"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
 msgstr ""
+"此程序无法妥善保管写在服务器地址中的用户名和密码。请将其删去，然后保存。"
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -4184,10 +4108,8 @@ msgid "The screenshot was not saved: {error}"
 msgstr "截图未保存：{error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to go to a time in it"
-msgstr "打开视频以截图"
+msgstr "打开视频后才能跳转到指定时间"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -4455,14 +4377,12 @@ msgid "mpv Options"
 msgstr "mpv 选项"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#, fuzzy
-#| msgid ""
-#| "Extra key=value options, separated by commas. They take effect after "
-#| "reopening the player."
 msgid ""
 "Extra key=value options, separated by commas. Put a value that has a comma "
 "between quotes. They take effect after reopening the player."
-msgstr "额外的 key=value 选项，以逗号分隔。重新打开播放器后生效。"
+msgstr ""
+"额外的 key=value 选项，以逗号分隔。如果值中含有逗号，请用引号括起来。重新打开"
+"播放器后生效。"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -4803,10 +4723,8 @@ msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr "向“提前”或“延后”方向拖动、滚动鼠标，或使用方向键"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-#| msgid "Open Subtitles Next to the Video"
 msgid "No subtitles are shown on this video"
-msgstr "打开视频旁的字幕"
+msgstr "此视频当前未显示字幕"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
@@ -4838,7 +4756,7 @@ msgstr "立即重复上一句"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "No line was found close to this point"
-msgstr ""
+msgstr "在此位置附近未找到台词"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -5126,11 +5044,8 @@ msgid ""
 msgstr "显示找到的 {total} 个文件中的 {shown} 个。建议按子文件夹筛选。"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No videos in this folder"
-msgstr "{count} 个文件夹中没有音乐"
+msgstr "此文件夹中没有视频"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -5261,7 +5176,7 @@ msgstr "于 {} 结束"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Nothing here matches the search"
-msgstr ""
+msgstr "此处没有与搜索匹配的内容"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -5272,10 +5187,8 @@ msgid "Scanning…"
 msgstr "正在扫描…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-#, fuzzy
-#| msgid "Pictures folder"
 msgid "Parent folder"
-msgstr "“图片”文件夹"
+msgstr "上级文件夹"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5378,22 +5291,17 @@ msgid "Open Recent"
 msgstr "打开最近的文件"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Background Transparency"
 msgid "Background noise reduced"
-msgstr "背景透明度"
+msgstr "已减少背景噪音"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Even Volume"
 msgid "Even volume"
 msgstr "音量均匀"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy, rust-format
-#| msgid "Zoom {percent}%"
+#, rust-format
 msgid "Volume at {percent}%"
-msgstr "缩放 {percent}%"
+msgstr "音量 {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5455,10 +5363,8 @@ msgid "by hand"
 msgstr "手动"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Smooth Gradients"
 msgid "Smooth Gradients off"
-msgstr "平滑渐变"
+msgstr "“平滑渐变”已关闭"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -5528,62 +5434,62 @@ msgstr "电视频道 (IPTV)…"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
-msgstr ""
+msgstr "部分 {number} 的起点"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "End of part {number}"
-msgstr ""
+msgstr "部分 {number} 的终点"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Open in the Editor"
-msgstr ""
+msgstr "在编辑器中打开"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
-msgstr ""
+msgstr "正在保存… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Save New Video…"
-msgstr ""
+msgstr "保存新视频…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
+msgstr "整个视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
-msgstr ""
+msgstr "保存新视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
-msgstr ""
+msgstr "保持不变"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Only cut, with the original picture and sound"
-msgstr ""
+msgstr "仅剪切，保留原始画面和声音"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "With the Player's Adjustments"
-msgstr ""
+msgstr "应用播放器的调整"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "As you see and hear it now"
-msgstr ""
+msgstr "与您现在看到和听到的一样"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "What changes in the new video"
-msgstr ""
+msgstr "新视频中的变化"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Cut only at key frames"
-msgstr ""
+msgstr "仅在关键帧处剪切"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "In the folder {folder}. The original does not change."
-msgstr ""
+msgstr "保存在文件夹 {folder} 中。原始视频不会改变。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5592,15 +5498,15 @@ msgstr "在 Video Converter 中继续"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
-msgstr ""
+msgstr "Big Video Converter 打开时，这些部分已准备就绪。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
-msgstr ""
+msgid "The whole file has to be made again"
+msgstr "此文件需要整个重新生成"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video has to be made again with your changes"
-msgstr ""
+msgstr "应用您的更改需要重新生成视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5609,60 +5515,60 @@ msgstr "请安装 Big Video Converter 以保存视频。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
-msgstr ""
+msgstr "将按您的更改重新生成视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "It takes longer than a copy."
-msgstr ""
+msgstr "比直接复制耗时更长。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
-msgstr ""
+msgstr "正在分析视频…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video cannot be cut"
-msgstr ""
+msgstr "无法剪切此视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
-msgstr ""
+msgstr "不会包含在新文件中：{names}。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
-msgstr ""
+msgstr "无需重新生成，但剪切位置会移动，去掉的内容可能会残留一点。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving {name}"
-msgstr ""
+msgstr "正在保存 {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
+msgstr "{name}，位于文件夹 {folder} 中。原始视频没有改变。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Saving"
-msgstr ""
+msgstr "正在保存"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "You can close this and go back to watching: it goes on saving."
-msgstr ""
+msgstr "您可以关闭此窗口，继续观看：保存会继续进行。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
-msgstr ""
+msgstr "新视频未保存"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
-msgstr ""
+msgstr "新视频已就绪"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
+msgstr "打开视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -5679,109 +5585,109 @@ msgstr "画面"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "An exact copy, ready in a moment"
-msgstr ""
+msgstr "完全相同的副本，片刻即可完成"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Nothing is made again: picture and sound are the original's."
-msgstr ""
+msgstr "无需重新生成：画面和声音均为原始内容。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, but takes longer"
-msgstr ""
+msgstr "保持原始质量，但耗时更长"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{length} of the picture has to be made again; the rest is copied."
-msgstr ""
+msgstr "画面中有 {length} 需要重新生成，其余部分直接复制。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Only an instant beside each cut is made again; the rest is copied."
-msgstr ""
+msgstr "仅重新生成每个剪切点旁的一瞬间，其余部分直接复制。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, ready in a moment"
-msgstr ""
+msgstr "保持原始质量，片刻即可完成"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its picture does not let its parts be copied."
-msgstr ""
+msgstr "其画面格式不允许只复制其中的部分内容。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its sound does not let its parts be copied."
-msgstr ""
+msgstr "其声音格式不允许只复制其中的部分内容。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
-msgstr ""
+msgstr "其画面为隔行扫描，如同老式电视录像。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is Dolby Vision, which a cut would lose."
-msgstr ""
+msgstr "其画面为 Dolby Vision，剪切后会丢失该效果。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture has no safe place to be cut at."
-msgstr ""
+msgstr "其画面没有可以安全剪切的位置。"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "subtitles"
-msgstr ""
+msgstr "字幕"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "chapters"
-msgstr ""
+msgstr "章节"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "attached files"
-msgstr ""
+msgstr "附加文件"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Part {number}: {changes}"
-msgstr ""
+msgstr "部分 {number}：{changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Piece {number}: {changes}"
-msgstr ""
+msgstr "第 {number} 段：{changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "begins {seconds} s earlier"
-msgstr ""
+msgstr "提前 {seconds} 秒开始"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "ends {seconds} s later"
-msgstr ""
+msgstr "延后 {seconds} 秒结束"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{name} (cut)"
-msgstr ""
+msgstr "{name}（已剪切）"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Type a name"
-msgstr ""
+msgstr "请输入名称"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot start with a dot"
-msgstr ""
+msgstr "名称不能以点开头"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot have a slash"
-msgstr ""
+msgstr "名称不能包含斜杠"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name is too long"
-msgstr ""
+msgstr "名称太长"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
-msgstr ""
+msgstr "请打开此计算机上的视频文件进行剪切"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "This video has no length to cut"
-msgstr ""
+msgstr "此视频没有时长，无法剪切"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -5791,138 +5697,138 @@ msgstr "保存前视频已更改；未发送任何内容"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #, rust-format
 msgid "New video ready: {name}"
-msgstr ""
+msgstr "新视频已就绪：{name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr ""
+msgstr "拖动放大的画面，直到剪切点落在彩色线上"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Up to Here"
-msgstr ""
+msgstr "到此处为止"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
-msgstr ""
+msgstr "从此处标记"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
-msgstr ""
+msgstr "正在从 {time} 开始标记"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Too short for a part: go further ahead, then use Up to Here"
-msgstr ""
+msgstr "太短，无法成为一个部分：请移到更晚的位置，然后使用“到此处为止”"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
-msgstr ""
+msgstr "继续观看，或点击更晚的位置，然后使用“到此处为止”"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that stays begins"
-msgstr ""
+msgstr "请转到要保留的部分的开始处"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that leaves begins"
-msgstr ""
+msgstr "请转到要去掉的部分的开始处"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
-msgstr ""
+msgstr "然后使用“从此处标记”"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Nothing would be left"
-msgstr ""
+msgstr "不会剩下任何内容"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked parts take the whole video"
-msgstr ""
+msgstr "标记的部分占满了整个视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
-msgstr ""
+msgstr "新视频时长为 {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked part"
-msgstr ""
+msgstr "仅标记的部分"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Only the {count} part, one after the other"
 msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] ""
+msgstr[0] "仅标记的 {count} 个部分，依次相接"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Everything but the marked part"
-msgstr ""
+msgstr "除标记的部分外的全部内容"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Everything but the {count} part"
 msgid_plural "Everything but the {count} parts"
-msgstr[0] ""
+msgstr[0] "除标记的 {count} 个部分外的全部内容"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Part {number}"
-msgstr ""
+msgstr "部分 {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Play part {number}"
-msgstr ""
+msgstr "播放部分 {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Unmark part {number}"
-msgstr ""
+msgstr "取消标记部分 {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr ""
+msgstr "从此处播放"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr ""
+msgstr "播放到此处"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "{time} of {length}"
-msgstr ""
+msgstr "{time}/{length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Joint {number} of {count} in {seconds} s"
-msgstr ""
+msgstr "{seconds} 秒后到达拼接点 {number}/{count}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "No more joints ahead"
-msgstr ""
+msgstr "后面没有拼接点了"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked part"
-msgstr ""
+msgstr "标记的部分"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
-msgstr ""
+msgstr "保留"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Leaves"
-msgstr ""
+msgstr "去掉"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
-msgstr ""
+msgstr "观看结果"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Back"
-msgstr ""
+msgstr "后退一帧"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
-msgstr ""
+msgstr "前进一帧"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -5931,55 +5837,55 @@ msgstr "放弃"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Adjust Ends"
-msgstr ""
+msgstr "调整两端"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "End of the part to adjust"
-msgstr ""
+msgstr "要调整该部分的哪一端"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
-msgstr ""
+msgstr "这一端的时间"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 s"
-msgstr ""
+msgstr "−1 秒"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Back"
-msgstr ""
+msgstr "后退一秒"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 frame"
-msgstr ""
+msgstr "−1 帧"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 frame"
-msgstr ""
+msgstr "+1 帧"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 s"
-msgstr ""
+msgstr "+1 秒"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Ahead"
-msgstr ""
+msgstr "前进一秒"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
-msgstr ""
+msgstr "正在显示结果"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stop"
-msgstr ""
+msgstr "停止"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Previous Joint"
-msgstr ""
+msgstr "上一个拼接点"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Next Joint"
-msgstr ""
+msgstr "下一个拼接点"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"
@@ -6030,10 +5936,8 @@ msgid "Use This Quality"
 msgstr "使用此质量"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to see its details"
-msgstr "打开视频以截图"
+msgstr "打开视频后可查看其详细信息"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -6090,6 +5994,9 @@ msgid ""
 "kept. Compatibility Mode, Audio Output and the custom mpv options take "
 "effect after reopening the player."
 msgstr ""
+"设置和外观将恢复为默认值。您的资料库文件夹、键盘快捷键、音量、随机播放以及人"
+"声和均衡器级别会保留。“兼容模式”、“音频输出”和自定义 mpv 选项在重新打开播放器"
+"后生效。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -6333,16 +6240,12 @@ msgid "Sound only"
 msgstr "仅音频"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Undo every change to the picture and sound"
 msgid "Changes to the picture:"
-msgstr "撤销对画面和声音的所有更改"
+msgstr "画面的变化："
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Analysis of the sound"
 msgid "Changes to the sound:"
-msgstr "声音分析"
+msgstr "声音的变化："
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
@@ -6353,18 +6256,13 @@ msgid "Continue in Audio Converter"
 msgstr "在 Audio Converter 中继续"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid ""
-#| "Big Audio Converter opens with the sound to save. Converting there saves "
-#| "a new file and keeps the original, unless you turned on deleting "
-#| "originals in it. You can close it: the player keeps playing."
 msgid ""
 "Big Audio Converter opens with the sound to save. Converting there keeps the "
 "original file, unless you turned on deleting originals in it. You can close "
 "it: the player keeps playing."
 msgstr ""
-"Big Audio Converter 会打开并载入要保存的音频。在其中转换会保存为新文件并保留"
-"原文件，除非已在其中开启删除原文件。可以将其关闭，播放器会继续播放。"
+"Big Audio Converter 将打开并载入要保存的声音。在其中转换会保留原始文件，除非"
+"您在其中开启了删除原始文件。您可以关闭它：播放器会继续播放。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -6381,7 +6279,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
-msgstr ""
+msgstr "将按您的更改重新生成视频，耗时更长。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -6400,10 +6298,8 @@ msgid "Whole video"
 msgstr "整个视频"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy
-#| msgid "Picture adjusted"
 msgid "Picture stabilized"
-msgstr "画面已调整"
+msgstr "画面已防抖"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6432,12 +6328,10 @@ msgid_plural "New video: {length}, {count} cuts joined"
 msgstr[0] "新视频：{length}，合并 {count} 个片段"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy, rust-format
-#| msgid "Sound only: {length}, {count} cut joined"
-#| msgid_plural "Sound only: {length}, {count} cuts joined"
+#, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
-msgstr[0] "仅音频：{length}，合并 {count} 个片段"
+msgstr[0] "仅声音：{length}，合并 {count} 个片段"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6488,7 +6382,7 @@ msgstr "与视频一起保存"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no sound, so there are no silences to find."
-msgstr ""
+msgstr "此视频没有声音，因此没有可查找的静音。"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
@@ -6624,19 +6518,15 @@ msgstr "没有最近的文件"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Could not remove the file from the recent ones. Try again."
-msgstr ""
+msgstr "无法从最近文件中移除该文件。请重试。"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Remove from Queue"
 msgid "Remove From Recent"
-msgstr "从队列中移除"
+msgstr "从最近文件中移除"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Not found"
 msgid "File not found"
-msgstr "未找到"
+msgstr "找不到文件"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -6650,7 +6540,7 @@ msgstr "没有匹配的最近文件"
 msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
-msgstr ""
+msgstr "无法打开此地址或光盘。请检查是否可以访问，然后重试。"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6675,12 +6565,10 @@ msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] "有 {} 个文件无法恢复。请从回收站中恢复。"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, fuzzy, rust-format
-#| msgid "Could not move {failed} of {total} file"
-#| msgid_plural "Could not move {failed} of {total} files"
+#, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
-msgstr[0] "无法移动 {total} 个文件中的 {failed} 个"
+msgstr[0] "{total} 个文件中有 {failed} 个无法移到回收站"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
@@ -6690,31 +6578,33 @@ msgstr[0] "已将 {} 个文件移到回收站"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
-msgstr ""
+msgstr "在您打开的内容中未找到可播放的项目"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
+"播放引擎无法启动。请检查“设置 → 高级”中的“mpv 选项”，然后重新打开播放器。"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
-msgstr ""
+msgstr "视频无法启动。请在设置中将“兼容模式”设为“自动”，或检查是否已安装 mpv。"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
+"视频区域对兼容模式来说太大。请缩小窗口，或在设置中将“兼容模式”设为“自动”。"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."
-msgstr ""
+msgstr "无法显示视频画面。请在设置中将“兼容模式”设为“自动”。"
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -6746,7 +6636,7 @@ msgstr "源文件在转换过程中发生了更改。未保存最终输出文件
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Part of the original may not have been read, so the original was kept."
-msgstr ""
+msgstr "原始文件可能有一部分未能读取，因此保留了原始文件。"
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -6772,7 +6662,7 @@ msgstr "转换后的文件只包含原始文件的一部分，因此保留了原
 msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
-msgstr ""
+msgstr "转换后的文件缺少原始文件的章节，因此保留了原始文件。"
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -6810,11 +6700,11 @@ msgstr "此输出配置不会保留封面图。"
 #: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "These tags are not in the converted file: {tags}."
-msgstr ""
+msgstr "转换后的文件中缺少这些标签：{tags}。"
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
-msgstr ""
+msgstr "转换后的文件中没有章节。"
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -6890,7 +6780,7 @@ msgstr "所选的某个音效在当前 FFmpeg 安装中不可用。"
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
-msgstr ""
+msgstr "无法处理该文件。请检查文件和所选的输出设置。"
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -6942,7 +6832,7 @@ msgstr "此文件没有受支持的音轨。"
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Folders cannot be added. Add the files inside them."
-msgstr ""
+msgstr "无法添加文件夹。请添加其中的文件。"
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -6995,15 +6885,15 @@ msgstr "原始文件在转换后发生了更改，已保留。"
 #: crates/foundation/big-media-convert/src/pauses.rs
 #, rust-format
 msgid "Update the {package} package and try again."
-msgstr ""
+msgstr "请更新 {package} 软件包，然后重试。"
 
 #: crates/foundation/big-media-convert/src/pauses.rs
 msgid "The sound of this file could not be analyzed."
-msgstr ""
+msgstr "无法分析此文件的声音。"
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
-msgstr ""
+msgstr "无法启动此次转换所需的程序。"
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
@@ -7012,7 +6902,7 @@ msgstr "未安装 FFmpeg。请安装 FFmpeg 软件包后重试。"
 #: crates/foundation/big-media-convert/src/process.rs
 msgid ""
 "The conversion stopped advancing. Check that the files can still be read."
-msgstr ""
+msgstr "转换停滞不前。请检查文件是否仍可读取。"
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
@@ -7026,7 +6916,7 @@ msgstr "输出中没有可读取的音频。未保存最终文件。"
 msgid ""
 "The parts of this video could not be joined without converting it. Convert "
 "the whole video instead."
-msgstr ""
+msgstr "不转换就无法合并此视频的各个部分。请改为转换整个视频。"
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
@@ -7178,10 +7068,8 @@ msgid "Could not reach BigNetScreen"
 msgstr "无法连接到 BigNetScreen"
 
 #: crates/media-runtime/src/cast/tv.rs
-#, fuzzy
-#| msgid "This TV cannot play this file."
 msgid "A TV cannot play this kind of stream."
-msgstr "此电视无法播放此文件。"
+msgstr "电视无法播放此类流媒体。"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
@@ -7193,7 +7081,7 @@ msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen stopped answering. Choose the TV again."
-msgstr ""
+msgstr "BigNetScreen 已停止响应。请重新选择电视。"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -7348,6 +7236,8 @@ msgid ""
 "This version of Big Audio Converter does not join the cuts by itself. Choose "
 "there to join the segments, or update it."
 msgstr ""
+"此版本的 Big Audio Converter 不会自动合并片段。请在其中选择合并片段，或更新该"
+"程序。"
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -7373,16 +7263,13 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "仅加载了播放列表的前 {} 个条目。"
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, fuzzy, rust-format
-#| msgid "{} entry was skipped because it is not a supported stream or file."
-#| msgid_plural ""
-#| "{} entries were skipped because they are not supported streams or files."
+#, rust-format
 msgid ""
 "{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
 "{} entries were skipped: their files were not found or their formats are not "
 "supported."
-msgstr[0] "{} 个条目不是受支持的流或文件，已跳过。"
+msgstr[0] "已跳过 {} 个条目：找不到文件或格式不受支持。"
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -7448,6 +7335,8 @@ msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
 "in Music Folders and review again to forget its songs"
 msgstr ""
+"其音乐文件夹未连接；请重新连接驱动器，或在“音乐文件夹”中移除该文件夹并再次检"
+"查，以清除其歌曲记录"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -7490,12 +7379,14 @@ msgid ""
 "settings and saves no changes. Correct or remove the file, then open the "
 "player again."
 msgstr ""
+"无法读取设置文件 {path}，因此播放器使用默认设置，且不会保存更改。请更正或删除"
+"该文件，然后重新打开播放器。"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
-msgstr ""
+msgstr "单集仍在下载，播放器正在等待下载完成。取消会删除未完成的文件。"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -7508,8 +7399,6 @@ msgid "Finishing Pending Work"
 msgstr "正在完成待处理的工作"
 
 #: crates/media-runtime/src/settings/saving.rs
-#, fuzzy
-#| msgid "Cancel download"
 msgid "Cancel Downloads"
 msgstr "取消下载"
 
@@ -7553,7 +7442,7 @@ msgstr "恢复默认值"
 #: crates/media-runtime/src/shortcut_capture.rs
 #, rust-format
 msgid "“{owner}” already uses this shortcut."
-msgstr ""
+msgstr "“{owner}”已使用此快捷键。"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
@@ -7587,33 +7476,31 @@ msgstr "启动定时器"
 #, rust-format
 msgid "The computer will suspend in {seconds} second"
 msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] ""
+msgstr[0] "计算机将在 {seconds} 秒后挂起"
 
 #: crates/media-runtime/src/sleep_timer.rs
 #, rust-format
 msgid "The computer will shut down in {seconds} second"
 msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] ""
+msgstr[0] "计算机将在 {seconds} 秒后关机"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "睡眠定时器：正在使计算机挂起"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not suspend the computer: {error}"
-msgstr "无法启动转换器"
+msgstr "无法挂起计算机：{error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "睡眠定时器：正在关机"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not shut down the computer: {error}"
-msgstr "无法启动转换器"
+msgstr "无法关闭计算机：{error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -7681,12 +7568,13 @@ msgid ""
 "This file was not found. It may have been moved, renamed or deleted, or its "
 "drive may be disconnected."
 msgstr ""
+"找不到此文件。它可能已被移动、重命名或删除，或者其所在的驱动器已断开连接。"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid ""
 "The format of this file could not be read. It may be damaged, or you may not "
 "have permission to open it."
-msgstr ""
+msgstr "无法读取此文件的格式。文件可能已损坏，或者您没有权限打开它。"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
@@ -7918,46 +7806,33 @@ msgid "Use current playback position"
 msgstr "使用当前播放位置"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid "The server did not answer. Check your connection, then try again."
-msgstr "无法加载播客。请检查网络连接后重试。"
+msgstr "服务器没有响应。请检查您的网络连接，然后重试。"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The TV's track is no longer in the queue."
 msgid "This file is no longer on the server."
-msgstr "电视上的曲目已不在队列中。"
+msgstr "此文件已不在服务器上。"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 #, rust-format
 msgid "The server refused the download ({})."
-msgstr ""
+msgstr "服务器拒绝了下载（{}）。"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The connection was lost before the download ended. Try again."
-msgstr ""
+msgstr "下载完成前连接已断开。请重试。"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The provider sent no channels."
 msgid "The server sent an empty file."
-msgstr "提供商没有发送任何频道。"
+msgstr "服务器发送了空文件。"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A file with this name is already in the folder."
-msgstr "已存在同名文件"
+msgstr "文件夹中已有同名文件。"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The episodes could not be saved in this folder. Check its permissions and "
-#| "try again."
 msgid "The file could not be saved in this folder. Check its permissions."
-msgstr "无法将单集保存到此文件夹。请检查其权限后重试。"
+msgstr "无法将文件保存到此文件夹。请检查其权限。"
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -8006,25 +7881,19 @@ msgstr "未找到歌词"
 #: crates/ui/media/big-player-ui/src/media_list.rs
 msgid ""
 "This folder is not there any more. If it is on a drive, connect the drive."
-msgstr ""
+msgstr "此文件夹已不存在。如果它在某个驱动器上，请连接该驱动器。"
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
-#, fuzzy
-#| msgid "“{folder}” could not be read in full. Check its permissions."
 msgid "This folder could not be opened. Check its permissions."
-msgstr "无法完整读取“{folder}”。请检查其权限。"
+msgstr "无法打开此文件夹。请检查其权限。"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "重复播放"
+msgstr "全部重复"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat One"
-msgstr "重复播放"
+msgstr "单曲重复"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -8051,29 +7920,22 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "播客订阅不可用"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "No Podcasts"
 msgid "No Podcasts Found"
-msgstr "没有播客"
+msgstr "未找到播客"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "No podcast matches “{}”. Check the spelling or try another name."
-msgstr ""
+msgstr "没有与“{}”匹配的播客。请检查拼写或尝试其他名称。"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "Search podcasts"
 msgid "Could Not Search Podcasts"
-msgstr "搜索播客"
+msgstr "无法搜索播客"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The podcast directory did not answer. Check your connection, then try again."
-msgstr "无法加载播客。请检查网络连接后重试。"
+msgstr "播客目录没有响应。请检查您的网络连接，然后重试。"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -8134,15 +7996,15 @@ msgstr "RSS 订阅源 URL"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "This address did not answer"
-msgstr ""
+msgstr "此地址没有响应"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "The podcast at this address is too large"
-msgstr ""
+msgstr "此地址的播客太大"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "There is no podcast at this address"
-msgstr ""
+msgstr "此地址没有播客"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
@@ -8285,31 +8147,24 @@ msgstr "怀旧"
 msgid ""
 "No station in the directory matches “{}”. Check the spelling or try another "
 "name."
-msgstr ""
+msgstr "目录中没有与“{}”匹配的电台。请检查拼写或尝试其他名称。"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "The station directory has no station of this genre."
-msgstr ""
+msgstr "电台目录中没有此流派的电台。"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No episodes found"
 msgid "No Stations Found"
-msgstr "未找到单集"
+msgstr "未找到电台"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No radio stations"
 msgid "Could Not Load Stations"
-msgstr "没有电台"
+msgstr "无法加载电台"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The station directory did not answer. Check your connection, then try again."
-msgstr "无法加载播客。请检查网络连接后重试。"
+msgstr "电台目录没有响应。请检查您的网络连接，然后重试。"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -8445,7 +8300,7 @@ msgstr "移除此片段"
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Big Audio Converter"
-msgstr ""
+msgstr "Big Audio Converter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Audio Converter"
@@ -8453,11 +8308,13 @@ msgstr "音频转换器"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Convert audio, remove pauses and join recordings"
-msgstr ""
+msgstr "转换音频、移除停顿并合并录音"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 msgstr ""
+"音频;视频;转换;转换器;格式转"
+"换;audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
@@ -8533,7 +8390,7 @@ msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio and export selected segments"
-msgstr ""
+msgstr "转换音频并导出所选片段"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8541,6 +8398,8 @@ msgid ""
 "an audio track from a video. Preview effects and mark segments to keep or "
 "remove on the waveform, or enter their times with the keyboard."
 msgstr ""
+"将本地音频转换为 MP3、M4A、Opus、FLAC、WAV 或 Ogg Vorbis，或从视频中提取音"
+"轨。可试听效果，并在波形上标记要保留或移除的片段，也可用键盘输入其时间。"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8550,16 +8409,19 @@ msgid ""
 "DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
 "the destination supports them."
 msgstr ""
+"“移除停顿”会标记停顿之间的语音，使导出的文件不含停顿。保留原始格式可避免重新"
+"编码，但剪切精度受编解码器和容器限制。可选的语音降噪使用 DeepFilterNet3 或原"
+"生 DPDFNet-2。在目标格式支持的情况下，会保留标签和封面。"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
-msgstr ""
+msgstr "队列、转换设置，以及带有已标记片段的波形"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
 "Remove pauses from speech, keep segments per file across the queue, and "
 "remember the equalizer."
-msgstr ""
+msgstr "移除语音中的停顿，为队列中的每个文件保留各自的片段，并记住均衡器设置。"
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""

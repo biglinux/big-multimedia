@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -174,10 +174,8 @@ msgstr ""
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr "Проверка отново"
+msgstr "Повторен опит"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Open a file to find its pauses"
@@ -205,7 +203,7 @@ msgstr "Търсене на паузи: {percent}%"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
+msgstr "Не е намерена реч. Нищо няма да се промени."
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
@@ -238,11 +236,13 @@ msgstr[1] "{count} паузи · с {duration} по-кратко"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
-msgstr ""
+msgstr "Сила на звука в проценти"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Above 100% the sound can distort. Standard Volume avoids it."
 msgstr ""
+"Над 100% звукът може да се изкриви. „Стандартна сила на звука“ предотвратява "
+"това."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -275,7 +275,7 @@ msgstr "Възпроизвеждане или пауза. Клавишна ко�
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
-msgstr ""
+msgstr "Позиция на изпълнение"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Reset Zoom"
@@ -372,10 +372,12 @@ msgid ""
 "Sound could not start. Check that your speakers or headphones are connected, "
 "or choose another audio output in the menu."
 msgstr ""
+"Звукът не можа да се включи. Проверете дали говорителите или слушалките са "
+"свързани, или изберете друг аудио изход от менюто."
 
 #: crates/big-audio-converter/src/preview.rs
 msgid "This file could not be played."
-msgstr ""
+msgstr "Този файл не можа да бъде изпълнен."
 
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
@@ -400,7 +402,7 @@ msgstr "Писта {number}"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Files to convert"
-msgstr ""
+msgstr "Файлове за конвертиране"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
@@ -408,7 +410,7 @@ msgstr "Премахване от опашката"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
-msgstr ""
+msgstr "Изпълнение на този файл"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -468,6 +470,8 @@ msgid ""
 "Set when each segment starts and ends. Changes are applied only when you "
 "press Apply."
 msgstr ""
+"Задайте къде започва и къде свършва всеки отрязък. Промените влизат в сила "
+"само когато натиснете „Прилагане“."
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -476,11 +480,11 @@ msgstr "Позиция"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
-msgstr ""
+msgstr "Към позицията"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Add Segment"
-msgstr ""
+msgstr "Добавяне на отрязък"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
@@ -525,7 +529,7 @@ msgstr "Отрязък {number}"
 #: crates/big-audio-converter/src/segment_editor.rs
 #, rust-format
 msgid "Segment {number} must end after it starts."
-msgstr ""
+msgstr "Отрязък {number} трябва да свършва, след като е започнал."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -855,7 +859,7 @@ msgstr "Задоволително"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform"
-msgstr ""
+msgstr "Вълнова форма"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
@@ -863,6 +867,11 @@ msgid ""
 "across it; drag its edges or body to adjust it. Click the lower half to move "
 "the playback position. Edit Segments provides numeric and keyboard controls."
 msgstr ""
+"В горната половина щракнете там, където отрязъкът започва и където свършва, "
+"или плъзнете през него; плъзнете краищата или средата му, за да го "
+"нагласите. Щракнете в долната половина, за да преместите позицията на "
+"изпълнение. В „Редактиране на отрязъци“ можете да въвеждате точни времена и "
+"да работите с клавиатурата."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -874,19 +883,19 @@ msgstr "Числовото редактиране на отрязъци оста
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Generating waveform…"
-msgstr ""
+msgstr "Създаване на вълновата форма…"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where the segment ends · Esc cancels"
-msgstr ""
+msgstr "Щракнете там, където отрязъкът свършва · Esc отказва"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click to move the position"
-msgstr ""
+msgstr "Щракнете, за да преместите позицията"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where a segment starts"
-msgstr ""
+msgstr "Щракнете там, където отрязъкът започва"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -961,7 +970,7 @@ msgstr "Продължаване на конвертирането"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
-msgstr ""
+msgstr "Изчакайте конвертирането да приключи, преди да добавите файлове"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
@@ -973,7 +982,7 @@ msgstr ""
 #, rust-format
 msgid ""
 "“{name}” was already in the queue: the new segments replaced the ones it had"
-msgstr ""
+msgstr "„{name}“ вече беше в опашката: новите отрязъци замениха предишните"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Select Audio or Video Files"
@@ -1214,16 +1223,12 @@ msgid "Toggle Repeat"
 msgstr "Превключване на повторението"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Up"
-msgstr "Премахване на избраните записи"
+msgstr "Преместване на избраните песни нагоре"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
-msgstr "Премахване на избраните записи"
+msgstr "Преместване на избраните песни надолу"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -1249,10 +1254,9 @@ msgid "Music folders and the equalizer"
 msgstr "Музикални папки и еквалайзер"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Shuffle, repeat and undo queue changes"
 msgid "Shuffle, repeat, move songs and undo queue changes"
-msgstr "Разбъркване, повторение и отмяна на промени в опашката"
+msgstr ""
+"Разбъркване, повторение, преместване на песни и отмяна на промени в опашката"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1330,28 +1334,24 @@ msgid "Year"
 msgstr "Година"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Artist"
 msgid "Unknown Artist"
-msgstr "Изпълнител"
+msgstr "Неизвестен изпълнител"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Album"
-msgstr ""
+msgstr "Неизвестен албум"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Genre"
-msgstr ""
+msgstr "Неизвестен жанр"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Year"
-msgstr ""
+msgstr "Неизвестна година"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Format"
 msgid "Unknown Format"
-msgstr "Формат"
+msgstr "Неизвестен формат"
 
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
@@ -1418,6 +1418,8 @@ msgid ""
 "For songs that say how loud they are: positive values play louder and "
 "negative ones softer, in decibels"
 msgstr ""
+"За песни, в които е записано колко силни са: положителните стойности усилват "
+"звука, а отрицателните го намаляват, в децибели"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
@@ -1445,17 +1447,19 @@ msgstr "Продължаване от мястото на спиране"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A file of 20 minutes or more continues from where it stopped"
-msgstr ""
+msgstr "Файл от 20 минути или повече продължава оттам, където е спрял"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr ""
+msgstr "Търсене на обложки и текстове в интернет"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "For a song without them, sends its artist, album and title to MusicBrainz "
 "and lyrics sites"
 msgstr ""
+"За песен без тях изпраща изпълнителя, албума и заглавието до MusicBrainz и "
+"сайтове с текстове на песни"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -1675,6 +1679,8 @@ msgid ""
 "Could not open “{file}”. Check that the address can be reached, then try "
 "again."
 msgstr ""
+"„{file}“ не можа да се отвори. Проверете дали адресът е достъпен, след което "
+"опитайте отново."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -1684,13 +1690,13 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-#, fuzzy, rust-format
-#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+#, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
 msgstr ""
-"„{file}“ не може да бъде изпълнен: файлът може да е неподдържан или повреден."
+"„{file}“ не можа да бъде изпълнен: файлът е преместен или изтрит, или дискът "
+"му не е свързан."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -1729,6 +1735,8 @@ msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
 "main window to try again."
 msgstr ""
+"За това е нужна музикалната фонотека, а тя не можа да се отвори. Натиснете "
+"„Повторен опит“ в главния прозорец."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1785,39 +1793,33 @@ msgstr ""
 "опитайте отново."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy, rust-format
-#| msgid "“{folder}” could not be read in full. Check its permissions."
+#, rust-format
 msgid "“{name}” could not be deleted. Check the permissions of its folder."
 msgid_plural ""
 "{count} files could not be deleted, such as “{name}”. Check the permissions "
 "of their folders."
 msgstr[0] ""
-"„{folder}“ не можа да се прочете изцяло. Проверете правата за достъп."
+"„{name}“ не можа да бъде изтрит. Проверете правата за достъп до папката му."
 msgstr[1] ""
-"„{folder}“ не можа да се прочете изцяло. Проверете правата за достъп."
+"{count} файла не можаха да бъдат изтрити, например „{name}“. Проверете "
+"правата за достъп до папките им."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy
-#| msgid "The library could not be read. The queue was not changed."
 msgid "The tags could not be saved. The file was not changed."
-msgstr "Фонотеката не можа да бъде прочетена. Опашката не е променена."
+msgstr "Етикетите не можаха да бъдат запазени. Файлът не е променен."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "You do not have permission to change files in this folder."
-msgstr ""
+msgstr "Нямате права да променяте файлове в тази папка."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "There is no Music or home folder to save recordings in."
 msgid "There is no space left to save this file."
-msgstr ""
-"Няма нито папка „Музика“, нито домашна папка, в която да се запазват "
-"записите."
+msgstr "Няма останало място за запазване на този файл."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The file was not found."
-msgstr ""
+msgstr "Файлът не е намерен."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1895,10 +1897,8 @@ msgstr "Внасяне на папка със списъци за изпълне
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "This folder could not be read to the end."
-msgstr "Видеофайлът не можа да бъде прочетен"
+msgstr "Тази папка не можа да се прочете докрай."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1951,28 +1951,29 @@ msgstr ""
 "потвърдените внасяния са запазени."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No songs were found to import."
-msgstr "Няма музика в {count} папка"
+msgstr "Не са намерени песни за внасяне."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "Playlists imported: {playlists}. Songs in them: {songs}."
-msgstr ""
+msgstr "Внесени списъци за изпълнение: {playlists}. Песни в тях: {songs}."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold songs from the library, not internet "
 "addresses."
 msgstr ""
+"Нито един списък за изпълнение не е променен: списъците съдържат песни от "
+"фонотеката, а не интернет адреси."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
+"Нито един списък за изпълнение не е променен: списъците съдържат само песни "
+"от фонотеката. Първо добавете папката им в „Музикални папки“."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -1983,14 +1984,18 @@ msgid_plural ""
 "{count} files are not in the library and were left out. Add their folders in "
 "Music Folders to include them."
 msgstr[0] ""
+"{count} файл е пропуснат, защото не е във фонотеката. За да го включите, "
+"добавете папката му в „Музикални папки“."
 msgstr[1] ""
+"{count} файла са пропуснати, защото не са във фонотеката. За да ги включите, "
+"добавете папките им в „Музикални папки“."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} internet address was left out."
 msgid_plural "{count} internet addresses were left out."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} интернет адрес е пропуснат."
+msgstr[1] "{count} интернет адреса са пропуснати."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
@@ -1998,39 +2003,36 @@ msgstr ""
 "Списъкът за изпълнение не можа да бъде променен. Предишният списък е запазен."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The playlist could not be created."
-msgstr "Списъкът за изпълнение не можа да бъде запазен."
+msgstr "Списъкът за изпълнение не можа да бъде създаден."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "“{name}” was saved with {count} song."
 msgid_plural "“{name}” was saved with {count} songs."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "„{name}“ е запазен с {count} песен."
+msgstr[1] "„{name}“ е запазен с {count} песни."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy, rust-format
-#| msgid "This will permanently delete “{name}”."
+#, rust-format
 msgid "This song is already in “{name}”."
 msgid_plural "These songs are already in “{name}”."
-msgstr[0] "Това ще изтрие завинаги „{name}“."
-msgstr[1] "Това ще изтрие завинаги „{name}“."
+msgstr[0] "Тази песен вече е в „{name}“."
+msgstr[1] "Тези песни вече са в „{name}“."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was added to “{name}”."
 msgid_plural "{count} songs were added to “{name}”."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} песен е добавена в „{name}“."
+msgstr[1] "{count} песни са добавени в „{name}“."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} песен вече беше там."
+msgstr[1] "{count} песни вече бяха там."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
@@ -2061,25 +2063,17 @@ msgid "Retry"
 msgstr "Повторен опит"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid "The saved playback queue could not be read. It was kept."
 msgstr ""
-"Опашката за изпълнение не можа да бъде запазена или възстановена. Предишната "
-"запазена опашка беше запазена."
+"Запазената опашка за изпълнение не можа да се прочете. Тя е оставена "
+"непроменена."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid ""
 "The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
-"Опашката за изпълнение не можа да бъде запазена или възстановена. Предишната "
-"запазена опашка беше запазена."
+"Опашката за изпълнение не можа да бъде запазена. Предишната запазена опашка "
+"остава."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -2088,25 +2082,24 @@ msgstr "Нов опит за запазване"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid "Start a new queue?"
-msgstr ""
+msgstr "Да се започне ли нова опашка?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid ""
 "The queue saved before still cannot be read. Starting a new one deletes it "
 "and saves the songs queued now. Music files, playlists and ratings stay."
 msgstr ""
+"Запазената по-рано опашка все още не може да се прочете. Ако започнете нова, "
+"старата ще бъде изтрита и ще се запазят песните, които са в опашката сега. "
+"Музикалните файлове, списъците за изпълнение и оценките остават."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#, fuzzy
-#| msgid "Clear Queue"
 msgid "Start New Queue"
-msgstr "Изчистване на опашката"
+msgstr "Започване на нова опашка"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#, fuzzy
-#| msgid "The station could not be saved."
 msgid "The folder could not be added. Try again."
-msgstr "Станцията не можа да бъде запазена."
+msgstr "Папката не можа да бъде добавена. Опитайте отново."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -2120,11 +2113,11 @@ msgstr "Сканиране на фонотеката…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Show"
-msgstr ""
+msgstr "Показване"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Review"
-msgstr ""
+msgstr "Преглед"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
@@ -2156,7 +2149,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
-msgstr ""
+msgstr "Тази папка ще бъде сканирана, когато текущото сканиране приключи."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
@@ -2164,7 +2157,7 @@ msgstr "Станцията спря да свири. Натиснете „Из�
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station is not answering. Trying again…"
-msgstr ""
+msgstr "Станцията не отговаря. Нов опит…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -2173,14 +2166,14 @@ msgstr "Този подкаст няма епизоди за изпълнени�
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "“{name}” was removed."
-msgstr ""
+msgstr "„{name}“ е премахнато от списъка."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "{count} song of the library was not found on the disk."
 msgid_plural "{count} songs of the library were not found on the disk."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} песен от фонотеката не е намерена на диска."
+msgstr[1] "{count} песни от фонотеката не са намерени на диска."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2190,11 +2183,11 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "The podcast is larger than {} MB."
-msgstr ""
+msgstr "Подкастът е по-голям от {} МБ."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
-msgstr ""
+msgstr "Този подкаст е във формат, който плейърът не може да прочете."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording to"
@@ -2247,22 +2240,16 @@ msgid "Playlists could not be opened. Please try again."
 msgstr "Списъците за изпълнение не можаха да бъдат отворени. Опитайте отново."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid ""
 "The playlist could not be opened from the internet. Check its address and "
 "your connection."
 msgstr ""
-"Доставчикът не може да бъде достигнат. Проверете адреса и връзката си; "
-"запазеният списък остава на екрана."
+"Списъкът за изпълнение не можа да се отвори от интернет. Проверете адреса му "
+"и връзката си."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid "This podcast has no episodes to play."
 msgid "This playlist has no songs yet."
-msgstr "Този подкаст няма епизоди за изпълнение."
+msgstr "В този списък за изпълнение още няма песни."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -2343,10 +2330,8 @@ msgstr ""
 "недостъпните файлове."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#, fuzzy
-#| msgid "The station could not be removed."
 msgid "The folder could not be removed. Try again."
-msgstr "Станцията не можа да бъде премахната."
+msgstr "Папката не можа да бъде премахната. Опитайте отново."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
@@ -2422,14 +2407,14 @@ msgstr "Избор на папка…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, fuzzy
-#| msgid "The music library could not be opened: {}"
 msgid "The Library Could Not Be Opened"
-msgstr "Музикалната фонотека не можа да бъде отворена: {}"
+msgstr "Фонотеката не можа да се отвори"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
 msgstr ""
+"Натиснете „Повторен опит“, за да опитате пак. Музикалните ви файлове не са "
+"засегнати."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -2467,11 +2452,11 @@ msgstr "Информация за песента"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
-msgstr ""
+msgstr "Въведете година, например 1975, или дата, например 1975-10-31"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
+msgstr "Въведете номер, например 3 или 3/12"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -2491,10 +2476,8 @@ msgid "File Info"
 msgstr "Информация за файла"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Album art"
 msgid "No album art"
-msgstr "Обложка на албума"
+msgstr "Няма обложка на албума"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -2502,10 +2485,8 @@ msgid "Metadata"
 msgstr "Метаданни"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "The tags of this file could not be read."
-msgstr "Видеофайлът не можа да бъде прочетен"
+msgstr "Етикетите на този файл не можаха да се прочетат."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
@@ -2517,10 +2498,8 @@ msgid "Searching…"
 msgstr "Търсене…"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Playlists could not be opened. Please try again."
 msgid "MusicBrainz could not be reached. Try Again"
-msgstr "Списъците за изпълнение не можаха да бъдат отворени. Опитайте отново."
+msgstr "Няма връзка с MusicBrainz. Повторен опит"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2639,7 +2618,7 @@ msgstr "Изберете подкаст отляво, за да добавите
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "You can still open files and listen to radio and podcasts."
-msgstr ""
+msgstr "Все още можете да отваряте файлове и да слушате радио и подкасти."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
@@ -2726,10 +2705,8 @@ msgid "Edit / Convert…"
 msgstr "Редактиране / Преобразуване…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Remove {station}"
 msgid "Remove Rating"
-msgstr "Премахване на {station}"
+msgstr "Премахване на оценката"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2750,26 +2727,20 @@ msgid "Move this file to the trash?"
 msgstr "Преместване на този файл в кошчето?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete this file permanently?"
-msgstr "Изтриване завинаги"
+msgstr "Да се изтрие ли този файл завинаги?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "Преместване на тези файлове в кошчето?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete these files permanently?"
-msgstr "Изтриване завинаги"
+msgstr "Да се изтрият ли тези файлове завинаги?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A playlist with this name already exists"
-msgstr "Файл с това име вече съществува"
+msgstr "Вече има списък за изпълнение с това име"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -2888,48 +2859,43 @@ msgstr "Пуснете за изпълнение"
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
 msgstr ""
+"Тази папка не е намерена. Ако е на външен диск, свържете го и сканирайте "
+"отново."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
-msgstr ""
+msgstr "Нямате права за четене на тази папка."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The player could not read this file."
-msgstr "Списъкът за изпълнение не можа да бъде запазен."
+msgstr "Плейърът не можа да прочете този файл."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "The station could not be saved."
+#, rust-format
 msgid "“{name}” could not be scanned."
-msgstr "Станцията не можа да бъде запазена."
+msgstr "„{name}“ не можа да бъде сканиран."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
 msgid "“{name}” and {count} other could not be scanned."
 msgid_plural "“{name}” and {count} others could not be scanned."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "„{name}“ и още {count} не можаха да бъдат сканирани."
+msgstr[1] "„{name}“ и още {count} не можаха да бъдат сканирани."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Songs already in the library were kept."
-msgstr ""
+msgstr "Песните, които вече бяха във фонотеката, са запазени."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "No Channels"
 msgid "Not scanned"
-msgstr "Няма канали"
+msgstr "Несканирани"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "We Found {count} Song"
-#| msgid_plural "We Found {count} Songs"
+#, rust-format
 msgid "And {count} more"
 msgid_plural "And {count} more"
-msgstr[0] "Намерихме {count} песен"
-msgstr[1] "Намерихме {count} песни"
+msgstr[0] "И още {count}"
+msgstr[1] "И още {count}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -2945,34 +2911,31 @@ msgstr "Прегледани"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Updated"
-msgstr ""
+msgstr "Обновени"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "Пропуснати"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid ""
-#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
-#| "and never deletes media files."
 msgid ""
 "You can close this window and keep using the player: the scan goes on. Scan "
 "Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
 "imports and never deletes media files."
 msgstr ""
-"Можете да продължите да използвате плейъра. Отменянето запазва по-ранните "
-"потвърдени внасяния и никога не изтрива медийни файлове."
+"Можете да затворите този прозорец и да продължите да използвате плейъра: "
+"сканирането не спира. „Сканиране сега“ в „Музикални папки“ отваря прозореца "
+"отново. При отказ вече внесеното остава, а медийните файлове никога не се "
+"изтриват."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "Отмяна на сканирането"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "{current} of {total}"
+#, rust-format
 msgid "{done} of {total}"
-msgstr "{current} от {total}"
+msgstr "{done} от {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -2996,10 +2959,8 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "Поискана е отмяна. Завършва се текущата безопасна стъпка…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "Looking for TVs…"
 msgid "Looking for songs…"
-msgstr "Търсене на телевизори…"
+msgstr "Търсене на песни…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
@@ -3064,21 +3025,23 @@ msgstr "Продължете, за да проверите следващата 
 #, rust-format
 msgid "{count} record checked"
 msgid_plural "{count} records checked"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} проверен запис"
+msgstr[1] "{count} проверени записа"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #, rust-format
 msgid "{count} record needs review"
 msgid_plural "{count} records need review"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} запис се нуждае от преглед"
+msgstr[1] "{count} записа се нуждаят от преглед"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
 "The playback queue has changes that are not saved yet, so nothing was "
 "removed. Try again once they are saved."
 msgstr ""
+"В опашката за изпълнение има още незапазени промени, затова нищо не е "
+"премахнато. Опитайте отново, след като се запазят."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
@@ -3101,8 +3064,8 @@ msgstr ""
 #, rust-format
 msgid "{count} selected song is in the playback queue."
 msgid_plural "{count} selected songs are in the playback queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} избрана песен е в опашката за изпълнение."
+msgstr[1] "{count} избрани песни са в опашката за изпълнение."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -3135,10 +3098,8 @@ msgstr ""
 "Отдалечено или неподдържано местоположение — не може да се премахне оттук"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#, fuzzy
-#| msgid "Sleep timer: playback paused"
 msgid "In the playback queue"
-msgstr "Таймер за заспиване: изпълнението е на пауза"
+msgstr "В опашката за изпълнение"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -3386,7 +3347,7 @@ msgstr "Пускане / Пауза"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
-msgstr ""
+msgstr "Показване на ТВ"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3410,7 +3371,7 @@ msgstr "Долна лента"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Cut Video"
-msgstr ""
+msgstr "Рязане на видеото"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -3419,23 +3380,24 @@ msgstr "Бутони"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Names"
-msgstr ""
+msgstr "Имена на бутоните"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Where the window is too narrow for every name, only the icons show"
 msgstr ""
+"Ако прозорецът е твърде тесен за всички имена, се показват само иконите"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Under the Icon"
-msgstr ""
+msgstr "Под иконата"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Beside the Icon"
-msgstr ""
+msgstr "До иконата"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Icons Only"
-msgstr ""
+msgstr "Само икони"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -3451,19 +3413,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
-msgstr ""
+msgstr "Контроли върху видеото"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Style"
-msgstr ""
+msgstr "Вид на контролите"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Floating"
-msgstr ""
+msgstr "Плаващи"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Full-Width Bars"
-msgstr ""
+msgstr "Ленти по цялата ширина"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -3728,7 +3690,7 @@ msgstr[1] "{} канала"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Favorites"
-msgstr ""
+msgstr "Любими"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -3752,28 +3714,20 @@ msgid "Search channels"
 msgstr "Търсене на канали"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Some provider passwords are kept only until the player closes because "
-#| "your keyring could not be reached. Unlock your keyring, then reload the "
-#| "channels."
 msgid ""
 "Some provider passwords are still in a plain text file. Unlock your keyring, "
 "then reload the channels."
 msgstr ""
-"Някои пароли на доставчици се пазят само докато плейърът е отворен, защото "
-"ключодържателят не беше достъпен. Отключете ключодържателя и след това "
-"презаредете каналите."
+"Някои пароли на доставчици все още са в обикновен текстов файл. Отключете "
+"ключодържателя си, след което презаредете каналите."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "Показват се кеширани канали — обновяване…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid "Reloading channels…"
 msgid "Opening the channel…"
-msgstr "Презареждане на каналите…"
+msgstr "Отваряне на канала…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3781,6 +3735,9 @@ msgid ""
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
 "player."
 msgstr ""
+"Списъкът ви с доставчици не можа да се прочете и доставчиците, които "
+"добавите сега, няма да се запазят. Поправете или изтрийте файла iptv-"
+"providers.toml, след което рестартирайте плейъра."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -3801,17 +3758,11 @@ msgstr "Показват се първите {} канала; списъкът �
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
-msgstr ""
+msgstr "Каналите по-долу са от по-стар списък."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid "Could not reach the provider. Check the address and your connection."
-msgstr ""
-"Доставчикът не може да бъде достигнат. Проверете адреса и връзката си; "
-"запазеният списък остава на екрана."
+msgstr "Няма връзка с доставчика. Проверете адреса и връзката си."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3909,6 +3860,8 @@ msgid ""
 "The server address holds a username and password, saved in a plain text "
 "file. This program cannot keep them in your keyring."
 msgstr ""
+"Адресът на сървъра съдържа потребителско име и парола, записани в обикновен "
+"текстов файл. Тази програма не може да ги пази в ключодържателя ви."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -3922,13 +3875,15 @@ msgstr "Премахване"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
-msgstr ""
+msgstr "Да се премахне ли „{provider}“?"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "Its address and saved password are deleted too. To use it again, you will "
 "need to type them."
 msgstr ""
+"Адресът и запазената парола също ще бъдат изтрити. За да го използвате "
+"отново, ще трябва да ги въведете пак."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
@@ -3943,6 +3898,8 @@ msgid ""
 "Your keyring cannot hold an address or password this long, so nothing was "
 "saved."
 msgstr ""
+"Ключодържателят ви не може да побере толкова дълъг адрес или парола, затова "
+"нищо не е запазено."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -4025,26 +3982,28 @@ msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
 msgstr ""
+"В адреса все още стои *** на мястото на потребителското име и паролата. "
+"Въведете целия адрес отново."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a name for this provider."
-msgstr ""
+msgstr "Въведете име за този доставчик."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#, fuzzy
-#| msgid "Try other words in the filter."
 msgid "Type the path of the M3U file."
-msgstr "Опитайте с други думи във филтъра."
+msgstr "Въведете пътя до файла M3U."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
-msgstr ""
+msgstr "Въведете пълен уеб адрес, който започва с http:// или https://."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
 msgstr ""
+"Тази програма не може да пази потребителско име и парола, записани в адреса "
+"на сървъра. Махнете ги и след това запазете."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -4324,10 +4283,8 @@ msgid "The screenshot was not saved: {error}"
 msgstr "Снимката на екрана не беше запазена: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to go to a time in it"
-msgstr "Отворете видео, за да направите снимка на екрана"
+msgstr "Отворете видео, за да отидете до определено време в него"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -4615,16 +4572,13 @@ msgid "mpv Options"
 msgstr "Опции на mpv"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#, fuzzy
-#| msgid ""
-#| "Extra key=value options, separated by commas. They take effect after "
-#| "reopening the player."
 msgid ""
 "Extra key=value options, separated by commas. Put a value that has a comma "
 "between quotes. They take effect after reopening the player."
 msgstr ""
-"Допълнителни опции key=value, разделени със запетаи. Влизат в сила след "
-"повторно отваряне на плейъра."
+"Допълнителни опции във вида ключ=стойност, разделени със запетаи. Поставете "
+"в кавички стойност, в която има запетая. Влизат в сила след повторно "
+"отваряне на плейъра."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -4980,10 +4934,8 @@ msgstr ""
 "със стрелки"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-#| msgid "Open Subtitles Next to the Video"
 msgid "No subtitles are shown on this video"
-msgstr "Отваряне на субтитри до видеото"
+msgstr "В това видео не се показват субтитри"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
@@ -5015,7 +4967,7 @@ msgstr "Повтаряне на последната реплика сега"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "No line was found close to this point"
-msgstr ""
+msgstr "Не е намерена реплика близо до това място"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -5307,11 +5259,8 @@ msgstr ""
 "филтрирате по подпапка."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No videos in this folder"
-msgstr "Няма музика в {count} папка"
+msgstr "Няма видеа в тази папка"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -5447,7 +5396,7 @@ msgstr "свършва в {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Nothing here matches the search"
-msgstr ""
+msgstr "Нищо тук не съответства на търсенето"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -5458,10 +5407,8 @@ msgid "Scanning…"
 msgstr "Сканиране…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-#, fuzzy
-#| msgid "Pictures folder"
 msgid "Parent folder"
-msgstr "Папка „Снимки“"
+msgstr "По-горна папка"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5565,22 +5512,17 @@ msgid "Open Recent"
 msgstr "Отваряне на скорошен"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Background Transparency"
 msgid "Background noise reduced"
-msgstr "Прозрачност на фона"
+msgstr "Фоновият шум е намален"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Even Volume"
 msgid "Even volume"
 msgstr "Равномерна сила на звука"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy, rust-format
-#| msgid "Zoom {percent}%"
+#, rust-format
 msgid "Volume at {percent}%"
-msgstr "Мащаб {percent}%"
+msgstr "Сила на звука {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5643,10 +5585,8 @@ msgid "by hand"
 msgstr "ръчно"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Smooth Gradients"
 msgid "Smooth Gradients off"
-msgstr "Плавни преходи"
+msgstr "Плавните преходи са изключени"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -5718,62 +5658,62 @@ msgstr "ТВ канали (IPTV)…"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
-msgstr ""
+msgstr "Начало на част {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "End of part {number}"
-msgstr ""
+msgstr "Край на част {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Open in the Editor"
-msgstr ""
+msgstr "Отваряне в редактора"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
-msgstr ""
+msgstr "Запазване… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Save New Video…"
-msgstr ""
+msgstr "Запазване на ново видео…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
+msgstr "Цялото видео"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
-msgstr ""
+msgstr "Запазване на ново видео"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
-msgstr ""
+msgstr "Без промени"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Only cut, with the original picture and sound"
-msgstr ""
+msgstr "Само изрязано, с оригиналната картина и звук"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "With the Player's Adjustments"
-msgstr ""
+msgstr "С корекциите от плейъра"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "As you see and hear it now"
-msgstr ""
+msgstr "Както го виждате и чувате сега"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "What changes in the new video"
-msgstr ""
+msgstr "Какво се променя в новото видео"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Cut only at key frames"
-msgstr ""
+msgstr "Рязане само при ключови кадри"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "In the folder {folder}. The original does not change."
-msgstr ""
+msgstr "В папката {folder}. Оригиналът не се променя."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5782,15 +5722,15 @@ msgstr "Продължаване във Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
-msgstr ""
+msgstr "Big Video Converter се отваря с готовите части."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
-msgstr ""
+msgid "The whole file has to be made again"
+msgstr "Този файл трябва да се направи наново целият"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video has to be made again with your changes"
-msgstr ""
+msgstr "Видеото трябва да се направи наново с вашите промени"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5799,60 +5739,64 @@ msgstr "Инсталирайте Big Video Converter, за да запазите
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
-msgstr ""
+msgstr "Видеото се прави наново с вашите промени"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "It takes longer than a copy."
-msgstr ""
+msgstr "Отнема повече време от копирането."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
-msgstr ""
+msgstr "Проверка на видеото…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video cannot be cut"
-msgstr ""
+msgstr "Видеото не може да се изреже"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
-msgstr ""
+msgstr "Няма да са в новия файл: {names}."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
 msgstr ""
+"Нищо не се прави наново, но срезовете се изместват и може да остане малко от "
+"махнатото."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving {name}"
-msgstr ""
+msgstr "Запазване на {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
+msgstr "{name}, в папката {folder}. Оригиналът не е променен."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Saving"
-msgstr ""
+msgstr "Запазване"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "You can close this and go back to watching: it goes on saving."
 msgstr ""
+"Можете да затворите този прозорец и да се върнете към гледането: запазването "
+"продължава."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
-msgstr ""
+msgstr "Новото видео не е запазено"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
-msgstr ""
+msgstr "Новото видео е готово"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
+msgstr "Отваряне на видеото"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -5869,109 +5813,110 @@ msgstr "Картина"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "An exact copy, ready in a moment"
-msgstr ""
+msgstr "Точно копие, готово след миг"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Nothing is made again: picture and sound are the original's."
-msgstr ""
+msgstr "Нищо не се прави наново: картината и звукът са от оригинала."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, but takes longer"
-msgstr ""
+msgstr "Пази оригиналното качество, но отнема повече време"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{length} of the picture has to be made again; the rest is copied."
 msgstr ""
+"{length} от картината трябва да се направи наново; останалото се копира."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Only an instant beside each cut is made again; the rest is copied."
-msgstr ""
+msgstr "Наново се прави само миг около всеки срез; останалото се копира."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, ready in a moment"
-msgstr ""
+msgstr "Пази оригиналното качество, готово след миг"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its picture does not let its parts be copied."
-msgstr ""
+msgstr "Форматът на картината не позволява да се копират отделни части."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its sound does not let its parts be copied."
-msgstr ""
+msgstr "Форматът на звука не позволява да се копират отделни части."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
-msgstr ""
+msgstr "Картината е презредова, както в старите телевизионни записи."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is Dolby Vision, which a cut would lose."
-msgstr ""
+msgstr "Картината е в Dolby Vision, който би се загубил при рязане."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture has no safe place to be cut at."
-msgstr ""
+msgstr "В картината няма място, където може безопасно да се среже."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "subtitles"
-msgstr ""
+msgstr "субтитри"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "chapters"
-msgstr ""
+msgstr "глави"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "attached files"
-msgstr ""
+msgstr "прикачени файлове"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Part {number}: {changes}"
-msgstr ""
+msgstr "Част {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Piece {number}: {changes}"
-msgstr ""
+msgstr "Парче {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "begins {seconds} s earlier"
-msgstr ""
+msgstr "започва {seconds} с по-рано"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "ends {seconds} s later"
-msgstr ""
+msgstr "свършва {seconds} с по-късно"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{name} (cut)"
-msgstr ""
+msgstr "{name} (изрязано)"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Type a name"
-msgstr ""
+msgstr "Въведете име"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot start with a dot"
-msgstr ""
+msgstr "Името не може да започва с точка"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot have a slash"
-msgstr ""
+msgstr "Името не може да съдържа наклонена черта"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name is too long"
-msgstr ""
+msgstr "Името е твърде дълго"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
-msgstr ""
+msgstr "Отворете видео файл от този компютър, за да го изрежете"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "This video has no length to cut"
-msgstr ""
+msgstr "Това видео няма продължителност, която да се реже"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -5981,140 +5926,140 @@ msgstr "Видеото се смени преди запазването; нищ
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #, rust-format
 msgid "New video ready: {name}"
-msgstr ""
+msgstr "Новото видео е готово: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr ""
+msgstr "Плъзгайте увеличените кадри, докато срезът застане на цветната линия"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Up to Here"
-msgstr ""
+msgstr "Дотук"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
-msgstr ""
+msgstr "Маркиране оттук"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
-msgstr ""
+msgstr "Маркиране от {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Too short for a part: go further ahead, then use Up to Here"
-msgstr ""
+msgstr "Твърде кратко за част: отидете по-напред и натиснете „Дотук“"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
-msgstr ""
+msgstr "Гледайте или щракнете по-напред, след което натиснете „Дотук“"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that stays begins"
-msgstr ""
+msgstr "Отидете там, където започва частта, която остава"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that leaves begins"
-msgstr ""
+msgstr "Отидете там, където започва частта, която се маха"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
-msgstr ""
+msgstr "След това натиснете „Маркиране оттук“"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Nothing would be left"
-msgstr ""
+msgstr "Няма да остане нищо"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked parts take the whole video"
-msgstr ""
+msgstr "Маркираните части заемат цялото видео"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
-msgstr ""
+msgstr "Новото видео ще е дълго {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked part"
-msgstr ""
+msgstr "Само маркираната част"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Only the {count} part, one after the other"
 msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Само {count} част, една след друга"
+msgstr[1] "Само {count} части, една след друга"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Everything but the marked part"
-msgstr ""
+msgstr "Всичко без маркираната част"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Everything but the {count} part"
 msgid_plural "Everything but the {count} parts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Всичко без {count} част"
+msgstr[1] "Всичко без {count} части"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Part {number}"
-msgstr ""
+msgstr "Част {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Play part {number}"
-msgstr ""
+msgstr "Изпълнение на част {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Unmark part {number}"
-msgstr ""
+msgstr "Премахване на маркировката на част {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr ""
+msgstr "Изпълнение оттук"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr ""
+msgstr "Изпълнение дотук"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "{time} of {length}"
-msgstr ""
+msgstr "{time} от {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Joint {number} of {count} in {seconds} s"
-msgstr ""
+msgstr "Снадка {number} от {count} след {seconds} с"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "No more joints ahead"
-msgstr ""
+msgstr "Няма повече снадки напред"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked part"
-msgstr ""
+msgstr "Маркираната част"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
-msgstr ""
+msgstr "Остава"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Leaves"
-msgstr ""
+msgstr "Маха се"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
-msgstr ""
+msgstr "Гледане на резултата"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Back"
-msgstr ""
+msgstr "Един кадър назад"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
-msgstr ""
+msgstr "Един кадър напред"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -6123,55 +6068,55 @@ msgstr "Отказ"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Adjust Ends"
-msgstr ""
+msgstr "Нагласяване на краищата"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "End of the part to adjust"
-msgstr ""
+msgstr "Край на частта за нагласяване"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
-msgstr ""
+msgstr "Време на този край"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 s"
-msgstr ""
+msgstr "−1 с"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Back"
-msgstr ""
+msgstr "Една секунда назад"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 frame"
-msgstr ""
+msgstr "−1 кадър"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 frame"
-msgstr ""
+msgstr "+1 кадър"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 s"
-msgstr ""
+msgstr "+1 с"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Ahead"
-msgstr ""
+msgstr "Една секунда напред"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
-msgstr ""
+msgstr "Показване на резултата"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stop"
-msgstr ""
+msgstr "Спиране"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Previous Joint"
-msgstr ""
+msgstr "Предишна снадка"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Next Joint"
-msgstr ""
+msgstr "Следваща снадка"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"
@@ -6222,10 +6167,8 @@ msgid "Use This Quality"
 msgstr "Използване на това качество"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to see its details"
-msgstr "Отворете видео, за да направите снимка на екрана"
+msgstr "Отворете видео, за да видите подробности за него"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -6283,6 +6226,10 @@ msgid ""
 "kept. Compatibility Mode, Audio Output and the custom mpv options take "
 "effect after reopening the player."
 msgstr ""
+"Настройките и външният вид се връщат към стандартните. Папките на "
+"фонотеката, клавишните комбинации, силата на звука, разбъркването и нивата "
+"на гласа и еквалайзера се запазват. „Режим за съвместимост“, „Аудио изход“ и "
+"собствените опции на mpv влизат в сила след повторно отваряне на плейъра."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -6542,16 +6489,12 @@ msgid "Sound only"
 msgstr "Само звук"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Undo every change to the picture and sound"
 msgid "Changes to the picture:"
-msgstr "Отмяна на всяка промяна в картината и звука"
+msgstr "Промени в картината:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Analysis of the sound"
 msgid "Changes to the sound:"
-msgstr "Анализ на звука"
+msgstr "Промени в звука:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
@@ -6562,20 +6505,14 @@ msgid "Continue in Audio Converter"
 msgstr "Продължаване в Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid ""
-#| "Big Audio Converter opens with the sound to save. Converting there saves "
-#| "a new file and keeps the original, unless you turned on deleting "
-#| "originals in it. You can close it: the player keeps playing."
 msgid ""
 "Big Audio Converter opens with the sound to save. Converting there keeps the "
 "original file, unless you turned on deleting originals in it. You can close "
 "it: the player keeps playing."
 msgstr ""
-"Big Audio Converter се отваря със звука за запазване. Преобразуването там "
-"запазва нов файл и оставя оригинала, освен ако не сте включили изтриването "
-"на оригиналите в него. Можете да го затворите: плейърът продължава да "
-"възпроизвежда."
+"Big Audio Converter се отваря със звука за запазване. Конвертирането там "
+"запазва оригиналния файл, освен ако не сте включили в него изтриването на "
+"оригиналите. Можете да го затворите: плейърът продължава да работи."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -6594,7 +6531,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
-msgstr ""
+msgstr "Видеото се прави наново с вашите промени: отнема повече време."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -6613,10 +6550,8 @@ msgid "Whole video"
 msgstr "Цялото видео"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy
-#| msgid "Picture adjusted"
 msgid "Picture stabilized"
-msgstr "Картината е настроена"
+msgstr "Картината е стабилизирана"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6646,9 +6581,7 @@ msgstr[0] "Ново видео: {length}, съединени изрязвани�
 msgstr[1] "Ново видео: {length}, съединени изрязвания: {count}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy, rust-format
-#| msgid "Sound only: {length}, {count} cut joined"
-#| msgid_plural "Sound only: {length}, {count} cuts joined"
+#, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
 msgstr[0] "Само звук: {length}, съединени изрязвания: {count}"
@@ -6705,7 +6638,7 @@ msgstr "Запазва се с видеото"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no sound, so there are no silences to find."
-msgstr ""
+msgstr "Това видео няма звук, затова няма паузи за намиране."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
@@ -6841,19 +6774,15 @@ msgstr "Няма скорошни файлове"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Could not remove the file from the recent ones. Try again."
-msgstr ""
+msgstr "Файлът не можа да бъде премахнат от скорошните. Опитайте отново."
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Remove from Queue"
 msgid "Remove From Recent"
-msgstr "Премахване от опашката"
+msgstr "Премахване от скорошните"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Not found"
 msgid "File not found"
-msgstr "Не е намерено"
+msgstr "Файлът не е намерен"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -6868,6 +6797,8 @@ msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
 msgstr ""
+"Този адрес или диск не можа да се отвори. Проверете дали е достъпен, след "
+"което опитайте отново."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6896,13 +6827,11 @@ msgstr[1] ""
 "{} файла не можаха да бъдат възстановени. Възстановете ги от кошчето."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, fuzzy, rust-format
-#| msgid "Could not move {failed} of {total} file"
-#| msgid_plural "Could not move {failed} of {total} files"
+#, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
-msgstr[0] "Неуспешно преместване на {failed} от {total} файл"
-msgstr[1] "Неуспешно преместване на {failed} от {total} файла"
+msgstr[0] "{failed} от {total} файл не можа да се премести в кошчето"
+msgstr[1] "{failed} от {total} файла не можаха да се преместят в кошчето"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
@@ -6913,31 +6842,39 @@ msgstr[1] "{} файла са преместени в кошчето"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
-msgstr ""
+msgstr "В това, което отворихте, няма нищо за изпълнение"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
+"Механизмът за изпълнение не можа да стартира. Проверете „Опции на mpv“ в "
+"„Настройки“ → „Допълнителни“, след което отворете плейъра отново."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
 msgstr ""
+"Видеото не можа да стартира. Задайте „Автоматично“ за „Режим за "
+"съвместимост“ в „Настройки“ или проверете дали mpv е инсталиран."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
+"Областта на видеото е твърде голяма за режима за съвместимост. Намалете "
+"прозореца или задайте „Автоматично“ за „Режим за съвместимост“ в „Настройки“."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."
 msgstr ""
+"Кадърът от видеото не можа да се покаже. Задайте „Автоматично“ за „Режим за "
+"съвместимост“ в „Настройки“."
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -6976,6 +6913,7 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
+"Възможно е част от оригинала да не е прочетена, затова оригиналът е запазен."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -7007,6 +6945,7 @@ msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
 msgstr ""
+"Конвертираният файл няма главите на оригинала, затова оригиналът е запазен."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7051,11 +6990,11 @@ msgstr "Този изходен профил не запазва обложки.
 #: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "These tags are not in the converted file: {tags}."
-msgstr ""
+msgstr "Тези етикети ги няма в конвертирания файл: {tags}."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
-msgstr ""
+msgstr "Главите ги няма в конвертирания файл."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7139,6 +7078,8 @@ msgstr "Избран аудиоефект е недостъпен в тази и
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
 msgstr ""
+"Файлът не можа да бъде обработен. Проверете него и избраните изходни "
+"настройки."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -7201,7 +7142,7 @@ msgstr "Този файл няма поддържана аудиописта."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Folders cannot be added. Add the files inside them."
-msgstr ""
+msgstr "Не могат да се добавят папки. Добавете файловете в тях."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -7261,15 +7202,15 @@ msgstr "Оригиналът е променен след конвертиран
 #: crates/foundation/big-media-convert/src/pauses.rs
 #, rust-format
 msgid "Update the {package} package and try again."
-msgstr ""
+msgstr "Обновете пакета {package} и опитайте отново."
 
 #: crates/foundation/big-media-convert/src/pauses.rs
 msgid "The sound of this file could not be analyzed."
-msgstr ""
+msgstr "Звукът на този файл не можа да бъде анализиран."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
-msgstr ""
+msgstr "Програма, нужна за това конвертиране, не можа да се стартира."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
@@ -7279,6 +7220,8 @@ msgstr "FFmpeg не е инсталиран. Инсталирайте пакет
 msgid ""
 "The conversion stopped advancing. Check that the files can still be read."
 msgstr ""
+"Конвертирането спря да напредва. Проверете дали файловете все още могат да "
+"се четат."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
@@ -7293,6 +7236,8 @@ msgid ""
 "The parts of this video could not be joined without converting it. Convert "
 "the whole video instead."
 msgstr ""
+"Частите на това видео не можаха да се обединят без конвертиране. Вместо това "
+"конвертирайте цялото видео."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
@@ -7450,10 +7395,8 @@ msgid "Could not reach BigNetScreen"
 msgstr "BigNetScreen не можа да бъде достигнат"
 
 #: crates/media-runtime/src/cast/tv.rs
-#, fuzzy
-#| msgid "This TV cannot play this file."
 msgid "A TV cannot play this kind of stream."
-msgstr "Този телевизор не може да изпълни този файл."
+msgstr "Телевизорът не може да изпълни такъв вид поток."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
@@ -7465,7 +7408,7 @@ msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen stopped answering. Choose the TV again."
-msgstr ""
+msgstr "BigNetScreen спря да отговаря. Изберете телевизора отново."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -7628,6 +7571,8 @@ msgid ""
 "This version of Big Audio Converter does not join the cuts by itself. Choose "
 "there to join the segments, or update it."
 msgstr ""
+"Тази версия на Big Audio Converter не обединява отрязъците сама. Изберете в "
+"нея обединяване на отрязъците или я обновете."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -7656,18 +7601,17 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "Заредени са само първите {} записа от списъка за изпълнение."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, fuzzy, rust-format
-#| msgid "{} entry was skipped because it is not a supported stream or file."
-#| msgid_plural ""
-#| "{} entries were skipped because they are not supported streams or files."
+#, rust-format
 msgid ""
 "{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
 "{} entries were skipped: their files were not found or their formats are not "
 "supported."
-msgstr[0] "{} запис е пропуснат, защото не е поддържан поток или файл."
+msgstr[0] ""
+"{} запис е пропуснат: файлът му не е намерен или форматът му не се поддържа."
 msgstr[1] ""
-"{} записа са пропуснати, защото не са поддържани потоци или файлове."
+"{} записа са пропуснати: файловете им не са намерени или форматите им не се "
+"поддържат."
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -7738,6 +7682,9 @@ msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
 "in Music Folders and review again to forget its songs"
 msgstr ""
+"Музикалната ѝ папка не е свързана; свържете диска отново или премахнете "
+"папката в „Музикални папки“ и направете нов преглед, за да изчезнат песните "
+"ѝ от фонотеката"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -7785,12 +7732,17 @@ msgid ""
 "settings and saves no changes. Correct or remove the file, then open the "
 "player again."
 msgstr ""
+"Файлът с настройки {path} не можа да се прочете, затова плейърът използва "
+"стандартните настройки и не запазва промени. Поправете или премахнете файла, "
+"след което отворете плейъра отново."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr ""
+"Все още се изтеглят епизоди и плейърът ги изчаква да приключат. При отмяна "
+"незавършените файлове се изтриват."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -7805,10 +7757,8 @@ msgid "Finishing Pending Work"
 msgstr "Приключване на чакащата работа"
 
 #: crates/media-runtime/src/settings/saving.rs
-#, fuzzy
-#| msgid "Cancel download"
 msgid "Cancel Downloads"
-msgstr "Отмяна на изтеглянето"
+msgstr "Отмяна на изтеглянията"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Keep Open"
@@ -7851,7 +7801,7 @@ msgstr "Връщане към стандартното"
 #: crates/media-runtime/src/shortcut_capture.rs
 #, rust-format
 msgid "“{owner}” already uses this shortcut."
-msgstr ""
+msgstr "„{owner}“ вече използва тази клавишна комбинация."
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
@@ -7885,35 +7835,33 @@ msgstr "Стартиране на таймера"
 #, rust-format
 msgid "The computer will suspend in {seconds} second"
 msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Компютърът ще бъде приспан след {seconds} секунда"
+msgstr[1] "Компютърът ще бъде приспан след {seconds} секунди"
 
 #: crates/media-runtime/src/sleep_timer.rs
 #, rust-format
 msgid "The computer will shut down in {seconds} second"
 msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Компютърът ще се изключи след {seconds} секунда"
+msgstr[1] "Компютърът ще се изключи след {seconds} секунди"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "Таймер за заспиване: приспиване на компютъра"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not suspend the computer: {error}"
-msgstr "Преобразувателят не можа да бъде стартиран"
+msgstr "Компютърът не можа да бъде приспан: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "Таймер за заспиване: изключване"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not shut down the computer: {error}"
-msgstr "Преобразувателят не можа да бъде стартиран"
+msgstr "Компютърът не можа да бъде изключен: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -7981,12 +7929,16 @@ msgid ""
 "This file was not found. It may have been moved, renamed or deleted, or its "
 "drive may be disconnected."
 msgstr ""
+"Този файл не е намерен. Може да е преместен, преименуван или изтрит, или "
+"дискът му да не е свързан."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid ""
 "The format of this file could not be read. It may be damaged, or you may not "
 "have permission to open it."
 msgstr ""
+"Форматът на този файл не можа да се прочете. Файлът може да е повреден или "
+"да нямате права да го отворите."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
@@ -8223,49 +8175,36 @@ msgid "Use current playback position"
 msgstr "Използване на текущата позиция на изпълнение"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid "The server did not answer. Check your connection, then try again."
 msgstr ""
-"Подкастът не можа да бъде зареден. Проверете връзката си и опитайте отново."
+"Сървърът не отговори. Проверете връзката си, след което опитайте отново."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The TV's track is no longer in the queue."
 msgid "This file is no longer on the server."
-msgstr "Песента на телевизора вече не е в опашката."
+msgstr "Този файл вече не е на сървъра."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 #, rust-format
 msgid "The server refused the download ({})."
-msgstr ""
+msgstr "Сървърът отказа изтеглянето ({})."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The connection was lost before the download ended. Try again."
-msgstr ""
+msgstr "Връзката прекъсна, преди изтеглянето да приключи. Опитайте отново."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The provider sent no channels."
 msgid "The server sent an empty file."
-msgstr "Доставчикът не изпрати канали."
+msgstr "Сървърът изпрати празен файл."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A file with this name is already in the folder."
-msgstr "Файл с това име вече съществува"
+msgstr "В папката вече има файл с това име."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The episodes could not be saved in this folder. Check its permissions and "
-#| "try again."
 msgid "The file could not be saved in this folder. Check its permissions."
 msgstr ""
-"Епизодите не можаха да бъдат запазени в тази папка. Проверете правата ѝ и "
-"опитайте отново."
+"Файлът не можа да бъде запазен в тази папка. Проверете правата за достъп до "
+"нея."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -8314,25 +8253,19 @@ msgstr "Не е намерен текст на песента"
 #: crates/ui/media/big-player-ui/src/media_list.rs
 msgid ""
 "This folder is not there any more. If it is on a drive, connect the drive."
-msgstr ""
+msgstr "Тази папка вече не е там. Ако е на външен диск, свържете го."
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
-#, fuzzy
-#| msgid "“{folder}” could not be read in full. Check its permissions."
 msgid "This folder could not be opened. Check its permissions."
-msgstr "„{folder}“ не можа да се прочете изцяло. Проверете правата за достъп."
+msgstr "Тази папка не можа да се отвори. Проверете правата за достъп до нея."
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "Повторение"
+msgstr "Повтаряне на всички"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat One"
-msgstr "Повторение"
+msgstr "Повтаряне на една"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -8359,30 +8292,26 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "Абонаментите за подкасти не са достъпни"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "No Podcasts"
 msgid "No Podcasts Found"
-msgstr "Няма подкасти"
+msgstr "Няма намерени подкасти"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "No podcast matches “{}”. Check the spelling or try another name."
 msgstr ""
+"Няма подкаст, който да съответства на „{}“. Проверете изписването или "
+"опитайте с друго име."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "Search podcasts"
 msgid "Could Not Search Podcasts"
-msgstr "Търсене на подкасти"
+msgstr "Търсенето на подкасти не успя"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The podcast directory did not answer. Check your connection, then try again."
 msgstr ""
-"Подкастът не можа да бъде зареден. Проверете връзката си и опитайте отново."
+"Указателят с подкасти не отговори. Проверете връзката си, след което "
+"опитайте отново."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -8445,15 +8374,15 @@ msgstr "URL на RSS потока"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "This address did not answer"
-msgstr ""
+msgstr "Този адрес не отговори"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "The podcast at this address is too large"
-msgstr ""
+msgstr "Подкастът на този адрес е твърде голям"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "There is no podcast at this address"
-msgstr ""
+msgstr "На този адрес няма подкаст"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
@@ -8597,31 +8526,27 @@ msgid ""
 "No station in the directory matches “{}”. Check the spelling or try another "
 "name."
 msgstr ""
+"Няма станция в указателя, която да съответства на „{}“. Проверете "
+"изписването или опитайте с друго име."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "The station directory has no station of this genre."
-msgstr ""
+msgstr "В указателя на станциите няма станция от този жанр."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No episodes found"
 msgid "No Stations Found"
-msgstr "Не са намерени епизоди"
+msgstr "Няма намерени станции"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No radio stations"
 msgid "Could Not Load Stations"
-msgstr "Няма радиостанции"
+msgstr "Станциите не можаха да се заредят"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The station directory did not answer. Check your connection, then try again."
 msgstr ""
-"Подкастът не можа да бъде зареден. Проверете връзката си и опитайте отново."
+"Указателят на станциите не отговори. Проверете връзката си, след което "
+"опитайте отново."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -8757,7 +8682,7 @@ msgstr "Премахване на това изрязване"
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Big Audio Converter"
-msgstr ""
+msgstr "Big Audio Converter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Audio Converter"
@@ -8765,11 +8690,11 @@ msgstr "Аудиоконвертор"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Convert audio, remove pauses and join recordings"
-msgstr ""
+msgstr "Конвертиране на аудио, премахване на паузи и обединяване на записи"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
-msgstr ""
+msgstr "аудио;видео;звук;конвертор;конвертиране;audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
@@ -8846,7 +8771,7 @@ msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio and export selected segments"
-msgstr ""
+msgstr "Конвертиране на аудио и експорт на избрани отрязъци"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8854,6 +8779,10 @@ msgid ""
 "an audio track from a video. Preview effects and mark segments to keep or "
 "remove on the waveform, or enter their times with the keyboard."
 msgstr ""
+"Конвертирайте аудио от компютъра в MP3, M4A, Opus, FLAC, WAV или Ogg Vorbis "
+"или извлечете аудиописта от видео. Чуйте ефектите предварително и маркирайте "
+"във вълновата форма отрязъците, които да останат или да се махнат, или "
+"въведете времената им от клавиатурата."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8863,16 +8792,24 @@ msgid ""
 "DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
 "the destination supports them."
 msgstr ""
+"Премахването на паузите маркира речта между тях, така че те не влизат в "
+"запазения файл. Запазването на оригиналния формат избягва прекодирането, "
+"като точността на срезовете зависи от кодека и контейнера. Незадължителното "
+"намаляване на шума в речта използва DeepFilterNet3 или вградения DPDFNet-2. "
+"Етикетите и обложката се запазват, когато крайният формат ги поддържа."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr ""
+"Опашка, настройки за конвертиране и вълновата форма с маркирани отрязъци"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
 "Remove pauses from speech, keep segments per file across the queue, and "
 "remember the equalizer."
 msgstr ""
+"Премахва паузите от речта, пази отрязъците на всеки файл в опашката и помни "
+"еквалайзера."
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""

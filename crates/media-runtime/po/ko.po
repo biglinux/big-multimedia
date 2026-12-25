@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -174,10 +174,8 @@ msgstr ""
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr "다시 확인"
+msgstr "다시 시도"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Open a file to find its pauses"
@@ -205,7 +203,7 @@ msgstr "공백 찾는 중: {percent}%"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
+msgstr "말소리를 찾을 수 없습니다. 바뀌는 것이 없습니다."
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
@@ -235,11 +233,13 @@ msgstr[0] "공백 {count}개 · {duration} 단축"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
-msgstr ""
+msgstr "볼륨(퍼센트)"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Above 100% the sound can distort. Standard Volume avoids it."
 msgstr ""
+"100%를 넘으면 소리가 찌그러질 수 있습니다. ‘표준 음량’을 사용하면 이를 막을 "
+"수 있습니다."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -272,7 +272,7 @@ msgstr "재생하거나 일시 정지합니다. 키보드 단축키: Ctrl+Space.
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
-msgstr ""
+msgstr "재생 위치"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Reset Zoom"
@@ -368,10 +368,12 @@ msgid ""
 "Sound could not start. Check that your speakers or headphones are connected, "
 "or choose another audio output in the menu."
 msgstr ""
+"소리를 재생할 수 없습니다. 스피커나 헤드폰이 연결되어 있는지 확인하거나 메뉴"
+"에서 다른 오디오 출력을 선택하세요."
 
 #: crates/big-audio-converter/src/preview.rs
 msgid "This file could not be played."
-msgstr ""
+msgstr "이 파일을 재생할 수 없습니다."
 
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
@@ -395,7 +397,7 @@ msgstr "트랙 {number}"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Files to convert"
-msgstr ""
+msgstr "변환할 파일"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
@@ -403,7 +405,7 @@ msgstr "대기열에서 제거"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
-msgstr ""
+msgstr "이 파일 재생"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -463,6 +465,7 @@ msgid ""
 "Set when each segment starts and ends. Changes are applied only when you "
 "press Apply."
 msgstr ""
+"각 구간의 시작과 끝을 설정하세요. 변경 사항은 ‘적용’을 눌러야만 반영됩니다."
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -471,11 +474,11 @@ msgstr "위치"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
-msgstr ""
+msgstr "이동"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Add Segment"
-msgstr ""
+msgstr "구간 추가"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
@@ -520,7 +523,7 @@ msgstr "구간 {number}"
 #: crates/big-audio-converter/src/segment_editor.rs
 #, rust-format
 msgid "Segment {number} must end after it starts."
-msgstr ""
+msgstr "구간 {number}의 끝은 시작보다 뒤여야 합니다."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -842,7 +845,7 @@ msgstr "보통"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform"
-msgstr ""
+msgstr "파형"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
@@ -850,6 +853,9 @@ msgid ""
 "across it; drag its edges or body to adjust it. Click the lower half to move "
 "the playback position. Edit Segments provides numeric and keyboard controls."
 msgstr ""
+"위쪽 절반에서 구간이 시작하는 곳과 끝나는 곳을 클릭하거나 그 위를 끌어 표시하"
+"세요. 가장자리나 가운데를 끌면 조정할 수 있습니다. 아래쪽 절반을 클릭하면 재"
+"생 위치가 이동합니다. ‘구간 편집’에서는 숫자와 키보드로 조정할 수 있습니다."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -861,19 +867,19 @@ msgstr "숫자를 입력해 구간을 편집하는 기능은 계속 사용할 �
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Generating waveform…"
-msgstr ""
+msgstr "파형을 만드는 중…"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where the segment ends · Esc cancels"
-msgstr ""
+msgstr "구간이 끝나는 곳을 클릭 · Esc로 취소"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click to move the position"
-msgstr ""
+msgstr "클릭하여 위치 이동"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where a segment starts"
-msgstr ""
+msgstr "구간이 시작하는 곳을 클릭"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -944,7 +950,7 @@ msgstr "계속 변환"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
-msgstr ""
+msgstr "변환이 끝난 다음 파일을 추가하세요"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
@@ -956,7 +962,7 @@ msgstr ""
 #, rust-format
 msgid ""
 "“{name}” was already in the queue: the new segments replaced the ones it had"
-msgstr ""
+msgstr "“{name}”은(는) 이미 대기열에 있어 기존 구간을 새 구간으로 바꿨습니다"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Select Audio or Video Files"
@@ -1189,16 +1195,12 @@ msgid "Toggle Repeat"
 msgstr "반복 전환"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Up"
-msgstr "선택한 레코드 제거"
+msgstr "선택한 곡 위로 이동"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
-msgstr "선택한 레코드 제거"
+msgstr "선택한 곡 아래로 이동"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -1224,10 +1226,8 @@ msgid "Music folders and the equalizer"
 msgstr "음악 폴더와 이퀄라이저"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Shuffle, repeat and undo queue changes"
 msgid "Shuffle, repeat, move songs and undo queue changes"
-msgstr "셔플, 반복, 대기열 변경 실행 취소"
+msgstr "셔플, 반복, 곡 이동 및 대기열 변경 실행 취소"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1305,28 +1305,24 @@ msgid "Year"
 msgstr "연도"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Artist"
 msgid "Unknown Artist"
-msgstr "아티스트"
+msgstr "알 수 없는 아티스트"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Album"
-msgstr ""
+msgstr "알 수 없는 앨범"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Genre"
-msgstr ""
+msgstr "알 수 없는 장르"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Year"
-msgstr ""
+msgstr "알 수 없는 연도"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Format"
 msgid "Unknown Format"
-msgstr "형식"
+msgstr "알 수 없는 형식"
 
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
@@ -1393,6 +1389,8 @@ msgid ""
 "For songs that say how loud they are: positive values play louder and "
 "negative ones softer, in decibels"
 msgstr ""
+"음량 정보가 들어 있는 곡에 적용됩니다. 양수는 더 크게, 음수는 더 작게 재생합"
+"니다(데시벨 단위)"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
@@ -1418,17 +1416,19 @@ msgstr "중단한 위치부터 이어서 재생"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A file of 20 minutes or more continues from where it stopped"
-msgstr ""
+msgstr "20분 이상인 파일은 멈춘 곳부터 이어서 재생합니다"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr ""
+msgstr "인터넷에서 표지와 가사 찾기"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "For a song without them, sends its artist, album and title to MusicBrainz "
 "and lyrics sites"
 msgstr ""
+"표지나 가사가 없는 곡의 아티스트, 앨범, 제목을 MusicBrainz와 가사 사이트로 보"
+"냅니다"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -1648,6 +1648,8 @@ msgid ""
 "Could not open “{file}”. Check that the address can be reached, then try "
 "again."
 msgstr ""
+"“{file}”을(를) 열 수 없습니다. 주소에 연결할 수 있는지 확인한 후 다시 시도하"
+"세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -1657,13 +1659,13 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-#, fuzzy, rust-format
-#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+#, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
 msgstr ""
-"“{file}”을(를) 재생할 수 없습니다. 지원되지 않거나 손상된 파일일 수 있습니다."
+"“{file}”을(를) 재생할 수 없습니다. 파일이 이동되었거나 삭제되었거나 드라이브"
+"가 연결되어 있지 않습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -1702,6 +1704,8 @@ msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
 "main window to try again."
 msgstr ""
+"이 작업에는 음악 라이브러리가 필요하지만 라이브러리를 열 수 없습니다. 기본 창"
+"에서 ‘다시 시도’를 누르세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1755,34 +1759,30 @@ msgstr ""
 "요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy, rust-format
-#| msgid "“{folder}” could not be read in full. Check its permissions."
+#, rust-format
 msgid "“{name}” could not be deleted. Check the permissions of its folder."
 msgid_plural ""
 "{count} files could not be deleted, such as “{name}”. Check the permissions "
 "of their folders."
-msgstr[0] "“{folder}” 폴더를 모두 읽을 수 없습니다. 권한을 확인하세요."
+msgstr[0] ""
+"“{name}” 등 파일 {count}개를 삭제할 수 없습니다. 폴더의 권한을 확인하세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy
-#| msgid "The library could not be read. The queue was not changed."
 msgid "The tags could not be saved. The file was not changed."
-msgstr "라이브러리를 읽을 수 없습니다. 대기열은 변경되지 않았습니다."
+msgstr "태그를 저장할 수 없습니다. 파일은 변경되지 않았습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "You do not have permission to change files in this folder."
-msgstr ""
+msgstr "이 폴더의 파일을 변경할 권한이 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "There is no Music or home folder to save recordings in."
 msgid "There is no space left to save this file."
-msgstr "녹음을 저장할 음악 폴더나 홈 폴더가 없습니다."
+msgstr "이 파일을 저장할 공간이 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The file was not found."
-msgstr ""
+msgstr "파일을 찾을 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1860,10 +1860,8 @@ msgstr "재생 목록 폴더 가져오기"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "This folder could not be read to the end."
-msgstr "비디오 파일을 읽을 수 없습니다"
+msgstr "이 폴더를 끝까지 읽을 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1916,28 +1914,29 @@ msgstr ""
 "대로 유지되었습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No songs were found to import."
-msgstr "폴더 {count}개에 음악이 없습니다"
+msgstr "가져올 곡을 찾을 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "Playlists imported: {playlists}. Songs in them: {songs}."
-msgstr ""
+msgstr "가져온 재생 목록: {playlists}. 들어 있는 곡: {songs}."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold songs from the library, not internet "
 "addresses."
 msgstr ""
+"변경된 재생 목록이 없습니다. 재생 목록에는 인터넷 주소가 아니라 라이브러리에 "
+"있는 곡만 넣을 수 있습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
+"변경된 재생 목록이 없습니다. 재생 목록에는 라이브러리에 있는 곡만 넣을 수 있"
+"습니다. 먼저 ‘음악 폴더’에서 곡이 있는 폴더를 추가하세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -1948,12 +1947,14 @@ msgid_plural ""
 "{count} files are not in the library and were left out. Add their folders in "
 "Music Folders to include them."
 msgstr[0] ""
+"라이브러리에 없는 파일 {count}개를 제외했습니다. 포함하려면 ‘음악 폴더’에서 "
+"해당 폴더를 추가하세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} internet address was left out."
 msgid_plural "{count} internet addresses were left out."
-msgstr[0] ""
+msgstr[0] "인터넷 주소 {count}개를 제외했습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
@@ -1961,35 +1962,32 @@ msgstr ""
 "재생 목록을 변경할 수 없습니다. 이전 재생 목록은 그대로 유지되었습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The playlist could not be created."
-msgstr "재생 목록을 저장할 수 없습니다."
+msgstr "재생 목록을 만들 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "“{name}” was saved with {count} song."
 msgid_plural "“{name}” was saved with {count} songs."
-msgstr[0] ""
+msgstr[0] "“{name}”을(를) {count}곡으로 저장했습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy, rust-format
-#| msgid "This will permanently delete “{name}”."
+#, rust-format
 msgid "This song is already in “{name}”."
 msgid_plural "These songs are already in “{name}”."
-msgstr[0] "“{name}”을(를) 영구적으로 삭제합니다."
+msgstr[0] "선택한 곡이 이미 “{name}”에 있습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was added to “{name}”."
 msgid_plural "{count} songs were added to “{name}”."
-msgstr[0] ""
+msgstr[0] "“{name}”에 {count}곡을 추가했습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
-msgstr[0] ""
+msgstr[0] "{count}곡은 이미 들어 있었습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
@@ -2018,25 +2016,14 @@ msgid "Retry"
 msgstr "다시 시도"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid "The saved playback queue could not be read. It was kept."
-msgstr ""
-"재생 대기열을 저장하거나 복원할 수 없습니다. 이전에 저장된 대기열은 그대로 유"
-"지되었습니다."
+msgstr "저장된 재생 대기열을 읽을 수 없습니다. 대기열은 그대로 두었습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid ""
 "The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
-"재생 대기열을 저장하거나 복원할 수 없습니다. 이전에 저장된 대기열은 그대로 유"
-"지되었습니다."
+"재생 대기열을 저장할 수 없습니다. 이전에 저장한 대기열은 그대로 두었습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -2045,25 +2032,24 @@ msgstr "다시 저장"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid "Start a new queue?"
-msgstr ""
+msgstr "새 대기열을 시작할까요?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid ""
 "The queue saved before still cannot be read. Starting a new one deletes it "
 "and saves the songs queued now. Music files, playlists and ratings stay."
 msgstr ""
+"이전에 저장한 대기열을 여전히 읽을 수 없습니다. 새 대기열을 시작하면 이전 대"
+"기열은 삭제되고 지금 대기열에 있는 곡이 저장됩니다. 음악 파일, 재생 목록, 평"
+"점은 그대로 유지됩니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#, fuzzy
-#| msgid "Clear Queue"
 msgid "Start New Queue"
-msgstr "대기열 비우기"
+msgstr "새 대기열 시작"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#, fuzzy
-#| msgid "The station could not be saved."
 msgid "The folder could not be added. Try again."
-msgstr "방송국을 저장할 수 없습니다."
+msgstr "폴더를 추가할 수 없습니다. 다시 시도하세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -2075,11 +2061,11 @@ msgstr "라이브러리 스캔 중…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Show"
-msgstr ""
+msgstr "보기"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Review"
-msgstr ""
+msgstr "검토"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
@@ -2107,7 +2093,7 @@ msgstr "녹음을 저장할 음악 폴더나 홈 폴더가 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
-msgstr ""
+msgstr "진행 중인 스캔이 끝나면 이 폴더를 스캔합니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
@@ -2115,7 +2101,7 @@ msgstr "방송국 재생이 멈췄습니다. 다시 시도하려면 재생을 �
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station is not answering. Trying again…"
-msgstr ""
+msgstr "방송국이 응답하지 않습니다. 다시 연결하는 중…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -2124,13 +2110,13 @@ msgstr "이 팟캐스트에는 재생할 에피소드가 없습니다."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "“{name}” was removed."
-msgstr ""
+msgstr "“{name}”을(를) 제거했습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "{count} song of the library was not found on the disk."
 msgid_plural "{count} songs of the library were not found on the disk."
-msgstr[0] ""
+msgstr[0] "라이브러리의 {count}곡을 디스크에서 찾을 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2139,11 +2125,11 @@ msgstr "팟캐스트를 불러올 수 없습니다. 연결을 확인하고 다�
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "The podcast is larger than {} MB."
-msgstr ""
+msgstr "팟캐스트가 {} MB보다 큽니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
-msgstr ""
+msgstr "이 팟캐스트는 플레이어가 읽을 수 없는 형식입니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording to"
@@ -2196,22 +2182,14 @@ msgid "Playlists could not be opened. Please try again."
 msgstr "재생 목록을 열 수 없습니다. 다시 시도하세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid ""
 "The playlist could not be opened from the internet. Check its address and "
 "your connection."
-msgstr ""
-"제공업체에 연결할 수 없습니다. 주소와 인터넷 연결을 확인하세요. 저장된 목록"
-"은 화면에 그대로 남습니다."
+msgstr "인터넷에서 재생 목록을 열 수 없습니다. 주소와 연결 상태를 확인하세요."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid "This podcast has no episodes to play."
 msgid "This playlist has no songs yet."
-msgstr "이 팟캐스트에는 재생할 에피소드가 없습니다."
+msgstr "이 재생 목록에는 아직 곡이 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -2291,10 +2269,8 @@ msgstr ""
 "과 평점은 사용할 수 없는 파일을 직접 검토하기 전까지 유지됩니다."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#, fuzzy
-#| msgid "The station could not be removed."
 msgid "The folder could not be removed. Try again."
-msgstr "방송국을 제거할 수 없습니다."
+msgstr "폴더를 제거할 수 없습니다. 다시 시도하세요."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
@@ -2367,14 +2343,12 @@ msgstr "폴더 선택…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, fuzzy
-#| msgid "The music library could not be opened: {}"
 msgid "The Library Could Not Be Opened"
-msgstr "음악 라이브러리를 열 수 없습니다: {}"
+msgstr "라이브러리를 열 수 없음"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
-msgstr ""
+msgstr "‘다시 시도’를 누르세요. 음악 파일에는 영향이 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -2412,11 +2386,11 @@ msgstr "트랙 정보"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
-msgstr ""
+msgstr "연도(예: 1975)나 날짜(예: 1975-10-31)를 입력하세요"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
+msgstr "숫자를 입력하세요(예: 3 또는 3/12)"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -2436,10 +2410,8 @@ msgid "File Info"
 msgstr "파일 정보"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Album art"
 msgid "No album art"
-msgstr "앨범 아트"
+msgstr "앨범 아트 없음"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -2447,10 +2419,8 @@ msgid "Metadata"
 msgstr "메타데이터"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "The tags of this file could not be read."
-msgstr "비디오 파일을 읽을 수 없습니다"
+msgstr "이 파일의 태그를 읽을 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
@@ -2462,10 +2432,8 @@ msgid "Searching…"
 msgstr "검색 중…"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Playlists could not be opened. Please try again."
 msgid "MusicBrainz could not be reached. Try Again"
-msgstr "재생 목록을 열 수 없습니다. 다시 시도하세요."
+msgstr "MusicBrainz에 연결할 수 없습니다. 다시 시도"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2582,7 +2550,7 @@ msgstr "왼쪽에서 팟캐스트를 선택하면 해당 에피소드가 대기�
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "You can still open files and listen to radio and podcasts."
-msgstr ""
+msgstr "파일을 열거나 라디오와 팟캐스트를 듣는 것은 계속할 수 있습니다."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
@@ -2668,10 +2636,8 @@ msgid "Edit / Convert…"
 msgstr "편집 / 변환…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Remove {station}"
 msgid "Remove Rating"
-msgstr "{station} 제거"
+msgstr "평점 제거"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2692,26 +2658,20 @@ msgid "Move this file to the trash?"
 msgstr "이 파일을 휴지통으로 이동하시겠습니까?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete this file permanently?"
-msgstr "영구 삭제"
+msgstr "이 파일을 영구적으로 삭제할까요?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "이 파일들을 휴지통으로 이동하시겠습니까?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete these files permanently?"
-msgstr "영구 삭제"
+msgstr "이 파일들을 영구적으로 삭제할까요?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A playlist with this name already exists"
-msgstr "같은 이름의 파일이 이미 있습니다"
+msgstr "같은 이름의 재생 목록이 이미 있습니다"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -2826,46 +2786,41 @@ msgstr "놓아서 재생"
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
 msgstr ""
+"이 폴더를 찾을 수 없습니다. 드라이브에 있는 폴더라면 드라이브를 연결하고 다"
+"시 스캔하세요."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
-msgstr ""
+msgstr "이 폴더를 읽을 권한이 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The player could not read this file."
-msgstr "재생 목록을 저장할 수 없습니다."
+msgstr "플레이어가 이 파일을 읽을 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "The station could not be saved."
+#, rust-format
 msgid "“{name}” could not be scanned."
-msgstr "방송국을 저장할 수 없습니다."
+msgstr "“{name}”을(를) 스캔할 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
 msgid "“{name}” and {count} other could not be scanned."
 msgid_plural "“{name}” and {count} others could not be scanned."
-msgstr[0] ""
+msgstr[0] "“{name}” 외 {count}개를 스캔할 수 없습니다."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Songs already in the library were kept."
-msgstr ""
+msgstr "이미 라이브러리에 있던 곡은 그대로 두었습니다."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "No Channels"
 msgid "Not scanned"
-msgstr "채널 없음"
+msgstr "스캔하지 못한 항목"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "We Found {count} Song"
-#| msgid_plural "We Found {count} Songs"
+#, rust-format
 msgid "And {count} more"
 msgid_plural "And {count} more"
-msgstr[0] "음악 {count}곡을 찾았습니다"
+msgstr[0] "외 {count}개"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -2881,34 +2836,30 @@ msgstr "확인함"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Updated"
-msgstr ""
+msgstr "업데이트됨"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "건너뜀"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid ""
-#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
-#| "and never deletes media files."
 msgid ""
 "You can close this window and keep using the player: the scan goes on. Scan "
 "Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
 "imports and never deletes media files."
 msgstr ""
-"플레이어는 계속 사용할 수 있습니다. 취소해도 이전에 확인된 가져오기는 유지되"
-"며 미디어 파일은 삭제되지 않습니다."
+"이 창을 닫고 플레이어를 계속 사용해도 스캔은 계속됩니다. ‘음악 폴더’의 ‘지금 "
+"스캔’을 누르면 창이 다시 열립니다. 취소해도 이미 가져온 항목은 유지되며 미디"
+"어 파일은 절대 삭제되지 않습니다."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "스캔 취소"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "{current} of {total}"
+#, rust-format
 msgid "{done} of {total}"
-msgstr "{current} / {total}"
+msgstr "{done}/{total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -2932,10 +2883,8 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "취소를 요청했습니다. 현재 안전한 단계를 마무리하는 중…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "Looking for TVs…"
 msgid "Looking for songs…"
-msgstr "TV를 찾는 중…"
+msgstr "곡을 찾는 중…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
@@ -2999,19 +2948,21 @@ msgstr "계속해서 라이브러리의 다음 부분을 확인합니다."
 #, rust-format
 msgid "{count} record checked"
 msgid_plural "{count} records checked"
-msgstr[0] ""
+msgstr[0] "기록 {count}개 확인함"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #, rust-format
 msgid "{count} record needs review"
 msgid_plural "{count} records need review"
-msgstr[0] ""
+msgstr[0] "기록 {count}개 검토 필요"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
 "The playback queue has changes that are not saved yet, so nothing was "
 "removed. Try again once they are saved."
 msgstr ""
+"재생 대기열에 아직 저장되지 않은 변경 사항이 있어 아무것도 제거하지 않았습니"
+"다. 저장된 후에 다시 시도하세요."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
@@ -3033,7 +2984,7 @@ msgstr ""
 #, rust-format
 msgid "{count} selected song is in the playback queue."
 msgid_plural "{count} selected songs are in the playback queue."
-msgstr[0] ""
+msgstr[0] "선택한 곡 중 {count}곡이 재생 대기열에 있습니다."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -3065,10 +3016,8 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "원격 또는 지원되지 않는 위치라서 여기서는 제거할 수 없습니다"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#, fuzzy
-#| msgid "Sleep timer: playback paused"
 msgid "In the playback queue"
-msgstr "취침 타이머: 재생을 일시 정지했습니다"
+msgstr "재생 대기열에 있음"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -3316,7 +3265,7 @@ msgstr "재생 / 일시 정지"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
-msgstr ""
+msgstr "TV로 보기"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3340,7 +3289,7 @@ msgstr "하단 표시줄"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Cut Video"
-msgstr ""
+msgstr "비디오 자르기"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -3349,23 +3298,23 @@ msgstr "버튼"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Names"
-msgstr ""
+msgstr "버튼 이름"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Where the window is too narrow for every name, only the icons show"
-msgstr ""
+msgstr "창이 좁아 이름을 모두 표시할 수 없으면 아이콘만 표시합니다"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Under the Icon"
-msgstr ""
+msgstr "아이콘 아래"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Beside the Icon"
-msgstr ""
+msgstr "아이콘 옆"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Icons Only"
-msgstr ""
+msgstr "아이콘만"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -3381,19 +3330,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
-msgstr ""
+msgstr "비디오 위 컨트롤"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Style"
-msgstr ""
+msgstr "컨트롤 스타일"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Floating"
-msgstr ""
+msgstr "플로팅"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Full-Width Bars"
-msgstr ""
+msgstr "전체 너비 막대"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -3655,7 +3604,7 @@ msgstr[0] "채널 {}개"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Favorites"
-msgstr ""
+msgstr "즐겨찾기"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -3679,27 +3628,20 @@ msgid "Search channels"
 msgstr "채널 검색"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Some provider passwords are kept only until the player closes because "
-#| "your keyring could not be reached. Unlock your keyring, then reload the "
-#| "channels."
 msgid ""
 "Some provider passwords are still in a plain text file. Unlock your keyring, "
 "then reload the channels."
 msgstr ""
-"키 모음에 접근할 수 없어 일부 제공업체 비밀번호는 플레이어를 닫을 때까지만 유"
-"지됩니다. 키 모음 잠금을 푼 다음 채널을 다시 불러오세요."
+"일부 제공업체 비밀번호가 아직 암호화되지 않은 텍스트 파일에 있습니다. 키 모"
+"음 잠금을 푼 다음 채널을 다시 불러오세요."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "캐시된 채널을 표시하는 중 — 업데이트 중…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid "Reloading channels…"
 msgid "Opening the channel…"
-msgstr "채널을 다시 불러오는 중…"
+msgstr "채널을 여는 중…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3707,6 +3649,8 @@ msgid ""
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
 "player."
 msgstr ""
+"제공업체 목록을 읽을 수 없으며, 지금 추가하는 제공업체는 저장되지 않습니다. "
+"iptv-providers.toml 파일을 고치거나 삭제한 다음 플레이어를 다시 시작하세요."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -3727,17 +3671,11 @@ msgstr "처음 {}개 채널을 표시하고 있습니다. 목록에 채널이 �
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
-msgstr ""
+msgstr "아래 채널은 이전 목록에 있던 것입니다."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid "Could not reach the provider. Check the address and your connection."
-msgstr ""
-"제공업체에 연결할 수 없습니다. 주소와 인터넷 연결을 확인하세요. 저장된 목록"
-"은 화면에 그대로 남습니다."
+msgstr "제공업체에 연결할 수 없습니다. 주소와 연결 상태를 확인하세요."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3833,6 +3771,8 @@ msgid ""
 "The server address holds a username and password, saved in a plain text "
 "file. This program cannot keep them in your keyring."
 msgstr ""
+"서버 주소에 사용자 이름과 비밀번호가 들어 있으며, 암호화되지 않은 텍스트 파일"
+"에 저장되어 있습니다. 이 프로그램은 이를 키 모음에 보관할 수 없습니다."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -3846,13 +3786,14 @@ msgstr "제거"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
-msgstr ""
+msgstr "“{provider}”을(를) 제거할까요?"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "Its address and saved password are deleted too. To use it again, you will "
 "need to type them."
 msgstr ""
+"주소와 저장된 비밀번호도 삭제됩니다. 다시 사용하려면 새로 입력해야 합니다."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
@@ -3867,6 +3808,8 @@ msgid ""
 "Your keyring cannot hold an address or password this long, so nothing was "
 "saved."
 msgstr ""
+"주소나 비밀번호가 너무 길어 키 모음에 보관할 수 없으므로 아무것도 저장하지 않"
+"았습니다."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -3947,26 +3890,28 @@ msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
 msgstr ""
+"주소의 사용자 이름과 비밀번호 자리에 아직 ***가 있습니다. 전체 주소를 다시 입"
+"력하세요."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a name for this provider."
-msgstr ""
+msgstr "이 제공업체의 이름을 입력하세요."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#, fuzzy
-#| msgid "Try other words in the filter."
 msgid "Type the path of the M3U file."
-msgstr "필터에 다른 단어를 입력해 보세요."
+msgstr "M3U 파일의 경로를 입력하세요."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
-msgstr ""
+msgstr "http:// 또는 https://로 시작하는 전체 웹 주소를 입력하세요."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
 msgstr ""
+"이 프로그램은 서버 주소에 적힌 사용자 이름과 비밀번호를 보관할 수 없습니다. "
+"주소에서 지운 다음 저장하세요."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -4246,10 +4191,8 @@ msgid "The screenshot was not saved: {error}"
 msgstr "스크린샷을 저장하지 못했습니다: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to go to a time in it"
-msgstr "스크린샷을 찍으려면 비디오를 여세요"
+msgstr "원하는 시간으로 이동하려면 비디오를 여세요"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -4525,16 +4468,12 @@ msgid "mpv Options"
 msgstr "mpv 옵션"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#, fuzzy
-#| msgid ""
-#| "Extra key=value options, separated by commas. They take effect after "
-#| "reopening the player."
 msgid ""
 "Extra key=value options, separated by commas. Put a value that has a comma "
 "between quotes. They take effect after reopening the player."
 msgstr ""
-"key=value 형식의 추가 옵션을 쉼표로 구분하여 입력하세요. 플레이어를 다시 열"
-"면 적용됩니다."
+"key=value 형식의 추가 옵션을 쉼표로 구분하여 입력하세요. 쉼표가 들어 있는 값"
+"은 따옴표로 묶으세요. 플레이어를 다시 열면 적용됩니다."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -4881,10 +4820,8 @@ msgstr ""
 "“빠르게” 또는 “늦게” 쪽으로 끌거나, 스크롤하거나, 화살표 키를 사용하세요"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-#| msgid "Open Subtitles Next to the Video"
 msgid "No subtitles are shown on this video"
-msgstr "비디오와 같은 위치의 자막 열기"
+msgstr "이 비디오에 표시되는 자막이 없습니다"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
@@ -4916,7 +4853,7 @@ msgstr "지금 마지막 줄 다시 표시"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "No line was found close to this point"
-msgstr ""
+msgstr "이 지점 근처에서 대사를 찾을 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -5208,11 +5145,8 @@ msgstr ""
 "세요."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No videos in this folder"
-msgstr "폴더 {count}개에 음악이 없습니다"
+msgstr "이 폴더에 비디오가 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -5343,7 +5277,7 @@ msgstr "{}에 끝남"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Nothing here matches the search"
-msgstr ""
+msgstr "검색과 일치하는 항목이 여기에 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -5354,10 +5288,8 @@ msgid "Scanning…"
 msgstr "스캔 중…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-#, fuzzy
-#| msgid "Pictures folder"
 msgid "Parent folder"
-msgstr "사진 폴더"
+msgstr "상위 폴더"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5461,22 +5393,17 @@ msgid "Open Recent"
 msgstr "최근 파일 열기"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Background Transparency"
 msgid "Background noise reduced"
-msgstr "배경 투명도"
+msgstr "배경 잡음 줄임"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Even Volume"
 msgid "Even volume"
 msgstr "균일한 음량"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy, rust-format
-#| msgid "Zoom {percent}%"
+#, rust-format
 msgid "Volume at {percent}%"
-msgstr "확대/축소 {percent}%"
+msgstr "볼륨 {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5538,10 +5465,8 @@ msgid "by hand"
 msgstr "수동"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Smooth Gradients"
 msgid "Smooth Gradients off"
-msgstr "그라데이션 부드럽게"
+msgstr "‘그라데이션 부드럽게’ 꺼짐"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -5611,62 +5536,62 @@ msgstr "TV 채널 (IPTV)…"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
-msgstr ""
+msgstr "부분 {number} 시작"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "End of part {number}"
-msgstr ""
+msgstr "부분 {number} 끝"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Open in the Editor"
-msgstr ""
+msgstr "편집기에서 열기"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
-msgstr ""
+msgstr "저장 중… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Save New Video…"
-msgstr ""
+msgstr "새 비디오 저장…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
+msgstr "전체 비디오"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
-msgstr ""
+msgstr "새 비디오 저장"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
-msgstr ""
+msgstr "변경 없음"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Only cut, with the original picture and sound"
-msgstr ""
+msgstr "자르기만 하고 화면과 소리는 원본 그대로"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "With the Player's Adjustments"
-msgstr ""
+msgstr "플레이어의 조정 적용"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "As you see and hear it now"
-msgstr ""
+msgstr "지금 보고 듣는 그대로"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "What changes in the new video"
-msgstr ""
+msgstr "새 비디오에서 달라지는 점"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Cut only at key frames"
-msgstr ""
+msgstr "키 프레임에서만 자르기"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "In the folder {folder}. The original does not change."
-msgstr ""
+msgstr "{folder} 폴더에 저장합니다. 원본은 바뀌지 않습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5675,15 +5600,15 @@ msgstr "Video Converter에서 계속"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
-msgstr ""
+msgstr "선택한 부분이 준비된 상태로 Big Video Converter가 열립니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
-msgstr ""
+msgid "The whole file has to be made again"
+msgstr "이 파일은 전체를 다시 만들어야 합니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video has to be made again with your changes"
-msgstr ""
+msgstr "변경 사항을 적용하려면 비디오를 다시 만들어야 합니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5692,60 +5617,62 @@ msgstr "비디오를 저장하려면 Big Video Converter를 설치하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
-msgstr ""
+msgstr "변경 사항을 적용하여 비디오를 다시 만듭니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "It takes longer than a copy."
-msgstr ""
+msgstr "복사보다 오래 걸립니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
-msgstr ""
+msgstr "비디오를 살펴보는 중…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video cannot be cut"
-msgstr ""
+msgstr "비디오를 자를 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
-msgstr ""
+msgstr "새 파일에 들어가지 않는 항목: {names}."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
 msgstr ""
+"다시 만드는 부분은 없지만, 자르는 위치가 조금 옮겨져 빼려던 부분이 약간 남을 "
+"수 있습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving {name}"
-msgstr ""
+msgstr "{name} 저장 중"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
+msgstr "{name}, {folder} 폴더에 있습니다. 원본은 바뀌지 않았습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Saving"
-msgstr ""
+msgstr "저장 중"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "You can close this and go back to watching: it goes on saving."
-msgstr ""
+msgstr "이 창을 닫고 다시 시청해도 됩니다. 저장은 계속됩니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
-msgstr ""
+msgstr "새 비디오를 저장하지 못했습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
-msgstr ""
+msgstr "새 비디오가 준비되었습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
+msgstr "비디오 열기"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -5762,109 +5689,109 @@ msgstr "화면"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "An exact copy, ready in a moment"
-msgstr ""
+msgstr "원본과 똑같은 복사본, 금방 완료"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Nothing is made again: picture and sound are the original's."
-msgstr ""
+msgstr "다시 만드는 부분이 없습니다. 화면과 소리 모두 원본 그대로입니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, but takes longer"
-msgstr ""
+msgstr "원본 품질을 유지하지만 더 오래 걸립니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{length} of the picture has to be made again; the rest is copied."
-msgstr ""
+msgstr "화면 중 {length} 분량을 다시 만들고 나머지는 복사합니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Only an instant beside each cut is made again; the rest is copied."
-msgstr ""
+msgstr "자른 곳 바로 옆의 짧은 순간만 다시 만들고 나머지는 복사합니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, ready in a moment"
-msgstr ""
+msgstr "원본 품질 유지, 금방 완료"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its picture does not let its parts be copied."
-msgstr ""
+msgstr "이 화면 형식은 일부만 복사할 수 없습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its sound does not let its parts be copied."
-msgstr ""
+msgstr "이 소리 형식은 일부만 복사할 수 없습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
-msgstr ""
+msgstr "화면이 옛날 TV 녹화처럼 인터레이스 방식입니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is Dolby Vision, which a cut would lose."
-msgstr ""
+msgstr "화면이 Dolby Vision이며, 자르면 이 효과를 잃게 됩니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture has no safe place to be cut at."
-msgstr ""
+msgstr "화면에 안전하게 자를 수 있는 지점이 없습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "subtitles"
-msgstr ""
+msgstr "자막"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "chapters"
-msgstr ""
+msgstr "챕터"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "attached files"
-msgstr ""
+msgstr "첨부 파일"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Part {number}: {changes}"
-msgstr ""
+msgstr "부분 {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Piece {number}: {changes}"
-msgstr ""
+msgstr "조각 {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "begins {seconds} s earlier"
-msgstr ""
+msgstr "{seconds}초 일찍 시작"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "ends {seconds} s later"
-msgstr ""
+msgstr "{seconds}초 늦게 끝남"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{name} (cut)"
-msgstr ""
+msgstr "{name} (잘라냄)"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Type a name"
-msgstr ""
+msgstr "이름을 입력하세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot start with a dot"
-msgstr ""
+msgstr "이름은 점으로 시작할 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot have a slash"
-msgstr ""
+msgstr "이름에 슬래시를 넣을 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name is too long"
-msgstr ""
+msgstr "이름이 너무 깁니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
-msgstr ""
+msgstr "자르려면 이 컴퓨터에 있는 비디오 파일을 여세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "This video has no length to cut"
-msgstr ""
+msgstr "이 비디오는 길이가 없어 자를 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -5874,138 +5801,138 @@ msgstr "저장하기 전에 비디오가 바뀌어 아무것도 보내지 않았
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #, rust-format
 msgid "New video ready: {name}"
-msgstr ""
+msgstr "새 비디오가 준비되었습니다: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr ""
+msgstr "자를 위치가 색깔 있는 선에 올 때까지 확대된 화면을 끌어서 옮기세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Up to Here"
-msgstr ""
+msgstr "여기까지"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
-msgstr ""
+msgstr "여기부터 표시"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
-msgstr ""
+msgstr "{time}부터 표시하는 중"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Too short for a part: go further ahead, then use Up to Here"
-msgstr ""
+msgstr "너무 짧습니다. 더 나중 지점으로 이동한 다음 ‘여기까지’를 사용하세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
-msgstr ""
+msgstr "계속 보거나 더 나중 지점을 클릭한 다음 ‘여기까지’를 사용하세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that stays begins"
-msgstr ""
+msgstr "남길 부분이 시작하는 곳으로 이동하세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that leaves begins"
-msgstr ""
+msgstr "뺄 부분이 시작하는 곳으로 이동하세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
-msgstr ""
+msgstr "그런 다음 ‘여기부터 표시’를 사용하세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Nothing would be left"
-msgstr ""
+msgstr "남는 것이 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked parts take the whole video"
-msgstr ""
+msgstr "표시한 부분이 비디오 전체를 차지합니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
-msgstr ""
+msgstr "새 비디오의 길이는 {length}입니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked part"
-msgstr ""
+msgstr "표시한 부분만"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Only the {count} part, one after the other"
 msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] ""
+msgstr[0] "표시한 부분 {count}개만 차례로 이어서"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Everything but the marked part"
-msgstr ""
+msgstr "표시한 부분을 뺀 나머지 전부"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Everything but the {count} part"
 msgid_plural "Everything but the {count} parts"
-msgstr[0] ""
+msgstr[0] "표시한 부분 {count}개를 뺀 나머지 전부"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Part {number}"
-msgstr ""
+msgstr "부분 {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Play part {number}"
-msgstr ""
+msgstr "부분 {number} 재생"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Unmark part {number}"
-msgstr ""
+msgstr "부분 {number} 표시 해제"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr ""
+msgstr "여기부터 재생"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr ""
+msgstr "여기까지 재생"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "{time} of {length}"
-msgstr ""
+msgstr "{time}/{length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Joint {number} of {count} in {seconds} s"
-msgstr ""
+msgstr "{seconds}초 후 이음매 {number}/{count}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "No more joints ahead"
-msgstr ""
+msgstr "앞으로 남은 이음매가 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked part"
-msgstr ""
+msgstr "표시한 부분"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
-msgstr ""
+msgstr "남기기"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Leaves"
-msgstr ""
+msgstr "빼기"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
-msgstr ""
+msgstr "결과 보기"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Back"
-msgstr ""
+msgstr "한 프레임 뒤로"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
-msgstr ""
+msgstr "한 프레임 앞으로"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -6014,55 +5941,55 @@ msgstr "그만두기"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Adjust Ends"
-msgstr ""
+msgstr "양 끝 조정"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "End of the part to adjust"
-msgstr ""
+msgstr "부분에서 조정할 끝"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
-msgstr ""
+msgstr "이 끝의 시간"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 s"
-msgstr ""
+msgstr "−1초"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Back"
-msgstr ""
+msgstr "1초 뒤로"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 frame"
-msgstr ""
+msgstr "−1프레임"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 frame"
-msgstr ""
+msgstr "+1프레임"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 s"
-msgstr ""
+msgstr "+1초"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Ahead"
-msgstr ""
+msgstr "1초 앞으로"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
-msgstr ""
+msgstr "결과 표시 중"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stop"
-msgstr ""
+msgstr "중지"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Previous Joint"
-msgstr ""
+msgstr "이전 이음매"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Next Joint"
-msgstr ""
+msgstr "다음 이음매"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"
@@ -6113,10 +6040,8 @@ msgid "Use This Quality"
 msgstr "이 품질 사용"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to see its details"
-msgstr "스크린샷을 찍으려면 비디오를 여세요"
+msgstr "세부 정보를 보려면 비디오를 여세요"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -6173,6 +6098,9 @@ msgid ""
 "kept. Compatibility Mode, Audio Output and the custom mpv options take "
 "effect after reopening the player."
 msgstr ""
+"설정과 모양이 기본값으로 돌아갑니다. 라이브러리 폴더, 키보드 단축키, 볼륨, 셔"
+"플, 목소리와 이퀄라이저 값은 유지됩니다. ‘호환 모드’, ‘오디오 출력’, 사용자 "
+"지정 mpv 옵션은 플레이어를 다시 열면 적용됩니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -6421,16 +6349,12 @@ msgid "Sound only"
 msgstr "소리만"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Undo every change to the picture and sound"
 msgid "Changes to the picture:"
-msgstr "화면과 소리에 대한 모든 변경 사항을 되돌립니다"
+msgstr "화면 변경 사항:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Analysis of the sound"
 msgid "Changes to the sound:"
-msgstr "소리 분석"
+msgstr "소리 변경 사항:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
@@ -6441,19 +6365,14 @@ msgid "Continue in Audio Converter"
 msgstr "Audio Converter에서 계속"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid ""
-#| "Big Audio Converter opens with the sound to save. Converting there saves "
-#| "a new file and keeps the original, unless you turned on deleting "
-#| "originals in it. You can close it: the player keeps playing."
 msgid ""
 "Big Audio Converter opens with the sound to save. Converting there keeps the "
 "original file, unless you turned on deleting originals in it. You can close "
 "it: the player keeps playing."
 msgstr ""
-"Big Audio Converter가 저장할 소리를 연 상태로 열립니다. 거기서 변환하면 새 파"
-"일로 저장되고 원본은 그대로 남습니다. 단, 그곳에서 원본 삭제를 켠 경우는 제외"
-"입니다. 닫아도 됩니다. 플레이어는 계속 재생됩니다."
+"저장할 소리가 담긴 상태로 Big Audio Converter가 열립니다. 그 프로그램에서 원"
+"본 삭제를 켜지 않았다면 변환해도 원본 파일은 유지됩니다. Big Audio Converter"
+"를 닫아도 플레이어는 계속 재생합니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -6471,7 +6390,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
-msgstr ""
+msgstr "변경 사항을 적용하여 비디오를 다시 만들므로 더 오래 걸립니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -6490,10 +6409,8 @@ msgid "Whole video"
 msgstr "비디오 전체"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy
-#| msgid "Picture adjusted"
 msgid "Picture stabilized"
-msgstr "화면을 조정했습니다"
+msgstr "화면 흔들림 보정"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6522,9 +6439,7 @@ msgid_plural "New video: {length}, {count} cuts joined"
 msgstr[0] "새 비디오: {length}, 구간 {count}개 이어 붙임"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy, rust-format
-#| msgid "Sound only: {length}, {count} cut joined"
-#| msgid_plural "Sound only: {length}, {count} cuts joined"
+#, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
 msgstr[0] "소리만: {length}, 구간 {count}개 이어 붙임"
@@ -6578,7 +6493,7 @@ msgstr "비디오와 함께 저장됨"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no sound, so there are no silences to find."
-msgstr ""
+msgstr "이 비디오에는 소리가 없어 찾을 무음 구간이 없습니다."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
@@ -6714,19 +6629,15 @@ msgstr "최근 파일 없음"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Could not remove the file from the recent ones. Try again."
-msgstr ""
+msgstr "최근 파일에서 제거할 수 없습니다. 다시 시도하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Remove from Queue"
 msgid "Remove From Recent"
-msgstr "대기열에서 제거"
+msgstr "최근 파일에서 제거"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Not found"
 msgid "File not found"
-msgstr "찾을 수 없음"
+msgstr "파일을 찾을 수 없음"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -6741,6 +6652,8 @@ msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
 msgstr ""
+"이 주소나 디스크를 열 수 없습니다. 접근할 수 있는지 확인한 후 다시 시도하세"
+"요."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6766,12 +6679,10 @@ msgid_plural "{} files could not be restored. Restore them from the trash."
 msgstr[0] "파일 {}개를 복원하지 못했습니다. 휴지통에서 복원하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, fuzzy, rust-format
-#| msgid "Could not move {failed} of {total} file"
-#| msgid_plural "Could not move {failed} of {total} files"
+#, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
-msgstr[0] "파일 {total}개 중 {failed}개를 옮길 수 없습니다"
+msgstr[0] "파일 {total}개 중 {failed}개를 휴지통으로 이동할 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
@@ -6781,31 +6692,38 @@ msgstr[0] "파일 {}개를 휴지통으로 이동했습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
-msgstr ""
+msgstr "연 항목에서 재생할 것을 찾을 수 없습니다"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
+"재생 엔진을 시작할 수 없습니다. 설정 → 고급에서 ‘mpv 옵션’을 확인한 다음 플레"
+"이어를 다시 여세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
 msgstr ""
+"비디오를 시작할 수 없습니다. 설정에서 ‘호환 모드’를 ‘자동’으로 바꾸거나 mpv"
+"가 설치되어 있는지 확인하세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
+"비디오 영역이 호환 모드에서 쓰기에는 너무 큽니다. 창 크기를 줄이거나 설정에"
+"서 ‘호환 모드’를 ‘자동’으로 바꾸세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."
 msgstr ""
+"비디오 화면을 표시할 수 없습니다. 설정에서 ‘호환 모드’를 ‘자동’으로 바꾸세요."
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -6842,7 +6760,7 @@ msgstr ""
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Part of the original may not have been read, so the original was kept."
-msgstr ""
+msgstr "원본의 일부를 읽지 못했을 수 있어 원본을 유지했습니다."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -6869,7 +6787,7 @@ msgstr "변환된 파일에는 원본의 일부만 들어 있으므로 원본을
 msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
-msgstr ""
+msgstr "변환된 파일에 원본의 챕터가 없어 원본을 유지했습니다."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -6911,11 +6829,11 @@ msgstr "이 출력 프로필은 표지 이미지를 보존하지 않습니다."
 #: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "These tags are not in the converted file: {tags}."
-msgstr ""
+msgstr "변환된 파일에 없는 태그: {tags}."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
-msgstr ""
+msgstr "변환된 파일에 챕터가 없습니다."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -6999,7 +6917,7 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
-msgstr ""
+msgstr "파일을 처리할 수 없습니다. 파일과 선택한 출력 설정을 확인하세요."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -7057,7 +6975,7 @@ msgstr "이 파일에는 지원되는 오디오 트랙이 없습니다."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Folders cannot be added. Add the files inside them."
-msgstr ""
+msgstr "폴더는 추가할 수 없습니다. 폴더 안의 파일을 추가하세요."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -7113,15 +7031,15 @@ msgstr "변환 후 원본이 변경되어 유지했습니다."
 #: crates/foundation/big-media-convert/src/pauses.rs
 #, rust-format
 msgid "Update the {package} package and try again."
-msgstr ""
+msgstr "{package} 패키지를 업데이트한 후 다시 시도하세요."
 
 #: crates/foundation/big-media-convert/src/pauses.rs
 msgid "The sound of this file could not be analyzed."
-msgstr ""
+msgstr "이 파일의 소리를 분석할 수 없습니다."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
-msgstr ""
+msgstr "이 변환에 필요한 프로그램을 시작할 수 없습니다."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
@@ -7132,6 +7050,7 @@ msgstr ""
 msgid ""
 "The conversion stopped advancing. Check that the files can still be read."
 msgstr ""
+"변환이 더 이상 진행되지 않습니다. 파일을 아직 읽을 수 있는지 확인하세요."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
@@ -7147,6 +7066,8 @@ msgid ""
 "The parts of this video could not be joined without converting it. Convert "
 "the whole video instead."
 msgstr ""
+"이 비디오의 부분들은 변환하지 않고는 합칠 수 없습니다. 대신 비디오 전체를 변"
+"환하세요."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
@@ -7304,10 +7225,8 @@ msgid "Could not reach BigNetScreen"
 msgstr "BigNetScreen에 연결할 수 없습니다"
 
 #: crates/media-runtime/src/cast/tv.rs
-#, fuzzy
-#| msgid "This TV cannot play this file."
 msgid "A TV cannot play this kind of stream."
-msgstr "이 TV에서는 이 파일을 재생할 수 없습니다."
+msgstr "TV에서는 이런 종류의 스트림을 재생할 수 없습니다."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
@@ -7319,7 +7238,7 @@ msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen stopped answering. Choose the TV again."
-msgstr ""
+msgstr "BigNetScreen이 응답을 멈췄습니다. TV를 다시 선택하세요."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -7477,6 +7396,8 @@ msgid ""
 "This version of Big Audio Converter does not join the cuts by itself. Choose "
 "there to join the segments, or update it."
 msgstr ""
+"이 버전의 Big Audio Converter는 구간을 자동으로 합치지 않습니다. 그 프로그램"
+"에서 구간 합치기를 선택하거나 프로그램을 업데이트하세요."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -7505,16 +7426,14 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "재생 목록의 처음 {}개 항목만 불러왔습니다."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, fuzzy, rust-format
-#| msgid "{} entry was skipped because it is not a supported stream or file."
-#| msgid_plural ""
-#| "{} entries were skipped because they are not supported streams or files."
+#, rust-format
 msgid ""
 "{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
 "{} entries were skipped: their files were not found or their formats are not "
 "supported."
-msgstr[0] "지원되는 스트림이나 파일이 아니어서 항목 {}개를 건너뛰었습니다."
+msgstr[0] ""
+"항목 {}개를 건너뛰었습니다. 파일을 찾을 수 없거나 지원되지 않는 형식입니다."
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -7582,6 +7501,8 @@ msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
 "in Music Folders and review again to forget its songs"
 msgstr ""
+"이 곡의 음악 폴더가 연결되어 있지 않습니다. 드라이브를 다시 연결하거나, 곡 기"
+"록을 지우려면 ‘음악 폴더’에서 폴더를 제거한 후 다시 검토하세요"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -7626,12 +7547,16 @@ msgid ""
 "settings and saves no changes. Correct or remove the file, then open the "
 "player again."
 msgstr ""
+"설정 파일 {path}을(를) 읽을 수 없어 플레이어가 기본 설정을 사용하며 변경 사항"
+"을 저장하지 않습니다. 파일을 고치거나 제거한 다음 플레이어를 다시 여세요."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr ""
+"에피소드를 아직 다운로드하는 중이며 플레이어가 끝나기를 기다리고 있습니다. 취"
+"소하면 완료되지 않은 파일이 삭제됩니다."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -7646,8 +7571,6 @@ msgid "Finishing Pending Work"
 msgstr "대기 중인 작업을 마무리하는 중"
 
 #: crates/media-runtime/src/settings/saving.rs
-#, fuzzy
-#| msgid "Cancel download"
 msgid "Cancel Downloads"
 msgstr "다운로드 취소"
 
@@ -7692,7 +7615,7 @@ msgstr "기본값으로 초기화"
 #: crates/media-runtime/src/shortcut_capture.rs
 #, rust-format
 msgid "“{owner}” already uses this shortcut."
-msgstr ""
+msgstr "“{owner}”에서 이미 이 단축키를 사용합니다."
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
@@ -7726,33 +7649,31 @@ msgstr "타이머 시작"
 #, rust-format
 msgid "The computer will suspend in {seconds} second"
 msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] ""
+msgstr[0] "{seconds}초 후 컴퓨터가 절전 모드로 전환됩니다"
 
 #: crates/media-runtime/src/sleep_timer.rs
 #, rust-format
 msgid "The computer will shut down in {seconds} second"
 msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] ""
+msgstr[0] "{seconds}초 후 컴퓨터가 종료됩니다"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "취침 타이머: 컴퓨터를 절전 모드로 전환하는 중"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not suspend the computer: {error}"
-msgstr "변환기를 실행할 수 없습니다"
+msgstr "컴퓨터를 절전 모드로 전환할 수 없습니다: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "취침 타이머: 시스템을 종료하는 중"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not shut down the computer: {error}"
-msgstr "변환기를 실행할 수 없습니다"
+msgstr "컴퓨터를 종료할 수 없습니다: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -7820,12 +7741,16 @@ msgid ""
 "This file was not found. It may have been moved, renamed or deleted, or its "
 "drive may be disconnected."
 msgstr ""
+"이 파일을 찾을 수 없습니다. 이동되었거나 이름이 바뀌었거나 삭제되었을 수 있"
+"고, 드라이브 연결이 끊겼을 수도 있습니다."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid ""
 "The format of this file could not be read. It may be damaged, or you may not "
 "have permission to open it."
 msgstr ""
+"이 파일의 형식을 읽을 수 없습니다. 파일이 손상되었거나 열 권한이 없을 수 있습"
+"니다."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
@@ -8058,48 +7983,33 @@ msgid "Use current playback position"
 msgstr "현재 재생 위치 사용"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid "The server did not answer. Check your connection, then try again."
-msgstr "팟캐스트를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요."
+msgstr "서버가 응답하지 않았습니다. 연결 상태를 확인한 후 다시 시도하세요."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The TV's track is no longer in the queue."
 msgid "This file is no longer on the server."
-msgstr "TV의 트랙이 더 이상 대기열에 없습니다."
+msgstr "이 파일은 더 이상 서버에 없습니다."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 #, rust-format
 msgid "The server refused the download ({})."
-msgstr ""
+msgstr "서버가 다운로드를 거부했습니다({})."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The connection was lost before the download ended. Try again."
-msgstr ""
+msgstr "다운로드가 끝나기 전에 연결이 끊어졌습니다. 다시 시도하세요."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The provider sent no channels."
 msgid "The server sent an empty file."
-msgstr "제공업체에서 채널을 보내지 않았습니다."
+msgstr "서버가 빈 파일을 보냈습니다."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A file with this name is already in the folder."
-msgstr "같은 이름의 파일이 이미 있습니다"
+msgstr "폴더에 같은 이름의 파일이 이미 있습니다."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The episodes could not be saved in this folder. Check its permissions and "
-#| "try again."
 msgid "The file could not be saved in this folder. Check its permissions."
-msgstr ""
-"이 폴더에 에피소드를 저장할 수 없습니다. 폴더 권한을 확인하고 다시 시도하세"
-"요."
+msgstr "이 폴더에 파일을 저장할 수 없습니다. 폴더의 권한을 확인하세요."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -8149,24 +8059,19 @@ msgstr "가사를 찾을 수 없음"
 msgid ""
 "This folder is not there any more. If it is on a drive, connect the drive."
 msgstr ""
+"이 폴더가 더 이상 없습니다. 드라이브에 있는 폴더라면 드라이브를 연결하세요."
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
-#, fuzzy
-#| msgid "“{folder}” could not be read in full. Check its permissions."
 msgid "This folder could not be opened. Check its permissions."
-msgstr "“{folder}” 폴더를 모두 읽을 수 없습니다. 권한을 확인하세요."
+msgstr "이 폴더를 열 수 없습니다. 폴더의 권한을 확인하세요."
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "반복"
+msgstr "전체 반복"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat One"
-msgstr "반복"
+msgstr "한 곡 반복"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -8193,29 +8098,26 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "팟캐스트 구독을 사용할 수 없음"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "No Podcasts"
 msgid "No Podcasts Found"
-msgstr "팟캐스트 없음"
+msgstr "팟캐스트를 찾을 수 없음"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "No podcast matches “{}”. Check the spelling or try another name."
 msgstr ""
+"“{}”과(와) 일치하는 팟캐스트가 없습니다. 철자를 확인하거나 다른 이름으로 검색"
+"해 보세요."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "Search podcasts"
 msgid "Could Not Search Podcasts"
-msgstr "팟캐스트 검색"
+msgstr "팟캐스트를 검색할 수 없음"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The podcast directory did not answer. Check your connection, then try again."
-msgstr "팟캐스트를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요."
+msgstr ""
+"팟캐스트 디렉터리가 응답하지 않았습니다. 연결 상태를 확인한 후 다시 시도하세"
+"요."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -8276,15 +8178,15 @@ msgstr "RSS 피드 URL"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "This address did not answer"
-msgstr ""
+msgstr "이 주소가 응답하지 않았습니다"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "The podcast at this address is too large"
-msgstr ""
+msgstr "이 주소의 팟캐스트가 너무 큽니다"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "There is no podcast at this address"
-msgstr ""
+msgstr "이 주소에는 팟캐스트가 없습니다"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
@@ -8428,30 +8330,26 @@ msgid ""
 "No station in the directory matches “{}”. Check the spelling or try another "
 "name."
 msgstr ""
+"디렉터리에 “{}”과(와) 일치하는 방송국이 없습니다. 철자를 확인하거나 다른 이름"
+"으로 검색해 보세요."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "The station directory has no station of this genre."
-msgstr ""
+msgstr "방송국 디렉터리에 이 장르의 방송국이 없습니다."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No episodes found"
 msgid "No Stations Found"
-msgstr "에피소드를 찾을 수 없습니다"
+msgstr "방송국을 찾을 수 없음"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No radio stations"
 msgid "Could Not Load Stations"
-msgstr "라디오 방송국 없음"
+msgstr "방송국을 불러올 수 없음"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The station directory did not answer. Check your connection, then try again."
-msgstr "팟캐스트를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요."
+msgstr ""
+"방송국 디렉터리가 응답하지 않았습니다. 연결 상태를 확인한 후 다시 시도하세요."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -8587,7 +8485,7 @@ msgstr "이 구간 제거"
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Big Audio Converter"
-msgstr ""
+msgstr "Big Audio Converter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Audio Converter"
@@ -8595,11 +8493,13 @@ msgstr "오디오 변환기"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Convert audio, remove pauses and join recordings"
-msgstr ""
+msgstr "오디오 변환, 공백 제거, 녹음 합치기"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 msgstr ""
+"오디오;소리;비디오;동영상;변환;변환"
+"기;audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
@@ -8675,7 +8575,7 @@ msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio and export selected segments"
-msgstr ""
+msgstr "오디오를 변환하고 선택한 구간 내보내기"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8683,6 +8583,9 @@ msgid ""
 "an audio track from a video. Preview effects and mark segments to keep or "
 "remove on the waveform, or enter their times with the keyboard."
 msgstr ""
+"컴퓨터에 있는 오디오를 MP3, M4A, Opus, FLAC, WAV 또는 Ogg Vorbis로 변환하거"
+"나 비디오에서 오디오 트랙을 추출하세요. 효과를 미리 듣고, 유지하거나 제거할 "
+"구간을 파형에 표시하거나 키보드로 시간을 입력할 수 있습니다."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8692,16 +8595,23 @@ msgid ""
 "DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
 "the destination supports them."
 msgstr ""
+"‘공백 제거’는 공백 사이의 말소리를 표시하여 내보낼 때 공백을 뺍니다. 원본 형"
+"식을 유지하면 다시 인코딩하지 않지만, 자르기 정밀도는 코덱과 컨테이너에 따라 "
+"제한됩니다. 선택 사항인 음성 잡음 제거에는 DeepFilterNet3 또는 네이티브 "
+"DPDFNet-2를 사용합니다. 태그와 표지 이미지는 대상 형식이 지원하는 경우 보존됩"
+"니다."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
-msgstr ""
+msgstr "대기열, 변환 설정, 구간이 표시된 파형"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
 "Remove pauses from speech, keep segments per file across the queue, and "
 "remember the equalizer."
 msgstr ""
+"말소리에서 공백을 제거하고, 대기열의 파일마다 구간을 유지하며, 이퀄라이저 설"
+"정을 기억합니다."
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""

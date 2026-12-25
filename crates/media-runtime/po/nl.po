@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -174,10 +174,8 @@ msgstr ""
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr "Opnieuw controleren"
+msgstr "Opnieuw proberen"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Open a file to find its pauses"
@@ -207,7 +205,7 @@ msgstr "Pauzes zoeken: {percent}%"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
+msgstr "Geen spraak gevonden. Er zou niets veranderen."
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
@@ -242,11 +240,11 @@ msgstr[1] "{count} pauzes · {duration} korter"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
-msgstr ""
+msgstr "Volume in procenten"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Above 100% the sound can distort. Standard Volume avoids it."
-msgstr ""
+msgstr "Boven 100% kan het geluid vervormen. Standaardvolume voorkomt dat."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -279,7 +277,7 @@ msgstr "Afspelen of pauzeren. Sneltoets: Ctrl+Spatie."
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
-msgstr ""
+msgstr "Afspeelpositie"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Reset Zoom"
@@ -375,10 +373,12 @@ msgid ""
 "Sound could not start. Check that your speakers or headphones are connected, "
 "or choose another audio output in the menu."
 msgstr ""
+"Het geluid kon niet worden gestart. Controleer of je luidsprekers of "
+"koptelefoon zijn aangesloten, of kies een andere audio-uitvoer in het menu."
 
 #: crates/big-audio-converter/src/preview.rs
 msgid "This file could not be played."
-msgstr ""
+msgstr "Dit bestand kon niet worden afgespeeld."
 
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
@@ -403,7 +403,7 @@ msgstr "Spoor {number}"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Files to convert"
-msgstr ""
+msgstr "Te converteren bestanden"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
@@ -411,7 +411,7 @@ msgstr "Uit wachtrij verwijderen"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
-msgstr ""
+msgstr "Dit bestand afspelen"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -471,6 +471,8 @@ msgid ""
 "Set when each segment starts and ends. Changes are applied only when you "
 "press Apply."
 msgstr ""
+"Stel in wanneer elk fragment begint en eindigt. Wijzigingen worden pas "
+"toegepast als je op Toepassen drukt."
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -479,11 +481,11 @@ msgstr "Positie"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
-msgstr ""
+msgstr "Ga naar"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Add Segment"
-msgstr ""
+msgstr "Fragment toevoegen"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
@@ -528,7 +530,7 @@ msgstr "Fragment {number}"
 #: crates/big-audio-converter/src/segment_editor.rs
 #, rust-format
 msgid "Segment {number} must end after it starts."
-msgstr ""
+msgstr "Fragment {number} moet later eindigen dan het begint."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -859,7 +861,7 @@ msgstr "Redelijk"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform"
-msgstr ""
+msgstr "Golfvorm"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
@@ -867,6 +869,10 @@ msgid ""
 "across it; drag its edges or body to adjust it. Click the lower half to move "
 "the playback position. Edit Segments provides numeric and keyboard controls."
 msgstr ""
+"Klik in de bovenste helft waar een fragment begint en waar het eindigt, of "
+"sleep eroverheen; sleep aan de randen of het midden om het aan te passen. "
+"Klik in de onderste helft om de afspeelpositie te verplaatsen. Via "
+"Fragmenten bewerken kun je tijden invoeren en het toetsenbord gebruiken."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -878,19 +884,19 @@ msgstr "Numerieke bewerking van fragmenten is nog steeds beschikbaar."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Generating waveform…"
-msgstr ""
+msgstr "Golfvorm maken…"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where the segment ends · Esc cancels"
-msgstr ""
+msgstr "Klik waar het fragment eindigt · Esc annuleert"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click to move the position"
-msgstr ""
+msgstr "Klik om de positie te verplaatsen"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where a segment starts"
-msgstr ""
+msgstr "Klik waar een fragment begint"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -966,7 +972,7 @@ msgstr "Blijven converteren"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
-msgstr ""
+msgstr "Wacht tot de conversie klaar is voordat je bestanden toevoegt"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
@@ -979,6 +985,8 @@ msgstr ""
 msgid ""
 "“{name}” was already in the queue: the new segments replaced the ones it had"
 msgstr ""
+"‘{name}’ stond al in de wachtrij: de nieuwe fragmenten hebben de vorige "
+"vervangen"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Select Audio or Video Files"
@@ -1219,16 +1227,12 @@ msgid "Toggle Repeat"
 msgstr "Herhalen aan/uit"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Up"
-msgstr "Geselecteerde records verwijderen"
+msgstr "Geselecteerde nummers omhoog verplaatsen"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
-msgstr "Geselecteerde records verwijderen"
+msgstr "Geselecteerde nummers omlaag verplaatsen"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -1254,11 +1258,10 @@ msgid "Music folders and the equalizer"
 msgstr "Muziekmappen en equalizer"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Shuffle, repeat and undo queue changes"
 msgid "Shuffle, repeat, move songs and undo queue changes"
 msgstr ""
-"Willekeurig afspelen, herhalen en wijzigingen in de wachtrij ongedaan maken"
+"Willekeurig afspelen, herhalen, nummers verplaatsen en wijzigingen in de "
+"wachtrij ongedaan maken"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1336,28 +1339,24 @@ msgid "Year"
 msgstr "Jaar"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Artist"
 msgid "Unknown Artist"
-msgstr "Artiest"
+msgstr "Onbekende artiest"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Album"
-msgstr ""
+msgstr "Onbekend album"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Genre"
-msgstr ""
+msgstr "Onbekend genre"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Year"
-msgstr ""
+msgstr "Onbekend jaar"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Format"
 msgid "Unknown Format"
-msgstr "Indeling"
+msgstr "Onbekende indeling"
 
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
@@ -1424,6 +1423,8 @@ msgid ""
 "For songs that say how loud they are: positive values play louder and "
 "negative ones softer, in decibels"
 msgstr ""
+"Voor nummers die aangeven hoe luid ze zijn: positieve waarden klinken luider "
+"en negatieve zachter, in decibel"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
@@ -1452,17 +1453,19 @@ msgstr "Hervatten waar je gebleven was"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A file of 20 minutes or more continues from where it stopped"
-msgstr ""
+msgstr "Een bestand van 20 minuten of langer gaat verder waar het was gestopt"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr ""
+msgstr "Hoezen en songteksten op internet zoeken"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "For a song without them, sends its artist, album and title to MusicBrainz "
 "and lyrics sites"
 msgstr ""
+"Stuurt voor een nummer zonder hoes of songtekst de artiest, het album en de "
+"titel naar MusicBrainz en songtekstsites"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -1683,6 +1686,8 @@ msgid ""
 "Could not open “{file}”. Check that the address can be reached, then try "
 "again."
 msgstr ""
+"Kon ‘{file}’ niet openen. Controleer of het adres bereikbaar is en probeer "
+"het opnieuw."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -1693,14 +1698,13 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-#, fuzzy, rust-format
-#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+#, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
 msgstr ""
-"Kan ‘{file}’ niet afspelen: het bestand wordt mogelijk niet ondersteund of "
-"is beschadigd."
+"Kon ‘{file}’ niet afspelen: het bestand is verplaatst of verwijderd, of het "
+"station ervan is niet aangesloten."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -1739,6 +1743,8 @@ msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
 "main window to try again."
 msgstr ""
+"Hiervoor is de muziekbibliotheek nodig, en die kon niet worden geopend. Druk "
+"in het hoofdvenster op Opnieuw proberen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1795,35 +1801,33 @@ msgstr ""
 "rechten van de map en probeer het opnieuw."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy, rust-format
-#| msgid "“{folder}” could not be read in full. Check its permissions."
+#, rust-format
 msgid "“{name}” could not be deleted. Check the permissions of its folder."
 msgid_plural ""
 "{count} files could not be deleted, such as “{name}”. Check the permissions "
 "of their folders."
-msgstr[0] "‘{folder}’ kon niet volledig worden gelezen. Controleer de rechten."
-msgstr[1] "‘{folder}’ kon niet volledig worden gelezen. Controleer de rechten."
+msgstr[0] ""
+"‘{name}’ kon niet worden verwijderd. Controleer de rechten van de map."
+msgstr[1] ""
+"{count} bestanden konden niet worden verwijderd, zoals ‘{name}’. Controleer "
+"de rechten van de mappen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy
-#| msgid "The library could not be read. The queue was not changed."
 msgid "The tags could not be saved. The file was not changed."
-msgstr "De bibliotheek kon niet worden gelezen. De wachtrij is niet gewijzigd."
+msgstr "De tags konden niet worden opgeslagen. Het bestand is niet gewijzigd."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "You do not have permission to change files in this folder."
-msgstr ""
+msgstr "Je hebt geen toestemming om bestanden in deze map te wijzigen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "There is no Music or home folder to save recordings in."
 msgid "There is no space left to save this file."
-msgstr "Er is geen map Muziek of persoonlijke map om opnames in op te slaan."
+msgstr "Er is geen ruimte meer om dit bestand op te slaan."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The file was not found."
-msgstr ""
+msgstr "Het bestand is niet gevonden."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1901,10 +1905,8 @@ msgstr "Map met afspeellijsten importeren"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "This folder could not be read to the end."
-msgstr "Het videobestand kon niet worden gelezen"
+msgstr "Deze map kon niet helemaal worden gelezen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1957,28 +1959,29 @@ msgstr ""
 "bevestigde imports zijn bewaard."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No songs were found to import."
-msgstr "Geen muziek in {count} map"
+msgstr "Er zijn geen nummers gevonden om te importeren."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "Playlists imported: {playlists}. Songs in them: {songs}."
-msgstr ""
+msgstr "Geïmporteerde afspeellijsten: {playlists}. Nummers erin: {songs}."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold songs from the library, not internet "
 "addresses."
 msgstr ""
+"Er is geen afspeellijst gewijzigd: afspeellijsten bevatten nummers uit de "
+"bibliotheek, geen internetadressen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
+"Er is geen afspeellijst gewijzigd: afspeellijsten bevatten alleen nummers "
+"uit de bibliotheek. Voeg eerst de map ervan toe bij Muziekmappen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -1989,14 +1992,18 @@ msgid_plural ""
 "{count} files are not in the library and were left out. Add their folders in "
 "Music Folders to include them."
 msgstr[0] ""
+"{count} bestand staat niet in de bibliotheek en is weggelaten. Voeg de map "
+"ervan toe bij Muziekmappen om het op te nemen."
 msgstr[1] ""
+"{count} bestanden staan niet in de bibliotheek en zijn weggelaten. Voeg de "
+"mappen ervan toe bij Muziekmappen om ze op te nemen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} internet address was left out."
 msgid_plural "{count} internet addresses were left out."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} internetadres is weggelaten."
+msgstr[1] "{count} internetadressen zijn weggelaten."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
@@ -2004,39 +2011,36 @@ msgstr ""
 "De afspeellijst kon niet worden gewijzigd. Je vorige afspeellijst is bewaard."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The playlist could not be created."
-msgstr "De afspeellijst kon niet worden opgeslagen."
+msgstr "De afspeellijst kon niet worden gemaakt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "“{name}” was saved with {count} song."
 msgid_plural "“{name}” was saved with {count} songs."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "‘{name}’ is opgeslagen met {count} nummer."
+msgstr[1] "‘{name}’ is opgeslagen met {count} nummers."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy, rust-format
-#| msgid "This will permanently delete “{name}”."
+#, rust-format
 msgid "This song is already in “{name}”."
 msgid_plural "These songs are already in “{name}”."
-msgstr[0] "Hiermee wordt ‘{name}’ definitief verwijderd."
-msgstr[1] "Hiermee wordt ‘{name}’ definitief verwijderd."
+msgstr[0] "Dit nummer staat al in ‘{name}’."
+msgstr[1] "Deze nummers staan al in ‘{name}’."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was added to “{name}”."
 msgid_plural "{count} songs were added to “{name}”."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} nummer is toegevoegd aan ‘{name}’."
+msgstr[1] "{count} nummers zijn toegevoegd aan ‘{name}’."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} nummer stond er al in."
+msgstr[1] "{count} nummers stonden er al in."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
@@ -2067,25 +2071,15 @@ msgid "Retry"
 msgstr "Opnieuw proberen"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid "The saved playback queue could not be read. It was kept."
-msgstr ""
-"De afspeelwachtrij kon niet worden opgeslagen of hersteld. Je vorige "
-"opgeslagen wachtrij is bewaard."
+msgstr "De opgeslagen wachtrij kon niet worden gelezen. Hij is bewaard."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid ""
 "The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
-"De afspeelwachtrij kon niet worden opgeslagen of hersteld. Je vorige "
-"opgeslagen wachtrij is bewaard."
+"De wachtrij kon niet worden opgeslagen. Je eerder opgeslagen wachtrij is "
+"bewaard."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -2094,25 +2088,25 @@ msgstr "Opnieuw opslaan"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid "Start a new queue?"
-msgstr ""
+msgstr "Een nieuwe wachtrij beginnen?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid ""
 "The queue saved before still cannot be read. Starting a new one deletes it "
 "and saves the songs queued now. Music files, playlists and ratings stay."
 msgstr ""
+"De eerder opgeslagen wachtrij kan nog steeds niet worden gelezen. Als je een "
+"nieuwe begint, wordt de oude verwijderd en worden de nummers opgeslagen die "
+"nu in de wachtrij staan. Muziekbestanden, afspeellijsten en waarderingen "
+"blijven behouden."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#, fuzzy
-#| msgid "Clear Queue"
 msgid "Start New Queue"
-msgstr "Wachtrij wissen"
+msgstr "Nieuwe wachtrij beginnen"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#, fuzzy
-#| msgid "The station could not be saved."
 msgid "The folder could not be added. Try again."
-msgstr "De zender kon niet worden opgeslagen."
+msgstr "De map kon niet worden toegevoegd. Probeer het opnieuw."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -2126,11 +2120,11 @@ msgstr "Bibliotheek scannen…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Show"
-msgstr ""
+msgstr "Tonen"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Review"
-msgstr ""
+msgstr "Bekijken"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
@@ -2160,7 +2154,7 @@ msgstr "Er is geen map Muziek of persoonlijke map om opnames in op te slaan."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
-msgstr ""
+msgstr "Deze map wordt gescand als de huidige scan klaar is."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
@@ -2169,7 +2163,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station is not answering. Trying again…"
-msgstr ""
+msgstr "De zender antwoordt niet. Opnieuw proberen…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -2178,14 +2172,14 @@ msgstr "Deze podcast heeft geen afleveringen om af te spelen."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "“{name}” was removed."
-msgstr ""
+msgstr "‘{name}’ is verwijderd."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "{count} song of the library was not found on the disk."
 msgid_plural "{count} songs of the library were not found on the disk."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} nummer uit de bibliotheek is niet op de schijf gevonden."
+msgstr[1] "{count} nummers uit de bibliotheek zijn niet op de schijf gevonden."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2196,11 +2190,11 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "The podcast is larger than {} MB."
-msgstr ""
+msgstr "De podcast is groter dan {} MB."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
-msgstr ""
+msgstr "Deze podcast heeft een indeling die de speler niet kan lezen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording to"
@@ -2253,22 +2247,16 @@ msgid "Playlists could not be opened. Please try again."
 msgstr "Afspeellijsten konden niet worden geopend. Probeer het opnieuw."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid ""
 "The playlist could not be opened from the internet. Check its address and "
 "your connection."
 msgstr ""
-"De aanbieder is niet bereikbaar. Controleer het adres en je verbinding; een "
-"opgeslagen lijst blijft in beeld."
+"De afspeellijst kon niet vanaf internet worden geopend. Controleer het adres "
+"en je verbinding."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid "This podcast has no episodes to play."
 msgid "This playlist has no songs yet."
-msgstr "Deze podcast heeft geen afleveringen om af te spelen."
+msgstr "Deze afspeellijst heeft nog geen nummers."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -2349,10 +2337,8 @@ msgstr ""
 "je niet-beschikbare bestanden uitdrukkelijk controleert."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#, fuzzy
-#| msgid "The station could not be removed."
 msgid "The folder could not be removed. Try again."
-msgstr "De zender kon niet worden verwijderd."
+msgstr "De map kon niet worden verwijderd. Probeer het opnieuw."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
@@ -2430,14 +2416,12 @@ msgstr "Map kiezen…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, fuzzy
-#| msgid "The music library could not be opened: {}"
 msgid "The Library Could Not Be Opened"
-msgstr "De muziekbibliotheek kon niet worden geopend: {}"
+msgstr "De bibliotheek kon niet worden geopend"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
-msgstr ""
+msgstr "Druk op Opnieuw proberen. Er is niets met je muziekbestanden gebeurd."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -2475,11 +2459,11 @@ msgstr "Nummerinformatie"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
-msgstr ""
+msgstr "Typ een jaar, zoals 1975, of een datum, zoals 1975-10-31"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
+msgstr "Typ een getal, zoals 3, of 3/12"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -2499,10 +2483,8 @@ msgid "File Info"
 msgstr "Bestandsinformatie"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Album art"
 msgid "No album art"
-msgstr "Albumhoes"
+msgstr "Geen albumhoes"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -2510,10 +2492,8 @@ msgid "Metadata"
 msgstr "Metagegevens"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "The tags of this file could not be read."
-msgstr "Het videobestand kon niet worden gelezen"
+msgstr "De tags van dit bestand konden niet worden gelezen."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
@@ -2525,10 +2505,8 @@ msgid "Searching…"
 msgstr "Zoeken…"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Playlists could not be opened. Please try again."
 msgid "MusicBrainz could not be reached. Try Again"
-msgstr "Afspeellijsten konden niet worden geopend. Probeer het opnieuw."
+msgstr "MusicBrainz is niet bereikbaar. Opnieuw proberen"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2649,6 +2627,7 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "You can still open files and listen to radio and podcasts."
 msgstr ""
+"Je kunt nog steeds bestanden openen en naar radio en podcasts luisteren."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
@@ -2735,10 +2714,8 @@ msgid "Edit / Convert…"
 msgstr "Bewerken/converteren…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Remove {station}"
 msgid "Remove Rating"
-msgstr "{station} verwijderen"
+msgstr "Waardering verwijderen"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2759,26 +2736,20 @@ msgid "Move this file to the trash?"
 msgstr "Dit bestand naar de prullenbak verplaatsen?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete this file permanently?"
-msgstr "Definitief verwijderen"
+msgstr "Dit bestand definitief verwijderen?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "Deze bestanden naar de prullenbak verplaatsen?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete these files permanently?"
-msgstr "Definitief verwijderen"
+msgstr "Deze bestanden definitief verwijderen?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A playlist with this name already exists"
-msgstr "Er bestaat al een bestand met die naam"
+msgstr "Er bestaat al een afspeellijst met deze naam"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -2897,48 +2868,43 @@ msgstr "Loslaten om af te spelen"
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
 msgstr ""
+"Deze map is niet gevonden. Staat hij op een extern station, sluit dat dan "
+"aan en scan opnieuw."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
-msgstr ""
+msgstr "Je hebt geen toestemming om deze map te lezen."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The player could not read this file."
-msgstr "De afspeellijst kon niet worden opgeslagen."
+msgstr "De speler kon dit bestand niet lezen."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "The station could not be saved."
+#, rust-format
 msgid "“{name}” could not be scanned."
-msgstr "De zender kon niet worden opgeslagen."
+msgstr "‘{name}’ kon niet worden gescand."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
 msgid "“{name}” and {count} other could not be scanned."
 msgid_plural "“{name}” and {count} others could not be scanned."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "‘{name}’ en {count} ander item konden niet worden gescand."
+msgstr[1] "‘{name}’ en {count} andere items konden niet worden gescand."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Songs already in the library were kept."
-msgstr ""
+msgstr "Nummers die al in de bibliotheek stonden, zijn behouden."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "No Channels"
 msgid "Not scanned"
-msgstr "Geen kanalen"
+msgstr "Niet gescand"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "We Found {count} Song"
-#| msgid_plural "We Found {count} Songs"
+#, rust-format
 msgid "And {count} more"
 msgid_plural "And {count} more"
-msgstr[0] "{count} nummer gevonden"
-msgstr[1] "{count} nummers gevonden"
+msgstr[0] "En nog {count}"
+msgstr[1] "En nog {count}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -2954,34 +2920,30 @@ msgstr "Onderzocht"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Updated"
-msgstr ""
+msgstr "Bijgewerkt"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "Overgeslagen"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid ""
-#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
-#| "and never deletes media files."
 msgid ""
 "You can close this window and keep using the player: the scan goes on. Scan "
 "Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
 "imports and never deletes media files."
 msgstr ""
-"Je kunt de speler gewoon blijven gebruiken. Bij annuleren blijven eerder "
-"bevestigde imports bewaard en worden mediabestanden nooit verwijderd."
+"Je kunt dit venster sluiten en de speler blijven gebruiken: de scan gaat "
+"door. Nu scannen bij Muziekmappen opent het weer. Bij annuleren blijft wat "
+"al is geïmporteerd behouden en worden nooit mediabestanden verwijderd."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "Scan annuleren"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "{current} of {total}"
+#, rust-format
 msgid "{done} of {total}"
-msgstr "{current} van {total}"
+msgstr "{done} van {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -3005,10 +2967,8 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "Annulering aangevraagd. De huidige veilige stap wordt afgerond…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "Looking for TVs…"
 msgid "Looking for songs…"
-msgstr "Zoeken naar tv’s…"
+msgstr "Nummers zoeken…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
@@ -3075,21 +3035,23 @@ msgstr ""
 #, rust-format
 msgid "{count} record checked"
 msgid_plural "{count} records checked"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} item gecontroleerd"
+msgstr[1] "{count} items gecontroleerd"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #, rust-format
 msgid "{count} record needs review"
 msgid_plural "{count} records need review"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} item moet worden bekeken"
+msgstr[1] "{count} items moeten worden bekeken"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
 "The playback queue has changes that are not saved yet, so nothing was "
 "removed. Try again once they are saved."
 msgstr ""
+"De wachtrij heeft wijzigingen die nog niet zijn opgeslagen, dus er is niets "
+"verwijderd. Probeer het opnieuw als ze zijn opgeslagen."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
@@ -3112,8 +3074,8 @@ msgstr ""
 #, rust-format
 msgid "{count} selected song is in the playback queue."
 msgid_plural "{count} selected songs are in the playback queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} geselecteerd nummer staat in de wachtrij."
+msgstr[1] "{count} geselecteerde nummers staan in de wachtrij."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -3146,10 +3108,8 @@ msgstr ""
 "Externe of niet-ondersteunde locatie – hier niet geschikt voor verwijdering"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#, fuzzy
-#| msgid "Sleep timer: playback paused"
 msgid "In the playback queue"
-msgstr "Slaaptimer: afspelen gepauzeerd"
+msgstr "In de wachtrij"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -3397,7 +3357,7 @@ msgstr "Afspelen / Pauzeren"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
-msgstr ""
+msgstr "Op tv bekijken"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3421,7 +3381,7 @@ msgstr "Onderbalk"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Cut Video"
-msgstr ""
+msgstr "Video knippen"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -3430,23 +3390,25 @@ msgstr "Knoppen"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Names"
-msgstr ""
+msgstr "Namen van knoppen"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Where the window is too narrow for every name, only the icons show"
 msgstr ""
+"Als het venster te smal is voor alle namen, worden alleen de pictogrammen "
+"getoond"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Under the Icon"
-msgstr ""
+msgstr "Onder het pictogram"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Beside the Icon"
-msgstr ""
+msgstr "Naast het pictogram"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Icons Only"
-msgstr ""
+msgstr "Alleen pictogrammen"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -3462,19 +3424,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
-msgstr ""
+msgstr "Bediening over de video"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Style"
-msgstr ""
+msgstr "Stijl van de bediening"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Floating"
-msgstr ""
+msgstr "Zwevend"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Full-Width Bars"
-msgstr ""
+msgstr "Balken over de hele breedte"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -3737,7 +3699,7 @@ msgstr[1] "{} kanalen"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Favorites"
-msgstr ""
+msgstr "Favorieten"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -3761,28 +3723,20 @@ msgid "Search channels"
 msgstr "Kanalen zoeken"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Some provider passwords are kept only until the player closes because "
-#| "your keyring could not be reached. Unlock your keyring, then reload the "
-#| "channels."
 msgid ""
 "Some provider passwords are still in a plain text file. Unlock your keyring, "
 "then reload the channels."
 msgstr ""
-"Sommige wachtwoorden van aanbieders worden alleen bewaard tot de speler "
-"wordt gesloten, omdat je sleutelbos niet bereikbaar was. Ontgrendel je "
-"sleutelbos en laad de kanalen daarna opnieuw."
+"Sommige wachtwoorden van aanbieders staan nog in een gewoon tekstbestand. "
+"Ontgrendel je sleutelbos en laad de kanalen opnieuw."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "Kanalen uit cache worden getoond – bijwerken…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid "Reloading channels…"
 msgid "Opening the channel…"
-msgstr "Kanalen opnieuw laden…"
+msgstr "Kanaal openen…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3790,6 +3744,9 @@ msgid ""
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
 "player."
 msgstr ""
+"Je lijst met aanbieders kon niet worden gelezen, en aanbieders die je nu "
+"toevoegt, worden niet opgeslagen. Herstel of verwijder het bestand iptv-"
+"providers.toml en start de speler opnieuw."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -3810,17 +3767,12 @@ msgstr "De eerste {} kanalen worden getoond; de lijst bevat er meer."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
-msgstr ""
+msgstr "De kanalen hieronder komen uit een eerdere lijst."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
-"De aanbieder is niet bereikbaar. Controleer het adres en je verbinding; een "
-"opgeslagen lijst blijft in beeld."
+"De aanbieder is niet bereikbaar. Controleer het adres en je verbinding."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3920,6 +3872,8 @@ msgid ""
 "The server address holds a username and password, saved in a plain text "
 "file. This program cannot keep them in your keyring."
 msgstr ""
+"Het serveradres bevat een gebruikersnaam en wachtwoord, opgeslagen in een "
+"gewoon tekstbestand. Dit programma kan ze niet in je sleutelbos bewaren."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -3933,13 +3887,15 @@ msgstr "Verwijderen"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
-msgstr ""
+msgstr "‘{provider}’ verwijderen?"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "Its address and saved password are deleted too. To use it again, you will "
 "need to type them."
 msgstr ""
+"Het adres en het opgeslagen wachtwoord worden ook verwijderd. Om deze "
+"aanbieder weer te gebruiken, moet je ze opnieuw typen."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
@@ -3954,6 +3910,8 @@ msgid ""
 "Your keyring cannot hold an address or password this long, so nothing was "
 "saved."
 msgstr ""
+"Je sleutelbos kan zo’n lang adres of wachtwoord niet bewaren, dus er is "
+"niets opgeslagen."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -4036,26 +3994,28 @@ msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
 msgstr ""
+"Het adres toont nog *** in plaats van de gebruikersnaam en het wachtwoord. "
+"Typ het hele adres opnieuw."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a name for this provider."
-msgstr ""
+msgstr "Typ een naam voor deze aanbieder."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#, fuzzy
-#| msgid "Try other words in the filter."
 msgid "Type the path of the M3U file."
-msgstr "Probeer andere woorden in het filter."
+msgstr "Typ het pad van het M3U-bestand."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
-msgstr ""
+msgstr "Typ een volledig webadres dat begint met http:// of https://."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
 msgstr ""
+"Dit programma kan geen gebruikersnaam en wachtwoord bewaren die in het "
+"serveradres staan. Haal ze eruit en sla dan op."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -4335,10 +4295,8 @@ msgid "The screenshot was not saved: {error}"
 msgstr "De schermafbeelding is niet opgeslagen: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to go to a time in it"
-msgstr "Open een video om een schermafbeelding te maken"
+msgstr "Open een video om naar een tijd erin te gaan"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -4624,16 +4582,13 @@ msgid "mpv Options"
 msgstr "mpv-opties"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#, fuzzy
-#| msgid ""
-#| "Extra key=value options, separated by commas. They take effect after "
-#| "reopening the player."
 msgid ""
 "Extra key=value options, separated by commas. Put a value that has a comma "
 "between quotes. They take effect after reopening the player."
 msgstr ""
-"Extra sleutel=waarde-opties, gescheiden door komma’s. Ze worden van kracht "
-"nadat de speler opnieuw is geopend."
+"Extra opties in de vorm sleutel=waarde, gescheiden door komma’s. Zet een "
+"waarde met een komma tussen aanhalingstekens. Ze worden van kracht nadat de "
+"speler opnieuw is geopend."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -4985,10 +4940,8 @@ msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr "Sleep richting Eerder of Later, scrol, of gebruik de pijltjestoetsen"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-#| msgid "Open Subtitles Next to the Video"
 msgid "No subtitles are shown on this video"
-msgstr "Ondertitels uit de map van de video openen"
+msgstr "Er worden geen ondertitels getoond bij deze video"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
@@ -5020,7 +4973,7 @@ msgstr "Nu de laatste regel herhalen"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "No line was found close to this point"
-msgstr ""
+msgstr "Geen ondertitelregel gevonden dicht bij dit punt"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -5312,11 +5265,8 @@ msgstr ""
 "submap."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No videos in this folder"
-msgstr "Geen muziek in {count} map"
+msgstr "Geen video’s in deze map"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -5452,7 +5402,7 @@ msgstr "eindigt op {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Nothing here matches the search"
-msgstr ""
+msgstr "Niets hier komt overeen met de zoekopdracht"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -5463,10 +5413,8 @@ msgid "Scanning…"
 msgstr "Scannen…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-#, fuzzy
-#| msgid "Pictures folder"
 msgid "Parent folder"
-msgstr "Map Afbeeldingen"
+msgstr "Bovenliggende map"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5569,22 +5517,17 @@ msgid "Open Recent"
 msgstr "Recent openen"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Background Transparency"
 msgid "Background noise reduced"
-msgstr "Transparantie van achtergrond"
+msgstr "Achtergrondgeluid verminderd"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Even Volume"
 msgid "Even volume"
 msgstr "Gelijkmatig volume"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy, rust-format
-#| msgid "Zoom {percent}%"
+#, rust-format
 msgid "Volume at {percent}%"
-msgstr "Zoom {percent}%"
+msgstr "Volume op {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5647,10 +5590,8 @@ msgid "by hand"
 msgstr "handmatig"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Smooth Gradients"
 msgid "Smooth Gradients off"
-msgstr "Vloeiende kleurovergangen"
+msgstr "Vloeiende kleurovergangen uit"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -5720,62 +5661,62 @@ msgstr "Tv-kanalen (IPTV)…"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
-msgstr ""
+msgstr "Begin van deel {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "End of part {number}"
-msgstr ""
+msgstr "Einde van deel {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Open in the Editor"
-msgstr ""
+msgstr "Openen in de editor"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
-msgstr ""
+msgstr "Opslaan… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Save New Video…"
-msgstr ""
+msgstr "Nieuwe video opslaan…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
+msgstr "De hele video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
-msgstr ""
+msgstr "Nieuwe video opslaan"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
-msgstr ""
+msgstr "Ongewijzigd"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Only cut, with the original picture and sound"
-msgstr ""
+msgstr "Alleen geknipt, met het originele beeld en geluid"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "With the Player's Adjustments"
-msgstr ""
+msgstr "Met de aanpassingen van de speler"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "As you see and hear it now"
-msgstr ""
+msgstr "Zoals je het nu ziet en hoort"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "What changes in the new video"
-msgstr ""
+msgstr "Wat er verandert in de nieuwe video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Cut only at key frames"
-msgstr ""
+msgstr "Alleen knippen op sleutelbeelden"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "In the folder {folder}. The original does not change."
-msgstr ""
+msgstr "In de map {folder}. Het origineel verandert niet."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5784,15 +5725,15 @@ msgstr "Doorgaan in Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
-msgstr ""
+msgstr "Big Video Converter opent met de delen klaar."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
-msgstr ""
+msgid "The whole file has to be made again"
+msgstr "Dit bestand moet helemaal opnieuw worden gemaakt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video has to be made again with your changes"
-msgstr ""
+msgstr "De video moet opnieuw worden gemaakt met je wijzigingen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5801,60 +5742,62 @@ msgstr "Installeer Big Video Converter om de video op te slaan."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
-msgstr ""
+msgstr "De video wordt opnieuw gemaakt met je wijzigingen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "It takes longer than a copy."
-msgstr ""
+msgstr "Dat duurt langer dan een kopie."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
-msgstr ""
+msgstr "Video onderzoeken…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video cannot be cut"
-msgstr ""
+msgstr "De video kan niet worden geknipt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
-msgstr ""
+msgstr "Niet in het nieuwe bestand: {names}."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
 msgstr ""
+"Er wordt niets opnieuw gemaakt, maar de knippunten verschuiven en er kan "
+"iets achterblijven van wat weg moest."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving {name}"
-msgstr ""
+msgstr "{name} opslaan"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
+msgstr "{name}, in de map {folder}. Het origineel is niet veranderd."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Saving"
-msgstr ""
+msgstr "Opslaan"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "You can close this and go back to watching: it goes on saving."
-msgstr ""
+msgstr "Je kunt dit sluiten en verder kijken: het opslaan gaat door."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
-msgstr ""
+msgstr "De nieuwe video is niet opgeslagen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
-msgstr ""
+msgstr "Nieuwe video klaar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
+msgstr "Video openen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -5871,109 +5814,115 @@ msgstr "Beeld"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "An exact copy, ready in a moment"
-msgstr ""
+msgstr "Een exacte kopie, zo klaar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Nothing is made again: picture and sound are the original's."
 msgstr ""
+"Er wordt niets opnieuw gemaakt: beeld en geluid zijn die van het origineel."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, but takes longer"
-msgstr ""
+msgstr "Behoudt de originele kwaliteit, maar duurt langer"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{length} of the picture has to be made again; the rest is copied."
 msgstr ""
+"{length} van het beeld moet opnieuw worden gemaakt; de rest wordt gekopieerd."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Only an instant beside each cut is made again; the rest is copied."
 msgstr ""
+"Alleen een kort moment bij elk knippunt wordt opnieuw gemaakt; de rest wordt "
+"gekopieerd."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, ready in a moment"
-msgstr ""
+msgstr "Behoudt de originele kwaliteit, zo klaar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its picture does not let its parts be copied."
 msgstr ""
+"Door de indeling van het beeld kunnen er geen losse delen worden gekopieerd."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its sound does not let its parts be copied."
 msgstr ""
+"Door de indeling van het geluid kunnen er geen losse delen worden gekopieerd."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
-msgstr ""
+msgstr "Het beeld is geïnterlinieerd, zoals bij oude tv-opnamen."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is Dolby Vision, which a cut would lose."
-msgstr ""
+msgstr "Het beeld is Dolby Vision, en dat zou bij het knippen verloren gaan."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture has no safe place to be cut at."
-msgstr ""
+msgstr "Het beeld heeft geen veilige plek om te knippen."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "subtitles"
-msgstr ""
+msgstr "ondertitels"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "chapters"
-msgstr ""
+msgstr "hoofdstukken"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "attached files"
-msgstr ""
+msgstr "bijgevoegde bestanden"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Part {number}: {changes}"
-msgstr ""
+msgstr "Deel {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Piece {number}: {changes}"
-msgstr ""
+msgstr "Stuk {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "begins {seconds} s earlier"
-msgstr ""
+msgstr "begint {seconds} s eerder"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "ends {seconds} s later"
-msgstr ""
+msgstr "eindigt {seconds} s later"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{name} (cut)"
-msgstr ""
+msgstr "{name} (geknipt)"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Type a name"
-msgstr ""
+msgstr "Typ een naam"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot start with a dot"
-msgstr ""
+msgstr "De naam mag niet met een punt beginnen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot have a slash"
-msgstr ""
+msgstr "De naam mag geen schuine streep bevatten"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name is too long"
-msgstr ""
+msgstr "De naam is te lang"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
-msgstr ""
+msgstr "Open een videobestand op deze computer om het te knippen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "This video has no length to cut"
-msgstr ""
+msgstr "Deze video heeft geen lengte om te knippen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -5983,140 +5932,140 @@ msgstr "De video is vóór het opslaan veranderd; er is niets verzonden"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #, rust-format
 msgid "New video ready: {name}"
-msgstr ""
+msgstr "Nieuwe video klaar: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr ""
+msgstr "Sleep de vergrote beelden tot het knippunt op de gekleurde lijn valt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Up to Here"
-msgstr ""
+msgstr "Tot hier"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
-msgstr ""
+msgstr "Vanaf hier markeren"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
-msgstr ""
+msgstr "Markeren vanaf {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Too short for a part: go further ahead, then use Up to Here"
-msgstr ""
+msgstr "Te kort voor een deel: ga verder vooruit en gebruik dan Tot hier"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
-msgstr ""
+msgstr "Kijk, of klik verderop, en gebruik dan Tot hier"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that stays begins"
-msgstr ""
+msgstr "Ga naar waar het deel begint dat blijft"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that leaves begins"
-msgstr ""
+msgstr "Ga naar waar het deel begint dat weggaat"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
-msgstr ""
+msgstr "Gebruik dan Vanaf hier markeren"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Nothing would be left"
-msgstr ""
+msgstr "Er zou niets overblijven"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked parts take the whole video"
-msgstr ""
+msgstr "De gemarkeerde delen beslaan de hele video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
-msgstr ""
+msgstr "De nieuwe video duurt {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked part"
-msgstr ""
+msgstr "Alleen het gemarkeerde deel"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Only the {count} part, one after the other"
 msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Alleen het {count} deel, na elkaar"
+msgstr[1] "Alleen de {count} delen, na elkaar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Everything but the marked part"
-msgstr ""
+msgstr "Alles behalve het gemarkeerde deel"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Everything but the {count} part"
 msgid_plural "Everything but the {count} parts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Alles behalve het {count} deel"
+msgstr[1] "Alles behalve de {count} delen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Part {number}"
-msgstr ""
+msgstr "Deel {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Play part {number}"
-msgstr ""
+msgstr "Deel {number} afspelen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Unmark part {number}"
-msgstr ""
+msgstr "Markering van deel {number} opheffen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr ""
+msgstr "Vanaf hier afspelen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr ""
+msgstr "Tot hier afspelen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "{time} of {length}"
-msgstr ""
+msgstr "{time} van {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Joint {number} of {count} in {seconds} s"
-msgstr ""
+msgstr "Las {number} van {count} over {seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "No more joints ahead"
-msgstr ""
+msgstr "Geen lassen meer verderop"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked part"
-msgstr ""
+msgstr "Het gemarkeerde deel"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
-msgstr ""
+msgstr "Blijft"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Leaves"
-msgstr ""
+msgstr "Gaat weg"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
-msgstr ""
+msgstr "Resultaat bekijken"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Back"
-msgstr ""
+msgstr "Eén beeld terug"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
-msgstr ""
+msgstr "Eén beeld vooruit"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -6125,55 +6074,55 @@ msgstr "Verwerpen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Adjust Ends"
-msgstr ""
+msgstr "Uiteinden aanpassen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "End of the part to adjust"
-msgstr ""
+msgstr "Aan te passen uiteinde van het deel"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
-msgstr ""
+msgstr "Tijd van dit uiteinde"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 s"
-msgstr ""
+msgstr "−1 s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Back"
-msgstr ""
+msgstr "Eén seconde terug"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 frame"
-msgstr ""
+msgstr "−1 beeld"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 frame"
-msgstr ""
+msgstr "+1 beeld"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 s"
-msgstr ""
+msgstr "+1 s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Ahead"
-msgstr ""
+msgstr "Eén seconde vooruit"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
-msgstr ""
+msgstr "Resultaat wordt getoond"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stop"
-msgstr ""
+msgstr "Stoppen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Previous Joint"
-msgstr ""
+msgstr "Vorige las"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Next Joint"
-msgstr ""
+msgstr "Volgende las"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"
@@ -6224,10 +6173,8 @@ msgid "Use This Quality"
 msgstr "Deze kwaliteit gebruiken"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to see its details"
-msgstr "Open een video om een schermafbeelding te maken"
+msgstr "Open een video om de details ervan te zien"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -6285,6 +6232,10 @@ msgid ""
 "kept. Compatibility Mode, Audio Output and the custom mpv options take "
 "effect after reopening the player."
 msgstr ""
+"Instellingen en uiterlijk gaan terug naar de standaardwaarden. Je "
+"bibliotheekmappen, sneltoetsen, volume, willekeurige volgorde en de niveaus "
+"van stem en equalizer blijven behouden. Compatibiliteitsmodus, Audio-uitvoer "
+"en de eigen mpv-opties worden van kracht nadat de speler opnieuw is geopend."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -6545,16 +6496,12 @@ msgid "Sound only"
 msgstr "Alleen geluid"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Undo every change to the picture and sound"
 msgid "Changes to the picture:"
-msgstr "Alle wijzigingen aan beeld en geluid ongedaan maken"
+msgstr "Wijzigingen in het beeld:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Analysis of the sound"
 msgid "Changes to the sound:"
-msgstr "Analyse van het geluid"
+msgstr "Wijzigingen in het geluid:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
@@ -6565,20 +6512,15 @@ msgid "Continue in Audio Converter"
 msgstr "Doorgaan in Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid ""
-#| "Big Audio Converter opens with the sound to save. Converting there saves "
-#| "a new file and keeps the original, unless you turned on deleting "
-#| "originals in it. You can close it: the player keeps playing."
 msgid ""
 "Big Audio Converter opens with the sound to save. Converting there keeps the "
 "original file, unless you turned on deleting originals in it. You can close "
 "it: the player keeps playing."
 msgstr ""
 "Big Audio Converter opent met het geluid dat je wilt opslaan. Als je daar "
-"converteert, wordt een nieuw bestand opgeslagen en blijft het origineel "
-"staan, tenzij je daar het verwijderen van originelen hebt ingeschakeld. Je "
-"kunt het sluiten: de speler blijft afspelen."
+"converteert, blijft het originele bestand behouden, tenzij je daar het "
+"verwijderen van originelen hebt ingeschakeld. Je kunt het programma sluiten: "
+"de speler speelt door."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -6597,7 +6539,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
-msgstr ""
+msgstr "De video wordt opnieuw gemaakt met je wijzigingen: dat duurt langer."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -6616,10 +6558,8 @@ msgid "Whole video"
 msgstr "Hele video"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy
-#| msgid "Picture adjusted"
 msgid "Picture stabilized"
-msgstr "Beeld aangepast"
+msgstr "Beeld gestabiliseerd"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6649,9 +6589,7 @@ msgstr[0] "Nieuwe video: {length}, {count} knipsel samengevoegd"
 msgstr[1] "Nieuwe video: {length}, {count} knipsels samengevoegd"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy, rust-format
-#| msgid "Sound only: {length}, {count} cut joined"
-#| msgid_plural "Sound only: {length}, {count} cuts joined"
+#, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
 msgstr[0] "Alleen geluid: {length}, {count} knipsel samengevoegd"
@@ -6708,7 +6646,7 @@ msgstr "Opgeslagen met de video"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no sound, so there are no silences to find."
-msgstr ""
+msgstr "Deze video heeft geen geluid, dus er zijn geen stiltes te vinden."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
@@ -6845,18 +6783,16 @@ msgstr "Geen recente bestanden"
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Could not remove the file from the recent ones. Try again."
 msgstr ""
+"Kon het bestand niet uit de recente bestanden verwijderen. Probeer het "
+"opnieuw."
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Remove from Queue"
 msgid "Remove From Recent"
-msgstr "Uit wachtrij verwijderen"
+msgstr "Verwijderen uit recent"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Not found"
 msgid "File not found"
-msgstr "Niet gevonden"
+msgstr "Bestand niet gevonden"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -6871,6 +6807,8 @@ msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
 msgstr ""
+"Kon dit adres of deze schijf niet openen. Controleer of het adres of de "
+"schijf bereikbaar is en probeer het opnieuw."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6901,13 +6839,13 @@ msgstr[1] ""
 "prullenbak."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, fuzzy, rust-format
-#| msgid "Could not move {failed} of {total} file"
-#| msgid_plural "Could not move {failed} of {total} files"
+#, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
-msgstr[0] "Kon {failed} van {total} bestand niet verplaatsen"
-msgstr[1] "Kon {failed} van {total} bestanden niet verplaatsen"
+msgstr[0] ""
+"Kon {failed} van {total} bestand niet naar de prullenbak verplaatsen"
+msgstr[1] ""
+"Kon {failed} van {total} bestanden niet naar de prullenbak verplaatsen"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
@@ -6918,31 +6856,39 @@ msgstr[1] "{} bestanden naar de prullenbak verplaatst"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
-msgstr ""
+msgstr "Er is niets om af te spelen gevonden in wat je hebt geopend"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
+"Het afspeelprogramma kon niet worden gestart. Controleer mpv-opties in "
+"Instellingen → Geavanceerd en open de speler opnieuw."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
 msgstr ""
+"De video kon niet worden gestart. Zet Compatibiliteitsmodus op Automatisch "
+"in Instellingen, of controleer of mpv is geïnstalleerd."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
+"Het videogebied is te groot voor de compatibiliteitsmodus. Maak het venster "
+"kleiner of zet Compatibiliteitsmodus op Automatisch in Instellingen."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."
 msgstr ""
+"Het videobeeld kon niet worden getoond. Zet Compatibiliteitsmodus op "
+"Automatisch in Instellingen."
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -6981,6 +6927,8 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
+"Mogelijk is een deel van het origineel niet gelezen, dus het origineel is "
+"behouden."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -7013,6 +6961,8 @@ msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
 msgstr ""
+"Het geconverteerde bestand bevat de hoofdstukken van het origineel niet, dus "
+"het origineel is behouden."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7057,11 +7007,11 @@ msgstr "Dit uitvoerprofiel behoudt geen hoesafbeeldingen."
 #: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "These tags are not in the converted file: {tags}."
-msgstr ""
+msgstr "Deze tags staan niet in het geconverteerde bestand: {tags}."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
-msgstr ""
+msgstr "De hoofdstukken staan niet in het geconverteerde bestand."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7151,6 +7101,8 @@ msgstr ""
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
 msgstr ""
+"Het bestand kon niet worden verwerkt. Controleer het bestand en de gekozen "
+"uitvoerinstellingen."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -7211,7 +7163,7 @@ msgstr "Dit bestand bevat geen ondersteund audiospoor."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Folders cannot be added. Add the files inside them."
-msgstr ""
+msgstr "Mappen kunnen niet worden toegevoegd. Voeg de bestanden erin toe."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -7273,15 +7225,16 @@ msgstr "Het origineel is na de conversie gewijzigd en is behouden."
 #: crates/foundation/big-media-convert/src/pauses.rs
 #, rust-format
 msgid "Update the {package} package and try again."
-msgstr ""
+msgstr "Werk het pakket {package} bij en probeer het opnieuw."
 
 #: crates/foundation/big-media-convert/src/pauses.rs
 msgid "The sound of this file could not be analyzed."
-msgstr ""
+msgstr "Het geluid van dit bestand kon niet worden geanalyseerd."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
 msgstr ""
+"Een programma dat nodig is voor deze conversie kon niet worden gestart."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
@@ -7293,6 +7246,8 @@ msgstr ""
 msgid ""
 "The conversion stopped advancing. Check that the files can still be read."
 msgstr ""
+"De conversie komt niet meer vooruit. Controleer of de bestanden nog kunnen "
+"worden gelezen."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
@@ -7307,6 +7262,8 @@ msgid ""
 "The parts of this video could not be joined without converting it. Convert "
 "the whole video instead."
 msgstr ""
+"De delen van deze video konden niet worden samengevoegd zonder te "
+"converteren. Converteer in plaats daarvan de hele video."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
@@ -7464,10 +7421,8 @@ msgid "Could not reach BigNetScreen"
 msgstr "BigNetScreen is niet bereikbaar"
 
 #: crates/media-runtime/src/cast/tv.rs
-#, fuzzy
-#| msgid "This TV cannot play this file."
 msgid "A TV cannot play this kind of stream."
-msgstr "Deze tv kan dit bestand niet afspelen."
+msgstr "Een tv kan dit soort stream niet afspelen."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
@@ -7479,7 +7434,7 @@ msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen stopped answering. Choose the TV again."
-msgstr ""
+msgstr "BigNetScreen antwoordt niet meer. Kies de tv opnieuw."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -7639,6 +7594,8 @@ msgid ""
 "This version of Big Audio Converter does not join the cuts by itself. Choose "
 "there to join the segments, or update it."
 msgstr ""
+"Deze versie van Big Audio Converter voegt de knipsels niet vanzelf samen. "
+"Kies daar voor het samenvoegen van de fragmenten, of werk het programma bij."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -7667,21 +7624,18 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "Alleen de eerste {} items van de afspeellijst zijn geladen."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, fuzzy, rust-format
-#| msgid "{} entry was skipped because it is not a supported stream or file."
-#| msgid_plural ""
-#| "{} entries were skipped because they are not supported streams or files."
+#, rust-format
 msgid ""
 "{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
 "{} entries were skipped: their files were not found or their formats are not "
 "supported."
 msgstr[0] ""
-"{} item is overgeslagen omdat het geen ondersteunde stream of ondersteund "
-"bestand is."
+"{} item is overgeslagen: het bestand is niet gevonden of de indeling wordt "
+"niet ondersteund."
 msgstr[1] ""
-"{} items zijn overgeslagen omdat het geen ondersteunde streams of bestanden "
-"zijn."
+"{} items zijn overgeslagen: de bestanden zijn niet gevonden of de indelingen "
+"worden niet ondersteund."
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -7752,6 +7706,9 @@ msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
 "in Music Folders and review again to forget its songs"
 msgstr ""
+"De muziekmap ervan is niet verbonden; sluit het station weer aan, of "
+"verwijder de map bij Muziekmappen en bekijk dit opnieuw om de nummers te "
+"vergeten"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -7799,12 +7756,17 @@ msgid ""
 "settings and saves no changes. Correct or remove the file, then open the "
 "player again."
 msgstr ""
+"Het instellingenbestand {path} kon niet worden gelezen, dus de speler "
+"gebruikt de standaardinstellingen en slaat geen wijzigingen op. Herstel of "
+"verwijder het bestand en open de speler opnieuw."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr ""
+"Er worden nog afleveringen gedownload en de speler wacht tot ze klaar zijn. "
+"Bij annuleren worden de onvoltooide bestanden verwijderd."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -7819,10 +7781,8 @@ msgid "Finishing Pending Work"
 msgstr "Openstaand werk afronden"
 
 #: crates/media-runtime/src/settings/saving.rs
-#, fuzzy
-#| msgid "Cancel download"
 msgid "Cancel Downloads"
-msgstr "Download annuleren"
+msgstr "Downloads annuleren"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Keep Open"
@@ -7865,7 +7825,7 @@ msgstr "Standaardwaarde herstellen"
 #: crates/media-runtime/src/shortcut_capture.rs
 #, rust-format
 msgid "“{owner}” already uses this shortcut."
-msgstr ""
+msgstr "‘{owner}’ gebruikt deze sneltoets al."
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
@@ -7899,35 +7859,33 @@ msgstr "Timer starten"
 #, rust-format
 msgid "The computer will suspend in {seconds} second"
 msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "De computer gaat over {seconds} seconde in slaapstand"
+msgstr[1] "De computer gaat over {seconds} seconden in slaapstand"
 
 #: crates/media-runtime/src/sleep_timer.rs
 #, rust-format
 msgid "The computer will shut down in {seconds} second"
 msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "De computer wordt over {seconds} seconde uitgeschakeld"
+msgstr[1] "De computer wordt over {seconds} seconden uitgeschakeld"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "Slaaptimer: computer wordt in slaapstand gezet"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not suspend the computer: {error}"
-msgstr "Kon de converter niet starten"
+msgstr "Kon de computer niet in slaapstand zetten: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "Slaaptimer: computer wordt uitgeschakeld"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not shut down the computer: {error}"
-msgstr "Kon de converter niet starten"
+msgstr "Kon de computer niet uitschakelen: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -7995,12 +7953,16 @@ msgid ""
 "This file was not found. It may have been moved, renamed or deleted, or its "
 "drive may be disconnected."
 msgstr ""
+"Dit bestand is niet gevonden. Misschien is het verplaatst, hernoemd of "
+"verwijderd, of is het station ervan niet aangesloten."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid ""
 "The format of this file could not be read. It may be damaged, or you may not "
 "have permission to open it."
 msgstr ""
+"De indeling van dit bestand kon niet worden gelezen. Misschien is het "
+"beschadigd, of heb je geen toestemming om het te openen."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
@@ -8235,50 +8197,38 @@ msgid "Use current playback position"
 msgstr "Huidige afspeelpositie gebruiken"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid "The server did not answer. Check your connection, then try again."
 msgstr ""
-"De podcast kon niet worden geladen. Controleer je verbinding en probeer het "
-"opnieuw."
+"De server antwoordde niet. Controleer je verbinding en probeer het opnieuw."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The TV's track is no longer in the queue."
 msgid "This file is no longer on the server."
-msgstr "Het nummer van de tv staat niet meer in de wachtrij."
+msgstr "Dit bestand staat niet meer op de server."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 #, rust-format
 msgid "The server refused the download ({})."
-msgstr ""
+msgstr "De server weigerde de download ({})."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The connection was lost before the download ended. Try again."
 msgstr ""
+"De verbinding werd verbroken voordat de download klaar was. Probeer het "
+"opnieuw."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The provider sent no channels."
 msgid "The server sent an empty file."
-msgstr "De aanbieder heeft geen zenders gestuurd."
+msgstr "De server stuurde een leeg bestand."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A file with this name is already in the folder."
-msgstr "Er bestaat al een bestand met die naam"
+msgstr "Er staat al een bestand met deze naam in de map."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The episodes could not be saved in this folder. Check its permissions and "
-#| "try again."
 msgid "The file could not be saved in this folder. Check its permissions."
 msgstr ""
-"De afleveringen konden niet in deze map worden opgeslagen. Controleer de "
-"rechten van de map en probeer het opnieuw."
+"Het bestand kon niet in deze map worden opgeslagen. Controleer de rechten "
+"van de map."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -8328,24 +8278,19 @@ msgstr "Geen songteksten gevonden"
 msgid ""
 "This folder is not there any more. If it is on a drive, connect the drive."
 msgstr ""
+"Deze map is er niet meer. Staat hij op een extern station, sluit dat dan aan."
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
-#, fuzzy
-#| msgid "“{folder}” could not be read in full. Check its permissions."
 msgid "This folder could not be opened. Check its permissions."
-msgstr "‘{folder}’ kon niet volledig worden gelezen. Controleer de rechten."
+msgstr "Deze map kon niet worden geopend. Controleer de rechten van de map."
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "Herhalen"
+msgstr "Alles herhalen"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat One"
-msgstr "Herhalen"
+msgstr "Eén herhalen"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -8372,30 +8317,25 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "Podcastabonnementen niet beschikbaar"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "No Podcasts"
 msgid "No Podcasts Found"
-msgstr "Geen podcasts"
+msgstr "Geen podcasts gevonden"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "No podcast matches “{}”. Check the spelling or try another name."
 msgstr ""
+"Geen podcast komt overeen met ‘{}’. Controleer de spelling of probeer een "
+"andere naam."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "Search podcasts"
 msgid "Could Not Search Podcasts"
-msgstr "Podcasts zoeken"
+msgstr "Kon niet naar podcasts zoeken"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The podcast directory did not answer. Check your connection, then try again."
 msgstr ""
-"De podcast kon niet worden geladen. Controleer je verbinding en probeer het "
+"De podcastgids antwoordde niet. Controleer je verbinding en probeer het "
 "opnieuw."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
@@ -8459,15 +8399,15 @@ msgstr "RSS-feed-URL"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "This address did not answer"
-msgstr ""
+msgstr "Dit adres antwoordde niet"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "The podcast at this address is too large"
-msgstr ""
+msgstr "De podcast op dit adres is te groot"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "There is no podcast at this address"
-msgstr ""
+msgstr "Er is geen podcast op dit adres"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
@@ -8611,31 +8551,26 @@ msgid ""
 "No station in the directory matches “{}”. Check the spelling or try another "
 "name."
 msgstr ""
+"Geen zender in de gids komt overeen met ‘{}’. Controleer de spelling of "
+"probeer een andere naam."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "The station directory has no station of this genre."
-msgstr ""
+msgstr "De zendergids heeft geen zenders in dit genre."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No episodes found"
 msgid "No Stations Found"
-msgstr "Geen afleveringen gevonden"
+msgstr "Geen zenders gevonden"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No radio stations"
 msgid "Could Not Load Stations"
-msgstr "Geen radiozenders"
+msgstr "Kon de zenders niet laden"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The station directory did not answer. Check your connection, then try again."
 msgstr ""
-"De podcast kon niet worden geladen. Controleer je verbinding en probeer het "
+"De zendergids antwoordde niet. Controleer je verbinding en probeer het "
 "opnieuw."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -8772,7 +8707,7 @@ msgstr "Dit knipsel verwijderen"
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Big Audio Converter"
-msgstr ""
+msgstr "Big Audio Converter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Audio Converter"
@@ -8780,11 +8715,11 @@ msgstr "Audioconverter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Convert audio, remove pauses and join recordings"
-msgstr ""
+msgstr "Audio converteren, pauzes verwijderen en opnamen samenvoegen"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
-msgstr ""
+msgstr "audio;geluid;video;converter;omzetten;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
@@ -8862,7 +8797,7 @@ msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio and export selected segments"
-msgstr ""
+msgstr "Audio converteren en gekozen fragmenten exporteren"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8870,6 +8805,10 @@ msgid ""
 "an audio track from a video. Preview effects and mark segments to keep or "
 "remove on the waveform, or enter their times with the keyboard."
 msgstr ""
+"Converteer audio op je computer naar MP3, M4A, Opus, FLAC, WAV of Ogg "
+"Vorbis, of haal een audiospoor uit een video. Beluister effecten vooraf en "
+"markeer op de golfvorm de fragmenten die je wilt behouden of verwijderen, of "
+"voer de tijden in met het toetsenbord."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8879,16 +8818,25 @@ msgid ""
 "DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
 "the destination supports them."
 msgstr ""
+"Pauzes verwijderen markeert de spraak tussen de pauzes, zodat de pauzes bij "
+"het exporteren wegvallen. Als je de originele indeling behoudt, wordt er "
+"niet opnieuw gecodeerd; de codec en container bepalen dan hoe precies er "
+"wordt geknipt. De optionele ruisonderdrukking voor spraak gebruikt "
+"DeepFilterNet3 of het native DPDFNet-2. Tags en hoezen blijven behouden waar "
+"het doelformaat dat ondersteunt."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr ""
+"Wachtrij, conversie-instellingen en de golfvorm met gemarkeerde fragmenten"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
 "Remove pauses from speech, keep segments per file across the queue, and "
 "remember the equalizer."
 msgstr ""
+"Verwijder pauzes uit spraak, bewaar fragmenten per bestand in de hele "
+"wachtrij en onthoud de equalizer."
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""

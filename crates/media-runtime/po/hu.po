@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -174,10 +174,8 @@ msgstr ""
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr "Ellenőrzés újra"
+msgstr "Újrapróbálás"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Open a file to find its pauses"
@@ -206,21 +204,21 @@ msgstr "Szünetek keresése: {percent}%"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
+msgstr "Nem található beszéd. Semmi sem változna."
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
 msgid "Speech marked in {count} segment"
 msgid_plural "Speech marked in {count} segments"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Beszéd megjelölve {count} szakaszban"
+msgstr[1] "Beszéd megjelölve {count} szakaszban"
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
 msgid "This replaces the {count} segment already marked on the file."
 msgid_plural "This replaces the {count} segments already marked on the file."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ez lecseréli a fájlban már megjelölt {count} szakaszt."
+msgstr[1] "Ez lecseréli a fájlban már megjelölt {count} szakaszt."
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Nothing is deleted from the original file."
@@ -234,16 +232,16 @@ msgstr "Nincs szünet. Semmi sem változna."
 #, rust-format
 msgid "{count} pause · {duration} shorter"
 msgid_plural "{count} pauses · {duration} shorter"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} szünet · {duration} idővel rövidebb"
+msgstr[1] "{count} szünet · {duration} idővel rövidebb"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
-msgstr ""
+msgstr "Hangerő százalékban"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Above 100% the sound can distort. Standard Volume avoids it."
-msgstr ""
+msgstr "100% felett a hang torzulhat. A Normál hangerő ezt megelőzi."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -276,7 +274,7 @@ msgstr "Lejátszás vagy szünet. Gyorsbillentyű: Ctrl+Space."
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
-msgstr ""
+msgstr "Lejátszási pozíció"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Reset Zoom"
@@ -373,10 +371,12 @@ msgid ""
 "Sound could not start. Check that your speakers or headphones are connected, "
 "or choose another audio output in the menu."
 msgstr ""
+"A hang nem indítható el. Ellenőrizze, hogy a hangszóró vagy a fejhallgató "
+"csatlakoztatva van-e, vagy válasszon másik hangkimenetet a menüben."
 
 #: crates/big-audio-converter/src/preview.rs
 msgid "This file could not be played."
-msgstr ""
+msgstr "Ezt a fájlt nem sikerült lejátszani."
 
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
@@ -401,7 +401,7 @@ msgstr "{number}. sáv"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Files to convert"
-msgstr ""
+msgstr "Átalakítandó fájlok"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
@@ -409,7 +409,7 @@ msgstr "Eltávolítás a sorból"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
-msgstr ""
+msgstr "A fájl lejátszása"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -469,6 +469,8 @@ msgid ""
 "Set when each segment starts and ends. Changes are applied only when you "
 "press Apply."
 msgstr ""
+"Adja meg, hogy az egyes szakaszok mikor kezdődnek és végződnek. A "
+"módosítások csak az Alkalmaz gomb megnyomásakor lépnek érvénybe."
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -477,11 +479,11 @@ msgstr "Pozíció"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
-msgstr ""
+msgstr "Ugrás"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Add Segment"
-msgstr ""
+msgstr "Szakasz hozzáadása"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
@@ -526,7 +528,7 @@ msgstr "{number}. szakasz"
 #: crates/big-audio-converter/src/segment_editor.rs
 #, rust-format
 msgid "Segment {number} must end after it starts."
-msgstr ""
+msgstr "A(z) {number}. szakasznak a kezdete után kell végződnie."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -855,7 +857,7 @@ msgstr "Elfogadható"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform"
-msgstr ""
+msgstr "Hullámforma"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
@@ -863,6 +865,10 @@ msgid ""
 "across it; drag its edges or body to adjust it. Click the lower half to move "
 "the playback position. Edit Segments provides numeric and keyboard controls."
 msgstr ""
+"A felső félen kattintson oda, ahol egy szakasz kezdődik, majd oda, ahol "
+"véget ér, vagy húzza végig rajta az egeret; a szélei vagy a közepe húzásával "
+"igazíthat rajta. Az alsó félre kattintva a lejátszási pozíciót helyezheti "
+"át. A Szakaszok szerkesztése számokkal és billentyűzettel is használható."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -874,19 +880,19 @@ msgstr "A szakaszok számértékekkel történő szerkesztése továbbra is elé
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Generating waveform…"
-msgstr ""
+msgstr "Hullámforma készítése…"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where the segment ends · Esc cancels"
-msgstr ""
+msgstr "Kattintson oda, ahol a szakasz véget ér · Esc: mégse"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click to move the position"
-msgstr ""
+msgstr "Kattintson a pozíció áthelyezéséhez"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where a segment starts"
-msgstr ""
+msgstr "Kattintson oda, ahol egy szakasz kezdődik"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -963,7 +969,7 @@ msgstr "Átalakítás folytatása"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
-msgstr ""
+msgstr "Fájlok hozzáadása előtt várja meg az átalakítás végét"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
@@ -976,6 +982,7 @@ msgstr ""
 msgid ""
 "“{name}” was already in the queue: the new segments replaced the ones it had"
 msgstr ""
+"„{name}” már a várólistán volt: az új szakaszok felváltották a korábbiakat"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Select Audio or Video Files"
@@ -1215,16 +1222,12 @@ msgid "Toggle Repeat"
 msgstr "Ismétlés be/ki"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Up"
-msgstr "Kijelölt bejegyzések eltávolítása"
+msgstr "A kijelölt dalok mozgatása felfelé"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
-msgstr "Kijelölt bejegyzések eltávolítása"
+msgstr "A kijelölt dalok mozgatása lefelé"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -1250,10 +1253,9 @@ msgid "Music folders and the equalizer"
 msgstr "Zenemappák és hangszínszabályzó"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Shuffle, repeat and undo queue changes"
 msgid "Shuffle, repeat, move songs and undo queue changes"
-msgstr "Keverés, ismétlés és a várólista változásainak visszavonása"
+msgstr ""
+"Keverés, ismétlés, dalok mozgatása és a várólista módosításainak visszavonása"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1331,28 +1333,24 @@ msgid "Year"
 msgstr "Év"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Artist"
 msgid "Unknown Artist"
-msgstr "Előadó"
+msgstr "Ismeretlen előadó"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Album"
-msgstr ""
+msgstr "Ismeretlen album"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Genre"
-msgstr ""
+msgstr "Ismeretlen műfaj"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Year"
-msgstr ""
+msgstr "Ismeretlen év"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Format"
 msgid "Unknown Format"
-msgstr "Formátum"
+msgstr "Ismeretlen formátum"
 
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
@@ -1419,6 +1417,8 @@ msgid ""
 "For songs that say how loud they are: positive values play louder and "
 "negative ones softer, in decibels"
 msgstr ""
+"A saját hangerejüket jelző dalokhoz: a pozitív értékek hangosabb, a "
+"negatívak halkabb lejátszást adnak, decibelben"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
@@ -1446,17 +1446,19 @@ msgstr "Folytatás ott, ahol abbahagyta"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A file of 20 minutes or more continues from where it stopped"
-msgstr ""
+msgstr "A legalább 20 perces fájlok onnan folytatódnak, ahol abbamaradtak"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr ""
+msgstr "Borítók és dalszövegek keresése az interneten"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "For a song without them, sends its artist, album and title to MusicBrainz "
 "and lyrics sites"
 msgstr ""
+"Ha egy dalnak nincs borítója vagy dalszövege, elküldi az előadóját, albumát "
+"és címét a MusicBrainznek és dalszövegoldalaknak"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -1678,6 +1680,8 @@ msgid ""
 "Could not open “{file}”. Check that the address can be reached, then try "
 "again."
 msgstr ""
+"„{file}” nem nyitható meg. Ellenőrizze, hogy a cím elérhető-e, majd próbálja "
+"újra."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -1688,14 +1692,13 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-#, fuzzy, rust-format
-#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+#, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
 msgstr ""
-"A(z) „{file}” fájlt nem sikerült lejátszani: lehet, hogy nem támogatott vagy "
-"sérült."
+"„{file}” nem játszható le: a fájlt áthelyezték vagy törölték, vagy a "
+"meghajtója nincs csatlakoztatva."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -1734,6 +1737,8 @@ msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
 "main window to try again."
 msgstr ""
+"Ehhez a zenei könyvtár szükséges, amelyet nem sikerült megnyitni. Az "
+"ismételt próbálkozáshoz nyomja meg az Újrapróbálás gombot a főablakban."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1794,39 +1799,32 @@ msgstr ""
 "jogosultságait, és próbálja újra."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy, rust-format
-#| msgid "“{folder}” could not be read in full. Check its permissions."
+#, rust-format
 msgid "“{name}” could not be deleted. Check the permissions of its folder."
 msgid_plural ""
 "{count} files could not be deleted, such as “{name}”. Check the permissions "
 "of their folders."
-msgstr[0] ""
-"A(z) „{folder}” mappa nem olvasható be teljesen. Ellenőrizze a "
-"jogosultságait."
+msgstr[0] "„{name}” nem törölhető. Ellenőrizze a mappája jogosultságait."
 msgstr[1] ""
-"A(z) „{folder}” mappa nem olvasható be teljesen. Ellenőrizze a "
+"{count} fájl nem törölhető, például „{name}”. Ellenőrizze a mappáik "
 "jogosultságait."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy
-#| msgid "The library could not be read. The queue was not changed."
 msgid "The tags could not be saved. The file was not changed."
-msgstr "A könyvtárat nem sikerült beolvasni. A várólista nem változott."
+msgstr "A címkéket nem sikerült menteni. A fájl nem változott."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "You do not have permission to change files in this folder."
-msgstr ""
+msgstr "Nincs jogosultsága módosítani az ebben a mappában lévő fájlokat."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "There is no Music or home folder to save recordings in."
 msgid "There is no space left to save this file."
-msgstr "Nincs Zene mappa vagy saját mappa, ahová a felvételek menthetők."
+msgstr "Nincs több hely a fájl mentéséhez."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The file was not found."
-msgstr ""
+msgstr "A fájl nem található."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1904,10 +1902,8 @@ msgstr "Lejátszólista-mappa importálása"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "This folder could not be read to the end."
-msgstr "A videófájl nem olvasható"
+msgstr "Ezt a mappát nem sikerült végig beolvasni."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1960,28 +1956,30 @@ msgstr ""
 "megerősített importálások megmaradtak."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No songs were found to import."
-msgstr "{count} mappában nincs zene"
+msgstr "Nem található importálható dal."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "Playlists imported: {playlists}. Songs in them: {songs}."
-msgstr ""
+msgstr "Importált lejátszólisták: {playlists}. Dalok bennük: {songs}."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold songs from the library, not internet "
 "addresses."
 msgstr ""
+"Egyetlen lejátszólista sem változott: a lejátszólisták a könyvtár dalait "
+"tartalmazzák, nem internetes címeket."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
+"Egyetlen lejátszólista sem változott: a lejátszólisták csak a könyvtár "
+"dalait tartalmazhatják. Előbb adja hozzá a dalok mappáját a Zenemappák "
+"ablakban."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -1992,14 +1990,18 @@ msgid_plural ""
 "{count} files are not in the library and were left out. Add their folders in "
 "Music Folders to include them."
 msgstr[0] ""
+"{count} fájl nincs a könyvtárban, ezért kimaradt. Ha szeretné, hogy "
+"bekerüljön, adja hozzá a mappáját a Zenemappák ablakban."
 msgstr[1] ""
+"{count} fájl nincs a könyvtárban, ezért kimaradt. Ha szeretné, hogy "
+"bekerüljenek, adja hozzá a mappáikat a Zenemappák ablakban."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} internet address was left out."
 msgid_plural "{count} internet addresses were left out."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} internetes cím kimaradt."
+msgstr[1] "{count} internetes cím kimaradt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
@@ -2007,39 +2009,36 @@ msgstr ""
 "A lejátszólistát nem sikerült módosítani. Az előző lejátszólista megmaradt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The playlist could not be created."
-msgstr "A lejátszólistát nem sikerült menteni."
+msgstr "A lejátszólistát nem sikerült létrehozni."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "“{name}” was saved with {count} song."
 msgid_plural "“{name}” was saved with {count} songs."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "„{name}” mentve, {count} dallal."
+msgstr[1] "„{name}” mentve, {count} dallal."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy, rust-format
-#| msgid "This will permanently delete “{name}”."
+#, rust-format
 msgid "This song is already in “{name}”."
 msgid_plural "These songs are already in “{name}”."
-msgstr[0] "Ez véglegesen törli ezt: „{name}”."
-msgstr[1] "Ez véglegesen törli ezt: „{name}”."
+msgstr[0] "Ez a dal már szerepel itt: „{name}”."
+msgstr[1] "Ezek a dalok már szerepelnek itt: „{name}”."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was added to “{name}”."
 msgid_plural "{count} songs were added to “{name}”."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} dal hozzáadva ehhez: „{name}”."
+msgstr[1] "{count} dal hozzáadva ehhez: „{name}”."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} dal már ott volt."
+msgstr[1] "{count} dal már ott volt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
@@ -2070,25 +2069,17 @@ msgid "Retry"
 msgstr "Újrapróbálás"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid "The saved playback queue could not be read. It was kept."
 msgstr ""
-"A lejátszási várólistát nem sikerült menteni vagy visszaállítani. Az "
-"előzőleg mentett várólista megmaradt."
+"A mentett lejátszási várólistát nem sikerült beolvasni. A várólista "
+"megmaradt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid ""
 "The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
-"A lejátszási várólistát nem sikerült menteni vagy visszaállítani. Az "
-"előzőleg mentett várólista megmaradt."
+"A lejátszási várólistát nem sikerült menteni. A korábban mentett várólista "
+"megmaradt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -2097,25 +2088,24 @@ msgstr "Mentés újrapróbálása"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid "Start a new queue?"
-msgstr ""
+msgstr "Új várólistát kezd?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid ""
 "The queue saved before still cannot be read. Starting a new one deletes it "
 "and saves the songs queued now. Music files, playlists and ratings stay."
 msgstr ""
+"A korábban mentett várólista továbbra sem olvasható. Új várólista kezdésekor "
+"a régi törlődik, és a várólistán most szereplő dalok mentésre kerülnek. A "
+"zenefájlok, a lejátszólisták és az értékelések megmaradnak."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#, fuzzy
-#| msgid "Clear Queue"
 msgid "Start New Queue"
-msgstr "Várólista törlése"
+msgstr "Új várólista kezdése"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#, fuzzy
-#| msgid "The station could not be saved."
 msgid "The folder could not be added. Try again."
-msgstr "Az állomást nem sikerült menteni."
+msgstr "A mappát nem sikerült hozzáadni. Próbálja újra."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -2129,11 +2119,11 @@ msgstr "Könyvtár vizsgálata…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Show"
-msgstr ""
+msgstr "Megjelenítés"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Review"
-msgstr ""
+msgstr "Áttekintés"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
@@ -2163,6 +2153,7 @@ msgstr "Nincs Zene mappa vagy saját mappa, ahová a felvételek menthetők."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
 msgstr ""
+"Ennek a mappának a vizsgálata a folyamatban lévő vizsgálat után kezdődik."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
@@ -2170,7 +2161,7 @@ msgstr "Az állomás lejátszása leállt. A Lejátszás gombbal próbálja újr
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station is not answering. Trying again…"
-msgstr ""
+msgstr "Az állomás nem válaszol. Újrapróbálkozás…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -2179,14 +2170,14 @@ msgstr "Ebben a podcastban nincs lejátszható epizód."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "“{name}” was removed."
-msgstr ""
+msgstr "„{name}” eltávolítva."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "{count} song of the library was not found on the disk."
 msgid_plural "{count} songs of the library were not found on the disk."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "A könyvtár {count} dala nem található a lemezen."
+msgstr[1] "A könyvtár {count} dala nem található a lemezen."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2197,11 +2188,11 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "The podcast is larger than {} MB."
-msgstr ""
+msgstr "A podcast nagyobb, mint {} MB."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
-msgstr ""
+msgstr "Ez a podcast olyan formátumú, amelyet a lejátszó nem tud olvasni."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording to"
@@ -2254,22 +2245,16 @@ msgid "Playlists could not be opened. Please try again."
 msgstr "A lejátszólistákat nem sikerült megnyitni. Próbálja újra."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid ""
 "The playlist could not be opened from the internet. Check its address and "
 "your connection."
 msgstr ""
-"A szolgáltató nem érhető el. Ellenőrizze a címet és a kapcsolatot; a mentett "
-"lista a képernyőn marad."
+"A lejátszólistát nem sikerült megnyitni az internetről. Ellenőrizze a címét "
+"és az internetkapcsolatot."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid "This podcast has no episodes to play."
 msgid "This playlist has no songs yet."
-msgstr "Ebben a podcastban nincs lejátszható epizód."
+msgstr "Ezen a lejátszólistán még nincsenek dalok."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -2350,10 +2335,8 @@ msgstr ""
 "kifejezetten át nem tekinti az elérhetetlen fájlokat."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#, fuzzy
-#| msgid "The station could not be removed."
 msgid "The folder could not be removed. Try again."
-msgstr "Az állomást nem sikerült eltávolítani."
+msgstr "A mappát nem sikerült eltávolítani. Próbálja újra."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
@@ -2430,14 +2413,14 @@ msgstr "Mappa kiválasztása…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, fuzzy
-#| msgid "The music library could not be opened: {}"
 msgid "The Library Could Not Be Opened"
-msgstr "A zenei könyvtárat nem sikerült megnyitni: {}"
+msgstr "A könyvtár nem nyitható meg"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
 msgstr ""
+"Az ismételt próbálkozáshoz nyomja meg az Újrapróbálás gombot. A zenefájljait "
+"ez nem érinti."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -2476,10 +2459,11 @@ msgstr "Szám adatai"
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
 msgstr ""
+"Írjon be egy évszámot, például 1975, vagy egy dátumot, például 1975-10-31"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
+msgstr "Írjon be egy számot, például 3 vagy 3/12"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -2499,10 +2483,8 @@ msgid "File Info"
 msgstr "Fájl adatai"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Album art"
 msgid "No album art"
-msgstr "Albumborító"
+msgstr "Nincs albumborító"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -2510,10 +2492,8 @@ msgid "Metadata"
 msgstr "Metaadatok"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "The tags of this file could not be read."
-msgstr "A videófájl nem olvasható"
+msgstr "A fájl címkéit nem sikerült beolvasni."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
@@ -2525,10 +2505,8 @@ msgid "Searching…"
 msgstr "Keresés…"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Playlists could not be opened. Please try again."
 msgid "MusicBrainz could not be reached. Try Again"
-msgstr "A lejátszólistákat nem sikerült megnyitni. Próbálja újra."
+msgstr "A MusicBrainz nem érhető el. Újrapróbálás"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2649,7 +2627,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "You can still open files and listen to radio and podcasts."
-msgstr ""
+msgstr "Fájlokat továbbra is megnyithat, és rádiót, podcastokat is hallgathat."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
@@ -2736,10 +2714,8 @@ msgid "Edit / Convert…"
 msgstr "Szerkesztés / átalakítás…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Remove {station}"
 msgid "Remove Rating"
-msgstr "{station} eltávolítása"
+msgstr "Értékelés eltávolítása"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2760,26 +2736,20 @@ msgid "Move this file to the trash?"
 msgstr "Áthelyezi ezt a fájlt a Kukába?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete this file permanently?"
-msgstr "Végleges törlés"
+msgstr "Véglegesen törli ezt a fájlt?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "Áthelyezi ezeket a fájlokat a Kukába?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete these files permanently?"
-msgstr "Végleges törlés"
+msgstr "Véglegesen törli ezeket a fájlokat?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A playlist with this name already exists"
-msgstr "Már létezik ilyen nevű fájl"
+msgstr "Már létezik ilyen nevű lejátszólista"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -2898,48 +2868,43 @@ msgstr "Engedje el a lejátszáshoz"
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
 msgstr ""
+"Ez a mappa nem található. Ha egy meghajtón van, csatlakoztassa a meghajtót, "
+"és indítsa újra a vizsgálatot."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
-msgstr ""
+msgstr "Nincs jogosultsága a mappa olvasásához."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The player could not read this file."
-msgstr "A lejátszólistát nem sikerült menteni."
+msgstr "A lejátszó nem tudta beolvasni ezt a fájlt."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "The station could not be saved."
+#, rust-format
 msgid "“{name}” could not be scanned."
-msgstr "Az állomást nem sikerült menteni."
+msgstr "„{name}” vizsgálata nem sikerült."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
 msgid "“{name}” and {count} other could not be scanned."
 msgid_plural "“{name}” and {count} others could not be scanned."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "„{name}” és {count} további elem vizsgálata nem sikerült."
+msgstr[1] "„{name}” és {count} további elem vizsgálata nem sikerült."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Songs already in the library were kept."
-msgstr ""
+msgstr "A könyvtárban már meglévő dalok megmaradtak."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "No Channels"
 msgid "Not scanned"
-msgstr "Nincs csatorna"
+msgstr "Kimaradt a vizsgálatból"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "We Found {count} Song"
-#| msgid_plural "We Found {count} Songs"
+#, rust-format
 msgid "And {count} more"
 msgid_plural "And {count} more"
-msgstr[0] "{count} dalt találtunk"
-msgstr[1] "{count} dalt találtunk"
+msgstr[0] "És még {count}"
+msgstr[1] "És még {count}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -2955,34 +2920,31 @@ msgstr "Megvizsgálva"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Updated"
-msgstr ""
+msgstr "Frissítve"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "Kihagyva"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid ""
-#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
-#| "and never deletes media files."
 msgid ""
 "You can close this window and keep using the player: the scan goes on. Scan "
 "Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
 "imports and never deletes media files."
 msgstr ""
-"Továbbra is használhatja a lejátszót. A megszakítás megtartja a korábban "
-"megerősített importálásokat, és soha nem töröl médiafájlokat."
+"Ezt az ablakot bezárhatja, és tovább használhatja a lejátszót: a vizsgálat "
+"folytatódik. A Zenemappák ablak Vizsgálat most gombja újra megnyitja. "
+"Megszakításkor a már jóváhagyott importálások megmaradnak, és médiafájl soha "
+"nem törlődik."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "Vizsgálat megszakítása"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "{current} of {total}"
+#, rust-format
 msgid "{done} of {total}"
-msgstr "{current} / {total}"
+msgstr "{done} / {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -3007,10 +2969,8 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "Megszakítás kérve. A jelenlegi biztonságos lépés befejezése…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "Looking for TVs…"
 msgid "Looking for songs…"
-msgstr "TV-k keresése…"
+msgstr "Dalok keresése…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
@@ -3076,21 +3036,23 @@ msgstr "Folytassa a könyvtár következő részének ellenőrzésével."
 #, rust-format
 msgid "{count} record checked"
 msgid_plural "{count} records checked"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} bejegyzés ellenőrizve"
+msgstr[1] "{count} bejegyzés ellenőrizve"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #, rust-format
 msgid "{count} record needs review"
 msgid_plural "{count} records need review"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} bejegyzés áttekintést igényel"
+msgstr[1] "{count} bejegyzés áttekintést igényel"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
 "The playback queue has changes that are not saved yet, so nothing was "
 "removed. Try again once they are saved."
 msgstr ""
+"A lejátszási várólistának még nem mentett módosításai vannak, ezért semmi "
+"sem lett eltávolítva. Próbálja újra, miután mentésre kerültek."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
@@ -3113,8 +3075,8 @@ msgstr ""
 #, rust-format
 msgid "{count} selected song is in the playback queue."
 msgid_plural "{count} selected songs are in the playback queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} kijelölt dal a lejátszási várólistán van."
+msgstr[1] "{count} kijelölt dal a lejátszási várólistán van."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -3147,10 +3109,8 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Távoli vagy nem támogatott hely — itt nem távolítható el"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#, fuzzy
-#| msgid "Sleep timer: playback paused"
 msgid "In the playback queue"
-msgstr "Elalváskapcsoló: a lejátszás szüneteltetve"
+msgstr "A lejátszási várólistán"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -3398,7 +3358,7 @@ msgstr "Lejátszás / Szünet"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
-msgstr ""
+msgstr "Megtekintés a TV-n"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3422,7 +3382,7 @@ msgstr "Alsó sáv"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Cut Video"
-msgstr ""
+msgstr "Videó vágása"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -3431,23 +3391,23 @@ msgstr "Gombok"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Names"
-msgstr ""
+msgstr "Gombok neve"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Where the window is too narrow for every name, only the icons show"
-msgstr ""
+msgstr "Ha az ablak túl keskeny az összes névhez, csak az ikonok látszanak"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Under the Icon"
-msgstr ""
+msgstr "Az ikon alatt"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Beside the Icon"
-msgstr ""
+msgstr "Az ikon mellett"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Icons Only"
-msgstr ""
+msgstr "Csak ikonok"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -3464,19 +3424,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
-msgstr ""
+msgstr "Vezérlők a videó felett"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Style"
-msgstr ""
+msgstr "Vezérlők stílusa"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Floating"
-msgstr ""
+msgstr "Lebegő"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Full-Width Bars"
-msgstr ""
+msgstr "Teljes szélességű sávok"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -3739,7 +3699,7 @@ msgstr[1] "{} csatorna"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Favorites"
-msgstr ""
+msgstr "Kedvencek"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -3763,28 +3723,20 @@ msgid "Search channels"
 msgstr "Csatornák keresése"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Some provider passwords are kept only until the player closes because "
-#| "your keyring could not be reached. Unlock your keyring, then reload the "
-#| "channels."
 msgid ""
 "Some provider passwords are still in a plain text file. Unlock your keyring, "
 "then reload the channels."
 msgstr ""
-"Néhány szolgáltatói jelszó csak a lejátszó bezárásáig marad meg, mert a "
-"kulcstartó nem volt elérhető. Oldja fel a kulcstartót, majd töltse be újra a "
-"csatornákat."
+"Néhány szolgáltatói jelszó még mindig titkosítatlan szövegfájlban van. Oldja "
+"fel a kulcstartót, majd töltse be újra a csatornákat."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "A gyorsítótárazott csatornák megjelenítése — frissítés…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid "Reloading channels…"
 msgid "Opening the channel…"
-msgstr "Csatornák újratöltése…"
+msgstr "Csatorna megnyitása…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3792,6 +3744,9 @@ msgid ""
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
 "player."
 msgstr ""
+"A szolgáltatók listáját nem sikerült beolvasni, és a most hozzáadott "
+"szolgáltatók nem lesznek mentve. Javítsa ki vagy törölje az iptv-"
+"providers.toml fájlt, majd indítsa újra a lejátszót."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -3813,17 +3768,12 @@ msgstr "Az első {} csatorna látható; a lista ennél többet tartalmaz."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
-msgstr ""
+msgstr "Az alábbi csatornák egy korábbi listából származnak."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
-"A szolgáltató nem érhető el. Ellenőrizze a címet és a kapcsolatot; a mentett "
-"lista a képernyőn marad."
+"A szolgáltató nem érhető el. Ellenőrizze a címet és az internetkapcsolatot."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3921,6 +3871,9 @@ msgid ""
 "The server address holds a username and password, saved in a plain text "
 "file. This program cannot keep them in your keyring."
 msgstr ""
+"A kiszolgáló címe felhasználónevet és jelszót tartalmaz, és titkosítatlan "
+"szövegfájlban van mentve. Ez a program nem tudja ezeket a kulcstartóban "
+"tárolni."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -3934,13 +3887,15 @@ msgstr "Eltávolítás"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
-msgstr ""
+msgstr "Eltávolítja ezt: „{provider}”?"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "Its address and saved password are deleted too. To use it again, you will "
 "need to type them."
 msgstr ""
+"A címe és a mentett jelszava is törlődik. Ha újra használni szeretné, ismét "
+"be kell írnia őket."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
@@ -3955,6 +3910,8 @@ msgid ""
 "Your keyring cannot hold an address or password this long, so nothing was "
 "saved."
 msgstr ""
+"A kulcstartó nem tud ilyen hosszú címet vagy jelszót tárolni, ezért semmi "
+"sem lett mentve."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -4037,26 +3994,29 @@ msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
 msgstr ""
+"A címben még mindig *** áll a felhasználónév és a jelszó helyén. Írja be "
+"újra a teljes címet."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a name for this provider."
-msgstr ""
+msgstr "Írja be a szolgáltató nevét."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#, fuzzy
-#| msgid "Try other words in the filter."
 msgid "Type the path of the M3U file."
-msgstr "Próbáljon más szavakat a szűrőben."
+msgstr "Írja be az M3U-fájl elérési útját."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
 msgstr ""
+"Írjon be egy teljes webcímet, amely így kezdődik: http:// vagy https://."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
 msgstr ""
+"Ez a program nem tudja megőrizni a kiszolgáló címébe írt felhasználónevet és "
+"jelszót. Vegye ki őket, majd mentsen."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -4336,10 +4296,8 @@ msgid "The screenshot was not saved: {error}"
 msgstr "A képernyőkép nem lett mentve: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to go to a time in it"
-msgstr "Képernyőkép készítéséhez nyisson meg egy videót"
+msgstr "Nyisson meg egy videót, hogy egy adott időpontra ugorhasson benne"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -4622,16 +4580,12 @@ msgid "mpv Options"
 msgstr "mpv beállítások"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#, fuzzy
-#| msgid ""
-#| "Extra key=value options, separated by commas. They take effect after "
-#| "reopening the player."
 msgid ""
 "Extra key=value options, separated by commas. Put a value that has a comma "
 "between quotes. They take effect after reopening the player."
 msgstr ""
-"További kulcs=érték beállítások, vesszővel elválasztva. A lejátszó "
-"újranyitása után lépnek érvénybe."
+"További kulcs=érték beállítások, vesszővel elválasztva. A vesszőt tartalmazó "
+"értéket tegye idézőjelek közé. A lejátszó újranyitása után lépnek érvénybe."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -4988,10 +4942,8 @@ msgstr ""
 "nyílbillentyűket"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-#| msgid "Open Subtitles Next to the Video"
 msgid "No subtitles are shown on this video"
-msgstr "A videó melletti feliratok megnyitása"
+msgstr "Ezen a videón nem jelenik meg felirat"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
@@ -5023,7 +4975,7 @@ msgstr "Utolsó sor megismétlése most"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "No line was found close to this point"
-msgstr ""
+msgstr "E pont közelében nem található mondat"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -5315,11 +5267,8 @@ msgstr ""
 "szerinti szűrést."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No videos in this folder"
-msgstr "{count} mappában nincs zene"
+msgstr "Ebben a mappában nincsenek videók"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -5455,7 +5404,7 @@ msgstr "ekkor ér véget: {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Nothing here matches the search"
-msgstr ""
+msgstr "Itt semmi sem felel meg a keresésnek"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -5466,10 +5415,8 @@ msgid "Scanning…"
 msgstr "Vizsgálat…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-#, fuzzy
-#| msgid "Pictures folder"
 msgid "Parent folder"
-msgstr "Képek mappa"
+msgstr "Szülőmappa"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5572,22 +5519,17 @@ msgid "Open Recent"
 msgstr "Legutóbbi megnyitása"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Background Transparency"
 msgid "Background noise reduced"
-msgstr "Háttér átlátszósága"
+msgstr "Háttérzaj csökkentve"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Even Volume"
 msgid "Even volume"
 msgstr "Egyenletes hangerő"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy, rust-format
-#| msgid "Zoom {percent}%"
+#, rust-format
 msgid "Volume at {percent}%"
-msgstr "Nagyítás {percent}%"
+msgstr "Hangerő: {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5650,10 +5592,8 @@ msgid "by hand"
 msgstr "kézzel"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Smooth Gradients"
 msgid "Smooth Gradients off"
-msgstr "Színátmenetek simítása"
+msgstr "Színátmenetek simítása kikapcsolva"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -5724,62 +5664,62 @@ msgstr "TV-csatornák (IPTV)…"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
-msgstr ""
+msgstr "A(z) {number}. rész kezdete"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "End of part {number}"
-msgstr ""
+msgstr "A(z) {number}. rész vége"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Open in the Editor"
-msgstr ""
+msgstr "Megnyitás a szerkesztőben"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
-msgstr ""
+msgstr "Mentés… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Save New Video…"
-msgstr ""
+msgstr "Új videó mentése…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
+msgstr "A teljes videó"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
-msgstr ""
+msgstr "Új videó mentése"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
-msgstr ""
+msgstr "Változatlan"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Only cut, with the original picture and sound"
-msgstr ""
+msgstr "Csak megvágva, az eredeti képpel és hanggal"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "With the Player's Adjustments"
-msgstr ""
+msgstr "A lejátszó módosításaival"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "As you see and hear it now"
-msgstr ""
+msgstr "Ahogyan most látja és hallja"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "What changes in the new video"
-msgstr ""
+msgstr "Mi változik az új videóban"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Cut only at key frames"
-msgstr ""
+msgstr "Vágás csak kulcskockáknál"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "In the folder {folder}. The original does not change."
-msgstr ""
+msgstr "Ebben a mappában: {folder}. Az eredeti nem változik."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5788,15 +5728,15 @@ msgstr "Folytatás a Video Converterben"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
-msgstr ""
+msgstr "A Big Video Converter a kész részekkel nyílik meg."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
-msgstr ""
+msgid "The whole file has to be made again"
+msgstr "Ezt a fájlt teljes egészében újra kell készíteni"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video has to be made again with your changes"
-msgstr ""
+msgstr "A videót a módosításaival újra kell készíteni"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5805,60 +5745,62 @@ msgstr "A videó mentéséhez telepítse a Big Video Convertert."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
-msgstr ""
+msgstr "A videó újra elkészül a módosításaival"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "It takes longer than a copy."
-msgstr ""
+msgstr "Tovább tart, mint egy másolás."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
-msgstr ""
+msgstr "A videó vizsgálata…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video cannot be cut"
-msgstr ""
+msgstr "A videó nem vágható"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
-msgstr ""
+msgstr "Nem kerül be az új fájlba: {names}."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
 msgstr ""
+"Semmi sem készül újra, de a vágások elmozdulnak, és maradhat egy kevés a "
+"kivett részekből."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving {name}"
-msgstr ""
+msgstr "{name} mentése"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
+msgstr "{name}, ebben a mappában: {folder}. Az eredeti nem változott."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Saving"
-msgstr ""
+msgstr "Mentés folyamatban"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "You can close this and go back to watching: it goes on saving."
-msgstr ""
+msgstr "Ezt bezárhatja, és tovább nézheti a videót: a mentés folytatódik."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
-msgstr ""
+msgstr "Az új videó nem lett mentve"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
-msgstr ""
+msgstr "Az új videó elkészült"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
+msgstr "A videó megnyitása"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -5875,109 +5817,110 @@ msgstr "Kép"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "An exact copy, ready in a moment"
-msgstr ""
+msgstr "Pontos másolat, egy pillanat alatt kész"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Nothing is made again: picture and sound are the original's."
-msgstr ""
+msgstr "Semmi sem készül újra: a kép és a hang az eredetié."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, but takes longer"
-msgstr ""
+msgstr "Megőrzi az eredeti minőséget, de tovább tart"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{length} of the picture has to be made again; the rest is copied."
-msgstr ""
+msgstr "A képből {length} újra elkészül; a többi másolásra kerül."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Only an instant beside each cut is made again; the rest is copied."
 msgstr ""
+"Csak az egyes vágások melletti pillanat készül újra; a többi másolásra kerül."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, ready in a moment"
-msgstr ""
+msgstr "Megőrzi az eredeti minőséget, egy pillanat alatt kész"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its picture does not let its parts be copied."
-msgstr ""
+msgstr "A kép formátuma nem engedi, hogy csak részei legyenek átmásolva."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its sound does not let its parts be copied."
-msgstr ""
+msgstr "A hang formátuma nem engedi, hogy csak részei legyenek átmásolva."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
-msgstr ""
+msgstr "A képe váltottsoros, mint a régi TV-felvételeken."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is Dolby Vision, which a cut would lose."
-msgstr ""
+msgstr "A képe Dolby Vision, amely a vágáskor elveszne."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture has no safe place to be cut at."
-msgstr ""
+msgstr "A képen nincs olyan hely, ahol biztonságosan vágható."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "subtitles"
-msgstr ""
+msgstr "feliratok"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "chapters"
-msgstr ""
+msgstr "fejezetek"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "attached files"
-msgstr ""
+msgstr "csatolt fájlok"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Part {number}: {changes}"
-msgstr ""
+msgstr "{number}. rész: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Piece {number}: {changes}"
-msgstr ""
+msgstr "{number}. darab: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "begins {seconds} s earlier"
-msgstr ""
+msgstr "{seconds} mp-cel korábban kezdődik"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "ends {seconds} s later"
-msgstr ""
+msgstr "{seconds} mp-cel később végződik"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{name} (cut)"
-msgstr ""
+msgstr "{name} (megvágva)"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Type a name"
-msgstr ""
+msgstr "Írjon be egy nevet"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot start with a dot"
-msgstr ""
+msgstr "A név nem kezdődhet ponttal"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot have a slash"
-msgstr ""
+msgstr "A név nem tartalmazhat perjelet"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name is too long"
-msgstr ""
+msgstr "A név túl hosszú"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
-msgstr ""
+msgstr "A vágáshoz nyisson meg egy videófájlt erről a számítógépről"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "This video has no length to cut"
-msgstr ""
+msgstr "Ennek a videónak nincs hossza, ezért nem vágható"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -5987,140 +5930,142 @@ msgstr "A videó mentés előtt megváltozott; semmi sem lett elküldve"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #, rust-format
 msgid "New video ready: {name}"
-msgstr ""
+msgstr "Az új videó elkészült: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr ""
+msgstr "Húzza a felnagyított képeket, amíg a vágás a színes vonalra nem esik"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Up to Here"
-msgstr ""
+msgstr "Eddig"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
-msgstr ""
+msgstr "Jelölés innen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
-msgstr ""
+msgstr "Jelölés ettől: {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Too short for a part: go further ahead, then use Up to Here"
-msgstr ""
+msgstr "Túl rövid egy részhez: menjen későbbre, majd használja az Eddig gombot"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
 msgstr ""
+"Nézze tovább, vagy kattintson egy későbbi pontra, majd használja az Eddig "
+"gombot"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that stays begins"
-msgstr ""
+msgstr "Menjen oda, ahol a megmaradó rész kezdődik"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that leaves begins"
-msgstr ""
+msgstr "Menjen oda, ahol a kikerülő rész kezdődik"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
-msgstr ""
+msgstr "Ezután használja a Jelölés innen gombot"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Nothing would be left"
-msgstr ""
+msgstr "Semmi sem maradna"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked parts take the whole video"
-msgstr ""
+msgstr "A megjelölt részek a teljes videót lefedik"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
-msgstr ""
+msgstr "Az új videó hossza {length} lesz"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked part"
-msgstr ""
+msgstr "Csak a megjelölt rész"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Only the {count} part, one after the other"
 msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Csak a(z) {count} rész, egymás után"
+msgstr[1] "Csak a(z) {count} rész, egymás után"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Everything but the marked part"
-msgstr ""
+msgstr "Minden, kivéve a megjelölt részt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Everything but the {count} part"
 msgid_plural "Everything but the {count} parts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Minden, kivéve a(z) {count} részt"
+msgstr[1] "Minden, kivéve a(z) {count} részt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Part {number}"
-msgstr ""
+msgstr "{number}. rész"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Play part {number}"
-msgstr ""
+msgstr "A(z) {number}. rész lejátszása"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Unmark part {number}"
-msgstr ""
+msgstr "A(z) {number}. rész jelölésének törlése"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr ""
+msgstr "Lejátszás innen"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr ""
+msgstr "Lejátszás eddig"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "{time} of {length}"
-msgstr ""
+msgstr "{time} / {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Joint {number} of {count} in {seconds} s"
-msgstr ""
+msgstr "{number}/{count}. illesztés {seconds} mp múlva"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "No more joints ahead"
-msgstr ""
+msgstr "Nincs több illesztés hátra"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked part"
-msgstr ""
+msgstr "A megjelölt rész"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
-msgstr ""
+msgstr "Marad"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Leaves"
-msgstr ""
+msgstr "Kikerül"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
-msgstr ""
+msgstr "Az eredmény megtekintése"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Back"
-msgstr ""
+msgstr "Egy képkockával vissza"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
-msgstr ""
+msgstr "Egy képkockával előre"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -6129,55 +6074,55 @@ msgstr "Elvetés"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Adjust Ends"
-msgstr ""
+msgstr "Szélek igazítása"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "End of the part to adjust"
-msgstr ""
+msgstr "A rész igazítandó széle"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
-msgstr ""
+msgstr "Ennek a szélnek az időpontja"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 s"
-msgstr ""
+msgstr "−1 mp"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Back"
-msgstr ""
+msgstr "Egy másodperccel vissza"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 frame"
-msgstr ""
+msgstr "−1 képkocka"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 frame"
-msgstr ""
+msgstr "+1 képkocka"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 s"
-msgstr ""
+msgstr "+1 mp"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Ahead"
-msgstr ""
+msgstr "Egy másodperccel előre"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
-msgstr ""
+msgstr "Az eredmény lejátszása"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stop"
-msgstr ""
+msgstr "Leállítás"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Previous Joint"
-msgstr ""
+msgstr "Előző illesztés"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Next Joint"
-msgstr ""
+msgstr "Következő illesztés"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"
@@ -6228,10 +6173,8 @@ msgid "Use This Quality"
 msgstr "Ezt a minőséget használja"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to see its details"
-msgstr "Képernyőkép készítéséhez nyisson meg egy videót"
+msgstr "Nyisson meg egy videót a részletei megtekintéséhez"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -6292,6 +6235,10 @@ msgid ""
 "kept. Compatibility Mode, Audio Output and the custom mpv options take "
 "effect after reopening the player."
 msgstr ""
+"A beállítások és a megjelenés visszaáll az alapértelmezettre. A könyvtár "
+"mappái, a billentyűparancsok, a hangerő, a keverés, valamint a beszéd és a "
+"hangszínszabályzó szintjei megmaradnak. A Kompatibilitási mód, a Hangkimenet "
+"és az egyéni mpv beállítások a lejátszó újranyitása után lépnek érvénybe."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -6551,16 +6498,12 @@ msgid "Sound only"
 msgstr "Csak hang"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Undo every change to the picture and sound"
 msgid "Changes to the picture:"
-msgstr "A kép és a hang minden módosításának visszavonása"
+msgstr "A kép módosításai:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Analysis of the sound"
 msgid "Changes to the sound:"
-msgstr "A hang elemzése"
+msgstr "A hang módosításai:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
@@ -6571,19 +6514,14 @@ msgid "Continue in Audio Converter"
 msgstr "Folytatás az Audio Converterben"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid ""
-#| "Big Audio Converter opens with the sound to save. Converting there saves "
-#| "a new file and keeps the original, unless you turned on deleting "
-#| "originals in it. You can close it: the player keeps playing."
 msgid ""
 "Big Audio Converter opens with the sound to save. Converting there keeps the "
 "original file, unless you turned on deleting originals in it. You can close "
 "it: the player keeps playing."
 msgstr ""
-"A Big Audio Converter megnyílik a mentendő hanggal. Az ott végzett "
-"átalakítás új fájlt ment, és megtartja az eredetit, hacsak nem kapcsolta be "
-"benne az eredetik törlését. Bezárhatja: a lejátszó közben tovább szól."
+"A Big Audio Converter a mentendő hanggal nyílik meg. Az ott végzett "
+"átalakítás megtartja az eredeti fájlt, hacsak nem kapcsolta be benne az "
+"eredetik törlését. Bezárhatja: a lejátszó tovább játszik."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -6602,7 +6540,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
-msgstr ""
+msgstr "A videó újra elkészül a módosításaival: tovább tart."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -6621,10 +6559,8 @@ msgid "Whole video"
 msgstr "Teljes videó"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy
-#| msgid "Picture adjusted"
 msgid "Picture stabilized"
-msgstr "Kép beállítva"
+msgstr "Stabilizált kép"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6654,9 +6590,7 @@ msgstr[0] "Új videó: {length}, {count} összefűzött vágás"
 msgstr[1] "Új videó: {length}, {count} összefűzött vágás"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy, rust-format
-#| msgid "Sound only: {length}, {count} cut joined"
-#| msgid_plural "Sound only: {length}, {count} cuts joined"
+#, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
 msgstr[0] "Csak hang: {length}, {count} összefűzött vágás"
@@ -6714,6 +6648,7 @@ msgstr "A videóval együtt mentve"
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no sound, so there are no silences to find."
 msgstr ""
+"Ennek a videónak nincs hangja, így nincsenek megkereshető csendes részek."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
@@ -6849,19 +6784,15 @@ msgstr "Nincsenek legutóbbi fájlok"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Could not remove the file from the recent ones. Try again."
-msgstr ""
+msgstr "A fájlt nem sikerült eltávolítani a legutóbbiak közül. Próbálja újra."
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Remove from Queue"
 msgid "Remove From Recent"
-msgstr "Eltávolítás a várólistáról"
+msgstr "Eltávolítás a legutóbbiak közül"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Not found"
 msgid "File not found"
-msgstr "Nem található"
+msgstr "A fájl nem található"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -6876,6 +6807,8 @@ msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
 msgstr ""
+"Ez a cím vagy lemez nem nyitható meg. Ellenőrizze, hogy elérhető-e, majd "
+"próbálja újra."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6903,13 +6836,11 @@ msgstr[1] ""
 "{} fájlt nem sikerült visszaállítani. Állítsa vissza őket a Kukából."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, fuzzy, rust-format
-#| msgid "Could not move {failed} of {total} file"
-#| msgid_plural "Could not move {failed} of {total} files"
+#, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
-msgstr[0] "{total} fájlból {failed} áthelyezése nem sikerült"
-msgstr[1] "{total} fájlból {failed} áthelyezése nem sikerült"
+msgstr[0] "{total} fájlból {failed} nem helyezhető át a Kukába"
+msgstr[1] "{total} fájlból {failed} nem helyezhető át a Kukába"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
@@ -6920,31 +6851,40 @@ msgstr[1] "{} fájl a Kukába helyezve"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
-msgstr ""
+msgstr "A megnyitott elemekben nem található lejátszható tartalom"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
+"A lejátszómotor nem indítható el. Ellenőrizze az mpv beállításokat itt: "
+"Beállítások → Speciális, majd nyissa meg újra a lejátszót."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
 msgstr ""
+"A videó nem indítható el. A Beállításokban állítsa a Kompatibilitási módot "
+"Automatikus értékre, vagy ellenőrizze, hogy az mpv telepítve van-e."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
+"A videó területe túl nagy a kompatibilitási módhoz. Csökkentse az ablak "
+"méretét, vagy a Beállításokban állítsa a Kompatibilitási módot Automatikus "
+"értékre."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."
 msgstr ""
+"A videó képe nem jeleníthető meg. A Beállításokban állítsa a Kompatibilitási "
+"módot Automatikus értékre."
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -6984,6 +6924,8 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
+"Lehet, hogy az eredeti egy részét nem sikerült beolvasni, ezért az eredeti "
+"megmaradt."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -7015,6 +6957,8 @@ msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
 msgstr ""
+"Az átalakított fájlban nincsenek meg az eredeti fejezetei, ezért az eredeti "
+"megmaradt."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7060,11 +7004,11 @@ msgstr "Ez a kimeneti profil nem őrzi meg a borítóképet."
 #: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "These tags are not in the converted file: {tags}."
-msgstr ""
+msgstr "Ezek a címkék nincsenek meg az átalakított fájlban: {tags}."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
-msgstr ""
+msgstr "A fejezetek nincsenek meg az átalakított fájlban."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7153,6 +7097,8 @@ msgstr ""
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
 msgstr ""
+"A fájlt nem sikerült feldolgozni. Ellenőrizze a fájlt és a kiválasztott "
+"kimeneti beállításokat."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -7213,7 +7159,7 @@ msgstr "A fájlban nincs támogatott hangsáv."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Folders cannot be added. Add the files inside them."
-msgstr ""
+msgstr "Mappák nem adhatók hozzá. Adja hozzá a bennük lévő fájlokat."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -7270,15 +7216,15 @@ msgstr "Az eredeti az átalakítás után megváltozott, és megmaradt."
 #: crates/foundation/big-media-convert/src/pauses.rs
 #, rust-format
 msgid "Update the {package} package and try again."
-msgstr ""
+msgstr "Frissítse a(z) {package} csomagot, és próbálja újra."
 
 #: crates/foundation/big-media-convert/src/pauses.rs
 msgid "The sound of this file could not be analyzed."
-msgstr ""
+msgstr "A fájl hangját nem sikerült elemezni."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
-msgstr ""
+msgstr "Az átalakításhoz szükséges egyik program nem indítható el."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
@@ -7289,6 +7235,7 @@ msgstr ""
 msgid ""
 "The conversion stopped advancing. Check that the files can still be read."
 msgstr ""
+"Az átalakítás nem halad tovább. Ellenőrizze, hogy a fájlok még olvashatók-e."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
@@ -7304,6 +7251,8 @@ msgid ""
 "The parts of this video could not be joined without converting it. Convert "
 "the whole video instead."
 msgstr ""
+"A videó részeit átalakítás nélkül nem sikerült egyesíteni. Alakítsa át "
+"inkább a teljes videót."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
@@ -7461,10 +7410,8 @@ msgid "Could not reach BigNetScreen"
 msgstr "A BigNetScreen nem érhető el"
 
 #: crates/media-runtime/src/cast/tv.rs
-#, fuzzy
-#| msgid "This TV cannot play this file."
 msgid "A TV cannot play this kind of stream."
-msgstr "Ez a TV nem tudja lejátszani ezt a fájlt."
+msgstr "A TV nem tud ilyen típusú adatfolyamot lejátszani."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
@@ -7476,7 +7423,7 @@ msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen stopped answering. Choose the TV again."
-msgstr ""
+msgstr "A BigNetScreen már nem válaszol. Válassza ki újra a TV-t."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -7637,6 +7584,8 @@ msgid ""
 "This version of Big Audio Converter does not join the cuts by itself. Choose "
 "there to join the segments, or update it."
 msgstr ""
+"A Big Audio Converter ezen verziója nem fűzi össze magától a vágásokat. "
+"Válassza ki benne a szakaszok egyesítését, vagy frissítse a programot."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -7665,17 +7614,18 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "A lejátszólistának csak az első {} bejegyzése lett betöltve."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, fuzzy, rust-format
-#| msgid "{} entry was skipped because it is not a supported stream or file."
-#| msgid_plural ""
-#| "{} entries were skipped because they are not supported streams or files."
+#, rust-format
 msgid ""
 "{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
 "{} entries were skipped: their files were not found or their formats are not "
 "supported."
-msgstr[0] "{} bejegyzés kimaradt, mert nem támogatott adatfolyam vagy fájl."
-msgstr[1] "{} bejegyzés kimaradt, mert nem támogatott adatfolyam vagy fájl."
+msgstr[0] ""
+"{} bejegyzés kimaradt: a fájlja nem található, vagy a formátuma nem "
+"támogatott."
+msgstr[1] ""
+"{} bejegyzés kimaradt: a fájljuk nem található, vagy a formátumuk nem "
+"támogatott."
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -7746,6 +7696,9 @@ msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
 "in Music Folders and review again to forget its songs"
 msgstr ""
+"A zenemappája nincs csatlakoztatva; csatlakoztassa újra a meghajtót, vagy "
+"távolítsa el a mappát a Zenemappák ablakban, és végezze el újra az "
+"áttekintést a dalai elfelejtéséhez"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -7794,12 +7747,17 @@ msgid ""
 "settings and saves no changes. Correct or remove the file, then open the "
 "player again."
 msgstr ""
+"A(z) {path} beállításfájlt nem sikerült beolvasni, ezért a lejátszó az "
+"alapértelmezett beállításokat használja, és nem menti a módosításokat. "
+"Javítsa ki vagy távolítsa el a fájlt, majd nyissa meg újra a lejátszót."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr ""
+"Még folyik epizódok letöltése, és a lejátszó megvárja a végét. "
+"Megszakításkor a befejezetlen fájlok törlődnek."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -7814,10 +7772,8 @@ msgid "Finishing Pending Work"
 msgstr "Függőben lévő munka befejezése"
 
 #: crates/media-runtime/src/settings/saving.rs
-#, fuzzy
-#| msgid "Cancel download"
 msgid "Cancel Downloads"
-msgstr "Letöltés megszakítása"
+msgstr "Letöltések megszakítása"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Keep Open"
@@ -7860,7 +7816,7 @@ msgstr "Visszaállítás alapértelmezettre"
 #: crates/media-runtime/src/shortcut_capture.rs
 #, rust-format
 msgid "“{owner}” already uses this shortcut."
-msgstr ""
+msgstr "Ezt a billentyűparancsot már használja: „{owner}”."
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
@@ -7894,35 +7850,33 @@ msgstr "Időzítő indítása"
 #, rust-format
 msgid "The computer will suspend in {seconds} second"
 msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "A számítógép {seconds} másodperc múlva felfüggesztésre kerül"
+msgstr[1] "A számítógép {seconds} másodperc múlva felfüggesztésre kerül"
 
 #: crates/media-runtime/src/sleep_timer.rs
 #, rust-format
 msgid "The computer will shut down in {seconds} second"
 msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "A számítógép {seconds} másodperc múlva kikapcsol"
+msgstr[1] "A számítógép {seconds} másodperc múlva kikapcsol"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "Elalváskapcsoló: a számítógép felfüggesztése"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not suspend the computer: {error}"
-msgstr "Az átalakító nem indítható el"
+msgstr "A számítógépet nem sikerült felfüggeszteni: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "Elalváskapcsoló: leállítás"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not shut down the computer: {error}"
-msgstr "Az átalakító nem indítható el"
+msgstr "A számítógépet nem sikerült kikapcsolni: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -7992,12 +7946,16 @@ msgid ""
 "This file was not found. It may have been moved, renamed or deleted, or its "
 "drive may be disconnected."
 msgstr ""
+"Ez a fájl nem található. Lehet, hogy áthelyezték, átnevezték vagy törölték, "
+"vagy a meghajtója nincs csatlakoztatva."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid ""
 "The format of this file could not be read. It may be damaged, or you may not "
 "have permission to open it."
 msgstr ""
+"A fájl formátumát nem sikerült beolvasni. Lehet, hogy sérült, vagy nincs "
+"jogosultsága megnyitni."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
@@ -8232,50 +8190,37 @@ msgid "Use current playback position"
 msgstr "Jelenlegi lejátszási pozíció használata"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid "The server did not answer. Check your connection, then try again."
 msgstr ""
-"A podcastot nem sikerült betölteni. Ellenőrizze a kapcsolatot, és próbálja "
-"újra."
+"A kiszolgáló nem válaszolt. Ellenőrizze az internetkapcsolatot, majd "
+"próbálja újra."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The TV's track is no longer in the queue."
 msgid "This file is no longer on the server."
-msgstr "A TV száma már nincs a várólistán."
+msgstr "Ez a fájl már nincs a kiszolgálón."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 #, rust-format
 msgid "The server refused the download ({})."
-msgstr ""
+msgstr "A kiszolgáló elutasította a letöltést ({})."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The connection was lost before the download ended. Try again."
-msgstr ""
+msgstr "A kapcsolat megszakadt a letöltés vége előtt. Próbálja újra."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The provider sent no channels."
 msgid "The server sent an empty file."
-msgstr "A szolgáltató nem küldött csatornákat."
+msgstr "A kiszolgáló üres fájlt küldött."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A file with this name is already in the folder."
-msgstr "Már létezik ilyen nevű fájl"
+msgstr "A mappában már van ilyen nevű fájl."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The episodes could not be saved in this folder. Check its permissions and "
-#| "try again."
 msgid "The file could not be saved in this folder. Check its permissions."
 msgstr ""
-"Az epizódokat nem sikerült ebbe a mappába menteni. Ellenőrizze a mappa "
-"jogosultságait, és próbálja újra."
+"A fájlt nem sikerült ebbe a mappába menteni. Ellenőrizze a mappa "
+"jogosultságait."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -8325,26 +8270,19 @@ msgstr "Nem található dalszöveg"
 msgid ""
 "This folder is not there any more. If it is on a drive, connect the drive."
 msgstr ""
+"Ez a mappa már nincs meg. Ha egy meghajtón van, csatlakoztassa a meghajtót."
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
-#, fuzzy
-#| msgid "“{folder}” could not be read in full. Check its permissions."
 msgid "This folder could not be opened. Check its permissions."
-msgstr ""
-"A(z) „{folder}” mappa nem olvasható be teljesen. Ellenőrizze a "
-"jogosultságait."
+msgstr "Ezt a mappát nem sikerült megnyitni. Ellenőrizze a jogosultságait."
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "Ismétlés"
+msgstr "Összes ismétlése"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat One"
-msgstr "Ismétlés"
+msgstr "Egy ismétlése"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -8371,31 +8309,26 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "A podcast-feliratkozások nem érhetők el"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "No Podcasts"
 msgid "No Podcasts Found"
-msgstr "Nincs podcast"
+msgstr "Nem található podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "No podcast matches “{}”. Check the spelling or try another name."
 msgstr ""
+"Nincs a keresésnek megfelelő podcast: „{}”. Ellenőrizze a helyesírást, vagy "
+"próbáljon meg egy másik nevet."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "Search podcasts"
 msgid "Could Not Search Podcasts"
-msgstr "Podcastok keresése"
+msgstr "A podcastok keresése nem sikerült"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The podcast directory did not answer. Check your connection, then try again."
 msgstr ""
-"A podcastot nem sikerült betölteni. Ellenőrizze a kapcsolatot, és próbálja "
-"újra."
+"A podcastkatalógus nem válaszolt. Ellenőrizze az internetkapcsolatot, majd "
+"próbálja újra."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -8458,15 +8391,15 @@ msgstr "RSS-csatorna URL-je"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "This address did not answer"
-msgstr ""
+msgstr "Ez a cím nem válaszolt"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "The podcast at this address is too large"
-msgstr ""
+msgstr "Az ezen a címen lévő podcast túl nagy"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "There is no podcast at this address"
-msgstr ""
+msgstr "Ezen a címen nincs podcast"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
@@ -8610,32 +8543,27 @@ msgid ""
 "No station in the directory matches “{}”. Check the spelling or try another "
 "name."
 msgstr ""
+"A katalógusban nincs a keresésnek megfelelő állomás: „{}”. Ellenőrizze a "
+"helyesírást, vagy próbáljon meg egy másik nevet."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "The station directory has no station of this genre."
-msgstr ""
+msgstr "Az állomáskatalógusban nincs ilyen műfajú állomás."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No episodes found"
 msgid "No Stations Found"
-msgstr "Nem található epizód"
+msgstr "Nem található állomás"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No radio stations"
 msgid "Could Not Load Stations"
-msgstr "Nincsenek rádióállomások"
+msgstr "Az állomásokat nem sikerült betölteni"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The station directory did not answer. Check your connection, then try again."
 msgstr ""
-"A podcastot nem sikerült betölteni. Ellenőrizze a kapcsolatot, és próbálja "
-"újra."
+"Az állomáskatalógus nem válaszolt. Ellenőrizze az internetkapcsolatot, majd "
+"próbálja újra."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -8772,7 +8700,7 @@ msgstr "Vágás eltávolítása"
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Big Audio Converter"
-msgstr ""
+msgstr "Big Audio Converter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Audio Converter"
@@ -8780,11 +8708,11 @@ msgstr "Hangátalakító"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Convert audio, remove pauses and join recordings"
-msgstr ""
+msgstr "Hang átalakítása, szünetek eltávolítása és felvételek egyesítése"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
-msgstr ""
+msgstr "hang;audio;videó;video;átalakító;átalakítás;konvertáló;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
@@ -8861,7 +8789,7 @@ msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio and export selected segments"
-msgstr ""
+msgstr "Hang átalakítása és a kiválasztott szakaszok exportálása"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8869,6 +8797,10 @@ msgid ""
 "an audio track from a video. Preview effects and mark segments to keep or "
 "remove on the waveform, or enter their times with the keyboard."
 msgstr ""
+"Alakítsa át a számítógépén lévő hangfájlokat MP3, M4A, Opus, FLAC, WAV vagy "
+"Ogg Vorbis formátumba, vagy nyerje ki egy videó hangsávját. Hallgassa meg "
+"előre az effekteket, és jelölje meg a hullámformán a megtartandó vagy "
+"eltávolítandó szakaszokat, vagy írja be az időpontjaikat a billentyűzettel."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8878,16 +8810,25 @@ msgid ""
 "DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
 "the destination supports them."
 msgstr ""
+"A Szünetek eltávolítása megjelöli a szünetek közötti beszédet, így a "
+"szünetek kimaradnak az exportált fájlból. Az eredeti formátum megtartásával "
+"elkerülhető az újrakódolás, a vágás pontosságát azonban korlátozza a kodek "
+"és a tárolóformátum. A beszéd választható zajcsökkentése a DeepFilterNet3 "
+"vagy a natív DPDFNet-2 használatával működik. A címkék és a borító "
+"megmaradnak, ha a célformátum támogatja őket."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
 msgstr ""
+"Várólista, átalakítási beállítások és a hullámforma a megjelölt szakaszokkal"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
 "Remove pauses from speech, keep segments per file across the queue, and "
 "remember the equalizer."
 msgstr ""
+"Szünetek eltávolítása a beszédből, fájlonkénti szakaszok megőrzése a teljes "
+"várólistán, és a hangszínszabályzó beállításainak megjegyzése."
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""

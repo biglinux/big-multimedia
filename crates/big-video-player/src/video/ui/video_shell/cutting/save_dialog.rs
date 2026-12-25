@@ -479,7 +479,7 @@ impl Form {
         let converter = i18n("Big Video Converter opens with the parts ready.");
         let ((title, line), is_warning) = if by_converter && !has_converter {
             let title = match looked {
-                Looked::CannotCopy(_) => i18n("This file has to be made again whole"),
+                Looked::CannotCopy(_) => i18n("The whole file has to be made again"),
                 _ => i18n("The video has to be made again with your changes"),
             };
             let line = i18n("Install Big Video Converter to save the video.");
@@ -497,7 +497,7 @@ impl Form {
                 Looked::CanCopy(cut) => (copying_words(cut, self.at_key_frames()), false),
                 Looked::CannotCopy(obstacle) => (
                     (
-                        i18n("This file has to be made again whole"),
+                        i18n("The whole file has to be made again"),
                         format!("{} {converter}", obstacle_words(*obstacle)),
                     ),
                     true,

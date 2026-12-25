@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -173,10 +173,8 @@ msgstr ""
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr "Skontrolovať znova"
+msgstr "Skúsiť znova"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Open a file to find its pauses"
@@ -204,7 +202,7 @@ msgstr "Hľadanie páuz: {percent} %"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
+msgstr "Nenašla sa žiadna reč. Nič by sa nezmenilo."
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
@@ -240,11 +238,11 @@ msgstr[2] "{count} páuz · o {duration} kratšie"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
-msgstr ""
+msgstr "Hlasitosť v percentách"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Above 100% the sound can distort. Standard Volume avoids it."
-msgstr ""
+msgstr "Nad 100 % môže byť zvuk skreslený. Štandardná hlasitosť tomu zabráni."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -277,7 +275,7 @@ msgstr "Spustí alebo pozastaví prehrávanie. Klávesová skratka: Ctrl+Space."
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
-msgstr ""
+msgstr "Pozícia prehrávania"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Reset Zoom"
@@ -373,10 +371,12 @@ msgid ""
 "Sound could not start. Check that your speakers or headphones are connected, "
 "or choose another audio output in the menu."
 msgstr ""
+"Zvuk sa nepodarilo spustiť. Skontrolujte, či sú pripojené reproduktory alebo "
+"slúchadlá, alebo v ponuke vyberte iný zvukový výstup."
 
 #: crates/big-audio-converter/src/preview.rs
 msgid "This file could not be played."
-msgstr ""
+msgstr "Tento súbor sa nepodarilo prehrať."
 
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
@@ -402,7 +402,7 @@ msgstr "Stopa {number}"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Files to convert"
-msgstr ""
+msgstr "Súbory na konverziu"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
@@ -410,7 +410,7 @@ msgstr "Odstrániť z frontu"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
-msgstr ""
+msgstr "Prehrať tento súbor"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -470,6 +470,8 @@ msgid ""
 "Set when each segment starts and ends. Changes are applied only when you "
 "press Apply."
 msgstr ""
+"Nastavte, kedy sa každý úsek začína a končí. Zmeny sa prejavia až po "
+"stlačení tlačidla Použiť."
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -478,11 +480,11 @@ msgstr "Umiestnenie"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
-msgstr ""
+msgstr "Prejsť"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Add Segment"
-msgstr ""
+msgstr "Pridať úsek"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
@@ -527,7 +529,7 @@ msgstr "Úsek {number}"
 #: crates/big-audio-converter/src/segment_editor.rs
 #, rust-format
 msgid "Segment {number} must end after it starts."
-msgstr ""
+msgstr "Úsek {number} sa musí končiť neskôr, ako sa začína."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -854,7 +856,7 @@ msgstr "Priemerná"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform"
-msgstr ""
+msgstr "Zvuková krivka"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
@@ -862,6 +864,10 @@ msgid ""
 "across it; drag its edges or body to adjust it. Click the lower half to move "
 "the playback position. Edit Segments provides numeric and keyboard controls."
 msgstr ""
+"V hornej polovici kliknite tam, kde sa úsek začína a kde sa končí, alebo "
+"cezeň ťahajte myšou; ťahaním za okraje alebo stred ho upravíte. Kliknutím do "
+"dolnej polovice presuniete pozíciu prehrávania. V okne Upraviť úseky môžete "
+"zadať presné časy a používať klávesnicu."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -873,19 +879,19 @@ msgstr "Číselná úprava úsekov je naďalej dostupná."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Generating waveform…"
-msgstr ""
+msgstr "Vytvára sa zvuková krivka…"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where the segment ends · Esc cancels"
-msgstr ""
+msgstr "Kliknite tam, kde sa úsek končí · Esc zruší"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click to move the position"
-msgstr ""
+msgstr "Kliknutím presuniete pozíciu"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where a segment starts"
-msgstr ""
+msgstr "Kliknite tam, kde sa úsek začína"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -957,7 +963,7 @@ msgstr "Pokračovať v konverzii"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
-msgstr ""
+msgstr "Pred pridaním súborov počkajte na dokončenie konverzie"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
@@ -969,7 +975,7 @@ msgstr ""
 #, rust-format
 msgid ""
 "“{name}” was already in the queue: the new segments replaced the ones it had"
-msgstr ""
+msgstr "Súbor „{name}“ už vo fronte bol: nové úseky nahradili pôvodné"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Select Audio or Video Files"
@@ -1214,16 +1220,12 @@ msgid "Toggle Repeat"
 msgstr "Prepnúť opakovanie"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Up"
-msgstr "Odstrániť vybrané záznamy"
+msgstr "Posunúť vybrané skladby nahor"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
-msgstr "Odstrániť vybrané záznamy"
+msgstr "Posunúť vybrané skladby nadol"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -1249,10 +1251,10 @@ msgid "Music folders and the equalizer"
 msgstr "Priečinky s hudbou a ekvalizér"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Shuffle, repeat and undo queue changes"
 msgid "Shuffle, repeat, move songs and undo queue changes"
-msgstr "Náhodné prehrávanie, opakovanie a vrátenie zmien frontu"
+msgstr ""
+"Náhodné prehrávanie, opakovanie, presúvanie skladieb a vracanie zmien vo "
+"fronte"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1330,28 +1332,24 @@ msgid "Year"
 msgstr "Rok"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Artist"
 msgid "Unknown Artist"
-msgstr "Interpret"
+msgstr "Neznámy interpret"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Album"
-msgstr ""
+msgstr "Neznámy album"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Genre"
-msgstr ""
+msgstr "Neznámy žáner"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Year"
-msgstr ""
+msgstr "Neznámy rok"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Format"
 msgid "Unknown Format"
-msgstr "Formát"
+msgstr "Neznámy formát"
 
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
@@ -1418,6 +1416,8 @@ msgid ""
 "For songs that say how loud they are: positive values play louder and "
 "negative ones softer, in decibels"
 msgstr ""
+"Pre skladby, ktoré uvádzajú svoju hlasitosť: kladné hodnoty hrajú hlasnejšie "
+"a záporné tichšie, v decibeloch"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
@@ -1445,17 +1445,19 @@ msgstr "Pokračovať tam, kde ste skončili"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A file of 20 minutes or more continues from where it stopped"
-msgstr ""
+msgstr "Súbor dlhý 20 minút alebo viac pokračuje od miesta, kde sa zastavil"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr ""
+msgstr "Hľadať obaly a texty piesní na internete"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "For a song without them, sends its artist, album and title to MusicBrainz "
 "and lyrics sites"
 msgstr ""
+"Pri skladbe, ktorá ich nemá, odošle interpreta, album a názov službe "
+"MusicBrainz a webom s textami piesní"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -1676,6 +1678,8 @@ msgid ""
 "Could not open “{file}”. Check that the address can be reached, then try "
 "again."
 msgstr ""
+"„{file}“ sa nepodarilo otvoriť. Skontrolujte, či je adresa dostupná, a "
+"skúste to znova."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -1685,13 +1689,13 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-#, fuzzy, rust-format
-#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+#, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
 msgstr ""
-"„{file}“ sa nepodarilo prehrať: súbor môže byť nepodporovaný alebo poškodený."
+"„{file}“ sa nepodarilo prehrať: súbor bol presunutý alebo vymazaný, alebo "
+"nie je pripojený jeho disk."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -1730,6 +1734,8 @@ msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
 "main window to try again."
 msgstr ""
+"Na to je potrebná hudobná knižnica, ktorú sa nepodarilo otvoriť. V hlavnom "
+"okne stlačte Skúsiť znova."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1789,44 +1795,35 @@ msgstr ""
 "oprávnenia a skúste to znova."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy, rust-format
-#| msgid "“{folder}” could not be read in full. Check its permissions."
+#, rust-format
 msgid "“{name}” could not be deleted. Check the permissions of its folder."
 msgid_plural ""
 "{count} files could not be deleted, such as “{name}”. Check the permissions "
 "of their folders."
-msgstr[0] ""
-"Priečinok „{folder}“ sa nepodarilo prečítať celý. Skontrolujte jeho "
-"oprávnenia."
+msgstr[0] "„{name}“ sa nepodarilo vymazať. Skontrolujte oprávnenia priečinka."
 msgstr[1] ""
-"Priečinok „{folder}“ sa nepodarilo prečítať celý. Skontrolujte jeho "
-"oprávnenia."
+"Nepodarilo sa vymazať {count} súbory, napríklad „{name}“. Skontrolujte "
+"oprávnenia ich priečinkov."
 msgstr[2] ""
-"Priečinok „{folder}“ sa nepodarilo prečítať celý. Skontrolujte jeho "
-"oprávnenia."
+"Nepodarilo sa vymazať {count} súborov, napríklad „{name}“. Skontrolujte "
+"oprávnenia ich priečinkov."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy
-#| msgid "The library could not be read. The queue was not changed."
 msgid "The tags could not be saved. The file was not changed."
-msgstr "Knižnicu sa nepodarilo prečítať. Fronta sa nezmenila."
+msgstr "Značky sa nepodarilo uložiť. Súbor sa nezmenil."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "You do not have permission to change files in this folder."
-msgstr ""
+msgstr "Nemáte oprávnenie meniť súbory v tomto priečinku."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "There is no Music or home folder to save recordings in."
 msgid "There is no space left to save this file."
-msgstr ""
-"Neexistuje priečinok Hudba ani domovský priečinok, kam by sa dali ukladať "
-"nahrávky."
+msgstr "Na uloženie tohto súboru už nie je miesto."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The file was not found."
-msgstr ""
+msgstr "Súbor sa nenašiel."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1904,10 +1901,8 @@ msgstr "Importovať priečinok so zoznamami skladieb"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "This folder could not be read to the end."
-msgstr "Videosúbor sa nepodarilo prečítať"
+msgstr "Tento priečinok sa nepodarilo prečítať až do konca."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1960,28 +1955,29 @@ msgstr ""
 "boli zachované."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No songs were found to import."
-msgstr "Žiadna hudba v {count} priečinku"
+msgstr "Nenašli sa žiadne skladby na import."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "Playlists imported: {playlists}. Songs in them: {songs}."
-msgstr ""
+msgstr "Importované zoznamy skladieb: {playlists}. Skladby v nich: {songs}."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold songs from the library, not internet "
 "addresses."
 msgstr ""
+"Žiadny zoznam skladieb sa nezmenil: zoznamy obsahujú skladby z knižnice, nie "
+"internetové adresy."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
+"Žiadny zoznam skladieb sa nezmenil: zoznamy obsahujú iba skladby z knižnice. "
+"Najprv pridajte ich priečinok v časti Priečinky s hudbou."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -1992,16 +1988,22 @@ msgid_plural ""
 "{count} files are not in the library and were left out. Add their folders in "
 "Music Folders to include them."
 msgstr[0] ""
+"{count} súbor nie je v knižnici, preto bol vynechaný. Ak ho chcete zahrnúť, "
+"pridajte jeho priečinok v časti Priečinky s hudbou."
 msgstr[1] ""
+"{count} súbory nie sú v knižnici, preto boli vynechané. Ak ich chcete "
+"zahrnúť, pridajte ich priečinky v časti Priečinky s hudbou."
 msgstr[2] ""
+"{count} súborov nie je v knižnici, preto boli vynechané. Ak ich chcete "
+"zahrnúť, pridajte ich priečinky v časti Priečinky s hudbou."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} internet address was left out."
 msgid_plural "{count} internet addresses were left out."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{count} internetová adresa bola vynechaná."
+msgstr[1] "{count} internetové adresy boli vynechané."
+msgstr[2] "{count} internetových adries bolo vynechaných."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
@@ -2010,43 +2012,40 @@ msgstr ""
 "zachovaný."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The playlist could not be created."
-msgstr "Zoznam skladieb sa nepodarilo uložiť."
+msgstr "Zoznam skladieb sa nepodarilo vytvoriť."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "“{name}” was saved with {count} song."
 msgid_plural "“{name}” was saved with {count} songs."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Zoznam „{name}“ bol uložený s {count} skladbou."
+msgstr[1] "Zoznam „{name}“ bol uložený s {count} skladbami."
+msgstr[2] "Zoznam „{name}“ bol uložený s {count} skladbami."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy, rust-format
-#| msgid "This will permanently delete “{name}”."
+#, rust-format
 msgid "This song is already in “{name}”."
 msgid_plural "These songs are already in “{name}”."
-msgstr[0] "Týmto sa natrvalo odstráni „{name}“."
-msgstr[1] "Týmto sa natrvalo odstráni „{name}“."
-msgstr[2] "Týmto sa natrvalo odstráni „{name}“."
+msgstr[0] "Táto skladba už v zozname „{name}“ je."
+msgstr[1] "Tieto skladby už v zozname „{name}“ sú."
+msgstr[2] "Tieto skladby už v zozname „{name}“ sú."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was added to “{name}”."
 msgid_plural "{count} songs were added to “{name}”."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{count} skladba bola pridaná do zoznamu „{name}“."
+msgstr[1] "{count} skladby boli pridané do zoznamu „{name}“."
+msgstr[2] "{count} skladieb bolo pridaných do zoznamu „{name}“."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{count} skladba tam už bola."
+msgstr[1] "{count} skladby tam už boli."
+msgstr[2] "{count} skladieb tam už bolo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
@@ -2077,25 +2076,15 @@ msgid "Retry"
 msgstr "Skúsiť znova"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid "The saved playback queue could not be read. It was kept."
-msgstr ""
-"Frontu prehrávania sa nepodarilo uložiť alebo obnoviť. Predchádzajúca "
-"uložená fronta bola zachovaná."
+msgstr "Uložený front prehrávania sa nepodarilo prečítať. Zostal zachovaný."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid ""
 "The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
-"Frontu prehrávania sa nepodarilo uložiť alebo obnoviť. Predchádzajúca "
-"uložená fronta bola zachovaná."
+"Front prehrávania sa nepodarilo uložiť. Predtým uložený front zostal "
+"zachovaný."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -2104,25 +2093,24 @@ msgstr "Skúsiť uložiť znova"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid "Start a new queue?"
-msgstr ""
+msgstr "Začať nový front?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid ""
 "The queue saved before still cannot be read. Starting a new one deletes it "
 "and saves the songs queued now. Music files, playlists and ratings stay."
 msgstr ""
+"Predtým uložený front sa stále nedá prečítať. Ak začnete nový, pôvodný sa "
+"vymaže a uložia sa skladby, ktoré sú vo fronte teraz. Hudobné súbory, "
+"zoznamy skladieb a hodnotenia zostanú."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#, fuzzy
-#| msgid "Clear Queue"
 msgid "Start New Queue"
-msgstr "Vyprázdniť frontu"
+msgstr "Začať nový front"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#, fuzzy
-#| msgid "The station could not be saved."
 msgid "The folder could not be added. Try again."
-msgstr "Stanicu sa nepodarilo uložiť."
+msgstr "Priečinok sa nepodarilo pridať. Skúste to znova."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -2136,11 +2124,11 @@ msgstr "Prehľadáva sa knižnica…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Show"
-msgstr ""
+msgstr "Zobraziť"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Review"
-msgstr ""
+msgstr "Skontrolovať"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
@@ -2172,7 +2160,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
-msgstr ""
+msgstr "Tento priečinok sa prehľadá, keď sa skončí prebiehajúce prehľadávanie."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
@@ -2180,7 +2168,7 @@ msgstr "Stanica prestala hrať. Skúste to znova tlačidlom Prehrať."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station is not answering. Trying again…"
-msgstr ""
+msgstr "Stanica neodpovedá. Prebieha ďalší pokus…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -2189,15 +2177,15 @@ msgstr "Tento podcast nemá žiadne epizódy na prehratie."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "“{name}” was removed."
-msgstr ""
+msgstr "„{name}“ už nie je v zozname."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "{count} song of the library was not found on the disk."
 msgid_plural "{count} songs of the library were not found on the disk."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{count} skladba z knižnice sa na disku nenašla."
+msgstr[1] "{count} skladby z knižnice sa na disku nenašli."
+msgstr[2] "{count} skladieb z knižnice sa na disku nenašlo."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2207,11 +2195,11 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "The podcast is larger than {} MB."
-msgstr ""
+msgstr "Podcast je väčší ako {} MB."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
-msgstr ""
+msgstr "Tento podcast je vo formáte, ktorý prehrávač nedokáže prečítať."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording to"
@@ -2264,22 +2252,16 @@ msgid "Playlists could not be opened. Please try again."
 msgstr "Zoznamy skladieb sa nepodarilo otvoriť. Skúste to znova."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid ""
 "The playlist could not be opened from the internet. Check its address and "
 "your connection."
 msgstr ""
-"S poskytovateľom sa nepodarilo spojiť. Skontrolujte adresu a pripojenie; "
-"uložený zoznam zostane na obrazovke."
+"Zoznam skladieb z internetu sa nepodarilo otvoriť. Skontrolujte jeho adresu "
+"a svoje pripojenie."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid "This podcast has no episodes to play."
 msgid "This playlist has no songs yet."
-msgstr "Tento podcast nemá žiadne epizódy na prehratie."
+msgstr "Tento zoznam skladieb zatiaľ neobsahuje žiadne skladby."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -2360,10 +2342,8 @@ msgstr ""
 "výslovne neskontrolujete nedostupné súbory."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#, fuzzy
-#| msgid "The station could not be removed."
 msgid "The folder could not be removed. Try again."
-msgstr "Stanicu sa nepodarilo odstrániť."
+msgstr "Priečinok sa nepodarilo odstrániť. Skúste to znova."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
@@ -2439,14 +2419,12 @@ msgstr "Vybrať priečinok…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, fuzzy
-#| msgid "The music library could not be opened: {}"
 msgid "The Library Could Not Be Opened"
-msgstr "Hudobnú knižnicu sa nepodarilo otvoriť: {}"
+msgstr "Knižnicu sa nepodarilo otvoriť"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
-msgstr ""
+msgstr "Stlačte Skúsiť znova. Vašich hudobných súborov sa to nedotklo."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -2484,11 +2462,11 @@ msgstr "Informácie o skladbe"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
-msgstr ""
+msgstr "Zadajte rok, napríklad 1975, alebo dátum, napríklad 1975-10-31"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
+msgstr "Zadajte číslo, napríklad 3 alebo 3/12"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -2508,10 +2486,8 @@ msgid "File Info"
 msgstr "Informácie o súbore"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Album art"
 msgid "No album art"
-msgstr "Obal albumu"
+msgstr "Bez obalu albumu"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -2519,10 +2495,8 @@ msgid "Metadata"
 msgstr "Metadáta"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "The tags of this file could not be read."
-msgstr "Videosúbor sa nepodarilo prečítať"
+msgstr "Značky tohto súboru sa nepodarilo prečítať."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
@@ -2534,10 +2508,8 @@ msgid "Searching…"
 msgstr "Hľadá sa…"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Playlists could not be opened. Please try again."
 msgid "MusicBrainz could not be reached. Try Again"
-msgstr "Zoznamy skladieb sa nepodarilo otvoriť. Skúste to znova."
+msgstr "S MusicBrainz sa nepodarilo spojiť. Skúsiť znova"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2658,7 +2630,7 @@ msgstr "Vyberte podcast vľavo a jeho epizódy sa zaradia do fronty."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "You can still open files and listen to radio and podcasts."
-msgstr ""
+msgstr "Stále môžete otvárať súbory a počúvať rádio a podcasty."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
@@ -2746,10 +2718,8 @@ msgid "Edit / Convert…"
 msgstr "Upraviť / Konvertovať…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Remove {station}"
 msgid "Remove Rating"
-msgstr "Odstrániť {station}"
+msgstr "Odstrániť hodnotenie"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2770,26 +2740,20 @@ msgid "Move this file to the trash?"
 msgstr "Presunúť tento súbor do koša?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete this file permanently?"
-msgstr "Odstrániť natrvalo"
+msgstr "Natrvalo vymazať tento súbor?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "Presunúť tieto súbory do koša?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete these files permanently?"
-msgstr "Odstrániť natrvalo"
+msgstr "Natrvalo vymazať tieto súbory?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A playlist with this name already exists"
-msgstr "Súbor s týmto názvom už existuje"
+msgstr "Zoznam skladieb s týmto názvom už existuje"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -2910,50 +2874,45 @@ msgstr "Pustite na prehratie"
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
 msgstr ""
+"Tento priečinok sa nenašiel. Ak je na externom disku, pripojte ho a spustite "
+"prehľadávanie znova."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
-msgstr ""
+msgstr "Nemáte oprávnenie čítať tento priečinok."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The player could not read this file."
-msgstr "Zoznam skladieb sa nepodarilo uložiť."
+msgstr "Prehrávač nedokázal prečítať tento súbor."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "The station could not be saved."
+#, rust-format
 msgid "“{name}” could not be scanned."
-msgstr "Stanicu sa nepodarilo uložiť."
+msgstr "„{name}“ sa nepodarilo prehľadať."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
 msgid "“{name}” and {count} other could not be scanned."
 msgid_plural "“{name}” and {count} others could not be scanned."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "„{name}“ a ešte {count} sa nepodarilo prehľadať."
+msgstr[1] "„{name}“ a ešte {count} sa nepodarilo prehľadať."
+msgstr[2] "„{name}“ a ešte {count} sa nepodarilo prehľadať."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Songs already in the library were kept."
-msgstr ""
+msgstr "Skladby, ktoré už v knižnici boli, zostali zachované."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "No Channels"
 msgid "Not scanned"
-msgstr "Žiadne kanály"
+msgstr "Neprehľadané"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "We Found {count} Song"
-#| msgid_plural "We Found {count} Songs"
+#, rust-format
 msgid "And {count} more"
 msgid_plural "And {count} more"
-msgstr[0] "Našli sme {count} skladbu"
-msgstr[1] "Našli sme {count} skladby"
-msgstr[2] "Našli sme {count} skladieb"
+msgstr[0] "A ešte {count}"
+msgstr[1] "A ešte {count}"
+msgstr[2] "A ešte {count}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -2969,34 +2928,31 @@ msgstr "Preskúmané"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Updated"
-msgstr ""
+msgstr "Aktualizované"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "Preskočené"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid ""
-#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
-#| "and never deletes media files."
 msgid ""
 "You can close this window and keep using the player: the scan goes on. Scan "
 "Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
 "imports and never deletes media files."
 msgstr ""
-"Prehrávač môžete ďalej používať. Zrušením sa zachovajú predchádzajúce "
-"potvrdené importy a mediálne súbory sa nikdy neodstránia."
+"Toto okno môžete zavrieť a prehrávač ďalej používať: prehľadávanie "
+"pokračuje. Znova ho otvoríte tlačidlom Prehľadať teraz v časti Priečinky s "
+"hudbou. Pri zrušení zostane zachované všetko, čo už bolo importované, a "
+"multimediálne súbory sa nikdy nemažú."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "Zrušiť prehľadávanie"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "{current} of {total}"
+#, rust-format
 msgid "{done} of {total}"
-msgstr "{current} z {total}"
+msgstr "{done} z {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -3021,10 +2977,8 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "Zrušenie bolo vyžiadané. Dokončuje sa aktuálny bezpečný krok…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "Looking for TVs…"
 msgid "Looking for songs…"
-msgstr "Hľadajú sa televízory…"
+msgstr "Hľadajú sa skladby…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
@@ -3089,23 +3043,25 @@ msgstr "Pokračujte v kontrole ďalšej časti knižnice."
 #, rust-format
 msgid "{count} record checked"
 msgid_plural "{count} records checked"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Skontrolovaný {count} záznam"
+msgstr[1] "Skontrolované {count} záznamy"
+msgstr[2] "Skontrolovaných {count} záznamov"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #, rust-format
 msgid "{count} record needs review"
 msgid_plural "{count} records need review"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{count} záznam treba skontrolovať"
+msgstr[1] "{count} záznamy treba skontrolovať"
+msgstr[2] "{count} záznamov treba skontrolovať"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
 "The playback queue has changes that are not saved yet, so nothing was "
 "removed. Try again once they are saved."
 msgstr ""
+"Front prehrávania má zmeny, ktoré ešte nie sú uložené, preto sa nič "
+"neodstránilo. Skúste to znova, keď sa uložia."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
@@ -3128,9 +3084,9 @@ msgstr ""
 #, rust-format
 msgid "{count} selected song is in the playback queue."
 msgid_plural "{count} selected songs are in the playback queue."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{count} vybraná skladba je vo fronte prehrávania."
+msgstr[1] "{count} vybrané skladby sú vo fronte prehrávania."
+msgstr[2] "{count} vybraných skladieb je vo fronte prehrávania."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -3162,10 +3118,8 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Vzdialené alebo nepodporované umiestnenie — tu sa nedá odstrániť"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#, fuzzy
-#| msgid "Sleep timer: playback paused"
 msgid "In the playback queue"
-msgstr "Časovač vypnutia: prehrávanie pozastavené"
+msgstr "Vo fronte prehrávania"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -3413,7 +3367,7 @@ msgstr "Prehrať / Pozastaviť"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
-msgstr ""
+msgstr "Sledovať na TV"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3437,7 +3391,7 @@ msgstr "Dolná lišta"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Cut Video"
-msgstr ""
+msgstr "Strihať video"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -3446,23 +3400,23 @@ msgstr "Tlačidlá"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Names"
-msgstr ""
+msgstr "Názvy tlačidiel"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Where the window is too narrow for every name, only the icons show"
-msgstr ""
+msgstr "Keď je okno na všetky názvy príliš úzke, zobrazia sa iba ikony"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Under the Icon"
-msgstr ""
+msgstr "Pod ikonou"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Beside the Icon"
-msgstr ""
+msgstr "Vedľa ikony"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Icons Only"
-msgstr ""
+msgstr "Iba ikony"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -3479,19 +3433,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
-msgstr ""
+msgstr "Ovládacie prvky cez video"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Style"
-msgstr ""
+msgstr "Vzhľad ovládacích prvkov"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Floating"
-msgstr ""
+msgstr "Plávajúce"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Full-Width Bars"
-msgstr ""
+msgstr "Lišty na celú šírku"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -3755,7 +3709,7 @@ msgstr[2] "{} kanálov"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Favorites"
-msgstr ""
+msgstr "Obľúbené"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -3779,28 +3733,20 @@ msgid "Search channels"
 msgstr "Hľadať kanály"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Some provider passwords are kept only until the player closes because "
-#| "your keyring could not be reached. Unlock your keyring, then reload the "
-#| "channels."
 msgid ""
 "Some provider passwords are still in a plain text file. Unlock your keyring, "
 "then reload the channels."
 msgstr ""
-"Niektoré heslá poskytovateľov zostanú zachované len do zatvorenia "
-"prehrávača, pretože sa nepodarilo pripojiť k zväzku kľúčov. Odomknite zväzok "
-"kľúčov a potom kanály znova načítajte."
+"Niektoré heslá poskytovateľov sú stále v obyčajnom textovom súbore. "
+"Odomknite zväzok kľúčov a potom kanály načítajte znova."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "Zobrazujú sa kanály z vyrovnávacej pamäte — aktualizuje sa…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid "Reloading channels…"
 msgid "Opening the channel…"
-msgstr "Kanály sa načítavajú znova…"
+msgstr "Otvára sa kanál…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3808,6 +3754,9 @@ msgid ""
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
 "player."
 msgstr ""
+"Zoznam poskytovateľov sa nepodarilo prečítať a poskytovatelia, ktorých teraz "
+"pridáte, sa neuložia. Opravte alebo vymažte súbor iptv-providers.toml a "
+"potom prehrávač reštartujte."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -3830,17 +3779,13 @@ msgstr "Zobrazuje sa prvých {} kanálov; zoznam obsahuje ďalšie."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
-msgstr ""
+msgstr "Kanály nižšie pochádzajú zo staršieho zoznamu."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
-"S poskytovateľom sa nepodarilo spojiť. Skontrolujte adresu a pripojenie; "
-"uložený zoznam zostane na obrazovke."
+"S poskytovateľom sa nepodarilo spojiť. Skontrolujte adresu a svoje "
+"pripojenie."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3938,6 +3883,8 @@ msgid ""
 "The server address holds a username and password, saved in a plain text "
 "file. This program cannot keep them in your keyring."
 msgstr ""
+"Adresa servera obsahuje používateľské meno a heslo uložené v obyčajnom "
+"textovom súbore. Tento program ich nemôže uchovať vo vašom zväzku kľúčov."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -3951,13 +3898,15 @@ msgstr "Odstrániť"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
-msgstr ""
+msgstr "Odstrániť „{provider}“?"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "Its address and saved password are deleted too. To use it again, you will "
 "need to type them."
 msgstr ""
+"Vymaže sa aj adresa a uložené heslo. Ak budete chcieť poskytovateľa znova "
+"použiť, budete ich musieť zadať."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
@@ -3972,6 +3921,8 @@ msgid ""
 "Your keyring cannot hold an address or password this long, so nothing was "
 "saved."
 msgstr ""
+"Zväzok kľúčov nedokáže uchovať takú dlhú adresu alebo heslo, preto sa nič "
+"neuložilo."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -4054,26 +4005,29 @@ msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
 msgstr ""
+"V adrese je namiesto používateľského mena a hesla stále ***. Zadajte celú "
+"adresu znova."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a name for this provider."
-msgstr ""
+msgstr "Zadajte názov tohto poskytovateľa."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#, fuzzy
-#| msgid "Try other words in the filter."
 msgid "Type the path of the M3U file."
-msgstr "Skúste vo filtri iné slová."
+msgstr "Zadajte cestu k súboru M3U."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
 msgstr ""
+"Zadajte úplnú webovú adresu, ktorá sa začína na http:// alebo https://."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
 msgstr ""
+"Tento program nemôže uchovať používateľské meno a heslo zapísané v adrese "
+"servera. Odstráňte ich z nej a potom ju uložte."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -4353,10 +4307,8 @@ msgid "The screenshot was not saved: {error}"
 msgstr "Snímka obrazovky nebola uložená: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to go to a time in it"
-msgstr "Na zachytenie snímky obrazovky otvorte video"
+msgstr "Otvorte video, aby ste v ňom mohli prejsť na určitý čas"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -4638,16 +4590,13 @@ msgid "mpv Options"
 msgstr "Voľby mpv"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#, fuzzy
-#| msgid ""
-#| "Extra key=value options, separated by commas. They take effect after "
-#| "reopening the player."
 msgid ""
 "Extra key=value options, separated by commas. Put a value that has a comma "
 "between quotes. They take effect after reopening the player."
 msgstr ""
-"Ďalšie voľby vo formáte kľúč=hodnota oddelené čiarkami. Prejavia sa po "
-"opätovnom otvorení prehrávača."
+"Ďalšie voľby v tvare kľúč=hodnota, oddelené čiarkami. Hodnotu, ktorá "
+"obsahuje čiarku, dajte do úvodzoviek. Prejavia sa po opätovnom otvorení "
+"prehrávača."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -5000,10 +4949,8 @@ msgstr ""
 "šípky"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-#| msgid "Open Subtitles Next to the Video"
 msgid "No subtitles are shown on this video"
-msgstr "Otvárať titulky vedľa videa"
+msgstr "Pri tomto videu sa nezobrazujú žiadne titulky"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
@@ -5035,7 +4982,7 @@ msgstr "Zopakovať poslednú repliku teraz"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "No line was found close to this point"
-msgstr ""
+msgstr "Blízko tohto miesta sa nenašla žiadna replika"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -5327,11 +5274,8 @@ msgstr ""
 "podpriečinka."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No videos in this folder"
-msgstr "Žiadna hudba v {count} priečinku"
+msgstr "V tomto priečinku nie sú žiadne videá"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -5472,7 +5416,7 @@ msgstr "končí o {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Nothing here matches the search"
-msgstr ""
+msgstr "Hľadaniu tu nič nezodpovedá"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -5483,10 +5427,8 @@ msgid "Scanning…"
 msgstr "Prehľadáva sa…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-#, fuzzy
-#| msgid "Pictures folder"
 msgid "Parent folder"
-msgstr "Priečinok Obrázky"
+msgstr "Nadradený priečinok"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5589,22 +5531,17 @@ msgid "Open Recent"
 msgstr "Otvoriť nedávne"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Background Transparency"
 msgid "Background noise reduced"
-msgstr "Priehľadnosť pozadia"
+msgstr "Šum v pozadí obmedzený"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Even Volume"
 msgid "Even volume"
 msgstr "Vyrovnaná hlasitosť"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy, rust-format
-#| msgid "Zoom {percent}%"
+#, rust-format
 msgid "Volume at {percent}%"
-msgstr "Priblíženie {percent} %"
+msgstr "Hlasitosť {percent} %"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5668,10 +5605,8 @@ msgid "by hand"
 msgstr "ručne"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Smooth Gradients"
 msgid "Smooth Gradients off"
-msgstr "Plynulé prechody"
+msgstr "Plynulé prechody vypnuté"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -5741,62 +5676,62 @@ msgstr "Televízne kanály (IPTV)…"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
-msgstr ""
+msgstr "Začiatok časti {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "End of part {number}"
-msgstr ""
+msgstr "Koniec časti {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Open in the Editor"
-msgstr ""
+msgstr "Otvoriť v editore"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
-msgstr ""
+msgstr "Ukladá sa… {percent} %"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Save New Video…"
-msgstr ""
+msgstr "Uložiť nové video…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
+msgstr "Celé video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
-msgstr ""
+msgstr "Uložiť nové video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
-msgstr ""
+msgstr "Bez zmien"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Only cut, with the original picture and sound"
-msgstr ""
+msgstr "Iba zostrihané, s pôvodným obrazom a zvukom"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "With the Player's Adjustments"
-msgstr ""
+msgstr "S úpravami z prehrávača"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "As you see and hear it now"
-msgstr ""
+msgstr "Tak, ako ho teraz vidíte a počujete"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "What changes in the new video"
-msgstr ""
+msgstr "Čo sa v novom videu zmení"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Cut only at key frames"
-msgstr ""
+msgstr "Strihať iba na kľúčových snímkoch"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "In the folder {folder}. The original does not change."
-msgstr ""
+msgstr "V priečinku {folder}. Originál sa nezmení."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5805,15 +5740,15 @@ msgstr "Pokračovať v aplikácii Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
-msgstr ""
+msgstr "Big Video Converter sa otvorí s pripravenými časťami."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
-msgstr ""
+msgid "The whole file has to be made again"
+msgstr "Tento súbor treba celý vytvoriť znova"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video has to be made again with your changes"
-msgstr ""
+msgstr "Video treba vytvoriť znova s vašimi zmenami"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5822,60 +5757,62 @@ msgstr "Na uloženie videa nainštalujte Big Video Converter."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
-msgstr ""
+msgstr "Video sa vytvára znova s vašimi zmenami"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "It takes longer than a copy."
-msgstr ""
+msgstr "Trvá to dlhšie ako kopírovanie."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
-msgstr ""
+msgstr "Skúma sa video…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video cannot be cut"
-msgstr ""
+msgstr "Video sa nedá zostrihať"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
-msgstr ""
+msgstr "V novom súbore nebude: {names}."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
 msgstr ""
+"Nič sa nevytvára znova, ale strihy sa posunú a môže zostať trocha "
+"odstráneného obsahu."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving {name}"
-msgstr ""
+msgstr "Ukladá sa {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
+msgstr "{name}, v priečinku {folder}. Originál sa nezmenil."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Saving"
-msgstr ""
+msgstr "Ukladá sa"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "You can close this and go back to watching: it goes on saving."
-msgstr ""
+msgstr "Toto okno môžete zavrieť a vrátiť sa k pozeraniu: ukladanie pokračuje."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
-msgstr ""
+msgstr "Nové video sa neuložilo"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
-msgstr ""
+msgstr "Nové video je hotové"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
+msgstr "Otvoriť video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -5892,109 +5829,109 @@ msgstr "Obraz"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "An exact copy, ready in a moment"
-msgstr ""
+msgstr "Presná kópia, hotová o chvíľu"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Nothing is made again: picture and sound are the original's."
-msgstr ""
+msgstr "Nič sa nevytvára znova: obraz aj zvuk sú z originálu."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, but takes longer"
-msgstr ""
+msgstr "Zachová pôvodnú kvalitu, ale trvá dlhšie"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{length} of the picture has to be made again; the rest is copied."
-msgstr ""
+msgstr "{length} obrazu treba vytvoriť znova; zvyšok sa skopíruje."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Only an instant beside each cut is made again; the rest is copied."
-msgstr ""
+msgstr "Znova sa vytvorí iba okamih pri každom strihu; zvyšok sa skopíruje."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, ready in a moment"
-msgstr ""
+msgstr "Zachová pôvodnú kvalitu, hotové o chvíľu"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its picture does not let its parts be copied."
-msgstr ""
+msgstr "Formát obrazu neumožňuje kopírovať iba jeho časti."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its sound does not let its parts be copied."
-msgstr ""
+msgstr "Formát zvuku neumožňuje kopírovať iba jeho časti."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
-msgstr ""
+msgstr "Obraz je prekladaný ako v starých televíznych záznamoch."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is Dolby Vision, which a cut would lose."
-msgstr ""
+msgstr "Obraz je vo formáte Dolby Vision, ktorý by sa strihom stratil."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture has no safe place to be cut at."
-msgstr ""
+msgstr "Obraz nemá žiadne miesto, kde by sa dal bezpečne strihnúť."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "subtitles"
-msgstr ""
+msgstr "titulky"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "chapters"
-msgstr ""
+msgstr "kapitoly"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "attached files"
-msgstr ""
+msgstr "priložené súbory"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Part {number}: {changes}"
-msgstr ""
+msgstr "Časť {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Piece {number}: {changes}"
-msgstr ""
+msgstr "Kus {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "begins {seconds} s earlier"
-msgstr ""
+msgstr "začína sa o {seconds} s skôr"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "ends {seconds} s later"
-msgstr ""
+msgstr "končí sa o {seconds} s neskôr"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{name} (cut)"
-msgstr ""
+msgstr "{name} (zostrihané)"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Type a name"
-msgstr ""
+msgstr "Zadajte názov"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot start with a dot"
-msgstr ""
+msgstr "Názov sa nemôže začínať bodkou"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot have a slash"
-msgstr ""
+msgstr "Názov nemôže obsahovať lomku"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name is too long"
-msgstr ""
+msgstr "Názov je príliš dlhý"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
-msgstr ""
+msgstr "Ak chcete strihať, otvorte videosúbor z tohto počítača"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "This video has no length to cut"
-msgstr ""
+msgstr "Toto video nemá žiadnu dĺžku, ktorá by sa dala strihať"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -6004,142 +5941,142 @@ msgstr "Video sa pred uložením zmenilo; nič sa neodoslalo"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #, rust-format
 msgid "New video ready: {name}"
-msgstr ""
+msgstr "Nové video je hotové: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
-msgstr ""
+msgstr "Ťahajte zväčšené obrázky, kým strih nebude na farebnej čiare"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Up to Here"
-msgstr ""
+msgstr "Až sem"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
-msgstr ""
+msgstr "Označiť odtiaľto"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
-msgstr ""
+msgstr "Označuje sa od {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Too short for a part: go further ahead, then use Up to Here"
-msgstr ""
+msgstr "Na časť je to príliš krátke: prejdite ďalej a potom použite Až sem"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
-msgstr ""
+msgstr "Pozerajte ďalej alebo kliknite o kúsok ďalej a potom použite Až sem"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that stays begins"
-msgstr ""
+msgstr "Prejdite tam, kde sa začína časť, ktorá zostane"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that leaves begins"
-msgstr ""
+msgstr "Prejdite tam, kde sa začína časť, ktorá zmizne"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
-msgstr ""
+msgstr "Potom použite Označiť odtiaľto"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Nothing would be left"
-msgstr ""
+msgstr "Nič by nezostalo"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked parts take the whole video"
-msgstr ""
+msgstr "Označené časti zaberajú celé video"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
-msgstr ""
+msgstr "Dĺžka nového videa: {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked part"
-msgstr ""
+msgstr "Iba označená časť"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Only the {count} part, one after the other"
 msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Iba {count} časť, jedna po druhej"
+msgstr[1] "Iba {count} časti, jedna po druhej"
+msgstr[2] "Iba {count} častí, jedna po druhej"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Everything but the marked part"
-msgstr ""
+msgstr "Všetko okrem označenej časti"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Everything but the {count} part"
 msgid_plural "Everything but the {count} parts"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Všetko okrem {count} časti"
+msgstr[1] "Všetko okrem {count} častí"
+msgstr[2] "Všetko okrem {count} častí"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Part {number}"
-msgstr ""
+msgstr "Časť {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Play part {number}"
-msgstr ""
+msgstr "Prehrať časť {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Unmark part {number}"
-msgstr ""
+msgstr "Zrušiť označenie časti {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr ""
+msgstr "Prehrať odtiaľto"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr ""
+msgstr "Prehrať až sem"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "{time} of {length}"
-msgstr ""
+msgstr "{time} z {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Joint {number} of {count} in {seconds} s"
-msgstr ""
+msgstr "Spoj {number} z {count} o {seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "No more joints ahead"
-msgstr ""
+msgstr "Ďalej už nie sú žiadne spoje"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked part"
-msgstr ""
+msgstr "Označená časť"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
-msgstr ""
+msgstr "Zostane"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Leaves"
-msgstr ""
+msgstr "Zmizne"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
-msgstr ""
+msgstr "Prehrať výsledok"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Back"
-msgstr ""
+msgstr "O snímok späť"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
-msgstr ""
+msgstr "O snímok vpred"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -6148,55 +6085,55 @@ msgstr "Zrušiť"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Adjust Ends"
-msgstr ""
+msgstr "Upraviť konce"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "End of the part to adjust"
-msgstr ""
+msgstr "Koniec časti, ktorý chcete upraviť"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
-msgstr ""
+msgstr "Čas tohto konca"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 s"
-msgstr ""
+msgstr "−1 s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Back"
-msgstr ""
+msgstr "O sekundu späť"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 frame"
-msgstr ""
+msgstr "−1 snímok"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 frame"
-msgstr ""
+msgstr "+1 snímok"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 s"
-msgstr ""
+msgstr "+1 s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Ahead"
-msgstr ""
+msgstr "O sekundu vpred"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
-msgstr ""
+msgstr "Zobrazuje sa výsledok"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stop"
-msgstr ""
+msgstr "Zastaviť"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Previous Joint"
-msgstr ""
+msgstr "Predchádzajúci spoj"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Next Joint"
-msgstr ""
+msgstr "Ďalší spoj"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"
@@ -6247,10 +6184,8 @@ msgid "Use This Quality"
 msgstr "Použiť túto kvalitu"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to see its details"
-msgstr "Na zachytenie snímky obrazovky otvorte video"
+msgstr "Otvorte video, aby ste videli jeho podrobnosti"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -6307,6 +6242,10 @@ msgid ""
 "kept. Compatibility Mode, Audio Output and the custom mpv options take "
 "effect after reopening the player."
 msgstr ""
+"Nastavenia a vzhľad sa vrátia na predvolené hodnoty. Priečinky knižnice, "
+"klávesové skratky, hlasitosť, náhodné prehrávanie a úrovne hlasu a "
+"ekvalizéra zostanú zachované. Režim kompatibility, Zvukový výstup a vlastné "
+"voľby mpv sa prejavia po opätovnom otvorení prehrávača."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -6572,16 +6511,12 @@ msgid "Sound only"
 msgstr "Iba zvuk"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Undo every change to the picture and sound"
 msgid "Changes to the picture:"
-msgstr "Vrátiť späť každú zmenu obrazu a zvuku"
+msgstr "Zmeny obrazu:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Analysis of the sound"
 msgid "Changes to the sound:"
-msgstr "Analýza zvuku"
+msgstr "Zmeny zvuku:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
@@ -6592,19 +6527,14 @@ msgid "Continue in Audio Converter"
 msgstr "Pokračovať v aplikácii Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid ""
-#| "Big Audio Converter opens with the sound to save. Converting there saves "
-#| "a new file and keeps the original, unless you turned on deleting "
-#| "originals in it. You can close it: the player keeps playing."
 msgid ""
 "Big Audio Converter opens with the sound to save. Converting there keeps the "
 "original file, unless you turned on deleting originals in it. You can close "
 "it: the player keeps playing."
 msgstr ""
-"Big Audio Converter sa otvorí so zvukom na uloženie. Prevod v ňom uloží nový "
-"súbor a pôvodný ponechá, ak ste v ňom nezapli mazanie originálov. Môžete ho "
-"zavrieť: prehrávač hrá ďalej."
+"Big Audio Converter sa otvorí so zvukom na uloženie. Konverzia v ňom zachová "
+"pôvodný súbor, ak ste v ňom nezapli mazanie originálov. Môžete ho zavrieť: "
+"prehrávač hrá ďalej."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -6622,7 +6552,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
-msgstr ""
+msgstr "Video sa vytvára znova s vašimi zmenami: trvá to dlhšie."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -6641,10 +6571,8 @@ msgid "Whole video"
 msgstr "Celé video"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy
-#| msgid "Picture adjusted"
 msgid "Picture stabilized"
-msgstr "Obraz bol upravený"
+msgstr "Obraz stabilizovaný"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6675,9 +6603,7 @@ msgstr[1] "Nové video: {length}, spojené strihy: {count}"
 msgstr[2] "Nové video: {length}, spojené strihy: {count}"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy, rust-format
-#| msgid "Sound only: {length}, {count} cut joined"
-#| msgid_plural "Sound only: {length}, {count} cuts joined"
+#, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
 msgstr[0] "Iba zvuk: {length}, spojené strihy: {count}"
@@ -6738,6 +6664,8 @@ msgstr "Ukladá sa s videom"
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no sound, so there are no silences to find."
 msgstr ""
+"Toto video nemá zvuk, takže v ňom nie sú žiadne pauzy, ktoré by sa dali "
+"nájsť."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
@@ -6873,19 +6801,15 @@ msgstr "Žiadne nedávne súbory"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Could not remove the file from the recent ones. Try again."
-msgstr ""
+msgstr "Súbor sa nepodarilo odstrániť z nedávnych. Skúste to znova."
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Remove from Queue"
 msgid "Remove From Recent"
-msgstr "Odstrániť z fronty"
+msgstr "Odstrániť z nedávnych"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Not found"
 msgid "File not found"
-msgstr "Nenájdené"
+msgstr "Súbor sa nenašiel"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -6900,6 +6824,8 @@ msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
 msgstr ""
+"Túto adresu alebo disk sa nepodarilo otvoriť. Skontrolujte dostupnosť a "
+"skúste to znova."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6927,14 +6853,12 @@ msgstr[1] "{} súbory sa nepodarilo obnoviť. Obnovte ich z koša."
 msgstr[2] "{} súborov sa nepodarilo obnoviť. Obnovte ich z koša."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, fuzzy, rust-format
-#| msgid "Could not move {failed} of {total} file"
-#| msgid_plural "Could not move {failed} of {total} files"
+#, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
-msgstr[0] "Nepodarilo sa presunúť {failed} z {total} súboru"
-msgstr[1] "Nepodarilo sa presunúť {failed} z {total} súborov"
-msgstr[2] "Nepodarilo sa presunúť {failed} z {total} súborov"
+msgstr[0] "Do koša sa nepodarilo presunúť {failed} z {total} súboru"
+msgstr[1] "Do koša sa nepodarilo presunúť {failed} z {total} súborov"
+msgstr[2] "Do koša sa nepodarilo presunúť {failed} z {total} súborov"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
@@ -6946,31 +6870,39 @@ msgstr[2] "{} súborov presunutých do koša"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
-msgstr ""
+msgstr "V tom, čo ste otvorili, nie je nič na prehratie"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
+"Modul prehrávania sa nepodarilo spustiť. Skontrolujte Voľby mpv v ponuke "
+"Nastavenia → Rozšírené a potom prehrávač znova otvorte."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
 msgstr ""
+"Video sa nepodarilo spustiť. V Nastaveniach nastavte Režim kompatibility na "
+"Automaticky alebo skontrolujte, či je nainštalovaný mpv."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
+"Plocha videa je pre režim kompatibility príliš veľká. Zmenšite okno alebo v "
+"Nastaveniach nastavte Režim kompatibility na Automaticky."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."
 msgstr ""
+"Snímku videa sa nepodarilo zobraziť. V Nastaveniach nastavte Režim "
+"kompatibility na Automaticky."
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -7009,6 +6941,7 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
+"Časť originálu sa možno nepodarilo prečítať, preto bol originál zachovaný."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -7038,6 +6971,7 @@ msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
 msgstr ""
+"Skonvertovaný súbor nemá kapitoly originálu, preto bol originál zachovaný."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7079,11 +7013,11 @@ msgstr "Tento výstupný profil nezachováva obaly."
 #: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "These tags are not in the converted file: {tags}."
-msgstr ""
+msgstr "Tieto značky v skonvertovanom súbore nie sú: {tags}."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
-msgstr ""
+msgstr "Kapitoly v skonvertovanom súbore nie sú."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7167,6 +7101,7 @@ msgstr ""
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
 msgstr ""
+"Súbor sa nepodarilo spracovať. Skontrolujte ho aj vybrané nastavenia výstupu."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -7225,7 +7160,7 @@ msgstr "Tento súbor nemá podporovanú zvukovú stopu."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Folders cannot be added. Add the files inside them."
-msgstr ""
+msgstr "Priečinky sa nedajú pridať. Pridajte súbory, ktoré sú v nich."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -7284,15 +7219,15 @@ msgstr "Originál sa po skonvertovaní zmenil a bol ponechaný."
 #: crates/foundation/big-media-convert/src/pauses.rs
 #, rust-format
 msgid "Update the {package} package and try again."
-msgstr ""
+msgstr "Aktualizujte balík {package} a skúste to znova."
 
 #: crates/foundation/big-media-convert/src/pauses.rs
 msgid "The sound of this file could not be analyzed."
-msgstr ""
+msgstr "Zvuk tohto súboru sa nepodarilo analyzovať."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
-msgstr ""
+msgstr "Program potrebný na túto konverziu sa nepodarilo spustiť."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
@@ -7303,6 +7238,7 @@ msgstr ""
 msgid ""
 "The conversion stopped advancing. Check that the files can still be read."
 msgstr ""
+"Konverzia prestala postupovať. Skontrolujte, či sa súbory ešte dajú čítať."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
@@ -7317,6 +7253,8 @@ msgid ""
 "The parts of this video could not be joined without converting it. Convert "
 "the whole video instead."
 msgstr ""
+"Časti tohto videa sa nepodarilo spojiť bez konverzie. Skonvertujte namiesto "
+"toho celé video."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
@@ -7474,10 +7412,8 @@ msgid "Could not reach BigNetScreen"
 msgstr "BigNetScreen sa nepodarilo kontaktovať"
 
 #: crates/media-runtime/src/cast/tv.rs
-#, fuzzy
-#| msgid "This TV cannot play this file."
 msgid "A TV cannot play this kind of stream."
-msgstr "Tento televízor nedokáže prehrať tento súbor."
+msgstr "Televízor nedokáže prehrať tento druh streamu."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
@@ -7489,7 +7425,7 @@ msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen stopped answering. Choose the TV again."
-msgstr ""
+msgstr "BigNetScreen prestal odpovedať. Vyberte televízor znova."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -7650,6 +7586,8 @@ msgid ""
 "This version of Big Audio Converter does not join the cuts by itself. Choose "
 "there to join the segments, or update it."
 msgstr ""
+"Táto verzia Big Audio Converter sama úseky nespája. Zvoľte v nej spojenie "
+"úsekov alebo ju aktualizujte."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -7678,23 +7616,21 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "Načítalo sa len prvých {} položiek zoznamu skladieb."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, fuzzy, rust-format
-#| msgid "{} entry was skipped because it is not a supported stream or file."
-#| msgid_plural ""
-#| "{} entries were skipped because they are not supported streams or files."
+#, rust-format
 msgid ""
 "{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
 "{} entries were skipped: their files were not found or their formats are not "
 "supported."
 msgstr[0] ""
-"{} položka bola preskočená, pretože nie je podporovaným streamom ani súborom."
+"{} položka bola preskočená: jej súbor sa nenašiel alebo jeho formát nie je "
+"podporovaný."
 msgstr[1] ""
-"{} položky boli preskočené, pretože nie sú podporovanými streamami ani "
-"súbormi."
+"{} položky boli preskočené: ich súbory sa nenašli alebo ich formáty nie sú "
+"podporované."
 msgstr[2] ""
-"{} položiek bolo preskočených, pretože nie sú podporovanými streamami ani "
-"súbormi."
+"{} položiek bolo preskočených: ich súbory sa nenašli alebo ich formáty nie "
+"sú podporované."
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -7767,6 +7703,9 @@ msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
 "in Music Folders and review again to forget its songs"
 msgstr ""
+"Priečinok s hudbou tejto skladby nie je pripojený; pripojte znova disk alebo "
+"priečinok odstráňte v časti Priečinky s hudbou a spustite kontrolu znova, "
+"aby jeho skladby z knižnice zmizli"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -7811,12 +7750,17 @@ msgid ""
 "settings and saves no changes. Correct or remove the file, then open the "
 "player again."
 msgstr ""
+"Súbor s nastaveniami {path} sa nepodarilo prečítať, takže prehrávač používa "
+"predvolené nastavenia a neukladá žiadne zmeny. Súbor opravte alebo odstráňte "
+"a potom prehrávač znova otvorte."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr ""
+"Epizódy sa ešte sťahujú a prehrávač čaká na ich dokončenie. Zrušením sa "
+"nedokončené súbory vymažú."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -7831,8 +7775,6 @@ msgid "Finishing Pending Work"
 msgstr "Dokončuje sa čakajúca práca"
 
 #: crates/media-runtime/src/settings/saving.rs
-#, fuzzy
-#| msgid "Cancel download"
 msgid "Cancel Downloads"
 msgstr "Zrušiť sťahovanie"
 
@@ -7877,7 +7819,7 @@ msgstr "Obnoviť predvolené"
 #: crates/media-runtime/src/shortcut_capture.rs
 #, rust-format
 msgid "“{owner}” already uses this shortcut."
-msgstr ""
+msgstr "Túto skratku už používa „{owner}“."
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
@@ -7911,37 +7853,35 @@ msgstr "Spustiť časovač"
 #, rust-format
 msgid "The computer will suspend in {seconds} second"
 msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Počítač sa uspí o {seconds} sekundu"
+msgstr[1] "Počítač sa uspí o {seconds} sekundy"
+msgstr[2] "Počítač sa uspí o {seconds} sekúnd"
 
 #: crates/media-runtime/src/sleep_timer.rs
 #, rust-format
 msgid "The computer will shut down in {seconds} second"
 msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Počítač sa vypne o {seconds} sekundu"
+msgstr[1] "Počítač sa vypne o {seconds} sekundy"
+msgstr[2] "Počítač sa vypne o {seconds} sekúnd"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "Časovač vypnutia: počítač sa uspáva"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not suspend the computer: {error}"
-msgstr "Konvertor sa nepodarilo spustiť"
+msgstr "Počítač sa nepodarilo uspať: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "Časovač vypnutia: vypína sa počítač"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not shut down the computer: {error}"
-msgstr "Konvertor sa nepodarilo spustiť"
+msgstr "Počítač sa nepodarilo vypnúť: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -8009,12 +7949,16 @@ msgid ""
 "This file was not found. It may have been moved, renamed or deleted, or its "
 "drive may be disconnected."
 msgstr ""
+"Tento súbor sa nenašiel. Možno bol presunutý, premenovaný alebo vymazaný, "
+"alebo je odpojený jeho disk."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid ""
 "The format of this file could not be read. It may be damaged, or you may not "
 "have permission to open it."
 msgstr ""
+"Formát tohto súboru sa nepodarilo prečítať. Súbor môže byť poškodený alebo "
+"nemusíte mať oprávnenie otvoriť ho."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
@@ -8249,49 +8193,34 @@ msgid "Use current playback position"
 msgstr "Použiť aktuálnu pozíciu prehrávania"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid "The server did not answer. Check your connection, then try again."
-msgstr ""
-"Podcast sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova."
+msgstr "Server neodpovedal. Skontrolujte pripojenie a skúste to znova."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The TV's track is no longer in the queue."
 msgid "This file is no longer on the server."
-msgstr "Skladba z televízora už nie je vo fronte."
+msgstr "Tento súbor už na serveri nie je."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 #, rust-format
 msgid "The server refused the download ({})."
-msgstr ""
+msgstr "Server stiahnutie odmietol ({})."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The connection was lost before the download ended. Try again."
-msgstr ""
+msgstr "Spojenie sa prerušilo pred koncom sťahovania. Skúste to znova."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The provider sent no channels."
 msgid "The server sent an empty file."
-msgstr "Poskytovateľ neposlal žiadne kanály."
+msgstr "Server poslal prázdny súbor."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A file with this name is already in the folder."
-msgstr "Súbor s týmto názvom už existuje"
+msgstr "Súbor s týmto názvom už v priečinku je."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The episodes could not be saved in this folder. Check its permissions and "
-#| "try again."
 msgid "The file could not be saved in this folder. Check its permissions."
 msgstr ""
-"Epizódy sa do tohto priečinka nepodarilo uložiť. Skontrolujte jeho "
-"oprávnenia a skúste to znova."
+"Súbor sa do tohto priečinka nepodarilo uložiť. Skontrolujte jeho oprávnenia."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -8340,27 +8269,19 @@ msgstr "Text piesne sa nenašiel"
 #: crates/ui/media/big-player-ui/src/media_list.rs
 msgid ""
 "This folder is not there any more. If it is on a drive, connect the drive."
-msgstr ""
+msgstr "Tento priečinok tam už nie je. Ak je na externom disku, pripojte ho."
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
-#, fuzzy
-#| msgid "“{folder}” could not be read in full. Check its permissions."
 msgid "This folder could not be opened. Check its permissions."
-msgstr ""
-"Priečinok „{folder}“ sa nepodarilo prečítať celý. Skontrolujte jeho "
-"oprávnenia."
+msgstr "Tento priečinok sa nepodarilo otvoriť. Skontrolujte jeho oprávnenia."
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "Opakovať"
+msgstr "Opakovať všetky"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat One"
-msgstr "Opakovať"
+msgstr "Opakovať jednu"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -8387,30 +8308,25 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "Odbery podcastov nie sú dostupné"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "No Podcasts"
 msgid "No Podcasts Found"
-msgstr "Žiadne podcasty"
+msgstr "Nenašli sa žiadne podcasty"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "No podcast matches “{}”. Check the spelling or try another name."
 msgstr ""
+"Hľadaniu „{}“ nezodpovedá žiadny podcast. Skontrolujte pravopis alebo skúste "
+"iný názov."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "Search podcasts"
 msgid "Could Not Search Podcasts"
-msgstr "Hľadať podcasty"
+msgstr "Podcasty sa nepodarilo vyhľadať"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The podcast directory did not answer. Check your connection, then try again."
 msgstr ""
-"Podcast sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova."
+"Adresár podcastov neodpovedal. Skontrolujte pripojenie a skúste to znova."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -8471,15 +8387,15 @@ msgstr "URL kanála RSS"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "This address did not answer"
-msgstr ""
+msgstr "Táto adresa neodpovedala"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "The podcast at this address is too large"
-msgstr ""
+msgstr "Podcast na tejto adrese je príliš veľký"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "There is no podcast at this address"
-msgstr ""
+msgstr "Na tejto adrese nie je žiadny podcast"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
@@ -8623,31 +8539,25 @@ msgid ""
 "No station in the directory matches “{}”. Check the spelling or try another "
 "name."
 msgstr ""
+"Hľadaniu „{}“ nezodpovedá žiadna stanica v adresári. Skontrolujte pravopis "
+"alebo skúste iný názov."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "The station directory has no station of this genre."
-msgstr ""
+msgstr "V adresári staníc nie je žiadna stanica tohto žánru."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No episodes found"
 msgid "No Stations Found"
-msgstr "Nenašli sa žiadne epizódy"
+msgstr "Nenašli sa žiadne stanice"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No radio stations"
 msgid "Could Not Load Stations"
-msgstr "Žiadne rozhlasové stanice"
+msgstr "Stanice sa nepodarilo načítať"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The station directory did not answer. Check your connection, then try again."
-msgstr ""
-"Podcast sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova."
+msgstr "Adresár staníc neodpovedal. Skontrolujte pripojenie a skúste to znova."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -8785,7 +8695,7 @@ msgstr "Odstrániť tento strih"
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Big Audio Converter"
-msgstr ""
+msgstr "Big Audio Converter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Audio Converter"
@@ -8793,11 +8703,11 @@ msgstr "Konvertor zvuku"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Convert audio, remove pauses and join recordings"
-msgstr ""
+msgstr "Konvertujte zvuk, odstraňujte pauzy a spájajte nahrávky"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
-msgstr ""
+msgstr "audio;zvuk;video;konvertor;konverzia;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
@@ -8874,7 +8784,7 @@ msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio and export selected segments"
-msgstr ""
+msgstr "Konvertujte zvuk a exportujte vybrané úseky"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8882,6 +8792,10 @@ msgid ""
 "an audio track from a video. Preview effects and mark segments to keep or "
 "remove on the waveform, or enter their times with the keyboard."
 msgstr ""
+"Konvertujte zvuk z počítača do formátu MP3, M4A, Opus, FLAC, WAV alebo Ogg "
+"Vorbis, alebo vytiahnite zvukovú stopu z videa. Vypočujte si efekty vopred a "
+"na zvukovej krivke označte úseky, ktoré chcete ponechať alebo odstrániť, "
+"alebo zadajte ich časy z klávesnice."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8891,16 +8805,23 @@ msgid ""
 "DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
 "the destination supports them."
 msgstr ""
+"Odstránenie páuz označí reč medzi pauzami, takže sa pauzy do exportu "
+"nedostanú. Zachovanie pôvodného formátu sa zaobíde bez nového kódovania, "
+"presnosť strihov však obmedzuje kodek a kontajner. Voliteľné potlačenie šumu "
+"v reči používa DeepFilterNet3 alebo natívny DPDFNet-2. Značky a obal sa "
+"zachovajú, ak ich cieľový formát podporuje."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
-msgstr ""
+msgstr "Front, nastavenia konverzie a zvuková krivka s označenými úsekmi"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
 "Remove pauses from speech, keep segments per file across the queue, and "
 "remember the equalizer."
 msgstr ""
+"Odstraňuje pauzy z reči, uchováva úseky každého súboru vo fronte a pamätá si "
+"ekvalizér."
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""

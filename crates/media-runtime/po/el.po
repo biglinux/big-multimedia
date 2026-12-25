@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -174,10 +174,8 @@ msgstr ""
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr "Έλεγχος ξανά"
+msgstr "Δοκιμή ξανά"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Open a file to find its pauses"
@@ -206,7 +204,7 @@ msgstr "Αναζήτηση παύσεων: {percent}%"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
+msgstr "Δεν βρέθηκε ομιλία. Τίποτα δεν θα άλλαζε."
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
@@ -241,11 +239,12 @@ msgstr[1] "{count} παύσεις · {duration} λιγότερο"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
-msgstr ""
+msgstr "Ένταση σε ποσοστό"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Above 100% the sound can distort. Standard Volume avoids it."
 msgstr ""
+"Πάνω από 100% ο ήχος μπορεί να παραμορφωθεί. Η «Τυπική ένταση» το αποφεύγει."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -278,7 +277,7 @@ msgstr "Αναπαραγωγή ή παύση. Συντόμευση πληκτρ�
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
-msgstr ""
+msgstr "Θέση αναπαραγωγής"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Reset Zoom"
@@ -375,10 +374,12 @@ msgid ""
 "Sound could not start. Check that your speakers or headphones are connected, "
 "or choose another audio output in the menu."
 msgstr ""
+"Δεν ήταν δυνατή η εκκίνηση του ήχου. Ελέγξτε ότι τα ηχεία ή τα ακουστικά σας "
+"είναι συνδεδεμένα ή επιλέξτε άλλη έξοδο ήχου από το μενού."
 
 #: crates/big-audio-converter/src/preview.rs
 msgid "This file could not be played."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αναπαραγωγή αυτού του αρχείου."
 
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
@@ -403,7 +404,7 @@ msgstr "Κομμάτι {number}"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Files to convert"
-msgstr ""
+msgstr "Αρχεία για μετατροπή"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
@@ -411,7 +412,7 @@ msgstr "Αφαίρεση από την ουρά"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
-msgstr ""
+msgstr "Αναπαραγωγή αυτού του αρχείου"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -471,6 +472,8 @@ msgid ""
 "Set when each segment starts and ends. Changes are applied only when you "
 "press Apply."
 msgstr ""
+"Ορίστε πότε αρχίζει και πότε τελειώνει κάθε τμήμα. Οι αλλαγές εφαρμόζονται "
+"μόνο όταν πατήσετε «Εφαρμογή»."
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -479,11 +482,11 @@ msgstr "Θέση"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
-msgstr ""
+msgstr "Μετάβαση"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Add Segment"
-msgstr ""
+msgstr "Προσθήκη τμήματος"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
@@ -528,7 +531,7 @@ msgstr "Τμήμα {number}"
 #: crates/big-audio-converter/src/segment_editor.rs
 #, rust-format
 msgid "Segment {number} must end after it starts."
-msgstr ""
+msgstr "Το τμήμα {number} πρέπει να τελειώνει αφού αρχίσει."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -860,7 +863,7 @@ msgstr "Ικανοποιητική"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform"
-msgstr ""
+msgstr "Κυματομορφή"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
@@ -868,6 +871,11 @@ msgid ""
 "across it; drag its edges or body to adjust it. Click the lower half to move "
 "the playback position. Edit Segments provides numeric and keyboard controls."
 msgstr ""
+"Στο πάνω μισό, κάντε κλικ εκεί όπου αρχίζει και εκεί όπου τελειώνει ένα "
+"τμήμα ή σύρετε από πάνω του· σύρετε τις άκρες ή τη μέση του για να το "
+"προσαρμόσετε. Κάντε κλικ στο κάτω μισό για να μετακινήσετε τη θέση "
+"αναπαραγωγής. Η «Επεξεργασία τμημάτων» προσφέρει χειρισμό με αριθμούς και "
+"πληκτρολόγιο."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -879,19 +887,19 @@ msgstr "Η αριθμητική επεξεργασία τμημάτων παρα
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Generating waveform…"
-msgstr ""
+msgstr "Δημιουργία κυματομορφής…"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where the segment ends · Esc cancels"
-msgstr ""
+msgstr "Κάντε κλικ εκεί όπου τελειώνει το τμήμα · Το Esc ακυρώνει"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click to move the position"
-msgstr ""
+msgstr "Κάντε κλικ για να μετακινήσετε τη θέση"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where a segment starts"
-msgstr ""
+msgstr "Κάντε κλικ εκεί όπου αρχίζει ένα τμήμα"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -967,7 +975,7 @@ msgstr "Συνέχεια μετατροπής"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
-msgstr ""
+msgstr "Περιμένετε να ολοκληρωθεί η μετατροπή πριν προσθέσετε αρχεία"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
@@ -979,7 +987,7 @@ msgstr ""
 #, rust-format
 msgid ""
 "“{name}” was already in the queue: the new segments replaced the ones it had"
-msgstr ""
+msgstr "Το «{name}» ήταν ήδη στην ουρά: τα νέα τμήματα αντικατέστησαν όσα είχε"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Select Audio or Video Files"
@@ -1220,16 +1228,12 @@ msgid "Toggle Repeat"
 msgstr "Εναλλαγή επανάληψης"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Up"
-msgstr "Αφαίρεση επιλεγμένων εγγραφών"
+msgstr "Μετακίνηση επιλεγμένων τραγουδιών προς τα πάνω"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
-msgstr "Αφαίρεση επιλεγμένων εγγραφών"
+msgstr "Μετακίνηση επιλεγμένων τραγουδιών προς τα κάτω"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -1255,10 +1259,9 @@ msgid "Music folders and the equalizer"
 msgstr "Φάκελοι μουσικής και ισοσταθμιστής"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Shuffle, repeat and undo queue changes"
 msgid "Shuffle, repeat, move songs and undo queue changes"
-msgstr "Τυχαία σειρά, επανάληψη και αναίρεση αλλαγών στην ουρά"
+msgstr ""
+"Τυχαία σειρά, επανάληψη, μετακίνηση τραγουδιών και αναίρεση αλλαγών στην ουρά"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1336,28 +1339,24 @@ msgid "Year"
 msgstr "Έτος"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Artist"
 msgid "Unknown Artist"
-msgstr "Καλλιτέχνης"
+msgstr "Άγνωστος καλλιτέχνης"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Album"
-msgstr ""
+msgstr "Άγνωστο άλμπουμ"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Genre"
-msgstr ""
+msgstr "Άγνωστο είδος"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Year"
-msgstr ""
+msgstr "Άγνωστο έτος"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Format"
 msgid "Unknown Format"
-msgstr "Μορφή"
+msgstr "Άγνωστη μορφή"
 
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
@@ -1425,6 +1424,8 @@ msgid ""
 "For songs that say how loud they are: positive values play louder and "
 "negative ones softer, in decibels"
 msgstr ""
+"Για τραγούδια που δηλώνουν την έντασή τους: οι θετικές τιμές παίζουν πιο "
+"δυνατά και οι αρνητικές πιο σιγανά, σε ντεσιμπέλ"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
@@ -1454,17 +1455,19 @@ msgstr "Συνέχιση από όπου σταματήσατε"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A file of 20 minutes or more continues from where it stopped"
-msgstr ""
+msgstr "Ένα αρχείο 20 λεπτών ή περισσότερο συνεχίζει από εκεί που σταμάτησε"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr ""
+msgstr "Εύρεση εξωφύλλων και στίχων στο διαδίκτυο"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "For a song without them, sends its artist, album and title to MusicBrainz "
 "and lyrics sites"
 msgstr ""
+"Για ένα τραγούδι που δεν τα έχει, στέλνει τον καλλιτέχνη, το άλμπουμ και τον "
+"τίτλο του στο MusicBrainz και σε ιστότοπους στίχων"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -1686,6 +1689,8 @@ msgid ""
 "Could not open “{file}”. Check that the address can be reached, then try "
 "again."
 msgstr ""
+"Δεν ήταν δυνατό το άνοιγμα του «{file}». Ελέγξτε ότι η διεύθυνση είναι "
+"προσβάσιμη και δοκιμάστε ξανά."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -1696,14 +1701,13 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-#, fuzzy, rust-format
-#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+#, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
 msgstr ""
-"Δεν ήταν δυνατή η αναπαραγωγή του «{file}»: το αρχείο μπορεί να μην "
-"υποστηρίζεται ή να είναι κατεστραμμένο."
+"Δεν ήταν δυνατή η αναπαραγωγή του «{file}»: το αρχείο μετακινήθηκε ή "
+"διαγράφηκε ή ο δίσκος του δεν είναι συνδεδεμένος."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -1742,6 +1746,8 @@ msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
 "main window to try again."
 msgstr ""
+"Αυτό χρειάζεται τη μουσική βιβλιοθήκη, η οποία δεν ήταν δυνατό να ανοίξει. "
+"Πατήστε «Δοκιμή ξανά» στο κύριο παράθυρο."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1799,39 +1805,34 @@ msgstr ""
 "δικαιώματά του και δοκιμάστε ξανά."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy, rust-format
-#| msgid "“{folder}” could not be read in full. Check its permissions."
+#, rust-format
 msgid "“{name}” could not be deleted. Check the permissions of its folder."
 msgid_plural ""
 "{count} files could not be deleted, such as “{name}”. Check the permissions "
 "of their folders."
 msgstr[0] ""
-"Ο φάκελος «{folder}» δεν διαβάστηκε ολόκληρος. Ελέγξτε τα δικαιώματά του."
+"Δεν ήταν δυνατή η διαγραφή του «{name}». Ελέγξτε τα δικαιώματα του φακέλου "
+"του."
 msgstr[1] ""
-"Ο φάκελος «{folder}» δεν διαβάστηκε ολόκληρος. Ελέγξτε τα δικαιώματά του."
+"Δεν ήταν δυνατή η διαγραφή {count} αρχείων, όπως το «{name}». Ελέγξτε τα "
+"δικαιώματα των φακέλων τους."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy
-#| msgid "The library could not be read. The queue was not changed."
 msgid "The tags could not be saved. The file was not changed."
-msgstr "Δεν ήταν δυνατή η ανάγνωση της βιβλιοθήκης. Η ουρά δεν άλλαξε."
+msgstr "Δεν ήταν δυνατή η αποθήκευση των ετικετών. Το αρχείο δεν άλλαξε."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "You do not have permission to change files in this folder."
-msgstr ""
+msgstr "Δεν έχετε δικαίωμα να αλλάξετε αρχεία σε αυτόν τον φάκελο."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "There is no Music or home folder to save recordings in."
 msgid "There is no space left to save this file."
-msgstr ""
-"Δεν υπάρχει ούτε φάκελος Μουσική ούτε προσωπικός φάκελος για την αποθήκευση "
-"των εγγραφών."
+msgstr "Δεν υπάρχει άλλος χώρος για την αποθήκευση αυτού του αρχείου."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The file was not found."
-msgstr ""
+msgstr "Το αρχείο δεν βρέθηκε."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1909,10 +1910,8 @@ msgstr "Εισαγωγή φακέλου λιστών αναπαραγωγής"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "This folder could not be read to the end."
-msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου βίντεο"
+msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του φακέλου ως το τέλος."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1965,28 +1964,30 @@ msgstr ""
 "επιβεβαιωμένες εισαγωγές διατηρήθηκαν."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No songs were found to import."
-msgstr "Δεν υπάρχει μουσική σε {count} φάκελο"
+msgstr "Δεν βρέθηκαν τραγούδια για εισαγωγή."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "Playlists imported: {playlists}. Songs in them: {songs}."
 msgstr ""
+"Λίστες αναπαραγωγής που εισήχθησαν: {playlists}. Τραγούδια σε αυτές: {songs}."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold songs from the library, not internet "
 "addresses."
 msgstr ""
+"Καμία λίστα αναπαραγωγής δεν άλλαξε: οι λίστες περιέχουν τραγούδια της "
+"βιβλιοθήκης, όχι διευθύνσεις διαδικτύου."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
+"Καμία λίστα αναπαραγωγής δεν άλλαξε: οι λίστες περιέχουν μόνο τραγούδια της "
+"βιβλιοθήκης. Προσθέστε πρώτα τον φάκελό τους στην ενότητα «Φάκελοι μουσικής»."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -1997,14 +1998,18 @@ msgid_plural ""
 "{count} files are not in the library and were left out. Add their folders in "
 "Music Folders to include them."
 msgstr[0] ""
+"{count} αρχείο δεν υπάρχει στη βιβλιοθήκη και παραλείφθηκε. Για να το "
+"συμπεριλάβετε, προσθέστε τον φάκελό του στην ενότητα «Φάκελοι μουσικής»."
 msgstr[1] ""
+"{count} αρχεία δεν υπάρχουν στη βιβλιοθήκη και παραλείφθηκαν. Για να τα "
+"συμπεριλάβετε, προσθέστε τους φακέλους τους στην ενότητα «Φάκελοι μουσικής»."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} internet address was left out."
 msgid_plural "{count} internet addresses were left out."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} διεύθυνση διαδικτύου παραλείφθηκε."
+msgstr[1] "{count} διευθύνσεις διαδικτύου παραλείφθηκαν."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
@@ -2013,39 +2018,36 @@ msgstr ""
 "λίστα."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The playlist could not be created."
-msgstr "Η λίστα αναπαραγωγής δεν ήταν δυνατό να αποθηκευτεί."
+msgstr "Δεν ήταν δυνατή η δημιουργία της λίστας αναπαραγωγής."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "“{name}” was saved with {count} song."
 msgid_plural "“{name}” was saved with {count} songs."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Η λίστα «{name}» αποθηκεύτηκε με {count} τραγούδι."
+msgstr[1] "Η λίστα «{name}» αποθηκεύτηκε με {count} τραγούδια."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy, rust-format
-#| msgid "This will permanently delete “{name}”."
+#, rust-format
 msgid "This song is already in “{name}”."
 msgid_plural "These songs are already in “{name}”."
-msgstr[0] "Αυτό θα διαγράψει οριστικά το «{name}»."
-msgstr[1] "Αυτό θα διαγράψει οριστικά το «{name}»."
+msgstr[0] "Αυτό το τραγούδι υπάρχει ήδη στη λίστα «{name}»."
+msgstr[1] "Αυτά τα τραγούδια υπάρχουν ήδη στη λίστα «{name}»."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was added to “{name}”."
 msgid_plural "{count} songs were added to “{name}”."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Προστέθηκε {count} τραγούδι στη λίστα «{name}»."
+msgstr[1] "Προστέθηκαν {count} τραγούδια στη λίστα «{name}»."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} τραγούδι υπήρχε ήδη εκεί."
+msgstr[1] "{count} τραγούδια υπήρχαν ήδη εκεί."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
@@ -2076,25 +2078,17 @@ msgid "Retry"
 msgstr "Δοκιμή ξανά"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid "The saved playback queue could not be read. It was kept."
 msgstr ""
-"Η ουρά αναπαραγωγής δεν ήταν δυνατό να αποθηκευτεί ή να ανακτηθεί. "
-"Διατηρήθηκε η προηγούμενη αποθηκευμένη ουρά."
+"Δεν ήταν δυνατή η ανάγνωση της αποθηκευμένης ουράς αναπαραγωγής. Η ουρά "
+"διατηρήθηκε."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid ""
 "The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
-"Η ουρά αναπαραγωγής δεν ήταν δυνατό να αποθηκευτεί ή να ανακτηθεί. "
-"Διατηρήθηκε η προηγούμενη αποθηκευμένη ουρά."
+"Δεν ήταν δυνατή η αποθήκευση της ουράς αναπαραγωγής. Διατηρήθηκε η "
+"προηγούμενη αποθηκευμένη ουρά."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -2103,25 +2097,25 @@ msgstr "Επανάληψη αποθήκευσης"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid "Start a new queue?"
-msgstr ""
+msgstr "Έναρξη νέας ουράς;"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid ""
 "The queue saved before still cannot be read. Starting a new one deletes it "
 "and saves the songs queued now. Music files, playlists and ratings stay."
 msgstr ""
+"Η ουρά που είχε αποθηκευτεί εξακολουθεί να μη διαβάζεται. Αν ξεκινήσετε νέα, "
+"η παλιά διαγράφεται και αποθηκεύονται τα τραγούδια που βρίσκονται τώρα στην "
+"ουρά. Τα αρχεία μουσικής, οι λίστες αναπαραγωγής και οι βαθμολογίες "
+"παραμένουν."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#, fuzzy
-#| msgid "Clear Queue"
 msgid "Start New Queue"
-msgstr "Εκκαθάριση ουράς"
+msgstr "Έναρξη νέας ουράς"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#, fuzzy
-#| msgid "The station could not be saved."
 msgid "The folder could not be added. Try again."
-msgstr "Δεν ήταν δυνατή η αποθήκευση του σταθμού."
+msgstr "Δεν ήταν δυνατή η προσθήκη του φακέλου. Δοκιμάστε ξανά."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -2135,11 +2129,11 @@ msgstr "Σάρωση βιβλιοθήκης…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Show"
-msgstr ""
+msgstr "Εμφάνιση"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Review"
-msgstr ""
+msgstr "Έλεγχος"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
@@ -2171,7 +2165,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
-msgstr ""
+msgstr "Αυτός ο φάκελος θα σαρωθεί όταν τελειώσει η τρέχουσα σάρωση."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
@@ -2180,7 +2174,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station is not answering. Trying again…"
-msgstr ""
+msgstr "Ο σταθμός δεν απαντά. Νέα προσπάθεια…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -2189,14 +2183,14 @@ msgstr "Αυτό το podcast δεν έχει επεισόδια για αναπ
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "“{name}” was removed."
-msgstr ""
+msgstr "Αφαιρέθηκε: «{name}»."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "{count} song of the library was not found on the disk."
 msgid_plural "{count} songs of the library were not found on the disk."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} τραγούδι της βιβλιοθήκης δεν βρέθηκε στον δίσκο."
+msgstr[1] "{count} τραγούδια της βιβλιοθήκης δεν βρέθηκαν στον δίσκο."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2207,11 +2201,11 @@ msgstr ""
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "The podcast is larger than {} MB."
-msgstr ""
+msgstr "Το podcast είναι μεγαλύτερο από {} MB."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
-msgstr ""
+msgstr "Αυτό το podcast είναι σε μορφή που η εφαρμογή δεν μπορεί να διαβάσει."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording to"
@@ -2264,22 +2258,16 @@ msgid "Playlists could not be opened. Please try again."
 msgstr "Δεν ήταν δυνατό το άνοιγμα των λιστών αναπαραγωγής. Δοκιμάστε ξανά."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid ""
 "The playlist could not be opened from the internet. Check its address and "
 "your connection."
 msgstr ""
-"Δεν ήταν δυνατή η σύνδεση με τον πάροχο. Ελέγξτε τη διεύθυνση και τη σύνδεσή "
-"σας· μια αποθηκευμένη λίστα παραμένει στην οθόνη."
+"Δεν ήταν δυνατό το άνοιγμα της λίστας αναπαραγωγής από το διαδίκτυο. Ελέγξτε "
+"τη διεύθυνσή της και τη σύνδεσή σας."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid "This podcast has no episodes to play."
 msgid "This playlist has no songs yet."
-msgstr "Αυτό το podcast δεν έχει επεισόδια για αναπαραγωγή."
+msgstr "Αυτή η λίστα αναπαραγωγής δεν έχει ακόμα τραγούδια."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -2360,10 +2348,8 @@ msgstr ""
 "μέχρι να ελέγξετε ρητά τα μη διαθέσιμα αρχεία."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#, fuzzy
-#| msgid "The station could not be removed."
 msgid "The folder could not be removed. Try again."
-msgstr "Δεν ήταν δυνατή η αφαίρεση του σταθμού."
+msgstr "Δεν ήταν δυνατή η αφαίρεση του φακέλου. Δοκιμάστε ξανά."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
@@ -2442,14 +2428,12 @@ msgstr "Επιλογή φακέλου…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, fuzzy
-#| msgid "The music library could not be opened: {}"
 msgid "The Library Could Not Be Opened"
-msgstr "Δεν ήταν δυνατό το άνοιγμα της βιβλιοθήκης μουσικής: {}"
+msgstr "Δεν ήταν δυνατό το άνοιγμα της βιβλιοθήκης"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
-msgstr ""
+msgstr "Πατήστε «Δοκιμή ξανά». Τα αρχεία μουσικής σας δεν επηρεάζονται."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -2488,11 +2472,11 @@ msgstr "Πληροφορίες κομματιού"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
-msgstr ""
+msgstr "Πληκτρολογήστε ένα έτος, όπως 1975, ή μια ημερομηνία, όπως 1975-10-31"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
+msgstr "Πληκτρολογήστε έναν αριθμό, όπως 3, ή 3/12"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -2512,10 +2496,8 @@ msgid "File Info"
 msgstr "Πληροφορίες αρχείου"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Album art"
 msgid "No album art"
-msgstr "Εξώφυλλο άλμπουμ"
+msgstr "Χωρίς εξώφυλλο άλμπουμ"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -2523,10 +2505,8 @@ msgid "Metadata"
 msgstr "Μεταδεδομένα"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "The tags of this file could not be read."
-msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου βίντεο"
+msgstr "Δεν ήταν δυνατή η ανάγνωση των ετικετών αυτού του αρχείου."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
@@ -2538,10 +2518,8 @@ msgid "Searching…"
 msgstr "Αναζήτηση…"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Playlists could not be opened. Please try again."
 msgid "MusicBrainz could not be reached. Try Again"
-msgstr "Δεν ήταν δυνατό το άνοιγμα των λιστών αναπαραγωγής. Δοκιμάστε ξανά."
+msgstr "Δεν ήταν δυνατή η σύνδεση με το MusicBrainz. Δοκιμή ξανά"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2662,7 +2640,7 @@ msgstr ""
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "You can still open files and listen to radio and podcasts."
-msgstr ""
+msgstr "Μπορείτε ακόμα να ανοίγετε αρχεία και να ακούτε ραδιόφωνο και podcast."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
@@ -2749,10 +2727,8 @@ msgid "Edit / Convert…"
 msgstr "Επεξεργασία / Μετατροπή…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Remove {station}"
 msgid "Remove Rating"
-msgstr "Αφαίρεση του σταθμού {station}"
+msgstr "Αφαίρεση βαθμολογίας"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2773,26 +2749,20 @@ msgid "Move this file to the trash?"
 msgstr "Μετακίνηση αυτού του αρχείου στον κάδο απορριμμάτων;"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete this file permanently?"
-msgstr "Οριστική διαγραφή"
+msgstr "Οριστική διαγραφή αυτού του αρχείου;"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "Μετακίνηση αυτών των αρχείων στον κάδο απορριμμάτων;"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete these files permanently?"
-msgstr "Οριστική διαγραφή"
+msgstr "Οριστική διαγραφή αυτών των αρχείων;"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A playlist with this name already exists"
-msgstr "Υπάρχει ήδη αρχείο με αυτό το όνομα"
+msgstr "Υπάρχει ήδη λίστα αναπαραγωγής με αυτό το όνομα"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -2911,48 +2881,43 @@ msgstr "Αφήστε για αναπαραγωγή"
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
 msgstr ""
+"Αυτός ο φάκελος δεν βρέθηκε. Αν βρίσκεται σε εξωτερικό δίσκο, συνδέστε τον "
+"και κάντε ξανά σάρωση."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
-msgstr ""
+msgstr "Δεν έχετε δικαίωμα ανάγνωσης αυτού του φακέλου."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The player could not read this file."
-msgstr "Η λίστα αναπαραγωγής δεν ήταν δυνατό να αποθηκευτεί."
+msgstr "Η εφαρμογή δεν μπόρεσε να διαβάσει αυτό το αρχείο."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "The station could not be saved."
+#, rust-format
 msgid "“{name}” could not be scanned."
-msgstr "Δεν ήταν δυνατή η αποθήκευση του σταθμού."
+msgstr "Δεν ήταν δυνατή η σάρωση του «{name}»."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
 msgid "“{name}” and {count} other could not be scanned."
 msgid_plural "“{name}” and {count} others could not be scanned."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Δεν ήταν δυνατή η σάρωση του «{name}» και {count} ακόμα."
+msgstr[1] "Δεν ήταν δυνατή η σάρωση του «{name}» και {count} ακόμα."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Songs already in the library were kept."
-msgstr ""
+msgstr "Τα τραγούδια που ήταν ήδη στη βιβλιοθήκη διατηρήθηκαν."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "No Channels"
 msgid "Not scanned"
-msgstr "Κανένα κανάλι"
+msgstr "Δεν σαρώθηκαν"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "We Found {count} Song"
-#| msgid_plural "We Found {count} Songs"
+#, rust-format
 msgid "And {count} more"
 msgid_plural "And {count} more"
-msgstr[0] "Βρέθηκε {count} τραγούδι"
-msgstr[1] "Βρέθηκαν {count} τραγούδια"
+msgstr[0] "Και {count} ακόμα"
+msgstr[1] "Και {count} ακόμα"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -2968,35 +2933,31 @@ msgstr "Εξετάστηκαν"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Updated"
-msgstr ""
+msgstr "Ενημερώθηκαν"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "Παραλείφθηκαν"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid ""
-#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
-#| "and never deletes media files."
 msgid ""
 "You can close this window and keep using the player: the scan goes on. Scan "
 "Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
 "imports and never deletes media files."
 msgstr ""
-"Μπορείτε να συνεχίσετε να χρησιμοποιείτε την εφαρμογή. Η ακύρωση διατηρεί "
-"τις προηγούμενες επιβεβαιωμένες εισαγωγές και δεν διαγράφει ποτέ αρχεία "
-"πολυμέσων."
+"Μπορείτε να κλείσετε αυτό το παράθυρο και να συνεχίσετε να χρησιμοποιείτε "
+"την εφαρμογή: η σάρωση συνεχίζεται. Η «Σάρωση τώρα», στην ενότητα «Φάκελοι "
+"μουσικής», το ανοίγει ξανά. Η ακύρωση διατηρεί όσα έχουν ήδη εισαχθεί και "
+"δεν διαγράφει ποτέ αρχεία πολυμέσων."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "Ακύρωση σάρωσης"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "{current} of {total}"
+#, rust-format
 msgid "{done} of {total}"
-msgstr "{current} από {total}"
+msgstr "{done} από {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -3021,10 +2982,8 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "Ζητήθηκε ακύρωση. Ολοκλήρωση του τρέχοντος ασφαλούς βήματος…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "Looking for TVs…"
 msgid "Looking for songs…"
-msgstr "Αναζήτηση τηλεοράσεων…"
+msgstr "Αναζήτηση τραγουδιών…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
@@ -3091,21 +3050,23 @@ msgstr "Συνεχίστε για να ελέγξετε το επόμενο τμ
 #, rust-format
 msgid "{count} record checked"
 msgid_plural "{count} records checked"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ελέγχθηκε {count} εγγραφή"
+msgstr[1] "Ελέγχθηκαν {count} εγγραφές"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #, rust-format
 msgid "{count} record needs review"
 msgid_plural "{count} records need review"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} εγγραφή χρειάζεται έλεγχο"
+msgstr[1] "{count} εγγραφές χρειάζονται έλεγχο"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
 "The playback queue has changes that are not saved yet, so nothing was "
 "removed. Try again once they are saved."
 msgstr ""
+"Η ουρά αναπαραγωγής έχει αλλαγές που δεν έχουν αποθηκευτεί ακόμα, οπότε δεν "
+"αφαιρέθηκε τίποτα. Δοκιμάστε ξανά μόλις αποθηκευτούν."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
@@ -3128,8 +3089,8 @@ msgstr ""
 #, rust-format
 msgid "{count} selected song is in the playback queue."
 msgid_plural "{count} selected songs are in the playback queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} επιλεγμένο τραγούδι βρίσκεται στην ουρά αναπαραγωγής."
+msgstr[1] "{count} επιλεγμένα τραγούδια βρίσκονται στην ουρά αναπαραγωγής."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -3163,10 +3124,8 @@ msgstr ""
 "αφαίρεση εδώ"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#, fuzzy
-#| msgid "Sleep timer: playback paused"
 msgid "In the playback queue"
-msgstr "Χρονόμετρο ύπνου: η αναπαραγωγή τέθηκε σε παύση"
+msgstr "Στην ουρά αναπαραγωγής"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -3416,7 +3375,7 @@ msgstr "Αναπαραγωγή / Παύση"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
-msgstr ""
+msgstr "Προβολή στην τηλεόραση"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3440,7 +3399,7 @@ msgstr "Κάτω γραμμή"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Cut Video"
-msgstr ""
+msgstr "Αποκοπή βίντεο"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -3449,23 +3408,25 @@ msgstr "Κουμπιά"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Names"
-msgstr ""
+msgstr "Ονόματα κουμπιών"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Where the window is too narrow for every name, only the icons show"
 msgstr ""
+"Αν το παράθυρο είναι πολύ στενό για όλα τα ονόματα, εμφανίζονται μόνο τα "
+"εικονίδια"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Under the Icon"
-msgstr ""
+msgstr "Κάτω από το εικονίδιο"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Beside the Icon"
-msgstr ""
+msgstr "Δίπλα στο εικονίδιο"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Icons Only"
-msgstr ""
+msgstr "Μόνο εικονίδια"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -3482,19 +3443,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
-msgstr ""
+msgstr "Χειριστήρια πάνω στο βίντεο"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Style"
-msgstr ""
+msgstr "Στιλ χειριστηρίων"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Floating"
-msgstr ""
+msgstr "Αιωρούμενα"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Full-Width Bars"
-msgstr ""
+msgstr "Γραμμές πλήρους πλάτους"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -3761,7 +3722,7 @@ msgstr[1] "{} κανάλια"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Favorites"
-msgstr ""
+msgstr "Αγαπημένα"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -3785,28 +3746,21 @@ msgid "Search channels"
 msgstr "Αναζήτηση καναλιών"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Some provider passwords are kept only until the player closes because "
-#| "your keyring could not be reached. Unlock your keyring, then reload the "
-#| "channels."
 msgid ""
 "Some provider passwords are still in a plain text file. Unlock your keyring, "
 "then reload the channels."
 msgstr ""
-"Ορισμένοι κωδικοί πρόσβασης παρόχων διατηρούνται μόνο μέχρι να κλείσει η "
-"εφαρμογή, επειδή η κλειδοθήκη δεν ήταν προσβάσιμη. Ξεκλειδώστε την "
-"κλειδοθήκη και, στη συνέχεια, φορτώστε ξανά τα κανάλια."
+"Ορισμένοι κωδικοί πρόσβασης παρόχων βρίσκονται ακόμα σε απλό αρχείο "
+"κειμένου. Ξεκλειδώστε την κλειδοθήκη και, στη συνέχεια, φορτώστε ξανά τα "
+"κανάλια."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "Εμφάνιση αποθηκευμένων καναλιών — ενημέρωση…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid "Reloading channels…"
 msgid "Opening the channel…"
-msgstr "Επαναφόρτωση καναλιών…"
+msgstr "Άνοιγμα του καναλιού…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3814,6 +3768,9 @@ msgid ""
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
 "player."
 msgstr ""
+"Δεν ήταν δυνατή η ανάγνωση της λίστας παρόχων σας και όσοι προσθέσετε τώρα "
+"δεν θα αποθηκευτούν. Επιδιορθώστε ή διαγράψτε το αρχείο iptv-providers.toml "
+"και, στη συνέχεια, επανεκκινήστε την εφαρμογή."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -3835,17 +3792,13 @@ msgstr "Εμφανίζονται τα πρώτα {} κανάλια· η λίστ
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
-msgstr ""
+msgstr "Τα παρακάτω κανάλια προέρχονται από παλαιότερη λίστα."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
 "Δεν ήταν δυνατή η σύνδεση με τον πάροχο. Ελέγξτε τη διεύθυνση και τη σύνδεσή "
-"σας· μια αποθηκευμένη λίστα παραμένει στην οθόνη."
+"σας."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3947,6 +3900,9 @@ msgid ""
 "The server address holds a username and password, saved in a plain text "
 "file. This program cannot keep them in your keyring."
 msgstr ""
+"Η διεύθυνση του διακομιστή περιέχει όνομα χρήστη και κωδικό πρόσβασης, "
+"αποθηκευμένα σε απλό αρχείο κειμένου. Αυτό το πρόγραμμα δεν μπορεί να τα "
+"φυλάξει στην κλειδοθήκη σας."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -3960,13 +3916,15 @@ msgstr "Αφαίρεση"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
-msgstr ""
+msgstr "Αφαίρεση του «{provider}»;"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "Its address and saved password are deleted too. To use it again, you will "
 "need to type them."
 msgstr ""
+"Διαγράφονται επίσης η διεύθυνση και ο αποθηκευμένος κωδικός πρόσβασής του. "
+"Για να τον χρησιμοποιήσετε ξανά, θα πρέπει να τα πληκτρολογήσετε."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
@@ -3981,6 +3939,8 @@ msgid ""
 "Your keyring cannot hold an address or password this long, so nothing was "
 "saved."
 msgstr ""
+"Η κλειδοθήκη σας δεν χωράει τόσο μεγάλη διεύθυνση ή τόσο μεγάλο κωδικό "
+"πρόσβασης, οπότε δεν αποθηκεύτηκε τίποτα."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -4064,26 +4024,30 @@ msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
 msgstr ""
+"Η διεύθυνση εμφανίζει ακόμα *** στη θέση του ονόματος χρήστη και του κωδικού "
+"πρόσβασης. Πληκτρολογήστε ξανά ολόκληρη τη διεύθυνση."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a name for this provider."
-msgstr ""
+msgstr "Πληκτρολογήστε ένα όνομα για αυτόν τον πάροχο."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#, fuzzy
-#| msgid "Try other words in the filter."
 msgid "Type the path of the M3U file."
-msgstr "Δοκιμάστε άλλες λέξεις στο φίλτρο."
+msgstr "Πληκτρολογήστε τη διαδρομή του αρχείου M3U."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
 msgstr ""
+"Πληκτρολογήστε μια πλήρη διεύθυνση ιστού, που να αρχίζει με http:// ή "
+"https://."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
 msgstr ""
+"Αυτό το πρόγραμμα δεν μπορεί να φυλάξει όνομα χρήστη και κωδικό πρόσβασης "
+"γραμμένα στη διεύθυνση του διακομιστή. Αφαιρέστε τα και μετά αποθηκεύστε."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -4363,10 +4327,8 @@ msgid "The screenshot was not saved: {error}"
 msgstr "Το στιγμιότυπο οθόνης δεν αποθηκεύτηκε: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to go to a time in it"
-msgstr "Ανοίξτε ένα βίντεο για να τραβήξετε στιγμιότυπο οθόνης"
+msgstr "Ανοίξτε ένα βίντεο για να μεταβείτε σε ένα χρονικό σημείο του"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -4658,16 +4620,12 @@ msgid "mpv Options"
 msgstr "Επιλογές mpv"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#, fuzzy
-#| msgid ""
-#| "Extra key=value options, separated by commas. They take effect after "
-#| "reopening the player."
 msgid ""
 "Extra key=value options, separated by commas. Put a value that has a comma "
 "between quotes. They take effect after reopening the player."
 msgstr ""
-"Πρόσθετες επιλογές key=value, χωρισμένες με κόμμα. Τίθενται σε ισχύ μετά το "
-"επανάνοιγμα της εφαρμογής."
+"Πρόσθετες επιλογές key=value, χωρισμένες με κόμμα. Βάλτε σε εισαγωγικά μια "
+"τιμή που περιέχει κόμμα. Τίθενται σε ισχύ μετά το επανάνοιγμα της εφαρμογής."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -5030,10 +4988,8 @@ msgstr ""
 "πλήκτρα βέλους"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-#| msgid "Open Subtitles Next to the Video"
 msgid "No subtitles are shown on this video"
-msgstr "Άνοιγμα υποτίτλων που βρίσκονται δίπλα στο βίντεο"
+msgstr "Δεν εμφανίζονται υπότιτλοι σε αυτό το βίντεο"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
@@ -5065,7 +5021,7 @@ msgstr "Επανάληψη της τελευταίας φράσης τώρα"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "No line was found close to this point"
-msgstr ""
+msgstr "Δεν βρέθηκε καμία φράση κοντά σε αυτό το σημείο"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -5357,11 +5313,8 @@ msgstr ""
 "ανά υποφάκελο."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No videos in this folder"
-msgstr "Δεν υπάρχει μουσική σε {count} φάκελο"
+msgstr "Δεν υπάρχουν βίντεο σε αυτόν τον φάκελο"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -5499,7 +5452,7 @@ msgstr "τελειώνει στις {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Nothing here matches the search"
-msgstr ""
+msgstr "Τίποτα εδώ δεν ταιριάζει με την αναζήτηση"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -5510,10 +5463,8 @@ msgid "Scanning…"
 msgstr "Σάρωση…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-#, fuzzy
-#| msgid "Pictures folder"
 msgid "Parent folder"
-msgstr "Φάκελος Εικόνες"
+msgstr "Γονικός φάκελος"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5619,22 +5570,17 @@ msgid "Open Recent"
 msgstr "Άνοιγμα πρόσφατου"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Background Transparency"
 msgid "Background noise reduced"
-msgstr "Διαφάνεια φόντου"
+msgstr "Μειωμένος θόρυβος φόντου"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Even Volume"
 msgid "Even volume"
 msgstr "Ομοιόμορφη ένταση"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy, rust-format
-#| msgid "Zoom {percent}%"
+#, rust-format
 msgid "Volume at {percent}%"
-msgstr "Ζουμ {percent}%"
+msgstr "Ένταση στο {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5697,10 +5643,8 @@ msgid "by hand"
 msgstr "χειροκίνητα"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Smooth Gradients"
 msgid "Smooth Gradients off"
-msgstr "Ομαλές διαβαθμίσεις"
+msgstr "Ομαλές διαβαθμίσεις: ανενεργές"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -5771,62 +5715,62 @@ msgstr "Τηλεοπτικά κανάλια (IPTV)…"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
-msgstr ""
+msgstr "Αρχή του μέρους {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "End of part {number}"
-msgstr ""
+msgstr "Τέλος του μέρους {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Open in the Editor"
-msgstr ""
+msgstr "Άνοιγμα στον επεξεργαστή"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
-msgstr ""
+msgstr "Αποθήκευση… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Save New Video…"
-msgstr ""
+msgstr "Αποθήκευση νέου βίντεο…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
+msgstr "Ολόκληρο το βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
-msgstr ""
+msgstr "Αποθήκευση νέου βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
-msgstr ""
+msgstr "Χωρίς αλλαγές"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Only cut, with the original picture and sound"
-msgstr ""
+msgstr "Μόνο με τις αποκοπές, με την αρχική εικόνα και τον αρχικό ήχο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "With the Player's Adjustments"
-msgstr ""
+msgstr "Με τις προσαρμογές της εφαρμογής"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "As you see and hear it now"
-msgstr ""
+msgstr "Όπως το βλέπετε και το ακούτε τώρα"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "What changes in the new video"
-msgstr ""
+msgstr "Τι αλλάζει στο νέο βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Cut only at key frames"
-msgstr ""
+msgstr "Αποκοπή μόνο στα βασικά καρέ"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "In the folder {folder}. The original does not change."
-msgstr ""
+msgstr "Στον φάκελο {folder}. Το αρχικό δεν αλλάζει."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5835,15 +5779,15 @@ msgstr "Συνέχεια στον μετατροπέα βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
-msgstr ""
+msgstr "Το Big Video Converter ανοίγει με τα μέρη έτοιμα."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
-msgstr ""
+msgid "The whole file has to be made again"
+msgstr "Αυτό το αρχείο πρέπει να δημιουργηθεί ξανά ολόκληρο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video has to be made again with your changes"
-msgstr ""
+msgstr "Το βίντεο πρέπει να δημιουργηθεί ξανά με τις αλλαγές σας"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5852,60 +5796,64 @@ msgstr "Εγκαταστήστε το Big Video Converter για να αποθη
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
-msgstr ""
+msgstr "Το βίντεο δημιουργείται ξανά με τις αλλαγές σας"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "It takes longer than a copy."
-msgstr ""
+msgstr "Διαρκεί περισσότερο από μια αντιγραφή."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
-msgstr ""
+msgstr "Εξέταση του βίντεο…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video cannot be cut"
-msgstr ""
+msgstr "Δεν είναι δυνατή η αποκοπή του βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
-msgstr ""
+msgstr "Δεν θα υπάρχουν στο νέο αρχείο: {names}."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
 msgstr ""
+"Τίποτα δεν δημιουργείται ξανά, αλλά οι αποκοπές μετακινούνται και μπορεί να "
+"μείνει κάτι λίγο από όσα έφυγαν."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving {name}"
-msgstr ""
+msgstr "Αποθήκευση: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
+msgstr "{name}, στον φάκελο {folder}. Το αρχικό δεν άλλαξε."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Saving"
-msgstr ""
+msgstr "Αποθήκευση"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "You can close this and go back to watching: it goes on saving."
 msgstr ""
+"Μπορείτε να κλείσετε αυτό το παράθυρο και να συνεχίσετε να βλέπετε: η "
+"αποθήκευση συνεχίζεται."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
-msgstr ""
+msgstr "Το νέο βίντεο δεν αποθηκεύτηκε"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
-msgstr ""
+msgstr "Το νέο βίντεο είναι έτοιμο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
+msgstr "Άνοιγμα του βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -5922,109 +5870,114 @@ msgstr "Εικόνα"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "An exact copy, ready in a moment"
-msgstr ""
+msgstr "Ακριβές αντίγραφο, έτοιμο σε μια στιγμή"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Nothing is made again: picture and sound are the original's."
-msgstr ""
+msgstr "Τίποτα δεν δημιουργείται ξανά: η εικόνα και ο ήχος είναι του αρχικού."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, but takes longer"
-msgstr ""
+msgstr "Διατηρεί την αρχική ποιότητα, αλλά διαρκεί περισσότερο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{length} of the picture has to be made again; the rest is copied."
 msgstr ""
+"{length} της εικόνας πρέπει να δημιουργηθούν ξανά· τα υπόλοιπα αντιγράφονται."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Only an instant beside each cut is made again; the rest is copied."
 msgstr ""
+"Μόνο μια στιγμή δίπλα σε κάθε αποκοπή δημιουργείται ξανά· τα υπόλοιπα "
+"αντιγράφονται."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, ready in a moment"
-msgstr ""
+msgstr "Διατηρεί την αρχική ποιότητα, έτοιμο σε μια στιγμή"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its picture does not let its parts be copied."
 msgstr ""
+"Η μορφή της εικόνας του δεν επιτρέπει την αντιγραφή μόνο ορισμένων μερών."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its sound does not let its parts be copied."
-msgstr ""
+msgstr "Η μορφή του ήχου του δεν επιτρέπει την αντιγραφή μόνο ορισμένων μερών."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
 msgstr ""
+"Η εικόνα του έχει διαπλεγμένη σάρωση, όπως στις παλιές τηλεοπτικές εγγραφές."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is Dolby Vision, which a cut would lose."
-msgstr ""
+msgstr "Η εικόνα του είναι Dolby Vision, που θα χανόταν με μια αποκοπή."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture has no safe place to be cut at."
-msgstr ""
+msgstr "Η εικόνα του δεν έχει ασφαλές σημείο για αποκοπή."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "subtitles"
-msgstr ""
+msgstr "υπότιτλοι"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "chapters"
-msgstr ""
+msgstr "κεφάλαια"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "attached files"
-msgstr ""
+msgstr "συνημμένα αρχεία"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Part {number}: {changes}"
-msgstr ""
+msgstr "Μέρος {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Piece {number}: {changes}"
-msgstr ""
+msgstr "Κομμάτι {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "begins {seconds} s earlier"
-msgstr ""
+msgstr "αρχίζει {seconds} δ. νωρίτερα"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "ends {seconds} s later"
-msgstr ""
+msgstr "τελειώνει {seconds} δ. αργότερα"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{name} (cut)"
-msgstr ""
+msgstr "{name} (κομμένο)"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Type a name"
-msgstr ""
+msgstr "Πληκτρολογήστε ένα όνομα"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot start with a dot"
-msgstr ""
+msgstr "Το όνομα δεν μπορεί να αρχίζει με τελεία"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot have a slash"
-msgstr ""
+msgstr "Το όνομα δεν μπορεί να περιέχει κάθετο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name is too long"
-msgstr ""
+msgstr "Το όνομα είναι πολύ μεγάλο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
-msgstr ""
+msgstr "Ανοίξτε ένα αρχείο βίντεο αυτού του υπολογιστή για να το αποκόψετε"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "This video has no length to cut"
-msgstr ""
+msgstr "Αυτό το βίντεο δεν έχει διάρκεια για αποκοπή"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -6034,140 +5987,143 @@ msgstr "Το βίντεο άλλαξε πριν από την αποθήκευσ
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #, rust-format
 msgid "New video ready: {name}"
-msgstr ""
+msgstr "Το νέο βίντεο είναι έτοιμο: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
 msgstr ""
+"Σύρετε τις μεγεθυμένες εικόνες μέχρι η αποκοπή να πέσει πάνω στη χρωματιστή "
+"γραμμή"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Up to Here"
-msgstr ""
+msgstr "Έως εδώ"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
-msgstr ""
+msgstr "Σήμανση από εδώ"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
-msgstr ""
+msgstr "Σήμανση από {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Too short for a part: go further ahead, then use Up to Here"
 msgstr ""
+"Πολύ σύντομο για μέρος: προχωρήστε πιο μπροστά και μετά πατήστε «Έως εδώ»"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
-msgstr ""
+msgstr "Παρακολουθήστε ή κάντε κλικ πιο μπροστά και μετά πατήστε «Έως εδώ»"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that stays begins"
-msgstr ""
+msgstr "Πηγαίνετε εκεί όπου αρχίζει το μέρος που μένει"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that leaves begins"
-msgstr ""
+msgstr "Πηγαίνετε εκεί όπου αρχίζει το μέρος που φεύγει"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
-msgstr ""
+msgstr "Μετά πατήστε «Σήμανση από εδώ»"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Nothing would be left"
-msgstr ""
+msgstr "Δεν θα έμενε τίποτα"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked parts take the whole video"
-msgstr ""
+msgstr "Τα σημειωμένα μέρη καλύπτουν ολόκληρο το βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
-msgstr ""
+msgstr "Το νέο βίντεο θα διαρκεί {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked part"
-msgstr ""
+msgstr "Μόνο το σημειωμένο μέρος"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Only the {count} part, one after the other"
 msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Μόνο {count} μέρος, το ένα μετά το άλλο"
+msgstr[1] "Μόνο τα {count} μέρη, το ένα μετά το άλλο"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Everything but the marked part"
-msgstr ""
+msgstr "Όλα εκτός από το σημειωμένο μέρος"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Everything but the {count} part"
 msgid_plural "Everything but the {count} parts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Όλα εκτός από {count} μέρος"
+msgstr[1] "Όλα εκτός από τα {count} μέρη"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Part {number}"
-msgstr ""
+msgstr "Μέρος {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Play part {number}"
-msgstr ""
+msgstr "Αναπαραγωγή του μέρους {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Unmark part {number}"
-msgstr ""
+msgstr "Κατάργηση σήμανσης του μέρους {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr ""
+msgstr "Αναπαραγωγή από εδώ"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr ""
+msgstr "Αναπαραγωγή έως εδώ"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "{time} of {length}"
-msgstr ""
+msgstr "{time} από {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Joint {number} of {count} in {seconds} s"
-msgstr ""
+msgstr "Ένωση {number} από {count} σε {seconds} δ."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "No more joints ahead"
-msgstr ""
+msgstr "Δεν υπάρχουν άλλες ενώσεις πιο μπροστά"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked part"
-msgstr ""
+msgstr "Το σημειωμένο μέρος"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
-msgstr ""
+msgstr "Μένει"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Leaves"
-msgstr ""
+msgstr "Φεύγει"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
-msgstr ""
+msgstr "Προβολή αποτελέσματος"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Back"
-msgstr ""
+msgstr "Ένα καρέ πίσω"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
-msgstr ""
+msgstr "Ένα καρέ μπροστά"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -6176,55 +6132,55 @@ msgstr "Απόρριψη"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Adjust Ends"
-msgstr ""
+msgstr "Προσαρμογή άκρων"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "End of the part to adjust"
-msgstr ""
+msgstr "Άκρο του μέρους προς προσαρμογή"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
-msgstr ""
+msgstr "Χρόνος αυτού του άκρου"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 s"
-msgstr ""
+msgstr "−1 δ."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Back"
-msgstr ""
+msgstr "Ένα δευτερόλεπτο πίσω"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 frame"
-msgstr ""
+msgstr "−1 καρέ"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 frame"
-msgstr ""
+msgstr "+1 καρέ"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 s"
-msgstr ""
+msgstr "+1 δ."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Ahead"
-msgstr ""
+msgstr "Ένα δευτερόλεπτο μπροστά"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
-msgstr ""
+msgstr "Εμφάνιση του αποτελέσματος"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stop"
-msgstr ""
+msgstr "Διακοπή"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Previous Joint"
-msgstr ""
+msgstr "Προηγούμενη ένωση"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Next Joint"
-msgstr ""
+msgstr "Επόμενη ένωση"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"
@@ -6275,10 +6231,8 @@ msgid "Use This Quality"
 msgstr "Χρήση αυτής της ποιότητας"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to see its details"
-msgstr "Ανοίξτε ένα βίντεο για να τραβήξετε στιγμιότυπο οθόνης"
+msgstr "Ανοίξτε ένα βίντεο για να δείτε τις λεπτομέρειές του"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -6336,6 +6290,11 @@ msgid ""
 "kept. Compatibility Mode, Audio Output and the custom mpv options take "
 "effect after reopening the player."
 msgstr ""
+"Οι ρυθμίσεις και η εμφάνιση επιστρέφουν στις προεπιλογές τους. Οι φάκελοι "
+"της βιβλιοθήκης, οι συντομεύσεις πληκτρολογίου, η ένταση, η τυχαία σειρά και "
+"τα επίπεδα φωνής και ισοσταθμιστή διατηρούνται. Η «Λειτουργία συμβατότητας», "
+"η «Έξοδος ήχου» και οι προσαρμοσμένες επιλογές mpv τίθενται σε ισχύ μετά το "
+"επανάνοιγμα της εφαρμογής."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -6600,16 +6559,12 @@ msgid "Sound only"
 msgstr "Μόνο ήχος"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Undo every change to the picture and sound"
 msgid "Changes to the picture:"
-msgstr "Αναίρεση κάθε αλλαγής στην εικόνα και τον ήχο"
+msgstr "Αλλαγές στην εικόνα:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Analysis of the sound"
 msgid "Changes to the sound:"
-msgstr "Ανάλυση του ήχου"
+msgstr "Αλλαγές στον ήχο:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
@@ -6620,20 +6575,14 @@ msgid "Continue in Audio Converter"
 msgstr "Συνέχεια στον μετατροπέα ήχου"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid ""
-#| "Big Audio Converter opens with the sound to save. Converting there saves "
-#| "a new file and keeps the original, unless you turned on deleting "
-#| "originals in it. You can close it: the player keeps playing."
 msgid ""
 "Big Audio Converter opens with the sound to save. Converting there keeps the "
 "original file, unless you turned on deleting originals in it. You can close "
 "it: the player keeps playing."
 msgstr ""
 "Το Big Audio Converter ανοίγει με τον ήχο προς αποθήκευση. Η μετατροπή εκεί "
-"αποθηκεύει ένα νέο αρχείο και διατηρεί το πρωτότυπο, εκτός αν έχετε "
-"ενεργοποιήσει σε αυτό τη διαγραφή των πρωτοτύπων. Μπορείτε να το κλείσετε: η "
-"αναπαραγωγή συνεχίζεται."
+"διατηρεί το αρχικό αρχείο, εκτός αν έχετε ενεργοποιήσει σε αυτό τη διαγραφή "
+"των αρχικών. Μπορείτε να το κλείσετε: η αναπαραγωγή εδώ συνεχίζεται."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -6652,7 +6601,7 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
-msgstr ""
+msgstr "Το βίντεο δημιουργείται ξανά με τις αλλαγές σας: διαρκεί περισσότερο."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -6671,10 +6620,8 @@ msgid "Whole video"
 msgstr "Όλο το βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy
-#| msgid "Picture adjusted"
 msgid "Picture stabilized"
-msgstr "Η εικόνα προσαρμόστηκε"
+msgstr "Η εικόνα σταθεροποιήθηκε"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6704,9 +6651,7 @@ msgstr[0] "Νέο βίντεο: {length}, {count} αποκοπή ενωμένη"
 msgstr[1] "Νέο βίντεο: {length}, {count} αποκοπές ενωμένες"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy, rust-format
-#| msgid "Sound only: {length}, {count} cut joined"
-#| msgid_plural "Sound only: {length}, {count} cuts joined"
+#, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
 msgstr[0] "Μόνο ήχος: {length}, {count} αποκοπή ενωμένη"
@@ -6764,7 +6709,7 @@ msgstr "Αποθηκεύεται μαζί με το βίντεο"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no sound, so there are no silences to find."
-msgstr ""
+msgstr "Αυτό το βίντεο δεν έχει ήχο, οπότε δεν υπάρχουν σιωπές για εύρεση."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
@@ -6901,18 +6846,15 @@ msgstr "Κανένα πρόσφατο αρχείο"
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Could not remove the file from the recent ones. Try again."
 msgstr ""
+"Δεν ήταν δυνατή η αφαίρεση του αρχείου από τα πρόσφατα. Δοκιμάστε ξανά."
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Remove from Queue"
 msgid "Remove From Recent"
-msgstr "Αφαίρεση από την ουρά"
+msgstr "Αφαίρεση από τα πρόσφατα"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Not found"
 msgid "File not found"
-msgstr "Δεν βρέθηκε"
+msgstr "Το αρχείο δεν βρέθηκε"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -6927,6 +6869,8 @@ msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
 msgstr ""
+"Δεν ήταν δυνατό το άνοιγμα αυτής της διεύθυνσης ή του δίσκου. Ελέγξτε ότι "
+"υπάρχει πρόσβαση και δοκιμάστε ξανά."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6959,13 +6903,15 @@ msgstr[1] ""
 "απορριμμάτων."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, fuzzy, rust-format
-#| msgid "Could not move {failed} of {total} file"
-#| msgid_plural "Could not move {failed} of {total} files"
+#, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
-msgstr[0] "Δεν ήταν δυνατή η μετακίνηση {failed} από {total} αρχείο"
-msgstr[1] "Δεν ήταν δυνατή η μετακίνηση {failed} από {total} αρχεία"
+msgstr[0] ""
+"Δεν ήταν δυνατή η μετακίνηση {failed} από {total} αρχείο στον κάδο "
+"απορριμμάτων"
+msgstr[1] ""
+"Δεν ήταν δυνατή η μετακίνηση {failed} από {total} αρχεία στον κάδο "
+"απορριμμάτων"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
@@ -6976,31 +6922,41 @@ msgstr[1] "{} αρχεία μετακινήθηκαν στον κάδο απορ
 
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
-msgstr ""
+msgstr "Δεν βρέθηκε τίποτα για αναπαραγωγή σε αυτό που ανοίξατε"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
+"Δεν ήταν δυνατή η εκκίνηση της μηχανής αναπαραγωγής. Ελέγξτε τις «Επιλογές "
+"mpv» στο Ρυθμίσεις → Για προχωρημένους και, στη συνέχεια, ανοίξτε ξανά την "
+"εφαρμογή."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
 msgstr ""
+"Δεν ήταν δυνατή η εκκίνηση του βίντεο. Ορίστε τη «Λειτουργία συμβατότητας» "
+"σε «Αυτόματα» στις Ρυθμίσεις ή ελέγξτε ότι το mpv είναι εγκατεστημένο."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
+"Η περιοχή του βίντεο είναι πολύ μεγάλη για τη λειτουργία συμβατότητας. "
+"Μικρύνετε το παράθυρο ή ορίστε τη «Λειτουργία συμβατότητας» σε «Αυτόματα» "
+"στις Ρυθμίσεις."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."
 msgstr ""
+"Δεν ήταν δυνατή η εμφάνιση της εικόνας του βίντεο. Ορίστε τη «Λειτουργία "
+"συμβατότητας» σε «Αυτόματα» στις Ρυθμίσεις."
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -7039,6 +6995,8 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
+"Ένα μέρος του αρχικού αρχείου ίσως δεν διαβάστηκε, οπότε το αρχικό "
+"διατηρήθηκε."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -7071,6 +7029,8 @@ msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
 msgstr ""
+"Το αρχείο που μετατράπηκε δεν έχει τα κεφάλαια του αρχικού, οπότε το αρχικό "
+"διατηρήθηκε."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7117,11 +7077,11 @@ msgstr "Αυτό το προφίλ εξόδου δεν διατηρεί εξώφ
 #: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "These tags are not in the converted file: {tags}."
-msgstr ""
+msgstr "Αυτές οι ετικέτες δεν υπάρχουν στο αρχείο που μετατράπηκε: {tags}."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
-msgstr ""
+msgstr "Τα κεφάλαια δεν υπάρχουν στο αρχείο που μετατράπηκε."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7218,6 +7178,8 @@ msgstr ""
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
 msgstr ""
+"Δεν ήταν δυνατή η επεξεργασία του αρχείου. Ελέγξτε το αρχείο και τις "
+"επιλεγμένες ρυθμίσεις εξόδου."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -7278,6 +7240,7 @@ msgstr "Αυτό το αρχείο δεν διαθέτει υποστηριζό�
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Folders cannot be added. Add the files inside them."
 msgstr ""
+"Δεν είναι δυνατή η προσθήκη φακέλων. Προσθέστε τα αρχεία που περιέχουν."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -7340,15 +7303,16 @@ msgstr "Το αρχικό αρχείο άλλαξε μετά τη μετατρο
 #: crates/foundation/big-media-convert/src/pauses.rs
 #, rust-format
 msgid "Update the {package} package and try again."
-msgstr ""
+msgstr "Ενημερώστε το πακέτο {package} και δοκιμάστε ξανά."
 
 #: crates/foundation/big-media-convert/src/pauses.rs
 msgid "The sound of this file could not be analyzed."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάλυση του ήχου αυτού του αρχείου."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
 msgstr ""
+"Δεν ήταν δυνατή η εκκίνηση ενός προγράμματος που χρειάζεται αυτή η μετατροπή."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
@@ -7360,6 +7324,8 @@ msgstr ""
 msgid ""
 "The conversion stopped advancing. Check that the files can still be read."
 msgstr ""
+"Η μετατροπή έπαψε να προχωρά. Ελέγξτε ότι τα αρχεία μπορούν ακόμα να "
+"διαβαστούν."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
@@ -7375,6 +7341,8 @@ msgid ""
 "The parts of this video could not be joined without converting it. Convert "
 "the whole video instead."
 msgstr ""
+"Δεν ήταν δυνατή η ένωση των μερών αυτού του βίντεο χωρίς μετατροπή. "
+"Μετατρέψτε ολόκληρο το βίντεο."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
@@ -7534,10 +7502,8 @@ msgid "Could not reach BigNetScreen"
 msgstr "Δεν ήταν δυνατή η επικοινωνία με το BigNetScreen"
 
 #: crates/media-runtime/src/cast/tv.rs
-#, fuzzy
-#| msgid "This TV cannot play this file."
 msgid "A TV cannot play this kind of stream."
-msgstr "Αυτή η τηλεόραση δεν μπορεί να αναπαραγάγει αυτό το αρχείο."
+msgstr "Οι τηλεοράσεις δεν μπορούν να αναπαραγάγουν αυτό το είδος ροής."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
@@ -7549,7 +7515,7 @@ msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen stopped answering. Choose the TV again."
-msgstr ""
+msgstr "Το BigNetScreen έπαψε να απαντά. Επιλέξτε ξανά την τηλεόραση."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -7716,6 +7682,8 @@ msgid ""
 "This version of Big Audio Converter does not join the cuts by itself. Choose "
 "there to join the segments, or update it."
 msgstr ""
+"Αυτή η έκδοση του Big Audio Converter δεν ενώνει μόνη της τις αποκοπές. "
+"Επιλέξτε εκεί την ένωση των τμημάτων ή ενημερώστε το."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -7744,19 +7712,18 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "Φορτώθηκαν μόνο οι πρώτες {} εγγραφές της λίστας αναπαραγωγής."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, fuzzy, rust-format
-#| msgid "{} entry was skipped because it is not a supported stream or file."
-#| msgid_plural ""
-#| "{} entries were skipped because they are not supported streams or files."
+#, rust-format
 msgid ""
 "{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
 "{} entries were skipped: their files were not found or their formats are not "
 "supported."
 msgstr[0] ""
-"{} εγγραφή παραλείφθηκε, επειδή δεν είναι υποστηριζόμενη ροή ή αρχείο."
+"{} εγγραφή παραλείφθηκε: το αρχείο της δεν βρέθηκε ή η μορφή του δεν "
+"υποστηρίζεται."
 msgstr[1] ""
-"{} εγγραφές παραλείφθηκαν, επειδή δεν είναι υποστηριζόμενες ροές ή αρχεία."
+"{} εγγραφές παραλείφθηκαν: τα αρχεία τους δεν βρέθηκαν ή οι μορφές τους δεν "
+"υποστηρίζονται."
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -7827,6 +7794,9 @@ msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
 "in Music Folders and review again to forget its songs"
 msgstr ""
+"Ο φάκελος μουσικής του δεν είναι συνδεδεμένος· συνδέστε ξανά τον δίσκο ή "
+"αφαιρέστε τον φάκελο από την ενότητα «Φάκελοι μουσικής» και κάντε ξανά "
+"έλεγχο για να ξεχαστούν τα τραγούδια του"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -7875,12 +7845,17 @@ msgid ""
 "settings and saves no changes. Correct or remove the file, then open the "
 "player again."
 msgstr ""
+"Δεν ήταν δυνατή η ανάγνωση του αρχείου ρυθμίσεων {path}, οπότε η εφαρμογή "
+"χρησιμοποιεί τις προεπιλογές και δεν αποθηκεύει αλλαγές. Διορθώστε ή "
+"αφαιρέστε το αρχείο και, στη συνέχεια, ανοίξτε ξανά την εφαρμογή."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr ""
+"Γίνεται ακόμα λήψη επεισοδίων και η εφαρμογή περιμένει να ολοκληρωθεί. Η "
+"ακύρωση διαγράφει τα ημιτελή αρχεία."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -7895,10 +7870,8 @@ msgid "Finishing Pending Work"
 msgstr "Ολοκλήρωση εκκρεμών εργασιών"
 
 #: crates/media-runtime/src/settings/saving.rs
-#, fuzzy
-#| msgid "Cancel download"
 msgid "Cancel Downloads"
-msgstr "Ακύρωση λήψης"
+msgstr "Ακύρωση λήψεων"
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid "Keep Open"
@@ -7941,7 +7914,7 @@ msgstr "Επαναφορά στην προεπιλογή"
 #: crates/media-runtime/src/shortcut_capture.rs
 #, rust-format
 msgid "“{owner}” already uses this shortcut."
-msgstr ""
+msgstr "Η συντόμευση χρησιμοποιείται ήδη: «{owner}»."
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
@@ -7975,35 +7948,33 @@ msgstr "Έναρξη χρονομέτρου"
 #, rust-format
 msgid "The computer will suspend in {seconds} second"
 msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ο υπολογιστής θα τεθεί σε αναστολή σε {seconds} δευτερόλεπτο"
+msgstr[1] "Ο υπολογιστής θα τεθεί σε αναστολή σε {seconds} δευτερόλεπτα"
 
 #: crates/media-runtime/src/sleep_timer.rs
 #, rust-format
 msgid "The computer will shut down in {seconds} second"
 msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ο υπολογιστής θα τερματιστεί σε {seconds} δευτερόλεπτο"
+msgstr[1] "Ο υπολογιστής θα τερματιστεί σε {seconds} δευτερόλεπτα"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "Χρονόμετρο ύπνου: αναστολή του υπολογιστή"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not suspend the computer: {error}"
-msgstr "Δεν ήταν δυνατή η εκκίνηση του μετατροπέα"
+msgstr "Δεν ήταν δυνατή η αναστολή του υπολογιστή: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "Χρονόμετρο ύπνου: τερματισμός λειτουργίας"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not shut down the computer: {error}"
-msgstr "Δεν ήταν δυνατή η εκκίνηση του μετατροπέα"
+msgstr "Δεν ήταν δυνατός ο τερματισμός του υπολογιστή: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -8072,12 +8043,16 @@ msgid ""
 "This file was not found. It may have been moved, renamed or deleted, or its "
 "drive may be disconnected."
 msgstr ""
+"Αυτό το αρχείο δεν βρέθηκε. Μπορεί να έχει μετακινηθεί, μετονομαστεί ή "
+"διαγραφεί ή ο δίσκος του να είναι αποσυνδεδεμένος."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid ""
 "The format of this file could not be read. It may be damaged, or you may not "
 "have permission to open it."
 msgstr ""
+"Δεν ήταν δυνατή η ανάγνωση της μορφής αυτού του αρχείου. Μπορεί να είναι "
+"κατεστραμμένο ή να μην έχετε δικαίωμα να το ανοίξετε."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
@@ -8317,50 +8292,35 @@ msgid "Use current playback position"
 msgstr "Χρήση τρέχουσας θέσης αναπαραγωγής"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid "The server did not answer. Check your connection, then try again."
-msgstr ""
-"Δεν ήταν δυνατή η φόρτωση του podcast. Ελέγξτε τη σύνδεσή σας και δοκιμάστε "
-"ξανά."
+msgstr "Ο διακομιστής δεν απάντησε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The TV's track is no longer in the queue."
 msgid "This file is no longer on the server."
-msgstr "Το κομμάτι της τηλεόρασης δεν βρίσκεται πλέον στην ουρά."
+msgstr "Αυτό το αρχείο δεν υπάρχει πλέον στον διακομιστή."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 #, rust-format
 msgid "The server refused the download ({})."
-msgstr ""
+msgstr "Ο διακομιστής αρνήθηκε τη λήψη ({})."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The connection was lost before the download ended. Try again."
-msgstr ""
+msgstr "Η σύνδεση χάθηκε πριν ολοκληρωθεί η λήψη. Δοκιμάστε ξανά."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The provider sent no channels."
 msgid "The server sent an empty file."
-msgstr "Ο πάροχος δεν έστειλε κανάλια."
+msgstr "Ο διακομιστής έστειλε ένα κενό αρχείο."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A file with this name is already in the folder."
-msgstr "Υπάρχει ήδη αρχείο με αυτό το όνομα"
+msgstr "Υπάρχει ήδη αρχείο με αυτό το όνομα στον φάκελο."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The episodes could not be saved in this folder. Check its permissions and "
-#| "try again."
 msgid "The file could not be saved in this folder. Check its permissions."
 msgstr ""
-"Δεν ήταν δυνατή η αποθήκευση των επεισοδίων σε αυτόν τον φάκελο. Ελέγξτε τα "
-"δικαιώματά του και δοκιμάστε ξανά."
+"Δεν ήταν δυνατή η αποθήκευση του αρχείου σε αυτόν τον φάκελο. Ελέγξτε τα "
+"δικαιώματά του."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -8410,25 +8370,21 @@ msgstr "Δεν βρέθηκαν στίχοι"
 msgid ""
 "This folder is not there any more. If it is on a drive, connect the drive."
 msgstr ""
+"Αυτός ο φάκελος δεν υπάρχει πλέον εκεί. Αν βρίσκεται σε εξωτερικό δίσκο, "
+"συνδέστε τον."
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
-#, fuzzy
-#| msgid "“{folder}” could not be read in full. Check its permissions."
 msgid "This folder could not be opened. Check its permissions."
 msgstr ""
-"Ο φάκελος «{folder}» δεν διαβάστηκε ολόκληρος. Ελέγξτε τα δικαιώματά του."
+"Δεν ήταν δυνατό το άνοιγμα αυτού του φακέλου. Ελέγξτε τα δικαιώματά του."
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "Επανάληψη"
+msgstr "Επανάληψη όλων"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat One"
-msgstr "Επανάληψη"
+msgstr "Επανάληψη ενός"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -8455,31 +8411,25 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "Οι συνδρομές podcast δεν είναι διαθέσιμες"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "No Podcasts"
 msgid "No Podcasts Found"
-msgstr "Κανένα podcast"
+msgstr "Δεν βρέθηκαν podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "No podcast matches “{}”. Check the spelling or try another name."
 msgstr ""
+"Κανένα podcast δεν ταιριάζει με το «{}». Ελέγξτε την ορθογραφία ή δοκιμάστε "
+"άλλο όνομα."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "Search podcasts"
 msgid "Could Not Search Podcasts"
-msgstr "Αναζήτηση podcast"
+msgstr "Δεν ήταν δυνατή η αναζήτηση podcast"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The podcast directory did not answer. Check your connection, then try again."
 msgstr ""
-"Δεν ήταν δυνατή η φόρτωση του podcast. Ελέγξτε τη σύνδεσή σας και δοκιμάστε "
-"ξανά."
+"Ο κατάλογος podcast δεν απάντησε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -8542,15 +8492,15 @@ msgstr "URL ροής RSS"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "This address did not answer"
-msgstr ""
+msgstr "Αυτή η διεύθυνση δεν απάντησε"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "The podcast at this address is too large"
-msgstr ""
+msgstr "Το podcast σε αυτή τη διεύθυνση είναι πολύ μεγάλο"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "There is no podcast at this address"
-msgstr ""
+msgstr "Δεν υπάρχει podcast σε αυτή τη διεύθυνση"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
@@ -8694,32 +8644,26 @@ msgid ""
 "No station in the directory matches “{}”. Check the spelling or try another "
 "name."
 msgstr ""
+"Κανένας σταθμός του καταλόγου δεν ταιριάζει με το «{}». Ελέγξτε την "
+"ορθογραφία ή δοκιμάστε άλλο όνομα."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "The station directory has no station of this genre."
-msgstr ""
+msgstr "Ο κατάλογος σταθμών δεν έχει κανέναν σταθμό αυτού του είδους."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No episodes found"
 msgid "No Stations Found"
-msgstr "Δεν βρέθηκαν επεισόδια"
+msgstr "Δεν βρέθηκαν σταθμοί"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No radio stations"
 msgid "Could Not Load Stations"
-msgstr "Κανένας ραδιοφωνικός σταθμός"
+msgstr "Δεν ήταν δυνατή η φόρτωση των σταθμών"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The station directory did not answer. Check your connection, then try again."
 msgstr ""
-"Δεν ήταν δυνατή η φόρτωση του podcast. Ελέγξτε τη σύνδεσή σας και δοκιμάστε "
-"ξανά."
+"Ο κατάλογος σταθμών δεν απάντησε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -8855,7 +8799,7 @@ msgstr "Αφαίρεση αυτής της αποκοπής"
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Big Audio Converter"
-msgstr ""
+msgstr "Big Audio Converter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Audio Converter"
@@ -8863,11 +8807,11 @@ msgstr "Μετατροπέας ήχου"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Convert audio, remove pauses and join recordings"
-msgstr ""
+msgstr "Μετατρέψτε ήχο, αφαιρέστε παύσεις και ενώστε ηχογραφήσεις"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
-msgstr ""
+msgstr "ήχος;βίντεο;μετατροπέας;μετατροπή;audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
@@ -8945,7 +8889,7 @@ msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio and export selected segments"
-msgstr ""
+msgstr "Μετατρέψτε ήχο και εξαγάγετε επιλεγμένα τμήματα"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8953,6 +8897,10 @@ msgid ""
 "an audio track from a video. Preview effects and mark segments to keep or "
 "remove on the waveform, or enter their times with the keyboard."
 msgstr ""
+"Μετατρέψτε ήχο του υπολογιστή σας σε MP3, M4A, Opus, FLAC, WAV ή Ogg Vorbis "
+"ή εξαγάγετε ένα κομμάτι ήχου από ένα βίντεο. Ακούστε πρώτα τα εφέ και "
+"επισημάνετε στην κυματομορφή τα τμήματα που θα κρατήσετε ή θα αφαιρέσετε ή "
+"πληκτρολογήστε τους χρόνους τους."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8962,16 +8910,25 @@ msgid ""
 "DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
 "the destination supports them."
 msgstr ""
+"Η αφαίρεση παύσεων επισημαίνει την ομιλία ανάμεσα στις παύσεις, ώστε αυτές "
+"να μένουν έξω από το αρχείο εξαγωγής. Η διατήρηση της αρχικής μορφής "
+"αποφεύγει την επανακωδικοποίηση, με την ακρίβεια των αποκοπών να "
+"περιορίζεται από τον κωδικοποιητή και το κοντέινερ. Η προαιρετική μείωση "
+"θορύβου στην ομιλία χρησιμοποιεί το DeepFilterNet3 ή το εγγενές DPDFNet-2. "
+"Οι ετικέτες και το εξώφυλλο διατηρούνται όπου το επιτρέπει η μορφή "
+"προορισμού."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
-msgstr ""
+msgstr "Ουρά, ρυθμίσεις μετατροπής και η κυματομορφή με επισημασμένα τμήματα"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
 "Remove pauses from speech, keep segments per file across the queue, and "
 "remember the equalizer."
 msgstr ""
+"Αφαιρεί παύσεις από την ομιλία, διατηρεί τα τμήματα κάθε αρχείου στην ουρά "
+"και θυμάται τον ισοσταθμιστή."
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""

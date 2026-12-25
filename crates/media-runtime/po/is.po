@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 06:32-0300\n"
+"POT-Creation-Date: 2026-12-25 06:37-0300\n"
 "PO-Revision-Date: 2026-10-23 00:15-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -174,10 +174,8 @@ msgstr ""
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/ui/media/big-player-ui/src/search_notice.rs
-#, fuzzy
-#| msgid "Check Again"
 msgid "Try Again"
-msgstr "Athuga aftur"
+msgstr "Reyna aftur"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "Open a file to find its pauses"
@@ -205,7 +203,7 @@ msgstr "Leita að hléum: {percent}%"
 
 #: crates/big-audio-converter/src/pause_card.rs
 msgid "No speech found. Nothing would change."
-msgstr ""
+msgstr "Ekkert tal fannst. Ekkert myndi breytast."
 
 #: crates/big-audio-converter/src/pause_card.rs
 #, rust-format
@@ -238,11 +236,12 @@ msgstr[1] "{count} hlé · {duration} styttra"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Volume in percent"
-msgstr ""
+msgstr "Hljóðstyrkur í prósentum"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Above 100% the sound can distort. Standard Volume avoids it."
 msgstr ""
+"Yfir 100% getur hljóðið bjagast. Staðalhljóðstyrkur kemur í veg fyrir það."
 
 #: crates/big-audio-converter/src/player_bar.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
@@ -275,7 +274,7 @@ msgstr "Spila eða gera hlé. Flýtilykill: Ctrl+Bil."
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Playback position"
-msgstr ""
+msgstr "Spilunarstaða"
 
 #: crates/big-audio-converter/src/player_bar.rs
 msgid "Reset Zoom"
@@ -371,10 +370,12 @@ msgid ""
 "Sound could not start. Check that your speakers or headphones are connected, "
 "or choose another audio output in the menu."
 msgstr ""
+"Ekki tókst að ræsa hljóðið. Athugaðu hvort hátalarar eða heyrnartól séu "
+"tengd, eða veldu annað hljóðúttak í valmyndinni."
 
 #: crates/big-audio-converter/src/preview.rs
 msgid "This file could not be played."
-msgstr ""
+msgstr "Ekki tókst að spila þessa skrá."
 
 #: crates/big-audio-converter/src/queue.rs
 msgid "Inspecting audio…"
@@ -399,7 +400,7 @@ msgstr "Hljóðrás {number}"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Files to convert"
-msgstr ""
+msgstr "Skrár til að umbreyta"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Remove from queue"
@@ -407,7 +408,7 @@ msgstr "Fjarlægja úr biðröð"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Play this file"
-msgstr ""
+msgstr "Spila þessa skrá"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Converted"
@@ -467,6 +468,8 @@ msgid ""
 "Set when each segment starts and ends. Changes are applied only when you "
 "press Apply."
 msgstr ""
+"Stilltu hvenær hver bútur byrjar og endar. Breytingar taka aðeins gildi "
+"þegar þú ýtir á Virkja."
 
 #: crates/big-audio-converter/src/segment_editor.rs
 #: crates/big-video-player/src/video/ui/track_options/subtitle_look_page.rs
@@ -475,11 +478,11 @@ msgstr "Staðsetning"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Seek"
-msgstr ""
+msgstr "Fara á"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Add Segment"
-msgstr ""
+msgstr "Bæta við bút"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid "Delete All"
@@ -524,7 +527,7 @@ msgstr "Bútur {number}"
 #: crates/big-audio-converter/src/segment_editor.rs
 #, rust-format
 msgid "Segment {number} must end after it starts."
-msgstr ""
+msgstr "Bútur {number} verður að enda eftir að hann byrjar."
 
 #: crates/big-audio-converter/src/sidebar.rs
 msgid "Allow Conversion to 24-Bit PCM"
@@ -850,7 +853,7 @@ msgstr "Sæmileg"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform"
-msgstr ""
+msgstr "Bylgjuform"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid ""
@@ -858,6 +861,10 @@ msgid ""
 "across it; drag its edges or body to adjust it. Click the lower half to move "
 "the playback position. Edit Segments provides numeric and keyboard controls."
 msgstr ""
+"Smelltu á efri helminginn þar sem bútur byrjar og þar sem hann endar, eða "
+"dragðu yfir hann; dragðu í brúnirnar eða miðjuna til að laga hann til. "
+"Smelltu á neðri helminginn til að færa spilunarstöðuna. Í Breyta bútum "
+"geturðu slegið inn tíma og notað lyklaborðið."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Waveform could not be generated"
@@ -869,19 +876,19 @@ msgstr "Enn er hægt að breyta bútum með tölugildum."
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Generating waveform…"
-msgstr ""
+msgstr "Bý til bylgjuform…"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where the segment ends · Esc cancels"
-msgstr ""
+msgstr "Smelltu þar sem búturinn endar · Esc hættir við"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click to move the position"
-msgstr ""
+msgstr "Smelltu til að færa staðsetninguna"
 
 #: crates/big-audio-converter/src/waveform.rs
 msgid "Click where a segment starts"
-msgstr ""
+msgstr "Smelltu þar sem bútur byrjar"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Settings could not be read and were reset"
@@ -957,7 +964,7 @@ msgstr "Halda áfram að umbreyta"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Wait for the conversion to finish before adding files"
-msgstr ""
+msgstr "Bíddu þar til umbreytingunni lýkur áður en þú bætir við skrám"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "The queue limit is 10,000 files. Convert this batch before adding more."
@@ -970,6 +977,7 @@ msgstr ""
 msgid ""
 "“{name}” was already in the queue: the new segments replaced the ones it had"
 msgstr ""
+"„{name}“ var þegar í biðröðinni: nýju bútarnir komu í stað þeirra fyrri"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Select Audio or Video Files"
@@ -1210,16 +1218,12 @@ msgid "Toggle Repeat"
 msgstr "Víxla endurtekningu af/á"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Up"
-msgstr "Fjarlægja valdar færslur"
+msgstr "Færa valin lög upp"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Remove Selected Records"
 msgid "Move Selected Songs Down"
-msgstr "Fjarlægja valdar færslur"
+msgstr "Færa valin lög niður"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
@@ -1245,10 +1249,8 @@ msgid "Music folders and the equalizer"
 msgstr "Tónlistarmöppur og tónjafnari"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
-#, fuzzy
-#| msgid "Shuffle, repeat and undo queue changes"
 msgid "Shuffle, repeat, move songs and undo queue changes"
-msgstr "Stokka, endurtaka og afturkalla breytingar á biðröðinni"
+msgstr "Stokka, endurtaka, færa lög og afturkalla breytingar á biðröðinni"
 
 #: crates/big-audio-player/src/audio/keybindings.rs
 #: crates/big-video-player/src/video/keybindings.rs
@@ -1326,28 +1328,24 @@ msgid "Year"
 msgstr "Ár"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Artist"
 msgid "Unknown Artist"
-msgstr "Flytjandi"
+msgstr "Óþekktur flytjandi"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Album"
-msgstr ""
+msgstr "Óþekkt plata"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Genre"
-msgstr ""
+msgstr "Óþekkt tegund"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
 msgid "Unknown Year"
-msgstr ""
+msgstr "Óþekkt ár"
 
 #: crates/big-audio-player/src/audio/library_grouping/group_by.rs
-#, fuzzy
-#| msgid "Format"
 msgid "Unknown Format"
-msgstr "Snið"
+msgstr "Óþekkt snið"
 
 #: crates/big-audio-player/src/audio/library_grouping/grouping.rs
 msgid "Songs"
@@ -1414,6 +1412,8 @@ msgid ""
 "For songs that say how loud they are: positive values play louder and "
 "negative ones softer, in decibels"
 msgstr ""
+"Fyrir lög sem tilgreina eigin hljóðstyrk: jákvæð gildi spilast hærra og "
+"neikvæð lægra, í desíbelum"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Even Volume While Playing"
@@ -1441,17 +1441,19 @@ msgstr "Halda áfram þar sem frá var horfið"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "A file of 20 minutes or more continues from where it stopped"
-msgstr ""
+msgstr "Skrá sem er 20 mínútur eða lengri heldur áfram þar sem hún stöðvaðist"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Find Covers and Lyrics Online"
-msgstr ""
+msgstr "Finna umslög og texta á netinu"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "For a song without them, sends its artist, album and title to MusicBrainz "
 "and lyrics sites"
 msgstr ""
+"Fyrir lag sem vantar þetta eru flytjandi, plata og titill send til "
+"MusicBrainz og textavefja"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Progress on the Taskbar"
@@ -1672,6 +1674,8 @@ msgid ""
 "Could not open “{file}”. Check that the address can be reached, then try "
 "again."
 msgstr ""
+"Ekki var hægt að opna „{file}“. Athugaðu hvort hægt sé að ná sambandi við "
+"vistfangið og reyndu aftur."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #, rust-format
@@ -1680,12 +1684,13 @@ msgstr "Ekki var hægt að spila „{file}“: skráin gæti verið óstudd eða
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/engine.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
-#, fuzzy, rust-format
-#| msgid "Could not play “{file}”: it may be unsupported or corrupt."
+#, rust-format
 msgid ""
 "Could not play “{file}”: the file was moved or deleted, or its drive is not "
 "connected."
-msgstr "Ekki var hægt að spila „{file}“: skráin gæti verið óstudd eða skemmd."
+msgstr ""
+"Ekki var hægt að spila „{file}“: skráin var færð eða henni eytt, eða drifið "
+"hennar er ekki tengt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/export.rs
 msgid "No local track is playing"
@@ -1724,6 +1729,8 @@ msgid ""
 "This needs the music library, which could not be opened. Press Retry in the "
 "main window to try again."
 msgstr ""
+"Til þess þarf tónlistarsafnið, sem ekki tókst að opna. Ýttu á Reyna aftur í "
+"aðalglugganum."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/library_store.rs
 msgid "The music library is still opening. Try again in a moment."
@@ -1780,37 +1787,34 @@ msgstr ""
 "og reyndu aftur."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy, rust-format
-#| msgid "“{folder}” could not be read in full. Check its permissions."
+#, rust-format
 msgid "“{name}” could not be deleted. Check the permissions of its folder."
 msgid_plural ""
 "{count} files could not be deleted, such as “{name}”. Check the permissions "
 "of their folders."
 msgstr[0] ""
-"Ekki tókst að lesa „{folder}“ að fullu. Athugaðu heimildir möppunnar."
+"Ekki var hægt að eyða „{name}“ (fjöldi skráa: {count}). Athugaðu heimildir "
+"möppunnar."
 msgstr[1] ""
-"Ekki tókst að lesa „{folder}“ að fullu. Athugaðu heimildir möppunnar."
+"Ekki var hægt að eyða {count} skrám, til dæmis „{name}“. Athugaðu heimildir "
+"mappanna."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
-#, fuzzy
-#| msgid "The library could not be read. The queue was not changed."
 msgid "The tags could not be saved. The file was not changed."
-msgstr "Ekki var hægt að lesa safnið. Biðröðinni var ekki breytt."
+msgstr "Ekki var hægt að vista merkin. Skránni var ekki breytt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "You do not have permission to change files in this folder."
-msgstr ""
+msgstr "Þú hefur ekki heimild til að breyta skrám í þessari möppu."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "There is no Music or home folder to save recordings in."
 msgid "There is no space left to save this file."
-msgstr "Engin tónlistarmappa eða heimamappa er til að vista upptökur í."
+msgstr "Það er ekkert pláss eftir til að vista þessa skrá."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/panel_intents.rs
 msgid "The file was not found."
-msgstr ""
+msgstr "Skráin fannst ekki."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar.rs
@@ -1888,10 +1892,8 @@ msgstr "Flytja inn möppu með spilunarlistum"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "This folder could not be read to the end."
-msgstr "Ekki var hægt að lesa myndskeiðsskrána"
+msgstr "Ekki tókst að lesa þessa möppu til enda."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Too many entries in the chosen folder"
@@ -1944,28 +1946,29 @@ msgstr ""
 "innflutningur var látinn halda sér."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No songs were found to import."
-msgstr "Engin tónlist í {count} möppu"
+msgstr "Engin lög fundust til að flytja inn."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "Playlists imported: {playlists}. Songs in them: {songs}."
-msgstr ""
+msgstr "Innfluttir spilunarlistar: {playlists}. Lög í þeim: {songs}."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold songs from the library, not internet "
 "addresses."
 msgstr ""
+"Engum spilunarlista var breytt: spilunarlistar geyma lög úr safninu, ekki "
+"vefslóðir."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid ""
 "No playlist was changed: playlists hold only songs from the library. Add "
 "their folder in Music Folders first."
 msgstr ""
+"Engum spilunarlista var breytt: spilunarlistar geyma aðeins lög úr safninu. "
+"Bættu fyrst möppunni þeirra við í Tónlistarmöppur."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
@@ -1976,14 +1979,18 @@ msgid_plural ""
 "{count} files are not in the library and were left out. Add their folders in "
 "Music Folders to include them."
 msgstr[0] ""
+"{count} skrá er ekki í safninu og henni var sleppt. Bættu möppunni hennar "
+"við í Tónlistarmöppur til að hafa hana með."
 msgstr[1] ""
+"{count} skrár eru ekki í safninu og þeim var sleppt. Bættu möppunum þeirra "
+"við í Tónlistarmöppur til að hafa þær með."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} internet address was left out."
 msgid_plural "{count} internet addresses were left out."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} vefslóð var sleppt."
+msgstr[1] "{count} vefslóðum var sleppt."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "The playlist could not be changed. Your previous playlist was kept."
@@ -1992,39 +1999,36 @@ msgstr ""
 "halda sér."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The playlist could not be created."
-msgstr "Ekki var hægt að vista spilunarlistann."
+msgstr "Ekki var hægt að búa til spilunarlistann."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "“{name}” was saved with {count} song."
 msgid_plural "“{name}” was saved with {count} songs."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "„{name}“ var vistaður með {count} lagi."
+msgstr[1] "„{name}“ var vistaður með {count} lögum."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
-#, fuzzy, rust-format
-#| msgid "This will permanently delete “{name}”."
+#, rust-format
 msgid "This song is already in “{name}”."
 msgid_plural "These songs are already in “{name}”."
-msgstr[0] "Þetta eyðir „{name}“ varanlega."
-msgstr[1] "Þetta eyðir „{name}“ varanlega."
+msgstr[0] "Þegar í „{name}“."
+msgstr[1] "Þessi lög eru þegar í „{name}“."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was added to “{name}”."
 msgid_plural "{count} songs were added to “{name}”."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} lagi var bætt við „{name}“."
+msgstr[1] "{count} lögum var bætt við „{name}“."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 #, rust-format
 msgid "{count} song was already there."
 msgid_plural "{count} songs were already there."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} lag var þar þegar."
+msgstr[1] "{count} lög voru þar þegar."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Library unavailable"
@@ -2055,25 +2059,14 @@ msgid "Retry"
 msgstr "Reyna aftur"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid "The saved playback queue could not be read. It was kept."
-msgstr ""
-"Ekki var hægt að vista eða endurheimta biðröð afspilunar. Fyrri vistaða "
-"biðröðin var látin halda sér."
+msgstr "Ekki var hægt að lesa vistuðu biðröðina. Henni var haldið."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
-#, fuzzy
-#| msgid ""
-#| "The playback queue could not be saved or restored. Your previous saved "
-#| "queue was kept."
 msgid ""
 "The playback queue could not be saved. Your previous saved queue was kept."
 msgstr ""
-"Ekki var hægt að vista eða endurheimta biðröð afspilunar. Fyrri vistaða "
-"biðröðin var látin halda sér."
+"Ekki var hægt að vista biðröðina. Biðröðinni sem þú vistaðir áður var haldið."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_persistence.rs
 #: crates/media-runtime/src/settings/saving.rs
@@ -2082,25 +2075,24 @@ msgstr "Reyna að vista aftur"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid "Start a new queue?"
-msgstr ""
+msgstr "Byrja á nýrri biðröð?"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
 msgid ""
 "The queue saved before still cannot be read. Starting a new one deletes it "
 "and saves the songs queued now. Music files, playlists and ratings stay."
 msgstr ""
+"Enn er ekki hægt að lesa biðröðina sem var vistuð áður. Ef þú byrjar á nýrri "
+"er þeirri gömlu eytt og lögin sem eru í biðröðinni núna vistuð. "
+"Tónlistarskrár, spilunarlistar og einkunnir haldast."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/queue_state.rs
-#, fuzzy
-#| msgid "Clear Queue"
 msgid "Start New Queue"
-msgstr "Hreinsa biðröð"
+msgstr "Byrja á nýrri biðröð"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
-#, fuzzy
-#| msgid "The station could not be saved."
 msgid "The folder could not be added. Try again."
-msgstr "Ekki var hægt að vista stöðina."
+msgstr "Ekki var hægt að bæta möppunni við. Reyndu aftur."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Library scanning is busy. Try again after another scan finishes."
@@ -2112,11 +2104,11 @@ msgstr "Skanna safn…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Show"
-msgstr ""
+msgstr "Sýna"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Review"
-msgstr ""
+msgstr "Yfirfara"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Scan cancelled"
@@ -2146,7 +2138,7 @@ msgstr "Engin tónlistarmappa eða heimamappa er til að vista upptökur í."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This folder will be scanned when the running scan ends."
-msgstr ""
+msgstr "Þessi mappa verður skönnuð þegar skönnuninni sem er í gangi lýkur."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station stopped playing. Press Play to try again."
@@ -2154,7 +2146,7 @@ msgstr "Stöðin hætti að spila. Ýttu á Spila til að reyna aftur."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The station is not answering. Trying again…"
-msgstr ""
+msgstr "Stöðin svarar ekki. Reyni aftur…"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast has no episodes to play."
@@ -2163,14 +2155,14 @@ msgstr "Þetta hlaðvarp hefur enga þætti til að spila."
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "“{name}” was removed."
-msgstr ""
+msgstr "„{name}“ er ekki lengur á listanum."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "{count} song of the library was not found on the disk."
 msgid_plural "{count} songs of the library were not found on the disk."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} lag úr safninu fannst ekki á diskinum."
+msgstr[1] "{count} lög úr safninu fundust ekki á diskinum."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "The podcast could not be loaded. Check your connection and try again."
@@ -2179,11 +2171,11 @@ msgstr "Ekki tókst að hlaða hlaðvarpinu. Athugaðu tenginguna og reyndu aftu
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 #, rust-format
 msgid "The podcast is larger than {} MB."
-msgstr ""
+msgstr "Hlaðvarpið er stærra en {} MB."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "This podcast is in a format the player cannot read."
-msgstr ""
+msgstr "Þetta hlaðvarp er á sniði sem spilarinn getur ekki lesið."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
 msgid "Recording to"
@@ -2236,22 +2228,16 @@ msgid "Playlists could not be opened. Please try again."
 msgstr "Ekki var hægt að opna spilunarlista. Reyndu aftur."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid ""
 "The playlist could not be opened from the internet. Check its address and "
 "your connection."
 msgstr ""
-"Ekki náðist samband við veituna. Athugaðu vistfangið og tenginguna; vistaður "
-"listi helst á skjánum."
+"Ekki var hægt að opna spilunarlistann af internetinu. Athugaðu vistfang hans "
+"og tenginguna þína."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
-#, fuzzy
-#| msgid "This podcast has no episodes to play."
 msgid "This playlist has no songs yet."
-msgstr "Þetta hlaðvarp hefur enga þætti til að spila."
+msgstr "Engin lög eru enn á þessum spilunarlista."
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/update.rs
 msgid ""
@@ -2332,10 +2318,8 @@ msgstr ""
 "yfirfarnar sérstaklega."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
-#, fuzzy
-#| msgid "The station could not be removed."
 msgid "The folder could not be removed. Try again."
-msgstr "Ekki var hægt að fjarlægja stöðina."
+msgstr "Ekki var hægt að fjarlægja möppuna. Reyndu aftur."
 
 #: crates/big-audio-player/src/audio/ui/library_io.rs
 msgid "No Folders Added Yet"
@@ -2412,14 +2396,14 @@ msgstr "Velja möppu…"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
-#, fuzzy
-#| msgid "The music library could not be opened: {}"
 msgid "The Library Could Not Be Opened"
-msgstr "Ekki var hægt að opna tónlistarsafnið: {}"
+msgstr "Ekki var hægt að opna safnið"
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "Press Retry to try again. Your music files are not affected."
 msgstr ""
+"Ýttu á Reyna aftur til að gera aðra tilraun. Þetta hefur engin áhrif á "
+"tónlistarskrárnar þínar."
 
 #: crates/big-audio-player/src/audio/ui/library_panel.rs
 msgid "No Songs Match"
@@ -2457,11 +2441,11 @@ msgstr "Upplýsingar um lag"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a year, such as 1975, or a date, such as 1975-10-31"
-msgstr ""
+msgstr "Sláðu inn ár, til dæmis 1975, eða dagsetningu, til dæmis 1975-10-31"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Type a number, such as 3, or 3/12"
-msgstr ""
+msgstr "Sláðu inn tölu, til dæmis 3, eða 3/12"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
@@ -2481,10 +2465,8 @@ msgid "File Info"
 msgstr "Upplýsingar um skrá"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Album art"
 msgid "No album art"
-msgstr "Plötuumslag"
+msgstr "Ekkert plötuumslag"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 #: crates/big-video-player/src/video/ui/media_details_dialog.rs
@@ -2492,10 +2474,8 @@ msgid "Metadata"
 msgstr "Lýsigögn"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "The video file could not be read"
 msgid "The tags of this file could not be read."
-msgstr "Ekki var hægt að lesa myndskeiðsskrána"
+msgstr "Ekki var hægt að lesa merki þessarar skrár."
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
 msgid "Lookup from MusicBrainz"
@@ -2507,10 +2487,8 @@ msgid "Searching…"
 msgstr "Leita…"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor.rs
-#, fuzzy
-#| msgid "Playlists could not be opened. Please try again."
 msgid "MusicBrainz could not be reached. Try Again"
-msgstr "Ekki var hægt að opna spilunarlista. Reyndu aftur."
+msgstr "Ekki náðist samband við MusicBrainz. Reyna aftur"
 
 #: crates/big-audio-player/src/audio/ui/library_tag_editor/spec.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2629,7 +2607,7 @@ msgstr "Veldu hlaðvarp vinstra megin til að setja þætti þess í biðröð."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "You can still open files and listen to radio and podcasts."
-msgstr ""
+msgstr "Þú getur áfram opnað skrár og hlustað á útvarp og hlaðvörp."
 
 #: crates/big-audio-player/src/audio/ui/playlist_chrome.rs
 msgid "Play All"
@@ -2716,10 +2694,8 @@ msgid "Edit / Convert…"
 msgstr "Breyta / umbreyta…"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Remove {station}"
 msgid "Remove Rating"
-msgstr "Fjarlægja {station}"
+msgstr "Fjarlægja einkunn"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 #: crates/big-audio-player/src/audio/ui/track_list.rs
@@ -2740,26 +2716,20 @@ msgid "Move this file to the trash?"
 msgstr "Færa þessa skrá í ruslið?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete this file permanently?"
-msgstr "Eyða varanlega"
+msgstr "Eyða þessari skrá varanlega?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Move these files to the trash?"
 msgstr "Færa þessar skrár í ruslið?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
-#, fuzzy
-#| msgid "Delete Permanently"
 msgid "Delete these files permanently?"
-msgstr "Eyða varanlega"
+msgstr "Eyða þessum skrám varanlega?"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A playlist with this name already exists"
-msgstr "Skrá með þessu heiti er þegar til"
+msgstr "Spilunarlisti með þessu heiti er þegar til"
 
 #: crates/big-audio-player/src/audio/ui/playlist_library_dialog.rs
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
@@ -2878,48 +2848,42 @@ msgstr "Slepptu til að spila"
 msgid ""
 "This folder was not found. If it is on a drive, connect it and scan again."
 msgstr ""
+"Þessi mappa fannst ekki. Ef hún er á drifi skaltu tengja það og skanna aftur."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "You do not have permission to read this folder."
-msgstr ""
+msgstr "Þú hefur ekki heimild til að lesa þessa möppu."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "The playlist could not be saved."
 msgid "The player could not read this file."
-msgstr "Ekki var hægt að vista spilunarlistann."
+msgstr "Spilarinn gat ekki lesið þessa skrá."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "The station could not be saved."
+#, rust-format
 msgid "“{name}” could not be scanned."
-msgstr "Ekki var hægt að vista stöðina."
+msgstr "Ekki var hægt að skanna „{name}“."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 #, rust-format
 msgid "“{name}” and {count} other could not be scanned."
 msgid_plural "“{name}” and {count} others could not be scanned."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ekki var hægt að skanna „{name}“ og {count} til viðbótar."
+msgstr[1] "Ekki var hægt að skanna „{name}“ og {count} til viðbótar."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Songs already in the library were kept."
-msgstr ""
+msgstr "Lögum sem voru þegar í safninu var haldið."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "No Channels"
 msgid "Not scanned"
-msgstr "Engar rásir"
+msgstr "Ekki skannað"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "We Found {count} Song"
-#| msgid_plural "We Found {count} Songs"
+#, rust-format
 msgid "And {count} more"
 msgid_plural "And {count} more"
-msgstr[0] "Við fundum {count} lag"
-msgstr[1] "Við fundum {count} lög"
+msgstr[0] "Og {count} í viðbót"
+msgstr[1] "Og {count} í viðbót"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scanning the Library"
@@ -2935,34 +2899,30 @@ msgstr "Skoðað"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Updated"
-msgstr ""
+msgstr "Uppfært"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Skipped"
 msgstr "Sleppt"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid ""
-#| "You can keep using the player. Cancelling keeps earlier confirmed imports "
-#| "and never deletes media files."
 msgid ""
 "You can close this window and keep using the player: the scan goes on. Scan "
 "Now in Music Folders opens it again. Cancelling keeps earlier confirmed "
 "imports and never deletes media files."
 msgstr ""
-"Þú getur haldið áfram að nota spilarann. Ef þú hættir við haldast fyrri "
-"staðfestur innflutningur og miðlaskrám er aldrei eytt."
+"Þú getur lokað þessum glugga og haldið áfram að nota spilarann: skönnunin "
+"heldur áfram. Skanna núna í Tónlistarmöppur opnar hann aftur. Ef þú hættir "
+"við helst það sem þegar var flutt inn, og margmiðlunarskrám er aldrei eytt."
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Cancel Scan"
 msgstr "Hætta við skönnun"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy, rust-format
-#| msgid "{current} of {total}"
+#, rust-format
 msgid "{done} of {total}"
-msgstr "{current} af {total}"
+msgstr "{done} af {total}"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
 msgid "Scan cancelled. Earlier confirmed imports were kept."
@@ -2987,10 +2947,8 @@ msgid "Cancellation requested. Finishing the current safe step…"
 msgstr "Beðið var um afturköllun. Lýk núverandi öruggu skrefi…"
 
 #: crates/big-audio-player/src/audio/ui/scan_progress.rs
-#, fuzzy
-#| msgid "Looking for TVs…"
 msgid "Looking for songs…"
-msgstr "Leita að sjónvörpum…"
+msgstr "Leita að lögum…"
 
 #: crates/big-audio-player/src/audio/ui/track_list.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
@@ -3054,21 +3012,23 @@ msgstr "Haltu áfram að athuga næsta hluta safnsins þíns."
 #, rust-format
 msgid "{count} record checked"
 msgid_plural "{count} records checked"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} færsla athuguð"
+msgstr[1] "{count} færslur athugaðar"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 #, rust-format
 msgid "{count} record needs review"
 msgid_plural "{count} records need review"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} færslu þarf að yfirfara"
+msgstr[1] "{count} færslur þarf að yfirfara"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid ""
 "The playback queue has changes that are not saved yet, so nothing was "
 "removed. Try again once they are saved."
 msgstr ""
+"Í biðröðinni eru breytingar sem hafa ekki verið vistaðar, svo ekkert var "
+"fjarlægt. Reyndu aftur þegar þær hafa verið vistaðar."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Select the missing records you want to remove."
@@ -3091,8 +3051,8 @@ msgstr ""
 #, rust-format
 msgid "{count} selected song is in the playback queue."
 msgid_plural "{count} selected songs are in the playback queue."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} valið lag er í biðröðinni."
+msgstr[1] "{count} valin lög eru í biðröðinni."
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
 msgid "Rechecking the selection and updating the library…"
@@ -3124,10 +3084,8 @@ msgid "Remote or unsupported location: not eligible for removal here"
 msgstr "Fjarlæg eða óstudd staðsetning — ekki hægt að fjarlægja hér"
 
 #: crates/big-audio-player/src/audio/ui/unavailable_dialog.rs
-#, fuzzy
-#| msgid "Sleep timer: playback paused"
 msgid "In the playback queue"
-msgstr "Svefntímamælir: afspilun sett í bið"
+msgstr "Í biðröðinni"
 
 #: crates/big-video-player/src/lib.rs
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
@@ -3376,7 +3334,7 @@ msgstr "Spila / Hlé"
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 msgid "Watch on TV"
-msgstr ""
+msgstr "Horfa í sjónvarpi"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
@@ -3400,7 +3358,7 @@ msgstr "Neðri stika"
 #: crates/big-video-player/src/video/ui/video_controls_bar/zones.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Cut Video"
-msgstr ""
+msgstr "Klippa myndskeið"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
@@ -3409,23 +3367,23 @@ msgstr "Hnappar"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Names"
-msgstr ""
+msgstr "Heiti á hnöppum"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Where the window is too narrow for every name, only the icons show"
-msgstr ""
+msgstr "Þegar glugginn er of mjór fyrir öll heitin sjást aðeins táknin"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Under the Icon"
-msgstr ""
+msgstr "Undir tákninu"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Beside the Icon"
-msgstr ""
+msgstr "Við hlið táknsins"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Icons Only"
-msgstr ""
+msgstr "Aðeins tákn"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/buttons_page.rs
 msgid "Button Layout"
@@ -3441,19 +3399,19 @@ msgstr ""
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls over the Video"
-msgstr ""
+msgstr "Stýringar yfir myndskeiðinu"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Style"
-msgstr ""
+msgstr "Stíll stýringa"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Floating"
-msgstr ""
+msgstr "Fljótandi"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Full-Width Bars"
-msgstr ""
+msgstr "Stikur í fullri breidd"
 
 #: crates/big-video-player/src/video/ui/appearance/layout/layout_page.rs
 msgid "Controls Bar"
@@ -3716,7 +3674,7 @@ msgstr[1] "{} rásir"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 msgid "Favorites"
-msgstr ""
+msgstr "Eftirlæti"
 
 #: crates/big-video-player/src/video/ui/iptv/channel_list.rs
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
@@ -3740,28 +3698,20 @@ msgid "Search channels"
 msgstr "Leita í rásum"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Some provider passwords are kept only until the player closes because "
-#| "your keyring could not be reached. Unlock your keyring, then reload the "
-#| "channels."
 msgid ""
 "Some provider passwords are still in a plain text file. Unlock your keyring, "
 "then reload the channels."
 msgstr ""
-"Sum lykilorð veitna eru aðeins geymd þar til spilaranum er lokað vegna þess "
-"að ekki náðist í lyklakippuna þína. Aflæstu lyklakippunni og hlaððu síðan "
-"rásunum inn aftur."
+"Sum lykilorð veitna eru enn í venjulegri textaskrá. Taktu lyklakippuna þína "
+"úr lás og hladdu svo rásunum aftur."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "Showing cached channels, updating…"
 msgstr "Sýni rásir úr skyndiminni — uppfæri…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid "Reloading channels…"
 msgid "Opening the channel…"
-msgstr "Endurhleð rásir…"
+msgstr "Opna rásina…"
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3769,6 +3719,9 @@ msgid ""
 "be saved. Repair or delete the file iptv-providers.toml, then restart the "
 "player."
 msgstr ""
+"Ekki var hægt að lesa listann yfir veiturnar þínar, og veitur sem þú bætir "
+"við núna verða ekki vistaðar. Lagaðu skrána iptv-providers.toml eða eyddu "
+"henni og endurræstu svo spilarann."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "No providers configured. Click “Manage…” to add one."
@@ -3789,17 +3742,12 @@ msgstr "Sýni fyrstu {} rásirnar; listinn inniheldur fleiri."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid "The channels below are from an earlier list."
-msgstr ""
+msgstr "Rásirnar hér að neðan eru af eldri lista."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
-#, fuzzy
-#| msgid ""
-#| "Could not reach the provider. Check the address and your connection; a "
-#| "saved list stays on screen."
 msgid "Could not reach the provider. Check the address and your connection."
 msgstr ""
-"Ekki náðist samband við veituna. Athugaðu vistfangið og tenginguna; vistaður "
-"listi helst á skjánum."
+"Ekki náðist samband við veituna. Athugaðu vistfangið og tenginguna þína."
 
 #: crates/big-video-player/src/video/ui/iptv/mod.rs
 msgid ""
@@ -3897,6 +3845,9 @@ msgid ""
 "The server address holds a username and password, saved in a plain text "
 "file. This program cannot keep them in your keyring."
 msgstr ""
+"Vistfang þjónsins inniheldur notandanafn og lykilorð sem eru vistuð í "
+"venjulegri textaskrá. Þetta forrit getur ekki geymt þau í lyklakippunni "
+"þinni."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Edit"
@@ -3910,13 +3861,15 @@ msgstr "Fjarlægja"
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 #, rust-format
 msgid "Remove “{provider}”?"
-msgstr ""
+msgstr "Fjarlægja „{provider}“?"
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "Its address and saved password are deleted too. To use it again, you will "
 "need to type them."
 msgstr ""
+"Vistfanginu og vistaða lykilorðinu er líka eytt. Til að nota veituna aftur "
+"þarftu að slá þau inn."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "IPTV Provider"
@@ -3931,6 +3884,8 @@ msgid ""
 "Your keyring cannot hold an address or password this long, so nothing was "
 "saved."
 msgstr ""
+"Lyklakippan þín rúmar ekki svona langt vistfang eða lykilorð, svo ekkert var "
+"vistað."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
@@ -4013,26 +3968,28 @@ msgid ""
 "The address still shows *** in place of the username and password. Type the "
 "whole address again."
 msgstr ""
+"Vistfangið sýnir enn *** í stað notandanafns og lykilorðs. Sláðu allt "
+"vistfangið inn aftur."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a name for this provider."
-msgstr ""
+msgstr "Sláðu inn heiti fyrir þessa veitu."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
-#, fuzzy
-#| msgid "Try other words in the filter."
 msgid "Type the path of the M3U file."
-msgstr "Prófaðu önnur orð í síunni."
+msgstr "Sláðu inn slóð M3U-skrárinnar."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid "Type a full web address, starting with http:// or https://."
-msgstr ""
+msgstr "Sláðu inn fullt veffang sem byrjar á http:// eða https://."
 
 #: crates/big-video-player/src/video/ui/iptv/providers_dialog.rs
 msgid ""
 "This program cannot keep a username and password written in the server "
 "address. Take them out, then save."
 msgstr ""
+"Þetta forrit getur ekki geymt notandanafn og lykilorð sem eru skrifuð í "
+"vistfang þjónsins. Taktu þau út og vistaðu svo."
 
 #: crates/big-video-player/src/video/ui/media_adjust.rs
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
@@ -4312,10 +4269,8 @@ msgid "The screenshot was not saved: {error}"
 msgstr "Skjámyndin var ekki vistuð: {error}"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to go to a time in it"
-msgstr "Opnaðu myndskeið til að taka skjámynd"
+msgstr "Opnaðu myndskeið til að fara á tiltekinn tíma í því"
 
 #: crates/big-video-player/src/video/ui/menu_dialogs.rs
 msgid "Use H:MM:SS, M:SS, or seconds."
@@ -4595,16 +4550,13 @@ msgid "mpv Options"
 msgstr "mpv-valkostir"
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
-#, fuzzy
-#| msgid ""
-#| "Extra key=value options, separated by commas. They take effect after "
-#| "reopening the player."
 msgid ""
 "Extra key=value options, separated by commas. Put a value that has a comma "
 "between quotes. They take effect after reopening the player."
 msgstr ""
-"Aukavalkostir á forminu lykill=gildi, aðgreindir með kommum. Þeir taka gildi "
-"eftir að spilarinn er opnaður aftur."
+"Aukavalkostir á forminu lykill=gildi, aðgreindir með kommum. Settu gildi sem "
+"inniheldur kommu innan gæsalappa. Þeir taka gildi eftir að spilarinn er "
+"opnaður aftur."
 
 #: crates/big-video-player/src/video/ui/preferences/advanced.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/header.rs
@@ -4953,10 +4905,8 @@ msgid "Drag toward Earlier or Later, scroll, or use the arrow keys"
 msgstr "Dragðu í átt að Fyrr eða Síðar, skrunaðu eða notaðu örvalyklana"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
-#, fuzzy
-#| msgid "Open Subtitles Next to the Video"
 msgid "No subtitles are shown on this video"
-msgstr "Opna skjátexta úr möppu myndskeiðsins"
+msgstr "Engir skjátextar eru sýndir á þessu myndskeiði"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "Press Space to play the video first"
@@ -4988,7 +4938,7 @@ msgstr "Endurtaka síðustu línu núna"
 
 #: crates/big-video-player/src/video/ui/track_options.rs
 msgid "No line was found close to this point"
-msgstr ""
+msgstr "Engin skjátextalína fannst nálægt þessum stað"
 
 #: crates/big-video-player/src/video/ui/track_options/color_choices.rs
 msgid "Other Color…"
@@ -5279,11 +5229,8 @@ msgstr ""
 "Sýni {shown} af {total} skrám sem fundust. Íhugaðu að sía eftir undirmöppu."
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/metadata.rs
-#, fuzzy
-#| msgid "No songs in {count} folder"
-#| msgid_plural "No songs in {count} folders"
 msgid "No videos in this folder"
-msgstr "Engin tónlist í {count} möppu"
+msgstr "Engin myndskeið í þessari möppu"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/fileops.rs
 #, rust-format
@@ -5419,7 +5366,7 @@ msgstr "lýkur kl. {}"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Nothing here matches the search"
-msgstr ""
+msgstr "Ekkert hér passar við leitina"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/mod.rs
 msgid "Search your videos…"
@@ -5430,10 +5377,8 @@ msgid "Scanning…"
 msgstr "Skanna…"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/model.rs
-#, fuzzy
-#| msgid "Pictures folder"
 msgid "Parent folder"
-msgstr "Myndamappa"
+msgstr "Yfirmappa"
 
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/views/queue_view.rs
 #, rust-format
@@ -5536,22 +5481,17 @@ msgid "Open Recent"
 msgstr "Opna nýlegt"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Background Transparency"
 msgid "Background noise reduced"
-msgstr "Gegnsæi bakgrunns"
+msgstr "Dregið úr bakgrunnssuði"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Even Volume"
 msgid "Even volume"
 msgstr "Jafn hljóðstyrkur"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy, rust-format
-#| msgid "Zoom {percent}%"
+#, rust-format
 msgid "Volume at {percent}%"
-msgstr "Aðdráttur {percent}%"
+msgstr "Hljóðstyrkur á {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 #, rust-format
@@ -5614,10 +5554,8 @@ msgid "by hand"
 msgstr "handvirkt"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
-#, fuzzy
-#| msgid "Smooth Gradients"
 msgid "Smooth Gradients off"
-msgstr "Mýkri litaskipti"
+msgstr "Slökkt á mýkri litaskiptum"
 
 #: crates/big-video-player/src/video/ui/video_shell/adjustments.rs
 msgid "Video effects on"
@@ -5688,62 +5626,62 @@ msgstr "Sjónvarpsrásir (IPTV)…"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "Start of part {number}"
-msgstr ""
+msgstr "Upphaf hluta {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/edge_control.rs
 #, rust-format
 msgid "End of part {number}"
-msgstr ""
+msgstr "Endir hluta {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Open in the Editor"
-msgstr ""
+msgstr "Opna í ritlinum"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 #, rust-format
 msgid "Saving… {percent}%"
-msgstr ""
+msgstr "Vista… {percent}%"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/header.rs
 msgid "Save New Video…"
-msgstr ""
+msgstr "Vista nýtt myndskeið…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/reel.rs
 msgid "The whole video"
-msgstr ""
+msgstr "Allt myndskeiðið"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Save New Video"
-msgstr ""
+msgstr "Vista nýtt myndskeið"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Unchanged"
-msgstr ""
+msgstr "Óbreytt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Only cut, with the original picture and sound"
-msgstr ""
+msgstr "Aðeins klippt, með upprunalegri mynd og hljóði"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "With the Player's Adjustments"
-msgstr ""
+msgstr "Með aðlögunum spilarans"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "As you see and hear it now"
-msgstr ""
+msgstr "Eins og þú sérð og heyrir það núna"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "What changes in the new video"
-msgstr ""
+msgstr "Það sem breytist í nýja myndskeiðinu"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Cut only at key frames"
-msgstr ""
+msgstr "Klippa aðeins við lykilramma"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "In the folder {folder}. The original does not change."
-msgstr ""
+msgstr "Í möppunni {folder}. Frumritið breytist ekki."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5752,15 +5690,15 @@ msgstr "Halda áfram í Video Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Big Video Converter opens with the parts ready."
-msgstr ""
+msgstr "Big Video Converter opnast með hlutana tilbúna."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
-msgid "This file has to be made again whole"
-msgstr ""
+msgid "The whole file has to be made again"
+msgstr "Það þarf að búa alla þessa skrá til upp á nýtt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video has to be made again with your changes"
-msgstr ""
+msgstr "Það þarf að búa myndskeiðið til upp á nýtt með breytingunum þínum"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
@@ -5769,60 +5707,64 @@ msgstr "Settu upp Big Video Converter til að vista myndskeiðið."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video is made again with your changes"
-msgstr ""
+msgstr "Myndskeiðið er búið til upp á nýtt með breytingunum þínum"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "It takes longer than a copy."
-msgstr ""
+msgstr "Það tekur lengri tíma en afritun."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Looking into the video…"
-msgstr ""
+msgstr "Skoða myndskeiðið…"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "The video cannot be cut"
-msgstr ""
+msgstr "Ekki er hægt að klippa myndskeiðið"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Not in the new file: {names}."
-msgstr ""
+msgstr "Ekki í nýju skránni: {names}."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid ""
 "Nothing is made again, but the cuts move and a little of what left may stay."
 msgstr ""
+"Ekkert er búið til upp á nýtt, en klippistaðirnir færast og svolítið af því "
+"sem fór gæti orðið eftir."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "Saving {name}"
-msgstr ""
+msgstr "Vista {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #, rust-format
 msgid "{name}, in the folder {folder}. The original did not change."
-msgstr ""
+msgstr "{name}, í möppunni {folder}. Frumritið breyttist ekki."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Saving"
-msgstr ""
+msgstr "Vista"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "You can close this and go back to watching: it goes on saving."
 msgstr ""
+"Þú getur lokað þessu og haldið áfram að horfa: myndskeiðið heldur áfram að "
+"vistast."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "The new video was not saved"
-msgstr ""
+msgstr "Nýja myndskeiðið var ekki vistað"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "New video ready"
-msgstr ""
+msgstr "Nýtt myndskeið tilbúið"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/save_dialog.rs
 msgid "Open the Video"
-msgstr ""
+msgstr "Opna myndskeiðið"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/tools.rs
@@ -5839,109 +5781,113 @@ msgstr "Mynd"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "An exact copy, ready in a moment"
-msgstr ""
+msgstr "Nákvæmt afrit, tilbúið eftir andartak"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Nothing is made again: picture and sound are the original's."
-msgstr ""
+msgstr "Ekkert er búið til upp á nýtt: mynd og hljóð eru úr frumritinu."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, but takes longer"
-msgstr ""
+msgstr "Heldur upprunalegum gæðum en tekur lengri tíma"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{length} of the picture has to be made again; the rest is copied."
 msgstr ""
+"Það þarf að búa til {length} af myndinni upp á nýtt; afgangurinn er "
+"afritaður."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Only an instant beside each cut is made again; the rest is copied."
 msgstr ""
+"Aðeins andartak við hvern klippistað er búið til upp á nýtt; afgangurinn er "
+"afritaður."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Keeps the original quality, ready in a moment"
-msgstr ""
+msgstr "Heldur upprunalegum gæðum, tilbúið eftir andartak"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its picture does not let its parts be copied."
-msgstr ""
+msgstr "Snið myndarinnar leyfir ekki að staka hluta sé hægt að afrita."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The format of its sound does not let its parts be copied."
-msgstr ""
+msgstr "Snið hljóðsins leyfir ekki að staka hluta sé hægt að afrita."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is interlaced, as in old TV recordings."
-msgstr ""
+msgstr "Myndin er fléttuð, eins og í gömlum sjónvarpsupptökum."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture is Dolby Vision, which a cut would lose."
-msgstr ""
+msgstr "Myndin er í Dolby Vision, sem myndi tapast við klippingu."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Its picture has no safe place to be cut at."
-msgstr ""
+msgstr "Enginn öruggur staður er í myndinni til að klippa á."
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "subtitles"
-msgstr ""
+msgstr "skjátextar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "chapters"
-msgstr ""
+msgstr "kaflar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "attached files"
-msgstr ""
+msgstr "viðhengdar skrár"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Part {number}: {changes}"
-msgstr ""
+msgstr "Hluti {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "Piece {number}: {changes}"
-msgstr ""
+msgstr "Stykki {number}: {changes}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "begins {seconds} s earlier"
-msgstr ""
+msgstr "byrjar {seconds} s fyrr"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "ends {seconds} s later"
-msgstr ""
+msgstr "endar {seconds} s síðar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 #, rust-format
 msgid "{name} (cut)"
-msgstr ""
+msgstr "{name} (klippt)"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "Type a name"
-msgstr ""
+msgstr "Sláðu inn heiti"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot start with a dot"
-msgstr ""
+msgstr "Heitið má ekki byrja á punkti"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name cannot have a slash"
-msgstr ""
+msgstr "Heitið má ekki innihalda skástrik"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/saving.rs
 msgid "The name is too long"
-msgstr ""
+msgstr "Heitið er of langt"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "Open a video file on this computer to cut it"
-msgstr ""
+msgstr "Opnaðu myndskeiðsskrá á þessari tölvu til að klippa hana"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 msgid "This video has no length to cut"
-msgstr ""
+msgstr "Þetta myndskeið hefur enga lengd til að klippa"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
@@ -5951,140 +5897,141 @@ msgstr "Myndskeiðið breyttist áður en það var vistað; ekkert var sent"
 #: crates/big-video-player/src/video/ui/video_shell/cutting/shell.rs
 #, rust-format
 msgid "New video ready: {name}"
-msgstr ""
+msgstr "Nýtt myndskeið tilbúið: {name}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Drag the enlarged pictures until the cut falls on the colored line"
 msgstr ""
+"Dragðu stækkuðu myndirnar þar til klippistaðurinn lendir á lituðu línunni"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Up to Here"
-msgstr ""
+msgstr "Hingað"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Mark From Here"
-msgstr ""
+msgstr "Merkja héðan"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Marking from {time}"
-msgstr ""
+msgstr "Verið er að merkja frá {time}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Too short for a part: go further ahead, then use Up to Here"
-msgstr ""
+msgstr "Of stutt fyrir hluta: farðu lengra áfram og notaðu svo Hingað"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch, or click further ahead, then use Up to Here"
-msgstr ""
+msgstr "Horfðu, eða smelltu lengra fram, og notaðu svo Hingað"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that stays begins"
-msgstr ""
+msgstr "Farðu þangað sem hlutinn sem verður eftir byrjar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Go to where the part that leaves begins"
-msgstr ""
+msgstr "Farðu þangað sem hlutinn sem fer út byrjar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Then use Mark From Here"
-msgstr ""
+msgstr "Notaðu svo Merkja héðan"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Nothing would be left"
-msgstr ""
+msgstr "Ekkert yrði eftir"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked parts take the whole video"
-msgstr ""
+msgstr "Merktu hlutarnir ná yfir allt myndskeiðið"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "The new video will have {length}"
-msgstr ""
+msgstr "Nýja myndskeiðið verður {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Only the marked part"
-msgstr ""
+msgstr "Aðeins merkti hlutinn"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Only the {count} part, one after the other"
 msgid_plural "Only the {count} parts, one after the other"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Aðeins {count} hluti, hver á eftir öðrum"
+msgstr[1] "Aðeins {count} hlutar, hver á eftir öðrum"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Everything but the marked part"
-msgstr ""
+msgstr "Allt nema merkti hlutinn"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Everything but the {count} part"
 msgid_plural "Everything but the {count} parts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Allt nema {count} hluti"
+msgstr[1] "Allt nema {count} hlutar"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Part {number}"
-msgstr ""
+msgstr "Hluti {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Play part {number}"
-msgstr ""
+msgstr "Spila hluta {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Unmark part {number}"
-msgstr ""
+msgstr "Taka merkingu af hluta {number}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play From Here"
-msgstr ""
+msgstr "Spila héðan"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Play Up to Here"
-msgstr ""
+msgstr "Spila hingað"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "{time} of {length}"
-msgstr ""
+msgstr "{time} af {length}"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #, rust-format
 msgid "Joint {number} of {count} in {seconds} s"
-msgstr ""
+msgstr "Samskeyti {number} af {count} eftir {seconds} s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "No more joints ahead"
-msgstr ""
+msgstr "Engin fleiri samskeyti fram undan"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "The marked part"
-msgstr ""
+msgstr "Merkti hlutinn"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stays"
-msgstr ""
+msgstr "Verður eftir"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Leaves"
-msgstr ""
+msgstr "Fer út"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Watch the Result"
-msgstr ""
+msgstr "Horfa á útkomuna"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Back"
-msgstr ""
+msgstr "Einn ramma til baka"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Frame Ahead"
-msgstr ""
+msgstr "Einn ramma áfram"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
@@ -6093,55 +6040,55 @@ msgstr "Henda"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Adjust Ends"
-msgstr ""
+msgstr "Stilla enda"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "End of the part to adjust"
-msgstr ""
+msgstr "Endi hlutans sem á að stilla"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Time of this end"
-msgstr ""
+msgstr "Tími þessa enda"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 s"
-msgstr ""
+msgstr "−1 s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Back"
-msgstr ""
+msgstr "Eina sekúndu til baka"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "−1 frame"
-msgstr ""
+msgstr "−1 rammi"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 frame"
-msgstr ""
+msgstr "+1 rammi"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "+1 s"
-msgstr ""
+msgstr "+1 s"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "One Second Ahead"
-msgstr ""
+msgstr "Eina sekúndu áfram"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Showing the Result"
-msgstr ""
+msgstr "Sýni útkomuna"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Stop"
-msgstr ""
+msgstr "Stöðva"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Previous Joint"
-msgstr ""
+msgstr "Fyrri samskeyti"
 
 #: crates/big-video-player/src/video/ui/video_shell/cutting/tray.rs
 msgid "Next Joint"
-msgstr ""
+msgstr "Næstu samskeyti"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "Best available"
@@ -6192,10 +6139,8 @@ msgid "Use This Quality"
 msgstr "Nota þessi gæði"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
-#, fuzzy
-#| msgid "Open a video to take a screenshot"
 msgid "Open a video to see its details"
-msgstr "Opnaðu myndskeið til að taka skjámynd"
+msgstr "Opnaðu myndskeið til að sjá upplýsingar um það"
 
 #: crates/big-video-player/src/video/ui/video_shell/dialogs.rs
 msgid "IPTV"
@@ -6252,6 +6197,10 @@ msgid ""
 "kept. Compatibility Mode, Audio Output and the custom mpv options take "
 "effect after reopening the player."
 msgstr ""
+"Stillingar og útlit fara aftur í sjálfgefið horf. Möppum safnsins, "
+"flýtilyklum, hljóðstyrk, stokkun og stillingum raddar og tónjafnara er "
+"haldið. Samhæfnihamur, Hljóðúttak og sérsniðnu mpv-valkostirnir taka gildi "
+"eftir að spilarinn er opnaður aftur."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/bar.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
@@ -6514,16 +6463,12 @@ msgid "Sound only"
 msgstr "Aðeins hljóð"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Undo every change to the picture and sound"
 msgid "Changes to the picture:"
-msgstr "Afturkalla allar breytingar á mynd og hljóði"
+msgstr "Breytingar á myndinni:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid "Analysis of the sound"
 msgid "Changes to the sound:"
-msgstr "Greining hljóðsins"
+msgstr "Breytingar á hljóðinu:"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Not included, only in the player:"
@@ -6534,19 +6479,14 @@ msgid "Continue in Audio Converter"
 msgstr "Halda áfram í Audio Converter"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
-#, fuzzy
-#| msgid ""
-#| "Big Audio Converter opens with the sound to save. Converting there saves "
-#| "a new file and keeps the original, unless you turned on deleting "
-#| "originals in it. You can close it: the player keeps playing."
 msgid ""
 "Big Audio Converter opens with the sound to save. Converting there keeps the "
 "original file, unless you turned on deleting originals in it. You can close "
 "it: the player keeps playing."
 msgstr ""
-"Big Audio Converter opnast með hljóðinu sem á að vista. Umbreyting þar "
-"vistar nýja skrá og heldur upprunalegu skránni, nema þú hafir kveikt þar á "
-"eyðingu frumskráa. Þú getur lokað honum: spilarinn heldur áfram að spila."
+"Big Audio Converter opnast með hljóðinu sem á að vista. Þegar þú umbreytir "
+"þar er upprunalegu skránni haldið, nema þú hafir kveikt á eyðingu frumrita í "
+"forritinu. Þú getur lokað því: spilarinn heldur áfram að spila."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Install Big Audio Converter to save the sound."
@@ -6566,6 +6506,8 @@ msgstr ""
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "The video is made again with your changes: it takes longer."
 msgstr ""
+"Myndskeiðið er búið til upp á nýtt með breytingunum þínum: það tekur lengri "
+"tíma."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_dialog.rs
 msgid "Only the cuts"
@@ -6584,10 +6526,8 @@ msgid "Whole video"
 msgstr "Allt myndskeiðið"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy
-#| msgid "Picture adjusted"
 msgid "Picture stabilized"
-msgstr "Mynd löguð"
+msgstr "Mynd gerð stöðug"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
 #, rust-format
@@ -6617,9 +6557,7 @@ msgstr[0] "Nýtt myndskeið: {length}, {count} klipping sameinuð"
 msgstr[1] "Nýtt myndskeið: {length}, {count} klippingar sameinaðar"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/save_plan.rs
-#, fuzzy, rust-format
-#| msgid "Sound only: {length}, {count} cut joined"
-#| msgid_plural "Sound only: {length}, {count} cuts joined"
+#, rust-format
 msgid "Sound only: {length}, {count} cut joined"
 msgid_plural "Sound only: {length}, {count} cuts joined"
 msgstr[0] "Aðeins hljóð: {length}, {count} klipping sameinuð"
@@ -6676,7 +6614,7 @@ msgstr "Vistað með myndskeiðinu"
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "This video has no sound, so there are no silences to find."
-msgstr ""
+msgstr "Þetta myndskeið er án hljóðs, svo engar þagnir er að finna."
 
 #: crates/big-video-player/src/video/ui/video_shell/edit/shell.rs
 msgid "Finding silences needs the dpdfnet-native package."
@@ -6812,19 +6750,15 @@ msgstr "Engar nýlegar skrár"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Could not remove the file from the recent ones. Try again."
-msgstr ""
+msgstr "Ekki var hægt að fjarlægja skrána úr þeim nýlegu. Reyndu aftur."
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Remove from Queue"
 msgid "Remove From Recent"
-msgstr "Fjarlægja úr biðröð"
+msgstr "Fjarlægja úr nýlegu"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
-#, fuzzy
-#| msgid "Not found"
 msgid "File not found"
-msgstr "Fannst ekki"
+msgstr "Skrá fannst ekki"
 
 #: crates/big-video-player/src/video/ui/video_shell/panel/recent.rs
 msgid "Search recent files"
@@ -6839,6 +6773,8 @@ msgid ""
 "Could not open this address or disc. Check that it can be reached, then try "
 "again."
 msgstr ""
+"Ekki var hægt að opna þetta vistfang eða þennan disk. Athugaðu hvort "
+"aðgangur sé að því og reyndu aftur."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 msgid "Could not play this file: it may be unsupported or corrupt."
@@ -6864,13 +6800,11 @@ msgstr[0] "Ekki tókst að endurheimta {} skrá. Endurheimtu hana úr ruslinu."
 msgstr[1] "Ekki tókst að endurheimta {} skrár. Endurheimtu þær úr ruslinu."
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
-#, fuzzy, rust-format
-#| msgid "Could not move {failed} of {total} file"
-#| msgid_plural "Could not move {failed} of {total} files"
+#, rust-format
 msgid "Could not move {failed} of {total} file to trash"
 msgid_plural "Could not move {failed} of {total} files to trash"
-msgstr[0] "Ekki tókst að færa {failed} af {total} skrá"
-msgstr[1] "Ekki tókst að færa {failed} af {total} skrám"
+msgstr[0] "Ekki var hægt að færa {failed} af {total} skrá í ruslið"
+msgstr[1] "Ekki var hægt að færa {failed} af {total} skrám í ruslið"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback.rs
 #, rust-format
@@ -6881,31 +6815,39 @@ msgstr[1] "{} skrár færðar í ruslið"
 
 #: crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 msgid "Nothing to play was found in what you opened"
-msgstr ""
+msgstr "Ekkert til að spila fannst í því sem þú opnaðir"
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The playback engine could not start. Check mpv Options in Settings → "
 "Advanced, then reopen the player."
 msgstr ""
+"Ekki tókst að ræsa spilunarvélina. Athugaðu mpv-valkostir í Stillingar → "
+"Ítarlegt og opnaðu svo spilarann aftur."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "Video could not start. Set Compatibility Mode to Automatic in Settings, or "
 "check that mpv is installed."
 msgstr ""
+"Ekki tókst að ræsa myndskeiðið. Stilltu Samhæfnihamur á Sjálfvirkt í "
+"Stillingum, eða athugaðu hvort mpv sé uppsett."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video area is too large for compatibility mode. Reduce the window size "
 "or set Compatibility Mode to Automatic in Settings."
 msgstr ""
+"Myndsvæðið er of stórt fyrir samhæfnihaminn. Minnkaðu gluggann eða stilltu "
+"Samhæfnihamur á Sjálfvirkt í Stillingum."
 
 #: crates/big-video-player/src/video/ui/video_shell/render.rs
 msgid ""
 "The video frame could not be displayed. Set Compatibility Mode to Automatic "
 "in Settings."
 msgstr ""
+"Ekki var hægt að birta mynd myndskeiðsins. Stilltu Samhæfnihamur á "
+"Sjálfvirkt í Stillingum."
 
 #: crates/big-video-player/src/video/ui/video_shell/tv.rs
 #: crates/media-runtime/src/cast/tv/card.rs
@@ -6944,6 +6886,7 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
+"Hugsanlega var hluti af frumritinu ekki lesinn, svo frumritinu var haldið."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
@@ -6975,6 +6918,7 @@ msgid ""
 "The converted file does not have the chapters of the original, so the "
 "original was kept."
 msgstr ""
+"Umbreytta skráin er ekki með kafla frumritsins, svo frumritinu var haldið."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7018,11 +6962,11 @@ msgstr "Þetta úttakssnið varðveitir ekki umslagsmyndir."
 #: crates/foundation/big-media-convert/src/batch.rs
 #, rust-format
 msgid "These tags are not in the converted file: {tags}."
-msgstr ""
+msgstr "Þessi merki eru ekki í umbreyttu skránni: {tags}."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid "The chapters are not in the converted file."
-msgstr ""
+msgstr "Kaflarnir eru ekki í umbreyttu skránni."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
@@ -7102,6 +7046,7 @@ msgstr "Valin hljóðáhrif eru ekki tiltæk í þessari uppsetningu FFmpeg."
 msgid ""
 "The file could not be processed. Check it and the selected output settings."
 msgstr ""
+"Ekki var hægt að vinna úr skránni. Athugaðu hana og valdar úttaksstillingar."
 
 #: crates/foundation/big-media-convert/src/error.rs
 msgid ""
@@ -7160,7 +7105,7 @@ msgstr "Þessi skrá inniheldur enga studda hljóðrás."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "Folders cannot be added. Add the files inside them."
-msgstr ""
+msgstr "Ekki er hægt að bæta við möppum. Bættu við skránum sem eru í þeim."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "The media file could not be read. It may be damaged or unsupported."
@@ -7220,15 +7165,15 @@ msgstr "Upprunalega skráin breyttist eftir umbreytingu og henni var haldið."
 #: crates/foundation/big-media-convert/src/pauses.rs
 #, rust-format
 msgid "Update the {package} package and try again."
-msgstr ""
+msgstr "Uppfærðu pakkann {package} og reyndu aftur."
 
 #: crates/foundation/big-media-convert/src/pauses.rs
 msgid "The sound of this file could not be analyzed."
-msgstr ""
+msgstr "Ekki var hægt að greina hljóðið í þessari skrá."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "A program this conversion needs could not be started."
-msgstr ""
+msgstr "Ekki var hægt að ræsa forrit sem þessi umbreyting þarf á að halda."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
@@ -7238,6 +7183,8 @@ msgstr "FFmpeg er ekki uppsett. Settu upp FFmpeg-pakkann og reyndu aftur."
 msgid ""
 "The conversion stopped advancing. Check that the files can still be read."
 msgstr ""
+"Umbreytingunni miðar ekki lengur áfram. Athugaðu hvort enn sé hægt að lesa "
+"skrárnar."
 
 #: crates/foundation/big-media-convert/src/process.rs
 msgid "The media information is too large to process safely."
@@ -7254,6 +7201,8 @@ msgid ""
 "The parts of this video could not be joined without converting it. Convert "
 "the whole video instead."
 msgstr ""
+"Ekki var hægt að sameina hluta þessa myndskeiðs án þess að umbreyta því. "
+"Umbreyttu öllu myndskeiðinu í staðinn."
 
 #: crates/media-runtime/src/audio_effects/equalizer.rs
 msgid "More bass"
@@ -7411,10 +7360,8 @@ msgid "Could not reach BigNetScreen"
 msgstr "Náði ekki sambandi við BigNetScreen"
 
 #: crates/media-runtime/src/cast/tv.rs
-#, fuzzy
-#| msgid "This TV cannot play this file."
 msgid "A TV cannot play this kind of stream."
-msgstr "Þetta sjónvarp getur ekki spilað þessa skrá."
+msgstr "Sjónvarp getur ekki spilað þessa tegund af streymi."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "Smart TV (DLNA)"
@@ -7426,7 +7373,7 @@ msgstr "Chromecast"
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "BigNetScreen stopped answering. Choose the TV again."
-msgstr ""
+msgstr "BigNetScreen hætti að svara. Veldu sjónvarpið aftur."
 
 #: crates/media-runtime/src/cast/tv.rs
 msgid "This TV cannot play this file."
@@ -7588,6 +7535,8 @@ msgid ""
 "This version of Big Audio Converter does not join the cuts by itself. Choose "
 "there to join the segments, or update it."
 msgstr ""
+"Þessi útgáfa af Big Audio Converter sameinar klippingarnar ekki sjálf. Veldu "
+"þar að sameina bútana, eða uppfærðu forritið."
 
 #: crates/media-runtime/src/converter_handoff.rs
 msgid ""
@@ -7616,19 +7565,16 @@ msgid "Only the first {} entries of the playlist were loaded."
 msgstr "Aðeins fyrstu {} færslur spilunarlistans voru hlaðnar inn."
 
 #: crates/media-runtime/src/media/iptv/m3u.rs
-#, fuzzy, rust-format
-#| msgid "{} entry was skipped because it is not a supported stream or file."
-#| msgid_plural ""
-#| "{} entries were skipped because they are not supported streams or files."
+#, rust-format
 msgid ""
 "{} entry was skipped: its file was not found or its format is not supported."
 msgid_plural ""
 "{} entries were skipped: their files were not found or their formats are not "
 "supported."
 msgstr[0] ""
-"{} færslu var sleppt vegna þess að hún er ekki studdur straumur eða skrá."
+"{} færslu var sleppt: skráin fannst ekki eða snið hennar er ekki stutt."
 msgstr[1] ""
-"{} færslum var sleppt vegna þess að þær eru ekki studdir straumar eða skrár."
+"{} færslum var sleppt: skrárnar fundust ekki eða snið þeirra eru ekki studd."
 
 #: crates/media-runtime/src/media/metadata_cache/display.rs
 #, rust-format
@@ -7699,6 +7645,8 @@ msgid ""
 "Its music folder is not connected; reconnect the drive, or remove the folder "
 "in Music Folders and review again to forget its songs"
 msgstr ""
+"Tónlistarmappan er ekki tengd; tengdu drifið aftur, eða fjarlægðu möppuna í "
+"Tónlistarmöppur og yfirfarðu aftur til að gleyma lögunum í henni"
 
 #: crates/media-runtime/src/settings/messages.rs
 msgid "Access could not be verified; check permissions before reviewing"
@@ -7744,12 +7692,17 @@ msgid ""
 "settings and saves no changes. Correct or remove the file, then open the "
 "player again."
 msgstr ""
+"Ekki var hægt að lesa stillingaskrána {path}, svo spilarinn notar "
+"sjálfgefnar stillingar og vistar engar breytingar. Lagaðu eða fjarlægðu "
+"skrána og opnaðu svo spilarann aftur."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
 "Episodes are still downloading, and the player waits for them to finish. "
 "Canceling deletes the unfinished files."
 msgstr ""
+"Enn er verið að sækja þætti og spilarinn bíður eftir að því ljúki. Ef þú "
+"hættir við er ókláruðu skránum eytt."
 
 #: crates/media-runtime/src/settings/saving.rs
 msgid ""
@@ -7764,8 +7717,6 @@ msgid "Finishing Pending Work"
 msgstr "Lýk biðandi verkum"
 
 #: crates/media-runtime/src/settings/saving.rs
-#, fuzzy
-#| msgid "Cancel download"
 msgid "Cancel Downloads"
 msgstr "Hætta við niðurhal"
 
@@ -7810,7 +7761,7 @@ msgstr "Endurstilla á sjálfgefið"
 #: crates/media-runtime/src/shortcut_capture.rs
 #, rust-format
 msgid "“{owner}” already uses this shortcut."
-msgstr ""
+msgstr "„{owner}“ notar þennan flýtilykil nú þegar."
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Stop playback"
@@ -7844,35 +7795,33 @@ msgstr "Ræsa tímamæli"
 #, rust-format
 msgid "The computer will suspend in {seconds} second"
 msgid_plural "The computer will suspend in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Tölvan fer í biðstöðu eftir {seconds} sekúndu"
+msgstr[1] "Tölvan fer í biðstöðu eftir {seconds} sekúndur"
 
 #: crates/media-runtime/src/sleep_timer.rs
 #, rust-format
 msgid "The computer will shut down in {seconds} second"
 msgid_plural "The computer will shut down in {seconds} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Það slokknar á tölvunni eftir {seconds} sekúndu"
+msgstr[1] "Það slokknar á tölvunni eftir {seconds} sekúndur"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: suspending computer"
 msgstr "Svefntímamælir: set tölvuna í biðstöðu"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not suspend the computer: {error}"
-msgstr "Ekki var hægt að ræsa umbreytinn"
+msgstr "Ekki var hægt að setja tölvuna í biðstöðu: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: shutting down"
 msgstr "Svefntímamælir: slekk á tölvunni"
 
 #: crates/media-runtime/src/sleep_timer.rs
-#, fuzzy, rust-format
-#| msgid "Could not launch the converter"
+#, rust-format
 msgid "Could not shut down the computer: {error}"
-msgstr "Ekki var hægt að ræsa umbreytinn"
+msgstr "Ekki var hægt að slökkva á tölvunni: {error}"
 
 #: crates/media-runtime/src/sleep_timer.rs
 msgid "Sleep timer: closing player"
@@ -7940,12 +7889,16 @@ msgid ""
 "This file was not found. It may have been moved, renamed or deleted, or its "
 "drive may be disconnected."
 msgstr ""
+"Þessi skrá fannst ekki. Hún gæti hafa verið færð, endurnefnd eða henni eytt, "
+"eða drifið hennar gæti verið ótengt."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid ""
 "The format of this file could not be read. It may be damaged, or you may not "
 "have permission to open it."
 msgstr ""
+"Ekki var hægt að lesa snið þessarar skrár. Hún gæti verið skemmd, eða þú "
+"hefur kannski ekki heimild til að opna hana."
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "Container"
@@ -8179,48 +8132,34 @@ msgid "Use current playback position"
 msgstr "Nota núverandi afspilunarstöðu"
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid "The server did not answer. Check your connection, then try again."
-msgstr "Ekki tókst að hlaða hlaðvarpinu. Athugaðu tenginguna og reyndu aftur."
+msgstr "Þjónninn svaraði ekki. Athugaðu tenginguna þína og reyndu aftur."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The TV's track is no longer in the queue."
 msgid "This file is no longer on the server."
-msgstr "Lag sjónvarpsins er ekki lengur í biðröðinni."
+msgstr "Þessi skrá er ekki lengur á þjóninum."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 #, rust-format
 msgid "The server refused the download ({})."
-msgstr ""
+msgstr "Þjónninn hafnaði niðurhalinu ({})."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
 msgid "The connection was lost before the download ended. Try again."
-msgstr ""
+msgstr "Tengingin rofnaði áður en niðurhalinu lauk. Reyndu aftur."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "The provider sent no channels."
 msgid "The server sent an empty file."
-msgstr "Veitan sendi engar rásir."
+msgstr "Þjónninn sendi tóma skrá."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid "A file with that name already exists"
 msgid "A file with this name is already in the folder."
-msgstr "Skrá með þessu heiti er þegar til"
+msgstr "Skrá með þessu heiti er þegar í möppunni."
 
 #: crates/ui/media/big-player-ui/src/download/transfer.rs
-#, fuzzy
-#| msgid ""
-#| "The episodes could not be saved in this folder. Check its permissions and "
-#| "try again."
 msgid "The file could not be saved in this folder. Check its permissions."
 msgstr ""
-"Ekki var hægt að vista þættina í þessari möppu. Athugaðu heimildir möppunnar "
-"og reyndu aftur."
+"Ekki var hægt að vista skrána í þessari möppu. Athugaðu heimildir möppunnar."
 
 #: crates/ui/media/big-player-ui/src/download_panel.rs
 msgid "Downloads"
@@ -8270,24 +8209,19 @@ msgstr "Engir textar fundust"
 msgid ""
 "This folder is not there any more. If it is on a drive, connect the drive."
 msgstr ""
+"Þessi mappa er ekki lengur þarna. Ef hún er á drifi skaltu tengja drifið."
 
 #: crates/ui/media/big-player-ui/src/media_list.rs
-#, fuzzy
-#| msgid "“{folder}” could not be read in full. Check its permissions."
 msgid "This folder could not be opened. Check its permissions."
-msgstr "Ekki tókst að lesa „{folder}“ að fullu. Athugaðu heimildir möppunnar."
+msgstr "Ekki var hægt að opna þessa möppu. Athugaðu heimildir hennar."
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat All"
-msgstr "Endurtaka"
+msgstr "Endurtaka allt"
 
 #: crates/ui/media/big-player-ui/src/playback_bar.rs
-#, fuzzy
-#| msgid "Repeat"
 msgid "Repeat One"
-msgstr "Endurtaka"
+msgstr "Endurtaka eitt"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Search podcasts…"
@@ -8314,29 +8248,25 @@ msgid "Podcast Subscriptions Unavailable"
 msgstr "Hlaðvarpsáskriftir ekki tiltækar"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "No Podcasts"
 msgid "No Podcasts Found"
-msgstr "Engin hlaðvörp"
+msgstr "Engin hlaðvörp fundust"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 #, rust-format
 msgid "No podcast matches “{}”. Check the spelling or try another name."
 msgstr ""
+"Ekkert hlaðvarp passar við „{}“. Athugaðu stafsetninguna eða prófaðu annað "
+"heiti."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid "Search podcasts"
 msgid "Could Not Search Podcasts"
-msgstr "Leita að hlaðvörpum"
+msgstr "Ekki var hægt að leita að hlaðvörpum"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The podcast directory did not answer. Check your connection, then try again."
-msgstr "Ekki tókst að hlaða hlaðvarpinu. Athugaðu tenginguna og reyndu aftur."
+msgstr ""
+"Hlaðvarpaskráin svaraði ekki. Athugaðu tenginguna þína og reyndu aftur."
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "Already subscribed"
@@ -8399,15 +8329,15 @@ msgstr "Slóð RSS-streymis"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "This address did not answer"
-msgstr ""
+msgstr "Þetta vistfang svaraði ekki"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "The podcast at this address is too large"
-msgstr ""
+msgstr "Hlaðvarpið á þessu vistfangi er of stórt"
 
 #: crates/ui/media/big-player-ui/src/podcast_panel.rs
 msgid "There is no podcast at this address"
-msgstr ""
+msgstr "Ekkert hlaðvarp er á þessu vistfangi"
 
 #: crates/ui/media/big-player-ui/src/preferences_window.rs
 msgid "Categories"
@@ -8551,30 +8481,25 @@ msgid ""
 "No station in the directory matches “{}”. Check the spelling or try another "
 "name."
 msgstr ""
+"Engin stöð í stöðvaskránni passar við „{}“. Athugaðu stafsetninguna eða "
+"prófaðu annað heiti."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "The station directory has no station of this genre."
-msgstr ""
+msgstr "Engin stöð af þessari tegund er í stöðvaskránni."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No episodes found"
 msgid "No Stations Found"
-msgstr "Engir þættir fundust"
+msgstr "Engar stöðvar fundust"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid "No radio stations"
 msgid "Could Not Load Stations"
-msgstr "Engar útvarpsstöðvar"
+msgstr "Ekki var hægt að hlaða stöðvum"
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
-#, fuzzy
-#| msgid ""
-#| "The podcast could not be loaded. Check your connection and try again."
 msgid ""
 "The station directory did not answer. Check your connection, then try again."
-msgstr "Ekki tókst að hlaða hlaðvarpinu. Athugaðu tenginguna og reyndu aftur."
+msgstr "Stöðvaskráin svaraði ekki. Athugaðu tenginguna þína og reyndu aftur."
 
 #: crates/ui/media/big-player-ui/src/radio_panel/methods.rs
 msgid "My Stations"
@@ -8710,7 +8635,7 @@ msgstr "Fjarlægja þessa klippingu"
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Big Audio Converter"
-msgstr ""
+msgstr "Big Audio Converter"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Audio Converter"
@@ -8718,11 +8643,11 @@ msgstr "Hljóðbreytir"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "Convert audio, remove pauses and join recordings"
-msgstr ""
+msgstr "Umbreyttu hljóði, fjarlægðu hlé og sameinaðu upptökur"
 
 #: crates/big-audio-converter/resources/applications/br.com.biglinux.audio.converter.desktop
 msgid "audio;video;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
-msgstr ""
+msgstr "hljóð;audio;myndskeið;video;umbreytir;umbreyta;converter;mp4;mp3;wav;ac3;aac;ffmpeg;"
 
 #: crates/big-audio-converter/resources/file-managers/kio/big-audio-converter.desktop
 #: crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
@@ -8798,7 +8723,7 @@ msgstr "BigLinux"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Convert audio and export selected segments"
-msgstr ""
+msgstr "Umbreyttu hljóði og fluttu út valda búta"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8806,6 +8731,10 @@ msgid ""
 "an audio track from a video. Preview effects and mark segments to keep or "
 "remove on the waveform, or enter their times with the keyboard."
 msgstr ""
+"Umbreyttu hljóði á tölvunni í MP3, M4A, Opus, FLAC, WAV eða Ogg Vorbis, eða "
+"náðu hljóðrás úr myndskeiði. Hlustaðu á áhrif fyrir fram og merktu á "
+"bylgjuforminu bútana sem á að halda eða fjarlægja, eða sláðu inn tíma þeirra "
+"með lyklaborðinu."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
@@ -8815,16 +8744,23 @@ msgid ""
 "DeepFilterNet3 or native DPDFNet-2. Tags and cover art are preserved where "
 "the destination supports them."
 msgstr ""
+"„Fjarlægja hlé“ setur merki við talið á milli hléanna, svo að hléin verða "
+"ekki með í útflutningnum. Ef upprunalega sniðinu er haldið þarf ekki að "
+"endurkóða, en merkjamálið og gámasniðið takmarka hversu nákvæmt er hægt að "
+"klippa. Valfrjáls suðminnkun fyrir tal notar DeepFilterNet3 eða innbyggt "
+"DPDFNet-2. Merki og umslagsmyndir varðveitast þar sem marksniðið styður þau."
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid "Queue, conversion settings and the waveform with marked segments"
-msgstr ""
+msgstr "Biðröð, umbreytingarstillingar og bylgjuformið með merktum bútum"
 
 #: crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
 msgid ""
 "Remove pauses from speech, keep segments per file across the queue, and "
 "remember the equalizer."
 msgstr ""
+"Fjarlægðu hlé úr tali, haltu bútum fyrir hverja skrá í allri biðröðinni og "
+"láttu muna tónjafnarann."
 
 #: crates/big-audio-player/resources/metainfo/br.com.biglinux.AudioPlayer.metainfo.xml
 msgid ""
