@@ -25,6 +25,9 @@ pub fn get_library_track_count(
     Ok(n)
 }
 
+/// `file_path` without its folder, which is all up to the last slash.
+const FILE_NAME: &str = "replace(file_path, rtrim(file_path, replace(file_path, '/', '')), '')";
+
 /// A parent filter matching the songs whose artist or album artist it names.
 pub const ANY_ARTIST: &str = "any_artist";
 
@@ -50,7 +53,7 @@ pub fn get_library_tracks(
     append_parent_filters(&mut sql, &mut param_values, parent_filters)?;
     append_text_filter(&mut sql, &mut param_values, filter_text);
     append_age_filter(&mut sql, &mut param_values, age_secs);
-    sql.push_str(" ORDER BY artist, album, disc_number, track_number, title");
+    sql.push_str(" ORDER BY COALESCE(NULLIF(album_artist, ''), artist), album, disc_number, track_number, title");
 
     let mut stmt = conn.prepare(&sql)?;
     let params_ref = params_ref(&param_values);
@@ -92,7 +95,9 @@ fn column_text_expr(col: &str) -> String {
     }
 }
 
-/// `tracks_fts` always exists: the schema fails to open without FTS5.
+/// The words of a song's tags, or of its file name where it has no title: the
+/// list shows that name. `tracks_fts` always exists: the schema fails to open
+/// without FTS5.
 fn append_text_filter(sql: &mut String, param_values: &mut Vec<String>, filter_text: &str) {
     if filter_text.trim().is_empty() {
         return;
@@ -100,9 +105,24 @@ fn append_text_filter(sql: &mut String, param_values: &mut Vec<String>, filter_t
 
     let idx = param_values.len() + 1;
     sql.push_str(&format!(
-        " AND id IN (SELECT rowid FROM tracks_fts WHERE tracks_fts MATCH ?{idx})"
+        " AND (id IN (SELECT rowid FROM tracks_fts WHERE tracks_fts MATCH ?{idx}) \
+         OR (COALESCE(title, '') = ''"
     ));
     param_values.push(crate::db::fts::fts_match_query(filter_text));
+    for word in filter_text.split_whitespace() {
+        let idx = param_values.len() + 1;
+        sql.push_str(&format!(" AND {FILE_NAME} LIKE ?{idx} ESCAPE '\\'"));
+        let mut pattern = String::from("%");
+        for letter in word.chars() {
+            if matches!(letter, '%' | '_' | '\\') {
+                pattern.push('\\');
+            }
+            pattern.push(letter);
+        }
+        pattern.push('%');
+        param_values.push(pattern);
+    }
+    sql.push_str("))");
 }
 
 fn append_age_filter(sql: &mut String, param_values: &mut Vec<String>, age_secs: Option<i64>) {

@@ -64,6 +64,46 @@ fn integer_year_column_filters_by_string_param() {
 }
 
 #[test]
+fn untitled_song_is_found_by_its_file_name() {
+    let conn = setup_db();
+    conn.execute_batch(
+        "INSERT INTO tracks (id, file_path, title) VALUES
+             (1, '/music/live/gravação 2.wav', NULL),
+             (2, '/music/live/100%_real.wav', ''),
+             (3, '/music/gravação 2.wav.flac', 'Titled');",
+    )
+    .unwrap();
+    let found = |text: &str| -> Vec<i64> {
+        let songs = get_library_tracks(&conn, &[], text, None).unwrap();
+        songs.iter().map(|song| song.id).collect()
+    };
+    assert_eq!(found("gravação 2"), [1]);
+    assert_eq!(found("2 grav"), [1]);
+    assert_eq!(found("0%_r"), [2]);
+    assert_eq!(found("%"), [2], "no wildcard");
+    assert_eq!(found("live"), [0_i64; 0], "a folder is no name");
+    assert_eq!(found("Titled"), [3]);
+    assert_eq!(get_library_track_count(&conn, "gravação", None).unwrap(), 1);
+}
+
+#[test]
+fn guests_keep_the_order_of_the_album() {
+    let conn = setup_db();
+    conn.execute_batch(
+        "INSERT INTO tracks (id, file_path, title, artist, album, album_artist, track_number) VALUES
+             (1, '/1', 'a', 'Zoe', 'One', 'Zoe', 1),
+             (2, '/2', 'b', 'Ana', 'One', 'Zoe', 2),
+             (3, '/3', 'c', 'Zoe', 'One', 'Zoe', 3),
+             (4, '/4', 'd', 'Bea', 'Two', '', 1),
+             (5, '/5', 'e', 'Bea', 'Two', NULL, 2);",
+    )
+    .unwrap();
+    let songs = get_library_tracks(&conn, &[], "", None).unwrap();
+    let order: Vec<i64> = songs.iter().map(|song| song.id).collect();
+    assert_eq!(order, [4, 5, 1, 2, 3]);
+}
+
+#[test]
 fn integer_bitrate_column_filters() {
     let conn = setup_db();
     insert_year_track(&conn, 1, "Alice", 2000, 320);
