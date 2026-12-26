@@ -41,8 +41,11 @@ pub(super) struct Attempt {
     /// Bits of each second, on average. Two runs reach it; `None` goes by the
     /// quality, in one.
     pub(super) bitrate: Option<f64>,
-    /// The first of the two runs was made, for another bitrate.
+    /// The first of the two runs was made: for another bitrate, or as the only
+    /// one that goes by the quality.
     pub(super) is_counted: bool,
+    /// A run that goes by the quality counts for one that has a bitrate.
+    pub(super) counts: bool,
     /// Seconds after which a file can begin again, where it matters.
     pub(super) begins_every: Option<f64>,
 }
@@ -53,17 +56,33 @@ impl Attempt {
             encoding,
             bitrate: None,
             is_counted: false,
+            counts: false,
             begins_every: None,
         }
     }
 
-    /// The options of the first or second run for a bitrate, which leave and
-    /// find what they count under the name `counts`.
-    pub(super) fn run_options(&self, run: u8, counts: &str) -> Vec<String> {
-        if self.bitrate.is_none() {
-            return Vec::new();
+    /// Encode by the quality so that a bitrate may take one run more. Only
+    /// these two encoders can.
+    pub(super) fn counting(encoding: PictureEncoding) -> Self {
+        Self {
+            counts: matches!(encoding.codec, PictureCodec::H264 | PictureCodec::Hevc),
+            ..Self::new(encoding)
         }
+    }
+
+    /// The options of the first or second run, which leave and find what they
+    /// count under the name `counts`.
+    pub(super) fn run_options(&self, run: u8, counts: &str) -> Vec<String> {
+        let run = match self.bitrate {
+            Some(_) => run,
+            None if self.counts => 1,
+            None => return Vec::new(),
+        };
         let mut options = vec!["-pass:v:0".to_owned(), run.to_string()];
+        if self.counts && self.encoding.codec == PictureCodec::H264 {
+            // Else a first run takes no care, since it is thrown away.
+            options.extend(["-fastfirstpass:v:0".to_owned(), "0".to_owned()]);
+        }
         options.extend(["-passlogfile:v:0".to_owned(), counts.to_owned()]);
         if self.encoding.codec == PictureCodec::Hevc {
             options.extend(["-x265-stats:v:0".to_owned(), format!("{counts}.x265")]);
@@ -374,6 +393,10 @@ fn pixels(encoding: &PictureEncoding) -> &'static str {
 fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> {
     let encoding = &attempt.encoding;
     let begins_again = attempt.begins_every.is_some();
+    // For FFmpeg the rate of a picture with uneven frames, as phones record, is
+    // that of its shortest one. By it these encoders give each frame too few
+    // bits, and mark the file with a level that televisions refuse.
+    let FrameRate { frames, seconds } = rate;
     let by_quality = |values: [u8; 6]| values[encoding.quality as usize].to_string();
     let by_speed = |names: [&str; 4]| names[encoding.speed as usize].to_owned();
     let mut options: Vec<(&str, String)> = match encoding.codec {
@@ -397,11 +420,10 @@ fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> 
             (
                 "-x265-params:v:0",
                 // Else pictures after a key frame can need those before it.
-                if begins_again {
-                    "log-level=error:open-gop=0".to_owned()
-                } else {
-                    "log-level=error".to_owned()
-                },
+                format!(
+                    "log-level=error:fps={frames}/{seconds}{}",
+                    if begins_again { ":open-gop=0" } else { "" }
+                ),
             ),
         ],
         PictureCodec::Av1 => vec![
@@ -410,11 +432,10 @@ fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> 
             ("-crf:v:0", by_quality([19, 24, 28, 31, 34, 38])),
             (
                 "-svtav1-params:v:0",
-                if begins_again {
-                    "tune=0:irefresh-type=2".to_owned()
-                } else {
-                    "tune=0".to_owned()
-                },
+                format!(
+                    "tune=0:fps-num={frames}:fps-denom={seconds}{}",
+                    if begins_again { ":irefresh-type=2" } else { "" }
+                ),
             ),
         ],
         PictureCodec::Vp9 => vec![

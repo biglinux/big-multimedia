@@ -1684,6 +1684,30 @@ fn a_video_uses_the_size_it_may_have() {
     assert!(used > 0.7, "{used}");
 }
 
+/// Encoders told the rate of the shortest frame give each a fourth of its bits.
+#[test]
+fn uneven_frames_use_the_size_too() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("phone.mp4");
+    let picture = "testsrc2=s=1280x720:r=120:d=4,select='eq(mod(n,8),0)+eq(mod(n,8),3)'";
+    let input = ["-f", "lavfi", "-i", picture, "-fps_mode", "vfr"];
+    ffmpeg(&[&input[..], &H264].concat(), &path);
+    let source = self::picture(&path);
+    assert_eq!(
+        (&source["r_frame_rate"], frames(&path)),
+        (&Value::from("120/1"), 120)
+    );
+    for (codec, level) in [(PictureCodec::Hevc, 93), (PictureCodec::Av1, 5)] {
+        let job = job(&path, VideoFormat::Mp4, Picture::Encoded(encoded(codec)));
+        let limit = 400_000;
+        let output = output(&limited(job, limit, Fitting::Detail));
+        let used = bytes(&output) as f64 / limit as f64;
+        assert!((0.85..=1.0).contains(&used), "{codec:?} {used}");
+        assert_eq!(self::picture(&output)["level"], level, "{codec:?}");
+        assert_eq!(frames(&output), 120);
+    }
+}
+
 #[test]
 fn a_video_too_long_for_its_size_is_split_or_refused() {
     let folder = tempfile::tempdir().unwrap();

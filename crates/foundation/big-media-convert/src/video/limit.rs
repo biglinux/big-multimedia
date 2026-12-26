@@ -31,14 +31,12 @@ const SIDE_POWER: f64 = 1.8;
 const STEP: f64 = 2.0 / 3.0;
 /// Encoders miss a bitrate by up to 3 %.
 const CLOSE: f64 = 0.97;
-/// A sample tells what the whole takes to about this part of it.
-const DOUBT: f64 = 1.2;
 /// Encodings of a picture before giving up. One finds the bitrate, one meets
 /// it, and one is for what the encoder missed.
 const ATTEMPTS: usize = 3;
 /// A video this many seconds long or longer is sampled in a few places before
 /// an encoding that may be of no use.
-const LONG: f64 = 20.0;
+const LONG: f64 = 60.0;
 const SAMPLES: u32 = 6;
 const SAMPLE_LASTS: f64 = 2.0;
 /// Bytes a file has besides its tracks, and those it takes to find a packet.
@@ -371,12 +369,12 @@ impl Making<'_> {
         prepared: &mut Prepared,
         mut span: Range<f64>,
     ) -> Result<Option<Written>> {
-        let mut attempt = Attempt::new(encoding);
+        let mut attempt = Attempt::counting(encoding);
         let is_likely = self.source.identity.size() <= limit.bytes;
         if !is_likely && self.seconds() >= LONG {
             let bytes = self.sampled(&encoding, prepared.path(), &mut span)?;
             let room = limit.bytes as f64 - self.besides(prepared)?;
-            if bytes * DOUBT > room {
+            if bytes > room {
                 match self.squeezed(encoding, room, limit.fitting, prepared, &mut span)? {
                     Some(squeezed) => attempt = squeezed,
                     None => return Ok(None),
@@ -402,7 +400,12 @@ impl Making<'_> {
                     is_counted: true,
                     ..attempt
                 }),
-                None => self.squeezed(encoding, room, limit.fitting, prepared, &mut span)?,
+                None => self
+                    .squeezed(encoding, room, limit.fitting, prepared, &mut span)?
+                    .map(|next| Attempt {
+                        is_counted: attempt.counts && next.encoding == encoding,
+                        ..next
+                    }),
             };
             match next {
                 Some(next) => attempt = next,
