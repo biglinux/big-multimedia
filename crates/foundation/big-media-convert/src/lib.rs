@@ -33,8 +33,9 @@ pub use pauses::{Speech, can_find_speech, find_speech};
 pub use peaks::{Peaks, peaks, peaks_within};
 pub use process::Cancel;
 pub use video::{
-    Brightness, ConvertedVideo, Crop, Fitting, FrameRate, Look, Loss, Picture, PictureCodec,
-    PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed,
-    Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
+    Brightness, ConvertedVideo, Crop, EncodedBy, Encoder, Fitting, FrameRate, Look, Loss, Picture,
+    PictureCodec, PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec,
+    SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput,
+    VideoSource, convert_videos,
 };
 pub use video_cut::{Ends, LeftOut, Obstacle, VideoCut, plan_video_cut};

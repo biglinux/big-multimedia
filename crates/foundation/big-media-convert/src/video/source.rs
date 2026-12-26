@@ -261,6 +261,11 @@ impl PictureTrack {
             && self.level.is_some_and(|own| own <= level)
     }
 
+    /// Whether its pixels are of the kinds every card decodes.
+    pub(super) fn is_common(&self) -> bool {
+        matches!(self.pixels.as_str(), "yuv420p" | "yuvj420p" | "yuv420p10le")
+    }
+
     pub(super) fn has_transparency(&self) -> bool {
         let pixels = self.pixels.as_str();
         self.has_other_transparency

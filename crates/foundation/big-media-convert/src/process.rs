@@ -241,7 +241,12 @@ pub(crate) fn run(
     commands: Vec<Command>,
     on_output: impl FnMut(&[u8]) -> Result<bool>,
 ) -> Result<Printed> {
-    run_at(None, cancel, commands, on_output)
+    run_at(None, STALL_LIMIT, cancel, commands, on_output)
+}
+
+/// [`run`] one command that ends within `limit`.
+pub(crate) fn run_within(limit: Duration, cancel: &Cancel, command: Command) -> Result<Printed> {
+    run_at(None, limit, cancel, vec![command], |_| Ok(false))
 }
 
 /// [`run`] below the programs the person is using.
@@ -250,11 +255,18 @@ pub(crate) fn run_in_background(
     commands: Vec<Command>,
     on_output: impl FnMut(&[u8]) -> Result<bool>,
 ) -> Result<Printed> {
-    run_at(Some(BACKGROUND_NICE), cancel, commands, on_output)
+    run_at(
+        Some(BACKGROUND_NICE),
+        STALL_LIMIT,
+        cancel,
+        commands,
+        on_output,
+    )
 }
 
 fn run_at(
     nice: Option<i32>,
+    stall_limit: Duration,
     cancel: &Cancel,
     commands: Vec<Command>,
     mut on_output: impl FnMut(&[u8]) -> Result<bool>,
@@ -282,7 +294,7 @@ fn run_at(
     let mut chunk = vec![0; READ_CHUNK];
     let mut advanced = Instant::now();
     while output.is_some() || !diagnostics.is_empty() {
-        let left = STALL_LIMIT.saturating_sub(advanced.elapsed());
+        let left = stall_limit.saturating_sub(advanced.elapsed());
         if left.is_zero() {
             return Err(Error::with_details(
                 i18n("The conversion stopped advancing. Check that the files can still be read."),

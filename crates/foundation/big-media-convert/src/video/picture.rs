@@ -2,9 +2,10 @@
 
 use big_media_data::i18n::i18n;
 
+use super::card::Card;
 use super::parts::Run;
 use super::source::{PictureTrack, Range};
-use super::{Crop, FrameRate, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry};
+use super::{Crop, FrameRate, Look, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry};
 use crate::error::{Error, Result};
 
 /// Of the videos that do not say, most by far.
@@ -36,8 +37,10 @@ const MOVES: &str = "moves.trf";
 
 /// The picture as it is encoded this time.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(super) struct Attempt {
+pub(super) struct Attempt<'a> {
     pub(super) encoding: PictureEncoding,
+    /// `None` is the processor.
+    pub(super) card: Option<&'a Card>,
     /// Bits of each second, on average. Two runs reach it; `None` goes by the
     /// quality, in one.
     pub(super) bitrate: Option<f64>,
@@ -50,10 +53,11 @@ pub(super) struct Attempt {
     pub(super) begins_every: Option<f64>,
 }
 
-impl Attempt {
-    pub(super) fn new(encoding: PictureEncoding) -> Self {
+impl<'a> Attempt<'a> {
+    pub(super) fn new(encoding: PictureEncoding, card: Option<&'a Card>) -> Self {
         Self {
             encoding,
+            card,
             bitrate: None,
             is_counted: false,
             counts: false,
@@ -61,19 +65,26 @@ impl Attempt {
         }
     }
 
-    /// Encode by the quality so that a bitrate may take one run more. Only
-    /// these two encoders can.
-    pub(super) fn counting(encoding: PictureEncoding) -> Self {
+    /// Encode by the quality so that a bitrate may take one run more. Only two
+    /// encoders can, both in the processor.
+    pub(super) fn counting(self) -> Self {
+        let codec = self.encoding.codec;
         Self {
-            counts: matches!(encoding.codec, PictureCodec::H264 | PictureCodec::Hevc),
-            ..Self::new(encoding)
+            counts: self.card.is_none() && matches!(codec, PictureCodec::H264 | PictureCodec::Hevc),
+            ..self
         }
+    }
+
+    /// Whether a run has to count first. A card does so while it encodes.
+    pub(super) fn needs_counting(&self) -> bool {
+        self.bitrate.is_some() && !self.is_counted && self.card.is_none()
     }
 
     /// The options of the first or second run, which leave and find what they
     /// count under the name `counts`.
     pub(super) fn run_options(&self, run: u8, counts: &str) -> Vec<String> {
         let run = match self.bitrate {
+            _ if self.card.is_some() => return Vec::new(),
             Some(_) => run,
             None if self.counts => 1,
             None => return Vec::new(),
@@ -107,7 +118,11 @@ pub(super) fn short_side(
 
 /// How one picture is made: FFmpeg's filters and the encoder's options.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Drawing {
+pub(super) struct Drawing<'a> {
+    /// `None` is the processor.
+    pub(super) card: Option<&'a Card>,
+    /// No filter needs the frames outside the card.
+    stays: bool,
     /// The filters of a run before, for a picture that has to be steady.
     pub(super) watching: Option<String>,
     pub(super) filters: String,
@@ -170,13 +185,22 @@ impl Shape {
     fn size(self) -> (u32, u32) {
         self.resized.unwrap_or((self.crop.width, self.crop.height))
     }
+
+    /// The size of the picture after `turn`.
+    fn shown(self, turn: Turn) -> (u32, u32) {
+        let (width, height) = self.size();
+        match turn {
+            Turn::None | Turn::Half => (width, height),
+            Turn::Right | Turn::Left => (height, width),
+        }
+    }
 }
 
-impl Drawing {
+impl<'a> Drawing<'a> {
     pub(super) fn new(
         track: &PictureTrack,
         entry: &VideoEntry,
-        attempt: &Attempt,
+        attempt: &Attempt<'a>,
         parts: Option<Run<'_>>,
     ) -> Result<Self> {
         let encoding = &attempt.encoding;
@@ -190,12 +214,90 @@ impl Drawing {
         } else {
             own
         };
-        let (watching, filters) = filters(track, entry, encoding, parts, shape, first);
-        Ok(Self {
-            watching,
-            filters,
+        let mut drawing = Self {
+            card: attempt.card,
+            stays: false,
+            watching: None,
+            filters: String::new(),
             encoder: encoder(attempt, shape.size(), rate),
-        })
+        };
+        if let Some(card) = attempt.card
+            && let Some(filters) = filters_in_card(track, entry, encoding, parts, shape, card)
+        {
+            drawing.stays = true;
+            drawing.filters = filters;
+        } else {
+            (drawing.watching, drawing.filters) =
+                filters(track, entry, encoding, parts, shape, first, attempt.card);
+        }
+        Ok(drawing)
+    }
+
+    /// FFmpeg's options for the input with the frames.
+    pub(super) fn input(&self) -> Vec<String> {
+        let options = self.card.map(|card| card.input(self.stays));
+        options.into_iter().flatten().map(str::to_owned).collect()
+    }
+}
+
+/// The filters for a picture that nothing changes but its size and its frames,
+/// so that it never leaves `card`.
+fn filters_in_card(
+    track: &PictureTrack,
+    entry: &VideoEntry,
+    encoding: &PictureEncoding,
+    parts: Option<Run<'_>>,
+    shape: Shape,
+    card: &Card,
+) -> Option<String> {
+    let (fewer, more) = encoding
+        .rate
+        .map_or((None, None), |wanted| rate_filters(track, wanted));
+    let range = track.range(entry.brightness);
+    let is_cropped = (shape.crop.width, shape.crop.height) != track.size();
+    let deinterlaced = track.is_interlaced.then(|| card.deinterlaced());
+    let turned = direction(entry.turn, entry.is_mirrored).map(|to| card.turned(to));
+    let is_changed = deinterlaced == Some(None)
+        || turned == Some(None)
+        || track.is_rgb()
+        || track.rotation != 0
+        || entry.look != Look::NONE
+        || more.is_some()
+        || is_cropped && !card.crops()
+        || is_tone_mapped(range, encoding.codec);
+    if is_changed {
+        return None;
+    }
+    let mut filters = Vec::new();
+    filters.extend(deinterlaced.flatten().map(str::to_owned));
+    filters.extend(parts.map(|parts| parts.filters(track)));
+    filters.extend(fewer);
+    filters.extend(colors(track, range, shape.shown(entry.turn)));
+    if !card.decodes() {
+        filters.extend(card.taken());
+    }
+    if is_cropped {
+        filters.push(cropped(shape.crop));
+    }
+    if is_cropped || shape.resized.is_some() || card.decodes() && !card.takes(track) {
+        // What is cropped keeps its size until it is told.
+        let size = (is_cropped || shape.resized.is_some()).then(|| shape.size());
+        filters.push(card.scaled(size));
+    }
+    filters.extend(turned.flatten());
+    if filters.is_empty() {
+        filters.push("null".to_owned());
+    }
+    Some(filters.join(","))
+}
+
+/// Names the colors of a picture of `track` that becomes of `size`, where the
+/// file or the players would tell others.
+fn colors(track: &PictureTrack, range: Range, size: (u32, u32)) -> Option<String> {
+    if range == Range::Standard {
+        guessed_colors(track, size)
+    } else {
+        Some(high_colors(track, range))
     }
 }
 
@@ -209,6 +311,7 @@ fn filters(
     parts: Option<Run<'_>>,
     shape: Shape,
     rate: FrameRate,
+    card: Option<&Card>,
 ) -> (Option<String>, String) {
     let look = &entry.look;
     // The parts of a picture to steady are made one by one: no frame of one
@@ -236,39 +339,23 @@ fn filters(
         }
         filters.extend(look.effects());
     }
-    let Crop {
-        left,
-        top,
-        width,
-        height,
-    } = shape.crop;
-    if (width, height) != track.size() {
-        filters.push(format!("crop={width}:{height}:{left}:{top}:exact=1"));
+    if (shape.crop.width, shape.crop.height) != track.size() {
+        filters.push(cropped(shape.crop));
     }
 
     let range = track.range(entry.brightness);
-    let mut size = shape
-        .resized
-        .map(|(width, height)| format!("w={width}:h={height}"));
+    let mut size = shape.resized;
+    let sized = |(width, height)| format!("w={width}:h={height}");
     let colors = look.colors(match pixels {
         "yuv420p" => "yuv420p10le",
         "yuva444p10le" => "yuv444p10le",
         deep => deep,
     });
     let is_tone_mapped = is_tone_mapped(range, encoding.codec);
-    filters.extend(if range == Range::Standard {
-        let (width, height) = shape.size();
-        let size = match entry.turn {
-            Turn::None | Turn::Half => (width, height),
-            Turn::Right | Turn::Left => (height, width),
-        };
-        guessed_colors(track, size)
-    } else {
-        Some(high_colors(track, range))
-    });
+    filters.extend(self::colors(track, range, shape.shown(entry.turn)));
     let is_changed = !colors.is_empty() || look.is_steady;
     if !is_tone_mapped || is_changed {
-        filters.extend(size.take().map(|size| format!("scale={size}")));
+        filters.extend(size.take().map(|size| format!("scale={}", sized(size))));
     }
     if range == Range::Standard && track.is_rgb() {
         filters.push("zscale=min=709:m=709:tin=709:t=709:pin=709:p=709:r=tv".to_owned());
@@ -279,19 +366,26 @@ fn filters(
     }
     filters.extend(colors);
     if is_tone_mapped {
-        let size = size.map_or_else(String::new, |size| size + ":");
-        filters.push(format!(
-            "zscale={size}t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,\
-             tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,\
-             {FORGET_LIGHT_LEVELS}"
-        ));
+        let mapped = card.and_then(|card| card.tone_map(size));
+        filters.push(mapped.unwrap_or_else(|| {
+            let size = size.map_or_else(String::new, |size| sized(size) + ":");
+            format!(
+                "zscale={size}t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,\
+                 tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,\
+                 format=yuv420p"
+            )
+        }));
+        filters.push(FORGET_LIGHT_LEVELS.to_owned());
     }
     if is_watched_small {
         filters.push(steadied(rate, pixels));
     }
-    filters.extend(turned(entry.turn, entry.is_mirrored).map(str::to_owned));
+    filters.extend(direction(entry.turn, entry.is_mirrored).map(turned));
     filters.extend(more);
-    filters.push(format!("format={pixels}"));
+    match card {
+        Some(card) => filters.extend(card.given()),
+        None => filters.push(format!("format={pixels}")),
+    }
     (watching, filters.join(","))
 }
 
@@ -388,16 +482,36 @@ fn high_colors(track: &PictureTrack, range: Range) -> String {
     )
 }
 
-fn turned(turn: Turn, is_mirrored: bool) -> Option<&'static str> {
+fn cropped(crop: Crop) -> String {
+    let Crop {
+        left,
+        top,
+        width,
+        height,
+    } = crop;
+    format!("crop={width}:{height}:{left}:{top}:exact=1")
+}
+
+/// Where a picture is turned to, as FFmpeg names it.
+fn direction(turn: Turn, is_mirrored: bool) -> Option<&'static str> {
     match (turn, is_mirrored) {
         (Turn::None, false) => None,
         (Turn::None, true) => Some("hflip"),
-        (Turn::Right, false) => Some("transpose=clock"),
-        (Turn::Right, true) => Some("transpose=cclock_flip"),
-        (Turn::Half, false) => Some("hflip,vflip"),
+        (Turn::Right, false) => Some("clock"),
+        (Turn::Right, true) => Some("cclock_flip"),
+        (Turn::Half, false) => Some("reversal"),
         (Turn::Half, true) => Some("vflip"),
-        (Turn::Left, false) => Some("transpose=cclock"),
-        (Turn::Left, true) => Some("transpose=clock_flip"),
+        (Turn::Left, false) => Some("cclock"),
+        (Turn::Left, true) => Some("clock_flip"),
+    }
+}
+
+/// The filter that turns a picture to `direction`.
+fn turned(direction: &str) -> String {
+    match direction {
+        "hflip" | "vflip" => direction.to_owned(),
+        "reversal" => "hflip,vflip".to_owned(),
+        _ => format!("transpose={direction}"),
     }
 }
 
@@ -411,7 +525,7 @@ fn pixels(encoding: &PictureEncoding) -> &'static str {
 }
 
 /// The options that encode pictures of `size` at `rate`.
-fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> {
+fn encoder(attempt: &Attempt<'_>, size: (u32, u32), rate: FrameRate) -> Vec<String> {
     let encoding = &attempt.encoding;
     let begins_again = attempt.begins_every.is_some();
     // For FFmpeg the rate of a picture with uneven frames, as phones record, is
@@ -421,6 +535,7 @@ fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> 
     let by_quality = |values: [u8; 6]| values[encoding.quality as usize].to_string();
     let by_speed = |names: [&str; 4]| names[encoding.speed as usize].to_owned();
     let mut options: Vec<(&str, String)> = match encoding.codec {
+        _ if let Some(card) = attempt.card => card.encoder(attempt, h264_level(size, rate)),
         PictureCodec::H264 => vec![
             ("-c:v:0", "libx264".to_owned()),
             (
@@ -474,7 +589,7 @@ fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> 
             ("-vendor:v:0", "apl0".to_owned()),
         ],
     };
-    if let Some(bitrate) = attempt.bitrate {
+    if let Some(bitrate) = attempt.bitrate.filter(|_| attempt.card.is_none()) {
         // VP9 takes both, and then does not pass the quality either.
         options.retain(|(option, _)| match *option {
             "-b:v:0" => false,

@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use big_media_convert::{
-    Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, Error, Fitting,
-    FrameRate, Look, Loss, Originals, Picture, PictureCodec, PictureEffect, PictureEncoding,
-    Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry,
-    VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
+    Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, EncodedBy,
+    Encoder, Error, Fitting, FrameRate, Look, Loss, Originals, Picture, PictureCodec,
+    PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed,
+    Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
 };
 use serde_json::Value;
 
@@ -139,6 +139,8 @@ fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
         output: VideoOutput {
             format,
             picture,
+            // The tests judge its files, which are the same on every machine.
+            encoder: Encoder::Processor,
             sound: Sound::Kept,
             subtitles: Subtitles::Inside,
             folder: None,
@@ -637,6 +639,107 @@ fn high_range(folder: &Path) -> PathBuf {
     quarters(folder, "high.mkv", (160, 120), 0.2, &options)
 }
 
+#[test]
+fn a_missing_card_leaves_it_to_the_processor() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = quarters(folder.path(), "film.mkv", (160, 120), 0.08, &H264);
+    let mut job = job(
+        &path,
+        VideoFormat::Mp4,
+        Picture::Encoded(encoded(PictureCodec::H264)),
+    );
+    job.output.encoder = Encoder::Card("/dev/dri/none".into());
+    let converted = converted(&job);
+    assert_eq!(converted.encoded_by, Some(EncodedBy::Processor));
+    assert_eq!(seen(&converted.outputs[0]).0, "RGBW");
+}
+
+#[test]
+#[ignore = "needs a video card that encodes"]
+fn a_card_shows_the_same_picture() {
+    let folder = tempfile::tempdir().unwrap();
+    let size = (640, 480);
+    let plain = quarters(folder.path(), "plain.mkv", size, 0.4, &H264);
+    let full = ["-c:v", "mjpeg", "-q:v", "2", "-pix_fmt", "yuvj420p"];
+    let full = quarters(folder.path(), "full.mov", size, 0.4, &full);
+    let deep = ["-c:v", "libx265", "-pix_fmt", "yuv420p10le"];
+    let deep = quarters(folder.path(), "deep.mkv", size, 0.4, &deep);
+    let entry = |path: &Path| VideoEntry::new(path.to_owned());
+    let cases = [
+        (entry(&plain), None, "RGBW"),
+        (entry(&full), None, "RGBW"),
+        (entry(&deep), Some((320, 240)), "RGBW"),
+        (
+            VideoEntry {
+                turn: Turn::Right,
+                ..entry(&plain)
+            },
+            None,
+            "BRWG",
+        ),
+        (
+            VideoEntry {
+                is_mirrored: true,
+                ..entry(&plain)
+            },
+            Some((320, 240)),
+            "GRWB",
+        ),
+        (
+            VideoEntry {
+                crop: Some(Crop {
+                    left: 0,
+                    top: 240,
+                    width: 640,
+                    height: 240,
+                }),
+                ..entry(&plain)
+            },
+            None,
+            "BWBW",
+        ),
+    ];
+    let mut by_card = Vec::new();
+    for codec in [
+        PictureCodec::H264,
+        PictureCodec::Hevc,
+        PictureCodec::Vp9,
+        PictureCodec::Av1,
+    ] {
+        for (entry, fit, corners) in &cases {
+            let encoding = PictureEncoding {
+                fit: *fit,
+                ..encoded(codec)
+            };
+            let mut job = job(&entry.path, VideoFormat::Mp4, Picture::Encoded(encoding));
+            job.entries = vec![entry.clone()];
+            job.output.encoder = Encoder::Automatic;
+            let converted = converted(&job);
+            let output = &converted.outputs[0];
+            assert_eq!(seen(output).0, *corners, "{codec:?} {entry:?}");
+            assert_eq!(frames(output), 10, "{codec:?} {entry:?}");
+            match converted.encoded_by {
+                Some(EncodedBy::Card) => by_card.push(codec),
+                by => assert_eq!(by, Some(EncodedBy::Processor), "{codec:?} {entry:?}"),
+            }
+            let headers = match codec {
+                PictureCodec::H264 => "7-8",
+                PictureCodec::Hevc => "32-34",
+                _ => continue,
+            };
+            // Some players read only the headers of the file.
+            let bare = folder.path().join("bare.mp4");
+            let remove = format!("filter_units=remove_types={headers}");
+            let input = output.to_str().unwrap();
+            let options = ["-map", "0:v", "-c", "copy", "-bsf:v", &remove];
+            ffmpeg(&[&["-i", input][..], &options].concat(), &bare);
+            assert_eq!(seen(&bare).0, *corners, "{codec:?} {entry:?}");
+        }
+    }
+    by_card.dedup();
+    assert!(by_card.contains(&PictureCodec::H264), "{by_card:?}");
+}
+
 fn frame_data(path: &Path) -> String {
     let arguments = [
         "-show_frames",
@@ -790,6 +893,26 @@ fn a_damaged_video_keeps_its_original() {
     let converted = converted(&job);
     assert!(!converted.is_complete);
     assert!(converted.original.unwrap().is_kept && path.exists());
+}
+
+#[test]
+#[ignore = "needs a video card that encodes"]
+fn a_card_hides_no_damage_from_who_deletes() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = busy(folder.path());
+    let mut data = std::fs::read(&path).unwrap();
+    let middle = data.len() / 2;
+    for byte in &mut data[middle..middle + 400] {
+        *byte ^= 0x5A;
+    }
+    std::fs::write(&path, data).unwrap();
+    let encoding = Picture::Encoded(encoded(PictureCodec::H264));
+    let mut job = job(&path, VideoFormat::Mkv, encoding);
+    job.output.encoder = Encoder::Automatic;
+    job.originals = Originals::Delete;
+    let converted = converted(&job);
+    assert_eq!(converted.encoded_by, Some(EncodedBy::Card));
+    assert!(!converted.is_complete && path.exists());
 }
 
 #[test]

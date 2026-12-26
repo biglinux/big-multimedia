@@ -16,13 +16,14 @@ use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 use big_media_data::staging::{StagedFile, staging_prefix};
 use serde_json::Value;
 
+use super::card::Card;
 use super::limit::Way;
 use super::parts::{Copied, Piece, Run, chapters, runs, seconds, subtitle_filters};
 use super::picture::{Attempt, Drawing};
 use super::sound::Changed;
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::streams::Streams;
-use super::{Picture, PictureCodec, Turn, VideoEntry, VideoFormat, VideoJob};
+use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat, VideoJob};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{Cut, Identity, ffprobe, report};
@@ -61,6 +62,8 @@ pub(super) struct Making<'a> {
     pub(super) streams: &'a Streams<'a>,
     /// The name wanted for the file.
     pub(super) wanted: &'a Path,
+    /// `None` is the processor.
+    pub(super) card: Option<&'a Card>,
     pub(super) cancel: &'a Cancel,
     /// Told the fraction done.
     pub(super) report: &'a dyn Fn(f64),
@@ -158,6 +161,17 @@ fn read_option(command: &mut Command, name: &str, path: &Path, value: &str) -> R
     Ok(())
 }
 
+/// The options that encode `drawing` as the first picture of an output. The
+/// filters go through a file in `folder`, where they find other files.
+fn draw(command: &mut Command, drawing: &Drawing<'_>, folder: &Path) -> Result<()> {
+    // SVT-AV1 tells about itself outside FFmpeg's levels.
+    command.env("SVT_LOG", "1");
+    let path = folder.join("picture.filters");
+    read_option(command, "filter:v:0", &path, &drawing.filters)?;
+    command.current_dir(folder).args(&drawing.encoder);
+    Ok(())
+}
+
 impl Making<'_> {
     /// Write the file, or several where the job limits their size. `None` when
     /// that cannot be on `way`.
@@ -167,9 +181,12 @@ impl Making<'_> {
             return self.within(limit, way, &mut prepared, done..1.0);
         }
         let runs = self.runs();
-        if let (Picture::Encoded(encoding), [_, _, ..]) = (self.streams.picture, &*runs) {
+        let is_apart = runs.len() > 1 || self.card.is_some_and(Card::changes_headers);
+        if let Picture::Encoded(encoding) = self.streams.picture
+            && is_apart
+        {
             let after = 0.98;
-            let attempt = Attempt::new(encoding);
+            let attempt = self.attempt(encoding);
             let pictures = self.pictures(&attempt, &runs, prepared.path(), &(done..after))?;
             prepared.pictures = Some(pictures);
             done = after;
@@ -240,7 +257,7 @@ impl Making<'_> {
         match (&prepared.pictures, self.streams.picture) {
             (Some(pictures), _) => is_complete &= pictures.is_complete,
             (None, Picture::Encoded(encoding)) => {
-                begin = self.watch(&Attempt::new(encoding), run, prepared.path(), &span)?;
+                begin = self.watch(&self.attempt(encoding), run, prepared.path(), &span)?;
             }
             (None, Picture::Kept) => {}
         }
@@ -253,6 +270,10 @@ impl Making<'_> {
             beside,
             is_complete,
         })
+    }
+
+    pub(super) fn attempt(&self, encoding: PictureEncoding) -> Attempt<'_> {
+        Attempt::new(encoding, self.card)
     }
 
     fn is_cut(&self) -> bool {
@@ -298,7 +319,7 @@ impl Making<'_> {
     /// through `span`.
     pub(super) fn pictures(
         &self,
-        attempt: &Attempt,
+        attempt: &Attempt<'_>,
         runs: &[Option<Run<'_>>],
         folder: &Path,
         span: &Range<f64>,
@@ -324,7 +345,7 @@ impl Making<'_> {
             let after = before + lasts * share;
             before = self.watch(attempt, *run, folder, &(before..after))?;
             let counts = format!("counts-{number}");
-            if attempt.bitrate.is_some() && !attempt.is_counted {
+            if attempt.needs_counting() {
                 let mut command = self.picture_alone(attempt, *run, folder)?;
                 command
                     .args(attempt.run_options(1, &counts))
@@ -374,23 +395,31 @@ impl Making<'_> {
     /// The start of a run that encodes the picture and nothing else.
     fn picture_alone(
         &self,
-        attempt: &Attempt,
+        attempt: &Attempt<'_>,
         run: Option<Run<'_>>,
         folder: &Path,
     ) -> Result<Command> {
         let mut writer = Writer::new()?;
-        self.open_source(&mut writer, run);
+        let drawing = self.drawing(attempt, run)?;
+        self.open_source(&mut writer, &drawing, run);
         let index = self.source.picture.index;
         writer.write((0, index), index);
-        self.draw(&mut writer.command, attempt, run, folder)?;
+        draw(&mut writer.command, &drawing, folder)?;
         Ok(writer.command)
     }
 
-    fn open_source(&self, writer: &mut Writer, run: Option<Run<'_>>) -> u32 {
-        match run {
-            Some(run) => writer.open(&run.input(), &self.source.path),
-            None => writer.open(&PLAIN, &self.source.path),
+    fn drawing<'a>(&self, attempt: &Attempt<'a>, run: Option<Run<'_>>) -> Result<Drawing<'a>> {
+        Drawing::new(&self.source.picture, self.entry, attempt, run)
+    }
+
+    /// Open what `drawing` is made from.
+    fn open_source(&self, writer: &mut Writer, drawing: &Drawing<'_>, run: Option<Run<'_>>) -> u32 {
+        if let Some(card) = drawing.card {
+            card.prepare(&mut writer.command);
         }
+        let mut options = drawing.input();
+        options.extend(run.into_iter().flat_map(Run::input));
+        writer.open(&options, &self.source.path)
     }
 
     /// Write the artwork into `folder`, for the format that takes it only as
@@ -437,24 +466,24 @@ impl Making<'_> {
     /// part of `span`. Returns its end.
     fn watch(
         &self,
-        attempt: &Attempt,
+        attempt: &Attempt<'_>,
         run: Option<Run<'_>>,
         folder: &Path,
         span: &Range<f64>,
     ) -> Result<f64> {
-        let drawing = Drawing::new(&self.source.picture, self.entry, attempt, run)?;
-        let Some(filters) = drawing.watching else {
+        let drawing = self.drawing(attempt, run)?;
+        let Some(filters) = &drawing.watching else {
             return Ok(span.start);
         };
         let mut writer = Writer::new()?;
-        self.open_source(&mut writer, run);
+        self.open_source(&mut writer, &drawing, run);
         let mut command = writer.command;
         command.args(["-map", &format!("0:{}", self.source.picture.index)]);
         read_option(
             &mut command,
             "filter:v",
             &folder.join("watching.filters"),
-            &filters,
+            filters,
         )?;
         command
             .current_dir(folder)
@@ -463,25 +492,6 @@ impl Making<'_> {
         let end = span.start + (span.end - span.start) * WATCHING_TAKES;
         self.encode(command, self.lasts(run), span.start..end)?;
         Ok(end)
-    }
-
-    /// The options that encode the first picture of an output. The filters go
-    /// through a file in `folder`, where they find other files.
-    fn draw(
-        &self,
-        command: &mut Command,
-        attempt: &Attempt,
-        run: Option<Run<'_>>,
-        folder: &Path,
-    ) -> Result<()> {
-        let drawing = Drawing::new(&self.source.picture, self.entry, attempt, run)?;
-        // SVT-AV1 tells about itself outside FFmpeg's levels.
-        command.env("SVT_LOG", "1");
-        let path = folder.join("picture.filters");
-        read_option(command, "filter:v:0", &path, &drawing.filters)?;
-        command.current_dir(folder);
-        command.args(drawing.encoder);
-        Ok(())
     }
 
     /// The run that writes everything to `path` and `beside`. `run` is the only
@@ -504,14 +514,20 @@ impl Making<'_> {
         let is_quicktime = matches!(format, VideoFormat::Mp4 | VideoFormat::Mov);
         let picture = &source.picture;
 
+        let drawing = match streams.picture {
+            Picture::Encoded(encoding) if prepared.pictures.is_none() => {
+                Some(self.drawing(&self.attempt(encoding), run)?)
+            }
+            Picture::Encoded(_) | Picture::Kept => None,
+        };
         let mut writer = Writer::new()?;
-        if piece.is_some() {
+        match (piece, &drawing, run) {
             // For its tags and attached files, which come first.
-            writer.open(&["-t", "1"], &source.path);
-        } else {
-            writer.open(&self.kept_options(), &source.path);
-        }
-        let picture_from = self.open_picture(&mut writer, prepared, run);
+            (Some(_), ..) => writer.open(&["-t", "1"], &source.path),
+            (None, Some(drawing), None) => self.open_source(&mut writer, drawing, None),
+            (None, ..) => writer.open(&self.kept_options(), &source.path),
+        };
+        let picture_from = self.open_picture(&mut writer, prepared, drawing.as_ref(), run);
         let sound_from = self.open_sound(&mut writer);
         let sounds: Vec<_> = prepared
             .sounds
@@ -548,7 +564,7 @@ impl Making<'_> {
             .args(["-map_chapters", &chapters_from.to_string()]);
 
         writer.write(picture_from, picture.index);
-        let hevc_name = self.write_picture(&mut writer, prepared, run)?;
+        let hevc_name = self.write_picture(&mut writer, prepared, drawing.as_ref())?;
         if let Some(name) = hevc_name.filter(|_| is_quicktime) {
             // Apple's programs and some televisions know no other name.
             writer.command.args(["-tag:v:0", name]);
@@ -642,18 +658,19 @@ impl Making<'_> {
         &self,
         writer: &mut Writer,
         prepared: &Prepared,
+        drawing: Option<&Drawing<'_>>,
         run: Option<Run<'_>>,
     ) -> (u32, u32) {
         let index = self.source.picture.index;
         let Some(pictures) = &prepared.pictures else {
-            let input = match (self.piece, run) {
-                (Some(piece), _) => {
+            let input = match (self.piece, drawing, run) {
+                (Some(piece), ..) => {
                     let mut options = self.kept_options();
                     options.extend(piece.of(0.0).input());
                     writer.open(&options, &self.source.path)
                 }
-                (None, Some(run)) => writer.open(&run.input(), &self.source.path),
-                (None, None) => 0,
+                (None, Some(drawing), Some(_)) => self.open_source(writer, drawing, run),
+                (None, ..) => 0,
             };
             return (input, index);
         };
@@ -689,7 +706,7 @@ impl Making<'_> {
         &self,
         writer: &mut Writer,
         prepared: &Prepared,
-        run: Option<Run<'_>>,
+        drawing: Option<&Drawing<'_>>,
     ) -> Result<Option<&'static str>> {
         let picture = &self.source.picture;
         let command = &mut writer.command;
@@ -717,10 +734,11 @@ impl Making<'_> {
                 })
             }
             Picture::Encoded(encoding) => {
-                if prepared.pictures.is_some() {
-                    command.args(["-c:v:0", "copy"]);
+                if let Some(drawing) = drawing {
+                    draw(command, drawing, prepared.path())?;
                 } else {
-                    self.draw(command, &Attempt::new(encoding), run, prepared.path())?;
+                    // The name of the encoder would be that of the source.
+                    command.args(["-c:v:0", "copy", "-metadata:s:v:0", "encoder="]);
                 }
                 self.mark(command, 'v', 0, picture.index);
                 (encoding.codec == PictureCodec::Hevc).then_some("hvc1")

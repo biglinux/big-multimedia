@@ -332,7 +332,7 @@ impl Making<'_> {
             (Way::Copies | Way::Several, Picture::Encoded(encoding)) => {
                 let attempt = Attempt {
                     begins_every: Some(self.begins_every(limit.bytes)),
-                    ..Attempt::new(self.for_several(limit, encoding)?)
+                    ..self.attempt(self.for_several(limit, encoding)?)
                 };
                 let encoded = part(&span, 0.9);
                 let pictures = self.pictures(&attempt, &self.runs(), prepared.path(), &encoded)?;
@@ -374,7 +374,7 @@ impl Making<'_> {
         prepared: &mut Prepared,
         mut span: Range<f64>,
     ) -> Result<Option<Written>> {
-        let mut attempt = Attempt::counting(encoding);
+        let mut attempt = self.attempt(encoding).counting();
         let is_likely = self.source.identity.size() <= limit.bytes;
         if !is_likely && self.seconds() >= LONG {
             let bytes = self.sampled(&encoding, prepared.path(), &mut span)?;
@@ -429,7 +429,7 @@ impl Making<'_> {
         fitting: Fitting,
         prepared: &Prepared,
         span: &mut Range<f64>,
-    ) -> Result<Option<Attempt>> {
+    ) -> Result<Option<Attempt<'_>>> {
         let seconds = self.seconds();
         if room <= 0.0 || seconds <= 0.0 || encoding.codec == PictureCodec::ProRes {
             // ProRes has no bitrate to choose.
@@ -452,7 +452,7 @@ impl Making<'_> {
         }
         Ok(Some(Attempt {
             bitrate: Some(room * CLOSE * 8.0 / seconds),
-            ..Attempt::new(PictureEncoding { fit, ..encoding })
+            ..self.attempt(PictureEncoding { fit, ..encoding })
         }))
     }
 
@@ -478,7 +478,7 @@ impl Making<'_> {
         let runs = runs(&samples, self.entry.look.is_steady);
         let runs: Vec<_> = runs.into_iter().map(Some).collect();
         let sampling = part(span, 0.1);
-        let pictures = self.pictures(&Attempt::new(*encoding), &runs, folder, &sampling)?;
+        let pictures = self.pictures(&self.attempt(*encoding), &runs, folder, &sampling)?;
         span.start = sampling.end;
         Ok(pictures.bytes as f64 / super::parts::seconds(&samples) * seconds)
     }

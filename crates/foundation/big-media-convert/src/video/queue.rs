@@ -9,11 +9,13 @@ use std::path::{Path, PathBuf};
 use big_media_data::i18n::i18n;
 use big_media_engines::media_files::extension;
 
+use super::card::Card;
 use super::command::{Making, Written};
 use super::parts::placed;
+use super::picture::is_tone_mapped;
 use super::source::{SubtitleTrack, VideoSource};
 use super::streams::Streams;
-use super::{Loss, VideoEntry, VideoJob, VideoOutput};
+use super::{Loss, Picture, VideoEntry, VideoJob, VideoOutput};
 use crate::batch::{Original, Progress};
 use crate::error::{Error, Result};
 use crate::filters::invalid;
@@ -33,8 +35,21 @@ pub struct ConvertedVideo {
     pub losses: BTreeSet<Loss>,
     /// All of the source was read.
     pub is_complete: bool,
+    /// What encoded the picture; `None` where it was copied.
+    pub encoded_by: Option<EncodedBy>,
     /// What became of the source, when the job asked to remove it.
     pub original: Option<Original>,
+}
+
+/// What encoded a picture.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EncodedBy {
+    /// The video card.
+    Card,
+    /// The processor, as asked or because no card can.
+    Processor,
+    /// The processor, after the video card failed so.
+    ProcessorInstead(Error),
 }
 
 /// Convert every video of `job` and give each one's outcome, in order. A
@@ -46,6 +61,13 @@ pub fn convert_videos(
     report: &dyn Fn(Progress),
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
+    let card = match job.output.picture {
+        // Once cancelled, no video begins.
+        Picture::Encoded(encoding) => {
+            Card::choose(&job.output.encoder, encoding.codec, cancel).unwrap_or_default()
+        }
+        Picture::Kept => None,
+    };
     let (mut outcomes, reads): (Vec<_>, Vec<_>) = job
         .entries
         .iter()
@@ -57,7 +79,7 @@ pub fn convert_videos(
                     fraction,
                 });
             };
-            match convert(job, entry, cancel, &report) {
+            match convert(job, entry, card.as_ref(), cancel, &report) {
                 Ok((converted, read)) => (Ok(converted), Some(read)),
                 Err(error) => (Err(error), None),
             }
@@ -79,6 +101,7 @@ pub fn convert_videos(
 fn convert(
     job: &VideoJob,
     entry: &VideoEntry,
+    card: Option<&Card>,
     cancel: &Cancel,
     report: &dyn Fn(f64),
 ) -> Result<(ConvertedVideo, Read)> {
@@ -89,61 +112,45 @@ fn convert(
     if job.output.limit.is_some() {
         source.measure(cancel)?;
     }
-    let chain = job.chain()?;
     let parts = placed(&source, &entry.cuts, job.cuts)?;
-    let wanted = wanted_path(entry, &job.output)?;
-    let files: Vec<(&[Cut], PathBuf)> = if job.cuts.used_for == CutUse::Separate && parts.len() > 1
-    {
-        let file = |(number, part)| {
-            let wanted = with_addition(&wanted, &format!("_segment{}", number + 1));
-            (std::slice::from_ref(part), wanted)
-        };
-        parts.iter().enumerate().map(file).collect()
-    } else {
-        vec![(&parts, wanted)]
+    let furthest = Cell::new(0.0);
+    let report = |fraction: f64| {
+        // What was made for nothing does not take it back.
+        furthest.set(fraction.max(furthest.get()));
+        report(furthest.get());
     };
-    let mut written = Vec::with_capacity(files.len());
-    let mut losses = BTreeSet::new();
-    let count = files.len() as f64;
-    for (number, (parts, wanted)) in files.into_iter().enumerate() {
-        let furthest = Cell::new(0.0);
-        let making = |streams: &Streams<'_>, way| {
-            Making {
-                source: &source,
-                entry,
-                job,
-                parts,
-                piece: None,
-                chain: &chain,
-                streams,
-                wanted: &wanted,
-                cancel,
-                report: &|fraction| {
-                    // What was made for nothing does not take it back.
-                    furthest.set(fraction.max(furthest.get()));
-                    report((number as f64 + furthest.get()) / count);
-                },
+    let ways = match (card, job.output.picture) {
+        (Some(card), Picture::Encoded(encoding)) => {
+            let range = source.picture.range(entry.brightness);
+            let needs_tone_map = is_tone_mapped(range, encoding.codec);
+            // Else the original could leave for a file that lost part of it.
+            let tells_damage = job.originals != Originals::Keep;
+            card.ways(&source, needs_tone_map, tells_damage, cancel)?
+        }
+        _ => Vec::new(),
+    };
+    let mut ways = ways.into_iter();
+    let mut encoded_by = EncodedBy::Processor;
+    let made = loop {
+        let card = ways.next();
+        match make(job, entry, &source, &parts, card.as_ref(), cancel, &report) {
+            Err(error) if card.is_some() && !is_lasting(&error) => {
+                log::warn!("the video card failed: {error:?}");
+                encoded_by = EncodedBy::ProcessorInstead(error);
             }
-            .run(way)
-        };
-        let mut is_made = false;
-        for way in source.ways(entry, job) {
-            let streams = source.streams(entry, job, parts, way)?;
-            let Some(files) = making(&streams, way)? else {
-                continue;
-            };
-            let ends = subtitle_ends(&streams.beside);
-            written.extend(files.into_iter().map(|file| (file, ends.clone())));
-            losses.extend(streams.losses);
-            is_made = true;
-            break;
+            made => {
+                if card.is_some() {
+                    encoded_by = EncodedBy::Card;
+                }
+                break made?;
+            }
         }
-        if !is_made {
-            return Err(Error::new(i18n(
-                "This video does not fit in the size chosen. Choose a larger size, or let it become several files.",
-            )));
-        }
-    }
+    };
+    let Made {
+        written,
+        losses,
+        is_encoded,
+    } = made;
     if Identity::of(&entry.path).ok() != Some(source.identity) {
         return Err(Error::new(i18n(
             "The source changed during conversion. No output was published; add the file again.",
@@ -178,9 +185,99 @@ fn convert(
         outputs,
         losses,
         is_complete,
+        encoded_by: is_encoded.then_some(encoded_by),
         original: None,
     };
     Ok((converted, read))
+}
+
+/// The files made of a video, before they have their names.
+struct Made {
+    /// Each with the ends of the names of its subtitles.
+    written: Vec<(Written, Vec<OsString>)>,
+    losses: BTreeSet<Loss>,
+    is_encoded: bool,
+}
+
+/// Whether `error` would be the same without the card.
+fn is_lasting(error: &Error) -> bool {
+    let Error::Failed { details, .. } = error else {
+        return true;
+    };
+    let details = details.to_lowercase();
+    ["no space left", "disk quota", "input/output error"]
+        .iter()
+        .any(|reason| details.contains(reason))
+}
+
+/// Make the files `parts` of `source` become, encoded on `card` or else on the
+/// processor.
+fn make(
+    job: &VideoJob,
+    entry: &VideoEntry,
+    source: &VideoSource,
+    parts: &[Cut],
+    card: Option<&Card>,
+    cancel: &Cancel,
+    report: &dyn Fn(f64),
+) -> Result<Made> {
+    let chain = job.chain()?;
+    let wanted = wanted_path(entry, &job.output)?;
+    let files: Vec<(&[Cut], PathBuf)> = if job.cuts.used_for == CutUse::Separate && parts.len() > 1
+    {
+        let file = |(number, part)| {
+            let wanted = with_addition(&wanted, &format!("_segment{}", number + 1));
+            (std::slice::from_ref(part), wanted)
+        };
+        parts.iter().enumerate().map(file).collect()
+    } else {
+        vec![(parts, wanted)]
+    };
+    let mut written = Vec::with_capacity(files.len());
+    let mut losses = BTreeSet::new();
+    let mut is_encoded = false;
+    let count = files.len() as f64;
+    for (number, (parts, wanted)) in files.into_iter().enumerate() {
+        let making = |streams: &Streams<'_>, way| {
+            Making {
+                source,
+                entry,
+                job,
+                parts,
+                piece: None,
+                chain: &chain,
+                streams,
+                wanted: &wanted,
+                card,
+                cancel,
+                report: &|fraction| report((number as f64 + fraction) / count),
+            }
+            .run(way)
+        };
+        let mut is_made = false;
+        for way in source.ways(entry, job) {
+            let streams = source.streams(entry, job, parts, way)?;
+            let Some(files) = making(&streams, way)? else {
+                continue;
+            };
+            let ends = subtitle_ends(&streams.beside);
+            written.extend(files.into_iter().map(|file| (file, ends.clone())));
+            losses.extend(streams.losses);
+            is_encoded |= streams.picture != Picture::Kept;
+            is_made = true;
+            break;
+        }
+        if !is_made {
+            return Err(Error::new(i18n(
+                "This video does not fit in the size chosen. Choose a larger size, or let it become several files.",
+            )));
+        }
+    }
+    Ok(Made {
+        written,
+        losses,
+        is_encoded,
+    })
 }
 
 /// Give the files of `written` their names, all or none. With each go the ends

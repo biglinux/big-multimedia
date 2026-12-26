@@ -1,10 +1,11 @@
-//! Whole videos converted: the picture encoded by the processor or copied, and
+//! Whole videos converted: the picture encoded or copied, and
 //! everything else in the file kept wherever the new one has a place for it.
 //!
 //! [`VideoSource::losses`] tells what a conversion would leave behind before it
 //! runs, and an original never leaves for a file that lost something nobody
 //! accepted.
 
+mod card;
 mod command;
 mod limit;
 mod look;
@@ -19,7 +20,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 pub use look::{Look, PictureEffect};
-pub use queue::{ConvertedVideo, convert_videos};
+pub use queue::{ConvertedVideo, EncodedBy, convert_videos};
 pub use source::VideoSource;
 
 use crate::error::Result;
@@ -142,6 +143,8 @@ pub struct VideoOutput {
     pub format: VideoFormat,
     /// The picture in it.
     pub picture: Picture,
+    /// What encodes it.
+    pub encoder: Encoder,
     /// Its sound tracks.
     pub sound: Sound,
     /// Its subtitles.
@@ -185,6 +188,17 @@ pub enum VideoFormat {
     Mkv,
     /// For the web.
     Webm,
+}
+
+/// What encodes the picture.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Encoder {
+    /// The video card that does it best, or the processor where none can.
+    Automatic,
+    /// The processor. It takes longer and more power, for a smaller file.
+    Processor,
+    /// The video card at this render node, such as `/dev/dri/renderD128`.
+    Card(PathBuf),
 }
 
 /// What becomes of the picture.
