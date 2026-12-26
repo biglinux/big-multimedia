@@ -35,8 +35,9 @@ process. It uses no GTK.
 - `originals`: when a source may go.
 - `video`: whole videos. `source` reads what one holds, `streams` chooses what
   goes into the new file and what is lost, `parts` places the marked parts,
-  `picture` has the filters and the encoders, `sound` writes the sounds that
-  change, `command` has the FFmpeg runs and the check, `queue` one after another.
+  `look` has the effects, light and colors, `picture` the order of the filters
+  and the encoders, `sound` writes the sounds that change, `command` has the
+  FFmpeg runs and the check, `queue` one after another.
 - `video_cut`: parts of a video saved without encoding all of it again.
 - `peaks`: how loud a sound is all along it, to draw it.
 - `pauses`: where a recording has speech.

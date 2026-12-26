@@ -259,6 +259,13 @@ impl PictureTrack {
                 .any(|kind| pixels.contains(kind))
     }
 
+    /// Whether it has more than 256 levels of each color.
+    pub(super) fn is_deep(&self) -> bool {
+        ["p10", "p12", "p14", "p16", "p010", "p016", "p210", "p216"]
+            .iter()
+            .any(|depth| self.pixels.contains(depth))
+    }
+
     pub(super) fn has_transparency(&self) -> bool {
         let pixels = self.pixels.as_str();
         self.has_other_transparency

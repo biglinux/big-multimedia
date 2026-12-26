@@ -6,6 +6,7 @@
 //! accepted.
 
 mod command;
+mod look;
 mod parts;
 mod picture;
 mod queue;
@@ -16,6 +17,7 @@ mod streams;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+pub use look::{Look, PictureEffect};
 pub use queue::{ConvertedVideo, convert_videos};
 pub use source::VideoSource;
 
@@ -68,6 +70,8 @@ pub struct VideoEntry {
     pub is_mirrored: bool,
     /// The brightness scale the picture was made in.
     pub brightness: Brightness,
+    /// Its effects, light and colors.
+    pub look: Look,
     /// Marked parts, in the order they were marked. Empty converts all of it.
     pub cuts: Vec<Cut>,
 }
@@ -82,6 +86,7 @@ impl VideoEntry {
             turn: Turn::None,
             is_mirrored: false,
             brightness: Brightness::AsWritten,
+            look: Look::NONE,
             cuts: Vec::new(),
         }
     }
@@ -297,6 +302,8 @@ pub enum Loss {
     SceneBrightness,
     /// What shows through the picture.
     Transparency,
+    /// Levels of each color past 256, which an effect does not know.
+    FineShades,
     /// Pictures after the first, and tracks FFmpeg cannot read.
     OtherTracks,
     /// All of the sound, which the job leaves out.

@@ -34,6 +34,8 @@ const PART_MISSING: f64 = 0.02;
 /// the picture, except to clean it.
 const SOUND_TAKES: f64 = 0.05;
 const CLEANING_TAKES: f64 = 0.3;
+/// Part of the time of a picture that watching how it moves takes.
+const WATCHING_TAKES: f64 = 0.2;
 
 /// One file on its way.
 pub(super) struct Making<'a> {
@@ -141,7 +143,12 @@ impl Making<'_> {
             .write(folder.path())?;
         }
 
-        let runs = runs(self.parts);
+        if let Some(name) = self.entry.look.table_name()
+            && let Some(table) = &self.entry.look.table
+        {
+            std::fs::copy(table, folder.path().join(name))?;
+        }
+        let runs = runs(self.parts, self.entry.look.is_steady);
         let mut pictures = None;
         if let (Picture::Encoded(encoding), [_, _, ..]) = (&self.job.output.picture, &*runs) {
             let after = 0.98;
@@ -149,6 +156,10 @@ impl Making<'_> {
             pictures = Some(list);
             is_complete &= was_read;
             done = after;
+        } else if let Picture::Encoded(encoding) = &self.job.output.picture {
+            let span = done..1.0;
+            let run = runs.first().copied();
+            done = self.watch(encoding, run, folder.path(), &span)?;
         }
         let chapters = if self.is_cut() {
             let path = folder.path().join("chapters.txt");
@@ -220,6 +231,8 @@ impl Making<'_> {
         let mut before = span.start;
         for (number, run) in runs.iter().enumerate() {
             let name = format!("picture-{number}.{muxer}");
+            let after = before + run.seconds() * share;
+            before = self.watch(encoding, Some(*run), folder, &(before..after))?;
             let mut writer = Writer::new()?;
             writer.open(
                 &run.input().each_ref().map(String::as_str),
@@ -232,7 +245,6 @@ impl Making<'_> {
                 .args(["-map_metadata", "-1", "-map_chapters", "-1", "-f", muxer])
                 .args(PROGRESS)
                 .arg(folder.join(&name));
-            let after = before + run.seconds() * share;
             let printed = self.encode(writer.command, run.seconds(), before..after)?;
             is_complete &= !printed.has_errors;
             before = after;
@@ -282,8 +294,46 @@ impl Making<'_> {
         Some((self.source.picture.rotation + more).rem_euclid(360))
     }
 
+    /// Watch how the picture moves, where it has to be steady, for the run that
+    /// encodes `parts` in `folder` afterwards. The fraction done goes through a
+    /// part of `span`. Returns its end.
+    fn watch(
+        &self,
+        encoding: &PictureEncoding,
+        parts: Option<Run<'_>>,
+        folder: &Path,
+        span: &std::ops::Range<f64>,
+    ) -> Result<f64> {
+        let drawing = Drawing::new(&self.source.picture, self.entry, encoding, parts)?;
+        let Some(filters) = drawing.watching else {
+            return Ok(span.start);
+        };
+        let input = parts.map(Run::input);
+        let input = input
+            .as_ref()
+            .map(|input| input.each_ref().map(String::as_str));
+        let mut writer = Writer::new()?;
+        writer.open(input.as_ref().map_or(&[], |input| input), &self.source.path);
+        let mut command = writer.command;
+        command.args(["-map", &format!("0:{}", self.source.picture.index)]);
+        read_option(
+            &mut command,
+            "filter:v",
+            &folder.join("watching.filters"),
+            &filters,
+        )?;
+        command
+            .current_dir(folder)
+            .args(PROGRESS)
+            .args(["-f", "null", "-"]);
+        let end = span.start + (span.end - span.start) * WATCHING_TAKES;
+        let seconds = parts.map_or_else(|| self.seconds(), Run::seconds);
+        self.encode(command, seconds, span.start..end)?;
+        Ok(end)
+    }
+
     /// The options that encode the first picture of an output. The filters go
-    /// through a file in `folder`.
+    /// through a file in `folder`, where they find other files.
     fn draw(
         &self,
         command: &mut Command,
@@ -296,6 +346,7 @@ impl Making<'_> {
         command.env("SVT_LOG", "1");
         let path = folder.join("picture.filters");
         read_option(command, "filter:v:0", &path, &drawing.filters)?;
+        command.current_dir(folder);
         command.args(drawing.encoder);
         Ok(())
     }

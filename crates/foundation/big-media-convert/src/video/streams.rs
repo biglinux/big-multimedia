@@ -5,11 +5,11 @@ use std::collections::BTreeSet;
 use big_media_data::i18n::i18n;
 
 use super::parts::{is_in_order, placed};
-use super::picture::is_tone_mapped;
+use super::picture::{is_deep, is_tone_mapped};
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::{
-    Loss, Picture, PictureCodec, Quality, Sound, SoundCodec, SoundEncoding, Subtitles, VideoEntry,
-    VideoFormat, VideoJob, VideoOutput,
+    Look, Loss, Picture, PictureCodec, Quality, Sound, SoundCodec, SoundEncoding, Subtitles,
+    VideoEntry, VideoFormat, VideoJob, VideoOutput,
 };
 use crate::error::{Error, Result};
 use crate::media::{AudioTrack, Cut};
@@ -287,7 +287,7 @@ impl VideoSource {
     fn picture_losses(&self, entry: &VideoEntry, output: &VideoOutput) -> Result<BTreeSet<Loss>> {
         let mut losses = BTreeSet::new();
         let Picture::Encoded(encoding) = output.picture else {
-            if entry.crop.is_some() || entry.is_mirrored {
+            if entry.crop.is_some() || entry.is_mirrored || entry.look != Look::NONE {
                 return Err(Error::new(i18n(
                     "A picture that stays as it is can only be turned. Choose a picture format to change it.",
                 )));
@@ -316,8 +316,12 @@ impl VideoSource {
         }
         let is_kept_transparent =
             encoding.codec == PictureCodec::ProRes && encoding.quality == Quality::Highest;
-        if self.picture.has_transparency() && !is_kept_transparent {
+        let is_changed = entry.look != Look::NONE;
+        if self.picture.has_transparency() && (is_changed || !is_kept_transparent) {
             losses.insert(Loss::Transparency);
+        }
+        if self.picture.is_deep() && entry.look.is_coarse() && is_deep(encoding.codec) {
+            losses.insert(Loss::FineShades);
         }
         Ok(losses)
     }

@@ -19,12 +19,26 @@ const FORGET_LIGHT_LEVELS: &str = "sidedata=mode=delete:type=MASTERING_DISPLAY_M
 
 /// Whether a picture in `range` has to become standard for `codec`.
 pub(super) fn is_tone_mapped(range: Range, codec: PictureCodec) -> bool {
-    range != Range::Standard && matches!(codec, PictureCodec::H264 | PictureCodec::Vp9)
+    range != Range::Standard && !is_deep(codec)
 }
+
+/// Whether `codec` is written with more than 256 levels of each color.
+pub(super) fn is_deep(codec: PictureCodec) -> bool {
+    match codec {
+        PictureCodec::H264 | PictureCodec::Vp9 => false,
+        PictureCodec::Hevc | PictureCodec::Av1 | PictureCodec::ProRes => true,
+    }
+}
+
+/// Where a run that only watches the camera move writes how it did, in the
+/// folder it runs in.
+const MOVES: &str = "moves.trf";
 
 /// How one picture is made: FFmpeg's filters and the encoder's options.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Drawing {
+    /// The filters of a run before, for a picture that has to be steady.
+    pub(super) watching: Option<String>,
     pub(super) filters: String,
     pub(super) encoder: Vec<String>,
 }
@@ -84,32 +98,61 @@ impl Drawing {
         parts: Option<Run<'_>>,
     ) -> Result<Self> {
         let shape = Shape::new(track, entry, encoding.fit)?;
-        let rate = track.mean_rate.or(track.marked_rate).unwrap_or(USUAL_RATE);
+        entry.look.check()?;
+        let own = track.mean_rate.or(track.marked_rate).unwrap_or(USUAL_RATE);
+        let rate = encoding.rate.unwrap_or(own);
+        // New frames come last.
+        let first = if rate.per_second() < own.per_second() {
+            rate
+        } else {
+            own
+        };
+        let (watching, filters) = filters(track, entry, encoding, parts, shape, first);
         Ok(Self {
-            filters: filters(track, entry, encoding, parts, shape).join(","),
-            encoder: encoder(encoding, shape.size(), encoding.rate.unwrap_or(rate)),
+            watching,
+            filters,
+            encoder: encoder(encoding, shape.size(), rate),
         })
     }
 }
 
-/// Fewer frames and fewer pixels come first, so that every filter after them
-/// has less to do.
+/// The filters of the run that only watches, if there is one, and those that
+/// make the picture. Fewer frames and fewer pixels come first, so that every
+/// filter after them has less to do. `rate` is that of the frames they get.
 fn filters(
     track: &PictureTrack,
     entry: &VideoEntry,
     encoding: &PictureEncoding,
     parts: Option<Run<'_>>,
     shape: Shape,
-) -> Vec<String> {
+    rate: FrameRate,
+) -> (Option<String>, String) {
+    let look = &entry.look;
+    // The parts of a picture to steady are made one by one: no frame of one
+    // reaches the next.
+    let has_memory = look.has_memory() && !look.is_steady;
+    let mut watching = None;
+    let pixels = pixels(encoding);
     let mut filters = Vec::new();
     if track.is_interlaced {
         filters.push("bwdif=mode=send_frame:deint=interlaced".to_owned());
+    }
+    if has_memory {
+        // Else a frame would remember what the cut took out before it.
+        filters.extend(look.effects());
     }
     filters.extend(parts.map(|parts| parts.filters(track)));
     let (fewer, more) = encoding
         .rate
         .map_or((None, None), |wanted| rate_filters(track, wanted));
     filters.extend(fewer);
+    if !has_memory && !look.effects.is_empty() {
+        if look.is_steady {
+            watching = Some(watched(&filters));
+            filters.push(steadied(rate, pixels));
+        }
+        filters.extend(look.effects());
+    }
     let Crop {
         left,
         top,
@@ -121,35 +164,72 @@ fn filters(
     }
 
     let range = track.range(entry.brightness);
-    let size = shape
+    let mut size = shape
         .resized
         .map(|(width, height)| format!("w={width}:h={height}"));
-    if range == Range::Standard {
-        filters.extend(standard_colors(track));
-        filters.extend(size.map(|size| format!("scale={size}")));
-        if track.is_rgb() {
-            filters.push("scale=out_color_matrix=bt709:out_range=tv".to_owned());
-        }
+    let colors = look.colors(match pixels {
+        "yuv420p" => "yuv420p10le",
+        "yuva444p10le" => "yuv444p10le",
+        deep => deep,
+    });
+    let is_tone_mapped = is_tone_mapped(range, encoding.codec);
+    filters.extend(if range == Range::Standard {
+        standard_colors(track)
     } else {
-        filters.push(high_colors(track, range));
-        if is_tone_mapped(range, encoding.codec) {
-            let size = size.map_or_else(String::new, |size| size + ":");
-            filters.push(format!(
-                "zscale={size}t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,\
-                 tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,\
-                 {FORGET_LIGHT_LEVELS}"
-            ));
-        } else {
-            filters.extend(size.map(|size| format!("scale={size}")));
-        }
+        Some(high_colors(track, range))
+    });
+    let is_changed = !colors.is_empty() || look.is_steady;
+    if !is_tone_mapped || is_changed {
+        filters.extend(size.take().map(|size| format!("scale={size}")));
+    }
+    if range == Range::Standard && track.is_rgb() {
+        filters.push("scale=out_color_matrix=bt709:out_range=tv".to_owned());
+    }
+    let is_watched_small = look.is_steady && watching.is_none();
+    if is_watched_small {
+        watching = Some(watched(&filters));
+    }
+    filters.extend(colors);
+    if is_tone_mapped {
+        let size = size.map_or_else(String::new, |size| size + ":");
+        filters.push(format!(
+            "zscale={size}t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,\
+             tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,\
+             {FORGET_LIGHT_LEVELS}"
+        ));
+    }
+    if is_watched_small {
+        filters.push(steadied(rate, pixels));
     }
     if shape.resized.is_some() {
         filters.push("setsar=1".to_owned());
     }
     filters.extend(turned(entry.turn, entry.is_mirrored).map(str::to_owned));
     filters.extend(more);
-    filters.push(format!("format={}", pixels(encoding)));
-    filters
+    filters.push(format!("format={pixels}"));
+    (watching, filters.join(","))
+}
+
+/// The run that writes to [`MOVES`] how what leaves `filters` moves.
+fn watched(filters: &[String]) -> String {
+    let detect = format!("vidstabdetect=result={MOVES}:shakiness=6");
+    [filters, &[detect]].concat().join(",")
+}
+
+/// Moves each frame against what [`watched`] wrote, over half a second to each
+/// side. That blurs a little, so some of the edges are given back.
+fn steadied(rate: FrameRate, pixels: &str) -> String {
+    // It takes no more than 8 bits, and would choose by itself.
+    let shallow = match pixels {
+        "yuv422p10le" => "yuv422p",
+        "yuva444p10le" => "yuv444p",
+        _ => "yuv420p",
+    };
+    let smoothing = (rate.per_second() / 2.0).round().max(1.0);
+    format!(
+        "format={shallow},vidstabtransform=input={MOVES}:smoothing={smoothing},\
+         unsharp=5:5:0.8:5:5:0"
+    )
 }
 
 /// What brings the frames of `track` to `wanted`: a filter for the start that

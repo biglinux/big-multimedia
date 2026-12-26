@@ -96,10 +96,10 @@ pub(super) fn seconds(parts: &[Cut]) -> f64 {
     parts.iter().map(|part| part.seconds()).sum()
 }
 
-/// `parts` in groups that one decoder reads through.
-pub(super) fn runs(parts: &[Cut]) -> Vec<Run<'_>> {
+/// `parts` in groups that one decoder reads through, or each alone.
+pub(super) fn runs(parts: &[Cut], are_apart: bool) -> Vec<Run<'_>> {
     let are_near = |one: &Cut, next: &Cut| {
-        one.stop <= next.start && next.start - one.stop <= SECONDS_PER_OPENING
+        !are_apart && one.stop <= next.start && next.start - one.stop <= SECONDS_PER_OPENING
     };
     parts.chunk_by(are_near).map(Run).collect()
 }
@@ -259,8 +259,9 @@ mod tests {
             (3.0, 4.0),
             (3.5, 5.0),
         ]);
-        let lengths: Vec<_> = runs(&parts).iter().map(|run| run.0.len()).collect();
+        let lengths: Vec<_> = runs(&parts, false).iter().map(|run| run.0.len()).collect();
         assert_eq!(lengths, [2, 1, 1, 1]);
+        assert_eq!(runs(&parts, true).len(), parts.len());
         assert!(is_in_order(&parts[..3]) && !is_in_order(&parts[3..]));
     }
 

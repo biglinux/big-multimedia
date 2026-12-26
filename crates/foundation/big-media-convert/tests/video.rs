@@ -11,9 +11,9 @@ use std::process::Command;
 
 use big_media_convert::{
     Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, Error,
-    FrameRate, Loss, Originals, Picture, PictureCodec, PictureEncoding, Quality, Sound, SoundCodec,
-    SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput,
-    VideoSource, convert_videos,
+    FrameRate, Look, Loss, Originals, Picture, PictureCodec, PictureEffect, PictureEncoding,
+    Quality, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat,
+    VideoJob, VideoOutput, VideoSource, convert_videos,
 };
 use serde_json::Value;
 
@@ -78,9 +78,9 @@ fn quarters(
     path
 }
 
-/// The colors seen in the four quarters of the first picture of the file at
-/// `path`, left to right and top to bottom, and its size.
-fn seen(path: &Path) -> (String, (usize, usize)) {
+/// Red, green and blue in the middle of the four quarters of the first picture
+/// of the file at `path`, left to right and top to bottom, and its size.
+fn middles(path: &Path) -> ([[u8; 3]; 4], (usize, usize)) {
     let output = Command::new("ffmpeg")
         .args(["-v", "error", "-nostdin", "-i"])
         .arg(path)
@@ -97,13 +97,21 @@ fn seen(path: &Path) -> (String, (usize, usize)) {
     let pixels = parts.nth(1).unwrap();
     let color = |(right, down): (usize, usize)| {
         let at = (height * (1 + 2 * down) / 4 * width + width * (1 + 2 * right) / 4) * 3;
-        let pixel = &pixels[at..at + 3];
+        pixels[at..at + 3].try_into().unwrap()
+    };
+    let places = [(0, 0), (1, 0), (0, 1), (1, 1)];
+    (places.map(color), (width, height))
+}
+
+/// The names in [`COLORS`] of what [`middles`] finds.
+fn seen(path: &Path) -> (String, (usize, usize)) {
+    let (middles, size) = middles(path);
+    let name = |pixel: [u8; 3]| {
         let is_near = |color: &[u8; 3]| pixel.iter().zip(color).all(|(a, b)| a.abs_diff(*b) < 12);
         let known = COLORS.iter().find(|(_, color)| is_near(color));
         known.unwrap_or_else(|| panic!("{pixel:?}")).0
     };
-    let places = [(0, 0), (1, 0), (0, 1), (1, 1)];
-    (places.map(color).iter().collect(), (width, height))
+    (middles.map(name).iter().collect(), size)
 }
 
 fn encoded(codec: PictureCodec) -> PictureEncoding {
@@ -1048,4 +1056,316 @@ fn a_cut_that_cannot_be_made_is_refused() {
         job.cuts.used_for = used_for;
         assert!(refusal(&job).contains(because), "{because}");
     }
+}
+
+/// What mpv shows of `color` with `look`, by its documentation: contrast and
+/// saturation multiply, brightness is added, the hue turns the colors and the
+/// gamma bends each channel. `light` is that of the temperature of `look`, and
+/// `is_negative` whether its table turns the colors round.
+fn expected_color(look: &Look, light: [f64; 3], is_negative: bool, color: [u8; 3]) -> [f64; 3] {
+    let part = |level: i8| f64::from(level) / 100.0;
+    let mut color = color.map(|level| f64::from(level) / 255.0);
+    for (level, light) in color.iter_mut().zip(light) {
+        *level *= light;
+        if is_negative {
+            *level = 1.0 - *level;
+        }
+    }
+    let [red, green, blue] = color;
+    // BT.601, as pictures this small have it.
+    let bright = 0.299 * red + 0.587 * green + 0.114 * blue;
+    let (blueness, redness) = ((blue - bright) / 1.772, (red - bright) / 1.402);
+    let (sin, cos) = (part(look.hue) * std::f64::consts::PI).sin_cos();
+    let amount = 1.0 + part(look.saturation);
+    let blueness_turned = amount * (cos * blueness + sin * redness);
+    let redness_turned = amount * (cos * redness - sin * blueness);
+    [
+        bright + 1.402 * redness_turned,
+        bright - (0.299 * 1.402 * redness_turned + 0.114 * 1.772 * blueness_turned) / 0.587,
+        bright + 1.772 * blueness_turned,
+    ]
+    .map(|level| {
+        let level = level * (1.0 + part(look.contrast)) + part(look.brightness);
+        level.clamp(0.0, 1.0).powf(8_f64.powf(-part(look.gamma))) * 255.0
+    })
+}
+
+#[test]
+fn light_and_colors_change_as_the_player_shows() {
+    let folder = tempfile::tempdir().unwrap();
+    // FFmpeg would take these letters for its own.
+    let table = folder.path().join("it's a, [table]:1.CUBE");
+    let corner = |number: u32| [0, 1, 2].map(|bit| (1 - (number >> bit & 1)).to_string());
+    let corners: Vec<_> = (0..8).map(|number| corner(number).join(" ")).collect();
+    std::fs::write(&table, format!("LUT_3D_SIZE 2\n{}\n", corners.join("\n"))).unwrap();
+    let full = ["-c:v", "mjpeg", "-q:v", "1", "-pix_fmt", "yuvj420p"];
+    let size = (160, 120);
+    let television = quarters(folder.path(), "tv.mkv", size, 0.08, &H264);
+    let computer = quarters(folder.path(), "full.mov", size, 0.08, &full);
+    // As FFmpeg's `colortemperature` colors a white picture.
+    let (white, warm) = ([1.0; 3], [1.0, 0.694_90, 0.431_04]);
+    let cold = [0.791_00, 0.855_18, 1.0];
+    let none = || Look::NONE;
+    for (look, light) in [
+        (
+            Look {
+                contrast: 20,
+                brightness: -10,
+                ..none()
+            },
+            white,
+        ),
+        (
+            Look {
+                gamma: 30,
+                contrast: 10,
+                ..none()
+            },
+            white,
+        ),
+        (
+            Look {
+                saturation: -60,
+                hue: 25,
+                brightness: 8,
+                ..none()
+            },
+            white,
+        ),
+        (
+            Look {
+                saturation: 30,
+                hue: -50,
+                gamma: -20,
+                ..none()
+            },
+            white,
+        ),
+        (
+            Look {
+                temperature: Some(3000.0),
+                ..none()
+            },
+            warm,
+        ),
+        (
+            Look {
+                temperature: Some(10_000.0),
+                contrast: -20,
+                gamma: 15,
+                ..none()
+            },
+            cold,
+        ),
+        (
+            Look {
+                temperature: Some(3000.0),
+                saturation: -50,
+                gamma: 20,
+                ..none()
+            },
+            warm,
+        ),
+        (
+            Look {
+                table: Some(table.clone()),
+                ..none()
+            },
+            white,
+        ),
+        (
+            Look {
+                temperature: Some(3000.0),
+                table: Some(table),
+                brightness: 5,
+                ..none()
+            },
+            warm,
+        ),
+    ] {
+        for (path, codec) in [
+            (&television, PictureCodec::H264),
+            (&computer, PictureCodec::H264),
+            (&television, PictureCodec::Hevc),
+        ] {
+            let mut job = job(path, VideoFormat::Mkv, Picture::Encoded(encoded(codec)));
+            job.entries[0].look = look.clone();
+            let found = middles(&output(&job)).0;
+            for (found, (_, color)) in found.iter().zip(COLORS) {
+                let wanted = expected_color(&look, light, look.table.is_some(), color);
+                let is_near = found
+                    .iter()
+                    .zip(wanted)
+                    .all(|(found, wanted)| (f64::from(*found) - wanted).abs() < 5.0);
+                assert!(is_near, "{found:?} {wanted:?} {color:?} {codec:?} {look:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn every_effect_runs_on_deep_and_cropped_pictures() {
+    let folder = tempfile::tempdir().unwrap();
+    let options = ["-c:v", "libx264", "-pix_fmt", "yuv420p10le"];
+    let path = quarters(folder.path(), "clip.mkv", (160, 120), 0.2, &options);
+    let hevc = Picture::Encoded(encoded(PictureCodec::Hevc));
+    let mut job = job(&path, VideoFormat::Mkv, hevc);
+    job.entries[0].look.effects = vec![PictureEffect::Negative];
+    let found = middles(&output(&job)).0;
+    let brightest = |color: &[u8; 3]| (0..3).max_by_key(|&channel| color[channel]);
+    let darkest = |color: &[u8; 3]| (0..3).min_by_key(|&channel| color[channel]);
+    for (found, (name, color)) in found.iter().zip(COLORS).take(3) {
+        assert_eq!(darkest(found), brightest(&color), "{name} {found:?}");
+    }
+    job.entries[0].look.effects = vec![
+        PictureEffect::SmoothGradients,
+        PictureEffect::Monochrome,
+        PictureEffect::Vignette,
+        PictureEffect::Vintage,
+        PictureEffect::CrossProcess,
+        PictureEffect::Mosaic(4),
+        PictureEffect::Blur(1.5),
+        PictureEffect::MotionTrail(0.85),
+        PictureEffect::ReduceGrain(2.5),
+        PictureEffect::Sharpness(35.0),
+    ];
+    job.entries[0].crop = Some(Crop {
+        left: 40,
+        top: 20,
+        width: 80,
+        height: 60,
+    });
+    let converted = converted(&job);
+    assert!(converted.is_complete);
+    assert_eq!(converted.losses, BTreeSet::from([Loss::FineShades]));
+    assert_eq!(middles(&converted.outputs[0]).1, (80, 60));
+}
+
+/// The mean light of each frame of the file at `path` once it goes through
+/// `filters`.
+fn lights(path: &Path, filters: &str) -> Vec<u8> {
+    let output = Command::new("ffmpeg")
+        .args(["-v", "error", "-nostdin", "-i"])
+        .arg(path)
+        .args(["-map", "0:v:0", "-fps_mode", "passthrough", "-vf"])
+        .arg(format!("{filters}scale=1:1:flags=area,format=gray"))
+        .args(["-f", "rawvideo", "-"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    output.stdout
+}
+
+#[test]
+fn a_trail_does_not_cross_a_cut() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("flash.mkv");
+    let flash = "color=white:s=64x64:r=25:d=0.4[on];color=black:s=64x64:r=25:d=1.2[off];\
+                 [on][off]concat";
+    ffmpeg(&[&["-f", "lavfi", "-i", flash][..], &H264].concat(), &path);
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let mut job = job(&path, VideoFormat::Mkv, h264);
+    job.entries[0].look.effects = vec![PictureEffect::MotionTrail(0.8)];
+    job.entries[0].cuts = vec![cut(0.0, 0.4), cut(1.2, 1.6)];
+    let lights = lights(&output(&job), "");
+    assert_eq!(lights.len(), 20);
+    // A trail of 20 frames keeps a hundredth; one frame, four fifths.
+    assert!(lights[9] > 230 && lights[10] < 24, "{lights:?}");
+}
+
+#[test]
+fn a_shaking_picture_becomes_steady() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("hand.mkv");
+    let shaking = "testsrc2=s=720x540:r=25:d=1,format=gray,format=yuv420p,trim=end_frame=1,\
+                   loop=74:1,setpts=N/25/TB,noise=alls=4:allf=t,\
+                   crop=640:480:'40+16*sin(n*1.9)':'30+12*sin(n*2.3)'";
+    let options = ["-c:v", "libx264", "-pix_fmt", "yuv420p10le"];
+    let arguments = ["-f", "lavfi", "-i", shaking];
+    ffmpeg(&[&arguments[..], &options].concat(), &path);
+    // How much a frame differs from the one before.
+    let shake = |path: &Path| {
+        let lights = lights(
+            path,
+            "scale=480:360,crop=400:280,tblend=all_mode=difference,",
+        );
+        let sum: u32 = lights.iter().copied().map(u32::from).sum();
+        f64::from(sum) / lights.len() as f64
+    };
+    for (cuts, effects, frames) in [
+        (vec![], vec![], 75),
+        (vec![], vec![PictureEffect::Sharpness(20.0)], 75),
+        (vec![cut(0.0, 1.0), cut(1.6, 2.6)], vec![], 50),
+    ] {
+        let encoding = PictureEncoding {
+            fit: Some((480, 360)),
+            ..encoded(PictureCodec::Hevc)
+        };
+        let mut job = job(&path, VideoFormat::Mkv, Picture::Encoded(encoding));
+        job.entries[0].cuts = cuts;
+        job.entries[0].look = Look {
+            is_steady: true,
+            effects,
+            ..Look::NONE
+        };
+        let converted = converted(&job);
+        assert_eq!(converted.losses, BTreeSet::from([Loss::FineShades]));
+        let steady = &converted.outputs[0];
+        assert_eq!(numbers(steady).len(), frames);
+        assert_eq!(names(folder.path()).len(), 2, "{:?}", names(folder.path()));
+        let (before, after) = (shake(&path), shake(steady));
+        assert!(after < before / 3.0, "{before} {after}");
+        std::fs::remove_file(steady).unwrap();
+    }
+}
+
+#[test]
+fn a_look_that_cannot_be_made_is_refused() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = quarters(folder.path(), "clip.mkv", (64, 64), 0.2, &H264);
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let bright = Look {
+        brightness: 20,
+        ..Look::NONE
+    };
+    let effect = |effect| Look {
+        effects: vec![effect],
+        ..Look::NONE
+    };
+    let torn = folder.path().join("torn.cube");
+    std::fs::write(&torn, "LUT_3D_SIZE 2\n0 0").unwrap();
+    for (picture, look, because) in [
+        (Picture::Kept, bright.clone(), "can only be turned"),
+        (
+            h264,
+            Look {
+                hue: 101,
+                ..bright.clone()
+            },
+            "invalid",
+        ),
+        (
+            h264,
+            Look {
+                temperature: Some(f64::NAN),
+                ..bright.clone()
+            },
+            "invalid",
+        ),
+        (h264, effect(PictureEffect::Blur(20.5)), "invalid"),
+        (h264, effect(PictureEffect::Mosaic(3)), "invalid"),
+        (
+            h264,
+            Look {
+                table: Some(torn),
+                ..bright
+            },
+            "could not be processed",
+        ),
+    ] {
+        let mut job = job(&path, VideoFormat::Mkv, picture);
+        job.entries[0].look = look;
+        assert!(refusal(&job).contains(because), "{because}");
+    }
+    assert_eq!(names(folder.path()), ["clip.mkv", "torn.cube"]);
 }
