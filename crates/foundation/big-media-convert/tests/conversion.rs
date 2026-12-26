@@ -19,17 +19,11 @@ use big_media_convert::{
 };
 use serde_json::Value;
 
-const RATE: usize = 48_000;
+mod tools;
 
-fn ffmpeg(arguments: &[&str], output: &Path) {
-    let status = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-y"])
-        .args(arguments)
-        .arg(output)
-        .status()
-        .unwrap();
-    assert!(status.success());
-}
+use tools::ffmpeg;
+
+const RATE: usize = 48_000;
 
 /// A stereo sound whose every moment differs, tagged, at `path`.
 fn sweep(path: &Path, seconds: f64) {
@@ -57,19 +51,7 @@ fn samples(path: &Path) -> Vec<i16> {
 }
 
 fn probe(path: &Path) -> Value {
-    let output = Command::new("ffprobe")
-        .args([
-            "-v",
-            "error",
-            "-show_format",
-            "-show_streams",
-            "-of",
-            "json",
-        ])
-        .arg(path)
-        .output()
-        .unwrap();
-    serde_json::from_slice(&output.stdout).unwrap()
+    tools::probe(path, &["-show_format", "-show_streams"])
 }
 
 fn sound(path: &Path) -> Value {

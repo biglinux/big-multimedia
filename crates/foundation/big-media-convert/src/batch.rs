@@ -88,7 +88,8 @@ pub fn run(
         .unzip();
     if job.originals != Originals::Keep && !cancel.is_cancelled() {
         let permanently = job.originals == Originals::Delete;
-        let originals = remove_originals(&job.entries, &reads, permanently, remove);
+        let sources: Vec<_> = job.entries.iter().map(|entry| &*entry.path).collect();
+        let originals = remove_originals(&sources, &reads, permanently, remove);
         for (outcome, original) in outcomes.iter_mut().zip(originals) {
             if let Ok(converted) = outcome {
                 converted.original = original;

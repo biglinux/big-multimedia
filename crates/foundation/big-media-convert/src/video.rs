@@ -1,0 +1,289 @@
+//! Whole videos converted: the picture encoded by the processor or copied, and
+//! everything else in the file kept wherever the new one has a place for it.
+//!
+//! [`VideoSource::losses`] tells what a conversion would leave behind before it
+//! runs, and an original never leaves for a file that lost something nobody
+//! accepted.
+
+mod command;
+mod picture;
+mod queue;
+mod source;
+mod streams;
+
+use std::collections::BTreeSet;
+use std::path::PathBuf;
+
+pub use queue::{ConvertedVideo, convert_videos};
+pub use source::VideoSource;
+
+use crate::job::{Channels, Originals};
+
+/// Everything one press of Convert does to videos.
+#[derive(Debug, Clone)]
+pub struct VideoJob {
+    /// The videos, in queue order.
+    pub entries: Vec<VideoEntry>,
+    /// The file each one becomes.
+    pub output: VideoOutput,
+    /// What becomes of a video once all of it is converted.
+    pub originals: Originals,
+    /// What the person agreed to lose. Any other loss keeps the original.
+    pub accepted: BTreeSet<Loss>,
+}
+
+/// A video, and what to change in this one alone.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VideoEntry {
+    /// Absolute path.
+    pub path: PathBuf,
+    /// Taken from the picture as it is shown, before any other change.
+    pub crop: Option<Crop>,
+    /// How far the picture turns.
+    pub turn: Turn,
+    /// Left and right change places, after the turn.
+    pub is_mirrored: bool,
+    /// The brightness scale the picture was made in.
+    pub brightness: Brightness,
+}
+
+impl VideoEntry {
+    /// The video at `path` with nothing changed.
+    #[must_use]
+    pub fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            crop: None,
+            turn: Turn::None,
+            is_mirrored: false,
+            brightness: Brightness::AsWritten,
+        }
+    }
+}
+
+/// The part of a picture to keep, in pixels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Crop {
+    /// Pixels left out at the left.
+    pub left: u32,
+    /// Pixels left out at the top.
+    pub top: u32,
+    /// Width of what stays.
+    pub width: u32,
+    /// Height of what stays.
+    pub height: u32,
+}
+
+/// A turn of the whole picture, clockwise.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Turn {
+    /// As it is.
+    None,
+    /// By 90°.
+    Right,
+    /// By 180°.
+    Half,
+    /// By 270°.
+    Left,
+}
+
+/// What the numbers of a picture mean in light. Some recordings do not say.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Brightness {
+    /// What the file says; standard when it says nothing.
+    AsWritten,
+    /// Standard range.
+    Standard,
+    /// High range as in HDR10 (SMPTE ST 2084).
+    Pq,
+    /// High range as broadcast (ARIB STD-B67).
+    Hlg,
+}
+
+/// How the output files are written.
+#[derive(Debug, Clone)]
+pub struct VideoOutput {
+    /// The kind of file.
+    pub format: VideoFormat,
+    /// The picture in it.
+    pub picture: Picture,
+    /// Its sound tracks.
+    pub sound: Sound,
+    /// Its subtitles.
+    pub subtitles: Subtitles,
+    /// An existing folder; `None` writes beside each source.
+    pub folder: Option<PathBuf>,
+}
+
+/// The kind of file to write.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VideoFormat {
+    /// MPEG-4: opens almost everywhere.
+    Mp4,
+    /// `QuickTime`, for editors.
+    Mov,
+    /// Matroska: holds every kind of track.
+    Mkv,
+    /// For the web.
+    Webm,
+}
+
+/// What becomes of the picture.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Picture {
+    /// Copied as it is, without loss.
+    Kept,
+    /// Encoded again.
+    Encoded(PictureEncoding),
+}
+
+/// How a picture is encoded.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PictureEncoding {
+    /// The codec.
+    pub codec: PictureCodec,
+    /// How close to the source it stays.
+    pub quality: Quality,
+    /// How long the encoder may search for a smaller file.
+    pub speed: Speed,
+    /// Longer and shorter side of the largest picture wanted. It keeps its
+    /// shape, and a smaller one keeps its size.
+    pub fit: Option<(u32, u32)>,
+    /// `None` keeps the source's.
+    pub rate: Option<FrameRate>,
+}
+
+/// A picture codec to encode with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PictureCodec {
+    /// H.264, in 8 bits: opens almost everywhere.
+    H264,
+    /// H.265, in 10 bits.
+    Hevc,
+    /// AV1, in 10 bits.
+    Av1,
+    /// VP9, in 8 bits.
+    Vp9,
+    /// Apple `ProRes`, large and quick to edit.
+    ProRes,
+}
+
+/// How close to the source the picture stays.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Quality {
+    /// For keeping.
+    Highest,
+    /// Hard to tell from the source.
+    High,
+    /// For watching.
+    Medium,
+    /// For a small screen.
+    Low,
+    /// Visibly simpler.
+    Lower,
+    /// The smallest file.
+    Lowest,
+}
+
+/// How long the encoder may take.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Speed {
+    /// The quickest that is still worth it.
+    Fast,
+    /// A smaller file in about twice the time.
+    Medium,
+    /// For a few videos.
+    Slow,
+    /// For keeping, left to run overnight.
+    Slowest,
+}
+
+/// Frames per second as a fraction, such as 30000/1001.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FrameRate {
+    /// Frames in [`Self::seconds`].
+    pub frames: u32,
+    /// Seconds they last, not 0.
+    pub seconds: u32,
+}
+
+impl FrameRate {
+    fn per_second(self) -> f64 {
+        f64::from(self.frames) / f64::from(self.seconds)
+    }
+}
+
+/// What becomes of the sound tracks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sound {
+    /// Copied as they are, except where the format cannot hold one.
+    Kept,
+    /// Encoded again.
+    Encoded(SoundEncoding),
+    /// Left out.
+    None,
+}
+
+/// How sound is encoded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SoundEncoding {
+    /// The codec.
+    pub codec: SoundCodec,
+    /// In kbit/s for each track; `None` takes what its channels need.
+    pub bitrate: Option<u32>,
+    /// `None` keeps the source's.
+    pub channels: Option<Channels>,
+}
+
+/// A sound codec to encode with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SoundCodec {
+    /// AAC.
+    Aac,
+    /// Opus.
+    Opus,
+    /// Dolby Digital, for receivers and older televisions.
+    Ac3,
+}
+
+/// What becomes of the subtitles.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Subtitles {
+    /// Tracks of the new file.
+    Inside,
+    /// Text files beside it.
+    Beside,
+    /// Left out.
+    None,
+}
+
+/// Something the source has and the new file does not.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Loss {
+    /// The high dynamic range of the picture, turned into a standard one.
+    HighDynamicRange,
+    /// The brightness Dolby Vision or HDR10+ ask for in each scene.
+    SceneBrightness,
+    /// What shows through the picture.
+    Transparency,
+    /// Pictures after the first, and tracks FFmpeg cannot read.
+    OtherTracks,
+    /// All of the sound, which the job leaves out.
+    Sound,
+    /// The sound track at this index as it was: the format has no place for
+    /// it, so it is encoded again.
+    SoundAsItWas(u32),
+    /// The subtitles at this index: the job leaves them out, or they are
+    /// pictures and the format takes only text.
+    Subtitles(u32),
+    /// Colors, fonts and places of the subtitles at this index.
+    SubtitleStyle(u32),
+    /// Fonts and other attached files.
+    Attachments,
+    /// Artwork.
+    Covers,
+    /// The timecode of a camera.
+    Timecode,
+    /// What else a camera recorded, such as where it was and how it moved.
+    CameraData,
+}

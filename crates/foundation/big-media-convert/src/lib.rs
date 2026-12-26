@@ -19,6 +19,7 @@ mod pauses;
 mod peaks;
 mod process;
 mod render;
+mod video;
 mod video_cut;
 
 pub use batch::{Converted, Original, Outcome, Progress, run};
@@ -31,4 +32,9 @@ pub use media::{AudioTrack, Cut, audio_tracks, between, parse_segments};
 pub use pauses::{Speech, can_find_speech, find_speech};
 pub use peaks::{Peaks, peaks, peaks_within};
 pub use process::Cancel;
+pub use video::{
+    Brightness, ConvertedVideo, Crop, FrameRate, Loss, Picture, PictureCodec, PictureEncoding,
+    Quality, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat,
+    VideoJob, VideoOutput, VideoSource, convert_videos,
+};
 pub use video_cut::{Ends, LeftOut, Obstacle, VideoCut, plan_video_cut};

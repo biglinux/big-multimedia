@@ -207,6 +207,11 @@ impl Identity {
         self.size > 0
     }
 
+    /// In bytes.
+    pub(crate) fn size(self) -> u64 {
+        self.size
+    }
+
     /// Whether both are one file, whatever it held each time.
     pub(crate) fn is_file(self, other: Self) -> bool {
         (self.device, self.inode) == (other.device, other.inode)
@@ -222,7 +227,8 @@ pub(crate) struct Media {
     pub(crate) format: String,
     /// Which of [`TAGS`] the file or a sound of it has.
     pub(crate) tags: BTreeSet<&'static str>,
-    duration: Option<f64>,
+    /// Of the whole file, in seconds.
+    pub(crate) duration: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -274,18 +280,7 @@ pub struct AudioTrack {
 /// `path` is no regular file, ffprobe cannot read it or is not installed, it
 /// holds no audio, or `cancel` was asked for.
 pub fn audio_tracks(path: &Path, cancel: &Cancel) -> Result<Vec<AudioTrack>> {
-    let media = Media::probe(path, cancel)?;
-    let tracks: Vec<_> = media
-        .sounds()
-        .map(|stream| AudioTrack {
-            stream: stream.index,
-            codec: stream.codec.clone(),
-            sample_rate: stream.rate,
-            channels: stream.channels,
-            language: stream.language.clone(),
-            seconds: stream.duration.or(media.duration),
-        })
-        .collect();
+    let tracks = Media::probe(path, cancel)?.tracks();
     if tracks.is_empty() {
         return Err(Error::new(i18n("This file has no supported audio track.")));
     }
@@ -371,15 +366,7 @@ pub(crate) fn check_is_file(path: &Path) -> Result<()> {
 impl Media {
     /// Ask ffprobe about the file at `path`, which is absolute.
     pub(crate) fn probe(path: &Path, cancel: &Cancel) -> Result<Self> {
-        check_is_file(path)?;
-        let report = ffprobe(path, &[], cancel).map_err(|error| match error {
-            Error::Cancelled => error,
-            Error::Failed { details, .. } => Error::with_details(
-                i18n("The media file could not be read. It may be damaged or unsupported."),
-                details,
-            ),
-        })?;
-        Self::read(&report)
+        Self::read(&report(path, cancel)?)
     }
 
     pub(crate) fn read(report: &Value) -> Result<Self> {
@@ -408,6 +395,20 @@ impl Media {
                 .collect(),
             duration: seconds(format, "duration").filter(|&seconds| seconds > 0.0),
         })
+    }
+
+    /// The audio streams FFmpeg can decode, for a person to choose from.
+    pub(crate) fn tracks(&self) -> Vec<AudioTrack> {
+        self.sounds()
+            .map(|stream| AudioTrack {
+                stream: stream.index,
+                codec: stream.codec.clone(),
+                sample_rate: stream.rate,
+                channels: stream.channels,
+                language: stream.language.clone(),
+                seconds: stream.duration.or(self.duration),
+            })
+            .collect()
     }
 
     /// The audio streams FFmpeg can decode.
@@ -457,6 +458,18 @@ impl Stream {
     pub(crate) fn is_common_image(&self) -> bool {
         matches!(self.codec.as_str(), "mjpeg" | "png")
     }
+}
+
+/// What ffprobe says of the regular file at `path`, which is absolute.
+pub(crate) fn report(path: &Path, cancel: &Cancel) -> Result<Value> {
+    check_is_file(path)?;
+    ffprobe(path, &[], cancel).map_err(|error| match error {
+        Error::Cancelled => error,
+        Error::Failed { details, .. } => Error::with_details(
+            i18n("The media file could not be read. It may be damaged or unsupported."),
+            details,
+        ),
+    })
 }
 
 /// What ffprobe says of the file at `path`, asked with `arguments` as well.

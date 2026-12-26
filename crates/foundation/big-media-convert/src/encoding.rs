@@ -39,7 +39,7 @@ const FLAC_BLOCK: [&str; 2] = ["-frame_size", "4096"];
 /// Past 4 GiB the sizes of a plain WAV file no longer fit its header.
 const LARGE_WAV: [&str; 2] = ["-rf64", "auto"];
 /// Of more than two channels; films often have another 5.1.
-const OPUS_LAYOUTS: &str = "3.0|quad|5.0|5.1|6.1|7.1";
+pub(crate) const OPUS_LAYOUTS: &str = "3.0|quad|5.0|5.1|6.1|7.1";
 const HIGHEST_RATE: u32 = 768_000;
 /// The clock of every Opus file, whatever its encoder was given.
 const OPUS_CLOCK: u32 = 48_000;

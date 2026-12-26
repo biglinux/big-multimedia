@@ -37,6 +37,8 @@ Converte = "Converte"
 relm = "relm"
 Relm = "Relm"
 flate = "flate"
+trak = "trak"   # A box of MP4 files.
+cll = "cll"   # Content light level of HDR10.
 unparented = "unparented"   # GTK: widget removed from its parent.
 # ISO 639-2 language codes in the track language table.
 fre = "fre"

@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 use big_media_data::i18n::i18n;
 
 use crate::batch::Original;
-use crate::job::Entry;
 use crate::media::Identity;
 
 /// What a converted entry took from its source.
@@ -23,20 +22,20 @@ pub(crate) struct Read {
 }
 
 /// Remove each source whose every entry was converted, and all of it. `reads`
-/// has one item for each of `entries`, `None` for one that failed. Tells the
-/// converted ones what became of their source.
+/// has one item for each of `entries`, the paths they were read from, and
+/// `None` for one that failed. Tells the converted ones what became of their
+/// source.
 pub(crate) fn remove_originals(
-    entries: &[Entry],
+    entries: &[impl AsRef<Path>],
     reads: &[Option<Read>],
     permanently: bool,
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<Option<Original>> {
     // One file can be in the queue through a link as well.
     let mut sources = BTreeMap::<PathBuf, Vec<usize>>::new();
-    for (index, entry) in entries.iter().enumerate() {
-        let path = entry.path.canonicalize();
+    for (index, path) in entries.iter().map(AsRef::as_ref).enumerate() {
         sources
-            .entry(path.unwrap_or_else(|_| entry.path.clone()))
+            .entry(path.canonicalize().unwrap_or_else(|_| path.to_owned()))
             .or_default()
             .push(index);
     }
@@ -44,7 +43,7 @@ pub(crate) fn remove_originals(
     for (path, indexes) in &sources {
         let paths = indexes
             .iter()
-            .filter_map(|&index| Some(&entries.get(index)?.path));
+            .filter_map(|&index| Some(entries.get(index)?.as_ref()));
         let kept = reason_to_keep(
             path,
             paths,
@@ -81,7 +80,7 @@ pub(crate) fn remove_originals(
 /// Why the source at `path`, in the queue as `paths`, has to stay.
 fn reason_to_keep<'a>(
     path: &Path,
-    mut paths: impl Iterator<Item = &'a PathBuf>,
+    mut paths: impl Iterator<Item = &'a Path>,
     reads: impl Iterator<Item = &'a Option<Read>>,
 ) -> Option<String> {
     let Some(reads) = reads.map(Option::as_ref).collect::<Option<Vec<_>>>() else {
@@ -98,7 +97,7 @@ fn reason_to_keep<'a>(
     if let Some(loss) = reads.iter().find_map(|read| read.loss.clone()) {
         return Some(loss);
     }
-    if paths.any(|path| path.is_symlink()) {
+    if paths.any(Path::is_symlink) {
         return Some(i18n(
             "The original is a link and was kept; its target is not moved.",
         ));
@@ -130,12 +129,11 @@ fn reason_to_keep<'a>(
 #[cfg(not(miri))]
 mod tests {
     use super::*;
-    use crate::job::Track;
     use std::cell::RefCell;
 
     struct Case {
         folder: tempfile::TempDir,
-        entries: Vec<Entry>,
+        entries: Vec<PathBuf>,
         reads: Vec<Option<Read>>,
     }
 
@@ -147,15 +145,6 @@ mod tests {
             let output = folder.path().join("output.flac");
             std::fs::write(&source, "sound").unwrap();
             std::fs::write(&output, "converted").unwrap();
-            let entry = |stream| Entry {
-                path: source.clone(),
-                track: (tracks > 1).then(|| Track {
-                    stream,
-                    of: tracks as usize,
-                    name: "track".into(),
-                }),
-                cuts: Vec::new(),
-            };
             let read = |stream| {
                 Some(Read {
                     identity: Identity::of(&source).unwrap(),
@@ -166,7 +155,7 @@ mod tests {
                 })
             };
             Self {
-                entries: (0..tracks).map(entry).collect(),
+                entries: vec![source.clone(); tracks as usize],
                 reads: (0..tracks).map(read).collect(),
                 folder,
             }
@@ -235,8 +224,8 @@ mod tests {
     fn a_link_and_its_target_are_kept() {
         let mut case = Case::new(1);
         let link = case.folder.path().join("link.mka");
-        std::os::unix::fs::symlink(&case.entries[0].path, &link).unwrap();
-        case.entries[0].path = link;
+        std::os::unix::fs::symlink(&case.entries[0], &link).unwrap();
+        case.entries[0] = link;
         case.assert_kept("is a link");
     }
 
@@ -245,9 +234,7 @@ mod tests {
         let mut case = Case::new(1);
         let linked = case.folder.path().join("linked");
         std::os::unix::fs::symlink(case.folder.path(), &linked).unwrap();
-        let mut same = case.entries[0].clone();
-        same.path = linked.join("source.mka");
-        case.entries.push(same);
+        case.entries.push(linked.join("source.mka"));
         case.reads.push(None);
         case.assert_kept("was not converted");
     }
@@ -255,9 +242,9 @@ mod tests {
     #[test]
     fn a_source_changed_since_is_kept() {
         let case = Case::new(1);
-        std::fs::write(&case.entries[0].path, "another sound").unwrap();
+        std::fs::write(&case.entries[0], "another sound").unwrap();
         case.assert_kept("changed after");
-        std::fs::remove_file(&case.entries[0].path).unwrap();
+        std::fs::remove_file(&case.entries[0]).unwrap();
         case.assert_kept("changed after");
     }
 
@@ -274,7 +261,7 @@ mod tests {
         case.assert_kept("could not be verified");
 
         let mut case = Case::new(1);
-        let source = case.entries[0].path.clone();
+        let source = case.entries[0].clone();
         let same = case.folder.path().join("same.mka");
         std::fs::hard_link(&source, &same).unwrap();
         case.first().outputs = vec![same];

@@ -9,22 +9,15 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use big_media_convert::{Cancel, Cut, Ends, Error, LeftOut, Obstacle, VideoCut, plan_video_cut};
-use serde_json::Value;
+
+mod tools;
+
+use tools::{ffmpeg, probe};
 
 const WIDTH: usize = 160;
 const HEIGHT: usize = 90;
 /// Half a packet of AAC at 48 kHz.
 const HALF_PACKET: f64 = 512.0 / 48_000.0;
-
-fn ffmpeg(arguments: &[&str], output: &Path) {
-    let status = Command::new("ffmpeg")
-        .args(["-v", "error", "-nostdin", "-y"])
-        .args(arguments)
-        .arg(output)
-        .status()
-        .unwrap();
-    assert!(status.success());
-}
 
 /// A video `seconds` long in `folder`, with a key frame every two seconds and a
 /// tone that rises, written with `options`.
@@ -74,16 +67,6 @@ fn frames(path: &Path) -> Vec<(f64, Vec<u8>)> {
     assert_eq!(times.len(), pictures.len(), "{}", path.display());
     let pictures = pictures.into_iter().map(<[u8]>::to_vec);
     times.into_iter().zip(pictures).collect()
-}
-
-fn probe(path: &Path, arguments: &[&str]) -> Value {
-    let output = Command::new("ffprobe")
-        .args(["-v", "error", "-of", "json"])
-        .args(arguments)
-        .arg(path)
-        .output()
-        .unwrap();
-    serde_json::from_slice(&output.stdout).unwrap()
 }
 
 fn samples(path: &Path) -> Vec<f64> {

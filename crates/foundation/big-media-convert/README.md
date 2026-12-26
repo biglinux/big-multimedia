@@ -13,6 +13,9 @@ process. It uses no GTK.
   read all of it, its sound and chapters are in the outputs and it holds nothing
   else but images. Anything else keeps it and says why. Tags and images the
   format cannot hold do not keep it: a note names them.
+- A video keeps every track the new format has a place for, with its date, place,
+  chapters and languages. `VideoSource::losses` names the rest before anything
+  runs, and a loss nobody accepted keeps the source.
 - Parts of a decoded sound are exact to the sample where the file tells the exact
   time of its packets. Raw AC-3, ADPCM and Matroska round it: up to 3 ms. A copy
   of encoded sound can only be cut between its packets.
@@ -28,6 +31,10 @@ process. It uses no GTK.
 - `filters`: the effects as FFmpeg filters.
 - `output`: names, and putting files in place all or none.
 - `originals`: when a source may go.
+- `video`: whole videos. `source` reads what one holds, `streams` chooses what
+  goes into the new file and what is lost, `picture` has the filters and the
+  encoders, `command` the FFmpeg run and its check, `queue` one after another.
+- `video_cut`: parts of a video copied without encoding all of it again.
 - `peaks`: how loud a sound is all along it, to draw it.
 - `pauses`: where a recording has speech.
 - `process`: child processes, their progress, stalls and cancellation.
@@ -38,7 +45,7 @@ process. It uses no GTK.
 cargo nextest run --locked -p big-media-convert
 ```
 
-The tests in `tests/conversion.rs` run the installed FFmpeg.
+The tests in `tests/` run the installed FFmpeg.
 
 ## License
 

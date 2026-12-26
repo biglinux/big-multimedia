@@ -1,6 +1,6 @@
 //! Names of the output files, and putting them in place all or none.
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
@@ -39,12 +39,17 @@ pub(crate) fn wanted_path(
 
 /// [`wanted_path`] without what follows the name of the source.
 pub(crate) fn wanted_name(entry: &Entry, output: &Output) -> PathBuf {
-    let folder = output.folder.as_deref().or(entry.path.parent());
     let stem = match &entry.track {
         Some(track) => OsString::from(track.name.replace('/', "_")),
         None => entry.path.file_stem().unwrap_or_default().to_owned(),
     };
-    folder.unwrap_or(Path::new("/")).join(stem)
+    name_beside(&entry.path, output.folder.as_deref(), &stem)
+}
+
+/// The path of `name` in `folder`, or beside `source` without one.
+pub(crate) fn name_beside(source: &Path, folder: Option<&Path>, name: &OsStr) -> PathBuf {
+    let folder = folder.or(source.parent());
+    folder.unwrap_or(Path::new("/")).join(name)
 }
 
 /// `path` with `addition` after the name, before the extension.
@@ -65,24 +70,29 @@ pub(crate) fn publish(
     staged: &[(StagedFile, PathBuf)],
     cancel: &Cancel,
 ) -> Result<(Vec<PathBuf>, bool)> {
-    let mut placed = Placed(Vec::with_capacity(staged.len()));
-    let mut is_durable = true;
+    let mut placed = Placed::default();
     for (file, wanted) in staged {
-        cancel.check()?;
-        let (path, outcome) = place(file, wanted)?;
-        let identity = Identity::of(&path).ok();
-        placed.0.push((path, identity));
-        if let CommitOutcome::PublishedNotSynced(error) = outcome {
-            log::warn!("the folder of an output was not synchronized: {error}");
-            is_durable = false;
-        }
+        placed.add(file, wanted, cancel)?;
     }
-    cancel.check()?;
-    let paths = std::mem::take(&mut placed.0);
-    Ok((
-        paths.into_iter().map(|(path, _)| path).collect(),
-        is_durable,
-    ))
+    placed.keep(cancel)
+}
+
+/// [`publish`] `file` as `wanted` and each of `beside` under the name `file`
+/// got, with the end that comes with it instead of the extension.
+pub(crate) fn publish_with(
+    file: &StagedFile,
+    wanted: &Path,
+    beside: &[(StagedFile, OsString)],
+    cancel: &Cancel,
+) -> Result<(Vec<PathBuf>, bool)> {
+    let mut placed = Placed::default();
+    let path = placed.add(file, wanted, cancel)?;
+    for (file, end) in beside {
+        let mut name = path.file_stem().unwrap_or_default().to_owned();
+        name.push(end);
+        placed.add(file, &path.with_file_name(name), cancel)?;
+    }
+    placed.keep(cancel)
 }
 
 fn place(file: &StagedFile, wanted: &Path) -> io::Result<(PathBuf, CommitOutcome)> {
@@ -100,12 +110,39 @@ fn place(file: &StagedFile, wanted: &Path) -> io::Result<(PathBuf, CommitOutcome
     }
 }
 
-/// Files placed so far, removed unless all were.
-struct Placed(Vec<(PathBuf, Option<Identity>)>);
+/// Files placed so far, removed unless [`Self::keep`] is reached.
+#[derive(Default)]
+struct Placed {
+    files: Vec<(PathBuf, Option<Identity>)>,
+    /// One of them might not outlive a power cut.
+    is_at_risk: bool,
+}
+
+impl Placed {
+    /// Place `file`. Returns the name it got.
+    fn add(&mut self, file: &StagedFile, wanted: &Path, cancel: &Cancel) -> Result<PathBuf> {
+        cancel.check()?;
+        let (path, outcome) = place(file, wanted)?;
+        self.files.push((path.clone(), Identity::of(&path).ok()));
+        if let CommitOutcome::PublishedNotSynced(error) = outcome {
+            log::warn!("the folder of an output was not synchronized: {error}");
+            self.is_at_risk = true;
+        }
+        Ok(path)
+    }
+
+    /// Every file is in place. Also tells whether all would outlive a power cut.
+    fn keep(mut self, cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
+        cancel.check()?;
+        let files = std::mem::take(&mut self.files);
+        let paths = files.into_iter().map(|(path, _)| path).collect();
+        Ok((paths, !self.is_at_risk))
+    }
+}
 
 impl Drop for Placed {
     fn drop(&mut self) {
-        for (path, identity) in &self.0 {
+        for (path, identity) in &self.files {
             // Somebody else's file by now is not ours to remove.
             if Identity::of(path).is_ok_and(|current| Some(current) == *identity)
                 && let Err(error) = std::fs::remove_file(path)
