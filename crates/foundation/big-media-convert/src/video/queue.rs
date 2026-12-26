@@ -10,20 +10,23 @@ use big_media_data::staging::StagedFile;
 use big_media_engines::media_files::extension;
 
 use super::command::Making;
+use super::parts::placed;
 use super::source::{SubtitleTrack, VideoSource};
+use super::streams::Streams;
 use super::{Loss, VideoEntry, VideoJob, VideoOutput};
 use crate::batch::{Original, Progress};
 use crate::error::{Error, Result};
-use crate::job::Originals;
-use crate::media::Identity;
+use crate::job::{CutUse, Originals};
+use crate::media::{Cut, Identity};
 use crate::originals::{Read, remove_originals};
-use crate::output::{name_beside, publish_with};
+use crate::output::{Placed, name_beside, with_addition};
 use crate::process::Cancel;
 
 /// A video that was converted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConvertedVideo {
-    /// The video, then the subtitles beside it.
+    /// The video, then the subtitles beside it; for parts that are files of
+    /// their own, one after the other.
     pub outputs: Vec<PathBuf>,
     /// What the video does not have of its source.
     pub losses: BTreeSet<Loss>,
@@ -72,6 +75,16 @@ pub fn convert_videos(
     outcomes
 }
 
+/// One new file, written but not yet under its name.
+struct Written<'a> {
+    file: StagedFile,
+    wanted: PathBuf,
+    /// Each with what follows the name of the video in its own.
+    subtitles: Vec<(StagedFile, OsString)>,
+    streams: Streams<'a>,
+    is_complete: bool,
+}
+
 fn convert(
     job: &VideoJob,
     entry: &VideoEntry,
@@ -79,44 +92,66 @@ fn convert(
     report: &dyn Fn(f64),
 ) -> Result<(ConvertedVideo, Read)> {
     let source = VideoSource::open(&entry.path, cancel)?;
-    let streams = source.streams(entry, &job.output)?;
+    let chain = job.chain()?;
+    let parts = placed(&source, &entry.cuts, job.cuts)?;
     let wanted = wanted_path(entry, &job.output)?;
-    let staged = StagedFile::new(&wanted)?;
-    let subtitles = streams
-        .beside
-        .iter()
-        .map(|_| StagedFile::new(&wanted.with_extension("srt")))
-        .collect::<io::Result<Vec<_>>>()?;
-    let is_complete = Making {
-        source: &source,
-        entry,
-        output: &job.output,
-        streams: &streams,
-        path: staged.path(),
-        beside: &subtitles.iter().map(StagedFile::path).collect::<Vec<_>>(),
-        cancel,
-        report,
+    let files: Vec<(&[Cut], PathBuf)> = if job.cuts.used_for == CutUse::Separate && parts.len() > 1
+    {
+        let file = |(number, part)| {
+            let wanted = with_addition(&wanted, &format!("_segment{}", number + 1));
+            (std::slice::from_ref(part), wanted)
+        };
+        parts.iter().enumerate().map(file).collect()
+    } else {
+        vec![(&parts, wanted)]
+    };
+    let mut written = Vec::with_capacity(files.len());
+    let count = files.len() as f64;
+    for (number, (parts, wanted)) in files.into_iter().enumerate() {
+        let streams = source.streams(entry, job, parts)?;
+        let file = StagedFile::new(&wanted)?;
+        let subtitles = streams
+            .beside
+            .iter()
+            .map(|_| StagedFile::new(&wanted.with_extension("srt")))
+            .collect::<io::Result<Vec<_>>>()?;
+        let is_complete = Making {
+            source: &source,
+            entry,
+            job,
+            parts,
+            chain: &chain,
+            streams: &streams,
+            path: file.path(),
+            beside: &subtitles.iter().map(StagedFile::path).collect::<Vec<_>>(),
+            cancel,
+            report: &|fraction| report((number as f64 + fraction) / count),
+        }
+        .run()?;
+        let ends = subtitle_ends(&streams.beside);
+        written.push(Written {
+            file,
+            wanted,
+            subtitles: subtitles.into_iter().zip(ends).collect(),
+            streams,
+            is_complete,
+        });
     }
-    .run()?;
     if Identity::of(&entry.path).ok() != Some(source.identity) {
         return Err(Error::new(i18n(
             "The source changed during conversion. No output was published; add the file again.",
         )));
     }
-    let ends = subtitle_ends(&streams.beside);
-    // A track can hold no line at all.
-    let beside: Vec<_> = subtitles
-        .into_iter()
-        .zip(ends)
-        .filter(|(file, _)| std::fs::metadata(file.path()).is_ok_and(|file| file.len() > 0))
-        .collect();
-    let (outputs, is_durable) = publish_with(&staged, &wanted, &beside, cancel)?;
+    let (outputs, is_durable) = publish(&written, cancel)?;
     report(1.0);
+    let is_complete = written.iter().all(|one| one.is_complete);
+    let losses = written.into_iter().map(|one| one.streams.losses);
+    let losses = losses.fold(BTreeSet::new(), |all, one| &all | &one);
     let reason = if !is_complete {
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
         ))
-    } else if !streams.losses.is_subset(&job.accepted) {
+    } else if !parts.is_empty() || !losses.is_subset(&job.accepted) {
         Some(i18n(
             "The converted file holds only part of the original, so the original was kept.",
         ))
@@ -136,11 +171,30 @@ fn convert(
     };
     let converted = ConvertedVideo {
         outputs,
-        losses: streams.losses,
+        losses,
         is_complete,
         original: None,
     };
     Ok((converted, read))
+}
+
+/// Give the files of `written` their names, all or none. Also tells whether
+/// all would outlive a power cut.
+fn publish(written: &[Written<'_>], cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
+    let mut placed = Placed::default();
+    for one in written {
+        let video = placed.add(&one.file, &one.wanted, cancel)?;
+        for (file, end) in &one.subtitles {
+            if std::fs::metadata(file.path())?.len() == 0 {
+                // A track can hold no line at all.
+                continue;
+            }
+            let mut name = video.file_stem().unwrap_or_default().to_owned();
+            name.push(end);
+            placed.add(file, &video.with_file_name(name), cancel)?;
+        }
+    }
+    placed.keep(cancel)
 }
 
 /// Where the file made from `entry` is wanted.

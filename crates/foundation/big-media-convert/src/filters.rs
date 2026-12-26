@@ -131,7 +131,7 @@ pub fn preview_filters(effects: &Effects) -> Result<Vec<String>> {
     Ok(filters)
 }
 
-fn invalid() -> Error {
+pub(crate) fn invalid() -> Error {
     Error::new(i18n(
         "The media information or conversion settings are invalid.",
     ))

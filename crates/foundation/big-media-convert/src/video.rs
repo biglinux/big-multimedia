@@ -6,8 +6,10 @@
 //! accepted.
 
 mod command;
+mod parts;
 mod picture;
 mod queue;
+mod sound;
 mod source;
 mod streams;
 
@@ -17,7 +19,10 @@ use std::path::PathBuf;
 pub use queue::{ConvertedVideo, convert_videos};
 pub use source::VideoSource;
 
-use crate::job::{Channels, Originals};
+use crate::error::Result;
+use crate::filters::{Chain, invalid};
+use crate::job::{Channels, Cuts, Effects, Originals};
+use crate::media::Cut;
 
 /// Everything one press of Convert does to videos.
 #[derive(Debug, Clone)]
@@ -26,10 +31,28 @@ pub struct VideoJob {
     pub entries: Vec<VideoEntry>,
     /// The file each one becomes.
     pub output: VideoOutput,
+    /// What changes in the sound. Its speed is that of the picture, which has
+    /// to stay.
+    pub effects: Effects,
+    /// What the marked parts of a video are for.
+    pub cuts: Cuts,
     /// What becomes of a video once all of it is converted.
     pub originals: Originals,
     /// What the person agreed to lose. Any other loss keeps the original.
     pub accepted: BTreeSet<Loss>,
+}
+
+impl VideoJob {
+    fn chain(&self) -> Result<Chain> {
+        if self.effects.speed != 1.0 {
+            return Err(invalid());
+        }
+        Chain::new(&self.effects)
+    }
+
+    fn changes_sound(&self) -> bool {
+        self.effects != Effects::NONE
+    }
 }
 
 /// A video, and what to change in this one alone.
@@ -45,6 +68,8 @@ pub struct VideoEntry {
     pub is_mirrored: bool,
     /// The brightness scale the picture was made in.
     pub brightness: Brightness,
+    /// Marked parts, in the order they were marked. Empty converts all of it.
+    pub cuts: Vec<Cut>,
 }
 
 impl VideoEntry {
@@ -57,6 +82,7 @@ impl VideoEntry {
             turn: Turn::None,
             is_mirrored: false,
             brightness: Brightness::AsWritten,
+            cuts: Vec::new(),
         }
     }
 }
@@ -210,6 +236,11 @@ pub struct FrameRate {
 impl FrameRate {
     fn per_second(self) -> f64 {
         f64::from(self.frames) / f64::from(self.seconds)
+    }
+
+    /// Whether a person would see another rate: 29.97 and 30 are one.
+    fn differs(self, other: Self) -> bool {
+        (self.per_second() / other.per_second() - 1.0).abs() > 0.005
     }
 }
 

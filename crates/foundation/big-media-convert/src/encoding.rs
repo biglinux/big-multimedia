@@ -35,7 +35,7 @@ const AAC_RATES: [u32; 13] = [
 const OGG_RATES: [u32; 9] = MP3_RATES;
 /// Else FFmpeg makes the blocks as long as the first piece of sound, and the
 /// encoder refuses the few samples a cut may begin with.
-const FLAC_BLOCK: [&str; 2] = ["-frame_size", "4096"];
+pub(crate) const FLAC_BLOCK: [&str; 2] = ["-frame_size", "4096"];
 /// Past 4 GiB the sizes of a plain WAV file no longer fit its header.
 const LARGE_WAV: [&str; 2] = ["-rf64", "auto"];
 /// Of more than two channels; films often have another 5.1.

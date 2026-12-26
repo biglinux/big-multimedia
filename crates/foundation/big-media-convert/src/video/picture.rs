@@ -2,12 +2,11 @@
 
 use big_media_data::i18n::i18n;
 
+use super::parts::Run;
 use super::source::{PictureTrack, Range};
 use super::{Crop, FrameRate, PictureCodec, PictureEncoding, Quality, Turn, VideoEntry};
 use crate::error::{Error, Result};
 
-/// Rates closer than this are one: 29.97 and 30.
-const SAME_RATE: f64 = 0.005;
 /// Of the videos that do not say, most by far.
 const USUAL_RATE: FrameRate = FrameRate {
     frames: 30,
@@ -82,11 +81,12 @@ impl Drawing {
         track: &PictureTrack,
         entry: &VideoEntry,
         encoding: &PictureEncoding,
+        parts: Option<Run<'_>>,
     ) -> Result<Self> {
         let shape = Shape::new(track, entry, encoding.fit)?;
         let rate = track.mean_rate.or(track.marked_rate).unwrap_or(USUAL_RATE);
         Ok(Self {
-            filters: filters(track, entry, encoding, shape).join(","),
+            filters: filters(track, entry, encoding, parts, shape).join(","),
             encoder: encoder(encoding, shape.size(), encoding.rate.unwrap_or(rate)),
         })
     }
@@ -98,12 +98,14 @@ fn filters(
     track: &PictureTrack,
     entry: &VideoEntry,
     encoding: &PictureEncoding,
+    parts: Option<Run<'_>>,
     shape: Shape,
 ) -> Vec<String> {
     let mut filters = Vec::new();
     if track.is_interlaced {
         filters.push("bwdif=mode=send_frame:deint=interlaced".to_owned());
     }
+    filters.extend(parts.map(|parts| parts.filters(track)));
     let (fewer, more) = encoding
         .rate
         .map_or((None, None), |wanted| rate_filters(track, wanted));
@@ -158,13 +160,8 @@ fn rate_filters(track: &PictureTrack, wanted: FrameRate) -> (Option<String>, Opt
     let Some(mean) = track.mean_rate.or(track.marked_rate) else {
         return (drop, None);
     };
-    let differs = |one: FrameRate, other: FrameRate| {
-        (one.per_second() / other.per_second() - 1.0).abs() > SAME_RATE
-    };
-    let is_steady = track
-        .marked_rate
-        .is_none_or(|marked| !differs(marked, mean));
-    if !differs(wanted, mean) {
+    let is_steady = track.marked_rate.is_none_or(|marked| !marked.differs(mean));
+    if !wanted.differs(mean) {
         (drop.filter(|_| !is_steady), None)
     } else if wanted.per_second() < mean.per_second() {
         (drop, None)

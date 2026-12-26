@@ -4,14 +4,15 @@ use std::collections::BTreeSet;
 
 use big_media_data::i18n::i18n;
 
+use super::parts::{is_in_order, placed};
 use super::picture::is_tone_mapped;
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::{
     Loss, Picture, PictureCodec, Quality, Sound, SoundCodec, SoundEncoding, Subtitles, VideoEntry,
-    VideoFormat, VideoOutput,
+    VideoFormat, VideoJob, VideoOutput,
 };
 use crate::error::{Error, Result};
-use crate::media::AudioTrack;
+use crate::media::{AudioTrack, Cut};
 
 /// The tracks of a new file besides its picture.
 #[derive(Debug)]
@@ -30,9 +31,15 @@ pub(super) struct Streams<'a> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum SoundAs {
     Copy,
-    /// The same samples: they are PCM the format has no form of.
-    Flac,
+    /// The same samples, by this encoder of FFmpeg.
+    Lossless(&'static str),
     Encoded(SoundEncoding),
+}
+
+impl SoundAs {
+    pub(super) fn is_copy(self) -> bool {
+        self == Self::Copy
+    }
 }
 
 impl VideoFormat {
@@ -118,6 +125,32 @@ impl VideoFormat {
         }
     }
 
+    /// The closest to sound in `codec` that can be written once it changed.
+    fn changed_sound(self, codec: &str) -> SoundAs {
+        let is_pcm = codec.starts_with("pcm_");
+        let is_lossless = is_pcm || ["flac", "alac", "truehd", "mlp", "wavpack"].contains(&codec);
+        match self {
+            Self::Mkv if is_lossless => SoundAs::Lossless("flac"),
+            Self::Mov if is_pcm && (codec.contains("16") || codec.contains('8')) => {
+                SoundAs::Lossless("pcm_s16le")
+            }
+            Self::Mov if is_pcm => SoundAs::Lossless("pcm_s24le"),
+            Self::Mp4 if codec == "flac" => SoundAs::Lossless("flac"),
+            Self::Mp4 | Self::Mov if codec == "alac" => SoundAs::Lossless("alac"),
+            _ => {
+                let own = [SoundCodec::Aac, SoundCodec::Opus, SoundCodec::Ac3];
+                let same = own.into_iter().find(|own| own.name() == codec);
+                SoundAs::Encoded(SoundEncoding {
+                    codec: same
+                        .filter(|same| self.takes_sound(*same))
+                        .unwrap_or(self.own_sound()),
+                    bitrate: None,
+                    channels: None,
+                })
+            }
+        }
+    }
+
     /// The codec `track` goes in, if it has a place for it.
     fn subtitles(self, track: &SubtitleTrack) -> Option<&'static str> {
         let drawn = [
@@ -141,19 +174,34 @@ impl VideoFormat {
 }
 
 impl VideoSource {
-    /// What the source has and the file made of it would not.
+    /// What the source has and the file `job` makes of it would not.
     ///
     /// # Errors
     ///
-    /// The format cannot hold the picture, or the picture cannot be encoded
-    /// as `entry` and `output` ask.
-    pub fn losses(&self, entry: &VideoEntry, output: &VideoOutput) -> Result<BTreeSet<Loss>> {
-        Ok(self.streams(entry, output)?.losses)
+    /// The format cannot hold the picture, or the picture cannot be encoded or
+    /// cut as `entry` and `job` ask.
+    pub fn losses(&self, entry: &VideoEntry, job: &VideoJob) -> Result<BTreeSet<Loss>> {
+        let parts = placed(self, &entry.cuts, job.cuts)?;
+        Ok(self.streams(entry, job, &parts)?.losses)
     }
 
-    pub(super) fn streams(&self, entry: &VideoEntry, output: &VideoOutput) -> Result<Streams<'_>> {
+    /// `parts` are those of `entry` to keep, in the order of the new file.
+    pub(super) fn streams(
+        &self,
+        entry: &VideoEntry,
+        job: &VideoJob,
+        parts: &[Cut],
+    ) -> Result<Streams<'_>> {
+        let output = &job.output;
         let format = output.format;
+        let is_cut = !parts.is_empty();
+        let is_changed = is_cut || job.changes_sound();
         let mut losses = self.picture_losses(entry, output)?;
+        if is_cut && output.picture == Picture::Kept {
+            return Err(Error::new(i18n(
+                "A picture that stays as it is cannot be cut here. Choose a picture format.",
+            )));
+        }
 
         let mut sounds = Vec::new();
         for track in self.sounds() {
@@ -170,25 +218,24 @@ impl VideoSource {
                         "This format cannot hold the sound chosen. Choose another format or sound.",
                     )));
                 }
-                Sound::Kept if format.keeps_sound(&track.codec) => SoundAs::Copy,
-                Sound::Kept if format == VideoFormat::Mkv && track.codec.starts_with("pcm_") => {
-                    SoundAs::Flac
-                }
+                Sound::Kept if !is_changed && format.keeps_sound(&track.codec) => SoundAs::Copy,
                 Sound::Kept => {
-                    losses.insert(Loss::SoundAsItWas(track.stream));
-                    SoundAs::Encoded(SoundEncoding {
-                        codec: format.own_sound(),
-                        bitrate: None,
-                        channels: None,
-                    })
+                    let sound = format.changed_sound(&track.codec);
+                    if !is_changed && matches!(sound, SoundAs::Encoded(_)) {
+                        losses.insert(Loss::SoundAsItWas(track.stream));
+                    }
+                    sound
                 }
             };
             sounds.push((track, sound));
         }
 
         let (mut subtitles, mut beside) = (Vec::new(), Vec::new());
+        let can_follow = is_in_order(parts);
         for track in &self.subtitles {
             let codec = match output.subtitles {
+                // Pictures do not say how long they are shown.
+                _ if is_cut && !(can_follow && track.is_text()) => None,
                 Subtitles::Inside => format.subtitles(track),
                 Subtitles::Beside => track.is_text().then_some("subrip"),
                 Subtitles::None => None,
@@ -222,7 +269,7 @@ impl VideoSource {
             ),
             (
                 Loss::Timecode,
-                format == VideoFormat::Mp4 && self.has_timecode,
+                (is_cut || format == VideoFormat::Mp4) && self.has_timecode,
             ),
             (Loss::CameraData, self.has_camera_data),
         ];

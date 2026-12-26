@@ -10,9 +10,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use big_media_convert::{
-    Brightness, Cancel, Channels, ConvertedVideo, Crop, Error, FrameRate, Loss, Originals, Picture,
-    PictureCodec, PictureEncoding, Quality, Sound, SoundCodec, SoundEncoding, Speed, Subtitles,
-    Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
+    Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, Error,
+    FrameRate, Loss, Originals, Picture, PictureCodec, PictureEncoding, Quality, Sound, SoundCodec,
+    SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput,
+    VideoSource, convert_videos,
 };
 use serde_json::Value;
 
@@ -133,6 +134,11 @@ fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
             sound: Sound::Kept,
             subtitles: Subtitles::Inside,
             folder: None,
+        },
+        effects: Effects::NONE,
+        cuts: Cuts {
+            used_for: CutUse::Together,
+            in_marked_order: false,
         },
         originals: Originals::Keep,
         accepted: BTreeSet::new(),
@@ -790,4 +796,256 @@ fn a_cancelled_video_leaves_nothing() {
     });
     assert!(matches!(outcomes[..], [Err(Error::Cancelled)]));
     assert_eq!(names(folder.path()), ["long.mkv"]);
+}
+
+/// How long each frame of [`counted`] lasts.
+const FRAME: f64 = 1.0 / 25.0;
+/// The samples in a second of its sound.
+const RATE: usize = 48_000;
+
+/// A clip of `seconds` in which frame N has the gray 20 + 4 * (N modulo 50) and
+/// sample N the value N modulo 30000, so that each tells when it was. Matroska
+/// rounds times to the millisecond, so what is compared to the sample is MOV.
+fn counted(folder: &Path, name: &str, seconds: f64, sound_lasts: f64, options: &[&str]) -> PathBuf {
+    let path = folder.join(name);
+    let picture = format!("color=s=64x64:r=25:d={seconds},format=gray,geq=lum='20+4*mod(N,50)'");
+    let sound = format!("aevalsrc='mod(n,30000)/32768':s={RATE}:d={sound_lasts}");
+    ffmpeg(
+        &[
+            &["-f", "lavfi", "-i", &picture, "-f", "lavfi", "-i", &sound][..],
+            &["-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "1"],
+            &["-c:a", "pcm_s16le"],
+            options,
+        ]
+        .concat(),
+        &path,
+    );
+    path
+}
+
+/// The second each frame of the file at `path` is shown at, and the number
+/// [`counted`] gave it.
+fn numbers(path: &Path) -> Vec<(f64, usize)> {
+    let arguments = ["-select_streams", "v:0", "-show_entries", "frame=pts_time"];
+    let report = tools::probe(path, &arguments);
+    let times = report["frames"].as_array().unwrap().iter();
+    let times = times.map(|frame| frame["pts_time"].as_str().unwrap().parse().unwrap());
+    let output = Command::new("ffmpeg")
+        .args(["-v", "error", "-nostdin", "-i"])
+        .arg(path)
+        .args(["-map", "0:v:0", "-fps_mode", "passthrough"])
+        .args(["-vf", "scale=1:1:flags=area:out_range=tv,format=gray"])
+        .args(["-f", "rawvideo", "-"])
+        .output()
+        .unwrap();
+    let numbers = output
+        .stdout
+        .iter()
+        .map(|&gray| (usize::from(gray) - 18) / 4);
+    times.zip(numbers).collect()
+}
+
+fn samples(path: &Path) -> Vec<usize> {
+    let output = Command::new("ffmpeg")
+        .args(["-v", "error", "-nostdin", "-i"])
+        .arg(path)
+        .args(["-map", "0:a:0", "-f", "s16le", "-c:a", "pcm_s16le", "-"])
+        .output()
+        .unwrap();
+    let pairs = output.stdout.as_chunks::<2>().0;
+    let numbers = pairs.iter().map(|&pair| i16::from_le_bytes(pair));
+    numbers
+        .map(|number| usize::try_from(number).unwrap())
+        .collect()
+}
+
+fn cut(start: f64, stop: f64) -> Cut {
+    Cut { start, stop }
+}
+
+/// Every frame and sample of `parts`, which begin and end where frames meet.
+fn expected(parts: &[Cut]) -> (Vec<(f64, usize)>, Vec<usize>) {
+    let numbers = |rate: f64| {
+        parts.iter().flat_map(move |part| {
+            (part.start * rate).round() as usize..(part.stop * rate).round() as usize
+        })
+    };
+    let frames = numbers(1.0 / FRAME).map(|number| number % 50);
+    let times = (0..).map(|place| f64::from(place) * FRAME);
+    let samples = numbers(RATE as f64).map(|number| number % 30_000);
+    (times.zip(frames).collect(), samples.collect())
+}
+
+fn assert_holds(path: &Path, parts: &[Cut]) {
+    let (frames, sound) = expected(parts);
+    let found = numbers(path);
+    assert_eq!(found.len(), frames.len(), "{path:?}");
+    for (found, wanted) in found.iter().zip(&frames) {
+        assert!((found.0 - wanted.0).abs() < 0.002, "{found:?} {wanted:?}");
+        assert_eq!(found.1, wanted.1, "{found:?} {wanted:?}");
+    }
+    let found = samples(path);
+    let length = found.len().min(sound.len());
+    let first = (0..length).find(|&place| found[place] != sound[place]);
+    assert_eq!(first, None, "sample of {path:?}");
+    assert_eq!(found.len(), sound.len(), "{path:?}");
+}
+
+#[test]
+fn cuts_are_exact_to_the_frame_and_the_sample() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(folder.path(), "long.mov", 40.0, 40.0, &[]);
+    let near = [cut(0.4, 1.2), cut(2.0, 2.04), cut(3.0, 5.0)];
+    // The second one is too far to decode all that lies between.
+    let far = [cut(1.0, 2.0), cut(30.0, 31.0), cut(33.0, 34.0)];
+    let backwards = [cut(30.0, 31.0), cut(1.0, 2.0), cut(1.52, 3.0)];
+    let rest = [cut(0.0, 0.4), cut(1.2, 2.0), cut(2.04, 3.0), cut(5.0, 40.0)];
+    let many: Vec<_> = (0..400_u32)
+        .map(|part| cut(f64::from(part) * 0.08, f64::from(part) * 0.08 + 0.04))
+        .collect();
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let hevc = Picture::Encoded(encoded(PictureCodec::Hevc));
+    let av1 = Picture::Encoded(encoded(PictureCodec::Av1));
+    for (picture, marked, used_for, in_marked_order, parts) in [
+        (h264, &near[..], CutUse::Together, false, &near[..]),
+        (h264, &near, CutUse::Remove, true, &rest),
+        (h264, &many, CutUse::Together, false, &many),
+        (h264, &far, CutUse::Together, false, &far),
+        (hevc, &far, CutUse::Together, false, &far),
+        (av1, &far, CutUse::Together, false, &far),
+        (h264, &backwards, CutUse::Together, true, &backwards),
+    ] {
+        let mut job = job(&path, VideoFormat::Mkv, picture);
+        job.entries[0].cuts = marked.to_vec();
+        job.cuts = Cuts {
+            used_for,
+            in_marked_order,
+        };
+        let converted = converted(&job);
+        assert!(converted.is_complete);
+        assert_holds(&converted.outputs[0], parts);
+    }
+}
+
+#[test]
+fn parts_become_files_of_their_own() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(folder.path(), "talk.mov", 6.0, 6.0, &[]);
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let mut job = job(&path, VideoFormat::Mov, h264);
+    let parts = [cut(1.0, 2.0), cut(4.0, 6.0)];
+    job.entries[0].cuts = parts.to_vec();
+    job.cuts.used_for = CutUse::Separate;
+    job.originals = Originals::Delete;
+    let converted = converted(&job);
+    assert!(converted.original.unwrap().is_kept);
+    let names = ["talk-converted_segment1.mov", "talk-converted_segment2.mov"];
+    for ((path, name), part) in converted.outputs.iter().zip(names).zip(parts) {
+        assert_eq!(path.file_name().unwrap(), name);
+        assert_holds(path, &[part]);
+    }
+}
+
+#[test]
+fn a_part_lasts_where_the_sound_has_ended() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(folder.path(), "short.mov", 6.0, 3.0, &[]);
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let mut job = job(&path, VideoFormat::Mkv, h264);
+    job.entries[0].cuts = vec![cut(2.0, 4.0), cut(5.0, 6.0), cut(0.0, 1.0)];
+    job.cuts.in_marked_order = true;
+    let output = output(&job);
+    let found = samples(&output);
+    let second = |number: usize| number * RATE..(number + 1) * RATE;
+    assert_eq!(found.len(), 4 * RATE);
+    assert_eq!(found[RATE - 1], (3 * RATE - 1) % 30_000);
+    assert!(found[second(1)].iter().all(|&sample| sample == 0));
+    assert!(found[second(2)].iter().all(|&sample| sample == 0));
+    assert_eq!(found[3 * RATE + 5], 5);
+    let frames = numbers(&output);
+    assert_eq!((frames.len(), frames[75].1), (100, 0));
+}
+
+#[test]
+fn chapters_and_subtitles_follow_the_cuts() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = film(folder.path());
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let mut job = job(&path, VideoFormat::Mkv, h264);
+    job.entries[0].cuts = vec![cut(0.2, 0.4), cut(0.6, 0.8)];
+    let converted = converted(&job);
+    assert_eq!(converted.losses, BTreeSet::new());
+    let report = probe(&converted.outputs[0]);
+    assert_eq!(codecs(&report, "video"), ["h264", "png"]);
+    assert_eq!(codecs(&report, "audio"), ["aac", "opus"]);
+    assert_eq!(codecs(&report, "subtitle"), ["subrip", "ass"]);
+    assert_eq!(tracks(&report, "attachment").len(), 1);
+    let tags = tracks(&report, "audio").remove(1)["tags"].clone();
+    assert_eq!(tags["language"], "eng");
+    let time = |value: &Value| value.as_str().unwrap().parse::<f64>().unwrap();
+    let chapters = report["chapters"].as_array().unwrap();
+    assert!((time(&chapters[1]["start_time"]) - 0.2).abs() < 0.002);
+    assert_eq!(chapters[1]["tags"]["title"], "Two");
+    let arguments = ["-select_streams", "s:0", "-show_packets"];
+    let packets = tools::probe(&converted.outputs[0], &arguments);
+    let packet = &packets["packets"][0];
+    assert!((time(&packet["duration_time"]) - 0.4).abs() < 0.002);
+    assert!(time(&packet["pts_time"]).abs() < 0.03);
+}
+
+#[test]
+fn effects_change_the_sound_of_a_copied_picture() {
+    let folder = tempfile::tempdir().unwrap();
+    // The sound begins after the picture, and stays there.
+    let late = ["-af", "adelay=1000:all=1,atrim=start=1,volume=0.25"];
+    let path = counted(folder.path(), "late.mkv", 3.0, 2.0, &late);
+    let source = samples(&path);
+    let begins = |path: &Path| {
+        let sound = tracks(&probe(path), "audio").remove(0);
+        sound["start_time"]
+            .as_str()
+            .unwrap()
+            .parse::<f64>()
+            .unwrap()
+    };
+    assert!((begins(&path) - 1.0).abs() < 0.001);
+    let mut job = job(&path, VideoFormat::Mkv, Picture::Kept);
+    job.effects.volume = 2.0;
+    let converted = converted(&job);
+    assert!(converted.is_complete && converted.losses.is_empty());
+    let louder = samples(&converted.outputs[0]);
+    let silent = ((1.0 - begins(&converted.outputs[0])) * RATE as f64).round() as usize;
+    assert!(louder[..silent].iter().all(|&sample| sample == 0));
+    let pairs = louder[silent..].iter().zip(&source);
+    assert!(pairs.clone().all(|(new, old)| new.abs_diff(old * 2) <= 1));
+    assert_eq!(pairs.count(), source.len());
+}
+
+#[test]
+fn a_cut_that_cannot_be_made_is_refused() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(folder.path(), "clip.mkv", 1.0, 1.0, &[]);
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    for (picture, marked, used_for, because) in [
+        (
+            Picture::Kept,
+            cut(0.2, 0.6),
+            CutUse::Together,
+            "cannot be cut",
+        ),
+        (h264, cut(0.2, 1.6), CutUse::Together, "beyond the end"),
+        (h264, cut(0.6, 0.2), CutUse::Together, "after its start"),
+        (
+            h264,
+            cut(0.4, 0.41),
+            CutUse::Together,
+            "at least one picture",
+        ),
+        (h264, cut(0.0, 1.0), CutUse::Remove, "whole file"),
+    ] {
+        let mut job = job(&path, VideoFormat::Mp4, picture);
+        job.entries[0].cuts = vec![marked];
+        job.cuts.used_for = used_for;
+        assert!(refusal(&job).contains(because), "{because}");
+    }
 }

@@ -1,5 +1,6 @@
 //! What a video holds, track by track.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use big_media_data::i18n::i18n;
@@ -7,7 +8,7 @@ use serde_json::Value;
 
 use super::{Brightness, FrameRate};
 use crate::error::{Error, Result};
-use crate::media::{AudioTrack, Identity, Media, ffprobe, number, report};
+use crate::media::{AudioTrack, Identity, Media, ffprobe, number, report, seconds};
 use crate::process::Cancel;
 
 /// A video that was opened and can be converted.
@@ -23,6 +24,9 @@ pub struct VideoSource {
     pub(super) subtitles: Vec<SubtitleTrack>,
     /// Indexes of the fonts and other attached files.
     pub(super) attachments: Vec<u32>,
+    pub(super) chapters: Vec<Chapter>,
+    /// What FFmpeg does not carry over by itself, by the index of the track.
+    pub(super) notes: BTreeMap<u32, Notes>,
     pub(super) has_timecode: bool,
     pub(super) has_camera_data: bool,
     /// Where it was recorded, if in the words of Apple's phones alone.
@@ -53,7 +57,26 @@ pub(super) struct PictureTrack {
     pub(super) has_scene_brightness: bool,
     /// VP8 and VP9 have it in a picture of its own, which FFmpeg leaves out.
     has_other_transparency: bool,
+    /// The second of the file its first frame is shown at.
+    begins: f64,
+}
+
+/// What a track says of itself besides its tags.
+#[derive(Debug, Clone)]
+pub(super) struct Notes {
+    /// Its marks, such as `default+forced`.
+    pub(super) marks: String,
+    /// Names of the tags in which Matroska programs count and weigh the encoded
+    /// track, wrong for another encoding of it.
     pub(super) measures: Vec<String>,
+}
+
+/// Its ends are in seconds of the file.
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct Chapter {
+    pub(super) start: f64,
+    pub(super) stop: f64,
+    pub(super) title: String,
 }
 
 #[derive(Debug, Clone)]
@@ -104,16 +127,44 @@ fn side_data(object: &Value) -> impl Iterator<Item = &Value> {
     list.into_iter().flatten()
 }
 
-/// Names of the tags in which Matroska programs count and weigh an encoded
-/// track. They are wrong for another encoding of it.
-fn measures(stream: &Value) -> Vec<String> {
-    const MEASURES: [&str; 4] = ["BPS", "NUMBER_OF_BYTES", "NUMBER_OF_FRAMES", "_STATISTICS"];
-    let tags = stream.get("tags").and_then(Value::as_object);
-    let names = tags.into_iter().flat_map(serde_json::Map::keys);
-    names
-        .filter(|name| MEASURES.iter().any(|measure| name.starts_with(measure)))
-        .cloned()
-        .collect()
+impl Notes {
+    fn read(stream: &Value) -> Self {
+        const MEASURES: [&str; 4] = ["BPS", "NUMBER_OF_BYTES", "NUMBER_OF_FRAMES", "_STATISTICS"];
+        let entries = |name| {
+            let object = stream.get(name).and_then(Value::as_object);
+            object.into_iter().flatten()
+        };
+        let marks: Vec<_> = entries("disposition")
+            .filter(|(_, mark)| mark.as_i64() == Some(1))
+            .map(|(name, _)| name.as_str())
+            .collect();
+        Self {
+            marks: if marks.is_empty() {
+                "0".to_owned()
+            } else {
+                marks.join("+")
+            },
+            measures: entries("tags")
+                .map(|(name, _)| name)
+                .filter(|name| MEASURES.iter().any(|measure| name.starts_with(measure)))
+                .cloned()
+                .collect(),
+        }
+    }
+}
+
+impl Chapter {
+    fn read(chapter: &Value, origin: f64) -> Option<Self> {
+        Some(Self {
+            start: seconds(chapter, "start_time")? - origin,
+            stop: seconds(chapter, "end_time")? - origin,
+            title: chapter
+                .pointer("/tags/title")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
+        })
+    }
 }
 
 fn apple_place(report: &Value) -> Option<String> {
@@ -131,7 +182,7 @@ fn apple_place(report: &Value) -> Option<String> {
 }
 
 impl PictureTrack {
-    fn read(stream: &Value) -> Option<Self> {
+    fn read(stream: &Value, origin: f64) -> Option<Self> {
         let stored = (number(stream, "width")?, number(stream, "height")?);
         let rotation: Option<f64> = side_data(stream).find_map(|data| number(data, "rotation"));
         let dolby_vision = side_data(stream).find(|data| data.get("dv_profile").is_some());
@@ -156,8 +207,15 @@ impl PictureTrack {
             has_other_transparency: stream
                 .pointer("/tags/alpha_mode")
                 .is_some_and(|on| on == "1"),
-            measures: measures(stream),
+            begins: seconds(stream, "start_time").map_or(0.0, |begins| begins - origin),
         })
+    }
+
+    /// The second its first frame is shown at and how long each lasts, unless
+    /// they last differently.
+    pub(super) fn grid(&self) -> Option<(f64, f64)> {
+        let (mean, marked) = (self.mean_rate?, self.marked_rate?);
+        (!mean.differs(marked)).then(|| (self.begins, 1.0 / marked.per_second()))
     }
 
     /// `one` of the stored width and height, or of a pixel's, as shown.
@@ -264,7 +322,14 @@ impl VideoSource {
         let is_picture = |stream: &&Value| {
             text(stream, "codec_type") == "video" && !is_marked(stream, "attached_pic")
         };
-        let picture = streams().filter(is_picture).find_map(PictureTrack::read);
+        // FFmpeg counts the time of everything from here.
+        let origin = report
+            .pointer("/format")
+            .and_then(|format| seconds(format, "start_time"));
+        let origin = origin.unwrap_or(0.0);
+        let mut pictures = streams().filter(is_picture);
+        let picture = pictures.find_map(|stream| PictureTrack::read(stream, origin));
+        let chapters = report.get("chapters").and_then(Value::as_array);
         let mut source = Self {
             path: path.to_owned(),
             identity,
@@ -274,6 +339,14 @@ impl VideoSource {
             covers: Vec::new(),
             subtitles: Vec::new(),
             attachments: Vec::new(),
+            chapters: chapters
+                .into_iter()
+                .flatten()
+                .filter_map(|chapter| Chapter::read(chapter, origin))
+                .collect(),
+            notes: streams()
+                .filter_map(|stream| Some((number(stream, "index")?, Notes::read(stream))))
+                .collect(),
             has_timecode: false,
             has_camera_data: false,
             apple_place: apple_place(report),
@@ -294,7 +367,7 @@ impl VideoSource {
                 "data" => match text(stream, "codec_tag_string") {
                     "tmcd" => source.has_timecode = true,
                     // The names of the chapters, which FFmpeg reads as chapters.
-                    "text" if source.media.chapters > 0 => {}
+                    "text" if !source.chapters.is_empty() => {}
                     _ => source.has_camera_data = true,
                 },
                 _ => source.has_other_tracks = true,

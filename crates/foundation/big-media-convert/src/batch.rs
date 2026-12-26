@@ -501,6 +501,7 @@ impl Opened<'_> {
             media: &self.media,
             stream: &self.stream,
             cuts,
+            is_filled: false,
         }
     }
 }

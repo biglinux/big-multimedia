@@ -1,22 +1,25 @@
-//! The FFmpeg run that makes one file, and the check of what it made.
+//! The FFmpeg runs that make one file, and the check of what they made.
+//!
+//! One run writes it. Before that go, each to a file of ours, sounds that
+//! change and pictures of parts far from each other.
 
-use std::path::Path;
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use big_media_data::i18n::i18n;
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 use serde_json::Value;
 
+use super::parts::{Run, chapters, runs, seconds, subtitle_filters};
 use super::picture::Drawing;
+use super::sound::Changed;
 use super::source::{Cover, VideoSource};
-use super::streams::{SoundAs, Streams};
-use super::{
-    Picture, PictureCodec, SoundCodec, SoundEncoding, Turn, VideoEntry, VideoFormat, VideoOutput,
-};
-use crate::encoding::OPUS_LAYOUTS;
+use super::streams::Streams;
+use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat, VideoJob};
 use crate::error::{Error, Result};
-use crate::job::Channels;
-use crate::media::{Identity, ffprobe, report};
+use crate::filters::Chain;
+use crate::media::{Cut, Identity, ffprobe, report};
 use crate::process::{Cancel, Printed, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 
@@ -27,12 +30,19 @@ const LARGEST_FOR_THE_WEB: u64 = 4 << 30;
 /// part of it, misses what could not be read.
 const LEAST_MISSING: f64 = 1.0;
 const PART_MISSING: f64 = 0.02;
+/// Part of the time that changing the sound takes, by a guess: far less than
+/// the picture, except to clean it.
+const SOUND_TAKES: f64 = 0.05;
+const CLEANING_TAKES: f64 = 0.3;
 
 /// One file on its way.
 pub(super) struct Making<'a> {
     pub(super) source: &'a VideoSource,
     pub(super) entry: &'a VideoEntry,
-    pub(super) output: &'a VideoOutput,
+    pub(super) job: &'a VideoJob,
+    /// What to keep, in order. Empty for all of it.
+    pub(super) parts: &'a [Cut],
+    pub(super) chain: &'a Chain,
     pub(super) streams: &'a Streams<'a>,
     /// The file to write, alone in a folder of ours.
     pub(super) path: &'a Path,
@@ -43,57 +53,204 @@ pub(super) struct Making<'a> {
     pub(super) report: &'a dyn Fn(f64),
 }
 
-impl SoundCodec {
-    pub(super) fn name(self) -> &'static str {
-        match self {
-            Self::Aac => "aac",
-            Self::Opus => "opus",
-            Self::Ac3 => "ac3",
-        }
+/// Files of ours that go into the new one.
+struct Prepared {
+    folder: tempfile::TempDir,
+    /// Names of the artwork in `folder`, for the format that takes it so.
+    covers: Vec<String>,
+    /// The sounds, where they had to change.
+    sounds: Vec<PathBuf>,
+    /// FFmpeg's list of the pictures, where one run cannot make them.
+    pictures: Option<PathBuf>,
+    chapters: Option<PathBuf>,
+}
+
+/// The options and the inputs of a run, and then what it writes.
+struct Writer {
+    command: Command,
+    inputs: u32,
+    tracks: u32,
+}
+
+impl Writer {
+    fn new() -> Result<Self> {
+        Ok(Self {
+            command: ffmpeg()?,
+            inputs: 0,
+            tracks: 0,
+        })
+    }
+
+    /// Open `path` with `options`. Returns its number.
+    fn open(&mut self, options: &[&str], path: &Path) -> u32 {
+        self.command
+            .args(options)
+            .args(LOCAL_INPUT_PROTOCOLS)
+            .arg("-i")
+            .arg(path);
+        self.inputs += 1;
+        self.inputs - 1
+    }
+
+    /// Write the stream `index` of the input `input` with the tags of the
+    /// stream `described` of the source, the first input.
+    fn write(&mut self, (input, index): (u32, u32), described: u32) {
+        self.command
+            .args(["-map", &format!("{input}:{index}")])
+            .arg(format!("-map_metadata:s:{}", self.tracks))
+            .arg(format!("0:s:{described}"));
+        self.tracks += 1;
     }
 }
 
-impl SoundEncoding {
-    /// In kbit/s, for a track that has `channels`.
-    fn bitrate_of(self, channels: u32) -> u32 {
-        let channels = self.channels.map_or(channels, |chosen| chosen as u32);
-        self.bitrate.unwrap_or(match (self.codec, channels) {
-            (SoundCodec::Aac, _) => 64 * channels,
-            (SoundCodec::Opus, _) => 48 * channels,
-            (SoundCodec::Ac3, 0..=2) => 96 * channels,
-            (SoundCodec::Ac3, _) => 448,
-        })
-    }
+/// Give FFmpeg the option `name` through the file `path`: filters for many parts
+/// are longer than an argument can be.
+fn read_option(command: &mut Command, name: &str, path: &Path, value: &str) -> Result<()> {
+    std::fs::write(path, value)?;
+    command.arg(format!("-/{name}")).arg(path);
+    Ok(())
 }
 
 impl Making<'_> {
-    /// Write the files. Returns whether all of the source is in them.
+    /// Write the files. Returns whether all that was wanted of the source is
+    /// in them.
     pub(super) fn run(&self) -> Result<bool> {
         // Beside the new file, where there is room for what a film holds.
         let folder = self.path.parent().unwrap_or(Path::new("/"));
         let folder = tempfile::tempdir_in(folder)?;
-        let covers = self.attached_covers(folder.path())?;
-        let seconds = self.source.seconds().unwrap_or(0.0);
+        let mut is_complete = true;
+        let mut done = 0.0;
+
+        let mut sounds = Vec::new();
+        let has_sound = !self.streams.sounds.is_empty();
+        if has_sound && (self.is_cut() || self.job.changes_sound()) {
+            done = if self.chain.is_slow {
+                CLEANING_TAKES
+            } else {
+                SOUND_TAKES
+            };
+            (sounds, is_complete) = Changed {
+                source: self.source,
+                streams: self.streams,
+                parts: self.parts,
+                chain: self.chain,
+                standard_volume: self.job.effects.standard_volume,
+                cancel: self.cancel,
+                report: &|fraction| (self.report)(fraction * done),
+            }
+            .write(folder.path())?;
+        }
+
+        let runs = runs(self.parts);
+        let mut pictures = None;
+        if let (Picture::Encoded(encoding), [_, _, ..]) = (&self.job.output.picture, &*runs) {
+            let after = 0.98;
+            let (list, was_read) = self.pictures(encoding, &runs, folder.path(), done..after)?;
+            pictures = Some(list);
+            is_complete &= was_read;
+            done = after;
+        }
+        let chapters = if self.is_cut() {
+            let path = folder.path().join("chapters.txt");
+            std::fs::write(&path, chapters(self.parts, &self.source.chapters))?;
+            Some(path)
+        } else {
+            None
+        };
+        let prepared = Prepared {
+            covers: self.attached_covers(folder.path())?,
+            sounds,
+            pictures,
+            chapters,
+            folder,
+        };
+        let command = self.command(&prepared, runs.first().copied())?;
+        let printed = self.encode(command, self.seconds(), done..1.0)?;
+        Ok(self.check(&printed)? && is_complete)
+    }
+
+    fn is_cut(&self) -> bool {
+        !self.parts.is_empty()
+    }
+
+    /// Length of the new file, 0 when unknown.
+    fn seconds(&self) -> f64 {
+        if self.is_cut() {
+            seconds(self.parts)
+        } else {
+            self.source.seconds().unwrap_or(0.0)
+        }
+    }
+
+    /// Run `command`, which writes `seconds` while the fraction done goes
+    /// through `span`.
+    fn encode(
+        &self,
+        command: Command,
+        seconds: f64,
+        span: std::ops::Range<f64>,
+    ) -> Result<Printed> {
         let told = advanced(|reached| {
             if seconds > 0.0 {
-                (self.report)((reached / seconds).clamp(0.0, 1.0));
+                let fraction = (reached / seconds).clamp(0.0, 1.0);
+                (self.report)(span.start + fraction * (span.end - span.start));
             }
         });
-        let printed = run_in_background(
-            self.cancel,
-            vec![self.command(folder.path(), &covers)?],
-            told,
-        )?;
-        self.check(&printed)
+        run_in_background(self.cancel, vec![command], told)
+    }
+
+    /// Encode the parts of each of `runs` to a file in `folder`. Returns the
+    /// list of them, and whether all of them was read.
+    fn pictures(
+        &self,
+        encoding: &PictureEncoding,
+        runs: &[Run<'_>],
+        folder: &Path,
+        span: std::ops::Range<f64>,
+    ) -> Result<(PathBuf, bool)> {
+        let muxer = match encoding.codec {
+            PictureCodec::ProRes => "mov",
+            PictureCodec::H264 | PictureCodec::Hevc | PictureCodec::Av1 | PictureCodec::Vp9 => {
+                "mp4"
+            }
+        };
+        let mut list = "ffconcat version 1.0\n".to_owned();
+        let mut is_complete = true;
+        let share = (span.end - span.start) / self.seconds();
+        let mut before = span.start;
+        for (number, run) in runs.iter().enumerate() {
+            let name = format!("picture-{number}.{muxer}");
+            let mut writer = Writer::new()?;
+            writer.open(
+                &run.input().each_ref().map(String::as_str),
+                &self.source.path,
+            );
+            writer.write((0, self.source.picture.index), self.source.picture.index);
+            self.draw(&mut writer.command, encoding, Some(*run), folder)?;
+            writer
+                .command
+                .args(["-map_metadata", "-1", "-map_chapters", "-1", "-f", muxer])
+                .args(PROGRESS)
+                .arg(folder.join(&name));
+            let after = before + run.seconds() * share;
+            let printed = self.encode(writer.command, run.seconds(), before..after)?;
+            is_complete &= !printed.has_errors;
+            before = after;
+            let _ = writeln!(list, "file '{name}'\nduration {:.6}", run.seconds());
+        }
+        let path = folder.join("pictures.ffconcat");
+        std::fs::write(&path, list)?;
+        Ok((path, is_complete))
     }
 
     /// Write the artwork into `folder`, for the format that takes it only as
     /// files. Returns their names.
     fn attached_covers(&self, folder: &Path) -> Result<Vec<String>> {
-        if self.output.format != VideoFormat::Mkv || self.streams.covers.is_empty() {
+        if self.job.output.format != VideoFormat::Mkv || self.streams.covers.is_empty() {
             return Ok(Vec::new());
         }
-        let mut command = self.opened()?;
+        let mut writer = Writer::new()?;
+        writer.open(&[], &self.source.path);
         let mut names = Vec::new();
         for (number, Cover { index, codec }) in self.streams.covers.iter().enumerate() {
             let kind = if codec == "png" { "png" } else { "jpg" };
@@ -102,32 +259,15 @@ impl Making<'_> {
                 0 => format!("cover.{kind}"),
                 _ => format!("cover-{number}.{kind}"),
             };
-            command
+            writer
+                .command
                 .args(["-map", &format!("0:{index}"), "-c", "copy", "-f", "image2"])
                 .args(["-update", "1", "-y"])
                 .arg(folder.join(&name));
             names.push(name);
         }
-        run_in_background(self.cancel, vec![command], |_| Ok(true))?;
+        run_in_background(self.cancel, vec![writer.command], |_| Ok(true))?;
         Ok(names)
-    }
-
-    /// FFmpeg with the source as its input.
-    fn opened(&self) -> Result<Command> {
-        let mut command = ffmpeg()?;
-        if self.output.picture == Picture::Kept {
-            // AVI and raw streams tell no time for some frames.
-            command.args(["-fflags", "+genpts"]);
-            if let Some(turn) = self.written_turn() {
-                let option = format!("-display_rotation:{}", self.source.picture.index);
-                command.args([&option, &turn.to_string()]);
-            }
-        }
-        command
-            .args(LOCAL_INPUT_PROTOCOLS)
-            .arg("-i")
-            .arg(&self.source.path);
-        Ok(command)
     }
 
     /// The turn a copied picture is marked with, counterclockwise as FFmpeg
@@ -142,108 +282,225 @@ impl Making<'_> {
         Some((self.source.picture.rotation + more).rem_euclid(360))
     }
 
-    /// The run that writes everything, with `covers` out of `folder`.
-    fn command(&self, folder: &Path, covers: &[String]) -> Result<Command> {
+    /// The options that encode the first picture of an output. The filters go
+    /// through a file in `folder`.
+    fn draw(
+        &self,
+        command: &mut Command,
+        encoding: &PictureEncoding,
+        parts: Option<Run<'_>>,
+        folder: &Path,
+    ) -> Result<()> {
+        let drawing = Drawing::new(&self.source.picture, self.entry, encoding, parts)?;
+        // SVT-AV1 tells about itself outside FFmpeg's levels.
+        command.env("SVT_LOG", "1");
+        let path = folder.join("picture.filters");
+        read_option(command, "filter:v:0", &path, &drawing.filters)?;
+        command.args(drawing.encoder);
+        Ok(())
+    }
+
+    /// The run that writes everything. `parts` are the only ones, unless
+    /// `prepared` has the pictures.
+    fn command(&self, prepared: &Prepared, parts: Option<Run<'_>>) -> Result<Command> {
         let Self {
             source,
             streams,
-            output,
+            job,
             ..
         } = self;
-        let format = output.format;
+        let format = job.output.format;
         let is_quicktime = matches!(format, VideoFormat::Mp4 | VideoFormat::Mov);
-        // SVT-AV1 tells about itself outside FFmpeg's levels.
-        let mut command = self.opened()?;
-        command.env("SVT_LOG", "1");
-        let map = |command: &mut Command, index: u32| {
-            command.args(["-map", &format!("0:{index}")]);
-        };
-        // Named, since FFmpeg leaves the date out by itself.
-        command.args(["-map_metadata", "0", "-map_chapters", "0"]);
+        let picture = &source.picture;
 
-        map(&mut command, source.picture.index);
-        let hevc_name = match output.picture {
-            Picture::Kept => {
-                command.args(["-c:v:0", "copy"]);
-                if source.picture.codec == "mpeg4" {
-                    // AVI keeps two frames in one packet, which others do not.
-                    command.args(["-bsf:v:0", "mpeg4_unpack_bframes"]);
-                }
-                if source.picture.is_dolby_vision && is_quicktime {
-                    // FFmpeg writes what says so only when allowed beyond the standard.
-                    command.args(["-strict", "unofficial"]);
-                }
-                (source.picture.codec == "hevc").then_some(if source.picture.is_only_dolby_vision {
-                    "dvh1"
-                } else {
-                    "hvc1"
-                })
+        let mut writer = Writer::new()?;
+        let rotation = format!("-display_rotation:{}", picture.index);
+        let turn = self.written_turn().map(|turn| turn.to_string());
+        let mut options = Vec::new();
+        if job.output.picture == Picture::Kept {
+            // AVI and raw streams tell no time for some frames.
+            options.extend(["-fflags", "+genpts"]);
+            if let Some(turn) = &turn {
+                options.extend([rotation.as_str(), turn]);
             }
-            Picture::Encoded(encoding) => {
-                let drawing = Drawing::new(&source.picture, self.entry, &encoding)?;
-                command.args(["-filter:v:0", &drawing.filters]);
-                command.args(drawing.encoder);
-                for name in &source.picture.measures {
-                    command.args(["-metadata:s:v:0", &format!("{name}=")]);
-                }
-                (encoding.codec == PictureCodec::Hevc).then_some("hvc1")
+        }
+        writer.open(&options, &source.path);
+        let picture_from = match (&prepared.pictures, parts) {
+            (Some(list), _) => (writer.open(&["-f", "concat"], list), 0),
+            (None, Some(run)) => {
+                let options = run.input();
+                let options = options.each_ref().map(String::as_str);
+                (writer.open(&options, &source.path), picture.index)
             }
+            (None, None) => (0, picture.index),
         };
+        let sounds: Vec<_> = prepared
+            .sounds
+            .iter()
+            .map(|path| writer.open(&[], path))
+            .collect();
+        let chapters = prepared
+            .chapters
+            .as_ref()
+            .map_or(0, |path| writer.open(&["-f", "ffmetadata"], path));
+        // Named, since FFmpeg leaves the date out by itself.
+        writer.command.args(["-map_metadata", "0"]);
+        writer
+            .command
+            .args(["-map_chapters", &chapters.to_string()]);
+
+        writer.write(picture_from, picture.index);
+        let hevc_name = self.write_picture(&mut writer, prepared, parts)?;
         if let Some(name) = hevc_name.filter(|_| is_quicktime) {
             // Apple's programs and some televisions know no other name.
-            command.args(["-tag:v:0", name]);
+            writer.command.args(["-tag:v:0", name]);
+        }
+        for (number, (track, sound)) in streams.sounds.iter().enumerate() {
+            if let Some(&input) = sounds.get(number) {
+                writer.write((input, 0), track.stream);
+                writer.command.args([&format!("-c:a:{number}"), "copy"]);
+                self.mark(&mut writer.command, 'a', number, track.stream);
+            } else {
+                writer.write((0, track.stream), track.stream);
+                writer
+                    .command
+                    .args(sound.options_alone(number, track.channels));
+            }
+            if !sounds.is_empty() || !sound.is_copy() {
+                self.forget_measures(&mut writer.command, 'a', number, track.stream);
+            }
+        }
+        for (number, (track, codec)) in streams.subtitles.iter().enumerate() {
+            writer.write((0, track.index), track.index);
+            writer.command.args([&format!("-c:s:{number}"), *codec]);
+        }
+        if self.is_cut() && !streams.subtitles.is_empty() {
+            self.cut_subtitles(&mut writer.command, prepared)?;
+        }
+        self.write_attachments(&mut writer, prepared);
+
+        if self.is_cut() || format == VideoFormat::Mp4 {
+            // MP4 players would show it as a track of its own, and after a cut
+            // it is wrong.
+            let command = &mut writer.command;
+            command.args(["-metadata", "timecode=", "-metadata:s:v:0", "timecode="]);
         }
         if let Some(place) = source.apple_place.as_ref().filter(|_| is_quicktime) {
             // FFmpeg drops Apple's own tags from these formats.
-            command.args(["-metadata", &format!("location={place}")]);
-        }
-        if format == VideoFormat::Mp4 {
-            // Players would show it as a track of its own.
-            command.args(["-metadata", "timecode=", "-metadata:s:v:0", "timecode="]);
-        }
-
-        for (number, (track, sound)) in streams.sounds.iter().enumerate() {
-            map(&mut command, track.stream);
-            command.args(sound_arguments(number, track.channels, *sound));
-        }
-        for (number, (track, codec)) in streams.subtitles.iter().enumerate() {
-            map(&mut command, track.index);
-            command.args([&format!("-c:s:{number}"), *codec]);
-        }
-        for &index in streams.attachments {
-            map(&mut command, index);
-        }
-        command.args(["-c:t", "copy"]);
-        for (number, name) in covers.iter().enumerate() {
-            let track = format!("-metadata:s:t:{}", streams.attachments.len() + number);
-            let kind = if name.ends_with("png") { "png" } else { "jpeg" };
-            command.arg("-attach").arg(folder.join(name));
-            command.args([&track, &format!("mimetype=image/{kind}")]);
-            command.args([&track, &format!("filename={name}")]);
-        }
-        if covers.is_empty() {
-            for (number, cover) in streams.covers.iter().enumerate() {
-                let number = number + 1;
-                map(&mut command, cover.index);
-                command
-                    .args([&format!("-c:v:{number}"), "copy"])
-                    .args([&format!("-disposition:v:{number}"), "attached_pic"]);
-            }
+            writer
+                .command
+                .args(["-metadata", &format!("location={place}")]);
         }
         if is_quicktime && source.identity.size() <= LARGEST_FOR_THE_WEB {
-            command.args(["-movflags", "+faststart"]);
+            writer.command.args(["-movflags", "+faststart"]);
         }
+        let mut command = writer.command;
         command.args(PROGRESS).arg("-y").arg(self.path);
         for (track, path) in streams.beside.iter().zip(self.beside) {
-            map(&mut command, track.index);
             command
-                .args(["-c:s", "subrip", "-f", "srt", "-y"])
-                .arg(path);
+                .args(["-map", &format!("0:{}", track.index)])
+                .args(["-c:s", "subrip", "-f", "srt"]);
+            if self.is_cut() {
+                self.cut_subtitles(&mut command, prepared)?;
+            }
+            command.arg("-y").arg(path);
         }
         Ok(command)
     }
 
-    /// Whether the new file, which has to play, holds all of the source.
+    /// The options for the picture. Returns the name MP4 files give it, for
+    /// HEVC.
+    fn write_picture(
+        &self,
+        writer: &mut Writer,
+        prepared: &Prepared,
+        parts: Option<Run<'_>>,
+    ) -> Result<Option<&'static str>> {
+        let picture = &self.source.picture;
+        let command = &mut writer.command;
+        match self.job.output.picture {
+            Picture::Kept => {
+                command.args(["-c:v:0", "copy"]);
+                if picture.codec == "mpeg4" {
+                    // AVI keeps two frames in one packet, which others do not.
+                    command.args(["-bsf:v:0", "mpeg4_unpack_bframes"]);
+                }
+                if picture.is_dolby_vision {
+                    // FFmpeg lets MP4 say so only when allowed beyond the
+                    // standard.
+                    command.args(["-strict", "unofficial"]);
+                }
+                Ok(
+                    (picture.codec == "hevc").then_some(if picture.is_only_dolby_vision {
+                        "dvh1"
+                    } else {
+                        "hvc1"
+                    }),
+                )
+            }
+            Picture::Encoded(encoding) => {
+                if prepared.pictures.is_some() {
+                    command.args(["-c:v:0", "copy"]);
+                } else {
+                    self.draw(command, &encoding, parts, prepared.folder.path())?;
+                }
+                self.mark(command, 'v', 0, picture.index);
+                self.forget_measures(command, 'v', 0, picture.index);
+                Ok((encoding.codec == PictureCodec::Hevc).then_some("hvc1"))
+            }
+        }
+    }
+
+    /// The option that keeps, of the subtitles of an output, those of the parts.
+    fn cut_subtitles(&self, command: &mut Command, prepared: &Prepared) -> Result<()> {
+        let path = prepared.folder.path().join("subtitle.filters");
+        read_option(command, "bsf:s", &path, &subtitle_filters(self.parts))
+    }
+
+    fn write_attachments(&self, writer: &mut Writer, prepared: &Prepared) {
+        for &index in self.streams.attachments {
+            writer.write((0, index), index);
+        }
+        let command = &mut writer.command;
+        command.args(["-c:t", "copy"]);
+        for (number, name) in prepared.covers.iter().enumerate() {
+            let track = self.streams.attachments.len() + number;
+            let track = format!("-metadata:s:t:{track}");
+            let kind = if name.ends_with("png") { "png" } else { "jpeg" };
+            command
+                .arg("-attach")
+                .arg(prepared.folder.path().join(name));
+            command.args([&track, &format!("mimetype=image/{kind}")]);
+            command.args([&track, &format!("filename={name}")]);
+        }
+        if prepared.covers.is_empty() {
+            for (number, cover) in self.streams.covers.iter().enumerate() {
+                let number = number + 1;
+                writer.write((0, cover.index), cover.index);
+                writer
+                    .command
+                    .args([&format!("-c:v:{number}"), "copy"])
+                    .args([&format!("-disposition:v:{number}"), "attached_pic"]);
+            }
+        }
+    }
+
+    /// Give the track `number` of a kind the marks of the track `index` of the
+    /// source.
+    fn mark(&self, command: &mut Command, kind: char, number: usize, index: u32) {
+        if let Some(notes) = self.source.notes.get(&index) {
+            command.args([&format!("-disposition:{kind}:{number}"), &notes.marks]);
+        }
+    }
+
+    fn forget_measures(&self, command: &mut Command, kind: char, number: usize, index: u32) {
+        let notes = self.source.notes.get(&index);
+        for name in notes.into_iter().flat_map(|notes| &notes.measures) {
+            command.args([&format!("-metadata:s:{kind}:{number}"), &format!("{name}=")]);
+        }
+    }
+
+    /// Whether the new file, which has to play, holds all that was wanted.
     fn check(&self, printed: &Printed) -> Result<bool> {
         let unreadable = |details: String| {
             Error::with_details(
@@ -277,43 +534,9 @@ impl Making<'_> {
                 String::from_utf8_lossy(&printed.text).into_owned(),
             ));
         }
-        let is_complete = match (self.source.seconds(), made.seconds()) {
-            (Some(wanted), Some(written)) => {
-                wanted - written <= LEAST_MISSING.max(wanted * PART_MISSING)
-            }
-            _ => false,
-        };
-        Ok(is_complete && !printed.has_errors)
+        let wanted = self.seconds();
+        let missing = wanted - made.seconds().unwrap_or(0.0);
+        let is_long = wanted > 0.0 && missing <= LEAST_MISSING.max(wanted * PART_MISSING);
+        Ok(is_long && !printed.has_errors)
     }
-}
-
-/// The options for the sound track `number` of the output, which has
-/// `channels` in the source.
-fn sound_arguments(number: usize, channels: u32, sound: SoundAs) -> Vec<String> {
-    let codec = |name: &str| vec![format!("-c:a:{number}"), name.to_owned()];
-    let SoundAs::Encoded(encoding) = sound else {
-        return codec(if sound == SoundAs::Copy {
-            "copy"
-        } else {
-            "flac"
-        });
-    };
-    let mut arguments = codec(match encoding.codec {
-        SoundCodec::Opus => "libopus",
-        SoundCodec::Aac | SoundCodec::Ac3 => encoding.codec.name(),
-    });
-    arguments.push(format!("-b:a:{number}"));
-    arguments.push(format!("{}k", encoding.bitrate_of(channels)));
-    match encoding.channels {
-        Some(chosen @ (Channels::Mono | Channels::Stereo)) => {
-            arguments.push(format!("-ac:a:{number}"));
-            arguments.push((chosen as u32).to_string());
-        }
-        None if encoding.codec == SoundCodec::Opus && channels > 2 => {
-            arguments.push(format!("-filter:a:{number}"));
-            arguments.push(format!("aformat=channel_layouts={OPUS_LAYOUTS}"));
-        }
-        None => {}
-    }
-    arguments
 }

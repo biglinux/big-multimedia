@@ -77,24 +77,6 @@ pub(crate) fn publish(
     placed.keep(cancel)
 }
 
-/// [`publish`] `file` as `wanted` and each of `beside` under the name `file`
-/// got, with the end that comes with it instead of the extension.
-pub(crate) fn publish_with(
-    file: &StagedFile,
-    wanted: &Path,
-    beside: &[(StagedFile, OsString)],
-    cancel: &Cancel,
-) -> Result<(Vec<PathBuf>, bool)> {
-    let mut placed = Placed::default();
-    let path = placed.add(file, wanted, cancel)?;
-    for (file, end) in beside {
-        let mut name = path.file_stem().unwrap_or_default().to_owned();
-        name.push(end);
-        placed.add(file, &path.with_file_name(name), cancel)?;
-    }
-    placed.keep(cancel)
-}
-
 fn place(file: &StagedFile, wanted: &Path) -> io::Result<(PathBuf, CommitOutcome)> {
     let mut path = wanted.to_owned();
     let mut number = 0_u32;
@@ -112,7 +94,7 @@ fn place(file: &StagedFile, wanted: &Path) -> io::Result<(PathBuf, CommitOutcome
 
 /// Files placed so far, removed unless [`Self::keep`] is reached.
 #[derive(Default)]
-struct Placed {
+pub(crate) struct Placed {
     files: Vec<(PathBuf, Option<Identity>)>,
     /// One of them might not outlive a power cut.
     is_at_risk: bool,
@@ -120,7 +102,12 @@ struct Placed {
 
 impl Placed {
     /// Place `file`. Returns the name it got.
-    fn add(&mut self, file: &StagedFile, wanted: &Path, cancel: &Cancel) -> Result<PathBuf> {
+    pub(crate) fn add(
+        &mut self,
+        file: &StagedFile,
+        wanted: &Path,
+        cancel: &Cancel,
+    ) -> Result<PathBuf> {
         cancel.check()?;
         let (path, outcome) = place(file, wanted)?;
         self.files.push((path.clone(), Identity::of(&path).ok()));
@@ -132,7 +119,7 @@ impl Placed {
     }
 
     /// Every file is in place. Also tells whether all would outlive a power cut.
-    fn keep(mut self, cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
+    pub(crate) fn keep(mut self, cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
         cancel.check()?;
         let files = std::mem::take(&mut self.files);
         let paths = files.into_iter().map(|(path, _)| path).collect();

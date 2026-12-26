@@ -58,6 +58,8 @@ pub(crate) struct Piece<'a> {
     pub(crate) stream: &'a Stream,
     /// Empty for all of it.
     pub(crate) cuts: &'a [Cut],
+    /// A cut lasts as long as it says where the sound ends before it.
+    pub(crate) is_filled: bool,
 }
 
 impl Piece<'_> {
@@ -77,6 +79,7 @@ impl Piece<'_> {
         let mut inputs = inputs(self.path, index, rate, self.cuts, preroll);
         for input in &mut inputs {
             input.options = self.options();
+            input.is_filled = self.is_filled;
         }
         inputs
     }
@@ -105,6 +108,7 @@ fn inputs(path: &Path, stream: u32, rate: u32, cuts: &[Cut], preroll: f64) -> Ve
         part,
         options: &[],
         is_on_clock: false,
+        is_filled: false,
     };
     if cuts.is_empty() {
         return vec![input(Part::All)];
@@ -152,6 +156,8 @@ struct Input {
     /// Its time stamps count from the start of the source, which can come
     /// before its first sound.
     is_on_clock: bool,
+    /// See [`Piece::is_filled`].
+    is_filled: bool,
 }
 
 enum Part {
@@ -315,6 +321,7 @@ impl Render<'_> {
                 part: Part::All,
                 options: &[],
                 is_on_clock: false,
+                is_filled: false,
             }];
             let gain = standard_gain(&printed.text);
             self.stage(&Feed::Inputs(&cleaned), &gain, &Target::Output, 0.9..1.0)?;
@@ -349,6 +356,7 @@ impl Render<'_> {
             let inputs = inputs(&path, 0, rate, piece.cuts, 0.0);
             steady.extend(inputs.into_iter().map(|input| Input {
                 is_on_clock: !piece.cuts.is_empty(),
+                is_filled: piece.is_filled,
                 ..input
             }));
         }
@@ -588,6 +596,7 @@ impl Render<'_> {
                 part: Part::All,
                 options: &[],
                 is_on_clock: false,
+                is_filled: false,
             });
         }
         Ok(parts)
@@ -757,7 +766,14 @@ fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String
         match &input.part {
             Part::All => labels.push(source),
             Part::Picked { rate, ranges, .. } => {
-                pick(&mut graph, &mut labels, number, &source, *rate, ranges);
+                let filled = ranges.last().filter(|_| input.is_filled);
+                let mut on_clock = format!(
+                    "[{source}]aresample={rate}:async=1:min_hard_comp={LEAST_GAP}:first_pts=0"
+                );
+                if let Some((_, stop)) = filled {
+                    let _ = write!(on_clock, ",apad=whole_len={stop}");
+                }
+                pick(&mut graph, &mut labels, number, &on_clock, ranges);
             }
         }
         if let Some(shape) = shape {
@@ -771,19 +787,17 @@ fn open(command: &mut Command, inputs: &[Input], shape: Option<&str>) -> (String
     (graph, labels)
 }
 
-/// Split `source` at the ends of `ranges` and keep what is inside them. It
-/// first goes on the clock of the file, with silence where the stream starts
-/// late or has a gap, so that a sample's number is its time.
+/// Split the sound that leaves the filters `on_clock` at the ends of `ranges`
+/// and keep what is inside them. Those put it on the clock of the file, with
+/// silence where the stream starts late or has a gap, so that a sample's number
+/// is its time.
 fn pick(
     graph: &mut String,
     labels: &mut Vec<String>,
     number: usize,
-    source: &str,
-    rate: u32,
+    on_clock: &str,
     ranges: &[(u64, u64)],
 ) {
-    let on_clock =
-        format!("[{source}]aresample={rate}:async=1:min_hard_comp={LEAST_GAP}:first_pts=0");
     if let [(start, stop)] = ranges {
         let _ = write!(
             graph,
