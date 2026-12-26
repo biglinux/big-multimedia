@@ -1442,6 +1442,18 @@ msgid "No Gaps Between Songs"
 msgstr "Χωρίς κενά ανάμεσα στα τραγούδια"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Mix Each Song Into the Next"
+msgstr "Μίξη κάθε τραγουδιού με το επόμενο"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"The end of a song plays over the start of the next. Songs in a row on an "
+"album are not mixed"
+msgstr ""
+"Το τέλος ενός τραγουδιού ακούγεται μαζί με την αρχή του επόμενου. Τα "
+"διαδοχικά τραγούδια ενός άλμπουμ δεν μιξάρονται"
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Albums made to play without breaks, such as live ones, play straight through"
 msgstr ""

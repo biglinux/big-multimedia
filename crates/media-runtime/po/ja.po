@@ -1415,6 +1415,18 @@ msgid "No Gaps Between Songs"
 msgstr "曲間のギャップなし"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Mix Each Song Into the Next"
+msgstr "曲間のクロスフェード"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"The end of a song plays over the start of the next. Songs in a row on an "
+"album are not mixed"
+msgstr ""
+"曲の終わりが次の曲の始まりに重なって再生されます。アルバム内で連続する曲はク"
+"ロスフェードされません"
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Albums made to play without breaks, such as live ones, play straight through"
 msgstr "ライブ盤など、切れ目なく聴くように作られたアルバムを続けて再生します"

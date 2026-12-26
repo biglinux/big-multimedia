@@ -1428,6 +1428,18 @@ msgid "No Gaps Between Songs"
 msgstr "Engin hlé á milli laga"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Mix Each Song Into the Next"
+msgstr "Blanda hverju lagi saman við það næsta"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"The end of a song plays over the start of the next. Songs in a row on an "
+"album are not mixed"
+msgstr ""
+"Endir lags hljómar yfir byrjun þess næsta. Lögum sem eru hvert á eftir öðru "
+"á plötu er ekki blandað saman"
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Albums made to play without breaks, such as live ones, play straight through"
 msgstr ""

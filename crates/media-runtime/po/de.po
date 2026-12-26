@@ -1448,6 +1448,18 @@ msgid "No Gaps Between Songs"
 msgstr "Lückenlose Wiedergabe"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Mix Each Song Into the Next"
+msgstr "Titel ineinander überblenden"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"The end of a song plays over the start of the next. Songs in a row on an "
+"album are not mixed"
+msgstr ""
+"Das Ende eines Titels läuft über den Anfang des nächsten. "
+"Aufeinanderfolgende Titel eines Albums werden nicht überblendet"
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Albums made to play without breaks, such as live ones, play straight through"
 msgstr ""

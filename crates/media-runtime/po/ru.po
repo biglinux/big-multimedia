@@ -1441,6 +1441,18 @@ msgid "No Gaps Between Songs"
 msgstr "Без пауз между песнями"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Mix Each Song Into the Next"
+msgstr "Плавный переход между песнями"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"The end of a song plays over the start of the next. Songs in a row on an "
+"album are not mixed"
+msgstr ""
+"Конец песни звучит одновременно с началом следующей. Между песнями, идущими "
+"в альбоме подряд, плавного перехода нет"
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Albums made to play without breaks, such as live ones, play straight through"
 msgstr ""

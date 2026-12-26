@@ -1382,6 +1382,17 @@ msgid "No Gaps Between Songs"
 msgstr "歌曲之間無間隔"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Mix Each Song Into the Next"
+msgstr "歌曲之間交叉淡入淡出"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"The end of a song plays over the start of the next. Songs in a row on an "
+"album are not mixed"
+msgstr ""
+"一首歌曲的結尾會與下一首的開頭重疊播放。專輯中連續的歌曲不會交叉淡入淡出"
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Albums made to play without breaks, such as live ones, play straight through"
 msgstr "為連續播放而製作的專輯（如現場專輯）會無縫連播"

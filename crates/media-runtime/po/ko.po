@@ -1405,6 +1405,18 @@ msgid "No Gaps Between Songs"
 msgstr "곡 사이 끊김 없음"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid "Mix Each Song Into the Next"
+msgstr "다음 곡과 크로스페이드"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"The end of a song plays over the start of the next. Songs in a row on an "
+"album are not mixed"
+msgstr ""
+"곡의 끝부분이 다음 곡의 시작 부분과 겹쳐 재생됩니다. 앨범에서 이어지는 곡에"
+"는 적용되지 않습니다"
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid ""
 "Albums made to play without breaks, such as live ones, play straight through"
 msgstr "라이브 앨범처럼 끊김 없이 듣도록 만든 앨범은 이어서 재생됩니다"
