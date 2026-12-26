@@ -14,7 +14,7 @@ process. It uses no GTK.
   else but images. Anything else keeps it and says why. Tags and images the
   format cannot hold do not keep it: a note names them.
 - A video keeps every track the new format has a place for, with its date, place,
-  chapters and languages. `VideoSource::losses` names the rest before anything
+  chapters and languages. `VideoSource::outlook` names the rest before anything
   runs, and a loss nobody accepted keeps the source.
 - Parts of an encoded picture begin and end where its frames meet, and the sound,
   chapters and text subtitles follow them. A cut video always keeps its source.
