@@ -25,12 +25,93 @@ const BELOW: &str = "below";
 /// Name of the same card for OpenCL.
 const MAPPER: &str = "mapper";
 
-/// In the order they are preferred, from cards that do the same.
+/// Who made a video card, in the order they are preferred from cards that do
+/// the same.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Maker {
+pub enum CardMaker {
+    /// NVIDIA.
     Nvidia,
+    /// AMD.
     Amd,
+    /// Intel.
     Intel,
+}
+
+/// A video card that [`Encoder::Card`] can ask for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VideoCard {
+    /// Its render node.
+    pub node: PathBuf,
+    /// Who made it.
+    pub maker: CardMaker,
+}
+
+/// Names of the devices of every maker, as the package `hwdata` has them.
+const DEVICE_NAMES: &str = "/usr/share/hwdata/pci.ids";
+
+/// The video cards of this computer, by their render nodes. No card is woken
+/// for it.
+#[must_use]
+pub fn video_cards() -> Vec<VideoCard> {
+    let mut found: Vec<_> = cards(Path::new("/sys"))
+        .into_iter()
+        .map(|card| VideoCard {
+            node: card.node,
+            maker: card.maker,
+        })
+        .collect();
+    found.sort_unstable_by(|one, other| one.node.cmp(&other.node));
+    found
+}
+
+impl VideoCard {
+    /// What it is called, such as "NVIDIA GeForce GTX 1660 Ti". Reads a file of
+    /// more than a megabyte.
+    #[must_use]
+    pub fn name(&self) -> String {
+        let node = self.node.file_name().unwrap_or_default();
+        let device = Path::new("/sys/class/drm").join(node).join("device/device");
+        let names = std::fs::read(DEVICE_NAMES).unwrap_or_default();
+        let device = std::fs::read_to_string(device).unwrap_or_default();
+        self.maker.name_in(&names, device.trim())
+    }
+}
+
+impl CardMaker {
+    /// Its number on the bus, and its name.
+    fn known_as(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Nvidia => ("10de", "NVIDIA"),
+            Self::Amd => ("1002", "AMD"),
+            Self::Intel => ("8086", "Intel"),
+        }
+    }
+
+    /// The name that `names` gives its `device`, written as `0x2182`; its own
+    /// where there is none.
+    fn name_in(self, names: &[u8], device: &str) -> String {
+        let (number, maker) = self.known_as();
+        let device = device.trim_start_matches("0x");
+        // Devices follow their maker, each after a tab, and what a card has of
+        // its own follows after two.
+        let found = names
+            .split(|byte| *byte == b'\n')
+            .skip_while(|line| !line.starts_with(number.as_bytes()))
+            .skip(1)
+            .take_while(|line| line.starts_with(b"\t") || line.starts_with(b"#"))
+            .find_map(|line| line.strip_prefix(b"\t")?.strip_prefix(device.as_bytes()))
+            .filter(|_| !device.is_empty());
+        let name = String::from_utf8_lossy(found.unwrap_or_default());
+        // The chip, and between brackets the card people buy.
+        let name = match name
+            .split_once('[')
+            .and_then(|(_, sold)| sold.split_once(']'))
+        {
+            Some((sold, _)) => sold,
+            None => name.trim(),
+        };
+        format!("{maker} {name}").trim_end().to_owned()
+    }
 }
 
 /// How FFmpeg reaches a card.
@@ -46,7 +127,7 @@ enum Interface {
 pub(super) struct Card {
     /// Its render node.
     node: PathBuf,
-    maker: Maker,
+    maker: CardMaker,
     /// Its place among the cards of its maker, by where they are connected.
     place: usize,
     interface: Interface,
@@ -130,10 +211,10 @@ impl Card {
     /// This card as it encodes `codec`, if it does.
     fn encoding(&self, codec: PictureCodec, cancel: &Cancel) -> Result<Option<Self>> {
         let interfaces: &[_] = match self.maker {
-            Maker::Nvidia => &[Interface::Nvenc],
-            Maker::Amd => &[Interface::Vaapi],
+            CardMaker::Nvidia => &[Interface::Nvenc],
+            CardMaker::Amd => &[Interface::Vaapi],
             // What runs Quick Sync is seldom installed for the older ones.
-            Maker::Intel => &[Interface::QuickSync, Interface::Vaapi],
+            CardMaker::Intel => &[Interface::QuickSync, Interface::Vaapi],
         };
         let depths: &[_] = match codec {
             PictureCodec::Hevc => &[true, false],
@@ -297,7 +378,7 @@ impl Card {
     /// file, with which some players show a green picture. FFmpeg finds the
     /// right ones only when it copies the picture from a file of its own.
     pub(super) fn changes_headers(&self) -> bool {
-        self.maker == Maker::Amd
+        self.maker == CardMaker::Amd
     }
 
     /// Whether it encodes the pixels it decodes `track` to.
@@ -377,7 +458,7 @@ impl Card {
                 let mode = match (bitrate, codec, self.maker) {
                     (Some(_), ..) => "VBR",
                     // The driver of AMD knows no other constant quality.
-                    (None, PictureCodec::Hevc, Maker::Nvidia | Maker::Intel) => "ICQ",
+                    (None, PictureCodec::Hevc, CardMaker::Nvidia | CardMaker::Intel) => "ICQ",
                     (None, ..) => "CQP",
                 };
                 add("-rc_mode:v:0", mode);
@@ -465,9 +546,9 @@ fn cards(system: &Path) -> Vec<Card> {
         .filter_map(|entry| {
             let device = entry.path().join("device");
             let maker = match std::fs::read_to_string(device.join("vendor")).ok()?.trim() {
-                "0x10de" => Maker::Nvidia,
-                "0x1002" => Maker::Amd,
-                "0x8086" => Maker::Intel,
+                "0x10de" => CardMaker::Nvidia,
+                "0x1002" => CardMaker::Amd,
+                "0x8086" => CardMaker::Intel,
                 _ => return None,
             };
             let slot = std::fs::canonicalize(&device).ok()?;
@@ -571,6 +652,22 @@ mod tests {
         let expected = [("renderD129", 0), ("renderD130", 0), ("renderD128", 1)];
         assert_eq!(names(&cards), expected);
         assert!(super::cards(Path::new("/nonexistent")).is_empty());
+    }
+
+    #[test]
+    fn a_card_is_called_what_it_is_sold_as() {
+        let names = b"# List\n1002  AMD/ATI\n\t164c  Lucienne\n\t2182  Not this\n\
+            10de  NVIDIA Corporation\n\t2182  TU116 [GeForce GTX 1660 Ti]\n\
+            \t\t1043 86a5  Not this\n8086  Intel Corporation\n\t0116  Not this\n";
+        for (maker, device, name) in [
+            (CardMaker::Nvidia, "0x2182", "NVIDIA GeForce GTX 1660 Ti"),
+            (CardMaker::Amd, "0x164c", "AMD Lucienne"),
+            (CardMaker::Nvidia, "0x0116", "NVIDIA"),
+            (CardMaker::Intel, "", "Intel"),
+        ] {
+            assert_eq!(maker.name_in(names, device), name);
+        }
+        assert_eq!(CardMaker::Intel.name_in(b"", "0x0116"), "Intel");
     }
 
     #[test]
