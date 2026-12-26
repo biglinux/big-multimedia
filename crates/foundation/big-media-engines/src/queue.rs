@@ -214,6 +214,25 @@ impl<T: QueueEntry> PlayQueue<T> {
         }
     }
 
+    /// The track [`Self::advance`] would move to. [`None`] also when a new
+    /// shuffle, not drawn yet, decides it.
+    #[must_use]
+    pub fn following(&self) -> Option<&T> {
+        let next = match self.repeat {
+            RepeatMode::One => self.current_index?,
+            _ if self.shuffle => *self.shuffle_order.get(self.shuffle_pos + 1)?,
+            _ => {
+                let next = self.current_index.map_or(0, |index| index + 1);
+                if next == self.tracks.len() && self.repeat == RepeatMode::All {
+                    0
+                } else {
+                    next
+                }
+            }
+        };
+        self.tracks.get(next)
+    }
+
     /// Move to the previous track, wrapping when off the start.
     pub fn previous(&mut self) -> Option<&T> {
         let old_idx = self.current_index;
@@ -499,6 +518,29 @@ mod tests {
                 path: format!("/media/{id}.flac"),
             })
             .collect()
+    }
+
+    #[test]
+    fn following_names_where_advance_goes() {
+        for repeat in [RepeatMode::None, RepeatMode::One, RepeatMode::All] {
+            for shuffle in [false, true] {
+                let mut queue = PlayQueue::new();
+                queue.set_tracks(tracks(4));
+                queue.set_repeat(repeat);
+                queue.set_shuffle(shuffle);
+                for step in 0..6 {
+                    let following = queue
+                        .following()
+                        .map(|track| track.queue_key().into_owned());
+                    let next = queue.advance().map(|track| track.queue_key().into_owned());
+                    let undrawn = shuffle && repeat == RepeatMode::All && following.is_none();
+                    assert!(
+                        following == next || undrawn,
+                        "{repeat:?}, shuffle {shuffle}, step {step}: {following:?}, {next:?}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

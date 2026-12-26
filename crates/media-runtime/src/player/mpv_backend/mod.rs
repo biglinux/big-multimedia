@@ -44,5 +44,7 @@ pub use properties_video::{LEAST_TARGET_PEAK, VideoParams};
 pub mod shader_gen;
 #[cfg(feature = "video")]
 pub mod software_frames;
+mod song_mix;
+pub use song_mix::LEAST_SECONDS as LEAST_MIX_SECONDS;
 #[cfg(feature = "video")]
 pub mod video_surface;

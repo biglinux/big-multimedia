@@ -27,7 +27,7 @@ impl AudioShell {
                 self.handle_mpris_command(MprisCommand::PlayPause, sender);
             }
             AudioPlaybackBarOutput::Next => {
-                if self.skip_forward() {
+                if !self.mix_to_next() && self.skip_forward() {
                     self.play_current();
                     self.sync_current_to_panels();
                 }

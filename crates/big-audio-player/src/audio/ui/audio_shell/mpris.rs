@@ -39,6 +39,9 @@ impl AudioShell {
                 {
                     return;
                 }
+                if matches!(command, MprisCommand::Next) && self.mix_to_next() {
+                    return;
+                }
                 let status = state.status;
                 let moved = if matches!(command, MprisCommand::Previous) {
                     self.step_backward()

@@ -47,7 +47,7 @@ impl MpvBackend {
             if filters.is_empty() {
                 if self.has_af.swap(false, Ordering::Relaxed) {
                     debug!("audio filters cleared");
-                    mpv.set_property_logged("af", String::new());
+                    mpv.set_property_logged("af", self.song_mix.with_effects(mpv, String::new()));
                     let _ = mpv.command("ao-reload", &[]);
                 }
             } else {
@@ -58,7 +58,7 @@ impl MpvBackend {
                 let graph = filters.join(",");
                 let chain = format!("@{AUDIO_FILTER_LABEL}:lavfi=graph=%{}%{graph}", graph.len());
                 debug!("audio filters: af=\"{chain}\"");
-                mpv.set_property_logged("af", chain);
+                mpv.set_property_logged("af", self.song_mix.with_effects(mpv, chain));
             }
         });
     }

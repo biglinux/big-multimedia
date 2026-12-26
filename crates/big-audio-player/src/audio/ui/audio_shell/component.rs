@@ -630,6 +630,7 @@ impl Component for AudioShell {
                 is_playing: false,
                 transport_paused: std::cell::Cell::new(true),
                 is_stream: false,
+                skip_mixes: false,
                 failed_loads: 0,
                 current_playlist_name: String::new(),
             },

@@ -18,6 +18,7 @@ use std::sync::mpsc::{Receiver, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use super::song_mix::SongMix;
 use super::{EndReason, PlayerEvent, TrackMetadata};
 use init_options::{
     AUDIO_WATCH_LATER_OPTIONS, VIDEO_WATCH_LATER_OPTIONS, apply_audio_only_options,
@@ -37,6 +38,7 @@ struct PollState {
     last_eof: bool,
     last_title: String,
     short_file_resumes: Arc<AtomicBool>,
+    song_mix: Arc<SongMix>,
     last_volume: Option<f64>,
     last_mute: Option<bool>,
     volume_changed: bool,
@@ -118,6 +120,7 @@ pub struct MpvBackend {
     /// the expensive ao-reload when clearing an already-empty chain.
     pub(in crate::player::mpv_backend) has_af: AtomicBool,
     pub(in crate::player::mpv_backend) stream_volume: volume::VolumeControl,
+    pub(in crate::player::mpv_backend) song_mix: Arc<SongMix>,
     /// The person's subtitle distance from the bottom, in mpv's scaled pixels.
     #[cfg(feature = "video")]
     pub(in crate::player::mpv_backend) sub_margin_base: std::sync::atomic::AtomicI64,
@@ -298,6 +301,7 @@ impl MpvBackend {
         let short_file_resumes = Arc::new(AtomicBool::new(true));
         let stream_volume = volume::VolumeControl::new();
         let screenshots = Arc::new(super::screenshots::Screenshots::new());
+        let song_mix = Arc::<SongMix>::default();
         let event_loop = EventLoop {
             mpv: mpv.clone(),
             running: running.clone(),
@@ -306,6 +310,7 @@ impl MpvBackend {
             sender: sender.clone(),
             volume: stream_volume.clone(),
             screenshots: screenshots.clone(),
+            song_mix: song_mix.clone(),
             wake,
         };
         let event_thread = std::thread::Builder::new()
@@ -335,6 +340,7 @@ impl MpvBackend {
             #[cfg(feature = "video")]
             drawing_gpu_decoders: OnceLock::new(),
             stream_volume,
+            song_mix,
             #[cfg(feature = "video")]
             sub_margin_base: std::sync::atomic::AtomicI64::new(0),
             #[cfg(feature = "video")]
@@ -469,6 +475,7 @@ struct EventLoop {
     sender: async_channel::Sender<PlayerEvent>,
     volume: volume::VolumeControl,
     screenshots: Arc<super::screenshots::Screenshots>,
+    song_mix: Arc<SongMix>,
     /// Signaled by mpv's wakeup callback and by `MpvBackend::wake_event_loop`.
     wake: Receiver<()>,
 }
@@ -481,6 +488,7 @@ impl EventLoop {
             // mpv starts with nothing to play: only a later return to idle is news.
             idle: true,
             short_file_resumes: self.short_file_resumes.clone(),
+            song_mix: self.song_mix.clone(),
             ..PollState::default()
         };
         let mut events = Vec::with_capacity(80);
@@ -647,6 +655,7 @@ fn next_event(
             MpvEvent::PropertyChange(_) => poll.state_changed = true,
             MpvEvent::Seek => poll.seek_pending = true,
             MpvEvent::PlaybackRestart => {
+                poll.song_mix.playback_started(mpv);
                 if std::mem::take(&mut poll.seek_pending)
                     && let Ok(position) = mpv.get_property::<f64>("time-pos")
                     && position.is_finite()
@@ -670,10 +679,15 @@ fn next_event(
             MpvEvent::EndFile(reason) => {
                 poll.seek_pending = false;
                 poll.last_eof = true;
-                return Some(PlayerEvent::EndFile(reason));
+                let next = poll
+                    .song_mix
+                    .next_path()
+                    .filter(|_| reason == EndReason::Eof);
+                return Some(next.map_or(PlayerEvent::EndFile(reason), PlayerEvent::MixingInto));
             }
             MpvEvent::Shutdown => return Some(PlayerEvent::Shutdown),
             MpvEvent::Hook { id } => {
+                poll.song_mix.file_opens(mpv);
                 start_over_unless_resumable(mpv, poll.short_file_resumes.load(Ordering::Relaxed));
                 if let Err(error) = mpv.continue_hook(id) {
                     log::error!("Cannot let a file go on opening: {error}");

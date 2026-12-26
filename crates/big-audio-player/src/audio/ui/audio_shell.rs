@@ -21,6 +21,7 @@ mod playback;
 mod playlist_library_dialog_actions;
 mod queue_persistence;
 mod queue_state;
+mod song_mix;
 mod sources;
 mod tray;
 mod tv;
@@ -262,6 +263,8 @@ pub struct AudioShell {
     /// Whether the current playback is a radio stream (suppresses queue
     /// auto-advance on end-of-file).
     is_stream: bool,
+    /// The person asked for the next song, which the loaded one ends in.
+    skip_mixes: bool,
     /// Queue tracks that failed to open in a row; bounds skipping past them.
     failed_loads: usize,
     /// Active saved-playlist name (empty = ad-hoc queue); shown in the queue

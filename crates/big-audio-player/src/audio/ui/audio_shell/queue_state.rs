@@ -148,7 +148,16 @@ impl AudioShell {
         self.play_current_as(status);
     }
 
+    /// Show the queue's current entry as what plays: mpv went on to it alone.
+    pub(super) fn show_opened_by_mpv(&mut self) {
+        self.start_current(PlaybackStatus::Playing, false);
+    }
+
     pub(super) fn play_current_as(&mut self, status: PlaybackStatus) {
+        self.start_current(status, true);
+    }
+
+    fn start_current(&mut self, status: PlaybackStatus, loads: bool) {
         if status != PlaybackStatus::Stopped && self.report_missing_engine() {
             return;
         }
@@ -188,7 +197,7 @@ impl AudioShell {
                 .position
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner) = 0.0;
-        } else if let Some(mpv) = &self.mpv {
+        } else if loads && let Some(mpv) = &self.mpv {
             // Either queue mixes files the person opened with list entries;
             // a feed's entries were checked as a network list when parsed.
             let profile = if self.podcast_mode {
@@ -401,7 +410,7 @@ impl AudioShell {
 
     /// Run `step` as if no song repeated: repeat-one is for a song that ends,
     /// not for a person who asks for the next.
-    pub(super) fn without_repeat_one(&mut self, step: impl FnOnce(&mut Self) -> bool) -> bool {
+    pub(super) fn without_repeat_one<T>(&mut self, step: impl FnOnce(&mut Self) -> T) -> T {
         let repeat = self.queue.repeat();
         if repeat == RepeatMode::One {
             self.queue.set_repeat(RepeatMode::None);

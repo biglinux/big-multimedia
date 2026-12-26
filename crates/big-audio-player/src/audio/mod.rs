@@ -21,4 +21,6 @@ pub mod preferences;
 mod queue_undo;
 /// Reset: forget what the person chose of all the player stored, and reopen.
 pub(crate) mod reset;
+mod song_mix;
+
 pub mod ui;

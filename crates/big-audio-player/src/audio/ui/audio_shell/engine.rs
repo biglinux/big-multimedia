@@ -63,6 +63,24 @@ impl AudioShell {
                     self.handle_mpris_command(MprisCommand::Stop, sender);
                 }
             }
+            PlayerEvent::MixingInto(path) => {
+                self.skip_mixes = false;
+                if self.skip_forward() {
+                    // The queue may have changed since mpv took its next song.
+                    if self
+                        .queue
+                        .current()
+                        .is_some_and(|song| song.file_path == path)
+                    {
+                        self.show_opened_by_mpv();
+                    } else {
+                        self.play_current();
+                    }
+                    self.sync_current_to_panels();
+                } else {
+                    self.handle_mpris_command(MprisCommand::Stop, sender);
+                }
+            }
             // Skip a track that could not be opened, but stop once every
             // queued track failed in a row or the queue would come back to the
             // same one (repeat-one, a single track).
@@ -145,6 +163,7 @@ impl AudioShell {
                     ));
                 }
                 self.feed_trim_playhead(secs);
+                self.follow_song_mix(secs);
             }
             PlayerEvent::DurationChanged(secs) => {
                 self.duration_secs = secs;

@@ -184,6 +184,8 @@ pub(super) fn apply_audio_only_options(init: &MpvInitializer) -> Result<(), MpvE
     init.set_option("video", "no")?;
     init.set_option("hwdec", "no")?;
     init.set_option("gapless-audio", "yes")?;
+    // A song queued to mix into the one that plays is open before that ends.
+    init.set_option("prefetch-playlist", "yes")?;
     // In milliseconds: the sound server asks for sound half as often as with
     // its own choice.
     init.set_option("pipewire-buffer", "85")?;

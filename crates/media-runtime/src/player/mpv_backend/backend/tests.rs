@@ -263,17 +263,26 @@ fn volume_mute_work_without_pulse() {
 
 /// Write four seconds of 8 kHz mono 16-bit silence to `dir/silence.wav`.
 fn write_silence(dir: &std::path::Path) -> String {
-    let input = dir.join("silence.wav");
-    let data_len: u32 = 8000 * 2 * 4;
+    write_tone(dir, "silence.wav", 0.0, 8000)
+}
+
+/// Four seconds of a tone at a third of full scale.
+fn write_tone(dir: &std::path::Path, name: &str, frequency: f64, rate: u32) -> String {
+    let input = dir.join(name);
+    let samples = rate * 4;
+    let data_len = samples * 2;
     let mut wav = b"RIFF".to_vec();
     wav.extend((36 + data_len).to_le_bytes());
     wav.extend(b"WAVEfmt ");
-    for field in [16_u32, 0x0001_0001, 8000, 16000, 0x0010_0002] {
+    for field in [16_u32, 0x0001_0001, rate, rate * 2, 0x0010_0002] {
         wav.extend(field.to_le_bytes());
     }
     wav.extend(b"data");
     wav.extend(data_len.to_le_bytes());
-    wav.resize(wav.len() + data_len as usize, 0);
+    for sample in 0..samples {
+        let phase = std::f64::consts::TAU * frequency * f64::from(sample) / f64::from(rate);
+        wav.extend(((phase.sin() * 10_000.0) as i16).to_le_bytes());
+    }
     std::fs::write(&input, wav).unwrap();
     input.to_str().unwrap().to_owned()
 }
@@ -1176,4 +1185,122 @@ fn second_subtitle_trades_places_with_the_main_one() {
     backend.set_subtitle_track(-1);
     backend.set_subtitle_track(1);
     assert_eq!(shown().0, 1);
+}
+
+/// mpv's `pcm` output takes 65536 samples ahead even while paused, which must
+/// end before the mix.
+const MIX_RATE: u32 = 48_000;
+
+/// Amplitude of `frequency` in the tenth of a second of `samples` at `second`.
+fn tone_at(samples: &[i16], second: f64, frequency: f64) -> f64 {
+    let from = (second * f64::from(MIX_RATE)) as usize;
+    let (mut real, mut imaginary) = (0.0, 0.0);
+    for (offset, sample) in samples[from..from + MIX_RATE as usize / 10]
+        .iter()
+        .enumerate()
+    {
+        let phase = std::f64::consts::TAU * frequency * offset as f64 / f64::from(MIX_RATE);
+        real += f64::from(*sample) * phase.cos();
+        imaginary += f64::from(*sample) * phase.sin();
+    }
+    real.hypot(imaginary) / f64::from(MIX_RATE / 20)
+}
+
+/// Expected levels: an equal-power fade, sine and cosine of a quarter turn.
+#[test]
+fn a_song_mixes_into_the_next() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_tone(temp.path(), "first, [one]'s.wav", 440.0, MIX_RATE);
+    let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
+    let heard = temp.path().join("heard.wav");
+    let mpv = MpvClient::with_initializer(|init| {
+        apply_audio_only_options(init)?;
+        init.set_option("ao", "pcm")?;
+        init.set_option("ao-pcm-file", heard.to_str().unwrap())
+    })
+    .unwrap();
+    let (tx, rx) = async_channel::unbounded();
+    let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-mix", "test-mix", true);
+    backend.set_gapless(false);
+    let mut seen = Vec::new();
+    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
+    wait_for_event(&rx, &mut seen, "first song", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    backend.mix_into(&first, &next, TargetSource::Person, 2.0, 2.0);
+    backend.play();
+    wait_for_event(&rx, &mut seen, "end of the next song", |e| {
+        matches!(e, PlayerEvent::EndFile(EndReason::Eof))
+    });
+    assert_eq!(backend.get_property_string("gapless-audio"), "no");
+    drop(backend);
+
+    let order: Vec<_> = seen
+        .iter()
+        .filter_map(|event| match event {
+            PlayerEvent::FileLoaded(_) => Some("loaded"),
+            PlayerEvent::MixingInto(path) if *path == next => Some("mixing"),
+            PlayerEvent::EndFile(_) => Some("ended"),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(order, ["loaded", "mixing", "loaded", "ended"]);
+
+    let wav = std::fs::read(heard).unwrap();
+    let data = wav.windows(4).position(|four| four == b"data").unwrap() + 8;
+    let samples: Vec<i16> = wav[data..]
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|bytes| i16::from_le_bytes(*bytes))
+        .collect();
+    let seconds = samples.len() as f64 / f64::from(MIX_RATE);
+    assert!((seconds - 6.0).abs() < 0.01, "{seconds} seconds");
+    let half = std::f64::consts::FRAC_1_SQRT_2;
+    for (second, before, after) in [(1.8, 1.0, 0.0), (2.95, half, half), (4.2, 0.0, 1.0)] {
+        for (frequency, share) in [(440.0, before), (1000.0, after)] {
+            let level = tone_at(&samples, second, frequency) / 10_000.0;
+            assert!(
+                (level - share).abs() < 0.05,
+                "{frequency} Hz at {second} s: {level}, not {share}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_mix_follows_seeks_and_effects() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_tone(temp.path(), "first.wav", 440.0, MIX_RATE);
+    let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
+    let (backend, rx) = null_output_backend("test-mix-seek");
+    let mut seen = Vec::new();
+    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
+    wait_for_event(&rx, &mut seen, "first song", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    backend.mix_into(&first, &next, TargetSource::Person, 1.0, 2.0);
+    wait_until("next song queued", || backend.get_playlist_count() == 2);
+    backend.seek_absolute(0.5);
+    assert!(!backend.waits_to_mix());
+    wait_until("next song given up", || backend.get_playlist_count() == 1);
+    assert_eq!(
+        backend.get_property_string("file-local-options/end"),
+        "none"
+    );
+
+    backend.mix_into(&first, &next, TargetSource::Person, 1.0, 2.0);
+    backend.play();
+    wait_for_event(&rx, &mut seen, "mix", |e| {
+        matches!(e, PlayerEvent::MixingInto(_))
+    });
+    wait_until("mix heard", || backend.is_mixing());
+    backend.set_audio_filters(&["volume=0.5".to_owned()]);
+    let filters = backend.get_property_string("af");
+    assert!(filters.contains("amovie") && filters.contains("volume=0.5"));
+    backend.seek_absolute(0.2);
+    wait_until("mix left", || {
+        !backend.get_property_string("af").contains("amovie")
+    });
+    assert!(backend.get_property_string("af").contains("volume=0.5"));
 }

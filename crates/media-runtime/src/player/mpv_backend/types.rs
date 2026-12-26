@@ -99,6 +99,9 @@ pub enum PlayerEvent {
     MuteChanged(bool),
     FileLoaded(String),
     EndFile(EndReason),
+    /// The song that played ended in this one, which mpv is opening by itself;
+    /// stands in for the [`Self::EndFile`] of the first.
+    MixingInto(String),
     /// The track list, after a file loads, a track is added, or another audio
     /// or subtitle track is chosen.
     TracksChanged(Vec<TrackMetadata>),

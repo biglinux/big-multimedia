@@ -35,7 +35,7 @@ impl MpvBackend {
     pub fn set_gapless(&self, enabled: bool) {
         let mode = if enabled { "weak" } else { "no" };
         self.with_mpv(|mpv| {
-            mpv.set_property_logged("gapless-audio", mode);
+            self.song_mix.set_gapless(mpv, mode);
         });
         info!("Gapless audio: {mode}");
     }

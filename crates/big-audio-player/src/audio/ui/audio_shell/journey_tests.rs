@@ -1264,3 +1264,53 @@ fn removed_station_and_podcast_come_back() {
     panel.emit(PodcastPanelInput::Unsubscribe(url.clone()));
     journey.wait("left as found", |_| !subscribed());
 }
+
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn songs_mix_into_the_next() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut songs = Vec::from(["a.wav", "b.wav"].map(|name| song(dir.path(), name, 6)));
+    songs.extend(["c.wav", "d.wav", "e.wav"].map(|name| song(dir.path(), name, 30)));
+    super::assert_isolated_home();
+    let settings = Settings::for_audio();
+    settings.put_int(keys::CROSSFADE_SECONDS, 2);
+    let journey = Journey::open();
+    // The home is shared: another test may have left the queue repeating.
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::SetLoopStatus(
+        big_media_app::mpris::LoopStatus::None,
+    )));
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::SetShuffle(
+        false,
+    )));
+    let mixing = |shell: &AudioShell| shell.mpv.as_ref().unwrap().is_mixing();
+    let waits = |shell: &AudioShell| shell.mpv.as_ref().unwrap().waits_to_mix();
+    let next = || AudioShellInput::Playback(AudioPlaybackBarOutput::Next);
+
+    journey.play(&songs);
+    journey.wait("b.wav ready", waits);
+    // The queue changes after mpv took its next song.
+    journey.send(AudioShellInput::Playlist(
+        PlaylistPanelOutput::RemoveTracks { indices: vec![1] },
+    ));
+    journey.wait_loaded(&songs[2]);
+    journey.wait("a.wav under c.wav", mixing);
+    assert!(journey.shell(|shell| shell.is_playing));
+    // The song before is still heard: this one starts at once.
+    journey.send(next());
+    journey.wait_loaded(&songs[3]);
+    assert!(!journey.shell(mixing));
+
+    journey.wait("d.wav playing", |shell| {
+        shell.mpv.as_ref().unwrap().get_position() > 0.5
+    });
+    journey.send(next());
+    assert_eq!(journey.shell(|shell| shell.current_file.clone()), songs[3]);
+    journey.wait_loaded(&songs[4]);
+    journey.wait("d.wav under e.wav", mixing);
+    // The last song plays to its own end.
+    journey.send(AudioShellInput::Playback(
+        AudioPlaybackBarOutput::SeekChanged(95.0),
+    ));
+    journey.wait("stopped", |shell| !shell.is_playing);
+    settings.put_int(keys::CROSSFADE_SECONDS, 0);
+}

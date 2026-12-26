@@ -15,7 +15,9 @@ use crate::i18n::i18n;
 use crate::player::mpv_backend::MpvBackend;
 use crate::settings::{Settings, keys};
 use big_media_components::player_chrome::spawn_blocking_result;
-use big_player_ui::preference_rows::{add_combo_row, add_spin_double_row, add_switch_row};
+use big_player_ui::preference_rows::{
+    add_combo_row, add_spin_double_row, add_spin_int_row, add_switch_row,
+};
 
 /// What the shell does when a desktop-integration switch changes, so the
 /// choice applies without a restart.
@@ -137,6 +139,28 @@ fn playback_group(
             }
         },
     );
+    let mix_row = add_spin_int_row(
+        &playback_group,
+        &i18n("Mix Each Song Into the Next"),
+        &i18n(
+            "The end of a song plays over the start of the next. Songs in a row on an album are not mixed",
+        ),
+        keys::CROSSFADE_SECONDS,
+        0.0,
+        crate::audio::song_mix::LONGEST_SECONDS,
+        1.0,
+        settings,
+        |_| {},
+    );
+    mix_row.connect_output(|row| {
+        let seconds = row.value();
+        row.set_text(&if seconds == 0.0 {
+            i18n("Off")
+        } else {
+            i18n("{seconds} s").replace("{seconds}", &seconds.to_string())
+        });
+        true
+    });
     let resume_mpv = mpv.cloned();
     add_switch_row(
         &playback_group,

@@ -239,6 +239,9 @@ catalog! {
     REPLAYGAIN: StringKey("replaygain") = "track";
     REPLAYGAIN_PREAMP: DoubleKey("replaygain-preamp") = "0.0";
     GAPLESS_AUDIO: BoolKey("gapless-audio") = "false";
+    /// Seconds the end of a song plays over the start of the next, up to 12;
+    /// 0 mixes none.
+    CROSSFADE_SECONDS: IntKey("crossfade-seconds") = "0";
     AUDIO_VOLUME: IntKey("audio-volume") = "100";
 
     // High-contrast text mode

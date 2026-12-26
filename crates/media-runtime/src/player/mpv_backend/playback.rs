@@ -28,7 +28,7 @@ pub(super) fn profile_for_uri(target: &str) -> Option<AudioCacheProfile> {
 }
 
 /// Whether mpv may open `target` named by `source`; a refusal is logged.
-fn admits(source: TargetSource, target: &str) -> bool {
+pub(super) fn admits(source: TargetSource, target: &str) -> bool {
     let TargetSource::List(origin) = source else {
         return true;
     };
@@ -121,6 +121,7 @@ impl MpvBackend {
     /// Queue `path` in place of the playlist, with mpv's per-file `options`.
     /// `short_file_resumes` tells an episode or a video from a song.
     fn load_replacing(&self, path: &str, options: Option<&str>, short_file_resumes: bool) {
+        self.cancel_mix();
         // With resume on, `loadfile replace` saves the position of the file it
         // replaces. Commands run in order, so the delete follows that save.
         let forgotten = self.with_mpv(|mpv| {
@@ -254,10 +255,12 @@ impl MpvBackend {
         let _ = self.queue_command("cycle", &["pause"]);
     }
     pub fn stop(&self) {
+        self.cancel_mix();
         let _ = self.queue_command::<&str>("stop", &[]);
     }
     pub fn seek(&self, seconds: f64) {
         if seconds.is_finite() {
+            self.leave_mix();
             let _ = self.queue_command("seek", &[&seconds.to_string(), "relative"]);
         }
     }
@@ -266,6 +269,7 @@ impl MpvBackend {
     }
     pub fn seek_absolute_async(&self, seconds: f64) {
         if seconds.is_finite() && seconds >= 0.0 {
+            self.leave_mix();
             let _ = self.queue_command("seek", &[&seconds.to_string(), "absolute"]);
         }
     }
@@ -445,6 +449,7 @@ impl MpvBackend {
     }
 
     pub fn set_chapter(&self, idx: i64) {
+        self.leave_mix();
         self.with_mpv(|m| {
             m.set_property_logged("chapter", idx);
         });

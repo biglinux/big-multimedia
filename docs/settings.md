@@ -79,6 +79,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `replaygain` | string | `track` |  |
 | `replaygain-preamp` | number | `0.0` |  |
 | `gapless-audio` | bool | `false` |  |
+| `crossfade-seconds` | integer | `0` | Seconds the end of a song plays over the start of the next in the audio player, up to 12; `0` mixes none. |
 
 ### Audio effects
 
