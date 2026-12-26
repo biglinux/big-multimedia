@@ -1,3 +1,8 @@
+use std::ffi::OsString;
+#[cfg(not(miri))]
+use std::os::unix::ffi::OsStringExt;
+use std::path::PathBuf;
+
 #[cfg(not(miri))]
 use gettextrs::{gettext, ngettext, pgettext};
 
@@ -25,6 +30,22 @@ pub fn pi18n(context: &str, msgid: &str) -> String {
     #[cfg(not(miri))]
     {
         pgettext(context, msgid)
+    }
+}
+
+/// The domain of this program's texts and the folder of its catalogs, for a
+/// program it starts; `None` before they are set.
+#[must_use]
+pub fn catalogs() -> Option<(OsString, PathBuf)> {
+    #[cfg(miri)]
+    {
+        None
+    }
+    #[cfg(not(miri))]
+    {
+        let domain = gettextrs::getters::current_textdomain().ok()?;
+        let folder = gettextrs::getters::domain_directory(domain.clone()).ok()?;
+        Some((OsString::from_vec(domain), folder))
     }
 }
 

@@ -58,7 +58,7 @@ impl Saving<'_> {
     fn run(&mut self, mut command: Command, seconds: f64, weight: f64) -> Result<Printed> {
         command.current_dir(self.folder);
         let (done, work, report) = (self.done, self.work, self.report);
-        let told = advanced(move |reached| {
+        let told = advanced(move |reached, _| {
             report((done + reached.clamp(0.0, seconds) * weight) / work);
         });
         let printed = run(self.cancel, vec![command], told)?;
@@ -307,7 +307,7 @@ impl Saving<'_> {
                 .args(["-map", "0:v:0", "-f", "null"])
                 .args(PROGRESS)
                 .arg("-");
-            let printed = run(self.cancel, vec![command], advanced(|_| {}))?;
+            let printed = run(self.cancel, vec![command], advanced(|_, _| {}))?;
             if printed.has_errors {
                 return Err(cannot_join(&printed.text));
             }

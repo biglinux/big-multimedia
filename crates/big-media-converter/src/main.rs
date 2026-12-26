@@ -1,0 +1,107 @@
+//! Runs one job for the window that asks: the job comes on standard input, what
+//! it tells goes to standard output, and it stops when the input closes.
+
+use std::io::{self, Write};
+use std::path::Path;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use big_media_convert::{
+    Answer, Cancel, News, Originals, Request, TAKES_REQUEST, convert_videos, run,
+};
+use gio::prelude::*;
+use serde::Serialize;
+
+fn main() -> ExitCode {
+    if let Err(error) = speak_the_language() {
+        eprintln!("big-media-converter: {error}");
+    }
+    if std::env::args_os()
+        .nth(1)
+        .is_none_or(|first| first != TAKES_REQUEST)
+    {
+        eprintln!("big-media-converter is started by the players and the converters.");
+        return ExitCode::from(2);
+    }
+    match answer() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("big-media-converter: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Take the texts from where the program that asks has them.
+fn speak_the_language() -> io::Result<()> {
+    // SAFETY: no other thread runs yet, so none reads the locale.
+    unsafe { gettextrs::setlocale(gettextrs::LocaleCategory::LcAll, "") };
+    let (Some(domain), Some(folder)) = (
+        std::env::var_os("TEXTDOMAIN"),
+        std::env::var_os("TEXTDOMAINDIR"),
+    ) else {
+        return Ok(());
+    };
+    let domain = domain.into_encoded_bytes();
+    gettextrs::bindtextdomain(domain.clone(), folder)?;
+    gettextrs::bind_textdomain_codeset(domain.clone(), "UTF-8")?;
+    gettextrs::textdomain(domain)?;
+    Ok(())
+}
+
+/// Run the job on standard input.
+fn answer() -> io::Result<()> {
+    let mut line = String::new();
+    io::stdin().read_line(&mut line)?;
+    let request = serde_json::from_str(&line)?;
+    let cancel = Arc::new(Cancel::default());
+    let leash = Arc::clone(&cancel);
+    std::thread::spawn(move || {
+        // Nothing more comes: this ends as the window lets go, or is gone.
+        let _ = io::copy(&mut io::stdin(), &mut io::sink());
+        leash.cancel();
+    });
+    match request {
+        Request::Sound(job) => {
+            let remove = |path: &Path| remove(path, job.originals);
+            say(&Answer::Done(run(&job, &cancel, &news(&cancel), &remove)))
+        }
+        Request::Videos(job) => {
+            let remove = |path: &Path| remove(path, job.originals);
+            say(&Answer::Done(convert_videos(
+                &job,
+                &cancel,
+                &news(&cancel),
+                &remove,
+            )))
+        }
+    }
+}
+
+/// Says what a job tells, and stops the job once nobody hears it.
+fn news<Made: Serialize>(cancel: &Cancel) -> impl Fn(News<Made>) + Sync {
+    |news| {
+        if say(&Answer::News(news)).is_err() {
+            cancel.cancel();
+        }
+    }
+}
+
+fn say(answer: &Answer<impl Serialize>) -> io::Result<()> {
+    let mut line = serde_json::to_vec(answer)?;
+    line.push(b'\n');
+    io::stdout().write_all(&line)
+}
+
+/// Take the original at `path` to where `originals` says.
+fn remove(path: &Path, originals: Originals) -> io::Result<()> {
+    if originals == Originals::Delete {
+        return std::fs::remove_file(path);
+    }
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "kept: trash_file is in the runtime crate, which would bring mpv and GTK here"
+    )]
+    let trashed = gio::File::for_path(path).trash(gio::Cancellable::NONE);
+    trashed.map_err(io::Error::other)
+}

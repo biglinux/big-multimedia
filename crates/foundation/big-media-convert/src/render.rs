@@ -20,7 +20,8 @@ use crate::encoding::{Encoding, keeps_chapters, pcm_codec, takes_cover};
 use crate::error::{Error, Result};
 use crate::filters::{Chain, MEASURE, OFFLINE_DENOISER, OfflineDenoiser, standard_gain};
 use crate::media::{Cut, Media, Stream, ffprobe};
-use crate::process::{Cancel, Printed, program, run_in_background};
+use crate::news::Step;
+use crate::process::{Cancel, Printed, Tell, program, run_in_background};
 
 /// Parts joined in one run. Every input costs FFmpeg a demuxer and a decoder,
 /// and every part some filters. More are joined through lossless files.
@@ -222,8 +223,7 @@ pub(crate) struct Render<'a> {
     /// Threads for the denoiser; `None` leaves it to the program.
     pub(crate) denoiser_threads: Option<usize>,
     pub(crate) output: &'a Path,
-    /// Told the fraction done.
-    pub(crate) progress: &'a dyn Fn(f64),
+    pub(crate) tell: Tell<'a>,
     pub(crate) state: State,
 }
 
@@ -387,7 +387,7 @@ impl Render<'_> {
     /// Run `commands` as [`run_in_background`] does and note what FFmpeg tells of the
     /// sources.
     fn ffmpeg_run(&self, commands: Vec<Command>, span: std::ops::Range<f64>) -> Result<Printed> {
-        let printed = run_in_background(self.cancel, commands, self.reader(span))?;
+        let printed = run_in_background(self.cancel, commands, self.tell, self.reader(span))?;
         let State {
             has_errors,
             changes_format,
@@ -650,7 +650,7 @@ impl Render<'_> {
                 .arg(work.join(&name));
             self.ffmpeg_run(vec![command], 0.0..0.0)?;
             let _ = writeln!(list, "file '{name}'");
-            (self.progress)(0.9 * (number + 1) as f64 / count);
+            (self.tell)(Step::at(0.9 * (number + 1) as f64 / count));
         }
         let manifest = "parts.ffconcat";
         std::fs::write(work.join(manifest), list)?;
@@ -695,18 +695,21 @@ impl Render<'_> {
     /// Reads FFmpeg's progress and tells it as a fraction within `span`.
     fn reader(&self, span: std::ops::Range<f64>) -> impl FnMut(&[u8]) -> Result<bool> + use<'_> {
         let seconds = self.pieces.iter().map(Piece::seconds).sum::<f64>() / self.speed;
-        advanced(move |reached| {
+        advanced(move |reached, _| {
             if seconds > 0.0 && !span.is_empty() {
-                let fraction = (reached / seconds).clamp(0.0, 1.0);
-                (self.progress)(span.start + fraction * (span.end - span.start));
+                let step = Step::at((reached / seconds).clamp(0.0, 1.0));
+                (self.tell)(step.within(&span));
             }
         })
     }
 }
 
 /// Reads what [`PROGRESS`] makes FFmpeg write: whether it advanced, and to
-/// `tell` the second of the output it reached.
-pub(crate) fn advanced(mut tell: impl FnMut(f64)) -> impl FnMut(&[u8]) -> Result<bool> {
+/// `tell` the second of the output it reached and the pictures it encodes in
+/// each second.
+pub(crate) fn advanced(
+    mut tell: impl FnMut(f64, Option<f64>),
+) -> impl FnMut(&[u8]) -> Result<bool> {
     let mut rest = Vec::new();
     let mut last = -1.0;
     move |data| {
@@ -714,16 +717,19 @@ pub(crate) fn advanced(mut tell: impl FnMut(f64)) -> impl FnMut(&[u8]) -> Result
         let Some(end) = rest.iter().rposition(|&byte| byte == b'\n') else {
             return Ok(false);
         };
-        let reached = rest[..end]
-            .rsplit(|&byte| byte == b'\n')
-            .find_map(|line| line.strip_prefix(b"out_time_us="))
-            .and_then(|value| std::str::from_utf8(value).ok()?.trim().parse::<f64>().ok());
+        let last_of = |name: &[u8]| {
+            let mut lines = rest[..end].rsplit(|&byte| byte == b'\n');
+            let value = lines.find_map(|line| line.strip_prefix(name))?;
+            std::str::from_utf8(value).ok()?.trim().parse::<f64>().ok()
+        };
+        let reached = last_of(b"out_time_us=");
+        let frames = last_of(b"fps=").filter(|&frames| frames > 0.0);
         rest.drain(..=end);
         let Some(reached) = reached.filter(|&reached| reached > last) else {
             return Ok(false);
         };
         last = reached;
-        tell(reached / 1e6);
+        tell(reached / 1e6, frames);
         Ok(true)
     }
 }

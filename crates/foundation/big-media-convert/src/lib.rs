@@ -3,18 +3,22 @@
 //! ([`Job`]) and running it ([`run`]) with FFmpeg as a separate process.
 //!
 //! It knows nothing of GTK. [`run`] blocks, so call it from a worker thread;
-//! [`Cancel`] stops it from any other.
+//! [`Cancel`] stops it from any other. A window asks a [`Converter`] instead,
+//! which runs the job in a program of its own.
 
 #![warn(missing_docs)]
 
+mod apart;
 mod batch;
 mod encoding;
 mod error;
 mod filters;
 mod job;
 mod media;
+mod news;
 mod originals;
 mod output;
+mod paths;
 mod pauses;
 mod peaks;
 mod process;
@@ -22,13 +26,15 @@ mod render;
 mod video;
 mod video_cut;
 
-pub use batch::{Converted, Original, Outcome, Progress, run};
+pub use apart::{Answer, Call, Converter, Request, Running, TAKES_REQUEST};
+pub use batch::{Converted, Original, Outcome, run};
 pub use error::Error;
 pub use filters::{PREVIEW_VOLUME, preview_filters};
 pub use job::{
     BITRATES, Channels, CutUse, Cuts, Effects, Entry, Format, Job, Noise, Originals, Output, Track,
 };
 pub use media::{AudioTrack, Cut, audio_tracks, between, parse_segments};
+pub use news::{News, Pace, Progress};
 pub use pauses::{Speech, can_find_speech, find_speech};
 pub use peaks::{Peaks, peaks, peaks_within};
 pub use process::Cancel;

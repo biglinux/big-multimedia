@@ -7,6 +7,10 @@
 //! controls. All formatters tolerate `NaN`, infinities, and negative input by
 //! returning a stable placeholder instead of panicking.
 
+use std::time::Duration;
+
+use crate::i18n::t;
+
 /// Format `total_secs` for a media library row, e.g. `"1h 05min"`, `"5 min"`
 /// or `"40 s"`.
 ///
@@ -34,6 +38,17 @@ pub fn duration_hm(total_secs: f64) -> String {
     } else {
         format!("{} s", total_secs.max(0.0) as u64)
     }
+}
+
+/// How long some work still takes, in words. Counts minutes up, so that it
+/// never ends later than told.
+#[must_use]
+pub fn time_left(left: Duration) -> String {
+    let minutes = left.as_secs().div_ceil(60);
+    if minutes <= 1 {
+        return t("Less than a minute left");
+    }
+    t("About {time} left").replace("{time}", &duration_hm(minutes as f64 * 60.0))
 }
 
 /// Format `total_secs` as `H:MM:SS` or `M:SS`; returns an empty string for invalid input.
@@ -146,6 +161,14 @@ mod tests {
         assert_eq!(duration_hm(60.0), "1 min");
         assert_eq!(duration_hm(300.0), "5 min");
         assert_eq!(duration_hm(3900.0), "1h 05min");
+    }
+
+    #[test]
+    fn time_left_counts_minutes_up() {
+        let told = |seconds| time_left(Duration::from_secs(seconds));
+        assert_eq!(told(60), "Less than a minute left");
+        assert_eq!(told(61), "About 2 min left");
+        assert_eq!(told(3601), "About 1h 01min left");
     }
 
     #[test]

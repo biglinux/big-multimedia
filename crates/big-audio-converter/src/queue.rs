@@ -2,9 +2,11 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
+use big_converter_ui::Log;
 use big_media_components::ffmpeg::labels::media_codec_display_name;
 use big_media_convert::{AudioTrack, Cut, Entry, Outcome, Track};
 use big_media_data::i18n::{i18n, language_name, ni18n};
@@ -36,6 +38,8 @@ pub struct EntryState {
     pub progress: Option<f64>,
     /// What the last conversion made of it.
     pub outcome: Option<Outcome>,
+    /// What FFmpeg said during the last conversion.
+    pub log: Rc<Log>,
     title: String,
     /// Codec, sample rate and language.
     kind: String,

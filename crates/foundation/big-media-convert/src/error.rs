@@ -2,11 +2,12 @@ use std::fmt;
 use std::io;
 
 use big_media_data::i18n::i18n;
+use serde::{Deserialize, Serialize};
 
 use crate::process::level;
 
 /// Why a conversion made no file.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Error {
     /// [`crate::Cancel::cancel`] stopped it.
     Cancelled,

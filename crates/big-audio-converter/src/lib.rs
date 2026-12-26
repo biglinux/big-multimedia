@@ -6,6 +6,7 @@ use big_media_allocator as _;
 mod app;
 mod batch;
 mod choices;
+mod conversion_details;
 mod file_information;
 mod inspection;
 mod kept;

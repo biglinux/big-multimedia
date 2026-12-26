@@ -1,9 +1,12 @@
 //! FFmpeg and its helpers as child processes: one, or several with each one's
 //! output the next one's input.
 
+use std::borrow::Cow;
+use std::ffi::OsStr;
 use std::io::{self, ErrorKind, Read};
 use std::os::fd::{AsFd, BorrowedFd};
-use std::process::{Child, ChildStderr, Command, Stdio};
+use std::path::Path;
+use std::process::{Child, ChildStderr, ChildStdin, Command, Stdio};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -13,6 +16,7 @@ use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::process::{Pid, Signal, WaitId, WaitIdOptions, kill_process, waitid};
 
 use crate::error::{Error, Result};
+use crate::news::Step;
 
 /// Bytes of what the children print that an error keeps.
 const DIAGNOSTICS_LIMIT: usize = 64 * 1024;
@@ -78,15 +82,25 @@ impl Diagnostics {
 
     /// Give the lines that end in `data` to `printed`. What FFmpeg writes over
     /// ends in a carriage return.
-    fn add(&mut self, data: &[u8], printed: &mut Printed) {
+    fn add(&mut self, data: &[u8], printed: &mut Printed, tell: Tell<'_>) {
         for part in data.split_inclusive(|byte| matches!(byte, b'\n' | b'\r')) {
             self.line.extend_from_slice(part);
             if part.ends_with(b"\n") || part.ends_with(b"\r") || self.line.len() > DIAGNOSTICS_LIMIT
             {
-                printed.add(&self.line);
-                self.line.clear();
+                self.end_line(printed, tell);
             }
         }
+    }
+
+    fn end_line(&mut self, printed: &mut Printed, tell: Tell<'_>) {
+        printed.add(&self.line);
+        let line = String::from_utf8_lossy(&self.line);
+        // Most lines are of this level, which says nothing.
+        let line = line.strip_prefix("[info] ").unwrap_or(&line).trim_end();
+        if !line.is_empty() {
+            tell(Step::Said(line));
+        }
+        self.line.clear();
     }
 }
 
@@ -105,6 +119,9 @@ pub(crate) fn level(line: &[u8]) -> Option<(&[u8], &[u8])> {
     }
 }
 
+/// Told what the work on an entry says and how far it gets.
+pub(crate) type Tell<'a> = &'a dyn Fn(Step<'_>);
+
 /// Stops a [`crate::run`] from another thread.
 #[derive(Debug, Default)]
 pub struct Cancel(Mutex<Running>);
@@ -114,6 +131,9 @@ struct Running {
     cancelled: bool,
     /// Children not reaped yet, so each PID is still theirs.
     children: Vec<Pid>,
+    /// What keeps a program that runs a job of ours at it: it stops when this
+    /// closes, after ending its own children.
+    leash: Option<ChildStdin>,
 }
 
 impl Cancel {
@@ -124,6 +144,21 @@ impl Cancel {
         for &child in &running.children {
             end(child);
         }
+        running.leash = None;
+    }
+
+    /// Keep `leash` open until [`Self::cancel`], or close it now if that came
+    /// first.
+    pub(crate) fn hold(&self, leash: ChildStdin) {
+        let mut running = self.lock();
+        if !running.cancelled {
+            running.leash = Some(leash);
+        }
+    }
+
+    /// Close what [`Self::hold`] keeps open.
+    pub(crate) fn let_go(&self) {
+        self.lock().leash = None;
     }
 
     /// Whether [`Self::cancel`] was called.
@@ -241,18 +276,20 @@ pub(crate) fn run(
     commands: Vec<Command>,
     on_output: impl FnMut(&[u8]) -> Result<bool>,
 ) -> Result<Printed> {
-    run_at(None, STALL_LIMIT, cancel, commands, on_output)
+    run_at(None, STALL_LIMIT, cancel, commands, &|_| {}, on_output)
 }
 
 /// [`run`] one command that ends within `limit`.
 pub(crate) fn run_within(limit: Duration, cancel: &Cancel, command: Command) -> Result<Printed> {
-    run_at(None, limit, cancel, vec![command], |_| Ok(false))
+    run_at(None, limit, cancel, vec![command], &|_| {}, |_| Ok(false))
 }
 
-/// [`run`] below the programs the person is using.
+/// [`run`] below the programs the person is using, and `tell` the commands and
+/// what they print.
 pub(crate) fn run_in_background(
     cancel: &Cancel,
     commands: Vec<Command>,
+    tell: Tell<'_>,
     on_output: impl FnMut(&[u8]) -> Result<bool>,
 ) -> Result<Printed> {
     run_at(
@@ -260,6 +297,7 @@ pub(crate) fn run_in_background(
         STALL_LIMIT,
         cancel,
         commands,
+        tell,
         on_output,
     )
 }
@@ -269,6 +307,7 @@ fn run_at(
     stall_limit: Duration,
     cancel: &Cancel,
     commands: Vec<Command>,
+    tell: Tell<'_>,
     mut on_output: impl FnMut(&[u8]) -> Result<bool>,
 ) -> Result<Printed> {
     let mut children = Children {
@@ -283,6 +322,7 @@ fn run_at(
             .stdin(output.take().map_or_else(Stdio::null, Stdio::from))
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        tell(Step::Said(&format!("$ {}", shown(&command))));
         children.start(command)?;
         if let Some(child) = children.started.last_mut() {
             output = child.stdout.take();
@@ -324,12 +364,12 @@ fn run_at(
         {
             match read(&mut one.pipe, &mut chunk)? {
                 Some([]) => one.is_open = false,
-                Some(data) => one.add(data, &mut printed),
+                Some(data) => one.add(data, &mut printed, tell),
                 None => {}
             }
         }
-        for ended in diagnostics.extract_if(.., |one| !one.is_open) {
-            printed.add(&ended.line);
+        for mut ended in diagnostics.extract_if(.., |one| !one.is_open) {
+            ended.end_line(&mut printed, tell);
         }
     }
     let succeeded = children.reap()?;
@@ -339,6 +379,48 @@ fn run_at(
         Ok(printed)
     } else {
         Err(Error::from_diagnostics(&printed.text))
+    }
+}
+
+/// `command` as a terminal takes it. An option FFmpeg reads from a file of ours,
+/// which will be gone, is shown with what the file holds.
+fn shown(command: &Command) -> String {
+    let mut shown = Path::new(command.get_program())
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let mut arguments = command.get_args();
+    while let Some(argument) = arguments.next() {
+        let mut add = |argument: &OsStr| {
+            shown.push(' ');
+            shown.push_str(&quoted(&argument.to_string_lossy()));
+        };
+        let from_file = argument.to_str().and_then(|one| one.strip_prefix("-/"));
+        let Some(name) = from_file else {
+            add(argument);
+            continue;
+        };
+        let Some(path) = arguments.next() else {
+            continue;
+        };
+        if let Ok(value) = std::fs::read_to_string(path) {
+            add(OsStr::new(&format!("-{name}")));
+            add(OsStr::new(&value));
+        } else {
+            add(argument);
+            add(path);
+        }
+    }
+    shown
+}
+
+fn quoted(argument: &str) -> Cow<'_, str> {
+    let is_plain = |byte: u8| byte.is_ascii_alphanumeric() || b"-_+./:=,%@".contains(&byte);
+    if !argument.is_empty() && argument.bytes().all(is_plain) {
+        Cow::Borrowed(argument)
+    } else {
+        Cow::Owned(format!("'{}'", argument.replace('\'', r"'\''")))
     }
 }
 

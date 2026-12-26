@@ -6,14 +6,12 @@ use std::rc::Rc;
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use big_gtk_kit::tooltip::{icon_button, name_control};
-use big_media_convert::{Error, Outcome};
+use big_media_convert::Error;
 use big_media_data::i18n::i18n;
 use gtk::{gdk, glib, pango};
 
+use crate::conversion_details::{status, went_well};
 use crate::queue::{EntryState, Queue, QueueEntry};
-
-/// Characters of FFmpeg's own words shown.
-const MOST_DETAILS: usize = 16 * 1024;
 
 /// The window's actions on one entry, each taking its [`QueueEntry::id`].
 pub mod actions {
@@ -23,6 +21,8 @@ pub mod actions {
     pub const SHOW_SOURCE: &str = "show-source";
     /// Show what was made of it in the file manager.
     pub const SHOW_OUTPUT: &str = "show-output";
+    /// Tell how its conversion goes, or went.
+    pub const SHOW_DETAILS: &str = "show-details";
     /// Tell all about the file.
     pub const DESCRIBE: &str = "describe-entry";
     /// Move the file to the Trash, or delete it.
@@ -197,10 +197,8 @@ struct Parts {
     title: gtk::Label,
     subtitle: gtk::Label,
     progress: gtk::ProgressBar,
-    /// Shown when all went well.
-    done: gtk::Image,
-    /// Opens what there is to tell when it did not.
-    told: gtk::MenuButton,
+    /// Says how its conversion went, and opens the details.
+    told: gtk::Button,
     output: gtk::Button,
     delete: gtk::Button,
     play: gtk::Button,
@@ -257,26 +255,12 @@ impl QueueRow {
             .valign(gtk::Align::Center)
             .visible(false)
             .build();
-        let done = gtk::Image::builder()
-            .icon_name("object-select-symbolic")
-            .css_classes(["success"])
-            .build();
-        done.update_property(&[gtk::accessible::Property::Label(&i18n("Converted"))]);
-        let told = gtk::MenuButton::builder()
-            .valign(gtk::Align::Center)
-            .build();
-        // Made when it opens: most never do.
-        told.set_create_popup_func({
-            let row = row.downgrade();
-            move |button| {
-                let entry = row.upgrade().and_then(|row| row.entry());
-                let outcome = entry.as_ref().and_then(|entry| {
-                    let state = entry.state();
-                    state.outcome.as_ref().map(outcome_popover)
-                });
-                button.set_popover(outcome.as_ref());
-            }
-        });
+        let told = acting(
+            "dialog-information-symbolic",
+            &i18n("Details"),
+            actions::SHOW_DETAILS,
+            &[],
+        );
         let output = acting(
             "folder-music-symbolic",
             &i18n("Show output file"),
@@ -313,7 +297,6 @@ impl QueueRow {
             play.upcast_ref(),
             text.upcast_ref(),
             progress.upcast_ref(),
-            done.upcast_ref(),
             told.upcast_ref(),
             output.upcast_ref(),
             hidden.upcast_ref(),
@@ -323,6 +306,7 @@ impl QueueRow {
         let acting = vec![
             remove,
             play.clone(),
+            told.clone(),
             source,
             describe,
             delete.clone(),
@@ -332,7 +316,6 @@ impl QueueRow {
             title,
             subtitle,
             progress,
-            done,
             told,
             output,
             delete,
@@ -402,19 +385,26 @@ impl QueueRow {
             parts.progress.set_text(Some(&format!("{percent}%")));
         }
         let outcome = state.outcome.as_ref();
-        let is_plain = outcome.is_some_and(has_nothing_to_tell);
-        parts.done.set_visible(is_plain);
-        parts.told.set_visible(outcome.is_some() && !is_plain);
-        if let Some(outcome) = outcome.filter(|_| !is_plain) {
-            let is_failed = matches!(outcome, Err(Error::Failed { .. }));
-            let (icon, class) = if is_failed {
-                ("dialog-error-symbolic", "error")
-            } else {
-                ("dialog-warning-symbolic", "warning")
-            };
+        parts
+            .told
+            .set_visible(outcome.is_some() || state.progress.is_some());
+        let (icon, class) = match outcome {
+            None => ("dialog-information-symbolic", "dimmed"),
+            Some(outcome) if went_well(outcome) => ("object-select-symbolic", "success"),
+            Some(Err(Error::Failed { .. })) => ("dialog-error-symbolic", "error"),
+            Some(_) => ("dialog-warning-symbolic", "warning"),
+        };
+        if parts.told.icon_name().as_deref() != Some(icon) || outcome.is_some() {
             parts.told.set_icon_name(icon);
-            parts.told.set_css_classes(&["flat", "circular", class]);
-            name_control(&parts.told, &status(outcome));
+            parts
+                .told
+                .set_css_classes(&["flat", "circular", "image-button", class]);
+            // How far it got is in the bar beside it.
+            let name = match outcome {
+                Some(_) => i18n("Details: {status}").replace("{status}", &status(state)),
+                None => i18n("Details"),
+            };
+            name_control(&parts.told, &name);
         }
         let has_output = matches!(outcome, Some(Ok(made)) if !made.outputs.is_empty());
         parts.output.set_visible(has_output);
@@ -469,73 +459,4 @@ impl QueueRow {
         });
         self.add_controller(target);
     }
-}
-
-fn has_nothing_to_tell(outcome: &Outcome) -> bool {
-    matches!(outcome, Ok(made) if made.warnings.is_empty()
-        && !made.original.as_ref().is_some_and(|original| original.is_kept))
-}
-
-fn status(outcome: &Outcome) -> String {
-    match outcome {
-        Ok(made) if made.warnings.is_empty() => i18n("Converted, original kept"),
-        Ok(_) => i18n("Converted with warnings"),
-        Err(Error::Cancelled) => i18n("Cancelled"),
-        Err(Error::Failed { .. }) => i18n("Failed"),
-    }
-}
-
-/// What happened, and what FFmpeg said of it folded below.
-fn outcome_popover(outcome: &Outcome) -> gtk::Popover {
-    let (told, technical) = match outcome {
-        Ok(made) => {
-            let original = made.original.iter().map(|original| &original.message);
-            let told: Vec<_> = made.warnings.iter().chain(original).cloned().collect();
-            (told, made.notes.join("\n\n"))
-        }
-        Err(error @ Error::Failed { details, .. }) => {
-            // Its last lines say what ended it.
-            let over = details.len().saturating_sub(MOST_DETAILS);
-            let from = details.ceil_char_boundary(over);
-            (vec![error.to_string()], details[from..].to_owned())
-        }
-        Err(Error::Cancelled) => (vec![Error::Cancelled.to_string()], String::new()),
-    };
-    let column = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(8)
-        .margin_start(12)
-        .margin_end(12)
-        .margin_top(12)
-        .margin_bottom(12)
-        .build();
-    let label = |text: &str, classes: &[&str]| {
-        gtk::Label::builder()
-            .label(text)
-            .wrap(true)
-            .xalign(0.0)
-            .max_width_chars(50)
-            .css_classes(classes)
-            .build()
-    };
-    column.append(&label(&status(outcome), &["heading"]));
-    for text in told.iter().filter(|text| !text.is_empty()) {
-        column.append(&label(text, &[]));
-    }
-    if !technical.is_empty() {
-        let words = label(&technical, &["caption", "monospace"]);
-        words.set_selectable(true);
-        let scrolled = gtk::ScrolledWindow::builder()
-            .child(&words)
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .propagate_natural_height(true)
-            .max_content_height(240)
-            .build();
-        let details = gtk::Expander::builder()
-            .label(i18n("Technical Details"))
-            .child(&scrolled)
-            .build();
-        column.append(&details);
-    }
-    gtk::Popover::builder().child(&column).build()
 }

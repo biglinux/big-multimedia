@@ -17,6 +17,7 @@ use super::{
 };
 use crate::error::Result;
 use crate::media::Cut;
+use crate::news::Step;
 use crate::process::{Cancel, program, run_in_background};
 
 /// From this limit on, a picture that can be copied goes into several files
@@ -216,7 +217,7 @@ fn packets(path: &Path, is_list: bool, cancel: &Cancel) -> Result<Packets> {
     let mut packets = Vec::new();
     let mut origin = 0.0;
     let mut rest = Vec::new();
-    run_in_background(cancel, vec![command], |data| {
+    run_in_background(cancel, vec![command], &|_| {}, |data| {
         rest.extend_from_slice(data);
         let end = rest.iter().rposition(|&byte| byte == b'\n');
         let lines: Vec<u8> = rest.drain(..end.map_or(0, |end| end + 1)).collect();
@@ -517,7 +518,7 @@ impl Making<'_> {
         let groups = self.groups(prepared)?;
         let listed = part(&span, 0.1);
         let mut span = listed.end..span.end;
-        (self.report)(span.start);
+        (self.tell)(Step::at(span.start));
         let end = self.seconds();
         let mut besides = HEADERS;
         for _ in 0..ATTEMPTS {

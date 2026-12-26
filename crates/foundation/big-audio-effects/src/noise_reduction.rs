@@ -11,6 +11,8 @@
 
 use std::path::Path;
 
+use serde::{Deserialize, Serialize};
+
 /// Filter the live strength command targets inside the lavfi graph.
 pub const LADSPA_FILTER_NAME: &str = "ladspa";
 
@@ -62,7 +64,7 @@ pub const MODELS: [NoiseModel; 2] = [NoiseModel::DeepFilterNet3, NoiseModel::Dpd
 /// assert_eq!(NoiseModel::from_i32_or_default(1), NoiseModel::DpdfNet2);
 /// assert_eq!(NoiseModel::from_i32_or_default(42), NoiseModel::DeepFilterNet3);
 /// ```
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum NoiseModel {
     /// DeepFilterNet3 W8A16: light, 40 ms delay.
     #[default]

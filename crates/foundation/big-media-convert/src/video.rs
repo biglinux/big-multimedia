@@ -19,6 +19,8 @@ mod streams;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+use serde::{Deserialize, Serialize};
+
 pub use look::{Look, PictureEffect};
 pub use queue::{ConvertedVideo, EncodedBy, convert_videos};
 pub use source::VideoSource;
@@ -29,7 +31,7 @@ use crate::job::{Channels, Cuts, Effects, Originals};
 use crate::media::Cut;
 
 /// Everything one press of Convert does to videos.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VideoJob {
     /// The videos, in queue order.
     pub entries: Vec<VideoEntry>,
@@ -60,9 +62,10 @@ impl VideoJob {
 }
 
 /// A video, and what to change in this one alone.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VideoEntry {
     /// Absolute path.
+    #[serde(with = "crate::paths")]
     pub path: PathBuf,
     /// Taken from the picture as it is shown, before any other change.
     pub crop: Option<Crop>,
@@ -98,7 +101,7 @@ impl VideoEntry {
 }
 
 /// The part of a picture to keep, in pixels.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Crop {
     /// Pixels left out at the left.
     pub left: u32,
@@ -111,7 +114,7 @@ pub struct Crop {
 }
 
 /// A turn of the whole picture, clockwise.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Turn {
     /// As it is.
     None,
@@ -124,7 +127,7 @@ pub enum Turn {
 }
 
 /// What the numbers of a picture mean in light. Some recordings do not say.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Brightness {
     /// What the file says; standard when it says nothing.
     AsWritten,
@@ -137,7 +140,7 @@ pub enum Brightness {
 }
 
 /// How the output files are written.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VideoOutput {
     /// The kind of file.
     pub format: VideoFormat,
@@ -150,13 +153,14 @@ pub struct VideoOutput {
     /// Its subtitles.
     pub subtitles: Subtitles,
     /// An existing folder; `None` writes beside each source.
+    #[serde(with = "crate::paths::optional")]
     pub folder: Option<PathBuf>,
     /// The size that no new file may pass.
     pub limit: Option<SizeLimit>,
 }
 
 /// How large a new file may be. Subtitles beside it do not count.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SizeLimit {
     /// In bytes.
     pub bytes: u64,
@@ -165,7 +169,7 @@ pub struct SizeLimit {
 }
 
 /// How a video gets under a [`SizeLimit`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Fitting {
     /// The picture loses detail, then gets smaller, and a video too long even
     /// for that becomes several files. Under a large limit a picture that can
@@ -178,7 +182,7 @@ pub enum Fitting {
 }
 
 /// The kind of file to write.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum VideoFormat {
     /// MPEG-4: opens almost everywhere.
     Mp4,
@@ -191,18 +195,18 @@ pub enum VideoFormat {
 }
 
 /// What encodes the picture.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Encoder {
     /// The video card that does it best, or the processor where none can.
     Automatic,
     /// The processor. It takes longer and more power, for a smaller file.
     Processor,
     /// The video card at this render node, such as `/dev/dri/renderD128`.
-    Card(PathBuf),
+    Card(#[serde(with = "crate::paths")] PathBuf),
 }
 
 /// What becomes of the picture.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub enum Picture {
     /// Copied as it is, without loss.
     Kept,
@@ -211,7 +215,7 @@ pub enum Picture {
 }
 
 /// How a picture is encoded.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct PictureEncoding {
     /// The codec.
     pub codec: PictureCodec,
@@ -227,7 +231,7 @@ pub struct PictureEncoding {
 }
 
 /// A picture codec to encode with.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PictureCodec {
     /// H.264, in 8 bits: opens almost everywhere.
     H264,
@@ -242,7 +246,7 @@ pub enum PictureCodec {
 }
 
 /// How close to the source the picture stays.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Quality {
     /// For keeping.
     Highest,
@@ -259,7 +263,7 @@ pub enum Quality {
 }
 
 /// How long the encoder may take.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Speed {
     /// The quickest that is still worth it.
     Fast,
@@ -272,7 +276,7 @@ pub enum Speed {
 }
 
 /// Frames per second as a fraction, such as 30000/1001.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FrameRate {
     /// Frames in [`Self::seconds`].
     pub frames: u32,
@@ -292,7 +296,7 @@ impl FrameRate {
 }
 
 /// What becomes of the sound tracks.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Sound {
     /// Copied as they are, except where the format cannot hold one.
     Kept,
@@ -303,7 +307,7 @@ pub enum Sound {
 }
 
 /// How sound is encoded.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SoundEncoding {
     /// The codec.
     pub codec: SoundCodec,
@@ -314,7 +318,7 @@ pub struct SoundEncoding {
 }
 
 /// A sound codec to encode with.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SoundCodec {
     /// AAC.
     Aac,
@@ -325,7 +329,7 @@ pub enum SoundCodec {
 }
 
 /// What becomes of the subtitles.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Subtitles {
     /// Tracks of the new file.
     Inside,
@@ -336,7 +340,7 @@ pub enum Subtitles {
 }
 
 /// Something the source has and the new file does not.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Loss {
     /// The high dynamic range of the picture, turned into a standard one.
     HighDynamicRange,

@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use big_media_data::i18n::i18n;
 use big_media_engines::media_files::extension;
+use serde::{Deserialize, Serialize};
 
 use super::card::Card;
 use super::command::{Making, Written};
@@ -16,20 +17,22 @@ use super::picture::is_tone_mapped;
 use super::source::{SubtitleTrack, VideoSource};
 use super::streams::Streams;
 use super::{Loss, Picture, VideoEntry, VideoJob, VideoOutput};
-use crate::batch::{Original, Progress};
+use crate::batch::Original;
 use crate::error::{Error, Result};
 use crate::filters::invalid;
 use crate::job::{CutUse, Originals};
 use crate::media::{Cut, Identity};
+use crate::news::{News, Step};
 use crate::originals::{Read, remove_originals};
 use crate::output::{Placed, name_beside, with_addition};
-use crate::process::Cancel;
+use crate::process::{Cancel, Tell};
 
 /// A video that was converted.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConvertedVideo {
     /// The video, then the subtitles beside it; for parts that are files of
     /// their own, one after the other.
+    #[serde(with = "crate::paths::list")]
     pub outputs: Vec<PathBuf>,
     /// What the video does not have of its source.
     pub losses: BTreeSet<Loss>,
@@ -42,7 +45,7 @@ pub struct ConvertedVideo {
 }
 
 /// What encoded a picture.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EncodedBy {
     /// The video card.
     Card,
@@ -58,7 +61,7 @@ pub enum EncodedBy {
 pub fn convert_videos(
     job: &VideoJob,
     cancel: &Cancel,
-    report: &dyn Fn(Progress),
+    report: &dyn Fn(News<ConvertedVideo>),
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
     let card = match job.output.picture {
@@ -73,16 +76,13 @@ pub fn convert_videos(
         .iter()
         .enumerate()
         .map(|(number, entry)| {
-            let report = |fraction| {
-                report(Progress {
-                    entry: number,
-                    fraction,
-                });
-            };
-            match convert(job, entry, card.as_ref(), cancel, &report) {
+            let tell = |step: Step<'_>| report(step.news(number));
+            let (made, read) = match convert(job, entry, card.as_ref(), cancel, &tell) {
                 Ok((converted, read)) => (Ok(converted), Some(read)),
                 Err(error) => (Err(error), None),
-            }
+            };
+            report(News::Finished(number, made.clone()));
+            (made, read)
         })
         .unzip();
     if job.originals != Originals::Keep && !cancel.is_cancelled() {
@@ -103,7 +103,7 @@ fn convert(
     entry: &VideoEntry,
     card: Option<&Card>,
     cancel: &Cancel,
-    report: &dyn Fn(f64),
+    tell: Tell<'_>,
 ) -> Result<(ConvertedVideo, Read)> {
     if !(-10.0..=10.0).contains(&entry.sound_delay) {
         return Err(invalid());
@@ -114,10 +114,13 @@ fn convert(
     }
     let parts = placed(&source, &entry.cuts, job.cuts)?;
     let furthest = Cell::new(0.0);
-    let report = |fraction: f64| {
-        // What was made for nothing does not take it back.
-        furthest.set(fraction.max(furthest.get()));
-        report(furthest.get());
+    let tell = |mut step: Step<'_>| {
+        if let Step::Reached { fraction, .. } = &mut step {
+            // What was made for nothing does not take it back.
+            *fraction = fraction.max(furthest.get());
+            furthest.set(*fraction);
+        }
+        tell(step);
     };
     let ways = match (card, job.output.picture) {
         (Some(card), Picture::Encoded(encoding)) => {
@@ -133,7 +136,7 @@ fn convert(
     let mut encoded_by = EncodedBy::Processor;
     let made = loop {
         let card = ways.next();
-        match make(job, entry, &source, &parts, card.as_ref(), cancel, &report) {
+        match make(job, entry, &source, &parts, card.as_ref(), cancel, &tell) {
             Err(error) if card.is_some() && !is_lasting(&error) => {
                 log::warn!("the video card failed: {error:?}");
                 encoded_by = EncodedBy::ProcessorInstead(error);
@@ -157,7 +160,7 @@ fn convert(
         )));
     }
     let (outputs, is_durable) = publish(&written, cancel)?;
-    report(1.0);
+    tell(Step::at(1.0));
     let is_complete = written.iter().all(|(one, _)| one.is_complete);
     let reason = if !is_complete {
         Some(i18n(
@@ -219,7 +222,7 @@ fn make(
     parts: &[Cut],
     card: Option<&Card>,
     cancel: &Cancel,
-    report: &dyn Fn(f64),
+    tell: Tell<'_>,
 ) -> Result<Made> {
     let chain = job.chain()?;
     let wanted = wanted_path(entry, &job.output)?;
@@ -236,8 +239,9 @@ fn make(
     let mut written = Vec::with_capacity(files.len());
     let mut losses = BTreeSet::new();
     let mut is_encoded = false;
-    let count = files.len() as f64;
+    let share = 1.0 / files.len() as f64;
     for (number, (parts, wanted)) in files.into_iter().enumerate() {
+        let begin = number as f64 * share;
         let making = |streams: &Streams<'_>, way| {
             Making {
                 source,
@@ -250,7 +254,7 @@ fn make(
                 wanted: &wanted,
                 card,
                 cancel,
-                report: &|fraction| report((number as f64 + fraction) / count),
+                tell: &|step| tell(step.within(&(begin..begin + share))),
             }
             .run(way)
         };

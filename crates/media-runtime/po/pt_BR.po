@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:10-0300\n"
+"POT-Creation-Date: 2026-12-26 19:35-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,6 +17,41 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: crates/big-audio-converter/src/conversion_details.rs
+msgid "Technical Details"
+msgstr "Detalhes técnicos"
+
+#: crates/big-audio-converter/src/conversion_details.rs
+msgid "Converted with warnings"
+msgstr "Convertido com avisos"
+
+#: crates/big-audio-converter/src/conversion_details.rs
+msgid "Converted, original kept"
+msgstr "Convertido, original mantido"
+
+#: crates/big-audio-converter/src/conversion_details.rs
+msgid "Converted"
+msgstr "Convertido"
+
+#: crates/big-audio-converter/src/conversion_details.rs
+#: crates/ui/media/big-player-ui/src/download_panel.rs
+msgid "Cancelled"
+msgstr "Cancelado"
+
+#: crates/big-audio-converter/src/conversion_details.rs
+#: crates/big-audio-converter/src/sidebar.rs
+msgid "Failed"
+msgstr "Falhou"
+
+#: crates/big-audio-converter/src/conversion_details.rs
+#, rust-format
+msgid "Converting, {percent}%"
+msgstr "Convertendo, {percent}%"
+
+#: crates/big-audio-converter/src/conversion_details.rs
+msgid "Waiting"
+msgstr "Na espera"
 
 #: crates/big-audio-converter/src/layout.rs
 #: crates/big-video-player/src/video/ui/video_browser_sidebar/chrome/empty_state.rs
@@ -113,6 +148,7 @@ msgid "Pauses longer than"
 msgstr "Pausas maiores que"
 
 #: crates/big-audio-converter/src/pause_card.rs
+#: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/video_shell/edit/cuts_page.rs
 #, rust-format
 msgid "{seconds} s"
@@ -411,8 +447,8 @@ msgid "Play this file"
 msgstr "Reproduzir este arquivo"
 
 #: crates/big-audio-converter/src/queue_view.rs
-msgid "Converted"
-msgstr "Convertido"
+msgid "Details"
+msgstr "Detalhes"
 
 #: crates/big-audio-converter/src/queue_view.rs
 msgid "Show output file"
@@ -436,32 +472,15 @@ msgid "Move to Trash"
 msgstr "Mover para a lixeira"
 
 #: crates/big-audio-converter/src/queue_view.rs
+#, rust-format
+msgid "Details: {status}"
+msgstr "Detalhes: {status}"
+
+#: crates/big-audio-converter/src/queue_view.rs
 #: crates/big-audio-converter/src/window.rs
 #: crates/big-audio-player/src/audio/ui/playlist_interactions.rs
 msgid "Delete Permanently"
 msgstr "Excluir permanentemente"
-
-#: crates/big-audio-converter/src/queue_view.rs
-msgid "Converted, original kept"
-msgstr "Convertido, original mantido"
-
-#: crates/big-audio-converter/src/queue_view.rs
-msgid "Converted with warnings"
-msgstr "Convertido com avisos"
-
-#: crates/big-audio-converter/src/queue_view.rs
-#: crates/ui/media/big-player-ui/src/download_panel.rs
-msgid "Cancelled"
-msgstr "Cancelado"
-
-#: crates/big-audio-converter/src/queue_view.rs
-#: crates/big-audio-converter/src/sidebar.rs
-msgid "Failed"
-msgstr "Falhou"
-
-#: crates/big-audio-converter/src/queue_view.rs
-msgid "Technical Details"
-msgstr "Detalhes técnicos"
 
 #: crates/big-audio-converter/src/segment_editor.rs
 msgid ""
@@ -935,15 +954,15 @@ msgstr "Parar a conversão?"
 
 #: crates/big-audio-converter/src/window.rs
 msgid ""
-"Closing the window stops the conversion in progress. Files that already "
-"finished are kept."
+"Quitting stops the conversion in progress. Files that already finished are "
+"kept."
 msgstr ""
-"Fechar a janela para a conversão em andamento. Os arquivos já concluídos são "
+"Sair interrompe a conversão em andamento. Os arquivos já prontos são "
 "mantidos."
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Stop and Close"
-msgstr "Parar e fechar"
+msgid "Stop and Quit"
+msgstr "Parar e sair"
 
 #: crates/big-audio-converter/src/window.rs
 msgid "Could not move the file to Trash"
@@ -1020,10 +1039,6 @@ msgid "Converting audio"
 msgstr "Convertendo áudio"
 
 #: crates/big-audio-converter/src/window.rs
-msgid "Cancelling…"
-msgstr "Cancelando…"
-
-#: crates/big-audio-converter/src/window.rs
 #, rust-format
 msgid "{count} file was not converted"
 msgid_plural "{count} files were not converted"
@@ -1086,11 +1101,6 @@ msgid "Convert %d file"
 msgid_plural "Convert %d files"
 msgstr[0] "Converter %d arquivo"
 msgstr[1] "Converter %d arquivos"
-
-#: crates/big-audio-converter/src/window.rs
-#, rust-format
-msgid "Converting {current} of {total} · {percent}%"
-msgstr "Convertendo {current} de {total} · {percent}%"
 
 #: crates/big-audio-converter/src/window.rs
 #, rust-format
@@ -1430,6 +1440,11 @@ msgid "No Gaps Between Songs"
 msgstr "Sem pausas entre as músicas"
 
 #: crates/big-audio-player/src/audio/preferences.rs
+msgid ""
+"Albums made to play without breaks, such as live ones, play straight through"
+msgstr "Álbuns feitos para tocar sem intervalo, como os ao vivo, tocam direto"
+
+#: crates/big-audio-player/src/audio/preferences.rs
 msgid "Mix Each Song Into the Next"
 msgstr "Misturar cada música com a próxima"
 
@@ -1440,11 +1455,6 @@ msgid ""
 msgstr ""
 "O fim de uma música toca junto com o começo da próxima. Faixas seguidas de "
 "um mesmo álbum não são misturadas"
-
-#: crates/big-audio-player/src/audio/preferences.rs
-msgid ""
-"Albums made to play without breaks, such as live ones, play straight through"
-msgstr "Álbuns feitos para tocar sem intervalo, como os ao vivo, tocam direto"
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-video-player/src/video/ui/preferences/general.rs
@@ -1898,8 +1908,9 @@ msgid "Lyrics"
 msgstr "Letra"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playback.rs
+#: crates/ui/media/big-converter-ui/src/details.rs
 msgid "Status"
-msgstr "Status"
+msgstr "Situação"
 
 #: crates/big-audio-player/src/audio/ui/audio_shell/playlist_library_dialog_actions.rs
 msgid "Import Playlists Folder"
@@ -6868,6 +6879,15 @@ msgstr ""
 msgid "On the TV and here"
 msgstr "Na TV e aqui"
 
+#: crates/foundation/big-media-convert/src/apart.rs
+msgid "The conversion ended before it was done. Try again."
+msgstr "A conversão terminou antes de ficar pronta. Tente de novo."
+
+#: crates/foundation/big-media-convert/src/apart.rs
+#: crates/foundation/big-media-convert/src/process.rs
+msgid "A program this conversion needs could not be started."
+msgstr "Não foi possível iniciar um programa de que esta conversão precisa."
+
 #: crates/foundation/big-media-convert/src/batch.rs
 msgid ""
 "Keeping the original format cannot apply effects, change channels or "
@@ -6889,6 +6909,7 @@ msgid "Select a valid local media file."
 msgstr "Escolha um arquivo de áudio ou vídeo válido neste computador."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/video/queue.rs
 #: crates/foundation/big-media-convert/src/video_cut.rs
 msgid ""
 "The source changed during conversion. No output was published; add the file "
@@ -6898,12 +6919,14 @@ msgstr ""
 "adicione o arquivo de novo."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "Part of the original may not have been read, so the original was kept."
 msgstr ""
 "Parte do original pode não ter sido lida, então o original foi mantido."
 
 #: crates/foundation/big-media-convert/src/batch.rs
 #: crates/foundation/big-media-convert/src/originals.rs
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid "The converted file could not be verified, so the original was kept."
 msgstr ""
 "Não foi possível verificar o arquivo convertido, então o original foi "
@@ -6921,6 +6944,7 @@ msgstr ""
 "Aumentar o volume pode distorcer. Ligue Volume padrão ou diminua o volume."
 
 #: crates/foundation/big-media-convert/src/batch.rs
+#: crates/foundation/big-media-convert/src/video/queue.rs
 msgid ""
 "The converted file holds only part of the original, so the original was kept."
 msgstr ""
@@ -7097,6 +7121,7 @@ msgstr ""
 "As informações de mídia ou as configurações de conversão são inválidas."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/video/parts.rs
 #: crates/foundation/big-media-convert/src/video_cut.rs
 msgid "Every segment must have a finite end time after its start."
 msgstr "Cada trecho precisa ter um tempo de fim finito e posterior ao início."
@@ -7111,6 +7136,7 @@ msgid "A segment must contain at least one audio sample."
 msgstr "Um trecho precisa conter pelo menos uma amostra de áudio."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/video/parts.rs
 msgid ""
 "The length of this file is unknown, so marked segments cannot be removed. "
 "Keep them instead."
@@ -7119,6 +7145,7 @@ msgstr ""
 "ser removidos. Escolha mantê-los."
 
 #: crates/foundation/big-media-convert/src/media.rs
+#: crates/foundation/big-media-convert/src/video/parts.rs
 msgid "The whole file is marked for removal."
 msgstr "Todo o arquivo está marcado para remoção."
 
@@ -7132,18 +7159,18 @@ msgstr ""
 "Não dá para adicionar pastas. Adicione os arquivos que estão dentro delas."
 
 #: crates/foundation/big-media-convert/src/media.rs
-msgid "The media file could not be read. It may be damaged or unsupported."
-msgstr ""
-"Não foi possível ler o arquivo. Ele pode estar danificado ou ter um formato "
-"incompatível."
-
-#: crates/foundation/big-media-convert/src/media.rs
 msgid "FFprobe returned incomplete media information."
 msgstr "O FFprobe retornou informações de mídia incompletas."
 
 #: crates/foundation/big-media-convert/src/media.rs
 msgid "This file does not contain the selected audio track."
 msgstr "Este arquivo não contém a faixa de áudio selecionada."
+
+#: crates/foundation/big-media-convert/src/media.rs
+msgid "The media file could not be read. It may be damaged or unsupported."
+msgstr ""
+"Não foi possível ler o arquivo. Ele pode estar danificado ou ter um formato "
+"incompatível."
 
 #: crates/foundation/big-media-convert/src/originals.rs
 msgid "The original could not be deleted and was kept."
@@ -7196,10 +7223,6 @@ msgid "The sound of this file could not be analyzed."
 msgstr "Não foi possível analisar o som deste arquivo."
 
 #: crates/foundation/big-media-convert/src/process.rs
-msgid "A program this conversion needs could not be started."
-msgstr "Não foi possível iniciar um programa de que esta conversão precisa."
-
-#: crates/foundation/big-media-convert/src/process.rs
 msgid "FFmpeg is not installed. Install the FFmpeg package and try again."
 msgstr "O FFmpeg não está instalado. Instale o pacote FFmpeg e tente de novo."
 
@@ -7217,6 +7240,78 @@ msgstr ""
 #: crates/foundation/big-media-convert/src/render.rs
 msgid "The output contains no readable audio. No file was published."
 msgstr "O resultado não contém áudio legível. Nenhum arquivo foi salvo."
+
+#: crates/foundation/big-media-convert/src/video/command.rs
+msgid "The new video cannot be played. No file was published."
+msgstr "O vídeo novo não pode ser reproduzido. Nenhum arquivo foi salvo."
+
+#: crates/foundation/big-media-convert/src/video/parts.rs
+msgid "A segment extends beyond the end of the video. Adjust its end time."
+msgstr "Um trecho passa do fim do vídeo. Ajuste o fim dele."
+
+#: crates/foundation/big-media-convert/src/video/parts.rs
+msgid "A segment must contain at least one picture."
+msgstr "Um trecho precisa ter pelo menos uma imagem."
+
+#: crates/foundation/big-media-convert/src/video/picture.rs
+msgid "The crop does not fit in the picture. Check its numbers."
+msgstr "O recorte não cabe na imagem. Confira os números."
+
+#: crates/foundation/big-media-convert/src/video/queue.rs
+msgid ""
+"This video does not fit in the size chosen. Choose a larger size, or let it "
+"become several files."
+msgstr ""
+"Este vídeo não cabe no tamanho escolhido. Escolha um tamanho maior ou deixe "
+"que ele vire vários arquivos."
+
+#: crates/foundation/big-media-convert/src/video/source.rs
+msgid "This file has no picture to convert."
+msgstr "Este arquivo não tem imagem para converter."
+
+#: crates/foundation/big-media-convert/src/video/streams.rs
+msgid ""
+"A picture that stays as it is cannot be cut here. Choose a picture format."
+msgstr ""
+"Uma imagem mantida como está não pode ser cortada aqui. Escolha um formato "
+"de imagem."
+
+#: crates/foundation/big-media-convert/src/video/streams.rs
+msgid ""
+"This format cannot hold the sound chosen. Choose another format or sound."
+msgstr ""
+"Este formato não aceita o som escolhido. Escolha outro formato ou outro som."
+
+#: crates/foundation/big-media-convert/src/video/streams.rs
+msgid ""
+"A picture that stays as it is can only be turned. Choose a picture format to "
+"change it."
+msgstr ""
+"Uma imagem mantida como está só pode ser girada. Escolha um formato de "
+"imagem para mudá-la."
+
+#: crates/foundation/big-media-convert/src/video/streams.rs
+msgid ""
+"This format cannot hold the picture as it is. Choose MKV, or a picture "
+"format."
+msgstr ""
+"Este formato não aceita a imagem como está. Escolha MKV ou um formato de "
+"imagem."
+
+#: crates/foundation/big-media-convert/src/video/streams.rs
+msgid ""
+"This format cannot hold the picture chosen. Choose another format or picture."
+msgstr ""
+"Este formato não aceita a imagem escolhida. Escolha outro formato ou outra "
+"imagem."
+
+#: crates/foundation/big-media-convert/src/video/streams.rs
+msgid ""
+"The colors of this picture exist only in Dolby Vision, which cannot be "
+"encoded again. Keep the picture as it is."
+msgstr ""
+"As cores desta imagem só existem em Dolby Vision, que não pode ser "
+"codificado de novo. Mantenha a imagem como está."
 
 #: crates/foundation/big-media-convert/src/video_cut/save.rs
 msgid ""
@@ -7902,6 +7997,90 @@ msgid ""
 msgstr ""
 "Use as setas para a esquerda e para a direita para mudar a largura da barra "
 "lateral. Use Home e End para a largura mínima e a máxima."
+
+#: crates/ui/generic/big-media-widgets/src/time.rs
+msgid "Less than a minute left"
+msgstr "Falta menos de um minuto"
+
+#: crates/ui/generic/big-media-widgets/src/time.rs
+#, rust-format
+msgid "About {time} left"
+msgstr "Falta cerca de {time}"
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "Cancel All"
+msgstr "Cancelar tudo"
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "Converting"
+msgstr "Convertendo"
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "You can close the window: you will be told when it is done."
+msgstr "Pode fechar a janela; avisamos quando terminar."
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+#, rust-format
+msgid "Converting {current} of {total}"
+msgstr "Convertendo {current} de {total}"
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "Working out how long it takes…"
+msgstr "Calculando quanto tempo leva…"
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "Cancelling…"
+msgstr "Cancelando…"
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+#, rust-format
+msgid "{left}, ends at {time}"
+msgstr "{left}, termina às {time}"
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+#, rust-format
+msgid "Details of {name}"
+msgstr "Detalhes de {name}"
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "FFmpeg Log"
+msgstr "Registro do FFmpeg"
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "In English, for whoever is going to help you"
+msgstr "Em inglês, para quem vai ajudar você"
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "The log has the names of files and folders of this computer."
+msgstr "O registro tem nomes de arquivos e pastas deste computador."
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "Copy Log"
+msgstr "Copiar registro"
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "Log copied"
+msgstr "Registro copiado"
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "Save Log…"
+msgstr "Salvar registro…"
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "Save Log"
+msgstr "Salvar registro"
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "The log could not be saved."
+msgstr "Não foi possível salvar o registro."
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "Choose a folder of this computer."
+msgstr "Escolha uma pasta deste computador."
+
+#: crates/ui/media/big-converter-ui/src/details.rs
+msgid "Log saved"
+msgstr "Registro salvo"
 
 #: crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 msgid "File Information"
@@ -8877,6 +9056,20 @@ msgid ""
 msgstr ""
 "Primeira versão em Rust com interface libadwaita, backend mpv, decodificação "
 "acelerada por hardware e integração com o desktop BigLinux."
+
+#~ msgid ""
+#~ "Closing the window stops the conversion in progress. Files that already "
+#~ "finished are kept."
+#~ msgstr ""
+#~ "Fechar a janela para a conversão em andamento. Os arquivos já concluídos "
+#~ "são mantidos."
+
+#~ msgid "Stop and Close"
+#~ msgstr "Parar e fechar"
+
+#, rust-format
+#~ msgid "Converting {current} of {total} · {percent}%"
+#~ msgstr "Convertendo {current} de {total} · {percent}%"
 
 #~ msgid "This file has to be made again whole"
 #~ msgstr "Este arquivo precisa ser refeito por inteiro"

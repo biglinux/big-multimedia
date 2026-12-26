@@ -8,12 +8,14 @@ use std::sync::{Mutex, PoisonError};
 
 use big_media_data::i18n::i18n;
 use big_media_data::staging::StagedFile;
+use serde::{Deserialize, Serialize};
 
 use crate::encoding::{Encoding, finest, is_bare, keeps_chapters, takes_cover};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::job::{Channels, CutUse, Effects, Entry, Format, Job, Originals};
 use crate::media::{Cut, Identity, Kind, Media, Stream, placed, rest};
+use crate::news::{News, Step};
 use crate::originals::{Read, remove_originals};
 use crate::output::{publish, wanted_name, wanted_path, with_addition};
 use crate::process::Cancel;
@@ -25,22 +27,14 @@ const MOST_AT_ONCE: usize = 8;
 /// more misses what could not be read.
 const LENGTH_TOLERANCE: f64 = 1.0;
 
-/// How far one entry got.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Progress {
-    /// Its place in [`Job::entries`]; the first one for a joined job.
-    pub entry: usize,
-    /// From 0 to 1.
-    pub fraction: f64,
-}
-
 /// What became of one entry.
 pub type Outcome = std::result::Result<Converted, Error>;
 
 /// An entry that was converted.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Converted {
     /// The files made from it. The first entry of a joined job has the file.
+    #[serde(with = "crate::paths::list")]
     pub outputs: Vec<PathBuf>,
     /// What may not sound right.
     pub warnings: Vec<String>,
@@ -51,7 +45,7 @@ pub struct Converted {
 }
 
 /// What became of a source after its conversion.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Original {
     /// It is still there.
     pub is_kept: bool,
@@ -65,7 +59,7 @@ pub struct Original {
 pub fn run(
     job: &Job,
     cancel: &Cancel,
-    report: &(dyn Fn(Progress) + Sync),
+    report: &(dyn Fn(News<Converted>) + Sync),
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<Outcome> {
     let made = match chain(job) {
@@ -123,7 +117,7 @@ struct Batch<'a> {
     cancel: &'a Cancel,
     chain: Chain,
     cores: usize,
-    report: &'a (dyn Fn(Progress) + Sync),
+    report: &'a (dyn Fn(News<Converted>) + Sync),
 }
 
 /// A source as it was found.
@@ -207,6 +201,8 @@ impl Batch<'_> {
                 let one = rendered
                     .and_then(|rendered| self.publish(index, rendered))
                     .and_then(|mut made| made.pop().ok_or_else(|| Error::new(String::new())));
+                let told = one.as_ref().map(|(converted, _)| converted.clone());
+                (self.report)(News::Finished(index, told.map_err(Error::clone)));
                 made.push((index, one));
                 lock().left.pop_front();
             }
@@ -267,15 +263,13 @@ impl Batch<'_> {
                 denoiser_threads: (cores / at_once < self.cores)
                     .then_some((cores / at_once).max(1)),
                 output: staged.path(),
-                progress: &|fraction| {
-                    let mut done = done.lock().unwrap_or_else(PoisonError::into_inner);
-                    done[number] = fraction;
-                    let fraction = done.iter().sum::<f64>() / done.len() as f64;
-                    drop(done);
-                    (self.report)(Progress {
-                        entry: first,
-                        fraction,
-                    });
+                tell: &|mut step| {
+                    if let Step::Reached { fraction, .. } = &mut step {
+                        let mut done = done.lock().unwrap_or_else(PoisonError::into_inner);
+                        done[number] = *fraction;
+                        *fraction = done.iter().sum::<f64>() / done.len() as f64;
+                    }
+                    (self.report)(step.news(first));
                 },
                 state: State::default(),
             }
@@ -328,10 +322,7 @@ impl Batch<'_> {
             }
         }
         let (outputs, is_durable) = publish(staged, self.cancel)?;
-        (self.report)(Progress {
-            entry: first,
-            fraction: 1.0,
-        });
+        (self.report)(Step::at(1.0).news(first));
         let loss = if !*is_complete {
             Some(i18n(
                 "Part of the original may not have been read, so the original was kept.",

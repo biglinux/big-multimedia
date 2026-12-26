@@ -2,11 +2,12 @@ use std::path::PathBuf;
 
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
 use big_audio_effects::noise_reduction::NoiseModel;
+use serde::{Deserialize, Serialize};
 
 use crate::media::Cut;
 
 /// Everything one press of Convert does.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Job {
     /// The files and tracks, in queue order.
     pub entries: Vec<Entry>,
@@ -23,9 +24,10 @@ pub struct Job {
 }
 
 /// A file, or one audio track of a video.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Entry {
     /// Absolute path of the file or video.
+    #[serde(with = "crate::paths")]
     pub path: PathBuf,
     /// The track, for a video that is in the queue by its tracks.
     pub track: Option<Track>,
@@ -34,7 +36,7 @@ pub struct Entry {
 }
 
 /// One audio track of a video.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Track {
     /// FFmpeg's index of the stream in the file.
     pub stream: u32,
@@ -45,7 +47,7 @@ pub struct Track {
 }
 
 /// The kind of file to write.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Format {
     /// MPEG-1/2 Layer III.
     Mp3,
@@ -67,7 +69,7 @@ pub enum Format {
 pub const BITRATES: [u32; 8] = [32, 64, 96, 128, 160, 192, 256, 320];
 
 /// Channels of the output.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Channels {
     /// One channel.
     Mono = 1,
@@ -76,7 +78,7 @@ pub enum Channels {
 }
 
 /// How the output files are written.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Output {
     /// The kind of file.
     pub format: Format,
@@ -91,11 +93,12 @@ pub struct Output {
     /// Floating-point sound may become 24-bit FLAC.
     pub allow_precision_loss: bool,
     /// An existing folder; `None` writes beside each source.
+    #[serde(with = "crate::paths::optional")]
     pub folder: Option<PathBuf>,
 }
 
 /// Changes to the sound, in the order they are applied.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Effects {
     /// Take out what is lower than this, from 20 to 500 Hz: wind, a hum.
     pub low_cut: Option<f64>,
@@ -131,7 +134,7 @@ impl Effects {
 }
 
 /// Noise reduction.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Noise {
     /// The model that cleans.
     pub model: NoiseModel,
@@ -142,7 +145,7 @@ pub struct Noise {
 }
 
 /// The marked parts of the entries.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cuts {
     /// What becomes of them.
     pub used_for: CutUse,
@@ -151,7 +154,7 @@ pub struct Cuts {
 }
 
 /// What the marked parts become.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CutUse {
     /// One file with all of them.
     Together,
@@ -162,7 +165,7 @@ pub enum CutUse {
 }
 
 /// What becomes of a source once everything in it is in the outputs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Originals {
     /// It stays.
     Keep,

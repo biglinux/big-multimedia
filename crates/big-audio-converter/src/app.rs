@@ -72,7 +72,9 @@ pub fn run() -> glib::ExitCode {
         // Through the window, so a conversion asks before it stops.
         let quit = gio::ActionEntry::builder("quit")
             .activate(|app: &adw::Application, _, _| match app.active_window() {
-                Some(window) => window.close(),
+                Some(window) => {
+                    let _ = WidgetExt::activate_action(&window, "win.quit", None);
+                }
                 None => app.quit(),
             })
             .build();
@@ -132,10 +134,11 @@ fn marked_parts(line: &gio::ApplicationCommandLine) -> Result<Option<(Vec<Cut>, 
     }
 }
 
-/// Show the window, made on the first call and again after it closed.
+/// Show the window, made on the first call and again after it closed for good:
+/// one that converts is only hidden.
 fn present(app: &adw::Application, open: &Open) {
     if let Some(window) = open.borrow().as_ref().map(|window| window.widget().clone())
-        && window.is_visible()
+        && window.application().is_some()
     {
         window.present();
         return;

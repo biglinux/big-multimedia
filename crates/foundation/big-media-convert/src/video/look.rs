@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use big_media_engines::media_files::extension;
+use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
 use crate::filters::invalid;
@@ -11,13 +12,14 @@ use crate::filters::invalid;
 const IN_RGB: &str = "format=gbrp16le";
 
 /// Changes to a picture, as the player shows them.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Look {
     /// In the order they run, on the whole picture.
     pub effects: Vec<PictureEffect>,
     /// Color of the light, from 1000 to 40000 kelvin.
     pub temperature: Option<f64>,
     /// A file with a table of colors, `.cube` or `.3dl`.
+    #[serde(with = "crate::paths::optional")]
     pub table: Option<PathBuf>,
     /// From -100 to 100, like the four after it; 0 changes nothing.
     pub brightness: i8,
@@ -34,7 +36,7 @@ pub struct Look {
 }
 
 /// An effect on a picture, with its level where it has one.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub enum PictureEffect {
     /// Grays, as if through a colored lens.
     Monochrome,

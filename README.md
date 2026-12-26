@@ -37,8 +37,10 @@ or open a video or a song with it from the file manager.
 
 Each program has its own recipe:
 [`big-audio-player/PKGBUILD`](big-audio-player/PKGBUILD),
-[`big-video-player/PKGBUILD`](big-video-player/PKGBUILD) and
-[`big-audio-converter/PKGBUILD`](big-audio-converter/PKGBUILD). Build tools that
+[`big-video-player/PKGBUILD`](big-video-player/PKGBUILD),
+[`big-audio-converter/PKGBUILD`](big-audio-converter/PKGBUILD) and
+[`big-media-converter/PKGBUILD`](big-media-converter/PKGBUILD), the program
+without a window that converts for the others. Build tools that
 understand one package per directory, such as `gitrepo`, list them and build
 the ones you choose. Inside a checkout, each recipe builds the working tree:
 

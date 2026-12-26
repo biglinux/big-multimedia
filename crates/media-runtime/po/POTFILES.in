@@ -5,6 +5,7 @@ crates/big-audio-converter/resources/file-managers/nautilus/big_audio_converter_
 crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-audio.nemo_action
 crates/big-audio-converter/resources/file-managers/nemo/big-audio-converter-video.nemo_action
 crates/big-audio-converter/resources/metainfo/br.com.biglinux.audio.converter.metainfo.xml
+crates/big-audio-converter/src/conversion_details.rs
 crates/big-audio-converter/src/layout.rs
 crates/big-audio-converter/src/pause_card.rs
 crates/big-audio-converter/src/player_bar.rs
@@ -131,6 +132,7 @@ crates/big-video-player/src/video/ui/video_shell/playback/opened_list.rs
 crates/big-video-player/src/video/ui/video_shell/playlist_panel.rs
 crates/big-video-player/src/video/ui/video_shell/render.rs
 crates/big-video-player/src/video/ui/video_shell/tv.rs
+crates/foundation/big-media-convert/src/apart.rs
 crates/foundation/big-media-convert/src/batch.rs
 crates/foundation/big-media-convert/src/encoding.rs
 crates/foundation/big-media-convert/src/error.rs
@@ -140,6 +142,12 @@ crates/foundation/big-media-convert/src/originals.rs
 crates/foundation/big-media-convert/src/pauses.rs
 crates/foundation/big-media-convert/src/process.rs
 crates/foundation/big-media-convert/src/render.rs
+crates/foundation/big-media-convert/src/video/command.rs
+crates/foundation/big-media-convert/src/video/parts.rs
+crates/foundation/big-media-convert/src/video/picture.rs
+crates/foundation/big-media-convert/src/video/queue.rs
+crates/foundation/big-media-convert/src/video/source.rs
+crates/foundation/big-media-convert/src/video/streams.rs
 crates/foundation/big-media-convert/src/video_cut.rs
 crates/foundation/big-media-convert/src/video_cut/save.rs
 crates/media-runtime/src/audio_effects/equalizer.rs
@@ -165,6 +173,9 @@ crates/ui/generic/big-media-widgets/src/input/zone_layout_editor.rs
 crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 crates/ui/generic/big-media-widgets/src/layout/media_window/sidebar.rs
 crates/ui/generic/big-media-widgets/src/layout/name_prompt.rs
+crates/ui/generic/big-media-widgets/src/time.rs
+crates/ui/media/big-converter-ui/src/band.rs
+crates/ui/media/big-converter-ui/src/details.rs
 crates/ui/media/big-media-components/src/media/file_metadata_dialog.rs
 crates/ui/media/big-media-components/src/player_chrome.rs
 crates/ui/media/big-media-components/src/preference_rows.rs

@@ -19,7 +19,7 @@ pkgdesc='Audio converter and simple editor'
 arch=('x86_64')
 url="https://github.com/biglinux/big-multimedia"
 license=('GPL-3.0-or-later')
-depends=('gtk4>=4.24' 'libadwaita>=1.10' 'mpv>=0.42.0' 'ffmpeg' 'sqlite')
+depends=('gtk4>=4.24' 'libadwaita>=1.10' 'mpv>=0.42.0' 'ffmpeg' 'sqlite' 'big-media-converter')
 makedepends=('git' 'cargo' 'pkgconf' 'gettext' 'appstream')
 checkdepends=('desktop-file-utils')
 optdepends=('deepfilternet3-native: faster speech noise reduction'

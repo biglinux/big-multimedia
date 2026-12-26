@@ -4,6 +4,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use big_converter_ui::WorkBand;
 use big_media_data::i18n::i18n;
 use big_media_widgets::layout::media_window::plain_banner;
 use big_relm4_components::input::dropdown;
@@ -29,6 +30,7 @@ pub struct Parts {
     pub clear: gtk::Button,
     pub convert: gtk::Button,
     pub banner: adw::Banner,
+    pub band: WorkBand,
     pub pages: gtk::Stack,
     pub destination: gtk::Box,
     pub place: gtk::DropDown,
@@ -93,9 +95,11 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
         simple("cancel-conversion", || Input::Cancel),
         simple("clear-queue", || Input::AskToClear),
         simple("reset-settings", || Input::AskToReset),
+        simple("quit", || Input::Quit),
         on_entry(actions::REMOVE, EntryAct::Remove),
         on_entry(actions::SHOW_SOURCE, EntryAct::ShowSource),
         on_entry(actions::SHOW_OUTPUT, EntryAct::ShowOutput),
+        on_entry(actions::SHOW_DETAILS, EntryAct::ShowDetails),
         on_entry(actions::DESCRIBE, EntryAct::Describe),
         on_entry(actions::DELETE, EntryAct::Delete),
         on_entry(actions::SHOW, EntryAct::Show),
@@ -165,9 +169,15 @@ pub fn build(
         .build();
     pages.add_named(&empty, Some("empty"));
     pages.add_named(&scrolled, Some("files"));
+    let band = WorkBand::new("win.cancel-conversion");
+    let column = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .build();
+    column.append(band.widget());
+    column.append(&pages);
     let place = destination(input);
     let content = adw::ToolbarView::builder()
-        .content(&pages)
+        .content(&column)
         .width_request(320)
         .build();
     content.add_top_bar(&header.bar);
@@ -204,6 +214,7 @@ pub fn build(
         clear: header.clear,
         convert: header.convert,
         banner,
+        band,
         pages,
         destination: place.bar,
         place: place.choice,
@@ -320,7 +331,10 @@ fn queue_header(
         .css_classes(["suggested-action"])
         .build();
     add.update_property(&[gtk::accessible::Property::Label(&i18n("Add Files"))]);
-    let convert = gtk::Button::new();
+    let convert = gtk::Button::builder()
+        .action_name("win.convert")
+        .css_classes(["suggested-action"])
+        .build();
     let center = gtk::Box::builder().spacing(8).build();
     center.append(&add);
     center.append(&convert);

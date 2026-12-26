@@ -5,13 +5,14 @@
 #![cfg(test)]
 #![cfg(not(miri))]
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use big_media_convert::{
     Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, EncodedBy,
-    Encoder, Error, Fitting, FrameRate, Look, Loss, Originals, Picture, PictureCodec,
+    Encoder, Error, Fitting, FrameRate, Look, Loss, News, Originals, Picture, PictureCodec,
     PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed,
     Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
 };
@@ -963,6 +964,48 @@ fn a_cancelled_video_leaves_nothing() {
     });
     assert!(matches!(outcomes[..], [Err(Error::Cancelled)]));
     assert_eq!(names(folder.path()), ["long.mkv"]);
+}
+
+#[test]
+fn a_video_tells_its_rate_and_its_commands() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("it's long.mkv");
+    // FFmpeg tells no rate in the first second.
+    ffmpeg(&["-f", "lavfi", "-i", "testsrc2=s=1280x720:d=20"], &path);
+    let mut encoding = encoded(PictureCodec::H264);
+    encoding.speed = Speed::Slowest;
+    encoding.fit = Some((960, 540));
+    let job = job(&path, VideoFormat::Mp4, Picture::Encoded(encoding));
+    let told = RefCell::new(Vec::new());
+    let outcomes = convert_videos(
+        &job,
+        &Cancel::default(),
+        &|news| told.borrow_mut().push(news),
+        &|_| Ok(()),
+    );
+    let told = told.into_inner();
+    let has_rate =
+        |news: &News<_>| matches!(news, News::Progress(one) if one.frames_per_second > Some(1.0));
+    assert!(told.iter().any(has_rate));
+    let commands: Vec<_> = told
+        .iter()
+        .filter_map(|news| match news {
+            News::Log { entry: 0, line } => line.strip_prefix("$ "),
+            _ => None,
+        })
+        .collect();
+    let [command] = commands[..] else {
+        panic!("{commands:?}");
+    };
+    // A shell reads it as the program did, with the filters a file of ours had.
+    let words = Command::new("sh")
+        .args(["-c", &format!("printf '%s\\n' {command}")])
+        .output()
+        .unwrap();
+    let words = String::from_utf8(words.stdout).unwrap();
+    assert!(words.lines().any(|word| Path::new(word) == path));
+    assert!(words.contains("-filter:v:0\n") && words.contains("960"));
+    assert_eq!(told.last(), Some(&News::Finished(0, outcomes[0].clone())));
 }
 
 /// How long each frame of [`counted`] lasts.

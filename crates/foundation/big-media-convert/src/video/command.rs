@@ -27,7 +27,8 @@ use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoForma
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{Cut, Identity, ffprobe, report};
-use crate::process::{Cancel, Printed, run_in_background};
+use crate::news::Step;
+use crate::process::{Cancel, Printed, Tell, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 
 /// A new file shorter than its source by more than this many seconds, or this
@@ -65,8 +66,7 @@ pub(super) struct Making<'a> {
     /// `None` is the processor.
     pub(super) card: Option<&'a Card>,
     pub(super) cancel: &'a Cancel,
-    /// Told the fraction done.
-    pub(super) report: &'a dyn Fn(f64),
+    pub(super) tell: Tell<'a>,
 }
 
 /// One new file, written but not yet under its name.
@@ -224,7 +224,7 @@ impl Making<'_> {
                 standard_volume: self.job.effects.standard_volume,
                 delay: self.entry.sound_delay,
                 cancel: self.cancel,
-                report: &|fraction| (self.report)(fraction * done),
+                tell: &|step| (self.tell)(step.within(&(0.0..done))),
             }
             .write(folder.path())?;
         }
@@ -306,13 +306,16 @@ impl Making<'_> {
     /// Run `command`, which writes `seconds` while the fraction done goes
     /// through `span`.
     fn encode(&self, command: Command, seconds: f64, span: Range<f64>) -> Result<Printed> {
-        let told = advanced(|reached| {
+        let told = advanced(|reached, frames_per_second| {
             if seconds > 0.0 {
-                let fraction = (reached / seconds).clamp(0.0, 1.0);
-                (self.report)(span.start + fraction * (span.end - span.start));
+                let step = Step::Reached {
+                    fraction: (reached / seconds).clamp(0.0, 1.0),
+                    frames_per_second,
+                };
+                (self.tell)(step.within(&span));
             }
         });
-        run_in_background(self.cancel, vec![command], told)
+        run_in_background(self.cancel, vec![command], self.tell, told)
     }
 
     /// Encode each of `runs` to a file in `folder` while the fraction done goes
@@ -445,7 +448,7 @@ impl Making<'_> {
                 .arg(folder.join(&name));
             names.push(name);
         }
-        run_in_background(self.cancel, vec![writer.command], |_| Ok(true))?;
+        run_in_background(self.cancel, vec![writer.command], self.tell, |_| Ok(true))?;
         Ok(names)
     }
 

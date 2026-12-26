@@ -19,6 +19,7 @@ big-os-kit.workspace = true
 log.workspace = true
 # `event` waits for a child's pipes, `process` for its end.
 rustix = { workspace = true, features = ["event", "process"] }
+serde.workspace = true
 serde_json.workspace = true
 # Parts of a long edit, beside the output.
 tempfile = "3"

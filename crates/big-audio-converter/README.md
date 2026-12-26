@@ -5,13 +5,16 @@ the options of the output, and what became of each file. A panel draws the
 sound, marks the parts to keep or remove and plays it as it will be converted.
 Remove Pauses finds the silences between sentences with `dpdfnet-enhance`, of
 the `dpdfnet-native` package, and marks the speech between them.
-The conversion itself is [`big-media-convert`](../foundation/big-media-convert/README.md).
+The conversion itself is [`big-media-convert`](../foundation/big-media-convert/README.md),
+run by [`big-media-converter`](../big-media-converter) apart from the window: it
+goes on when the window closes, and what FFmpeg says is in the details of each file.
 
 Its recipe is in [`big-audio-converter/`](../../big-audio-converter/PKGBUILD) at
 the repository root. `resources/` holds the desktop entry, the AppStream
 metadata, the icons and the entries of the menus of Dolphin, Nemo and Files.
 
 ```sh
+cargo build --locked -p big-media-converter
 cargo run --locked -p big-audio-converter -- ~/Music/song.flac
 ```
 

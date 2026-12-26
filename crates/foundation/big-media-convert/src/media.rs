@@ -6,6 +6,7 @@ use std::path::Path;
 
 use big_media_data::i18n::i18n;
 use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, Result};
@@ -45,7 +46,7 @@ fn tag(key: &str) -> Option<&'static str> {
 }
 
 /// A marked part of a source, in seconds.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Cut {
     /// Where it begins.
     pub start: f64,

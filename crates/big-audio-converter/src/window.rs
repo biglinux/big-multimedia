@@ -7,11 +7,12 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use big_audio_effects::equalizer::EQ_BAND_COUNT;
+use big_converter_ui::{Details, Log};
 use big_gtk_kit::alert::Alert;
 use big_gtk_kit::file_dialog::{FileRequest, local_path, present, present_multiple};
 use big_media_app::desktop::reveal_in_file_manager;
 use big_media_app::files::abbreviate_home;
-use big_media_convert::{Cut, Effects, Outcome, between};
+use big_media_convert::{Call, Cut, Effects, Outcome, between};
 use big_media_data::i18n::{i18n, ni18n};
 use big_media_engines::media_files::{AUDIO_EXTENSIONS, VIDEO_EXTENSIONS};
 use big_media_engines::url::path_text;
@@ -22,8 +23,9 @@ use big_relm4_components::feedback::confirm::confirm_destructive;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
-use crate::batch::{self, Batch, News};
+use crate::batch::{self, Batch};
 use crate::choices::{Choices, ChoicesFile};
+use crate::conversion_details;
 use crate::inspection::{Answer, Inspection};
 use crate::layout::{Parts, add_actions, build};
 use crate::levels::{Levels, Reading};
@@ -102,10 +104,12 @@ pub enum Input {
     FollowUp,
     /// The file at this path goes, as the person confirmed.
     DeleteFile(PathBuf),
-    /// The person closed the window.
+    /// The person closed the window. A conversion goes on without it.
     Close,
+    /// The person asked the program to end.
+    Quit,
     /// Stop converting, then close.
-    StopAndClose,
+    StopAndQuit,
 }
 
 /// What may be asked of one entry.
@@ -117,6 +121,8 @@ pub enum EntryAct {
     ShowSource,
     /// Show what was made of it in the file manager.
     ShowOutput,
+    /// Tell how its conversion goes, or went.
+    ShowDetails,
     /// Tell all about its file.
     Describe,
     /// Ask before its file is deleted.
@@ -185,7 +191,8 @@ pub struct Window {
     refused: Vec<(String, String)>,
     refusal: Option<Alert>,
     closes_when_done: bool,
-    may_close: Rc<Cell<bool>>,
+    /// Open details, and the entry they are of.
+    details: Option<(QueueEntry, Details)>,
 }
 
 impl std::fmt::Debug for Window {
@@ -230,14 +237,9 @@ impl Component for Window {
         let heard = sender.command_sender().clone();
         let input = sender.input_sender().clone();
         let preview = Preview::new(move |signal| _ = input.send(Input::Preview(signal)));
-        let may_close = Rc::new(Cell::new(false));
         root.connect_close_request({
             let input = sender.input_sender().clone();
-            let may_close = Rc::clone(&may_close);
             move |_| {
-                if may_close.get() {
-                    return glib::Propagation::Proceed;
-                }
                 let _ = input.send(Input::Close);
                 glib::Propagation::Stop
             }
@@ -268,7 +270,7 @@ impl Component for Window {
             refused: Vec::new(),
             refusal: None,
             closes_when_done: false,
-            may_close,
+            details: None,
             file,
         };
         if model.file.was_unreadable {
@@ -374,20 +376,21 @@ impl Component for Window {
                 None => {}
             },
             Input::DeleteFile(path) => self.delete(path, &sender),
-            Input::Close if self.batch.is_some() => self.ask(
+            Input::Close if self.batch.is_some() => self.hide(),
+            Input::Quit if self.batch.is_some() => self.ask(
                 &i18n("Stop the conversion?"),
                 &i18n(
-                    "Closing the window stops the conversion in progress. Files that already finished are kept.",
+                    "Quitting stops the conversion in progress. Files that already finished are kept.",
                 ),
-                &i18n("Stop and Close"),
-                Input::StopAndClose,
+                &i18n("Stop and Quit"),
+                Input::StopAndQuit,
                 &sender,
             ),
-            Input::StopAndClose if self.batch.is_some() => {
+            Input::StopAndQuit if self.batch.is_some() => {
                 self.closes_when_done = true;
                 self.cancel();
             }
-            Input::Close | Input::StopAndClose => self.close(),
+            Input::Close | Input::Quit | Input::StopAndQuit => self.close(),
         }
     }
 
@@ -420,10 +423,9 @@ impl Component for Window {
             }
             Heard::Progress => {
                 if let Some(batch) = &mut self.batch {
-                    for (entry, fraction) in batch.progress() {
-                        entry.update(|state| state.progress = Some(fraction));
-                    }
-                    self.show_summary();
+                    batch.show_news();
+                    self.parts.band.show(Some(batch.work()));
+                    self.show_details();
                 }
             }
             Heard::Finished(outcomes) => self.finish(outcomes, &sender),
@@ -489,7 +491,7 @@ impl Window {
         sender: &ComponentSender<Self>,
     ) {
         // Closing asks to go on, not to cancel what runs.
-        let refusal = if matches!(act, Input::StopAndClose) {
+        let refusal = if matches!(act, Input::StopAndQuit) {
             i18n("Keep Converting")
         } else {
             i18n("Cancel")
@@ -615,6 +617,10 @@ impl Window {
                 {
                     reveal_in_file_manager(output);
                 }
+            }
+            EntryAct::ShowDetails => {
+                let details = conversion_details::show(&self.root, &entry);
+                self.details = Some((entry, details));
             }
             EntryAct::Describe => crate::file_information::show(&self.root, &entry),
             EntryAct::Delete => self.ask_to_delete(&entry, sender),
@@ -745,16 +751,19 @@ impl Window {
             entry.update(|state| state.outcome = None);
         }
         for entry in &entries {
-            entry.update(|state| state.progress = Some(0.0));
+            entry.update(|state| {
+                state.progress = Some(0.0);
+                state.log = Rc::new(Log::default());
+            });
         }
         let choices = self.applied();
         let joins = self.session().is_joining(choices.format);
         let job = choices.job(to_convert(&entries), self.removes_cuts, joins);
         let heard = sender.command_sender().clone();
-        self.batch = Some(Batch::start(entries, job, move |news| {
-            let _ = heard.send(match news {
-                News::Progress => Heard::Progress,
-                News::Finished(outcomes) => Heard::Finished(outcomes),
+        self.batch = Some(Batch::start(entries, job, move |call| {
+            let _ = heard.send(match call {
+                Call::News => Heard::Progress,
+                Call::Done(outcomes) => Heard::Finished(outcomes),
             });
         }));
         if let Some(app) = self.root.application() {
@@ -766,13 +775,12 @@ impl Window {
         }
         self.parts.banner.set_revealed(false);
         self.show_running();
-        self.show_summary();
     }
 
-    fn cancel(&self) {
-        if let Some(batch) = &self.batch {
+    fn cancel(&mut self) {
+        if let Some(batch) = &mut self.batch {
             batch.cancel();
-            self.parts.convert.set_label(&i18n("Cancelling…"));
+            self.parts.band.show(Some(batch.work()));
             self.enable("cancel-conversion", false);
         }
     }
@@ -823,7 +831,15 @@ impl Window {
         self.show_running();
         self.show_choices();
         self.show_queue();
+        let went_well = unfinished.is_empty();
         self.show_outcome(count, unfinished, output);
+        if !self.root.is_visible() {
+            if went_well {
+                self.close();
+            } else {
+                self.root.present();
+            }
+        }
     }
 
     fn show_outcome(&mut self, count: usize, unfinished: Vec<QueueEntry>, output: Option<PathBuf>) {
@@ -858,6 +874,13 @@ impl Window {
         }
     }
 
+    /// Let the conversion go on without the window.
+    fn hide(&mut self) {
+        self.preview.pause();
+        self.show_playing();
+        self.root.set_visible(false);
+    }
+
     fn close(&mut self) {
         self.preview.close_file();
         self.levels.stop();
@@ -867,15 +890,12 @@ impl Window {
             self.choices.waveform_height = waveform.height();
         }
         if !self.choices.is_maximized {
-            self.choices.window_size = (self.root.width(), self.root.height());
+            // The size it had when it was last on screen.
+            self.choices.window_size = self.root.default_size();
         }
         self.save();
         let root = self.root.clone();
-        let may_close = Rc::clone(&self.may_close);
-        after_writes(move || {
-            may_close.set(true);
-            root.close();
-        });
+        after_writes(move || root.destroy());
     }
 
     /// Name a file that could not be added, with those before it while their
@@ -996,6 +1016,8 @@ impl Window {
             self.enable(name, !is_converting);
         }
         self.enable("cancel-conversion", is_converting);
+        self.parts.band.show(self.batch.as_ref().map(Batch::work));
+        self.show_details();
         self.show_convert();
     }
 
@@ -1015,21 +1037,24 @@ impl Window {
             "convert",
             count > 0 && !is_converting && !self.queue.is_pending(),
         );
-        button.set_visible(count > 0);
-        if is_converting {
-            button.set_action_name(Some("win.cancel-conversion"));
-            button.set_label(&i18n("Cancel"));
-            button.remove_css_class("suggested-action");
-            return;
-        }
+        // The band over the queue cancels it.
+        button.set_visible(count > 0 && !is_converting);
         let label = if self.session().is_joining(self.choices.format) {
             ni18n("Join %d file", "Join %d files", count as u64)
         } else {
             ni18n("Convert %d file", "Convert %d files", count as u64)
         };
         button.set_label(&label.replace("%d", &count.to_string()));
-        button.set_action_name(Some("win.convert"));
-        button.add_css_class("suggested-action");
+    }
+
+    /// Bring open details up to date.
+    fn show_details(&mut self) {
+        let is_open = self.details.as_ref().is_some_and(|(entry, details)| {
+            details.tell(&conversion_details::text(&entry.state()))
+        });
+        if !is_open {
+            self.details = None;
+        }
     }
 
     fn show_queue(&self) {
@@ -1044,21 +1069,9 @@ impl Window {
         self.show_summary();
     }
 
-    /// The queue's size and length, or how far its conversion got.
+    /// The queue's size and length.
     fn show_summary(&self) {
         let label = &self.parts.summary;
-        if let Some(batch) = &self.batch {
-            let total = batch.entries.len();
-            let fraction = batch.fraction();
-            let current = ((fraction * total as f64) as usize + 1).min(total);
-            let text = i18n("Converting {current} of {total} · {percent}%")
-                .replace("{current}", &current.to_string())
-                .replace("{total}", &total.to_string())
-                .replace("{percent}", &((fraction * 100.0) as u32).to_string());
-            label.set_label(&text);
-            label.set_visible(true);
-            return;
-        }
         let count = self.queue.len();
         let files = ni18n("{count} file", "{count} files", count as u64);
         let mut parts = vec![files.replace("{count}", &count.to_string())];
@@ -1573,6 +1586,7 @@ mod tests {
         assert_eq!(names(folder.path()), ["song.mp3", "song.wav"]);
         let entry = window.model().queue.iter().next().expect("entry");
         assert!(matches!(entry.state().outcome, Some(Ok(_))));
+        assert!(entry.state().log.text().starts_with("$ "));
         let title = window.model().parts.banner.title();
         assert_eq!(title, "1 file converted");
     }
@@ -1603,15 +1617,14 @@ mod tests {
         open(&window, &[&song], None);
         WidgetExt::activate_action(window.widget(), "win.convert", None).expect("convert");
         wait(&window, "start", |window| window.batch.is_some());
-        assert_eq!(
-            window.model().parts.convert.label().as_deref(),
-            Some("Cancel")
-        );
+        assert!(window.model().parts.band.widget().is_visible());
+        assert!(!window.model().parts.convert.is_visible());
         assert!(!window.model().parts.sidebar.widget().is_sensitive());
         WidgetExt::activate_action(window.widget(), "win.cancel-conversion", None).expect("cancel");
         wait(&window, "end", |window| window.batch.is_none());
         assert_eq!(names(folder.path()), ["song.flac"]);
         let model = window.model();
+        assert!(!model.parts.band.widget().is_visible());
         assert!(model.parts.convert.is_sensitive());
         assert!(model.parts.sidebar.widget().is_sensitive());
         assert!(matches!(model.follow_up, Some(FollowUp::TryAgain(_))));
@@ -1619,7 +1632,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires an isolated GTK session"]
-    fn closing_while_converting_stops_first() {
+    fn quitting_while_converting_stops_first() {
         let folder = tempfile::tempdir().expect("folder");
         let song = folder.path().join("song.flac");
         tone(&song, 1200);
@@ -1627,7 +1640,7 @@ mod tests {
         open(&window, &[&song], None);
         window.emit(Input::Convert);
         wait(&window, "start", |window| window.batch.is_some());
-        window.widget().close();
+        WidgetExt::activate_action(window.widget(), "win.quit", None).expect("quit");
         wait(&window, "question", |window| {
             window.root.visible_dialog().is_some()
         });
@@ -1636,11 +1649,31 @@ mod tests {
         let question = root.visible_dialog().expect("question");
         descendants(&question)
             .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
-            .find(|button| button.label().as_deref() == Some("Stop and Close"))
+            .find(|button| button.label().as_deref() == Some("Stop and Quit"))
             .expect("button")
             .emit_clicked();
         wait(&window, "close", |_| !root.is_visible());
         assert_eq!(names(folder.path()), ["song.flac"]);
+    }
+
+    #[test]
+    #[ignore = "requires an isolated GTK session"]
+    fn a_closed_window_goes_on_converting() {
+        let folder = tempfile::tempdir().expect("folder");
+        let song = folder.path().join("song.flac");
+        tone(&song, 600);
+        let window = open_window();
+        let root = window.widget().clone();
+        open(&window, &[&song], None);
+        window.emit(Input::Convert);
+        wait(&window, "start", |window| window.batch.is_some());
+        root.close();
+        wait(&window, "closing", |_| !root.is_visible());
+        assert!(window.model().batch.is_some());
+        wait(&window, "end", |_| {
+            !gtk::Window::list_toplevels().contains(root.upcast_ref())
+        });
+        assert_eq!(names(folder.path()), ["song.flac", "song.mp3"]);
     }
 
     /// Without sound: mpv counts the time as if it played.

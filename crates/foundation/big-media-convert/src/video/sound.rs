@@ -10,7 +10,7 @@ use crate::encoding::{Encoding, FLAC_BLOCK, OPUS_LAYOUTS};
 use crate::error::Result;
 use crate::filters::Chain;
 use crate::media::{Cut, Stream};
-use crate::process::Cancel;
+use crate::process::{Cancel, Tell};
 use crate::render::{Piece, Render, State};
 
 /// Seconds no video lasts.
@@ -140,7 +140,7 @@ pub(super) struct Changed<'a> {
     pub(super) delay: f64,
     pub(super) cancel: &'a Cancel,
     /// Told the fraction done.
-    pub(super) report: &'a dyn Fn(f64),
+    pub(super) tell: Tell<'a>,
 }
 
 impl Changed<'_> {
@@ -186,8 +186,10 @@ impl Changed<'_> {
                 is_joined: false,
                 denoiser_threads: None,
                 output: &path,
-                progress: &|fraction| {
-                    (self.report)((number as f64 + fraction) / sounds.len() as f64);
+                tell: &|step| {
+                    let share = 1.0 / sounds.len() as f64;
+                    let begin = number as f64 * share;
+                    (self.tell)(step.within(&(begin..begin + share)));
                 },
                 state: State::default(),
             }

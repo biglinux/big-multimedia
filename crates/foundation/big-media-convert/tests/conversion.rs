@@ -14,7 +14,7 @@ use std::sync::Mutex;
 use big_audio_effects::noise_reduction::NoiseModel;
 use big_media_convert::{
     AudioTrack, Cancel, Channels, Converted, Cut, CutUse, Cuts, Effects, Entry, Error, Format, Job,
-    Noise, Originals, Outcome, Output, Progress, Track, audio_tracks, can_find_speech, find_speech,
+    News, Noise, Originals, Outcome, Output, Track, audio_tracks, can_find_speech, find_speech,
     run,
 };
 use serde_json::Value;
@@ -508,9 +508,11 @@ fn a_cancelled_job_leaves_nothing() {
     let outcomes = run(
         &job,
         &cancel,
-        &|progress| {
-            *seen.lock().unwrap() = progress.fraction;
-            cancel.cancel();
+        &|news| {
+            if let News::Progress(progress) = news {
+                *seen.lock().unwrap() = progress.fraction;
+                cancel.cancel();
+            }
         },
         &|_| panic!("a cancelled job removes nothing"),
     );
@@ -534,8 +536,8 @@ fn cancelling_keeps_the_source_of_what_was_done() {
     job.effects.speed = 0.1;
     job.originals = Originals::Delete;
     let cancel = Cancel::default();
-    let stop_after_short = |progress: Progress| {
-        if progress.entry == 0 && progress.fraction == 1.0 {
+    let stop_after_short = |news| {
+        if matches!(news, News::Finished(0, _)) {
             cancel.cancel();
         }
     };
@@ -1054,7 +1056,11 @@ fn the_queue_decides_who_gets_a_name() {
     let entries = vec![entry(&long, &[]), entry(&short, &[])];
     let job = job(Format::Opus, entries);
     let advanced = Mutex::new(Vec::new());
-    let note = |progress: Progress| advanced.lock().unwrap().push(progress.entry);
+    let note = |news| {
+        if let News::Progress(progress) = news {
+            advanced.lock().unwrap().push(progress.entry);
+        }
+    };
     let outcomes = run(&job, &Cancel::default(), &note, &|_| Ok(()));
     // The second is not held back until the first is done.
     let advanced = advanced.into_inner().unwrap();
