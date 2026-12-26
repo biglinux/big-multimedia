@@ -6,6 +6,7 @@
 //! accepted.
 
 mod command;
+mod limit;
 mod look;
 mod parts;
 mod picture;
@@ -147,6 +148,30 @@ pub struct VideoOutput {
     pub subtitles: Subtitles,
     /// An existing folder; `None` writes beside each source.
     pub folder: Option<PathBuf>,
+    /// The size that no new file may pass.
+    pub limit: Option<SizeLimit>,
+}
+
+/// How large a new file may be. Subtitles beside it do not count.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SizeLimit {
+    /// In bytes.
+    pub bytes: u64,
+    /// What gives way in a video that would be larger.
+    pub fitting: Fitting,
+}
+
+/// How a video gets under a [`SizeLimit`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Fitting {
+    /// The picture loses detail, then gets smaller, and a video too long even
+    /// for that becomes several files. Under a large limit a picture that can
+    /// be copied stays as it is, in several files.
+    Automatic,
+    /// The picture loses detail and nothing else.
+    Detail,
+    /// The video becomes several files, which begin at key frames.
+    Files,
 }
 
 /// The kind of file to write.
@@ -311,8 +336,8 @@ pub enum Loss {
     OtherTracks,
     /// All of the sound, which the job leaves out.
     Sound,
-    /// The sound track at this index as it was: the format has no place for
-    /// it, so it is encoded again.
+    /// The sound track at this index as it was: the format has no place for it
+    /// or the size no room, so it is encoded again.
     SoundAsItWas(u32),
     /// The subtitles at this index: the job leaves them out, or they are
     /// pictures and the format takes only text.

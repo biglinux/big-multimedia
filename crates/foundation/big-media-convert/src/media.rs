@@ -250,6 +250,8 @@ pub(crate) struct Stream {
     pub(crate) channels: u32,
     /// Bits of each sample, 0 when the codec does not say.
     pub(crate) bits: u32,
+    /// Encoded bits of each second, where the file tells them.
+    pub(crate) bitrate: Option<f64>,
     /// The tag as the file has it, empty for none.
     language: String,
     duration: Option<f64>,
@@ -331,6 +333,13 @@ impl Stream {
         let bits = number(stream, "bits_per_raw_sample")
             .filter(|&bits| bits > 0)
             .or_else(|| number(stream, "bits_per_sample").filter(|_| is_linear));
+        // Matroska programs write it in a tag, some with a language after it.
+        let tags = stream.get("tags").and_then(Value::as_object);
+        let told = tags
+            .into_iter()
+            .flatten()
+            .find(|(name, _)| name.starts_with("BPS"));
+        let told = told.and_then(|(_, bits)| bits.as_str()?.parse().ok());
         Some(Self {
             index: number(stream, "index")?,
             kind,
@@ -339,6 +348,9 @@ impl Stream {
             rate: number(stream, "sample_rate").unwrap_or(0),
             channels: number(stream, "channels").unwrap_or(0),
             bits: bits.unwrap_or(0),
+            bitrate: number(stream, "bit_rate")
+                .or(told)
+                .filter(|&bits: &f64| bits.is_finite() && bits > 0.0),
             language: stream
                 .pointer("/tags/language")
                 .and_then(Value::as_str)

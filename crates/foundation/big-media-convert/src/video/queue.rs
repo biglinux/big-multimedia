@@ -1,15 +1,15 @@
 //! The videos of a job, one after another: an encoder uses every core.
 
+use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use big_media_data::i18n::i18n;
-use big_media_data::staging::StagedFile;
 use big_media_engines::media_files::extension;
 
-use super::command::Making;
+use super::command::{Making, Written};
 use super::parts::placed;
 use super::source::{SubtitleTrack, VideoSource};
 use super::streams::Streams;
@@ -76,16 +76,6 @@ pub fn convert_videos(
     outcomes
 }
 
-/// One new file, written but not yet under its name.
-struct Written<'a> {
-    file: StagedFile,
-    wanted: PathBuf,
-    /// Each with what follows the name of the video in its own.
-    subtitles: Vec<(StagedFile, OsString)>,
-    streams: Streams<'a>,
-    is_complete: bool,
-}
-
 fn convert(
     job: &VideoJob,
     entry: &VideoEntry,
@@ -95,7 +85,10 @@ fn convert(
     if !(-10.0..=10.0).contains(&entry.sound_delay) {
         return Err(invalid());
     }
-    let source = VideoSource::open(&entry.path, cancel)?;
+    let mut source = VideoSource::open(&entry.path, cancel)?;
+    if job.output.limit.is_some() {
+        source.measure(cancel)?;
+    }
     let chain = job.chain()?;
     let parts = placed(&source, &entry.cuts, job.cuts)?;
     let wanted = wanted_path(entry, &job.output)?;
@@ -110,36 +103,46 @@ fn convert(
         vec![(&parts, wanted)]
     };
     let mut written = Vec::with_capacity(files.len());
+    let mut losses = BTreeSet::new();
     let count = files.len() as f64;
     for (number, (parts, wanted)) in files.into_iter().enumerate() {
-        let streams = source.streams(entry, job, parts)?;
-        let file = StagedFile::new(&wanted)?;
-        let subtitles = streams
-            .beside
-            .iter()
-            .map(|_| StagedFile::new(&wanted.with_extension("srt")))
-            .collect::<io::Result<Vec<_>>>()?;
-        let is_complete = Making {
-            source: &source,
-            entry,
-            job,
-            parts,
-            chain: &chain,
-            streams: &streams,
-            path: file.path(),
-            beside: &subtitles.iter().map(StagedFile::path).collect::<Vec<_>>(),
-            cancel,
-            report: &|fraction| report((number as f64 + fraction) / count),
+        let furthest = Cell::new(0.0);
+        let making = |streams: &Streams<'_>, way| {
+            Making {
+                source: &source,
+                entry,
+                job,
+                parts,
+                piece: None,
+                chain: &chain,
+                streams,
+                wanted: &wanted,
+                cancel,
+                report: &|fraction| {
+                    // What was made for nothing does not take it back.
+                    furthest.set(fraction.max(furthest.get()));
+                    report((number as f64 + furthest.get()) / count);
+                },
+            }
+            .run(way)
+        };
+        let mut is_made = false;
+        for way in source.ways(entry, job) {
+            let streams = source.streams(entry, job, parts, way)?;
+            let Some(files) = making(&streams, way)? else {
+                continue;
+            };
+            let ends = subtitle_ends(&streams.beside);
+            written.extend(files.into_iter().map(|file| (file, ends.clone())));
+            losses.extend(streams.losses);
+            is_made = true;
+            break;
         }
-        .run()?;
-        let ends = subtitle_ends(&streams.beside);
-        written.push(Written {
-            file,
-            wanted,
-            subtitles: subtitles.into_iter().zip(ends).collect(),
-            streams,
-            is_complete,
-        });
+        if !is_made {
+            return Err(Error::new(i18n(
+                "This video does not fit in the size chosen. Choose a larger size, or let it become several files.",
+            )));
+        }
     }
     if Identity::of(&entry.path).ok() != Some(source.identity) {
         return Err(Error::new(i18n(
@@ -148,9 +151,7 @@ fn convert(
     }
     let (outputs, is_durable) = publish(&written, cancel)?;
     report(1.0);
-    let is_complete = written.iter().all(|one| one.is_complete);
-    let losses = written.into_iter().map(|one| one.streams.losses);
-    let losses = losses.fold(BTreeSet::new(), |all, one| &all | &one);
+    let is_complete = written.iter().all(|(one, _)| one.is_complete);
     let reason = if !is_complete {
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
@@ -182,13 +183,14 @@ fn convert(
     Ok((converted, read))
 }
 
-/// Give the files of `written` their names, all or none. Also tells whether
-/// all would outlive a power cut.
-fn publish(written: &[Written<'_>], cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
+/// Give the files of `written` their names, all or none. With each go the ends
+/// of the names of its subtitles. Also tells whether all would outlive a power
+/// cut.
+fn publish(written: &[(Written, Vec<OsString>)], cancel: &Cancel) -> Result<(Vec<PathBuf>, bool)> {
     let mut placed = Placed::default();
-    for one in written {
+    for (one, ends) in written {
         let video = placed.add(&one.file, &one.wanted, cancel)?;
-        for (file, end) in &one.subtitles {
+        for (file, end) in one.beside.iter().zip(ends) {
             if std::fs::metadata(file.path())?.len() == 0 {
                 // A track can hold no line at all.
                 continue;

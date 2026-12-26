@@ -4,19 +4,27 @@ use std::collections::BTreeSet;
 
 use big_media_data::i18n::i18n;
 
-use super::parts::{is_in_order, placed};
+use super::limit::Way;
+use super::parts::{is_in_order, placed, seconds};
 use super::picture::{is_deep, is_tone_mapped};
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::{
     Look, Loss, Picture, PictureCodec, Quality, Sound, SoundCodec, SoundEncoding, Subtitles,
-    VideoEntry, VideoFormat, VideoJob, VideoOutput,
+    VideoEntry, VideoFormat, VideoJob,
 };
 use crate::error::{Error, Result};
+use crate::job::Channels;
 use crate::media::{AudioTrack, Cut};
 
-/// The tracks of a new file besides its picture.
+/// Under a size limit, sound that would take more than this part of a file gets
+/// this many kbit/s for each track, which a picture needs more.
+const MOST_FOR_SOUND: f64 = 0.25;
+const LEAST_FOR_SOUND: u32 = 64;
+
+/// The tracks of a new file.
 #[derive(Debug)]
 pub(super) struct Streams<'a> {
+    pub(super) picture: Picture,
     pub(super) sounds: Vec<(AudioTrack, SoundAs)>,
     /// Each with FFmpeg's name of the codec it goes in, `copy` for its own.
     pub(super) subtitles: Vec<(&'a SubtitleTrack, &'static str)>,
@@ -182,7 +190,9 @@ impl VideoSource {
     /// cut as `entry` and `job` ask.
     pub fn losses(&self, entry: &VideoEntry, job: &VideoJob) -> Result<BTreeSet<Loss>> {
         let parts = placed(self, &entry.cuts, job.cuts)?;
-        Ok(self.streams(entry, job, &parts)?.losses)
+        let way = self.ways(entry, job).first().copied();
+        let streams = self.streams(entry, job, &parts, way.unwrap_or(Way::One))?;
+        Ok(streams.losses)
     }
 
     /// `parts` are those of `entry` to keep, in the order of the new file.
@@ -191,13 +201,15 @@ impl VideoSource {
         entry: &VideoEntry,
         job: &VideoJob,
         parts: &[Cut],
+        way: Way,
     ) -> Result<Streams<'_>> {
         let output = &job.output;
         let format = output.format;
         let is_cut = !parts.is_empty();
         let is_changed = is_cut || job.changes_sound();
-        let mut losses = self.picture_losses(entry, output)?;
-        if is_cut && output.picture == Picture::Kept {
+        let picture = self.picture_on(way, entry, job);
+        let mut losses = self.picture_losses(entry, picture, format)?;
+        if is_cut && picture == Picture::Kept {
             return Err(Error::new(i18n(
                 "A picture that stays as it is cannot be cut here. Choose a picture format.",
             )));
@@ -228,6 +240,26 @@ impl VideoSource {
                 }
             };
             sounds.push((track, sound));
+        }
+        if let Some(limit) = output.limit.filter(|_| way == Way::One) {
+            let seconds = if is_cut {
+                seconds(parts)
+            } else {
+                self.seconds().unwrap_or(0.0)
+            };
+            let room = limit.bytes as f64 * 8.0 / seconds.max(1.0);
+            if self.sound_bits(&sounds)? > room * MOST_FOR_SOUND {
+                for (track, sound) in &mut sounds {
+                    if !is_changed && output.sound == Sound::Kept {
+                        losses.insert(Loss::SoundAsItWas(track.stream));
+                    }
+                    *sound = SoundAs::Encoded(SoundEncoding {
+                        codec: format.own_sound(),
+                        bitrate: Some(LEAST_FOR_SOUND),
+                        channels: (track.channels > 2).then_some(Channels::Stereo),
+                    });
+                }
+            }
         }
 
         let (mut subtitles, mut beside) = (Vec::new(), Vec::new());
@@ -269,12 +301,13 @@ impl VideoSource {
             ),
             (
                 Loss::Timecode,
-                (is_cut || format == VideoFormat::Mp4) && self.has_timecode,
+                (is_cut || way != Way::One || format == VideoFormat::Mp4) && self.has_timecode,
             ),
             (Loss::CameraData, self.has_camera_data),
         ];
         losses.extend(left_out.iter().filter(|(_, is)| *is).map(|(loss, _)| *loss));
         Ok(Streams {
+            picture,
             sounds,
             subtitles,
             beside,
@@ -284,22 +317,36 @@ impl VideoSource {
         })
     }
 
-    fn picture_losses(&self, entry: &VideoEntry, output: &VideoOutput) -> Result<BTreeSet<Loss>> {
+    /// About how many bits each second of `sounds` takes.
+    fn sound_bits(&self, sounds: &[(AudioTrack, SoundAs)]) -> Result<f64> {
+        let mut bits = 0.0;
+        for (track, sound) in sounds {
+            bits += sound.bits(self.media.audio(Some(track.stream))?);
+        }
+        Ok(bits)
+    }
+
+    fn picture_losses(
+        &self,
+        entry: &VideoEntry,
+        picture: Picture,
+        format: VideoFormat,
+    ) -> Result<BTreeSet<Loss>> {
         let mut losses = BTreeSet::new();
-        let Picture::Encoded(encoding) = output.picture else {
+        let Picture::Encoded(encoding) = picture else {
             if entry.crop.is_some() || entry.is_mirrored || entry.look != Look::NONE {
                 return Err(Error::new(i18n(
                     "A picture that stays as it is can only be turned. Choose a picture format to change it.",
                 )));
             }
-            if !output.format.keeps_picture(&self.picture.codec) {
+            if !format.keeps_picture(&self.picture.codec) {
                 return Err(Error::new(i18n(
                     "This format cannot hold the picture as it is. Choose MKV, or a picture format.",
                 )));
             }
             return Ok(losses);
         };
-        if !output.format.takes(encoding.codec) {
+        if !format.takes(encoding.codec) {
             return Err(Error::new(i18n(
                 "This format cannot hold the picture chosen. Choose another format or picture.",
             )));

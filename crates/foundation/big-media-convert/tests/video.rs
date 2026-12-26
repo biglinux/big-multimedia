@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use big_media_convert::{
-    Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, Error,
+    Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, Error, Fitting,
     FrameRate, Look, Loss, Originals, Picture, PictureCodec, PictureEffect, PictureEncoding,
-    Quality, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat,
-    VideoJob, VideoOutput, VideoSource, convert_videos,
+    Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed, Subtitles, Turn, VideoEntry,
+    VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
 };
 use serde_json::Value;
 
@@ -142,6 +142,7 @@ fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
             sound: Sound::Kept,
             subtitles: Subtitles::Inside,
             folder: None,
+            limit: None,
         },
         effects: Effects::NONE,
         cuts: Cuts {
@@ -1433,4 +1434,331 @@ fn a_look_that_cannot_be_made_is_refused() {
         assert!(refusal(&job).contains(because), "{because}");
     }
     assert_eq!(names(folder.path()), ["clip.mkv", "torn.cube"]);
+}
+
+fn limited(mut job: VideoJob, bytes: u64, fitting: Fitting) -> VideoJob {
+    job.output.limit = Some(SizeLimit { bytes, fitting });
+    job
+}
+
+fn bytes(path: &Path) -> u64 {
+    std::fs::metadata(path).unwrap().len()
+}
+
+#[test]
+fn several_files_hold_every_frame_and_sample() {
+    let folder = tempfile::tempdir().unwrap();
+    let every_second = ["-g", "25"];
+    let path = counted(folder.path(), "long.mov", 40.0, 40.0, &every_second);
+    let whole = [cut(0.0, 40.0)];
+    // Far from each other, so that each is encoded alone.
+    let far = [cut(1.0, 6.0), cut(30.0, 38.0)];
+    let hevc = Picture::Encoded(encoded(PictureCodec::Hevc));
+    for (picture, cuts, delay, limit) in [
+        (Picture::Kept, &[][..], 0.0, 1_000_000),
+        (Picture::Kept, &[], 0.4, 1_000_000),
+        (hevc, &[], 0.0, 1_000_000),
+        (hevc, &far, 0.0, 400_000),
+    ] {
+        let mut job = limited(job(&path, VideoFormat::Mov, picture), limit, Fitting::Files);
+        job.entries[0].cuts = cuts.to_vec();
+        job.entries[0].sound_delay = delay;
+        let converted = converted(&job);
+        assert!(converted.is_complete && converted.outputs.len() > 3);
+        let second = converted.outputs[1].to_str().unwrap();
+        assert!(second.contains("long-converted_part2"), "{second}");
+        let (frames, sound) = expected(if cuts.is_empty() { &whole } else { cuts });
+        let (mut found, mut heard) = (Vec::new(), Vec::new());
+        for output in &converted.outputs {
+            assert!(bytes(output) <= limit, "{output:?}");
+            let numbers = numbers(output);
+            assert!(numbers[0].0.abs() < 0.03, "{:?}", numbers[0]);
+            found.extend(numbers.into_iter().map(|(_, number)| number));
+            // The packets of the sound do not end where frames do.
+            let missing = |heard: &[usize]| {
+                found.len() as f64 * FRAME - delay - heard.len() as f64 / RATE as f64
+            };
+            let late = missing(&heard);
+            heard.extend(samples(output));
+            let after = missing(&heard);
+            assert!(late > 0.0 && after.abs() < 0.03, "{late} {after}");
+        }
+        let frames: Vec<_> = frames.into_iter().map(|(_, number)| number).collect();
+        assert_eq!(found, frames);
+        let sound = &sound[..sound.len() - (delay * RATE as f64) as usize];
+        // A copied packet can go on after the last picture.
+        let is_whole = heard.starts_with(sound) && heard.len() < sound.len() + 1024;
+        assert!(is_whole, "{} {}", heard.len(), sound.len());
+        let largest = converted.outputs.iter().map(|path| bytes(path)).max();
+        let least = converted.outputs.iter().map(|path| bytes(path)).min();
+        assert!(least.unwrap() * 2 > largest.unwrap());
+    }
+}
+
+/// Pictures that follow a key frame and are shown before it go with those
+/// they need, and no file misses them.
+#[test]
+fn files_split_in_open_groups_miss_no_frame() {
+    let folder = tempfile::tempdir().unwrap();
+    let options = ["-c:v", "libx265", "-x265-params"];
+    let open = ["log-level=error:keyint=25:min-keyint=25:scenecut=0:open-gop=1:bframes=4"];
+    let path = counted(
+        folder.path(),
+        "open.mov",
+        40.0,
+        40.0,
+        &[&options[..], &open, &["-c:a", "aac"]].concat(),
+    );
+    let whole = path.to_str().unwrap().to_owned();
+    // As phones write it, the sound begins before the picture.
+    let path = folder.path().join("late.mov");
+    ffmpeg(
+        &[
+            &["-itsoffset", "0.1", "-i", &whole, "-i", &whole][..],
+            &["-map", "0:v", "-map", "1:a", "-c", "copy"],
+        ]
+        .concat(),
+        &path,
+    );
+    let job = job(&path, VideoFormat::Mov, Picture::Kept);
+    let job = limited(job, bytes(&path) * 2 / 3, Fitting::Files);
+    let outputs = converted(&job).outputs;
+    assert!(outputs.len() > 1);
+    let mut next = 0;
+    for output in &outputs {
+        for (_, number) in numbers(output) {
+            // The key frame a file begins with can end the one before.
+            assert!(
+                number == next % 50 || number + 1 == next % 50,
+                "{number} {next}"
+            );
+            if number == next % 50 {
+                next += 1;
+            }
+        }
+    }
+    assert_eq!(next, 1000);
+    let sounds = |path: &Path| {
+        let report = tools::probe(path, &["-select_streams", "a", "-show_packets"]);
+        report["packets"].as_array().unwrap().len()
+    };
+    let written: usize = outputs.iter().map(|output| sounds(output)).sum();
+    assert_eq!(written, sounds(&path));
+}
+
+#[test]
+fn files_of_a_film_have_their_own_chapters_and_subtitles() {
+    let folder = tempfile::tempdir().unwrap();
+    let write = |name: &str, text: &str| {
+        let path = folder.path().join(name);
+        std::fs::write(&path, text).unwrap();
+        path.to_str().unwrap().to_owned()
+    };
+    let lines = write(
+        "lines.srt",
+        "1\n00:00:30,000 --> 00:00:42,000\nlong\n\n2\n00:00:43,000 --> 00:00:44,000\nlate\n",
+    );
+    let chapters = write(
+        "chapters.txt",
+        ";FFMETADATA1\n[CHAPTER]\nTIMEBASE=1/1\nSTART=0\nEND=36\ntitle=One\n\
+         [CHAPTER]\nTIMEBASE=1/1\nSTART=36\nEND=72\ntitle=Two\n",
+    );
+    let path = folder.path().join("film.mkv");
+    ffmpeg(
+        &[
+            &["-f", "lavfi", "-i", "testsrc2=s=320x180:r=5:d=72"][..],
+            &["-i", &lines, "-i", &chapters, "-map", "0", "-map", "1"],
+            &["-map_chapters", "2", "-metadata:s:s:0", "language=por"],
+            &H264,
+            &["-g", "5", "-b:v", "800k", "-c:s", "copy"],
+        ]
+        .concat(),
+        &path,
+    );
+    let time = |value: &Value| value.as_str().unwrap().parse::<f64>().unwrap();
+    let limit = bytes(&path) * 2 / 3;
+    for (format, subtitles) in [
+        (VideoFormat::Mkv, Subtitles::Inside),
+        (VideoFormat::Mp4, Subtitles::Beside),
+    ] {
+        let mut job = limited(job(&path, format, Picture::Kept), limit, Fitting::Files);
+        job.output.subtitles = subtitles;
+        let converted = converted(&job);
+        assert_eq!(converted.losses, BTreeSet::new());
+        let ends = |end: &str| {
+            let mut paths = converted.outputs.iter();
+            paths.find(|path| path.to_str().unwrap().ends_with(end))
+        };
+        let (first, second) = if format == VideoFormat::Mkv {
+            (ends("part1.mkv").unwrap(), ends("part2.mkv").unwrap())
+        } else {
+            (ends("part1.mp4").unwrap(), ends("part2.mp4").unwrap())
+        };
+        let lasts = time(&probe(first)["format"]["duration"]);
+        assert!((34.0..=38.0).contains(&lasts.round()), "{lasts}");
+        let titles = |path: &Path| {
+            let chapters = probe(path)["chapters"].clone();
+            let chapters = chapters.as_array().unwrap().iter();
+            chapters
+                .map(|chapter| chapter["tags"]["title"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(titles(first)[0], "One");
+        assert_eq!(titles(second).last().unwrap(), "Two");
+        let shown = |path: &Path| {
+            let report = tools::probe(path, &["-select_streams", "s", "-show_packets"]);
+            let packets = report["packets"].as_array().unwrap().iter();
+            packets
+                .map(|line| (time(&line["pts_time"]), time(&line["duration_time"])))
+                .collect::<Vec<_>>()
+        };
+        let (one, two) = if subtitles == Subtitles::Inside {
+            (shown(first), shown(second))
+        } else {
+            let (one, two) = (ends("part1.por.srt"), ends("part2.por.srt"));
+            (shown(one.unwrap()), shown(two.unwrap()))
+        };
+        let is_near = |line: (f64, f64), wanted: (f64, f64)| {
+            (line.0 - wanted.0).abs() < 0.1 && (line.1 - wanted.1).abs() < 0.1
+        };
+        assert!(
+            one.len() == 1 && is_near(one[0], (30.0, lasts - 30.0)),
+            "{one:?}"
+        );
+        assert!(
+            two.len() == 2 && is_near(two[0], (0.0, 42.0 - lasts)),
+            "{two:?}"
+        );
+        assert!(is_near(two[1], (43.0 - lasts, 1.0)), "{two:?} {lasts}");
+    }
+}
+
+/// A video of 22 seconds and 7.8 MB, with sound.
+fn busy(folder: &Path) -> PathBuf {
+    let path = folder.join("busy.mkv");
+    let picture = "testsrc2=s=1280x720:r=5:d=22";
+    ffmpeg(
+        &[
+            &["-f", "lavfi", "-i", picture][..],
+            &["-f", "lavfi", "-i", "sine=d=22"],
+            &H264,
+            &["-preset", "ultrafast", "-crf", "15", "-c:a", "libopus"],
+        ]
+        .concat(),
+        &path,
+    );
+    path
+}
+
+#[test]
+fn a_video_uses_the_size_it_may_have() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = busy(folder.path());
+    let output = |codec, limit, fitting, format| {
+        let job = job(&path, format, Picture::Encoded(encoded(codec)));
+        let converted = converted(&limited(job, limit, fitting));
+        assert!(converted.is_complete, "{codec:?}");
+        assert_eq!(converted.outputs.len(), 1, "{codec:?}");
+        let size = bytes(&converted.outputs[0]);
+        assert!(size <= limit, "{codec:?} {size}");
+        let picture = picture(&converted.outputs[0]);
+        (size as f64 / limit as f64, picture["height"].clone())
+    };
+    for (codec, format) in [
+        (PictureCodec::H264, VideoFormat::Mp4),
+        (PictureCodec::Hevc, VideoFormat::Mkv),
+        (PictureCodec::Av1, VideoFormat::Mp4),
+        (PictureCodec::Vp9, VideoFormat::Webm),
+    ] {
+        let (used, height) = output(codec, 1_500_000, Fitting::Detail, format);
+        assert!(used > 0.85 && height == 720, "{codec:?} {used} {height}");
+    }
+    let h264 = PictureCodec::H264;
+    let (used, height) = output(h264, 1_500_000, Fitting::Automatic, VideoFormat::Mp4);
+    assert!(used > 0.85 && height == 480, "{used} {height}");
+    // With room to spare it only gets the quality asked for.
+    let (used, height) = output(h264, 7_000_000, Fitting::Automatic, VideoFormat::Mkv);
+    assert!(used < 0.6 && height == 720, "{used} {height}");
+    // What fits as it is only loses detail when it is encoded again.
+    let (used, _) = output(h264, 10_000_000, Fitting::Automatic, VideoFormat::Mkv);
+    assert!(used > 0.7, "{used}");
+}
+
+#[test]
+fn a_video_too_long_for_its_size_is_split_or_refused() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = busy(folder.path());
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let job =
+        |fitting, picture, bytes| limited(job(&path, VideoFormat::Mkv, picture), bytes, fitting);
+    let split = converted(&job(Fitting::Automatic, h264, 400_000));
+    assert!(split.outputs.len() > 2 && split.losses.is_empty());
+    for output in &split.outputs {
+        assert!(bytes(output) <= 400_000);
+        assert_eq!(picture(output)["height"], 480);
+        assert_eq!(codecs(&probe(output), "audio"), ["opus"]);
+        std::fs::remove_file(output).unwrap();
+    }
+    for refused in [
+        job(Fitting::Detail, h264, 150_000),
+        job(Fitting::Detail, Picture::Kept, 1_000_000),
+        // What is copied holds more than this between two key frames.
+        job(Fitting::Files, Picture::Kept, 100_000),
+    ] {
+        assert!(refusal(&refused).contains("does not fit"));
+    }
+    assert_eq!(names(folder.path()), ["busy.mkv"]);
+}
+
+#[test]
+fn sound_leaves_room_for_the_picture() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = counted(
+        folder.path(),
+        "talk.mov",
+        4.0,
+        4.0,
+        &["-c:a", "aac", "-b:a", "256k"],
+    );
+    let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+    let job = limited(job(&path, VideoFormat::Mp4, h264), 120_000, Fitting::Detail);
+    let source = VideoSource::open(&path, &Cancel::default()).unwrap();
+    let losses = BTreeSet::from([Loss::SoundAsItWas(1)]);
+    assert_eq!(source.losses(&job.entries[0], &job).unwrap(), losses);
+    let converted = converted(&job);
+    assert_eq!(converted.losses, losses);
+    assert!(bytes(&converted.outputs[0]) <= 120_000);
+}
+
+#[test]
+fn a_recording_without_a_length_is_split() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("call.webm");
+    let picture = "testsrc2=s=640x360:r=25:d=8";
+    ffmpeg(
+        &[
+            &[
+                "-f", "lavfi", "-i", picture, "-f", "lavfi", "-i", "sine=d=8",
+            ][..],
+            &[
+                "-c:v", "libvpx", "-b:v", "1M", "-g", "25", "-c:a", "libopus", "-live", "1",
+            ],
+        ]
+        .concat(),
+        &path,
+    );
+    assert_eq!(probe(&path)["format"].get("duration"), None);
+    for (kept, limit) in [
+        (Picture::Kept, 500_000),
+        (Picture::Encoded(encoded(PictureCodec::H264)), 200_000),
+    ] {
+        let job = limited(job(&path, VideoFormat::Mkv, kept), limit, Fitting::Files);
+        let split = converted(&job);
+        assert!(split.outputs.len() > 1);
+        let frames: u32 = split.outputs.iter().map(|output| frames(output)).sum();
+        assert_eq!(frames, 200);
+        for output in &split.outputs {
+            assert!(bytes(output) <= limit);
+        }
+    }
 }

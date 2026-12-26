@@ -9,7 +9,7 @@ use super::{SoundCodec, SoundEncoding};
 use crate::encoding::{Encoding, FLAC_BLOCK, OPUS_LAYOUTS};
 use crate::error::Result;
 use crate::filters::Chain;
-use crate::media::Cut;
+use crate::media::{Cut, Stream};
 use crate::process::Cancel;
 use crate::render::{Piece, Render, State};
 
@@ -48,6 +48,16 @@ impl SoundEncoding {
 }
 
 impl SoundAs {
+    /// About how many bits each second of `stream` takes in it.
+    pub(super) fn bits(self, stream: &Stream) -> f64 {
+        let channels = f64::from(stream.channels);
+        match self {
+            Self::Copy => stream.bitrate.unwrap_or(64_000.0 * channels),
+            Self::Lossless(_) => 10.0 * f64::from(stream.rate) * channels,
+            Self::Encoded(encoding) => 1000.0 * f64::from(encoding.bitrate_of(stream.channels)),
+        }
+    }
+
     fn codec(self) -> &'static str {
         match self {
             Self::Copy => "copy",
@@ -134,9 +144,10 @@ pub(super) struct Changed<'a> {
 }
 
 impl Changed<'_> {
-    /// Write each sound to a file of its own in `folder`, as long as the
-    /// picture and in time with it. Also tells whether all of it was read.
-    pub(super) fn write(&self, folder: &Path) -> Result<(Vec<PathBuf>, bool)> {
+    /// Write each sound that is not copied to a file of its own in `folder`, as
+    /// long as the picture and in time with it. Also tells whether all of it
+    /// was read.
+    pub(super) fn write(&self, folder: &Path) -> Result<(Vec<Option<PathBuf>>, bool)> {
         // Without parts the sound may still begin after the picture.
         let whole = [Cut {
             start: 0.0,
@@ -151,6 +162,10 @@ impl Changed<'_> {
         let mut paths = Vec::with_capacity(sounds.len());
         let mut is_complete = true;
         for (number, (track, sound)) in sounds.iter().enumerate() {
+            if sound.is_copy() {
+                paths.push(None);
+                continue;
+            }
             let encoding = sound.alone(track.channels);
             let path = folder.join(format!("sound-{number}.{}", encoding.extension));
             let piece = Piece {
@@ -178,7 +193,7 @@ impl Changed<'_> {
             }
             .run()?;
             is_complete &= !rendered.has_errors;
-            paths.push(path);
+            paths.push(Some(path));
         }
         Ok((paths, is_complete))
     }

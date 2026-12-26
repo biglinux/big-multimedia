@@ -18,6 +18,8 @@ process. It uses no GTK.
   runs, and a loss nobody accepted keeps the source.
 - Parts of an encoded picture begin and end where its frames meet, and the sound,
   chapters and text subtitles follow them. A cut video always keeps its source.
+- A video with a `SizeLimit` is never larger, or it is refused. Several files
+  begin at key frames and together hold every frame and sound of the video.
 - Parts of a decoded sound are exact to the sample where the file tells the exact
   time of its packets. Raw AC-3, ADPCM and Matroska round it: up to 3 ms. A copy
   of encoded sound can only be cut between its packets.
@@ -36,8 +38,9 @@ process. It uses no GTK.
 - `video`: whole videos. `source` reads what one holds, `streams` chooses what
   goes into the new file and what is lost, `parts` places the marked parts,
   `look` has the effects, light and colors, `picture` the order of the filters
-  and the encoders, `sound` writes the sounds that change, `command` has the
-  FFmpeg runs and the check, `queue` one after another.
+  and the encoders, `sound` writes the sounds that change, `limit` finds how a
+  video fits in a size, `command` has the FFmpeg runs and the check, `queue` one
+  after another.
 - `video_cut`: parts of a video saved without encoding all of it again.
 - `peaks`: how loud a sound is all along it, to draw it.
 - `pauses`: where a recording has speech.

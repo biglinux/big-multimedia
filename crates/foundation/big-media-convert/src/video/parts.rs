@@ -14,6 +14,10 @@ use crate::media::{Cut, END_TOLERANCE, between};
 const SECONDS_PER_OPENING: f64 = 10.0;
 /// Seconds read around the parts, for times the file rounded.
 const MARGIN: f64 = 0.1;
+/// Packets are decoded up to this many seconds before they are shown.
+const LONGEST_DELAY: f64 = 2.0;
+/// Times this near are one, rounded differently by two files.
+const SAME: f64 = 0.002;
 
 /// The parts of `source` to keep, in the order of the new file. None for all
 /// of it.
@@ -94,6 +98,102 @@ pub(super) fn is_in_order(parts: &[Cut]) -> bool {
 
 pub(super) fn seconds(parts: &[Cut]) -> f64 {
     parts.iter().map(|part| part.seconds()).sum()
+}
+
+/// What a video made of `parts` shows during `stretch`, as parts of its source.
+pub(super) fn during(parts: &[Cut], stretch: Cut) -> Vec<Cut> {
+    let mut during = Vec::new();
+    let mut before = 0.0;
+    for part in parts {
+        let shown = Cut {
+            start: part.start + (stretch.start - before).max(0.0),
+            stop: part.start + (stretch.stop - before).min(part.seconds()),
+        };
+        if shown.stop > shown.start {
+            during.push(shown);
+        }
+        before += part.seconds();
+    }
+    during
+}
+
+/// A stretch of the new video that becomes a file of its own, by copying what
+/// other files hold.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Piece {
+    /// In seconds of the new video.
+    pub(super) stretch: Cut,
+    /// The picture after it is taken too: the file keeps it before some that
+    /// are shown earlier.
+    pub(super) takes_next: bool,
+}
+
+impl Piece {
+    /// Its packets in a file that begins `later` than the new video.
+    pub(super) fn of(self, later: f64) -> Copied {
+        let start = self.stretch.start - later;
+        // A key frame at the very second sought can be taken as before it.
+        let from = (start - MARGIN).max(0.0);
+        Copied {
+            from,
+            moved: from - start,
+            lasts: self.stretch.seconds(),
+        }
+    }
+}
+
+/// What a [`Piece`] copies of a file.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Copied {
+    /// Where FFmpeg starts reading.
+    from: f64,
+    /// When what is there comes in the piece.
+    moved: f64,
+    lasts: f64,
+}
+
+impl Copied {
+    /// What `piece` copies of the source, read from the second `from`.
+    pub(super) fn read_from(from: f64, piece: Piece) -> Self {
+        Self {
+            from,
+            moved: from - piece.stretch.start,
+            lasts: piece.stretch.seconds(),
+        }
+    }
+
+    /// Where FFmpeg starts reading the file, and for how long.
+    pub(super) fn input(self) -> Vec<String> {
+        let length = self.lasts - self.moved + LONGEST_DELAY;
+        let mut options = vec!["-t".to_owned(), format!("{length:.6}")];
+        if self.from > 0.0 {
+            // Sought at 0, MP4 leaves out the sound before the first picture.
+            options.extend(["-ss".to_owned(), format!("{:.6}", self.from)]);
+        }
+        options
+    }
+
+    /// FFmpeg's packet filters that keep what is shown in the piece, and with
+    /// `takes_next` the picture at its end.
+    pub(super) fn filters(self, takes_next: bool) -> String {
+        let Self { moved, lasts, .. } = self;
+        let end = if takes_next {
+            lasts + SAME
+        } else {
+            lasts - SAME
+        };
+        let last = end - moved;
+        let earlier = if moved < 0.0 {
+            format!("lt(pts*tb,{:.6})+", -SAME - moved)
+        } else {
+            // AAC begins with a packet before the first picture.
+            String::new()
+        };
+        format!(
+            "noise=drop='{earlier}gte(pts*tb,{last:.6})',\
+             setts=pts='PTS+round({moved:.6}/TB)':dts='DTS+round({moved:.6}/TB)'"
+        )
+    }
 }
 
 /// `parts` in groups that one decoder reads through, or each alone.
@@ -190,10 +290,11 @@ fn by_part(parts: &[(Cut, f64)], time: &str, one: &dyn Fn(Cut, f64) -> String) -
 }
 
 /// FFmpeg's packet filters that keep the subtitles shown within `parts`, which
-/// are in the order of the source, and only as long as those last.
-pub(super) fn subtitle_filters(parts: &[Cut]) -> String {
+/// are in the order of the source, and only as long as those last. The source
+/// is read from the second `from`.
+pub(super) fn subtitle_filters(parts: &[Cut], from: f64) -> String {
     // One names them in small letters and the other in capitals.
-    let kept = |time: &str| kept_before(parts, 0.0, time);
+    let kept = |time: &str| kept_before(parts, from, time);
     let (begins, ends) = (kept("pts*tb"), kept("(pts+duration)*tb"));
     let (begins_at, ends_at) = (kept("PTS*TB"), kept("(PTS+DURATION)*TB"));
     format!(
@@ -263,6 +364,19 @@ mod tests {
         assert_eq!(lengths, [2, 1, 1, 1]);
         assert_eq!(runs(&parts, true).len(), parts.len());
         assert!(is_in_order(&parts[..3]) && !is_in_order(&parts[3..]));
+    }
+
+    #[test]
+    fn a_stretch_shows_what_its_parts_do() {
+        let parts = cuts(&[(10.0, 12.0), (3.0, 6.0)]);
+        for (stretch, shown) in [
+            ((0.0, 1.0), &[(10.0, 11.0)][..]),
+            ((1.0, 4.0), &[(11.0, 12.0), (3.0, 5.0)]),
+            ((2.0, 5.0), &[(3.0, 6.0)]),
+        ] {
+            let stretch = cuts(&[stretch])[0];
+            assert_eq!(during(&parts, stretch), cuts(shown), "{stretch:?}");
+        }
     }
 
     #[test]

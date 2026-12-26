@@ -8,7 +8,7 @@ use super::{Crop, FrameRate, PictureCodec, PictureEncoding, Quality, Turn, Video
 use crate::error::{Error, Result};
 
 /// Of the videos that do not say, most by far.
-const USUAL_RATE: FrameRate = FrameRate {
+pub(super) const USUAL_RATE: FrameRate = FrameRate {
     frames: 30,
     seconds: 1,
 };
@@ -33,6 +33,54 @@ pub(super) fn is_deep(codec: PictureCodec) -> bool {
 /// Where a run that only watches the camera move writes how it did, in the
 /// folder it runs in.
 const MOVES: &str = "moves.trf";
+
+/// The picture as it is encoded this time.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Attempt {
+    pub(super) encoding: PictureEncoding,
+    /// Bits of each second, on average. Two runs reach it; `None` goes by the
+    /// quality, in one.
+    pub(super) bitrate: Option<f64>,
+    /// The first of the two runs was made, for another bitrate.
+    pub(super) is_counted: bool,
+    /// Seconds after which a file can begin again, where it matters.
+    pub(super) begins_every: Option<f64>,
+}
+
+impl Attempt {
+    pub(super) fn new(encoding: PictureEncoding) -> Self {
+        Self {
+            encoding,
+            bitrate: None,
+            is_counted: false,
+            begins_every: None,
+        }
+    }
+
+    /// The options of the first or second run for a bitrate, which leave and
+    /// find what they count under the name `counts`.
+    pub(super) fn run_options(&self, run: u8, counts: &str) -> Vec<String> {
+        if self.bitrate.is_none() {
+            return Vec::new();
+        }
+        let mut options = vec!["-pass:v:0".to_owned(), run.to_string()];
+        options.extend(["-passlogfile:v:0".to_owned(), counts.to_owned()]);
+        if self.encoding.codec == PictureCodec::Hevc {
+            options.extend(["-x265-stats:v:0".to_owned(), format!("{counts}.x265")]);
+        }
+        options
+    }
+}
+
+/// The shorter side of the picture `attempt` makes.
+pub(super) fn short_side(
+    track: &PictureTrack,
+    entry: &VideoEntry,
+    encoding: &PictureEncoding,
+) -> Result<u32> {
+    let (width, height) = Shape::new(track, entry, encoding.fit)?.size();
+    Ok(width.min(height))
+}
 
 /// How one picture is made: FFmpeg's filters and the encoder's options.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,9 +142,10 @@ impl Drawing {
     pub(super) fn new(
         track: &PictureTrack,
         entry: &VideoEntry,
-        encoding: &PictureEncoding,
+        attempt: &Attempt,
         parts: Option<Run<'_>>,
     ) -> Result<Self> {
+        let encoding = &attempt.encoding;
         let shape = Shape::new(track, entry, encoding.fit)?;
         entry.look.check()?;
         let own = track.mean_rate.or(track.marked_rate).unwrap_or(USUAL_RATE);
@@ -111,7 +160,7 @@ impl Drawing {
         Ok(Self {
             watching,
             filters,
-            encoder: encoder(encoding, shape.size(), rate),
+            encoder: encoder(attempt, shape.size(), rate),
         })
     }
 }
@@ -322,10 +371,12 @@ fn pixels(encoding: &PictureEncoding) -> &'static str {
 }
 
 /// The options that encode pictures of `size` at `rate`.
-fn encoder(encoding: &PictureEncoding, size: (u32, u32), rate: FrameRate) -> Vec<String> {
+fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> {
+    let encoding = &attempt.encoding;
+    let begins_again = attempt.begins_every.is_some();
     let by_quality = |values: [u8; 6]| values[encoding.quality as usize].to_string();
     let by_speed = |names: [&str; 4]| names[encoding.speed as usize].to_owned();
-    let options: Vec<(&str, String)> = match encoding.codec {
+    let mut options: Vec<(&str, String)> = match encoding.codec {
         PictureCodec::H264 => vec![
             ("-c:v:0", "libx264".to_owned()),
             (
@@ -343,13 +394,28 @@ fn encoder(encoding: &PictureEncoding, size: (u32, u32), rate: FrameRate) -> Vec
                 by_speed(["faster", "medium", "slow", "slower"]),
             ),
             ("-crf:v:0", by_quality([22, 25, 28, 31, 34, 37])),
-            ("-x265-params:v:0", "log-level=error".to_owned()),
+            (
+                "-x265-params:v:0",
+                // Else pictures after a key frame can need those before it.
+                if begins_again {
+                    "log-level=error:open-gop=0".to_owned()
+                } else {
+                    "log-level=error".to_owned()
+                },
+            ),
         ],
         PictureCodec::Av1 => vec![
             ("-c:v:0", "libsvtav1".to_owned()),
             ("-preset:v:0", by_speed(["10", "8", "6", "4"])),
             ("-crf:v:0", by_quality([19, 24, 28, 31, 34, 38])),
-            ("-svtav1-params:v:0", "tune=0".to_owned()),
+            (
+                "-svtav1-params:v:0",
+                if begins_again {
+                    "tune=0:irefresh-type=2".to_owned()
+                } else {
+                    "tune=0".to_owned()
+                },
+            ),
         ],
         PictureCodec::Vp9 => vec![
             ("-c:v:0", "libvpx-vp9".to_owned()),
@@ -366,6 +432,19 @@ fn encoder(encoding: &PictureEncoding, size: (u32, u32), rate: FrameRate) -> Vec
             ("-vendor:v:0", "apl0".to_owned()),
         ],
     };
+    if let Some(bitrate) = attempt.bitrate {
+        // VP9 takes both, and then does not pass the quality either.
+        options.retain(|(option, _)| match *option {
+            "-b:v:0" => false,
+            "-crf:v:0" => encoding.codec == PictureCodec::Vp9,
+            _ => true,
+        });
+        options.push(("-b:v:0", format!("{bitrate:.0}")));
+    }
+    if let Some(seconds) = attempt.begins_every {
+        let frames = (seconds * rate.per_second()).round().max(1.0);
+        options.push(("-g:v:0", format!("{frames:.0}")));
+    }
     options
         .into_iter()
         .flat_map(|(option, value)| [option.to_owned(), value])

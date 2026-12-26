@@ -58,7 +58,7 @@ pub(super) struct PictureTrack {
     /// VP8 and VP9 have it in a picture of its own, which FFmpeg leaves out.
     has_other_transparency: bool,
     /// The second of the file its first frame is shown at.
-    begins: f64,
+    pub(super) begins: f64,
 }
 
 /// What a track says of itself besides its tags.
