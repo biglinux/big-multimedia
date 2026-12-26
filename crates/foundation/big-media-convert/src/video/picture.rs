@@ -91,6 +91,10 @@ impl Attempt {
     }
 }
 
+pub(super) fn own_rate(track: &PictureTrack) -> FrameRate {
+    track.mean_rate.or(track.marked_rate).unwrap_or(USUAL_RATE)
+}
+
 /// The shorter side of the picture `attempt` makes.
 pub(super) fn short_side(
     track: &PictureTrack,
@@ -137,18 +141,29 @@ impl Shape {
                 "The crop does not fit in the picture. Check its numbers.",
             )));
         }
-        let pixel = track.pixel();
-        let across = f64::from(crop.width) * f64::from(pixel.0) / f64::from(pixel.1);
-        let down = f64::from(crop.height);
-        let resized = fit.and_then(|(long, short)| {
-            let (long, short) = (long.max(short), long.min(short));
-            let scale =
-                (f64::from(long) / across.max(down)).min(f64::from(short) / across.min(down));
-            let even = |side: f64| ((side * scale / 2.0).round() as u32).max(1) * 2;
-            (scale < 1.0).then(|| (even(across), even(down)))
-        });
         crop.width &= !1;
         crop.height &= !1;
+        let resized = fit.and_then(|(long, short)| {
+            let (long, short) = (long.max(short), long.min(short));
+            let (width, height) = if crop.width < crop.height {
+                (short, long)
+            } else {
+                (long, short)
+            };
+            // The side that `limit` leaves to `side` in a picture of the same shape.
+            let beside = |limit: u32, side: u32, other: u32| {
+                let length = u64::from(limit) * u64::from(side) / u64::from(other);
+                u32::try_from(length).unwrap_or(u32::MAX)
+            };
+            let even = |side: u32| (side & !1).max(2);
+            let is_larger = crop.width > width || crop.height > height;
+            is_larger.then(|| {
+                (
+                    even(width.min(beside(height, crop.width, crop.height))),
+                    even(height.min(beside(width, crop.height, crop.width))),
+                )
+            })
+        });
         Ok(Self { crop, resized })
     }
 
@@ -167,7 +182,7 @@ impl Drawing {
         let encoding = &attempt.encoding;
         let shape = Shape::new(track, entry, encoding.fit)?;
         entry.look.check()?;
-        let own = track.mean_rate.or(track.marked_rate).unwrap_or(USUAL_RATE);
+        let own = own_rate(track);
         let rate = encoding.rate.unwrap_or(own);
         // New frames come last.
         let first = if rate.per_second() < own.per_second() {
@@ -242,7 +257,12 @@ fn filters(
     });
     let is_tone_mapped = is_tone_mapped(range, encoding.codec);
     filters.extend(if range == Range::Standard {
-        standard_colors(track)
+        let (width, height) = shape.size();
+        let size = match entry.turn {
+            Turn::None | Turn::Half => (width, height),
+            Turn::Right | Turn::Left => (height, width),
+        };
+        guessed_colors(track, size)
     } else {
         Some(high_colors(track, range))
     });
@@ -251,7 +271,7 @@ fn filters(
         filters.extend(size.take().map(|size| format!("scale={size}")));
     }
     if range == Range::Standard && track.is_rgb() {
-        filters.push("scale=out_color_matrix=bt709:out_range=tv".to_owned());
+        filters.push("zscale=min=709:m=709:tin=709:t=709:pin=709:p=709:r=tv".to_owned());
     }
     let is_watched_small = look.is_steady && watching.is_none();
     if is_watched_small {
@@ -268,9 +288,6 @@ fn filters(
     }
     if is_watched_small {
         filters.push(steadied(rate, pixels));
-    }
-    if shape.resized.is_some() {
-        filters.push("setsar=1".to_owned());
     }
     filters.extend(turned(entry.turn, entry.is_mirrored).map(str::to_owned));
     filters.extend(more);
@@ -318,43 +335,47 @@ fn rate_filters(track: &PictureTrack, wanted: FrameRate) -> (Option<String>, Opt
     }
 }
 
-/// Names the colors a picture does not name. Players then guess by its size,
-/// so a smaller copy would change its colors.
-fn standard_colors(track: &PictureTrack) -> Option<String> {
-    if track.is_rgb() {
+/// Whether a color property has a value a player can use.
+fn is_told(name: &str) -> bool {
+    !matches!(name, "" | "unknown" | "reserved")
+}
+
+/// Names the colors `track` does not name, where players would guess others for
+/// a picture of `size`.
+fn guessed_colors(track: &PictureTrack, size: (u32, u32)) -> Option<String> {
+    let has_matrix = is_told(&track.matrix);
+    let is_ambiguous = matches!(track.matrix.as_str(), "smpte170m" | "bt470bg");
+    if track.is_rgb() || has_matrix && !is_ambiguous {
+        // Players take the primaries that go with the matrix.
         return None;
     }
-    let is_told = |name: &str| !matches!(name, "" | "unknown" | "reserved");
-    let (width, height) = track.size();
-    let (long, short) = (width.max(height), width.min(height));
-    let guess = if long >= 1280 || short > 576 {
-        "bt709"
-    } else if short == 576 {
-        "bt470bg"
-    } else {
-        "smpte170m"
-    };
-    let named: Vec<_> = [
-        ("colorspace", &track.matrix),
-        ("color_primaries", &track.primaries),
-    ]
-    .into_iter()
-    .filter(|(_, told)| !is_told(told))
-    .map(|(option, _)| format!("{option}={guess}"))
-    .collect();
+    let (before, after) = (guess(track.stored), guess(size));
+    let mut named = Vec::new();
+    if !has_matrix && before.0 != after.0 {
+        named.push(format!("colorspace={}", before.0));
+    }
+    if !is_told(&track.primaries) && before.1 != after.1 {
+        named.push(format!("color_primaries={}", before.1));
+    }
     (!named.is_empty()).then(|| format!("setparams={}", named.join(":")))
+}
+
+/// The matrix and the primaries players take a picture to have by its size.
+fn guess((width, height): (u32, u32)) -> (&'static str, &'static str) {
+    if width >= 1280 || height > 576 {
+        return ("bt709", "bt709");
+    }
+    match height {
+        576 => ("bt470bg", "bt470bg"),
+        480 | 486 => ("smpte170m", "smpte170m"),
+        _ => ("smpte170m", "bt709"),
+    }
 }
 
 /// Names the colors of a picture with a high range, which reach the filters
 /// without a name when only the container or the person told them.
 fn high_colors(track: &PictureTrack, range: Range) -> String {
-    let told = |name: &str, usual: &str| {
-        if matches!(name, "" | "unknown" | "reserved") {
-            usual.to_owned()
-        } else {
-            name.to_owned()
-        }
-    };
+    let told = |name: &str, usual: &str| if is_told(name) { name } else { usual }.to_owned();
     let transfer = if range == Range::Pq {
         "smpte2084"
     } else {
@@ -408,7 +429,7 @@ fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> 
             ),
             ("-crf:v:0", by_quality([18, 21, 24, 27, 30, 33])),
             ("-profile:v:0", "high".to_owned()),
-            ("-level:v:0", h264_level(size, rate).to_owned()),
+            ("-level:v:0", h264_level(size, rate).to_string()),
         ],
         PictureCodec::Hevc => vec![
             ("-c:v:0", "libx265".to_owned()),
@@ -460,7 +481,13 @@ fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> 
             "-crf:v:0" => encoding.codec == PictureCodec::Vp9,
             _ => true,
         });
-        options.push(("-b:v:0", format!("{bitrate:.0}")));
+        let bitrate = bitrate.round();
+        options.push(("-b:v:0", bitrate.to_string()));
+        if matches!(encoding.codec, PictureCodec::H264 | PictureCodec::Hevc) {
+            // Else a busy scene can need more at once than a television reads.
+            options.push(("-maxrate:v:0", (bitrate * 1.5).floor().to_string()));
+            options.push(("-bufsize:v:0", (bitrate * 2.0).to_string()));
+        }
     }
     if let Some(seconds) = attempt.begins_every {
         let frames = (seconds * rate.per_second()).round().max(1.0);
@@ -472,27 +499,28 @@ fn encoder(attempt: &Attempt, size: (u32, u32), rate: FrameRate) -> Vec<String> 
         .collect()
 }
 
-/// The lowest level that takes pictures of `size` at `rate`. Televisions
+/// Ten times the lowest level that takes pictures of `size` at `rate`. Televisions
 /// refuse a file marked above what they decode, and x264 keeps to the frames
 /// a level lets it look back to only when it is told.
-fn h264_level(size: (u32, u32), rate: FrameRate) -> &'static str {
-    /// Level, macroblocks in a frame and in a second (ITU-T H.264, table A-1).
-    const LEVELS: [(&str, u32, u32); 10] = [
-        ("3.1", 3600, 108_000),
-        ("3.2", 5120, 216_000),
-        ("4.1", 8192, 245_760),
-        ("4.2", 8704, 522_240),
-        ("5.0", 22_080, 589_824),
-        ("5.1", 36_864, 983_040),
-        ("5.2", 36_864, 2_073_600),
-        ("6.0", 139_264, 4_177_920),
-        ("6.1", 139_264, 8_355_840),
-        ("6.2", 139_264, 16_711_680),
+pub(super) fn h264_level(size: (u32, u32), rate: FrameRate) -> u32 {
+    /// Ten times the level, macroblocks in a frame and in a second (ITU-T H.264, table A-1).
+    const LEVELS: [(u32, u64, u64); 10] = [
+        (31, 3600, 108_000),
+        (32, 5120, 216_000),
+        (41, 8192, 245_760),
+        (42, 8704, 522_240),
+        (50, 22_080, 589_824),
+        (51, 36_864, 983_040),
+        (52, 36_864, 2_073_600),
+        (60, 139_264, 4_177_920),
+        (61, 139_264, 8_355_840),
+        (62, 139_264, 16_711_680),
     ];
-    let blocks = f64::from(size.0.div_ceil(16)) * f64::from(size.1.div_ceil(16));
-    let each_second = blocks * rate.per_second();
+    let blocks = u64::from(size.0.div_ceil(16)) * u64::from(size.1.div_ceil(16));
+    // A phone's 30 frames come out as 30.0001, which must not raise the level.
+    let each_second = blocks * u64::from(rate.frames) / u64::from(rate.seconds);
     LEVELS
         .iter()
-        .find(|(_, frame, second)| blocks <= f64::from(*frame) && each_second <= f64::from(*second))
-        .map_or("6.2", |(level, ..)| level)
+        .find(|(_, frame, second)| blocks <= *frame && each_second <= *second)
+        .map_or(62, |(level, ..)| *level)
 }

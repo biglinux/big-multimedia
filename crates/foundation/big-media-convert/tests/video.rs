@@ -556,7 +556,15 @@ fn a_picture_shrinks_to_fit_and_never_grows() {
         ),
         ((180, 320), &H264, &[], Some((160, 90)), (90, 160), "1:1"),
         ((160, 90), &H264, &[], Some((1920, 1080)), (160, 90), "1:1"),
-        ((160, 120), &H264, &wide, Some((160, 160)), (160, 60), "1:1"),
+        (
+            (320, 180),
+            &H264,
+            &[],
+            Some((214, 120)),
+            (212, 120),
+            "160:159",
+        ),
+        ((160, 120), &H264, &wide, Some((80, 80)), (80, 60), "2:1"),
         ((160, 120), &H264, &wide, None, (160, 120), "2:1"),
         ((161, 91), &whole_color, &[], None, (160, 90), "1:1"),
     ];
@@ -580,37 +588,41 @@ fn a_picture_shrinks_to_fit_and_never_grows() {
 #[test]
 fn colors_stay_the_same_from_any_source() {
     let folder = tempfile::tempdir().unwrap();
-    // Large pictures that do not name their colors are taken for BT.709.
+    // Players take a large picture that does not name its colors for BT.709.
     let unnamed =
         "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=unknown";
-    let cases: [(&str, (u32, u32), &[&str]); 4] = [
-        (
-            "full.mov",
-            (160, 120),
-            &["-c:v", "mjpeg", "-q:v", "2", "-pix_fmt", "yuvj420p"],
-        ),
-        ("rgb.mkv", (160, 120), &["-c:v", "ffv1", "-pix_fmt", "gbrp"]),
-        ("small.mkv", (160, 120), &H264),
+    let large = ["-vf", unnamed, "-c:v", "libx264"];
+    // As some programs mark ProRes 4444, though it is not red, green and blue.
+    let marked = "scale=out_color_matrix=bt709:out_range=tv,format=yuva444p10le,\
+                  setparams=colorspace=gbr";
+    let marked = ["-vf", marked, "-c:v", "prores_ks", "-profile:v", "4444"];
+    let full = ["-c:v", "mjpeg", "-q:v", "2", "-pix_fmt", "yuvj420p"];
+    let rgb = ["-c:v", "ffv1", "-pix_fmt", "bgr0"];
+    let small = (160, 120);
+    let cases = [
+        ("full.mov", small, &full[..], None, Value::from("bt470bg")),
+        ("rgb.mkv", small, &rgb, None, Value::from("bt709")),
+        ("4444.mov", small, &marked, None, Value::from("bt709")),
+        ("small.mkv", small, &H264, None, Value::Null),
+        ("less.mkv", small, &H264, Some((80, 60)), Value::Null),
         (
             "large.mkv",
             (1280, 720),
-            &["-vf", unnamed, "-c:v", "libx264"],
+            &large,
+            Some((320, 180)),
+            Value::from("bt709"),
         ),
     ];
-    for (name, size, options) in cases {
+    for (name, size, options, fit, matrix) in cases {
         let path = quarters(folder.path(), name, size, 0.08, options);
-        for (codec, fit) in [
-            (PictureCodec::H264, Some((320, 180))),
-            (PictureCodec::Hevc, None),
-        ] {
+        for codec in [PictureCodec::H264, PictureCodec::Hevc] {
             let encoding = PictureEncoding {
                 fit,
                 ..encoded(codec)
             };
             let output = output(&job(&path, VideoFormat::Mkv, Picture::Encoded(encoding)));
             assert_eq!(seen(&output).0, "RGBW", "{name}");
-            let picture = picture(&output);
-            assert_ne!(picture["color_space"], Value::Null, "{name}");
+            assert_eq!(picture(&output)["color_space"], matrix, "{name}");
         }
     }
 }
@@ -1682,6 +1694,99 @@ fn a_video_uses_the_size_it_may_have() {
     // What fits as it is only loses detail when it is encoded again.
     let (used, _) = output(h264, 10_000_000, Fitting::Automatic, VideoFormat::Mkv);
     assert!(used > 0.7, "{used}");
+}
+
+/// What x264 says in the first frame of the options it was given.
+fn x264_options(path: &Path) -> String {
+    let file = std::fs::read(path).unwrap();
+    let text = String::from_utf8_lossy(&file);
+    let (_, options) = text.split_once("options: ").unwrap();
+    options.split('\0').next().unwrap().to_owned()
+}
+
+/// The commands written here are those of the program before this one, whose
+/// files televisions and other devices are known to play.
+#[test]
+fn h264_is_what_televisions_play() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("source.mkv");
+    let expected = folder.path().join("expected.mp4");
+    let cases = [
+        ("1280x720:r=30", "3.1", Quality::Highest, "18", Speed::Fast),
+        ("1280x720:r=60", "3.2", Quality::High, "21", Speed::Medium),
+        ("1920x1080:r=30", "4.1", Quality::Medium, "24", Speed::Slow),
+        ("1920x1080:r=60", "4.2", Quality::Low, "27", Speed::Slowest),
+        ("3840x2160:r=30", "5.1", Quality::Lower, "30", Speed::Fast),
+        ("640x480:r=25", "3.1", Quality::Lowest, "33", Speed::Fast),
+    ];
+    for (kind, level, quality, crf, speed) in cases {
+        let picture = format!("testsrc2=s={kind}:d=0.2");
+        ffmpeg(
+            &[&["-f", "lavfi", "-i", &picture][..], &H264].concat(),
+            &source,
+        );
+        let preset = match speed {
+            Speed::Fast => "faster",
+            Speed::Medium => "medium",
+            Speed::Slow => "slow",
+            Speed::Slowest => "veryslow",
+        };
+        let input = ["-i", source.to_str().unwrap(), "-c:v", "libx264"];
+        let options = ["-preset", preset, "-crf", crf, "-profile:v", "high"];
+        let marks = ["-level:v", level, "-pix_fmt", "yuv420p"];
+        ffmpeg(&[&input[..], &options, &marks].concat(), &expected);
+        let encoding = PictureEncoding {
+            quality,
+            speed,
+            ..encoded(PictureCodec::H264)
+        };
+        let job = job(&source, VideoFormat::Mp4, Picture::Encoded(encoding));
+        let output = output(&job);
+        let show = ["-show_streams", "-show_packets", "-show_data_hash", "md5"];
+        let shown = |path: &Path| {
+            let mut report = tools::probe(path, &show);
+            for packet in report["packets"].as_array_mut().unwrap() {
+                packet["pos"].take();
+            }
+            report
+        };
+        assert_eq!(shown(&output), shown(&expected), "{kind}");
+        std::fs::remove_file(output).unwrap();
+    }
+}
+
+#[test]
+fn a_limit_holds_the_peaks_and_the_kind_of_h264() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("whole.mkv");
+    let input = ["-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=2"];
+    let whole_color = ["-c:v", "libx264", "-pix_fmt", "yuv444p"];
+    ffmpeg(&[&input[..], &whole_color].concat(), &path);
+    let within = |limit| {
+        let h264 = Picture::Encoded(encoded(PictureCodec::H264));
+        let job = job(&path, VideoFormat::Mp4, h264);
+        output(&limited(job, limit, Fitting::Detail))
+    };
+    let options = x264_options(&within(bytes(&path) / 4));
+    let value = |name: &str| -> f64 {
+        let mut options = options
+            .split(' ')
+            .filter_map(|option| option.split_once('='));
+        let (_, value) = options.find(|(option, _)| *option == name).unwrap();
+        value.parse().unwrap()
+    };
+    let bitrate = value("bitrate");
+    assert!(
+        (value("vbv_maxrate") - bitrate * 1.5).abs() <= 2.0,
+        "{options}"
+    );
+    assert!(
+        (value("vbv_bufsize") - bitrate * 2.0).abs() <= 2.0,
+        "{options}"
+    );
+    // It is small enough as it is, but only computers play it.
+    let output = within(bytes(&path) * 2);
+    assert_eq!(picture(&output)["pix_fmt"], "yuv420p");
 }
 
 /// Encoders told the rate of the shortest frame give each a fourth of its bits.

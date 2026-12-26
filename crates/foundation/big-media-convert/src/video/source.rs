@@ -38,12 +38,12 @@ pub(super) struct PictureTrack {
     pub(super) index: u32,
     pub(super) codec: String,
     /// Width and height as stored.
-    stored: (u32, u32),
-    /// Width and height of one stored pixel.
-    pixel: (u32, u32),
+    pub(super) stored: (u32, u32),
     /// Counterclockwise, in degrees.
     pub(super) rotation: i32,
     pixels: String,
+    /// As its codec counts them, ten times the number in H.264.
+    level: Option<u32>,
     transfer: String,
     pub(super) primaries: String,
     pub(super) matrix: String,
@@ -110,16 +110,10 @@ fn is_marked(stream: &Value, disposition: &str) -> bool {
     mark.and_then(Value::as_i64) == Some(1)
 }
 
-/// Two numbers with `between` between them, neither of them 0.
-fn pair(text: &str, between: char) -> Option<(u32, u32)> {
-    let (one, other) = text.split_once(between)?;
-    let pair = (one.parse().ok()?, other.parse().ok()?);
-    (pair.0 > 0 && pair.1 > 0).then_some(pair)
-}
-
 fn rate(stream: &Value, key: &str) -> Option<FrameRate> {
-    let (frames, seconds) = pair(text(stream, key), '/')?;
-    Some(FrameRate { frames, seconds })
+    let (frames, seconds) = text(stream, key).split_once('/')?;
+    let (frames, seconds) = (frames.parse().ok()?, seconds.parse().ok()?);
+    (frames > 0 && seconds > 0).then_some(FrameRate { frames, seconds })
 }
 
 fn side_data(object: &Value) -> impl Iterator<Item = &Value> {
@@ -192,9 +186,9 @@ impl PictureTrack {
             index: number(stream, "index")?,
             codec: text(stream, "codec_name").to_owned(),
             stored: (stored.0 > 0 && stored.1 > 0).then_some(stored)?,
-            pixel: pair(text(stream, "sample_aspect_ratio"), ':').unwrap_or((1, 1)),
             rotation: rotation.unwrap_or(0.0).round() as i32,
             pixels: text(stream, "pix_fmt").to_owned(),
+            level: number(stream, "level"),
             transfer: text(stream, "color_transfer").to_owned(),
             primaries: text(stream, "color_primaries").to_owned(),
             matrix: text(stream, "color_space").to_owned(),
@@ -218,23 +212,14 @@ impl PictureTrack {
         (!mean.differs(marked)).then(|| (self.begins, 1.0 / marked.per_second()))
     }
 
-    /// `one` of the stored width and height, or of a pixel's, as shown.
-    fn turned(&self, one: (u32, u32)) -> (u32, u32) {
-        if self.rotation.rem_euclid(180) == 90 {
-            (one.1, one.0)
-        } else {
-            one
-        }
-    }
-
     /// Width and height once turned as the file says.
     pub(super) fn size(&self) -> (u32, u32) {
-        self.turned(self.stored)
-    }
-
-    /// Width and height of one pixel, turned as well.
-    pub(super) fn pixel(&self) -> (u32, u32) {
-        self.turned(self.pixel)
+        let (width, height) = self.stored;
+        if self.rotation.rem_euclid(180) == 90 {
+            (height, width)
+        } else {
+            (width, height)
+        }
     }
 
     pub(super) fn range(&self, brightness: Brightness) -> Range {
@@ -250,13 +235,17 @@ impl PictureTrack {
         }
     }
 
-    /// Whether it is stored in red, green and blue.
+    /// Whether FFmpeg has to be told how to bring its colors to BT.709: those
+    /// stored in red, green and blue, and those of `ProRes` 4444, which some
+    /// programs mark as such.
     pub(super) fn is_rgb(&self) -> bool {
         let pixels = self.pixels.as_str();
         pixels == "pal8"
             || ["gbr", "rgb", "bgr"]
                 .iter()
                 .any(|kind| pixels.contains(kind))
+            || pixels.contains("444p12")
+                && matches!(self.matrix.as_str(), "" | "unknown" | "gbr" | "bt709")
     }
 
     /// Whether it has more than 256 levels of each color.
@@ -264,6 +253,12 @@ impl PictureTrack {
         ["p10", "p12", "p14", "p16", "p010", "p016", "p210", "p216"]
             .iter()
             .any(|depth| self.pixels.contains(depth))
+    }
+
+    /// Whether what plays H.264 of `level` plays it, if it is H.264.
+    pub(super) fn plays_as_h264(&self, level: u32) -> bool {
+        matches!(self.pixels.as_str(), "yuv420p" | "yuvj420p")
+            && self.level.is_some_and(|own| own <= level)
     }
 
     pub(super) fn has_transparency(&self) -> bool {

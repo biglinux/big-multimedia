@@ -9,7 +9,7 @@ use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
 use super::command::{Making, Prepared, Written};
 use super::parts::{Piece, during, runs};
-use super::picture::{Attempt, USUAL_RATE, is_deep, short_side};
+use super::picture::{Attempt, USUAL_RATE, h264_level, own_rate, short_side};
 use super::source::VideoSource;
 use super::{
     Fitting, Look, Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Turn, VideoEntry,
@@ -132,8 +132,13 @@ impl VideoSource {
             fit: None,
             ..encoding
         };
+        let plays_as_well = match encoding.codec {
+            PictureCodec::H264 => track.plays_as_h264(h264_level(track.size(), own_rate(track))),
+            PictureCodec::Vp9 => !track.is_deep(),
+            PictureCodec::Hevc | PictureCodec::Av1 | PictureCodec::ProRes => true,
+        };
         track.codec == codec
-            && (is_deep(encoding.codec) || !track.is_deep())
+            && plays_as_well
             && !track.is_interlaced
             && encoding.rate.is_none_or(has_rate)
             && side(&encoding) == side(&whole)

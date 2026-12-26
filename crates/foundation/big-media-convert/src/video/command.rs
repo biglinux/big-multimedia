@@ -29,9 +29,6 @@ use crate::media::{Cut, Identity, ffprobe, report};
 use crate::process::{Cancel, Printed, run_in_background};
 use crate::render::{PROGRESS, advanced, ffmpeg};
 
-/// Largest source whose MP4 gets its index at the front, so that it plays while
-/// it downloads. That writes the whole file a second time.
-const LARGEST_FOR_THE_WEB: u64 = 4 << 30;
 /// A new file shorter than its source by more than this many seconds, or this
 /// part of it, misses what could not be read.
 const LEAST_MISSING: f64 = 1.0;
@@ -606,7 +603,8 @@ impl Making<'_> {
                 .command
                 .args(["-metadata", &format!("location={place}")]);
         }
-        if is_quicktime && source.identity.size() <= LARGEST_FOR_THE_WEB {
+        if is_quicktime {
+            // The index comes first, so that it plays while it downloads.
             writer.command.args(["-movflags", "+faststart"]);
         }
         let mut command = writer.command;
