@@ -23,7 +23,7 @@ use super::picture::{Attempt, Drawing};
 use super::sound::Changed;
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::streams::Streams;
-use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat, VideoJob};
+use super::{Picture, PictureCodec, PictureEncoding, Turn, VideoEntry, VideoFormat};
 use crate::error::{Error, Result};
 use crate::filters::Chain;
 use crate::media::{Cut, Identity, ffprobe, report};
@@ -54,7 +54,6 @@ const PLAIN: [&str; 0] = [];
 pub(super) struct Making<'a> {
     pub(super) source: &'a VideoSource,
     pub(super) entry: &'a VideoEntry,
-    pub(super) job: &'a VideoJob,
     /// What to keep, in order. Empty for all of it.
     pub(super) parts: &'a [Cut],
     /// The piece of the new video that `parts` are, when it has several files.
@@ -177,7 +176,7 @@ impl Making<'_> {
     /// that cannot be on `way`.
     pub(super) fn run(&self, way: Way) -> Result<Option<Vec<Written>>> {
         let (mut prepared, mut done) = self.prepare()?;
-        if let Some(limit) = self.job.output.limit {
+        if let Some(limit) = self.entry.output.limit {
             return self.within(limit, way, &mut prepared, done..1.0);
         }
         let runs = self.runs();
@@ -203,8 +202,8 @@ impl Making<'_> {
         let mut done = 0.0;
         let mut is_complete = true;
         let mut sounds = vec![None; self.streams.sounds.len()];
-        let has_limit = self.job.output.limit.is_some();
-        if (self.is_cut() || self.job.changes_sound() || has_limit)
+        let has_limit = self.entry.output.limit.is_some();
+        if (self.is_cut() || self.entry.output.changes_sound() || has_limit)
             && self
                 .streams
                 .sounds
@@ -221,7 +220,7 @@ impl Making<'_> {
                 streams: self.streams,
                 parts: self.parts,
                 chain: self.chain,
-                standard_volume: self.job.effects.standard_volume,
+                standard_volume: self.entry.output.effects.standard_volume,
                 delay: self.entry.sound_delay,
                 cancel: self.cancel,
                 tell: &|step| (self.tell)(step.within(&(0.0..done))),
@@ -428,7 +427,7 @@ impl Making<'_> {
     /// Write the artwork into `folder`, for the format that takes it only as
     /// files. Returns their names.
     fn attached_covers(&self, folder: &Path) -> Result<Vec<String>> {
-        if self.job.output.format != VideoFormat::Mkv || self.streams.covers.is_empty() {
+        if self.entry.output.format != VideoFormat::Mkv || self.streams.covers.is_empty() {
             return Ok(Vec::new());
         }
         let mut writer = Writer::new()?;
@@ -508,12 +507,12 @@ impl Making<'_> {
     ) -> Result<Command> {
         let Self {
             source,
+            entry,
             streams,
-            job,
             piece,
             ..
         } = self;
-        let format = job.output.format;
+        let format = entry.output.format;
         let is_quicktime = matches!(format, VideoFormat::Mp4 | VideoFormat::Mov);
         let picture = &source.picture;
 
@@ -599,7 +598,7 @@ impl Making<'_> {
             }
         }
         for (number, (track, codec)) in streams.subtitles.iter().enumerate() {
-            writer.write((subtitles_from, track.index), track.index);
+            writer.write((subtitles_from, track.stream), track.stream);
             writer.command.args([&format!("-c:s:{number}"), *codec]);
             self.cut_subtitle(
                 &mut writer.command,
@@ -634,7 +633,7 @@ impl Making<'_> {
         command.args(PROGRESS).arg("-y").arg(path);
         for (track, file) in streams.beside.iter().zip(beside) {
             command
-                .args(["-map", &format!("{subtitles_from}:{}", track.index)])
+                .args(["-map", &format!("{subtitles_from}:{}", track.stream)])
                 .args(["-c:s", "subrip", "-f", "srt"]);
             self.cut_subtitle(&mut command, prepared, (0, track), subtitles_start)?;
             command.arg("-y").arg(file.path());
@@ -696,7 +695,7 @@ impl Making<'_> {
         if let Some(piece) = self.piece {
             return writer.open(&piece.of(delay).input(), &self.source.path);
         }
-        if delay == 0.0 || self.is_cut() || self.job.changes_sound() {
+        if delay == 0.0 || self.is_cut() || self.entry.output.changes_sound() {
             return 0;
         }
         let option = if delay > 0.0 { "-itsoffset" } else { "-ss" };

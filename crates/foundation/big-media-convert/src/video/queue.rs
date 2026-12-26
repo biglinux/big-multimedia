@@ -16,7 +16,9 @@ use super::parts::placed;
 use super::picture::is_tone_mapped;
 use super::source::{SubtitleTrack, VideoSource};
 use super::streams::Streams;
-use super::{Loss, Picture, VideoEntry, VideoJob, VideoOutput};
+use super::{
+    Encoder, Loss, Picture, PictureCodec, PictureEncoding, VideoEntry, VideoJob, VideoOutput,
+};
 use crate::batch::Original;
 use crate::error::{Error, Result};
 use crate::filters::invalid;
@@ -64,20 +66,14 @@ pub fn convert_videos(
     report: &dyn Fn(News<ConvertedVideo>),
     remove: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Vec<std::result::Result<ConvertedVideo, Error>> {
-    let card = match job.output.picture {
-        // Once cancelled, no video begins.
-        Picture::Encoded(encoding) => {
-            Card::choose(&job.output.encoder, encoding.codec, cancel).unwrap_or_default()
-        }
-        Picture::Kept => None,
-    };
+    let mut cards = Cards::default();
     let (mut outcomes, reads): (Vec<_>, Vec<_>) = job
         .entries
         .iter()
         .enumerate()
         .map(|(number, entry)| {
             let tell = |step: Step<'_>| report(step.news(number));
-            let (made, read) = match convert(job, entry, card.as_ref(), cancel, &tell) {
+            let (made, read) = match convert(entry, job.originals, &mut cards, cancel, &tell) {
                 Ok((converted, read)) => (Ok(converted), Some(read)),
                 Err(error) => (Err(error), None),
             };
@@ -98,10 +94,28 @@ pub fn convert_videos(
     outcomes
 }
 
+/// The card for each codec asked for so far.
+#[derive(Default)]
+struct Cards(Vec<(Encoder, PictureCodec, Option<Card>)>);
+
+impl Cards {
+    fn best(&mut self, encoder: &Encoder, codec: PictureCodec, cancel: &Cancel) -> Option<Card> {
+        let known =
+            |(one, other, _): &&(Encoder, PictureCodec, _)| one == encoder && *other == codec;
+        if let Some((.., card)) = self.0.iter().find(known) {
+            return card.clone();
+        }
+        // Once cancelled, no video begins.
+        let card = Card::choose(encoder, codec, cancel).unwrap_or_default();
+        self.0.push((encoder.clone(), codec, card.clone()));
+        card
+    }
+}
+
 fn convert(
-    job: &VideoJob,
     entry: &VideoEntry,
-    card: Option<&Card>,
+    originals: Originals,
+    cards: &mut Cards,
     cancel: &Cancel,
     tell: Tell<'_>,
 ) -> Result<(ConvertedVideo, Read)> {
@@ -109,10 +123,10 @@ fn convert(
         return Err(invalid());
     }
     let mut source = VideoSource::open(&entry.path, cancel)?;
-    if job.output.limit.is_some() {
+    if entry.output.limit.is_some() {
         source.measure(cancel)?;
     }
-    let parts = placed(&source, &entry.cuts, job.cuts)?;
+    let parts = placed(&source, &entry.cuts, entry.output.marked)?;
     let furthest = Cell::new(0.0);
     let tell = |mut step: Step<'_>| {
         if let Step::Reached { fraction, .. } = &mut step {
@@ -122,12 +136,19 @@ fn convert(
         }
         tell(step);
     };
-    let ways = match (card, job.output.picture) {
-        (Some(card), Picture::Encoded(encoding)) => {
-            let range = source.picture.range(entry.brightness);
-            let needs_tone_map = is_tone_mapped(range, encoding.codec);
+    let encoding = source.ways(entry).into_iter().find_map(|way| {
+        let Picture::Encoded(encoding) = source.picture_on(way, entry) else {
+            return None;
+        };
+        Some(encoding)
+    });
+    let ways = match encoding {
+        Some(PictureEncoding { codec, .. })
+            if let Some(card) = cards.best(&entry.output.encoder, codec, cancel) =>
+        {
+            let needs_tone_map = is_tone_mapped(source.picture.range(entry.brightness), codec);
             // Else the original could leave for a file that lost part of it.
-            let tells_damage = job.originals != Originals::Keep;
+            let tells_damage = originals != Originals::Keep || entry.output.is_decoded_apart;
             card.ways(&source, needs_tone_map, tells_damage, cancel)?
         }
         _ => Vec::new(),
@@ -136,7 +157,7 @@ fn convert(
     let mut encoded_by = EncodedBy::Processor;
     let made = loop {
         let card = ways.next();
-        match make(job, entry, &source, &parts, card.as_ref(), cancel, &tell) {
+        match make(entry, &source, &parts, card.as_ref(), cancel, &tell) {
             Err(error) if card.is_some() && !is_lasting(&error) => {
                 log::warn!("the video card failed: {error:?}");
                 encoded_by = EncodedBy::ProcessorInstead(error);
@@ -166,7 +187,7 @@ fn convert(
         Some(i18n(
             "Part of the original may not have been read, so the original was kept.",
         ))
-    } else if !parts.is_empty() || !losses.is_subset(&job.accepted) {
+    } else if !parts.is_empty() || !losses.is_subset(&entry.accepted) {
         Some(i18n(
             "The converted file holds only part of the original, so the original was kept.",
         ))
@@ -216,7 +237,6 @@ fn is_lasting(error: &Error) -> bool {
 /// Make the files `parts` of `source` become, encoded on `card` or else on the
 /// processor.
 fn make(
-    job: &VideoJob,
     entry: &VideoEntry,
     source: &VideoSource,
     parts: &[Cut],
@@ -224,18 +244,18 @@ fn make(
     cancel: &Cancel,
     tell: Tell<'_>,
 ) -> Result<Made> {
-    let chain = job.chain()?;
-    let wanted = wanted_path(entry, &job.output)?;
-    let files: Vec<(&[Cut], PathBuf)> = if job.cuts.used_for == CutUse::Separate && parts.len() > 1
-    {
-        let file = |(number, part)| {
-            let wanted = with_addition(&wanted, &format!("_segment{}", number + 1));
-            (std::slice::from_ref(part), wanted)
+    let chain = entry.output.chain()?;
+    let wanted = wanted_path(entry, &entry.output)?;
+    let files: Vec<(&[Cut], PathBuf)> =
+        if entry.output.marked.used_for == CutUse::Separate && parts.len() > 1 {
+            let file = |(number, part)| {
+                let wanted = with_addition(&wanted, &format!("_segment{}", number + 1));
+                (std::slice::from_ref(part), wanted)
+            };
+            parts.iter().enumerate().map(file).collect()
+        } else {
+            vec![(parts, wanted)]
         };
-        parts.iter().enumerate().map(file).collect()
-    } else {
-        vec![(parts, wanted)]
-    };
     let mut written = Vec::with_capacity(files.len());
     let mut losses = BTreeSet::new();
     let mut is_encoded = false;
@@ -246,7 +266,6 @@ fn make(
             Making {
                 source,
                 entry,
-                job,
                 parts,
                 piece: None,
                 chain: &chain,
@@ -259,8 +278,8 @@ fn make(
             .run(way)
         };
         let mut is_made = false;
-        for way in source.ways(entry, job) {
-            let streams = source.streams(entry, job, parts, way)?;
+        for way in source.ways(entry) {
+            let streams = source.streams(entry, parts, way)?;
             let Some(files) = making(&streams, way)? else {
                 continue;
             };

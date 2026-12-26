@@ -12,9 +12,10 @@ use std::process::Command;
 
 use big_media_convert::{
     Brightness, Cancel, Channels, ConvertedVideo, Crop, Cut, CutUse, Cuts, Effects, EncodedBy,
-    Encoder, Error, Fitting, FrameRate, Look, Loss, News, Originals, Picture, PictureCodec,
-    PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec, SoundEncoding, Speed,
-    Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput, VideoSource, convert_videos,
+    Encoder, Error, Fitting, FrameRate, Look, Loss, NewPicture, News, Originals, Picture,
+    PictureCodec, PictureEffect, PictureEncoding, Quality, SizeLimit, Sound, SoundCodec,
+    SoundEncoding, Speed, Subtitles, Turn, VideoEntry, VideoFormat, VideoJob, VideoOutput,
+    VideoSource, convert_videos,
 };
 use serde_json::Value;
 
@@ -118,6 +119,8 @@ fn seen(path: &Path) -> (String, (usize, usize)) {
 fn encoded(codec: PictureCodec) -> PictureEncoding {
     PictureEncoding {
         codec,
+        is_large_in_hevc: false,
+        is_forced: true,
         quality: Quality::High,
         speed: Speed::Fast,
         fit: None,
@@ -135,25 +138,25 @@ fn sound(codec: SoundCodec) -> Sound {
 
 /// A job for the video at `path`, which keeps its tracks and the source.
 fn job(path: &Path, format: VideoFormat, picture: Picture) -> VideoJob {
-    VideoJob {
-        entries: vec![VideoEntry::new(path.to_owned())],
-        output: VideoOutput {
-            format,
-            picture,
-            // The tests judge its files, which are the same on every machine.
-            encoder: Encoder::Processor,
-            sound: Sound::Kept,
-            subtitles: Subtitles::Inside,
-            folder: None,
-            limit: None,
-        },
+    let output = VideoOutput {
+        format,
+        picture,
+        // The tests judge its files, which are the same on every machine.
+        encoder: Encoder::Processor,
+        is_decoded_apart: false,
+        sound: Sound::Kept,
         effects: Effects::NONE,
-        cuts: Cuts {
+        subtitles: Subtitles::Inside,
+        marked: Cuts {
             used_for: CutUse::Together,
             in_marked_order: false,
         },
+        folder: None,
+        limit: None,
+    };
+    VideoJob {
+        entries: vec![VideoEntry::new(path.to_owned(), output)],
         originals: Originals::Keep,
-        accepted: BTreeSet::new(),
     }
 }
 
@@ -292,6 +295,101 @@ fn a_film_keeps_every_track_in_matroska() {
 }
 
 #[test]
+fn tracks_left_out_are_named_as_lost() {
+    let folder = tempfile::tempdir().unwrap();
+    let film = film(folder.path());
+    let source = VideoSource::open(&film, &Cancel::default()).unwrap();
+    let english = source.sounds()[1].stream;
+    let styled = source.subtitles()[1].stream;
+    let mut job = job(&film, VideoFormat::Mkv, Picture::Kept);
+    job.entries[0].left_out = BTreeSet::from([english, styled]);
+    let converted = converted(&job);
+    assert_eq!(
+        converted.losses,
+        BTreeSet::from([Loss::SoundTrack(english), Loss::Subtitles(styled)])
+    );
+    let report = probe(&converted.outputs[0]);
+    assert_eq!(codecs(&report, "audio"), ["aac"]);
+    assert_eq!(codecs(&report, "subtitle"), ["subrip"]);
+}
+
+#[test]
+fn a_picture_already_as_wanted_is_not_encoded() {
+    let folder = tempfile::tempdir().unwrap();
+    let options = [&H264[..], &["-pix_fmt", "yuv420p"]].concat();
+    let clip = quarters(folder.path(), "clip.mp4", (160, 120), 0.4, &options);
+    let source = VideoSource::open(&clip, &Cancel::default()).unwrap();
+    let wanted = PictureEncoding {
+        is_forced: false,
+        ..encoded(PictureCodec::H264)
+    };
+    let small = PictureEncoding {
+        fit: Some((80, 60)),
+        ..wanted
+    };
+    let hevc = PictureEncoding {
+        codec: PictureCodec::Hevc,
+        ..wanted
+    };
+    let forced = encoded(PictureCodec::H264);
+    for (format, encoding, turn, size, is_same) in [
+        (VideoFormat::Mp4, wanted, Turn::None, None, true),
+        (VideoFormat::Mkv, wanted, Turn::None, None, false),
+        (
+            VideoFormat::Mp4,
+            wanted,
+            Turn::Left,
+            Some((120, 160)),
+            false,
+        ),
+        (VideoFormat::Mp4, small, Turn::None, Some((80, 60)), false),
+        (VideoFormat::Mp4, hevc, Turn::None, Some((160, 120)), false),
+        (
+            VideoFormat::Mp4,
+            forced,
+            Turn::None,
+            Some((160, 120)),
+            false,
+        ),
+    ] {
+        let mut job = job(&clip, format, Picture::Encoded(encoding));
+        job.entries[0].turn = turn;
+        let outlook = source.outlook(&job.entries[0]).unwrap();
+        let picture = size.map(|size| NewPicture {
+            codec: encoding.codec,
+            size,
+        });
+        assert_eq!((outlook.picture, outlook.is_same), (picture, is_same));
+        assert_eq!(outlook.bytes, picture.is_none().then(|| source.bytes()));
+        let converted = converted(&job);
+        assert_eq!(converted.encoded_by.is_some(), picture.is_some());
+        assert_eq!(probe(&converted.outputs[0])["streams"][0]["codec_name"], {
+            if encoding == hevc { "hevc" } else { "h264" }
+        });
+    }
+}
+
+#[test]
+fn only_a_picture_larger_than_full_hd_leaves_h264() {
+    let folder = tempfile::tempdir().unwrap();
+    let large = quarters(folder.path(), "large.mkv", (1440, 2560), 0.04, &H264);
+    let source = VideoSource::open(&large, &Cancel::default()).unwrap();
+    for (fit, codec, size) in [
+        (None, PictureCodec::Hevc, (1440, 2560)),
+        (Some((1920, 1080)), PictureCodec::H264, (1080, 1920)),
+    ] {
+        let encoding = PictureEncoding {
+            is_large_in_hevc: true,
+            fit,
+            ..encoded(PictureCodec::H264)
+        };
+        let job = job(&large, VideoFormat::Mp4, Picture::Encoded(encoding));
+        let outlook = source.outlook(&job.entries[0]).unwrap();
+        assert_eq!(outlook.picture, Some(NewPicture { codec, size }));
+    }
+}
+
+#[test]
 fn an_original_stays_until_its_losses_are_accepted() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
@@ -308,7 +406,7 @@ fn an_original_stays_until_its_losses_are_accepted() {
     assert_eq!(codecs(&report, "subtitle"), ["mov_text", "mov_text"]);
     assert_eq!(report["chapters"].as_array().unwrap().len(), 2);
 
-    job.accepted = first.losses;
+    job.entries[0].accepted = first.losses;
     assert!(!converted(&job).original.unwrap().is_kept);
     assert!(!path.exists());
 }
@@ -318,7 +416,7 @@ fn subtitles_beside_follow_the_name_of_the_video() {
     let folder = tempfile::tempdir().unwrap();
     let path = film(folder.path());
     let mut job = job(&path, VideoFormat::Mp4, Picture::Kept);
-    job.output.subtitles = Subtitles::Beside;
+    job.entries[0].output.subtitles = Subtitles::Beside;
     converted(&job);
     converted(&job);
     let names = names(folder.path());
@@ -448,7 +546,7 @@ fn every_offered_pair_of_format_and_codec_is_written() {
         for (codec, name) in codecs {
             for (sound_codec, sound_name) in sounds {
                 let mut job = job(&path, format, Picture::Encoded(encoded(codec)));
-                job.output.sound = sound(sound_codec);
+                job.entries[0].output.sound = sound(sound_codec);
                 if !format.takes(codec) || !format.takes_sound(sound_codec) {
                     assert!(refusal(&job).contains("format cannot hold"));
                     continue;
@@ -490,14 +588,14 @@ fn turns_and_mirrors_show_the_right_corners() {
         let mut job = job(path, VideoFormat::Mp4, Picture::Kept);
         job.entries[0].turn = turn;
         assert_eq!(seen(&output(&job)).0, plain, "copied, {turn:?}");
-        job.output.picture = Picture::Encoded(encoded(PictureCodec::H264));
+        job.entries[0].output.picture = Picture::Encoded(encoded(PictureCodec::H264));
         let output_path = output(&job);
         assert_eq!(seen(&output_path).0, plain, "{turn:?}");
         let marks = picture(&output_path);
         assert!(marks["side_data_list"].is_null(), "{marks}");
         job.entries[0].is_mirrored = true;
         assert_eq!(seen(&output(&job)).0, mirrored, "mirrored, {turn:?}");
-        job.output.picture = Picture::Kept;
+        job.entries[0].output.picture = Picture::Kept;
         assert!(refusal(&job).contains("can only be turned"));
     }
 }
@@ -649,7 +747,7 @@ fn a_missing_card_leaves_it_to_the_processor() {
         VideoFormat::Mp4,
         Picture::Encoded(encoded(PictureCodec::H264)),
     );
-    job.output.encoder = Encoder::Card("/dev/dri/none".into());
+    job.entries[0].output.encoder = Encoder::Card("/dev/dri/none".into());
     let converted = converted(&job);
     assert_eq!(converted.encoded_by, Some(EncodedBy::Processor));
     assert_eq!(seen(&converted.outputs[0]).0, "RGBW");
@@ -677,7 +775,11 @@ fn a_card_shows_the_same_picture() {
     let turned = phone("turned.mp4", &[]);
     let mirrored = phone("mirrored.mp4", &["-display_hflip:v"]);
     assert_eq!((&*seen(&turned).0, &*seen(&mirrored).0), ("GWRB", "WGBR"));
-    let entry = |path: &Path| VideoEntry::new(path.to_owned());
+    let entry = |path: &Path| {
+        let mut job = job(path, VideoFormat::Mp4, Picture::Kept);
+        job.entries[0].output.encoder = Encoder::Automatic;
+        job.entries.remove(0)
+    };
     let cases = [
         (entry(&plain), None, "RGBW"),
         (entry(&turned), None, "GWRB"),
@@ -734,9 +836,12 @@ fn a_card_shows_the_same_picture() {
                 fit: *fit,
                 ..encoded(codec)
             };
-            let mut job = job(&entry.path, VideoFormat::Mp4, Picture::Encoded(encoding));
-            job.entries = vec![entry.clone()];
-            job.output.encoder = Encoder::Automatic;
+            let mut entry = entry.clone();
+            entry.output.picture = Picture::Encoded(encoding);
+            let job = VideoJob {
+                entries: vec![entry.clone()],
+                originals: Originals::Keep,
+            };
             let converted = converted(&job);
             let output = &converted.outputs[0];
             assert_eq!(seen(output).0, *corners, "{codec:?} {entry:?}");
@@ -880,7 +985,7 @@ fn sound_is_copied_or_told_as_lost() {
         assert_eq!(codecs(&report, "audio"), [codec], "{path:?} {format:?}");
     }
     let mut silent = job(&recorder, VideoFormat::Mp4, Picture::Kept);
-    silent.output.sound = Sound::None;
+    silent.entries[0].output.sound = Sound::None;
     let silent = converted(&silent);
     assert_eq!(silent.losses, BTreeSet::from([Loss::Sound]));
     assert!(codecs(&probe(&silent.outputs[0]), "audio").is_empty());
@@ -894,7 +999,7 @@ fn surround_sound_keeps_its_channels() {
     for (channels, count) in [(None, 6), (Some(Channels::Stereo), 2)] {
         let vp9 = Picture::Encoded(encoded(PictureCodec::Vp9));
         let mut job = job(&path, VideoFormat::Webm, vp9);
-        job.output.sound = Sound::Encoded(SoundEncoding {
+        job.entries[0].output.sound = Sound::Encoded(SoundEncoding {
             codec: SoundCodec::Opus,
             bitrate: None,
             channels,
@@ -932,7 +1037,7 @@ fn a_card_hides_no_damage_from_who_deletes() {
     std::fs::write(&path, data).unwrap();
     let encoding = Picture::Encoded(encoded(PictureCodec::H264));
     let mut job = job(&path, VideoFormat::Mkv, encoding);
-    job.output.encoder = Encoder::Automatic;
+    job.entries[0].output.encoder = Encoder::Automatic;
     job.originals = Originals::Delete;
     let converted = converted(&job);
     assert_eq!(converted.encoded_by, Some(EncodedBy::Card));
@@ -1137,7 +1242,7 @@ fn cuts_are_exact_to_the_frame_and_the_sample() {
     ] {
         let mut job = job(&path, VideoFormat::Mkv, picture);
         job.entries[0].cuts = marked.to_vec();
-        job.cuts = Cuts {
+        job.entries[0].output.marked = Cuts {
             used_for,
             in_marked_order,
         };
@@ -1155,7 +1260,7 @@ fn parts_become_files_of_their_own() {
     let mut job = job(&path, VideoFormat::Mov, h264);
     let parts = [cut(1.0, 2.0), cut(4.0, 6.0)];
     job.entries[0].cuts = parts.to_vec();
-    job.cuts.used_for = CutUse::Separate;
+    job.entries[0].output.marked.used_for = CutUse::Separate;
     job.originals = Originals::Delete;
     let converted = converted(&job);
     assert!(converted.original.unwrap().is_kept);
@@ -1173,7 +1278,7 @@ fn a_part_lasts_where_the_sound_has_ended() {
     let h264 = Picture::Encoded(encoded(PictureCodec::H264));
     let mut job = job(&path, VideoFormat::Mkv, h264);
     job.entries[0].cuts = vec![cut(2.0, 4.0), cut(5.0, 6.0), cut(0.0, 1.0)];
-    job.cuts.in_marked_order = true;
+    job.entries[0].output.marked.in_marked_order = true;
     let output = output(&job);
     let found = samples(&output);
     let second = |number: usize| number * RATE..(number + 1) * RATE;
@@ -1230,7 +1335,7 @@ fn effects_change_the_sound_of_a_copied_picture() {
     };
     assert!((begins(&path) - 1.0).abs() < 0.001);
     let mut job = job(&path, VideoFormat::Mkv, Picture::Kept);
-    job.effects.volume = 2.0;
+    job.entries[0].output.effects.volume = 2.0;
     let converted = converted(&job);
     assert!(converted.is_complete && converted.losses.is_empty());
     let louder = samples(&converted.outputs[0]);
@@ -1260,7 +1365,7 @@ fn a_delay_moves_the_sound_and_not_the_picture() {
             let mut job = job(&path, VideoFormat::Mov, picture);
             job.entries[0].cuts = cuts.to_vec();
             job.entries[0].sound_delay = delay;
-            job.effects = effects.clone();
+            job.entries[0].output.effects = effects.clone();
             let output = output(&job);
             let whole = [cut(0.0, 3.0)];
             let parts = if cuts.is_empty() { &whole } else { cuts };
@@ -1320,7 +1425,7 @@ fn a_cut_that_cannot_be_made_is_refused() {
     ] {
         let mut job = job(&path, VideoFormat::Mp4, picture);
         job.entries[0].cuts = vec![marked];
-        job.cuts.used_for = used_for;
+        job.entries[0].output.marked.used_for = used_for;
         assert!(refusal(&job).contains(because), "{because}");
     }
 }
@@ -1638,7 +1743,11 @@ fn a_look_that_cannot_be_made_is_refused() {
 }
 
 fn limited(mut job: VideoJob, bytes: u64, fitting: Fitting) -> VideoJob {
-    job.output.limit = Some(SizeLimit { bytes, fitting });
+    let output = &mut job.entries[0].output;
+    output.limit = Some(SizeLimit { bytes, fitting });
+    if let Picture::Encoded(encoding) = &mut output.picture {
+        encoding.is_forced = false;
+    }
     job
 }
 
@@ -1783,7 +1892,7 @@ fn files_of_a_film_have_their_own_chapters_and_subtitles() {
         (VideoFormat::Mp4, Subtitles::Beside),
     ] {
         let mut job = limited(job(&path, format, Picture::Kept), limit, Fitting::Files);
-        job.output.subtitles = subtitles;
+        job.entries[0].output.subtitles = subtitles;
         let converted = converted(&job);
         assert_eq!(converted.losses, BTreeSet::new());
         let ends = |end: &str| {
@@ -2042,7 +2151,7 @@ fn sound_leaves_room_for_the_picture() {
     let job = limited(job(&path, VideoFormat::Mp4, h264), 120_000, Fitting::Detail);
     let source = VideoSource::open(&path, &Cancel::default()).unwrap();
     let losses = BTreeSet::from([Loss::SoundAsItWas(1)]);
-    assert_eq!(source.losses(&job.entries[0], &job).unwrap(), losses);
+    assert_eq!(source.outlook(&job.entries[0]).unwrap().losses, losses);
     let converted = converted(&job);
     assert_eq!(converted.losses, losses);
     assert!(bytes(&converted.outputs[0]) <= 120_000);

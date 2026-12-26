@@ -1,7 +1,7 @@
 //! Whole videos converted: the picture encoded or copied, and
 //! everything else in the file kept wherever the new one has a place for it.
 //!
-//! [`VideoSource::losses`] tells what a conversion would leave behind before it
+//! [`VideoSource::outlook`] tells what a conversion would leave behind before it
 //! runs, and an original never leaves for a file that lost something nobody
 //! accepted.
 
@@ -9,6 +9,7 @@ mod card;
 mod command;
 mod limit;
 mod look;
+mod outlook;
 mod parts;
 mod picture;
 mod queue;
@@ -22,8 +23,9 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 pub use look::{Look, PictureEffect};
+pub use outlook::{NewPicture, Outlook};
 pub use queue::{ConvertedVideo, EncodedBy, convert_videos};
-pub use source::VideoSource;
+pub use source::{SubtitleTrack, VideoSource};
 
 use crate::error::Result;
 use crate::filters::{Chain, invalid};
@@ -35,33 +37,11 @@ use crate::media::Cut;
 pub struct VideoJob {
     /// The videos, in queue order.
     pub entries: Vec<VideoEntry>,
-    /// The file each one becomes.
-    pub output: VideoOutput,
-    /// What changes in the sound. Its speed is that of the picture, which has
-    /// to stay.
-    pub effects: Effects,
-    /// What the marked parts of a video are for.
-    pub cuts: Cuts,
     /// What becomes of a video once all of it is converted.
     pub originals: Originals,
-    /// What the person agreed to lose. Any other loss keeps the original.
-    pub accepted: BTreeSet<Loss>,
 }
 
-impl VideoJob {
-    fn chain(&self) -> Result<Chain> {
-        if self.effects.speed != 1.0 {
-            return Err(invalid());
-        }
-        Chain::new(&self.effects)
-    }
-
-    fn changes_sound(&self) -> bool {
-        self.effects != Effects::NONE
-    }
-}
-
-/// A video, and what to change in this one alone.
+/// A video, what changes in it and the file it becomes.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VideoEntry {
     /// Absolute path.
@@ -81,12 +61,18 @@ pub struct VideoEntry {
     pub sound_delay: f64,
     /// Marked parts, in the order they were marked. Empty converts all of it.
     pub cuts: Vec<Cut>,
+    /// Indexes of the sounds and subtitles that stay behind.
+    pub left_out: BTreeSet<u32>,
+    /// The file it becomes.
+    pub output: VideoOutput,
+    /// What the person agreed to lose. Any other loss keeps the original.
+    pub accepted: BTreeSet<Loss>,
 }
 
 impl VideoEntry {
-    /// The video at `path` with nothing changed.
+    /// The video at `path`, with nothing changed but what `output` says.
     #[must_use]
-    pub fn new(path: PathBuf) -> Self {
+    pub fn new(path: PathBuf, output: VideoOutput) -> Self {
         Self {
             path,
             crop: None,
@@ -96,6 +82,9 @@ impl VideoEntry {
             look: Look::NONE,
             sound_delay: 0.0,
             cuts: Vec::new(),
+            left_out: BTreeSet::new(),
+            output,
+            accepted: BTreeSet::new(),
         }
     }
 }
@@ -139,8 +128,8 @@ pub enum Brightness {
     Hlg,
 }
 
-/// How the output files are written.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// How a new file is written.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct VideoOutput {
     /// The kind of file.
     pub format: VideoFormat,
@@ -148,15 +137,36 @@ pub struct VideoOutput {
     pub picture: Picture,
     /// What encodes it.
     pub encoder: Encoder,
+    /// The processor decodes the source even for a video card, since some cards
+    /// do it wrong.
+    pub is_decoded_apart: bool,
     /// Its sound tracks.
     pub sound: Sound,
+    /// What changes in them. Their speed is that of the picture, which has to
+    /// stay.
+    pub effects: Effects,
     /// Its subtitles.
     pub subtitles: Subtitles,
+    /// What the marked parts of the video are for.
+    pub marked: Cuts,
     /// An existing folder; `None` writes beside each source.
     #[serde(with = "crate::paths::optional")]
     pub folder: Option<PathBuf>,
     /// The size that no new file may pass.
     pub limit: Option<SizeLimit>,
+}
+
+impl VideoOutput {
+    fn chain(&self) -> Result<Chain> {
+        if self.effects.speed != 1.0 {
+            return Err(invalid());
+        }
+        Chain::new(&self.effects)
+    }
+
+    fn changes_sound(&self) -> bool {
+        self.effects != Effects::NONE
+    }
 }
 
 /// How large a new file may be. Subtitles beside it do not count.
@@ -210,7 +220,7 @@ pub enum Encoder {
 pub enum Picture {
     /// Copied as it is, without loss.
     Kept,
-    /// Encoded again.
+    /// Encoded again, unless it already is as wanted.
     Encoded(PictureEncoding),
 }
 
@@ -219,6 +229,11 @@ pub enum Picture {
 pub struct PictureEncoding {
     /// The codec.
     pub codec: PictureCodec,
+    /// H.264 becomes H.265 in a picture larger than Full HD, which televisions
+    /// only take so.
+    pub is_large_in_hevc: bool,
+    /// Encode a picture that already is as wanted, too.
+    pub is_forced: bool,
     /// How close to the source it stays.
     pub quality: Quality,
     /// How long the encoder may search for a smaller file.
@@ -285,7 +300,9 @@ pub struct FrameRate {
 }
 
 impl FrameRate {
-    fn per_second(self) -> f64 {
+    /// In frames.
+    #[must_use]
+    pub fn per_second(self) -> f64 {
         f64::from(self.frames) / f64::from(self.seconds)
     }
 
@@ -357,6 +374,8 @@ pub enum Loss {
     /// The sound track at this index as it was: the format has no place for it
     /// or the size no room, so it is encoded again.
     SoundAsItWas(u32),
+    /// The sound track at this index, which the person left out.
+    SoundTrack(u32),
     /// The subtitles at this index: the job leaves them out, or they are
     /// pictures and the format takes only text.
     Subtitles(u32),

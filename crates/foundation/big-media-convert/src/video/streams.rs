@@ -5,12 +5,12 @@ use std::collections::BTreeSet;
 use big_media_data::i18n::i18n;
 
 use super::limit::Way;
-use super::parts::{is_in_order, placed, seconds};
+use super::parts::{is_in_order, seconds};
 use super::picture::{is_deep, is_tone_mapped};
 use super::source::{Cover, SubtitleTrack, VideoSource};
 use super::{
     Look, Loss, Picture, PictureCodec, Quality, Sound, SoundCodec, SoundEncoding, Subtitles,
-    VideoEntry, VideoFormat, VideoJob,
+    VideoEntry, VideoFormat,
 };
 use crate::error::{Error, Result};
 use crate::job::Channels;
@@ -182,32 +182,18 @@ impl VideoFormat {
 }
 
 impl VideoSource {
-    /// What the source has and the file `job` makes of it would not.
-    ///
-    /// # Errors
-    ///
-    /// The format cannot hold the picture, or the picture cannot be encoded or
-    /// cut as `entry` and `job` ask.
-    pub fn losses(&self, entry: &VideoEntry, job: &VideoJob) -> Result<BTreeSet<Loss>> {
-        let parts = placed(self, &entry.cuts, job.cuts)?;
-        let way = self.ways(entry, job).first().copied();
-        let streams = self.streams(entry, job, &parts, way.unwrap_or(Way::One))?;
-        Ok(streams.losses)
-    }
-
     /// `parts` are those of `entry` to keep, in the order of the new file.
     pub(super) fn streams(
         &self,
         entry: &VideoEntry,
-        job: &VideoJob,
         parts: &[Cut],
         way: Way,
     ) -> Result<Streams<'_>> {
-        let output = &job.output;
+        let output = &entry.output;
         let format = output.format;
         let is_cut = !parts.is_empty();
-        let is_changed = is_cut || job.changes_sound();
-        let picture = self.picture_on(way, entry, job);
+        let is_changed = is_cut || entry.output.changes_sound();
+        let picture = self.picture_on(way, entry);
         let mut losses = self.picture_losses(entry, picture, format)?;
         if is_cut && picture == Picture::Kept {
             return Err(Error::new(i18n(
@@ -217,6 +203,10 @@ impl VideoSource {
 
         let mut sounds = Vec::new();
         for track in self.sounds() {
+            if entry.left_out.contains(&track.stream) && output.sound != Sound::None {
+                losses.insert(Loss::SoundTrack(track.stream));
+                continue;
+            }
             let sound = match output.sound {
                 Sound::None => {
                     losses.insert(Loss::Sound);
@@ -266,6 +256,7 @@ impl VideoSource {
         let can_follow = is_in_order(parts);
         for track in &self.subtitles {
             let codec = match output.subtitles {
+                _ if entry.left_out.contains(&track.stream) => None,
                 // Pictures do not say how long they are shown.
                 _ if is_cut && !(can_follow && track.is_text()) => None,
                 Subtitles::Inside => format.subtitles(track),
@@ -273,11 +264,11 @@ impl VideoSource {
                 Subtitles::None => None,
             };
             let Some(codec) = codec else {
-                losses.insert(Loss::Subtitles(track.index));
+                losses.insert(Loss::Subtitles(track.stream));
                 continue;
             };
             if track.has_style() && codec != "copy" {
-                losses.insert(Loss::SubtitleStyle(track.index));
+                losses.insert(Loss::SubtitleStyle(track.stream));
             }
             if output.subtitles == Subtitles::Beside {
                 beside.push(track);
@@ -318,7 +309,7 @@ impl VideoSource {
     }
 
     /// About how many bits each second of `sounds` takes.
-    fn sound_bits(&self, sounds: &[(AudioTrack, SoundAs)]) -> Result<f64> {
+    pub(super) fn sound_bits(&self, sounds: &[(AudioTrack, SoundAs)]) -> Result<f64> {
         let mut bits = 0.0;
         for (track, sound) in sounds {
             bits += sound.bits(self.media.audio(Some(track.stream))?);

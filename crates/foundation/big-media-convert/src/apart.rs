@@ -28,7 +28,7 @@ pub const TAKES_REQUEST: &str = "--request";
 #[derive(Debug, Serialize, Deserialize)]
 pub enum Request {
     /// For [`crate::run`].
-    Sound(Job),
+    Sound(Box<Job>),
     /// For [`crate::convert_videos`].
     Videos(VideoJob),
 }
@@ -72,7 +72,7 @@ impl Converter {
     /// Run `job` as [`crate::run`] does. Blocks.
     pub fn run(&self, job: Job, cancel: &Cancel, report: &dyn Fn(News<Converted>)) -> Vec<Outcome> {
         let entries = job.entries.len();
-        self.ask(&Request::Sound(job), entries, cancel, report)
+        self.ask(&Request::Sound(Box::new(job)), entries, cancel, report)
     }
 
     /// Run `job` as [`crate::convert_videos`] does. Blocks.

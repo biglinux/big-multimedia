@@ -106,13 +106,22 @@ pub(super) fn own_rate(track: &PictureTrack) -> FrameRate {
     track.mean_rate.or(track.marked_rate).unwrap_or(USUAL_RATE)
 }
 
-/// The shorter side of the picture `attempt` makes.
+/// The size of the picture `encoding` makes, before any turn.
+pub(super) fn new_size(
+    track: &PictureTrack,
+    entry: &VideoEntry,
+    encoding: &PictureEncoding,
+) -> Result<(u32, u32)> {
+    Ok(Shape::new(track, entry, encoding.fit)?.size())
+}
+
+/// Its shorter side.
 pub(super) fn short_side(
     track: &PictureTrack,
     entry: &VideoEntry,
     encoding: &PictureEncoding,
 ) -> Result<u32> {
-    let (width, height) = Shape::new(track, entry, encoding.fit)?.size();
+    let (width, height) = new_size(track, entry, encoding)?;
     Ok(width.min(height))
 }
 

@@ -9,11 +9,10 @@ use big_media_data::media_probe::LOCAL_INPUT_PROTOCOLS;
 
 use super::command::{Making, Prepared, Written};
 use super::parts::{Piece, during, runs};
-use super::picture::{Attempt, USUAL_RATE, h264_level, own_rate, short_side};
+use super::picture::{Attempt, USUAL_RATE, h264_level, new_size, own_rate, short_side};
 use super::source::VideoSource;
 use super::{
     Fitting, Look, Picture, PictureCodec, PictureEncoding, Quality, SizeLimit, Turn, VideoEntry,
-    VideoJob,
 };
 use crate::error::Result;
 use crate::media::Cut;
@@ -30,6 +29,8 @@ const SHORT_SIDES: [u32; 5] = [2160, 1440, 1080, 720, 480];
 /// picture below [`Quality::Low`] looks worse than a smaller one of its size.
 const SIDE_POWER: f64 = 1.8;
 const STEP: f64 = 2.0 / 3.0;
+/// The longer side of the largest H.264 picture televisions take.
+const FULL_HD: u32 = 1920;
 /// Encoders miss a bitrate by up to 3 %.
 const CLOSE: f64 = 0.97;
 /// Encodings of a picture before giving up. One finds the bitrate, one meets
@@ -73,13 +74,13 @@ impl VideoSource {
     }
 
     /// The ways to try for `entry`, in order.
-    pub(super) fn ways(&self, entry: &VideoEntry, job: &VideoJob) -> Vec<Way> {
-        let Some(limit) = job.output.limit else {
+    pub(super) fn ways(&self, entry: &VideoEntry) -> Vec<Way> {
+        let Some(limit) = entry.output.limit else {
             return vec![Way::One];
         };
-        let can_stay = self.can_stay(entry, job);
+        let can_stay = self.can_stay(entry);
         let is_small = self.is_within(limit);
-        match (job.output.picture, limit.fitting) {
+        match (entry.output.picture, limit.fitting) {
             (_, Fitting::Detail) => vec![Way::One],
             (Picture::Kept, Fitting::Automatic | Fitting::Files) if is_small => {
                 vec![Way::One, Way::Copies]
@@ -96,17 +97,32 @@ impl VideoSource {
 
     /// What becomes of the picture on `way`. One already as it is wanted, and
     /// small enough, is not encoded again.
-    pub(super) fn picture_on(&self, way: Way, entry: &VideoEntry, job: &VideoJob) -> Picture {
-        let stays = match (way, job.output.limit) {
-            (Way::One, Some(limit)) => self.is_within(limit) && self.can_stay(entry, job),
+    pub(super) fn picture_on(&self, way: Way, entry: &VideoEntry) -> Picture {
+        let stays = match (way, entry.output.limit) {
+            (Way::One, limit) => {
+                limit.is_none_or(|limit| self.is_within(limit)) && self.can_stay(entry)
+            }
             (Way::Copies, _) => true,
-            (Way::One, None) | (Way::Several, _) => false,
+            (Way::Several, _) => false,
         };
-        if stays {
-            Picture::Kept
-        } else {
-            job.output.picture
+        match self.encoding(entry) {
+            Some(encoding) if !stays => Picture::Encoded(encoding),
+            _ => Picture::Kept,
         }
+    }
+
+    /// How the picture is encoded where `entry` asks for that.
+    pub(super) fn encoding(&self, entry: &VideoEntry) -> Option<PictureEncoding> {
+        let Picture::Encoded(mut encoding) = entry.output.picture else {
+            return None;
+        };
+        if encoding.is_large_in_hevc && encoding.codec == PictureCodec::H264 {
+            let (width, height) = new_size(&self.picture, entry, &encoding).unwrap_or_default();
+            if width.max(height) > FULL_HD {
+                encoding.codec = PictureCodec::Hevc;
+            }
+        }
+        Some(encoding)
     }
 
     /// With some room for another container.
@@ -114,9 +130,9 @@ impl VideoSource {
         self.identity.size() as f64 <= limit.bytes as f64 * CLOSE
     }
 
-    /// Whether encoding the picture as `job` asks would only lose detail.
-    fn can_stay(&self, entry: &VideoEntry, job: &VideoJob) -> bool {
-        let Picture::Encoded(encoding) = job.output.picture else {
+    /// Whether encoding the picture as `entry` asks would only lose detail.
+    fn can_stay(&self, entry: &VideoEntry) -> bool {
+        let Some(encoding) = self.encoding(entry) else {
             return true;
         };
         let track = &self.picture;
@@ -138,7 +154,8 @@ impl VideoSource {
             PictureCodec::Vp9 => !track.is_deep(),
             PictureCodec::Hevc | PictureCodec::Av1 | PictureCodec::ProRes => true,
         };
-        track.codec == codec
+        !encoding.is_forced
+            && track.codec == codec
             && plays_as_well
             && !track.is_interlaced
             && encoding.rate.is_none_or(has_rate)

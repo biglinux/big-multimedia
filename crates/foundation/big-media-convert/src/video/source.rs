@@ -87,12 +87,17 @@ pub(super) struct Cover {
     pub(super) codec: String,
 }
 
+/// The subtitles of a video in one language, for a person to choose from.
 #[derive(Debug, Clone)]
-pub(super) struct SubtitleTrack {
-    pub(super) index: u32,
-    pub(super) codec: String,
-    pub(super) language: String,
-    pub(super) is_forced: bool,
+pub struct SubtitleTrack {
+    /// FFmpeg's index of the stream.
+    pub stream: u32,
+    /// FFmpeg's name of the codec.
+    pub codec: String,
+    /// The language its tag names, as the file writes it; often empty.
+    pub language: String,
+    /// It has only what a viewer needs who understands the sound.
+    pub is_forced: bool,
 }
 
 /// How the brightness of a picture is written.
@@ -295,7 +300,7 @@ impl SubtitleTrack {
     fn read(stream: &Value) -> Option<Self> {
         let language = stream.pointer("/tags/language").and_then(Value::as_str);
         Some(Self {
-            index: number(stream, "index")?,
+            stream: number(stream, "index")?,
             codec: text(stream, "codec_name").to_owned(),
             language: language.unwrap_or_default().to_owned(),
             is_forced: is_marked(stream, "forced"),
@@ -303,7 +308,8 @@ impl SubtitleTrack {
     }
 
     /// Whether it is text and no picture.
-    pub(super) fn is_text(&self) -> bool {
+    #[must_use]
+    pub fn is_text(&self) -> bool {
         self.has_style()
             || matches!(
                 self.codec.as_str(),
@@ -417,6 +423,30 @@ impl VideoSource {
     #[must_use]
     pub fn sounds(&self) -> Vec<AudioTrack> {
         self.media.tracks()
+    }
+
+    /// The subtitles.
+    #[must_use]
+    pub fn subtitles(&self) -> &[SubtitleTrack] {
+        &self.subtitles
+    }
+
+    /// FFmpeg's name of the codec of the picture.
+    #[must_use]
+    pub fn codec(&self) -> &str {
+        &self.picture.codec
+    }
+
+    /// How often the picture changes, on average.
+    #[must_use]
+    pub fn rate(&self) -> Option<FrameRate> {
+        self.picture.mean_rate
+    }
+
+    /// The size of its file.
+    #[must_use]
+    pub fn bytes(&self) -> u64 {
+        self.identity.size()
     }
 
     /// Width and height of the picture as it is shown.
