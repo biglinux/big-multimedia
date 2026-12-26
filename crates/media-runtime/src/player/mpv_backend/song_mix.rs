@@ -204,7 +204,8 @@ impl MpvBackend {
     /// Mix `playing`, the song that plays, into `next` over `seconds`, from
     /// `start` seconds into it. mpv goes on to `next` by itself, reported as
     /// [`PlayerEvent::MixingInto`](super::PlayerEvent::MixingInto). A seek or
-    /// another load gives the mix up.
+    /// another load gives the mix up. False when `next` cannot be opened: the
+    /// song that plays keeps its whole end.
     pub fn mix_into(
         &self,
         playing: &str,
@@ -212,9 +213,11 @@ impl MpvBackend {
         source: TargetSource,
         start: f64,
         seconds: f64,
-    ) {
-        if !super::playback::admits(source, next) {
-            return;
+    ) -> bool {
+        if !super::playback::admits(source, next)
+            || !big_media_engines::url::media_path(next).is_file()
+        {
+            return false;
         }
         let gain = self.with_mpv(|mpv| song_gain(mpv, "current-tracks/audio"));
         let mut state = self.song_mix.state();
@@ -227,7 +230,7 @@ impl MpvBackend {
             });
         if let Err(error) = queued {
             log::error!("a song is not mixed into the next: {error}");
-            return;
+            return false;
         }
         state.gapless_replaced = true;
         state.waiting = Some(Waiting {
@@ -239,6 +242,7 @@ impl MpvBackend {
                 gain,
             },
         });
+        true
     }
 
     /// Whether the song that plays ends in `next`, over `seconds`.

@@ -1288,6 +1288,16 @@ fn songs_mix_into_the_next() {
 
     journey.play(&songs);
     journey.wait("b.wav ready", waits);
+    // The length chosen while a song plays counts for that song.
+    settings.put_int(keys::CROSSFADE_SECONDS, 1);
+    journey.wait("b.wav ready for a shorter mix", |shell| {
+        let mpv = shell.mpv.as_ref().unwrap();
+        mpv.mixes_into(&songs[1], 1.0)
+    });
+    settings.put_int(keys::CROSSFADE_SECONDS, 0);
+    journey.wait("no mix", |shell| !waits(shell));
+    settings.put_int(keys::CROSSFADE_SECONDS, 2);
+    journey.wait("b.wav ready again", waits);
     // The queue changes after mpv took its next song.
     journey.send(AudioShellInput::Playlist(
         PlaylistPanelOutput::RemoveTracks { indices: vec![1] },

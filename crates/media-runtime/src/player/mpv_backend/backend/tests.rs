@@ -1227,7 +1227,7 @@ fn a_song_mixes_into_the_next() {
     wait_for_event(&rx, &mut seen, "first song", |e| {
         matches!(e, PlayerEvent::FileLoaded(_))
     });
-    backend.mix_into(&first, &next, TargetSource::Person, 2.0, 2.0);
+    assert!(backend.mix_into(&first, &next, TargetSource::Person, 2.0, 2.0));
     backend.play();
     wait_for_event(&rx, &mut seen, "end of the next song", |e| {
         matches!(e, PlayerEvent::EndFile(EndReason::Eof))
@@ -1279,7 +1279,11 @@ fn a_mix_follows_seeks_and_effects() {
     wait_for_event(&rx, &mut seen, "first song", |e| {
         matches!(e, PlayerEvent::FileLoaded(_))
     });
-    backend.mix_into(&first, &next, TargetSource::Person, 1.0, 2.0);
+    let missing = temp.path().join("missing.wav");
+    let missing = missing.to_str().unwrap();
+    assert!(!backend.mix_into(&first, missing, TargetSource::Person, 1.0, 2.0));
+    assert!(!backend.waits_to_mix());
+    assert!(backend.mix_into(&first, &next, TargetSource::Person, 1.0, 2.0));
     wait_until("next song queued", || backend.get_playlist_count() == 2);
     backend.seek_absolute(0.5);
     assert!(!backend.waits_to_mix());
@@ -1289,7 +1293,7 @@ fn a_mix_follows_seeks_and_effects() {
         "none"
     );
 
-    backend.mix_into(&first, &next, TargetSource::Person, 1.0, 2.0);
+    assert!(backend.mix_into(&first, &next, TargetSource::Person, 1.0, 2.0));
     backend.play();
     wait_for_event(&rx, &mut seen, "mix", |e| {
         matches!(e, PlayerEvent::MixingInto(_))

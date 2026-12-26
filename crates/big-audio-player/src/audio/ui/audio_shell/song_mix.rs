@@ -61,14 +61,15 @@ impl AudioShell {
                 if position + DECODED_AHEAD_SECONDS < start
                     && position > start - LEAD_SECONDS
                     && !mpv.mixes_into(&next.file_path, seconds)
-                {
-                    mpv.mix_into(
+                    && mpv.mix_into(
                         &self.current_file,
                         &next.file_path,
                         TargetSource::List(ListOrigin::LocalFile),
                         start,
                         seconds,
-                    );
+                    )
+                {
+                    self.skip_mixes = false;
                 }
             }
         }
@@ -104,14 +105,13 @@ impl AudioShell {
         let Some((next, seconds)) = mix else {
             return false;
         };
-        mpv.mix_into(
+        self.skip_mixes = mpv.mix_into(
             &self.current_file,
             &next,
             TargetSource::List(ListOrigin::LocalFile),
             position + DECODED_AHEAD_SECONDS,
             seconds,
         );
-        self.skip_mixes = true;
-        true
+        self.skip_mixes
     }
 }
