@@ -13,11 +13,14 @@ pub const LONGEST_SKIP_SECONDS: f64 = 2.0;
 
 /// How long `song`, of `duration` seconds, mixes into `next` when the person
 /// chose `chosen` seconds. A mix takes at most a third of either; [`None`]
-/// for what is no song. A `next` of unknown length counts as one.
+/// for what is no song, and for surround, which a mix would make stereo. A
+/// `next` of unknown length counts as a song.
 #[must_use]
 pub fn seconds(chosen: f64, song: &Track, duration: f64, next: &Track) -> Option<f64> {
     let is_song = |track: &Track, seconds: f64| {
-        seconds < SONG_SECONDS && !big_media_engines::url::is_stream_uri(&track.file_path)
+        seconds < SONG_SECONDS
+            && track.channels.is_none_or(|channels| channels <= 2)
+            && !big_media_engines::url::is_stream_uri(&track.file_path)
     };
     if !is_song(song, duration) || !is_song(next, next.duration_secs) {
         return None;
@@ -94,6 +97,12 @@ mod tests {
             ..song(200.0)
         };
         assert_eq!(seconds(8.0, &song(200.0), 200.0, &station), None);
+        let surround = Track {
+            channels: Some(6),
+            ..song(200.0)
+        };
+        assert_eq!(seconds(8.0, &song(200.0), 200.0, &surround), None);
+        assert_eq!(seconds(8.0, &surround, 200.0, &song(200.0)), None);
     }
 
     #[test]

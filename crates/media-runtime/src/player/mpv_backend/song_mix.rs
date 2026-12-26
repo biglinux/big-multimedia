@@ -13,8 +13,8 @@ use super::MpvBackend;
 use super::backend::MpvClient;
 use super::types::TargetSource;
 
-/// What the output stays at while songs mix. mpv keeps the format of the first
-/// one until the mixes end, and a mono one would make all the others mono.
+/// What songs that may mix are brought to, so the output stays open from one to
+/// the next.
 const OUTPUT_RATE: u32 = 48_000;
 
 /// The next song, queued in mpv, and the song that ends in it.
@@ -31,7 +31,17 @@ struct Mix {
     /// The time its file gives its first sound, which mpv counts from zero.
     file_start: f64,
     seconds: f64,
-    /// [`own_gain`] of the song before.
+    /// [`Own::gain`] of the song before.
+    gain: f64,
+}
+
+/// What a file gets of its own while songs mix.
+#[derive(Clone, Copy)]
+struct Own {
+    /// It keeps its channels and rate, and is not mixed.
+    surround: bool,
+    /// What it is multiplied by: its ReplayGain, and for a mono one what FFmpeg
+    /// takes away when it makes two channels of one.
     gain: f64,
 }
 
@@ -48,13 +58,11 @@ struct State {
     /// output closes between two formats with any other.
     gapless: &'static str,
     gapless_replaced: bool,
-    /// Songs may mix: the output keeps one format, and ReplayGain is a filter
-    /// of each file, since mpv's own acts at once on the end of the song
-    /// before, still in the output's buffer.
-    mixes: bool,
     replaygain: &'static str,
-    /// [`own_gain`] of the file that plays, where a filter applies it.
-    gain: Option<f64>,
+    /// Of the file that plays; [`None`] while songs do not mix. ReplayGain is
+    /// then a filter of each file, since mpv's own acts at once on the end of
+    /// the song before, still in the output's buffer.
+    own: Option<Own>,
     waiting: Option<Waiting>,
     /// The file that plays has been heard. Until then mpv's position may be of
     /// the one before.
@@ -73,9 +81,8 @@ impl Default for SongMix {
             applied: String::new(),
             gapless: "yes",
             gapless_replaced: false,
-            mixes: false,
             replaygain: "no",
-            gain: None,
+            own: None,
             waiting: None,
             started: false,
             tail: None,
@@ -113,13 +120,9 @@ impl SongMix {
                 Err(error) => log::warn!("the end of a song is not mixed: {error}"),
             }
         }
-        let levelled = state.gain.is_some();
-        state.gain = state.mixes.then(|| {
-            let track = opening_audio_track(mpv);
-            track.map_or(1.0, |track| own_gain(mpv, &track, state.replaygain))
-        });
-        if levelled != state.gain.is_some() {
-            state.follow_replaygain(mpv);
+        if state.own.is_some() {
+            let track = opening_audio_track(mpv).unwrap_or_default();
+            state.own = Some(Own::of(mpv, &track, state.replaygain));
         }
         state.apply(mpv, 0.0);
     }
@@ -171,12 +174,8 @@ impl SongMix {
     /// Level the file that plays anew.
     pub(super) fn replaygain_changed(&self, mpv: &MpvClient) {
         let mut state = self.state();
-        state.follow_replaygain(mpv);
-        if state.gain.is_some() {
-            state.gain = Some(own_gain(mpv, "current-tracks/audio", state.replaygain));
-            let position = state.filtered_to(mpv);
-            state.apply(mpv, position);
-        }
+        let mixes = state.own.is_some();
+        state.set_mixes(mpv, mixes);
     }
 }
 
@@ -204,14 +203,14 @@ impl State {
         tail.is_some_and(|tail| position > tail.mix.seconds)
     }
 
-    /// mpv levels the file itself unless a filter does.
-    fn follow_replaygain(&self, mpv: &MpvClient) {
-        let mode = if self.gain.is_some() {
-            "no"
-        } else {
-            self.replaygain
-        };
+    /// Give the file that plays what it gets where songs mix or do not. mpv
+    /// levels it itself unless a filter does.
+    fn set_mixes(&mut self, mpv: &MpvClient, mixes: bool) {
+        self.own = mixes.then(|| Own::of(mpv, PLAYING_TRACK, self.replaygain));
+        let mode = if mixes { "no" } else { self.replaygain };
         mpv.set_property_logged("replaygain", mode);
+        let position = self.filtered_to(mpv);
+        self.apply(mpv, position);
     }
 
     /// Bring mpv's filters in step for a file at `position`.
@@ -228,12 +227,17 @@ impl State {
 
     /// The whole `af` value for a file at `position`.
     fn audio_filters(&self, position: f64) -> String {
-        let gain = self.gain.unwrap_or(1.0);
-        let graph = match &self.tail {
-            Some(tail) => mix_graph(tail.file.as_raw_fd(), tail.mix, gain, position),
-            None if gain == 1.0 => return self.effects.clone(),
-            None => format!("{},volume={gain}", output_format()),
+        let graph = match (&self.tail, self.own) {
+            (Some(tail), own) => {
+                let gain = own.map_or(1.0, |own| own.gain);
+                mix_graph(tail.file.as_raw_fd(), tail.mix, gain, position)
+            }
+            (None, Some(own)) => own.graph(),
+            (None, None) => String::new(),
         };
+        if graph.is_empty() {
+            return self.effects.clone();
+        }
         let own = format!("lavfi=graph=%{}%{graph}", graph.len());
         if self.effects.is_empty() {
             own
@@ -274,16 +278,35 @@ fn output_format() -> String {
     format!("aformat=sample_rates={OUTPUT_RATE}:channel_layouts=stereo")
 }
 
-/// What a file is multiplied by once it is stereo: its ReplayGain, and for a
-/// mono one what FFmpeg takes away when it makes two channels of one.
-fn own_gain(mpv: &MpvClient, track: &str, mode: &str) -> f64 {
-    let channels = mpv.get_property::<i64>(&format!("{track}/demux-channel-count"));
-    let mono = if channels == Ok(1) {
-        std::f64::consts::SQRT_2
-    } else {
-        1.0
-    };
-    mono * song_gain(mpv, track, mode)
+/// The audio track that plays, as mpv's properties name it.
+const PLAYING_TRACK: &str = "current-tracks/audio";
+
+impl Own {
+    fn of(mpv: &MpvClient, track: &str, replaygain: &str) -> Self {
+        let channels = mpv
+            .get_property::<i64>(&format!("{track}/demux-channel-count"))
+            .unwrap_or(2);
+        let mono = if channels == 1 {
+            std::f64::consts::SQRT_2
+        } else {
+            1.0
+        };
+        Self {
+            surround: channels > 2,
+            gain: mono * song_gain(mpv, track, replaygain),
+        }
+    }
+
+    /// FFmpeg's graph for a file that no other mixes into; empty for none.
+    fn graph(self) -> String {
+        let volume = format!("volume={}", self.gain);
+        match (self.surround, self.gain == 1.0) {
+            (true, true) => String::new(),
+            (true, false) => volume,
+            (false, true) => output_format(),
+            (false, false) => format!("{},{volume}", output_format()),
+        }
+    }
 }
 
 /// The factor mpv's ReplayGain in `mode` would apply to the song that `track`
@@ -319,21 +342,14 @@ fn opening_audio_track(mpv: &MpvClient) -> Option<String> {
 }
 
 impl MpvBackend {
-    /// Whether the player mixes songs. While it does, the output stays stereo
-    /// at 48 kHz, whatever the songs are.
+    /// Whether the player mixes songs. While it does, songs of one or two
+    /// channels play in stereo at 48 kHz; the others keep their channels.
     pub fn set_song_mixes(&self, mixes: bool) {
         self.with_mpv(|mpv| {
             let mut state = self.song_mix.state();
-            if std::mem::replace(&mut state.mixes, mixes) == mixes {
-                return;
+            if state.own.is_some() != mixes {
+                state.set_mixes(mpv, mixes);
             }
-            let (channels, rate) = if mixes {
-                ("stereo", OUTPUT_RATE)
-            } else {
-                ("auto-safe", 0)
-            };
-            mpv.set_property_logged("audio-channels", channels);
-            mpv.set_property_logged("audio-samplerate", i64::from(rate));
         });
     }
 
@@ -364,7 +380,7 @@ impl MpvBackend {
         let (gain, file_start) = self.with_mpv(|mpv| {
             let file_start = mpv.get_property::<f64>("demuxer-start-time");
             (
-                own_gain(mpv, "current-tracks/audio", mode),
+                Own::of(mpv, PLAYING_TRACK, mode).gain,
                 file_start.unwrap_or(0.0),
             )
         });

@@ -79,7 +79,7 @@ the new values at once, except `render-mode`, `gpu-dumb-mode`,
 | `replaygain` | string | `track` |  |
 | `replaygain-preamp` | number | `0.0` |  |
 | `gapless-audio` | bool | `false` |  |
-| `crossfade-seconds` | integer | `0` | Seconds the end of a song plays over the start of the next in the audio player, up to 12; `0` mixes none. Above 0, the player's output is stereo at 48 kHz whatever the song is. |
+| `crossfade-seconds` | integer | `0` | Seconds the end of a song plays over the start of the next in the audio player, up to 12; `0` mixes none. Above 0, mono and stereo songs play in stereo at 48 kHz; a song with more channels keeps them and is not mixed. |
 
 ### Audio effects
 

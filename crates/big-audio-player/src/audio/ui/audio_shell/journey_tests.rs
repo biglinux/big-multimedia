@@ -1334,3 +1334,39 @@ fn songs_mix_into_the_next() {
     journey.wait("stopped", |shell| !shell.is_playing);
     settings.put_int(keys::CROSSFADE_SECONDS, 0);
 }
+
+/// Its channels come from the file, read after the queue has started.
+#[test]
+#[ignore = "requires BIG_MEDIA_TEST_HOME_ISOLATED=1, an isolated home and GTK session"]
+fn a_surround_song_is_not_mixed() {
+    let dir = tempfile::tempdir().unwrap();
+    let first = song(dir.path(), "a.wav", 6);
+    let surround = dir.path().join("b.wav");
+    let made = std::process::Command::new("ffmpeg")
+        .args(["-v", "error", "-f", "lavfi", "-i"])
+        .args(["anullsrc=channel_layout=5.1:sample_rate=44100", "-t", "30"])
+        .arg(&surround)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let surround = surround.to_str().unwrap().to_owned();
+    super::assert_isolated_home();
+    let settings = Settings::for_audio();
+    settings.put_int(keys::CROSSFADE_SECONDS, 2);
+    let journey = Journey::open();
+    journey.send(AudioShellInput::MprisCommand(MprisCommand::SetLoopStatus(
+        big_media_app::mpris::LoopStatus::None,
+    )));
+    journey.send(AudioShellInput::OpenPaths(vec![
+        first.clone(),
+        surround.clone(),
+    ]));
+    journey.wait_loaded(&first);
+    journey.wait("the end of a.wav", |shell| {
+        shell.mpv.as_ref().unwrap().get_position() > 4.5 || shell.current_file == surround
+    });
+    assert_eq!(journey.shell(|shell| shell.current_file.clone()), first);
+    journey.wait_loaded(&surround);
+    assert!(!journey.shell(|shell| shell.mpv.as_ref().unwrap().is_mixing()));
+    settings.put_int(keys::CROSSFADE_SECONDS, 0);
+}

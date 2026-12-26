@@ -1353,6 +1353,43 @@ fn a_mix_follows_seeks_and_effects() {
     assert!(backend.get_property_string("af").contains("volume=0.5"));
 }
 
+#[test]
+fn a_surround_song_keeps_its_channels() {
+    let temp = tempfile::tempdir().unwrap();
+    let mono = write_tone(temp.path(), "mono.wav", 440.0, 8000);
+    let surround = temp.path().join("surround.wav");
+    let made = std::process::Command::new("ffmpeg")
+        .args(["-v", "error", "-f", "lavfi", "-i"])
+        .args(["anullsrc=channel_layout=5.1:sample_rate=44100", "-t", "4"])
+        .arg(&surround)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let (backend, rx) = null_output_backend("test-surround");
+    let heard = |path: &str| {
+        backend.load_audio_paused(path, TargetSource::Person, AudioCacheProfile::Music, true);
+        wait_for_event(&rx, &mut Vec::new(), "song", |e| {
+            matches!(e, PlayerEvent::FileLoaded(_))
+        });
+        let output = |name: &str| backend.get_property_string(&format!("audio-out-params/{name}"));
+        wait_until("output open", || !output("samplerate").is_empty());
+        (output("channel-count"), output("samplerate"))
+    };
+    let format = |channels: &str, rate: &str| (channels.to_owned(), rate.to_owned());
+    let surround = surround.to_str().unwrap();
+
+    backend.set_gapless(true);
+    backend.set_song_mixes(true);
+    assert_eq!(heard(&mono), format("2", "48000"));
+    assert_eq!(heard(surround), format("6", "44100"));
+    assert_eq!(heard(&mono), format("2", "48000"));
+    // What the person chose for their speakers holds over both.
+    backend.set_audio_channels("mono");
+    assert_eq!(heard(surround), format("1", "44100"));
+    backend.set_song_mixes(false);
+    assert_eq!(heard(&mono), format("1", "8000"));
+}
+
 /// A new output starts the graph over.
 #[test]
 fn a_past_mix_is_not_heard_again() {
