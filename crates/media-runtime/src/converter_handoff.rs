@@ -23,7 +23,7 @@ pub const AUDIO_CONVERTER: &str = "big-audio-converter-gui";
 
 /// True when `program` is on `PATH`.
 pub fn is_installed(program: &str) -> bool {
-    gtk::glib::find_program_in_path(program).is_some()
+    big_os_kit::subprocess::program_on_path(program)
 }
 
 /// Open `paths` in the converter `program`, with the cuts to keep, if any.

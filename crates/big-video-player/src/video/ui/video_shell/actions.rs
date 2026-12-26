@@ -212,7 +212,7 @@ pub(super) async fn keep_above_support(display: &gtk::gdk::Display) -> Option<Ke
         return Some(KeepAbove::KWinShortcut);
     }
     let x11 = display.type_().name() == "GdkX11Display";
-    (x11 && glib::find_program_in_path("wmctrl").is_some()).then_some(KeepAbove::Wmctrl)
+    (x11 && big_os_kit::subprocess::program_on_path("wmctrl")).then_some(KeepAbove::Wmctrl)
 }
 
 /// Toggle the active window's keep-above state the way `support` found.
