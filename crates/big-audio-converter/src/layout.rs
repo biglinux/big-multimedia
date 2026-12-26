@@ -6,6 +6,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use big_converter_ui::WorkBand;
 use big_media_data::i18n::i18n;
+use big_media_runtime::app::about_dialog;
 use big_media_widgets::layout::media_window::plain_banner;
 use big_relm4_components::input::dropdown;
 use big_relm4_components::input::switch::named_switch;
@@ -13,6 +14,7 @@ use big_relm4_components::layout::hamburger_menu::popover_menu;
 use big_relm4_components::layout::window_handle::header_bar;
 use gtk::{gdk, gio, glib};
 
+use crate::app::ABOUT;
 use crate::choices::Choices;
 use crate::player_bar::{BarEvent, LEAST_WAVEFORM, PlayerPanel};
 use crate::queue::Queue;
@@ -89,7 +91,13 @@ pub fn add_actions(root: &adw::ApplicationWindow, choices: &Choices, input: &rel
             }
         })
         .build();
+    let about = gio::ActionEntry::builder("about")
+        .activate(|root: &adw::ApplicationWindow, _, _| {
+            about_dialog(&ABOUT).present(Some(root));
+        })
+        .build();
     root.add_action_entries([
+        about,
         simple("add-files", || Input::ChooseFiles),
         simple("convert", || Input::Convert),
         simple("cancel-conversion", || Input::Cancel),
@@ -393,7 +401,7 @@ fn main_menu(outputs: &gio::Menu) -> gio::Menu {
                 (i18n("Reset All Settings…"), "win.reset-settings"),
             ],
         ),
-        ("converter-about", vec![(i18n("About"), "app.about")]),
+        ("converter-about", vec![(i18n("About"), "win.about")]),
     ] {
         big_gtk_kit::menu::append_shared_section(&menu, None, key, || {
             let section = gio::Menu::new();

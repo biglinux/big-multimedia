@@ -1,7 +1,5 @@
-//! The BigLinux audio converter: its window over `big-media-convert`.
-
-// Linked for the C allocation functions it defines; nothing calls it by name.
-use big_media_allocator as _;
+//! The BigLinux audio converter: a window over `big-media-convert`, opened by
+//! the program it shares with the audio player.
 
 mod app;
 mod batch;
@@ -24,4 +22,4 @@ mod view;
 mod waveform;
 mod window;
 
-pub use app::run;
+pub use app::{add_options, answer, is_named, is_open, open};

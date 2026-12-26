@@ -23,6 +23,7 @@ use big_relm4_components::feedback::confirm::confirm_destructive;
 use gtk::{gio, glib};
 use relm4::{Component, ComponentParts, ComponentSender};
 
+use crate::app::{ABOUT, SHOW_ACTION};
 use crate::batch::{self, Batch};
 use crate::choices::{Choices, ChoicesFile};
 use crate::conversion_details;
@@ -870,7 +871,11 @@ impl Window {
         if !self.root.is_active()
             && let Some(app) = self.root.application()
         {
-            app.send_notification(Some("conversion"), &gio::Notification::new(&title));
+            let notification = gio::Notification::new(&title);
+            // The application's icon and window are the player's.
+            notification.set_icon(&gio::ThemedIcon::new(ABOUT.app_icon));
+            notification.set_default_action(&format!("app.{SHOW_ACTION}"));
+            app.send_notification(Some("conversion"), &notification);
         }
     }
 
@@ -895,7 +900,18 @@ impl Window {
         }
         self.save();
         let root = self.root.clone();
-        after_writes(move || root.destroy());
+        let is_last = root.application().is_none_or(|app| {
+            let windows = app.windows();
+            windows
+                .iter()
+                .all(|other| *other == root || other.transient_for().is_some())
+        });
+        if is_last {
+            after_writes(move || root.destroy());
+        } else {
+            // The program goes on, and with it what is being written.
+            root.destroy();
+        }
     }
 
     /// Name a file that could not be added, with those before it while their

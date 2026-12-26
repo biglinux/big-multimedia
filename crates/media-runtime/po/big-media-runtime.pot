@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:42-0300\n"
+"POT-Creation-Date: 2026-12-26 19:57-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1431,11 +1431,13 @@ msgid "Reset…"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Nothing to Reset"
+msgid "Close Big Audio Converter First"
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "The player is already as on its first use."
+msgid ""
+"To reset, the player closes and opens again, and the converter would close "
+"with it."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs
@@ -1448,6 +1450,14 @@ msgstr ""
 #: crates/media-runtime/src/media/playlist_export.rs
 #: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Nothing to Reset"
+msgstr ""
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "The player is already as on its first use."
 msgstr ""
 
 #: crates/big-audio-player/src/audio/preferences.rs

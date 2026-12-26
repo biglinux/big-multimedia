@@ -306,7 +306,7 @@ pub enum PlaylistPanelOutput {
         /// `true` = permanent (skip trash).
         permanent: bool,
     },
-    /// Launch the external converter on these file paths.
+    /// Open these file paths in the converter.
     ConvertTracks(Vec<String>),
     /// Clear the queue (toolbar). `with_undo` records an undo snapshot.
     ClearQueue {

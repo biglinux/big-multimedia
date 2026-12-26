@@ -8,7 +8,6 @@ use gtk::{gio, glib};
 use crate::audio::ui::audio_shell::AudioShellInput;
 use crate::config;
 use crate::i18n::{gettext_noop, i18n};
-use crate::settings::keys;
 use big_player_ui::playback_bar::AudioPlaybackBarOutput;
 
 const AUDIO_ABOUT_COMMENTS: &str = gettext_noop(
@@ -31,6 +30,14 @@ pub(crate) fn open_paths_message(paths: Vec<String>) -> Option<AudioShellInput> 
         None
     } else {
         Some(AudioShellInput::OpenPaths(paths))
+    }
+}
+
+/// Show the player with `files`, or as it is without any.
+fn open_in_player(app: &gtk::Application, files: &[gio::File]) {
+    big_media_runtime::app::present_for_open(app);
+    if let Some(message) = open_files_message(files) {
+        crate::audio::ui::audio_shell::send_to_shell(message);
     }
 }
 
@@ -129,12 +136,27 @@ mod imp {
         // would suppress that signal and the window would never appear.
 
         fn open(&self, files: &[gio::File], _hint: &str) {
-            // Show the relm4-managed window, then deliver opened files through
-            // the shell's thread-local broker.
-            big_media_runtime::app::present_for_open(self.obj().upcast_ref());
-            if let Some(message) = open_files_message(files) {
-                crate::audio::ui::audio_shell::send_to_shell(message);
+            open_in_player(self.obj().upcast_ref(), files);
+        }
+
+        /// Runs in the first process for every later one too: the name in the
+        /// command line, not this process's own, says which window it asks for.
+        fn command_line(&self, line: &gio::ApplicationCommandLine) -> glib::ExitCode {
+            let app = self.obj();
+            let arguments = line.arguments();
+            if arguments
+                .first()
+                .is_some_and(|program| big_audio_converter::is_named(program))
+            {
+                return big_audio_converter::answer(app.upcast_ref(), line);
             }
+            let files: Vec<_> = arguments
+                .iter()
+                .skip(1)
+                .map(|argument| line.create_file_for_arg(argument))
+                .collect();
+            open_in_player(app.upcast_ref(), &files);
+            glib::ExitCode::SUCCESS
         }
 
         /// `--play-pause`, `--next` and `--previous` from the dock menu: with
@@ -165,12 +187,7 @@ mod imp {
 
         fn startup(&self) {
             self.parent_startup();
-            let settings = crate::settings::Settings::for_audio();
-            big_media_runtime::app::player_startup(
-                &settings,
-                keys::AUDIO_UI_COLOR_SOURCE,
-                keys::AUDIO_UI_BG_COLOR,
-            );
+            big_media_runtime::app::player_startup();
 
             let app = self.obj();
             Self::setup_actions(&app);
@@ -186,11 +203,18 @@ mod imp {
             big_media_runtime::app::install_app_actions(app, audio_about_dialog_config());
             for (_, action, _) in DOCK_CONTROLS {
                 let control = gio::SimpleAction::new(action, None);
-                control.connect_activate(|action, _| {
-                    if let Some(message) = dock_control_message(&action.name()) {
-                        crate::audio::ui::audio_shell::send_to_shell(message);
+                control.connect_activate(glib::clone!(
+                    #[weak]
+                    app,
+                    move |action, _| {
+                        // Only the converter may be open.
+                        if big_media_runtime::app::open_player_window().is_none() {
+                            app.activate();
+                        } else if let Some(message) = dock_control_message(&action.name()) {
+                            crate::audio::ui::audio_shell::send_to_shell(message);
+                        }
                     }
-                });
+                ));
                 app.add_action(&control);
             }
             let reset = gio::SimpleAction::new(
@@ -235,8 +259,18 @@ impl Application {
     pub fn new() -> Self {
         let app: Self = glib::Object::builder()
             .property("application-id", config::audio::APP_ID)
-            .property("flags", gio::ApplicationFlags::HANDLES_OPEN)
+            .property(
+                "flags",
+                gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::HANDLES_COMMAND_LINE,
+            )
             .build();
+        if std::env::args_os()
+            .next()
+            .is_some_and(|program| big_audio_converter::is_named(&program))
+        {
+            big_audio_converter::add_options(&app);
+            return app;
+        }
         for (option, _, description) in DOCK_CONTROLS {
             app.add_main_option(
                 option,

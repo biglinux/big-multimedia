@@ -444,33 +444,24 @@ impl Component for AudioShell {
         }
 
         // Main-menu window actions that only ask the shell (the hamburger menu's
-        // GMenu references these). Cutting and converting happen in the audio
-        // converter GUI: both are greyed out when it is not installed.
-        let converter = converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER);
-        let shell_actions: [(&str, fn() -> AudioShellInput, bool); 8] = [
-            ("add-folder", || AudioShellInput::ShowManageFolders, true),
-            ("show-equalizer", || AudioShellInput::ShowEqualizer, true),
-            (
-                "show-preferences",
-                || AudioShellInput::ShowPreferences,
-                true,
-            ),
-            ("show-cast", || AudioShellInput::ShowCast, true),
-            ("sleep-timer", || AudioShellInput::ShowSleepTimer, true),
-            (
-                "show-manage-playlists",
-                || AudioShellInput::ShowManagePlaylists,
-                true,
-            ),
-            ("trim-export", || AudioShellInput::ShowTrimExport, converter),
-            ("convert", || AudioShellInput::ConvertTrack, converter),
+        // GMenu references these).
+        let shell_actions: [(&str, fn() -> AudioShellInput); 8] = [
+            ("add-folder", || AudioShellInput::ShowManageFolders),
+            ("show-equalizer", || AudioShellInput::ShowEqualizer),
+            ("show-preferences", || AudioShellInput::ShowPreferences),
+            ("show-cast", || AudioShellInput::ShowCast),
+            ("sleep-timer", || AudioShellInput::ShowSleepTimer),
+            ("show-manage-playlists", || {
+                AudioShellInput::ShowManagePlaylists
+            }),
+            ("trim-export", || AudioShellInput::ShowTrimExport),
+            ("convert", || AudioShellInput::ConvertTrack),
         ];
-        for (name, message, enabled) in shell_actions {
+        for (name, message) in shell_actions {
             let input = sender.input_sender().clone();
             big_media_app::desktop::install_action(&win_actions, name, move || {
                 let _ = input.send(message());
-            })
-            .set_enabled(enabled);
+            });
         }
 
         // The database opens off the GTK thread with the queue restore; mpv is

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-media-runtime 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:35-0300\n"
+"POT-Creation-Date: 2026-12-26 19:57-0300\n"
 "PO-Revision-Date: 2026-05-29 05:37-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1498,12 +1498,16 @@ msgid "Reset…"
 msgstr "Voltar ao padrão…"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "Nothing to Reset"
-msgstr "Nada para voltar ao padrão"
+msgid "Close Big Audio Converter First"
+msgstr "Feche o Big Audio Converter primeiro"
 
 #: crates/big-audio-player/src/audio/preferences.rs
-msgid "The player is already as on its first use."
-msgstr "O reprodutor já está como no primeiro uso."
+msgid ""
+"To reset, the player closes and opens again, and the converter would close "
+"with it."
+msgstr ""
+"Para voltar ao padrão, o reprodutor fecha e abre de novo, e o conversor "
+"fecharia junto."
 
 #: crates/big-audio-player/src/audio/preferences.rs
 #: crates/big-audio-player/src/audio/ui/audio_shell/sources.rs
@@ -1516,6 +1520,14 @@ msgstr "O reprodutor já está como no primeiro uso."
 #: crates/ui/generic/big-media-widgets/src/layout/media_window.rs
 msgid "Close"
 msgstr "Fechar"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "Nothing to Reset"
+msgstr "Nada para voltar ao padrão"
+
+#: crates/big-audio-player/src/audio/preferences.rs
+msgid "The player is already as on its first use."
+msgstr "O reprodutor já está como no primeiro uso."
 
 #: crates/big-audio-player/src/audio/preferences.rs
 msgid "Reset the Player?"
@@ -8025,12 +8037,12 @@ msgid "Converting {current} of {total}"
 msgstr "Convertendo {current} de {total}"
 
 #: crates/ui/media/big-converter-ui/src/band.rs
-msgid "Working out how long it takes…"
-msgstr "Calculando quanto tempo leva…"
-
-#: crates/ui/media/big-converter-ui/src/band.rs
 msgid "Cancelling…"
 msgstr "Cancelando…"
+
+#: crates/ui/media/big-converter-ui/src/band.rs
+msgid "Working out how long it takes…"
+msgstr "Calculando quanto tempo leva…"
 
 #: crates/ui/media/big-converter-ui/src/band.rs
 #, rust-format

@@ -15,6 +15,7 @@ default = []
 [dependencies]
 big-gtk-kit = { workspace = true }
 big-item-view = { workspace = true }
+big-audio-converter = { path = "../big-audio-converter" }
 adw.workspace = true
 gtk.workspace = true
 glib.workspace = true

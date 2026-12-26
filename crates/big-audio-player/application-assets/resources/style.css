@@ -1,4 +1,5 @@
-/* Big Audio Player */
+/* Big Audio Player. Its windows only: the converter's shares the program, and with
+   it this sheet, so a rule for a bare element leaves that window out. */
 
 /* ─── Global ─── */
 /* Backgrounds read libadwaita's variables, not the fixed named colors:
@@ -10,12 +11,12 @@ window.background {
 
 /* Secondary text at 75% instead of Adwaita's 55%, which reads at about 3.2:1
    on the light window color; high contrast restores libadwaita's 90%. */
-window {
+window:not(.big-audio-converter) {
     --dim-opacity: 75%;
 }
 
 @media (prefers-contrast: more) {
-    window {
+    window:not(.big-audio-converter) {
         --dim-opacity: 90%;
     }
 }
@@ -32,7 +33,7 @@ itemheader > button:hover > box {
 }
 
 /* ─── Header Bar ─── */
-headerbar {
+window:not(.big-audio-converter) headerbar {
     min-height: 40px;
 }
 
@@ -302,24 +303,24 @@ viewswitcher > button:hover:not(:checked) {
 }
 
 /* ─── Vertical Popover Scales (volume, speed, voice) ─── */
-popover scale.vertical trough {
+window:not(.big-audio-converter) popover scale.vertical trough {
     min-width: 6px;
     border-radius: 3px;
 }
 
-popover scale.vertical highlight {
+window:not(.big-audio-converter) popover scale.vertical highlight {
     min-width: 6px;
     border-radius: 3px;
 }
 
-popover scale.vertical slider {
+window:not(.big-audio-converter) popover scale.vertical slider {
     min-width: 16px;
     min-height: 16px;
     border-radius: 50%;
 }
 
 /* Speed scale: no custom trough color, use accent */
-popover scale.vertical:not(.volume-scale):not(.voice-scale) highlight {
+window:not(.big-audio-converter) popover scale.vertical:not(.volume-scale):not(.voice-scale) highlight {
     background: @accent_bg_color;
 }
 
@@ -352,11 +353,11 @@ popover scale.vertical:not(.volume-scale):not(.voice-scale) highlight {
 }
 
 /* ─── Empty state pages ─── */
-statuspage {
+window:not(.big-audio-converter) statuspage {
     margin: 48px;
 }
 
-statuspage .icon {
+window:not(.big-audio-converter) statuspage .icon {
     color: alpha(@window_fg_color, 0.15);
 }
 
@@ -364,7 +365,7 @@ statuspage .icon {
 /* Use libadwaita defaults: no global override needed */
 
 /* ─── GtkPaned separator: minimal ─── */
-paned > separator {
+window:not(.big-audio-converter) paned > separator {
     min-width: 1px;
     background-color: alpha(@window_fg_color, 0.06);
 }
@@ -402,7 +403,7 @@ paned > separator {
         border-top: 2px solid @window_fg_color;
     }
 
-    paned > separator {
+    window:not(.big-audio-converter) paned > separator {
         min-width: 2px;
         background-color: @window_fg_color;
     }
@@ -460,7 +461,7 @@ paned > separator {
 }
 
 /* The theme marks a focused slider with a hairline the keyboard user misses. */
-scale:focus-visible > trough > slider {
+window:not(.big-audio-converter) scale:focus-visible > trough > slider {
   outline: 2px solid @accent_color;
   outline-offset: 2px;
 }

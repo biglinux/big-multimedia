@@ -8,9 +8,10 @@ radio, podcasts and lyrics.
 It plays through libmpv and takes media keys through MPRIS. A member of the
 big-multimedia workspace; see the root [README](../../README.md).
 
-The player converts nothing itself. Trim & Export and Convert hand the track
-(and any marked cuts) to `big-audio-converter-gui` through
-`big_media_runtime::converter_handoff`.
+Trim & Export and Convert open the track, with any marked cuts, in
+[Big Audio Converter](../big-audio-converter/README.md), a window of the same
+program. Started as `big-audio-converter-gui`, the program opens that window
+instead of the player's.
 
 ## Install
 
@@ -97,8 +98,8 @@ big-audio-player --play-pause | --next | --previous
 - `src/main.rs` calls `run()` in `src/lib.rs`; `lib.rs` also exposes
   `open_in_application` and `open_paths` for multicall hosts
   (big-host, big-modules).
-- `src/audio/app.rs`: the `adw::Application` subclass (actions, accelerators,
-  file-open broker).
+- `src/audio/app.rs`: the `adw::Application` subclass (command line, actions,
+  accelerators, file-open broker).
 - `src/audio/ui/audio_shell/`: the root Relm4 component that owns the mpv
   backend and routes every panel intent.
 - `src/audio/ui/`: library, playlist, queue and dialog components.

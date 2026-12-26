@@ -352,8 +352,9 @@ pub fn build_voice_popover(
     );
 
     {
-        let voice_button = voice_button.clone();
-        // Weak: the popover, and so this handler, lives under `parent`.
+        // Weak: the popover, and so this handler, lives under `parent`, and the
+        // button's own handler holds the scale.
+        let voice_button = voice_button.downgrade();
         let parent = parent.downgrade();
         scale.connect_value_changed(move |scale| {
             let voice_strength = scale.value();
@@ -365,7 +366,7 @@ pub fn build_voice_popover(
             let text = voice_strength_label_text(voice_strength);
             val_label.set_label(&text);
             scale.update_property(&[gtk::accessible::Property::ValueText(&text)]);
-            if let Some(parent) = parent.upgrade() {
+            if let (Some(parent), Some(voice_button)) = (parent.upgrade(), voice_button.upgrade()) {
                 mark_voice_on(&parent, &voice_button, voice_strength > 0.0);
             }
             on_value_changed(voice_strength);

@@ -78,6 +78,7 @@ ui-core = [
     "dep:glib",
     "dep:gio",
     "dep:gdk",
+    "dep:gdk-wayland-sys",
     "dep:mpv-sys",
     "dep:big-media-app",
     "dep:big-gtk-kit",
@@ -99,7 +100,6 @@ audio = [
 video = [
     "ui-core",
     "dep:big-mpv-render",
-    "dep:gdk-wayland-sys",
 ]
 # Both player feature sets; the integration tests in `tests/` require it.
 ui = ["audio", "video"]

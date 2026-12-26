@@ -1,6 +1,6 @@
 //! Trim & Export and Convert for the audio player: mark cuts on the playing
-//! track, then hand the track (and the cuts) to the audio converter GUI. The
-//! player converts nothing itself.
+//! track, then open the track (and the cuts) in the audio converter's window.
+//! The player converts nothing itself.
 
 use std::path::PathBuf;
 
@@ -8,6 +8,13 @@ use big_player_ui::cut_edit_dialog::present_cut_edit_dialog;
 use big_player_ui::cut_list::{Cut, play_only_cuts_seek};
 
 use super::*;
+
+/// Open `files` in the converter's window, keeping only `cuts` when any.
+pub(super) fn open_converter(files: &[gio::File], cuts: &[(f64, f64)]) {
+    if let Some(app) = gio::Application::default().and_downcast::<gtk::Application>() {
+        big_audio_converter::open(&app, files, cuts);
+    }
+}
 
 impl AudioShell {
     /// Open the current local track in the audio converter, keeping only `cuts`
@@ -17,13 +24,7 @@ impl AudioShell {
             self.notify(&i18n("No local track is playing"));
             return;
         };
-        if let Some(failure) = converter_handoff::open(
-            converter_handoff::AUDIO_CONVERTER,
-            &[big_media_engines::url::path_text(&input).into_owned()],
-            cuts,
-        ) {
-            self.notify(&failure);
-        }
+        open_converter(&[gio::File::for_path(input)], cuts);
     }
 
     /// Enter visual trim mode on the current local track.

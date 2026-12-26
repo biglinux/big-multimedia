@@ -148,11 +148,8 @@ impl AudioShell {
                     .put_string(keys::PLAYLIST_COLUMN_WIDTHS, &spec);
             }
             PlaylistPanelOutput::ConvertTracks(paths) => {
-                if let Some(failure) =
-                    converter_handoff::open(converter_handoff::AUDIO_CONVERTER, &paths, &[])
-                {
-                    self.notify(&failure);
-                }
+                let files: Vec<_> = paths.iter().map(gio::File::for_commandline_arg).collect();
+                super::export::open_converter(&files, &[]);
             }
             PlaylistPanelOutput::RevealInFileManager(path) => {
                 big_media_app::desktop::reveal_in_file_manager(

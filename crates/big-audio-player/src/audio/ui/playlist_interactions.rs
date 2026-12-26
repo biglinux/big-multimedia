@@ -14,7 +14,6 @@ use big_relm4_components::layout::{
 
 use crate::db::models::Track;
 use crate::i18n::i18n;
-use big_media_runtime::converter_handoff;
 
 use super::playlist_panel::{PlaylistPanel, PlaylistPanelOutput};
 use super::track_count_text;
@@ -179,7 +178,6 @@ pub(super) fn show_track_context_menu(
         });
     }
 
-    let convertible = local && converter_handoff::is_installed(converter_handoff::AUDIO_CONVERTER);
     if local {
         menu.append_separator();
         let label = delete_storage_heading(count);
@@ -189,8 +187,6 @@ pub(super) fn show_track_context_menu(
         menu.append_button(label, &["error"], move || {
             show_delete_confirm(parent.as_ref(), items.clone(), &out);
         });
-    }
-    if convertible {
         let out = sender.clone();
         let paths: Vec<String> = selected.iter().map(|(_, t)| t.file_path.clone()).collect();
         menu.append_button(i18n("Edit / Convert…"), &[], move || {

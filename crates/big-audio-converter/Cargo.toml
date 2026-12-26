@@ -8,16 +8,11 @@ license = "MIT"
 description = "BigLinux audio converter"
 repository = "https://github.com/biglinux/big-multimedia"
 
-[[bin]]
-name = "big-audio-converter-gui"
-path = "src/main.rs"
-
 [dependencies]
 adw.workspace = true
 big-audio-effects.workspace = true
 big-converter-ui.workspace = true
 big-gtk-kit.workspace = true
-big-media-allocator.workspace = true
 big-media-app.workspace = true
 big-media-components.workspace = true
 big-media-convert.workspace = true

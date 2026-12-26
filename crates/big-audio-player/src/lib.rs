@@ -1,7 +1,8 @@
 //! `big-audio-player` library crate.
 //!
 //! The audio player UI built on top of the shared `big-media-runtime`
-//! modules. The thin [`main`](../big_audio_player/index.html) binary calls
+//! modules, in one program with the audio converter: the name it is started
+//! with chooses the window it opens. The thin [`main`](../big_audio_player/index.html) binary calls
 //! [`run`]; multicall hosts (big-host, big-modules) embed the player through
 //! [`open_in_application`] and [`open_paths`].
 //!
@@ -117,7 +118,7 @@ pub fn open_paths(paths: Vec<String>) {
 pub fn run() -> gtk::glib::ExitCode {
     let reset = audio::reset::take_restart_marker();
     big_media_runtime::app::init_logging(
-        "big_media_runtime=info,big_media_data=warn,big_audio_player=info,lofty=error,glycin=error",
+        "big_media_runtime=info,big_media_data=warn,big_audio_player=info,big_audio_converter=info,lofty=error,glycin=error",
     );
     if let Some(value) = reset {
         audio::reset::forget_marked(&value);
@@ -139,7 +140,6 @@ pub fn run() -> gtk::glib::ExitCode {
     // (which requires a window Root): on activate, launch the shell and wrap its
     // content in the application window. The app subclass still owns the
     // app-level actions, accels, and the file-open broker.
-    use gtk::prelude::*;
     use relm4::{Component, ComponentController};
 
     let app = audio::app::Application::new();
@@ -147,8 +147,7 @@ pub fn run() -> gtk::glib::ExitCode {
         let controller = audio::ui::audio_shell::AudioShell::builder()
             .launch(())
             .detach();
-        build_player_window(app, controller.widget()).present();
-        controller
+        (build_player_window(app, controller.widget()), controller)
     });
     let exit_code = app.run();
     if let Some(choice) = app.take_reset_choice() {

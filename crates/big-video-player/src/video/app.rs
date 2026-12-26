@@ -11,7 +11,6 @@ use gtk::{gio, glib};
 
 use crate::config;
 use crate::i18n::i18n;
-use crate::settings::keys;
 
 mod imp {
     use super::*;
@@ -57,12 +56,7 @@ mod imp {
 
         fn startup(&self) {
             self.parent_startup();
-            let settings = crate::settings::Settings::for_video();
-            big_media_runtime::app::player_startup(
-                &settings,
-                keys::UI_COLOR_SOURCE,
-                keys::UI_BG_COLOR,
-            );
+            big_media_runtime::app::player_startup();
 
             let app = self.obj();
             big_media_runtime::app::install_app_actions(

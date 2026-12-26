@@ -36,9 +36,8 @@ or open a video or a song with it from the file manager.
 ### Packages
 
 Each program has its own recipe:
-[`big-audio-player/PKGBUILD`](big-audio-player/PKGBUILD),
-[`big-video-player/PKGBUILD`](big-video-player/PKGBUILD),
-[`big-audio-converter/PKGBUILD`](big-audio-converter/PKGBUILD) and
+[`big-audio-player/PKGBUILD`](big-audio-player/PKGBUILD), which holds the audio
+converter too, [`big-video-player/PKGBUILD`](big-video-player/PKGBUILD) and
 [`big-media-converter/PKGBUILD`](big-media-converter/PKGBUILD), the program
 without a window that converts for the others. Build tools that
 understand one package per directory, such as `gitrepo`, list them and build
@@ -67,7 +66,8 @@ to run the widget tests without a window reaching your desktop.
 
 | Directory | What it holds |
 |---|---|
-| [`crates/big-video-player`](crates/big-video-player/README.md), [`crates/big-audio-player`](crates/big-audio-player/README.md) | The two programs |
+| [`crates/big-video-player`](crates/big-video-player/README.md), [`crates/big-audio-player`](crates/big-audio-player/README.md) | The two players |
+| [`crates/big-audio-converter`](crates/big-audio-converter/README.md) | The audio converter's window, which the audio player's program opens |
 | [`crates/media-runtime`](crates/media-runtime/README.md) | `big-media-runtime`: mpv playback, casting, probing, settings and the shared translation catalog |
 | `crates/foundation` | GTK-free building blocks: OS contracts, the music library data, audio effects, render policy |
 | `crates/app` | Application plumbing: actions, MPRIS, dialogs, shortcuts |

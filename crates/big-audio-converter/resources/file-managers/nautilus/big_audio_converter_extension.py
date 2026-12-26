@@ -17,7 +17,7 @@ except ValueError:
 from gi.repository import Gdk, Gio, GLib, GObject, Nautilus
 
 _translation = gettext.translation(
-    "big-media-runtime", "/usr/share/big-audio-converter-gui/locale", fallback=True
+    "big-media-runtime", "/usr/share/big-audio-player/locale", fallback=True
 )
 _ = _translation.gettext
 logger = logging.getLogger(__name__)

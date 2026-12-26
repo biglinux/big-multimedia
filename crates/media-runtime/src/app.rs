@@ -10,8 +10,6 @@ use gtk::gio;
 use gtk::glib;
 
 use crate::config;
-use crate::settings::{self, keys};
-use crate::theming;
 
 /// Set an environment variable only when it is currently unset.
 fn set_default_env(name: &str, value: &str) {
@@ -97,7 +95,53 @@ pub fn player_window(
         .build();
     window.add_css_class(css_class);
     ignore_repeated_pointer_motion(&window);
+    PLAYER_WINDOW.with(|open| open.set(Some(window.upcast_ref())));
     window
+}
+
+thread_local! {
+    /// The window [`player_window`] made last.
+    static PLAYER_WINDOW: glib::WeakRef<gtk::Window> = glib::WeakRef::new();
+}
+
+/// The player's window while it is open, hidden in the tray or not. The active
+/// window may be the converter's, which shares the application.
+#[must_use]
+pub fn open_player_window() -> Option<gtk::Window> {
+    use gtk::prelude::*;
+
+    PLAYER_WINDOW
+        .with(glib::WeakRef::upgrade)
+        .filter(|window| window.application().is_some())
+}
+
+/// Have the desktop take `window` for a window of the program whose desktop
+/// entry is `app_id`, with its icon and its place in the task bar, instead of
+/// one of the application's. Outside Wayland it stays the application's.
+pub fn name_window(window: &impl glib::object::IsA<gtk::Window>, app_id: &'static std::ffi::CStr) {
+    use glib::translate::{FromGlib, ToGlibPtr};
+    use gtk::prelude::*;
+
+    window.as_ref().connect_map(move |window| {
+        let Some(surface) = window.surface() else {
+            return;
+        };
+        // SAFETY: a type getter without arguments.
+        let wayland_toplevel =
+            unsafe { glib::Type::from_glib(gdk_wayland_sys::gdk_wayland_toplevel_get_type()) };
+        if !surface.type_().is_a(wayland_toplevel) {
+            return;
+        }
+        let surface: *mut gdk::ffi::GdkSurface = surface.to_glib_none().0;
+        // SAFETY: the type check above makes this a GdkWaylandToplevel, and GDK
+        // copies the text.
+        unsafe {
+            gdk_wayland_sys::gdk_wayland_toplevel_set_application_id(
+                surface.cast(),
+                app_id.as_ptr(),
+            );
+        }
+    });
 }
 
 /// Drop pointer motion that repeats the last position in `window`.
@@ -231,34 +275,49 @@ pub fn register_resource_bytes(resource_bytes: &'static [u8]) {
 }
 
 /// What a player's `GApplication::startup` does after the parent's: GTK
-/// workarounds, the window controls without the app icon, and the color
-/// scheme its `color_source_key` and `bg_key` settings ask for.
-pub fn player_startup(
-    settings: &settings::Settings,
-    color_source_key: keys::StringKey,
-    bg_key: keys::StringKey,
-) {
+/// workarounds, and the window controls without the app icon.
+pub fn player_startup() {
     big_gtk_kit::install();
     strip_decoration_icon();
-    theming::apply_color_scheme(settings, &settings.get_string(color_source_key), bg_key);
 }
 
 /// Open the player's window on `app`'s first activation; a later one, as from
-/// a second launch, presents that window instead. `open` builds and presents
-/// the window and returns what keeps its content alive.
+/// a second launch, presents that window instead. `open` builds the window and
+/// returns it with what keeps its content alive, which is dropped once the
+/// window is gone: another window can keep the program running.
 pub fn open_window_once<K: 'static>(
     app: &impl glib::object::IsA<gtk::Application>,
-    open: impl Fn(&gtk::Application) -> K + 'static,
+    open: impl Fn(&gtk::Application) -> (adw::ApplicationWindow, K) + 'static,
 ) {
     use gtk::prelude::*;
-    let content: RefCell<Option<K>> = RefCell::new(None);
+    let content = Rc::new(RefCell::new(None::<(glib::WeakRef<gtk::Window>, K)>));
     app.upcast_ref::<gtk::Application>()
         .connect_activate(move |app| {
-            if let Some(window) = app.active_window() {
+            if let Some(window) = open_player_window() {
                 window.present();
                 return;
             }
-            content.replace(Some(open(app)));
+            let (window, kept) = open(app);
+            window.connect_unrealize({
+                let content = Rc::downgrade(&content);
+                move |window| {
+                    let (content, ended) = (
+                        content.clone(),
+                        window.upcast_ref::<gtk::Window>().downgrade(),
+                    );
+                    glib::idle_add_local_once(move || {
+                        let Some(content) = content.upgrade() else {
+                            return;
+                        };
+                        let kept = content
+                            .borrow_mut()
+                            .take_if(|(window, _)| window.upgrade() == ended.upgrade());
+                        drop(kept);
+                    });
+                }
+            });
+            window.present();
+            content.replace(Some((window.upcast_ref::<gtk::Window>().downgrade(), kept)));
         });
 }
 
@@ -271,7 +330,7 @@ pub fn open_window_once<K: 'static>(
 /// builds and shows it.
 pub fn present_for_open(app: &gtk::Application) {
     use gtk::prelude::*;
-    match app.active_window() {
+    match open_player_window() {
         Some(window) => window.present(),
         None => app.activate(),
     }
@@ -444,7 +503,7 @@ pub fn install_app_actions(
     let about = gio::ActionEntry::builder("about")
         .activate(move |app: &gtk::Application, _, _| {
             if let Some(window) = app.active_window() {
-                build_about_dialog(&about).present(Some(&window));
+                about_dialog(&about).present(Some(&window));
             }
         })
         .build();
@@ -454,7 +513,9 @@ pub fn install_app_actions(
     app.add_action_entries([about, quit]);
 }
 
-fn build_about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
+/// The About dialog of the program `about` describes.
+#[must_use]
+pub fn about_dialog(about: &AboutDialogConfig) -> adw::AboutDialog {
     let mut builder = adw::AboutDialog::builder()
         .application_name(about.app_name)
         .application_icon(about.app_icon)

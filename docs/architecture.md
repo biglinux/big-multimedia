@@ -6,14 +6,13 @@ belongs.
 ## Crates
 
 ```text
-big-audio-converter/         Package recipe (PKGBUILD) of the audio converter
 big-media-converter/         Package recipe (PKGBUILD) of the program that converts for the others
-big-audio-player/            Package recipe (PKGBUILD) of the audio player
+big-audio-player/            Package recipe (PKGBUILD) of the audio player and converter
 big-video-player/            Package recipe (PKGBUILD) of the video player
 crates/
 ├── big-video-player/        Video player (binary)
-├── big-audio-player/        Audio player (binary)
-├── big-audio-converter/     Audio converter (binary)
+├── big-audio-player/        Audio player, with the converter's window (binary)
+├── big-audio-converter/     The audio converter's window (library)
 ├── big-media-converter/     Runs a conversion for a window (binary without GTK)
 ├── media-runtime/           big-media-runtime: mpv engine, casting, probing, settings, translations
 ├── foundation/              big-media-allocator, big-audio-effects, big-media-engines, big-mpv-render, big-media-data,
@@ -33,7 +32,7 @@ module map and subprocess rules are in
 [its architecture notes](../crates/media-runtime/ARCHITECTURE.md).
 
 - Each program keeps its own `resources/` (desktop file, AppStream metadata,
-  icon) and `build.rs`, and each player its `application-assets/` (GResource
+  icon), and each player its `build.rs` and `application-assets/` (GResource
   CSS).
 - The only external BigLinux dependency is
   [big-gtk-kit](https://github.com/biglinux/big-gtk-kit), the shared GTK
@@ -45,8 +44,18 @@ module map and subprocess rules are in
 
 ## Conversion
 
-Neither player converts media on its own. The video player's edit mode and the
-audio player's Trim & Export and Convert open `big-video-converter-gui` or
+The audio player and the audio converter are one program with two names:
+started as `big-audio-converter-gui`, `big-audio-player` opens the converter.
+Both windows live in one process, whichever name came first: a later command
+line goes to the running program, which answers for the name in it. The
+player's Trim & Export and Convert so open the converter as another window.
+Each window has its own keys, the converter's on the window and the player's on
+the application, its own name in the task bar
+(`big_media_runtime::app::name_window`) and its own end: closing one releases
+what it holds and leaves the other. The player's style sheet reaches every
+window of the program, so its rules for bare elements leave out the converter's.
+
+The video player's edit mode opens `big-video-converter-gui` or
 `big-audio-converter-gui` with the file and the parts to keep
 (`--segments=START-END,...`), through `big_media_runtime::converter_handoff`.
 

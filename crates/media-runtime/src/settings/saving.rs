@@ -108,10 +108,11 @@ fn close_over(window: &gtk::Window) -> bool {
     closed
 }
 
-/// Quit `app` through its player's window, or once its saves end when it has
-/// none.
+/// Quit `app` through its player's window, else through the active one, or once
+/// its saves end when it has none.
 pub fn quit(app: &gtk::Application) {
-    let Some(mut window) = app.active_window() else {
+    let window = crate::app::open_player_window().or_else(|| app.active_window());
+    let Some(mut window) = window else {
         let app = app.clone();
         after_writes(move || app.quit());
         return;

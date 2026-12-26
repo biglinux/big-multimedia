@@ -135,8 +135,7 @@ pub fn run() -> gtk::glib::ExitCode {
         if maximized {
             window.maximize();
         }
-        window.present();
-        controller
+        (window, controller)
     });
     app.run()
 }

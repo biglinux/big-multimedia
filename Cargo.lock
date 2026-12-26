@@ -248,7 +248,6 @@ dependencies = [
  "big-audio-effects",
  "big-converter-ui",
  "big-gtk-kit",
- "big-media-allocator",
  "big-media-app",
  "big-media-components",
  "big-media-convert",
@@ -280,6 +279,7 @@ name = "big-audio-player"
 version = "0.1.0"
 dependencies = [
  "async-channel",
+ "big-audio-converter",
  "big-gtk-kit",
  "big-item-view",
  "big-media-allocator",
