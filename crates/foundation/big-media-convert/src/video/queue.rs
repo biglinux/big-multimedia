@@ -36,6 +36,8 @@ pub struct ConvertedVideo {
     /// their own, one after the other.
     #[serde(with = "crate::paths::list")]
     pub outputs: Vec<PathBuf>,
+    /// In bytes, of each of [`Self::outputs`].
+    pub sizes: Vec<u64>,
     /// What the video does not have of its source.
     pub losses: BTreeSet<Loss>,
     /// All of the source was read.
@@ -205,7 +207,9 @@ fn convert(
         loss: reason,
         outputs: outputs.clone(),
     };
+    let sizes = outputs.iter().map(|output| Ok(output.metadata()?.len()));
     let converted = ConvertedVideo {
+        sizes: sizes.collect::<Result<_>>()?,
         outputs,
         losses,
         is_complete,

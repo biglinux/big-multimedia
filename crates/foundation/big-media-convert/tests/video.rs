@@ -2120,6 +2120,8 @@ fn a_video_too_long_for_its_size_is_split_or_refused() {
         |fitting, picture, bytes| limited(job(&path, VideoFormat::Mkv, picture), bytes, fitting);
     let split = converted(&job(Fitting::Automatic, h264, 400_000));
     assert!(split.outputs.len() > 2 && split.losses.is_empty());
+    let sizes: Vec<_> = split.outputs.iter().map(|output| bytes(output)).collect();
+    assert_eq!(split.sizes, sizes);
     for output in &split.outputs {
         assert!(bytes(output) <= 400_000);
         assert_eq!(picture(output)["height"], 480);
