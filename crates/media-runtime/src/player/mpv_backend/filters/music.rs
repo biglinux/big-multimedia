@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use log::{error, info};
+use log::info;
 
 use crate::player::mpv_backend::{AudioMetadata, MpvBackend};
 
@@ -11,24 +11,17 @@ impl MpvBackend {
     /// `mode` is one of [`Self::REPLAYGAIN_MODES`]; anything else turns
     /// leveling off.
     pub fn set_replaygain(&self, mode: &str) {
-        let mode = if Self::REPLAYGAIN_MODES.contains(&mode) {
-            mode
-        } else {
-            "no"
-        };
-        self.with_mpv(|mpv| {
-            if let Err(error) = mpv.set_property("replaygain", mode) {
-                error!("Failed to set replaygain to {mode}: {error}");
-            } else {
-                info!("ReplayGain set to: {mode}");
-            }
-        });
+        let mut modes = Self::REPLAYGAIN_MODES.into_iter();
+        let mode = modes.find(|known| *known == mode).unwrap_or("no");
+        self.with_mpv(|mpv| self.song_mix.set_replaygain(mpv, mode));
+        info!("ReplayGain set to: {mode}");
     }
 
     pub fn set_replaygain_preamp(&self, db: f64) {
         let db = db.clamp(-15.0, 15.0);
         self.with_mpv(|mpv| {
             mpv.set_property_logged("replaygain-preamp", db);
+            self.song_mix.replaygain_changed(mpv);
         });
     }
 

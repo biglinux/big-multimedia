@@ -329,6 +329,7 @@ pub(super) fn build_mpv_backend(
     big_media_runtime::audio_effects::apply_audio_preferences(settings, &mpv);
     mpv.set_volume(settings.audio_volume_percent());
     mpv.set_gapless(settings.get_bool(keys::GAPLESS_AUDIO));
+    mpv.set_song_mixes(settings.get_int(keys::CROSSFADE_SECONDS) > 0);
     mpv.set_save_position(settings.get_bool(keys::RESUME_PLAYBACK));
 
     let input = sender.input_sender().clone();

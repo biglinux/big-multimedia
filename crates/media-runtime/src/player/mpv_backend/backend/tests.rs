@@ -1206,34 +1206,51 @@ fn tone_at(samples: &[i16], second: f64, frequency: f64) -> f64 {
     real.hypot(imaginary) / f64::from(MIX_RATE / 20)
 }
 
-/// Expected levels: an equal-power fade, sine and cosine of a quarter turn.
-#[test]
-fn a_song_mixes_into_the_next() {
-    let temp = tempfile::tempdir().unwrap();
-    let first = write_tone(temp.path(), "first, [one]'s.wav", 440.0, MIX_RATE);
-    let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
-    let heard = temp.path().join("heard.wav");
+/// Play `first`, mixed from 2 seconds in into `next` over 2 seconds. Returns
+/// the events and the left channel of the sound.
+fn heard_mix(dir: &std::path::Path, first: &str, next: &str) -> (Vec<PlayerEvent>, Vec<i16>) {
+    let heard = dir.join("heard.wav");
     let mpv = MpvClient::with_initializer(|init| {
         apply_audio_only_options(init)?;
         init.set_option("ao", "pcm")?;
+        init.set_option("audio-format", "s16")?;
         init.set_option("ao-pcm-file", heard.to_str().unwrap())
     })
     .unwrap();
     let (tx, rx) = async_channel::unbounded();
     let backend = MpvBackend::finish_mpv_init(mpv, tx, "test-mix", "test-mix", true);
     backend.set_gapless(false);
+    backend.set_replaygain("track");
+    backend.set_song_mixes(true);
     let mut seen = Vec::new();
-    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
+    backend.load_audio_paused(first, TargetSource::Person, AudioCacheProfile::Music, true);
     wait_for_event(&rx, &mut seen, "first song", |e| {
         matches!(e, PlayerEvent::FileLoaded(_))
     });
-    assert!(backend.mix_into(&first, &next, TargetSource::Person, 2.0, 2.0));
+    assert!(backend.mix_into(first, next, TargetSource::Person, 2.0, 2.0));
     backend.play();
     wait_for_event(&rx, &mut seen, "end of the next song", |e| {
         matches!(e, PlayerEvent::EndFile(EndReason::Eof))
     });
     assert_eq!(backend.get_property_string("gapless-audio"), "no");
     drop(backend);
+
+    let wav = std::fs::read(heard).unwrap();
+    let field = |at: usize| u16::from_le_bytes([wav[at], wav[at + 1]]);
+    assert_eq!((field(22), u32::from(field(24))), (2, MIX_RATE));
+    let data = wav.windows(4).position(|four| four == b"data").unwrap() + 8;
+    let frames = wav[data..].as_chunks::<4>().0.iter();
+    let left = frames.map(|bytes| i16::from_le_bytes([bytes[0], bytes[1]]));
+    (seen, left.collect())
+}
+
+/// Expected levels: an equal-power fade, sine and cosine of a quarter turn.
+#[test]
+fn a_song_mixes_into_the_next() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_tone(temp.path(), "first, [one]'s.wav", 440.0, MIX_RATE);
+    let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
+    let (seen, samples) = heard_mix(temp.path(), &first, &next);
 
     let order: Vec<_> = seen
         .iter()
@@ -1246,14 +1263,6 @@ fn a_song_mixes_into_the_next() {
         .collect();
     assert_eq!(order, ["loaded", "mixing", "loaded", "ended"]);
 
-    let wav = std::fs::read(heard).unwrap();
-    let data = wav.windows(4).position(|four| four == b"data").unwrap() + 8;
-    let samples: Vec<i16> = wav[data..]
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|bytes| i16::from_le_bytes(*bytes))
-        .collect();
     let seconds = samples.len() as f64 / f64::from(MIX_RATE);
     assert!((seconds - 6.0).abs() < 0.01, "{seconds} seconds");
     let half = std::f64::consts::FRAC_1_SQRT_2;
@@ -1268,6 +1277,38 @@ fn a_song_mixes_into_the_next() {
     }
 }
 
+/// An MP3's own times do not start at zero, and its ReplayGain halves it.
+#[test]
+fn a_mix_goes_on_where_the_song_was_cut() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = temp.path().join("first.mp3");
+    let made = std::process::Command::new("ffmpeg")
+        .args(["-v", "error", "-f", "lavfi", "-i"])
+        .arg("aevalsrc='0.3*sin(2*PI*440*t)*(lt(t,1)+gt(t,2.5))':d=4:s=44100")
+        .args(["-metadata", "REPLAYGAIN_TRACK_GAIN=-6.02 dB"])
+        .args(["-c:a", "libmp3lame", "-b:a", "192k"])
+        .arg(&first)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let next = write_tone(temp.path(), "next.wav", 0.0, 8000);
+    let (_, samples) = heard_mix(temp.path(), first.to_str().unwrap(), &next);
+
+    let half = 0.15 * f64::from(i16::MAX);
+    let level = tone_at(&samples, 0.5, 440.0) / half;
+    assert!((level - 1.0).abs() < 0.03, "level {level}");
+    let faded = (std::f64::consts::FRAC_PI_4 * 0.65).cos();
+    let level = tone_at(&samples, 2.6, 440.0) / half;
+    assert!((level - faded).abs() < 0.03, "level {level}, not {faded}");
+    let silent = (1.5 * f64::from(MIX_RATE)) as usize;
+    let sound = samples[silent..]
+        .iter()
+        .position(|sample| f64::from(sample.unsigned_abs()) > half / 4.0)
+        .unwrap();
+    let second = 1.5 + sound as f64 / f64::from(MIX_RATE);
+    assert!((second - 2.5).abs() < 0.005, "sound again at {second} s");
+}
+
 #[test]
 fn a_mix_follows_seeks_and_effects() {
     let temp = tempfile::tempdir().unwrap();
@@ -1275,6 +1316,8 @@ fn a_mix_follows_seeks_and_effects() {
     let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
     let (backend, rx) = null_output_backend("test-mix-seek");
     let mut seen = Vec::new();
+    // A station paused before leaves mpv paused for files that do not say.
+    backend.pause();
     backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
     wait_for_event(&rx, &mut seen, "first song", |e| {
         matches!(e, PlayerEvent::FileLoaded(_))
@@ -1299,6 +1342,7 @@ fn a_mix_follows_seeks_and_effects() {
         matches!(e, PlayerEvent::MixingInto(_))
     });
     wait_until("mix heard", || backend.is_mixing());
+    assert!(!backend.is_paused());
     backend.set_audio_filters(&["volume=0.5".to_owned()]);
     let filters = backend.get_property_string("af");
     assert!(filters.contains("amovie") && filters.contains("volume=0.5"));
@@ -1307,4 +1351,28 @@ fn a_mix_follows_seeks_and_effects() {
         !backend.get_property_string("af").contains("amovie")
     });
     assert!(backend.get_property_string("af").contains("volume=0.5"));
+}
+
+/// A new output starts the graph over.
+#[test]
+fn a_past_mix_is_not_heard_again() {
+    let temp = tempfile::tempdir().unwrap();
+    let first = write_tone(temp.path(), "first.wav", 440.0, MIX_RATE);
+    let next = write_tone(temp.path(), "next.wav", 1000.0, MIX_RATE);
+    let (backend, rx) = null_output_backend("test-mix-output");
+    let mut seen = Vec::new();
+    backend.load_audio_paused(&first, TargetSource::Person, AudioCacheProfile::Music, true);
+    wait_for_event(&rx, &mut seen, "first song", |e| {
+        matches!(e, PlayerEvent::FileLoaded(_))
+    });
+    assert!(backend.mix_into(&first, &next, TargetSource::Person, 1.0, 1.0));
+    backend.play();
+    wait_until("mix over", || {
+        !backend.waits_to_mix() && !backend.is_mixing() && backend.get_position() > 1.5
+    });
+    assert!(backend.get_property_string("af").contains("amovie"));
+    backend.queue_command::<&str>("ao-reload", &[]).unwrap();
+    wait_until("mix not started over", || {
+        !backend.get_property_string("af").contains("amovie")
+    });
 }

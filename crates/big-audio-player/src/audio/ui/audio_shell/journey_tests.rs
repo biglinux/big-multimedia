@@ -1317,6 +1317,16 @@ fn songs_mix_into_the_next() {
     assert_eq!(journey.shell(|shell| shell.current_file.clone()), songs[3]);
     journey.wait_loaded(&songs[4]);
     journey.wait("d.wav under e.wav", mixing);
+
+    // A second Next where only one song is left starts that one.
+    journey.play(&songs[3..]);
+    journey.wait("d.wav playing again", |shell| {
+        shell.current_file == songs[3] && shell.mpv.as_ref().unwrap().get_position() > 0.5
+    });
+    journey.send(next());
+    journey.send(next());
+    journey.wait_loaded(&songs[4]);
+    assert!(journey.shell(|shell| shell.is_playing));
     // The last song plays to its own end.
     journey.send(AudioShellInput::Playback(
         AudioPlaybackBarOutput::SeekChanged(95.0),

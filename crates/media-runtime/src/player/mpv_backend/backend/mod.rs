@@ -638,6 +638,7 @@ fn next_event(
             MpvEvent::AudioReconfig => {
                 poll.volume_changed = true;
                 poll.audio_reconfigured = true;
+                poll.song_mix.output_changed(mpv);
             }
             MpvEvent::PropertyChange(VOLUME_PROPERTIES) => poll.volume_changed = true,
             // Between two files the list is empty, and FileLoaded reports the
@@ -817,7 +818,7 @@ impl MpvBackend {
 }
 
 /// A shorter file is a song, heard from its start.
-const SONG_SECONDS: f64 = 20.0 * 60.0;
+pub const SONG_SECONDS: f64 = 20.0 * 60.0;
 
 /// Whether the loaded file is a song. A length mpv does not know counts as one.
 fn is_song(mpv: &MpvClient, short_file_resumes: bool) -> bool {

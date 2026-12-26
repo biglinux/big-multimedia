@@ -139,6 +139,7 @@ fn playback_group(
             }
         },
     );
+    let mix_mpv = mpv.cloned();
     let mix_row = add_spin_int_row(
         &playback_group,
         &i18n("Mix Each Song Into the Next"),
@@ -150,7 +151,11 @@ fn playback_group(
         crate::audio::song_mix::LONGEST_SECONDS,
         1.0,
         settings,
-        |_| {},
+        move |seconds| {
+            if let Some(mpv) = &mix_mpv {
+                mpv.set_song_mixes(seconds > 0);
+            }
+        },
     );
     mix_row.connect_output(|row| {
         let seconds = row.value();

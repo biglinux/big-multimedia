@@ -13,6 +13,10 @@ use super::MpvBackend;
 use super::backend::MpvClient;
 use super::types::TargetSource;
 
+/// What the output stays at while songs mix. mpv keeps the format of the first
+/// one until the mixes end, and a mono one would make all the others mono.
+const OUTPUT_RATE: u32 = 48_000;
+
 /// The next song, queued in mpv, and the song that ends in it.
 struct Waiting {
     path: String,
@@ -24,8 +28,10 @@ struct Waiting {
 struct Mix {
     /// Where the song before is cut, in its seconds.
     start: f64,
+    /// The time its file gives its first sound, which mpv counts from zero.
+    file_start: f64,
     seconds: f64,
-    /// Loudness of the song before, as a factor of the next one's.
+    /// [`own_gain`] of the song before.
     gain: f64,
 }
 
@@ -35,13 +41,24 @@ struct Tail {
 }
 
 struct State {
-    /// The `af` value of the effects alone.
+    /// The `af` value of the effects alone, and the one mpv has.
     effects: String,
+    applied: String,
     /// The `gapless-audio` mode the player asked for. A mix needs `yes`: the
     /// output closes between two formats with any other.
     gapless: &'static str,
     gapless_replaced: bool,
+    /// Songs may mix: the output keeps one format, and ReplayGain is a filter
+    /// of each file, since mpv's own acts at once on the end of the song
+    /// before, still in the output's buffer.
+    mixes: bool,
+    replaygain: &'static str,
+    /// [`own_gain`] of the file that plays, where a filter applies it.
+    gain: Option<f64>,
     waiting: Option<Waiting>,
+    /// The file that plays has been heard. Until then mpv's position may be of
+    /// the one before.
+    started: bool,
     /// What the song that plays opened with; its graph is still in `af`.
     tail: Option<Tail>,
 }
@@ -53,9 +70,14 @@ impl Default for SongMix {
     fn default() -> Self {
         Self(Mutex::new(State {
             effects: String::new(),
+            applied: String::new(),
             gapless: "yes",
             gapless_replaced: false,
+            mixes: false,
+            replaygain: "no",
+            gain: None,
             waiting: None,
+            started: false,
             tail: None,
         }))
     }
@@ -72,34 +94,55 @@ impl SongMix {
     }
 
     /// Give the file mpv is opening its graph: the mix when it is the queued
-    /// song, and the effects alone for any other.
+    /// song, and its ReplayGain and the effects alone for any other.
     pub(super) fn file_opens(&self, mpv: &MpvClient) {
         let mut state = self.state();
-        let had_tail = state.tail.take().is_some();
-        let opening = mpv.get_property::<std::ffi::OsString>("path").ok();
+        state.tail = None;
+        state.started = false;
+        // The queued song is the only one that is not first in the playlist.
         if let Some(next) = state.waiting.take()
-            && opening.is_some_and(|path| path == next.path.as_str())
+            && mpv.get_property::<i64>("playlist-pos").unwrap_or(0) > 0
         {
             match File::open(big_media_engines::url::media_path(&next.previous)) {
                 Ok(file) => {
-                    let mut mix = next.mix;
-                    mix.gain /= opening_song_gain(mpv);
-                    state.tail = Some(Tail { file, mix });
+                    state.tail = Some(Tail {
+                        file,
+                        mix: next.mix,
+                    });
                 }
                 Err(error) => log::warn!("the end of a song is not mixed: {error}"),
             }
         }
-        if had_tail || state.tail.is_some() {
-            mpv.set_property_logged("af", state.audio_filters(0.0));
+        let levelled = state.gain.is_some();
+        state.gain = state.mixes.then(|| {
+            let track = opening_audio_track(mpv);
+            track.map_or(1.0, |track| own_gain(mpv, &track, state.replaygain))
+        });
+        if levelled != state.gain.is_some() {
+            state.follow_replaygain(mpv);
+        }
+        state.apply(mpv, 0.0);
+    }
+
+    /// The output of the file is open, so the gapless mode no longer decides
+    /// whether it closes.
+    pub(super) fn playback_started(&self, mpv: &MpvClient) {
+        let mut state = self.state();
+        state.started = true;
+        if state.waiting.is_none() && std::mem::take(&mut state.gapless_replaced) {
+            mpv.set_property_logged("gapless-audio", state.gapless);
         }
     }
 
-    /// The output of the file is open, so the mode no longer decides whether
-    /// it closes.
-    pub(super) fn playback_started(&self, mpv: &MpvClient) {
+    /// A new output starts the graph over, which plays the rest of the song
+    /// before again: once the mix is past, the file goes on without it.
+    pub(super) fn output_changed(&self, mpv: &MpvClient) {
         let mut state = self.state();
-        if state.waiting.is_none() && std::mem::take(&mut state.gapless_replaced) {
-            mpv.set_property_logged("gapless-audio", state.gapless);
+        if state.started && state.tail.is_some() {
+            let position = mpv.get_property::<f64>("time-pos").unwrap_or(0.0);
+            if state.tail_is_over(position) {
+                state.apply(mpv, position);
+            }
         }
     }
 
@@ -111,70 +154,146 @@ impl SongMix {
         }
     }
 
-    /// Take `effects` as the effects' `af` value and return the whole one. The
-    /// rest of a mix goes on from where it is.
-    pub(super) fn with_effects(&self, mpv: &MpvClient, effects: String) -> String {
+    /// Take `effects` as the effects' `af` value. The rest of a mix goes on
+    /// from where it is.
+    pub(super) fn set_effects(&self, mpv: &MpvClient, effects: String) {
         let mut state = self.state();
         state.effects = effects;
-        let position = mpv.get_property::<f64>("time-pos").unwrap_or(0.0);
-        state
-            .tail
-            .take_if(|tail| position + LEAST_SECONDS > tail.mix.seconds);
-        state.audio_filters(position)
+        let position = state.filtered_to(mpv);
+        state.apply(mpv, position);
+    }
+
+    pub(super) fn set_replaygain(&self, mpv: &MpvClient, mode: &'static str) {
+        self.state().replaygain = mode;
+        self.replaygain_changed(mpv);
+    }
+
+    /// Level the file that plays anew.
+    pub(super) fn replaygain_changed(&self, mpv: &MpvClient) {
+        let mut state = self.state();
+        state.follow_replaygain(mpv);
+        if state.gain.is_some() {
+            state.gain = Some(own_gain(mpv, "current-tracks/audio", state.replaygain));
+            let position = state.filtered_to(mpv);
+            state.apply(mpv, position);
+        }
     }
 }
 
 /// A shorter mix is not heard as one.
 pub const LEAST_SECONDS: f64 = 0.5;
 
+/// Seconds of a song, at `speed`, that mpv has filtered or handed to the output
+/// before they are heard: measured up to 0.56 at 1x and 1.73 at 4x.
+fn decoded_ahead(speed: f64) -> f64 {
+    0.45_f64.mul_add(speed, 0.2)
+}
+
 impl State {
-    /// The whole `af` value for a song at `position`.
-    fn audio_filters(&self, position: f64) -> String {
-        let Some(tail) = &self.tail else {
-            return self.effects.clone();
-        };
-        let graph = mix_graph(tail.file.as_raw_fd(), tail.mix, position);
-        let mix = format!("lavfi=graph=%{}%{graph}", graph.len());
-        if self.effects.is_empty() {
-            mix
+    /// Where the filters are in the file that plays.
+    fn filtered_to(&self, mpv: &MpvClient) -> f64 {
+        if !self.started {
+            return 0.0;
+        }
+        let position = mpv.get_property::<f64>("time-pos").unwrap_or(0.0);
+        position + decoded_ahead(mpv.get_property::<f64>("speed").unwrap_or(1.0))
+    }
+
+    fn tail_is_over(&self, position: f64) -> bool {
+        let tail = self.tail.as_ref();
+        tail.is_some_and(|tail| position > tail.mix.seconds)
+    }
+
+    /// mpv levels the file itself unless a filter does.
+    fn follow_replaygain(&self, mpv: &MpvClient) {
+        let mode = if self.gain.is_some() {
+            "no"
         } else {
-            format!("{mix},{}", self.effects)
+            self.replaygain
+        };
+        mpv.set_property_logged("replaygain", mode);
+    }
+
+    /// Bring mpv's filters in step for a file at `position`.
+    fn apply(&mut self, mpv: &MpvClient, position: f64) {
+        if self.tail_is_over(position) {
+            self.tail = None;
+        }
+        let filters = self.audio_filters(position);
+        if filters != self.applied {
+            mpv.set_property_logged("af", &*filters);
+            self.applied = filters;
+        }
+    }
+
+    /// The whole `af` value for a file at `position`.
+    fn audio_filters(&self, position: f64) -> String {
+        let gain = self.gain.unwrap_or(1.0);
+        let graph = match &self.tail {
+            Some(tail) => mix_graph(tail.file.as_raw_fd(), tail.mix, gain, position),
+            None if gain == 1.0 => return self.effects.clone(),
+            None => format!("{},volume={gain}", output_format()),
+        };
+        let own = format!("lavfi=graph=%{}%{graph}", graph.len());
+        if self.effects.is_empty() {
+            own
+        } else {
+            format!("{own},{}", self.effects)
         }
     }
 }
 
 /// FFmpeg's graph that fades the rest of the song open at `fd` out over the
-/// input, `position` seconds into the mix. The descriptor's path holds no
-/// character a graph would read. Two loud songs add up past full scale, which
-/// the limiter holds.
-fn mix_graph(fd: i32, mix: Mix, position: f64) -> String {
+/// input, `position` seconds into the mix; `gain` is the input's. The
+/// descriptor's path holds no character a graph would read. Two loud songs add
+/// up past full scale, which the limiter holds.
+fn mix_graph(fd: i32, mix: Mix, gain: f64, position: f64) -> String {
     let Mix {
         start,
+        file_start,
         seconds,
-        gain,
+        gain: last_gain,
     } = mix;
     let from = start + position;
     // The demuxer lands on a packet before the point and `atrim` cuts to it.
+    // `seek_point` counts from the first sound, `atrim` in the file's own time.
     let seek = (from - 1.0).max(0.0);
+    let cut = from + file_start;
+    let output = output_format();
     format!(
-        "[in]afade=t=in:d={seconds}:curve=qsin[next];\
+        "[in]{output},volume={gain},afade=t=in:d={seconds}:curve=qsin[next];\
          amovie=filename=/proc/self/fd/{fd}:seek_point={seek}:format_opts='protocol_whitelist=file',\
-         atrim=start={from},asetpts=PTS-STARTPTS+{position}/TB,\
-         afade=t=out:st=0:d={seconds}:curve=qsin,volume={gain}[last];\
+         atrim=start={cut},asetpts=PTS-STARTPTS+{position}/TB,{output},\
+         afade=t=out:st=0:d={seconds}:curve=qsin,volume={last_gain}[last];\
          [next][last]amix=inputs=2:duration=first:normalize=0:dropout_transition=0,\
          alimiter=limit=1:level=0:latency=1[out]"
     )
 }
 
-/// The factor mpv's ReplayGain applies to the song that `track` names.
-fn song_gain(mpv: &MpvClient, track: &str) -> f64 {
-    let kind = match mpv.get_property::<String>("replaygain").as_deref() {
-        Ok("track") => "track",
-        Ok("album") => "album",
-        _ => return 1.0,
+fn output_format() -> String {
+    format!("aformat=sample_rates={OUTPUT_RATE}:channel_layouts=stereo")
+}
+
+/// What a file is multiplied by once it is stereo: its ReplayGain, and for a
+/// mono one what FFmpeg takes away when it makes two channels of one.
+fn own_gain(mpv: &MpvClient, track: &str, mode: &str) -> f64 {
+    let channels = mpv.get_property::<i64>(&format!("{track}/demux-channel-count"));
+    let mono = if channels == Ok(1) {
+        std::f64::consts::SQRT_2
+    } else {
+        1.0
     };
+    mono * song_gain(mpv, track, mode)
+}
+
+/// The factor mpv's ReplayGain in `mode` would apply to the song that `track`
+/// names.
+fn song_gain(mpv: &MpvClient, track: &str, mode: &str) -> f64 {
+    if mode == "no" {
+        return 1.0;
+    }
     let read = |name: &str| {
-        mpv.get_property::<f64>(&format!("{track}/replaygain-{kind}-{name}"))
+        mpv.get_property::<f64>(&format!("{track}/replaygain-{mode}-{name}"))
             .ok()
     };
     let Some(decibels) = read("gain") else {
@@ -188,8 +307,8 @@ fn song_gain(mpv: &MpvClient, track: &str) -> f64 {
         .map_or(gain, |peak| gain.min(1.0 / peak))
 }
 
-/// [`song_gain`] of a file whose tracks mpv has listed and not chosen yet.
-fn opening_song_gain(mpv: &MpvClient) -> f64 {
+/// The audio track of a file whose tracks mpv has listed and not chosen yet.
+fn opening_audio_track(mpv: &MpvClient) -> Option<String> {
     let count = mpv.get_property::<i64>("track-list/count").unwrap_or(0);
     (0..count)
         .map(|index| format!("track-list/{index}"))
@@ -197,14 +316,36 @@ fn opening_song_gain(mpv: &MpvClient) -> f64 {
             mpv.get_property::<String>(&format!("{track}/type"))
                 .is_ok_and(|kind| kind == "audio")
         })
-        .map_or(1.0, |track| song_gain(mpv, &track))
 }
 
 impl MpvBackend {
+    /// Whether the player mixes songs. While it does, the output stays stereo
+    /// at 48 kHz, whatever the songs are.
+    pub fn set_song_mixes(&self, mixes: bool) {
+        self.with_mpv(|mpv| {
+            let mut state = self.song_mix.state();
+            if std::mem::replace(&mut state.mixes, mixes) == mixes {
+                return;
+            }
+            let (channels, rate) = if mixes {
+                ("stereo", OUTPUT_RATE)
+            } else {
+                ("auto-safe", 0)
+            };
+            mpv.set_property_logged("audio-channels", channels);
+            mpv.set_property_logged("audio-samplerate", i64::from(rate));
+        });
+    }
+
+    /// Seconds of the song that plays that are past changing.
+    pub fn decoded_ahead(&self) -> f64 {
+        decoded_ahead(self.get_speed())
+    }
+
     /// Mix `playing`, the song that plays, into `next` over `seconds`, from
     /// `start` seconds into it. mpv goes on to `next` by itself, reported as
     /// [`PlayerEvent::MixingInto`](super::PlayerEvent::MixingInto). A seek or
-    /// another load gives the mix up. False when `next` cannot be opened: the
+    /// another load gives the mix up. False when there is no file `next`: the
     /// song that plays keeps its whole end.
     pub fn mix_into(
         &self,
@@ -219,12 +360,19 @@ impl MpvBackend {
         {
             return false;
         }
-        let gain = self.with_mpv(|mpv| song_gain(mpv, "current-tracks/audio"));
+        let mode = self.song_mix.state().replaygain;
+        let (gain, file_start) = self.with_mpv(|mpv| {
+            let file_start = mpv.get_property::<f64>("demuxer-start-time");
+            (
+                own_gain(mpv, "current-tracks/audio", mode),
+                file_start.unwrap_or(0.0),
+            )
+        });
         let mut state = self.song_mix.state();
         let queued = self
             .queue_command("set", &["gapless-audio", "yes"])
             .and_then(|()| self.queue_command::<&str>("playlist-clear", &[]))
-            .and_then(|()| self.queue_command("loadfile", &[next, "append"]))
+            .and_then(|()| self.queue_command("loadfile", &[next, "append", "-1", "pause=no"]))
             .and_then(|()| {
                 self.queue_command("set", &["file-local-options/end", &start.to_string()])
             });
@@ -238,6 +386,7 @@ impl MpvBackend {
             previous: playing.to_owned(),
             mix: Mix {
                 start,
+                file_start,
                 seconds,
                 gain,
             },
@@ -300,7 +449,9 @@ impl MpvBackend {
         self.cancel_mix();
         let mut state = self.song_mix.state();
         if state.tail.take().is_some() {
-            let _ = self.queue_command("set", &["af", &state.effects]);
+            let filters = state.audio_filters(0.0);
+            let _ = self.queue_command("set", &["af", &filters]);
+            state.applied = filters;
         }
     }
 }

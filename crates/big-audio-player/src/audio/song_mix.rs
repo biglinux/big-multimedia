@@ -1,7 +1,9 @@
 //! Which songs mix into the next, and over how long.
 
+use std::path::Path;
+
 use crate::db::models::Track;
-use crate::player::mpv_backend::LEAST_MIX_SECONDS;
+use crate::player::mpv_backend::{LEAST_MIX_SECONDS, SONG_SECONDS};
 
 /// The longest mix the preference offers.
 pub const LONGEST_SECONDS: f64 = 12.0;
@@ -9,16 +11,13 @@ pub const LONGEST_SECONDS: f64 = 12.0;
 /// A person who asks for the next song hears it soon.
 pub const LONGEST_SKIP_SECONDS: f64 = 2.0;
 
-/// From here on a file is a set, a book or an episode, not a song.
-const LONGEST_SONG_SECONDS: f64 = 20.0 * 60.0;
-
 /// How long `song`, of `duration` seconds, mixes into `next` when the person
 /// chose `chosen` seconds. A mix takes at most a third of either; [`None`]
 /// for what is no song. A `next` of unknown length counts as one.
 #[must_use]
 pub fn seconds(chosen: f64, song: &Track, duration: f64, next: &Track) -> Option<f64> {
     let is_song = |track: &Track, seconds: f64| {
-        seconds < LONGEST_SONG_SECONDS && !big_media_engines::url::is_stream_uri(&track.file_path)
+        seconds < SONG_SECONDS && !big_media_engines::url::is_stream_uri(&track.file_path)
     };
     if !is_song(song, duration) || !is_song(next, next.duration_secs) {
         return None;
@@ -39,13 +38,18 @@ pub fn follows_on_album(song: &Track, next: &Track) -> bool {
     else {
         return false;
     };
-    let artist = |track: &Track| track.album_artist.clone().or_else(|| track.artist.clone());
+    // The songs of a compilation differ in artist, and two albums in a folder
+    // rarely share a name.
+    let same_album = match (&song.album_artist, &next.album_artist) {
+        (Some(artist), Some(next_artist)) => artist == next_artist,
+        _ => Path::new(&song.file_path).parent() == Path::new(&next.file_path).parent(),
+    };
     let disc = |track: &Track| track.disc_number.unwrap_or(1);
     let next_on_disc = disc(next) == disc(song) && next_number == number + 1;
     let first_of_next_disc = disc(next) == disc(song) + 1 && next_number == 1;
     !album.is_empty()
         && next.album.as_ref() == Some(album)
-        && artist(next) == artist(song)
+        && same_album
         && (next_on_disc || first_of_next_disc)
 }
 
@@ -105,5 +109,16 @@ mod tests {
             ..on_album(None, 2)
         };
         assert!(!follows(&on_album(None, 1), &other));
+
+        // Without an album artist, a compilation is the folder it is in.
+        let compiled = |folder: &str, artist: &str, number| Track {
+            album_artist: None,
+            artist: Some(artist.into()),
+            file_path: format!("/music/{folder}/{number}.flac"),
+            ..on_album(None, number)
+        };
+        let first = compiled("Hits", "One", 1);
+        assert!(follows(&first, &compiled("Hits", "Two feat. One", 2)));
+        assert!(!follows(&first, &compiled("Other hits", "One", 2)));
     }
 }

@@ -8,7 +8,7 @@ mod screenshots;
 pub use screenshots::{ScreenshotRequestError, ScreenshotResult};
 mod types;
 
-pub use backend::{MpvBackend, MpvError};
+pub use backend::{MpvBackend, MpvError, SONG_SECONDS};
 pub use types::{
     AudioCacheProfile, AudioEffects, AudioMetadata, EndReason, PlayerEvent, TargetSource,
     TrackMetadata, TrackStream,
